@@ -77,6 +77,10 @@ class LwaTokenClient:
         self._sender = sender
         self._url = url
 
+    def close(self) -> None:
+        """Release the sender's pooled connections."""
+        self._sender.close()
+
     def fetch(self, grant: LwaGrant, *, now: datetime) -> AccessToken:
         """Request a new access token.
 
@@ -184,3 +188,7 @@ class LwaTokenProvider:
             self._token = None
             if self._cache is not None:
                 self._cache.delete(self._grant.cache_key)
+
+    def close(self) -> None:
+        """Release the token client's connections; the token and the cache stay."""
+        self._client.close()

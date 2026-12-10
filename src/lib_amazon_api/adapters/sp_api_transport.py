@@ -34,6 +34,8 @@ from .wire import SpApiErrorBody, parse_or_none
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from typing_extensions import Self
+
     from ..application.operations import OperationRequest, RawResponse
     from ..application.ports import AccessTokenSource, Clock, HttpSender, RestrictedTokenSource
     from .rate_limiter import CallerIdentity, RateLimiter
@@ -188,6 +190,23 @@ class SpApiTransport:
         self._restricted = tokens.restricted
         self._limiter = limiter
         self._clock = clock
+
+    def __enter__(self) -> Self:
+        """Return the transport itself; leaving the block closes it."""
+        return self
+
+    def __exit__(self, *_exc: object) -> None:
+        """Close the transport."""
+        self.close()
+
+    def close(self) -> None:
+        """Release the connections to the endpoint and to Login with Amazon.
+
+        Call it once the last call has returned. Transports built on the same sender and token
+        source (the Restricted Data Token path does that) are closed with it.
+        """
+        self._sender.close()
+        self._tokens.close()
 
     def call(self, request: OperationRequest) -> RawResponse:
         """Send ``request`` and return its 2xx answer.

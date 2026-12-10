@@ -135,6 +135,9 @@ class _Handler(BaseHTTPRequestHandler):
         else:
             self._reply(behaviour)
 
+    def log_request(self, code: int | str = "-", size: int | str = "-") -> None:
+        """Keep the per-request log line off stderr, which CLI tests read."""
+
     def _reply(self, behaviour: Reply) -> None:
         self.send_response(behaviour.status)
         for name, value in behaviour.headers.items():

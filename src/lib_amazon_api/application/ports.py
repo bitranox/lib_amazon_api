@@ -83,6 +83,10 @@ class AccessTokenSource(Protocol):
         """Forget the current token, so the next call obtains a new one."""
         ...
 
+    def close(self) -> None:
+        """Release the connections used to obtain tokens."""
+        ...
+
 
 class TokenCache(Protocol):
     """Stores serialized tokens by key; a miss or any storage failure returns None."""
@@ -102,6 +106,10 @@ class TokenCache(Protocol):
 
 class HttpSender(Protocol):
     """Performs one HTTP exchange and returns its answer, whatever the status."""
+
+    def close(self) -> None:
+        """Release the pooled connections."""
+        ...
 
     def send(self, request: HttpRequest, *, operation: str) -> RawResponse:
         """Send one request and read the whole answer.

@@ -1,6 +1,6 @@
 """Strictly-typed wrappers for rich_click's partially-typed decorators.
 
-rich_click ships ``py.typed``, but its ``option`` and ``version_option``
+rich_click ships ``py.typed``, but its ``option``, ``argument`` and ``version_option``
 decorators are typed with a partially-unknown return, so the strict type checker
 reports ``reportUnknownMemberType`` at every call site. click's own decorators
 are fully typed, but they default the parameter class to ``click.Option`` rather
@@ -34,6 +34,7 @@ class _RichClickDecorators(Protocol):
     """rich_click's decorator surface, declared with complete types."""
 
     option: Callable[..., _CommandDecorator]
+    argument: Callable[..., _CommandDecorator]
     version_option: Callable[..., _CommandDecorator]
 
 
@@ -47,9 +48,14 @@ def option(*param_decls: str, **attrs: Any) -> _CommandDecorator:
     return _click.option(*param_decls, **attrs)
 
 
+def argument(*param_decls: str, **attrs: Any) -> _CommandDecorator:
+    """Typed wrapper over :func:`rich_click.argument`. See module docstring."""
+    return _click.argument(*param_decls, **attrs)
+
+
 def version_option(*param_decls: str, **attrs: Any) -> _CommandDecorator:
     """Typed wrapper over :func:`rich_click.version_option`. See module docstring."""
     return _click.version_option(*param_decls, **attrs)
 
 
-__all__ = ["option", "version_option"]
+__all__ = ["argument", "option", "version_option"]
