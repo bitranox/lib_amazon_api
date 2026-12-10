@@ -367,6 +367,19 @@ def test_the_limiter_reports_the_rate_a_header_set(clock: FakeClock) -> None:
     assert limiter.rate_of(identity, SPEC_POST) == 2.5
 
 
+@pytest.mark.os_agnostic
+def test_one_operation_id_on_two_methods_gets_two_buckets(clock: FakeClock) -> None:
+    limiter = RateLimiter(clock=clock)
+    identity = CallerIdentity(application="app", partner="SELLER1", region="EU")
+    slow = OperationSpec(api="shipping", operation_id="link", method="POST", path="/l", rate_limit=RateLimitSpec(rate=1.0, burst=1, source=RateSource.MODEL))
+    fast = OperationSpec(api="shipping", operation_id="link", method="PUT", path="/l", rate_limit=RateLimitSpec(rate=80.0, burst=100, source=RateSource.MODEL))
+
+    waits = [limiter.acquire(identity, slow), limiter.acquire(identity, fast), limiter.acquire(identity, fast)]
+
+    assert waits == [0.0, 0.0, 0.0]
+    assert (limiter.rate_of(identity, slow), limiter.rate_of(identity, fast)) == (1.0, 80.0)
+
+
 SPEC_APP_WIDE = OperationSpec(
     api="test_api",
     operation_id="listThings",

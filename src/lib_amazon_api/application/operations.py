@@ -60,8 +60,13 @@ class OperationSpec:
 
     @property
     def key(self) -> str:
-        """``<api>.<operation_id>``, unique across every generated client."""
-        return f"{self.api}.{self.operation_id}"
+        """``<api>.<operation_id>.<method>``, unique across every generated client.
+
+        The method is part of the key because one model file can use an operationId twice:
+        shippingV2 ``linkCarrierAccount`` is a PUT at 80 requests per second and a POST at 5, and
+        each needs its own bucket.
+        """
+        return f"{self.api}.{self.operation_id}.{self.method}"
 
 
 @dataclass(frozen=True, slots=True)
