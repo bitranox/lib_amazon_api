@@ -242,10 +242,11 @@ layers = [
 ]
 
 [[tool.importlinter.contracts]]
-name = "SP-API client layers: generated clients over application over domain"
+name = "SP-API client layers: composition over adapters, config and generated clients over application over domain"
 type = "layers"
 layers = [
-  "lib_amazon_api.apis",
+  "lib_amazon_api.composition",
+  "lib_amazon_api.adapters | lib_amazon_api.apis | lib_amazon_api.config",
   "lib_amazon_api.application",
   "lib_amazon_api.domain",
 ]

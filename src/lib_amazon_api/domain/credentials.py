@@ -19,6 +19,7 @@ __all__ = [
     "AccessToken",
     "GrantlessScope",
     "LwaCredentials",
+    "LwaGrant",
 ]
 
 _REDACTED = "'***'"
@@ -101,6 +102,40 @@ class LwaCredentials:
             return f"{self.client_id}:scope:{scope.value}"
         digest = hashlib.sha256((self.refresh_token or "").encode("utf-8")).hexdigest()[:16]
         return f"{self.client_id}:refresh:{digest}"
+
+
+@dataclass(frozen=True, slots=True)
+class LwaGrant:
+    """What a token request asks for: the credentials and the grant.
+
+    Its repr is safe: :class:`LwaCredentials` redacts its own secrets.
+
+    Attributes:
+        credentials: The application's credentials.
+        scope: The grantless scope (``client_credentials`` grant), or None for the
+            ``refresh_token`` grant, which then needs ``credentials.refresh_token``.
+
+    Examples:
+        >>> grant = LwaGrant(LwaCredentials(client_id="cid", client_secret="sec", refresh_token="tok"))
+        >>> grant.cache_key.startswith("lwa:cid:refresh:")
+        True
+        >>> LwaGrant(LwaCredentials(client_id="cid", client_secret="sec"))
+        Traceback (most recent call last):
+        ...
+        ValueError: the refresh_token grant needs a refresh_token; give one or choose a grantless scope
+    """
+
+    credentials: LwaCredentials
+    scope: GrantlessScope | None = None
+
+    def __post_init__(self) -> None:
+        if self.scope is None and self.credentials.refresh_token is None:
+            raise ValueError("the refresh_token grant needs a refresh_token; give one or choose a grantless scope")
+
+    @property
+    def cache_key(self) -> str:
+        """A key naming this grant without any secret, for the token cache."""
+        return "lwa:" + self.credentials.cache_identity(self.scope)
 
 
 @dataclass(frozen=True, slots=True, repr=False, eq=False)

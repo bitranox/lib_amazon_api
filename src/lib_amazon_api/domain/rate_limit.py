@@ -129,6 +129,18 @@ class TokenBucket:
             return 0.0
         return (1.0 - self._tokens) / self._rate
 
+    def available_in(self, *, now: float) -> float:
+        """Return the seconds until a token is available, without taking one.
+
+        Args:
+            now: The current monotonic time in seconds.
+
+        Returns:
+            0.0 when a token is available now.
+        """
+        self._refill(now)
+        return 0.0 if self._tokens >= 1.0 else (1.0 - self._tokens) / self._rate
+
     def set_rate(self, rate: float, *, now: float) -> None:
         """Change the refill rate, keeping the tokens earned so far.
 

@@ -1,0 +1,104 @@
+"""A token cache in one JSON file, shared by processes through a file lock.
+
+Implements :class:`~lib_amazon_api.application.ports.TokenCache` as in lib_shopify_graphql
+(adapters/cache_json.py), with two changes: the file is written to a temporary file created
+with mode 0600 and renamed into place, so it is never readable by others, not even for the
+moment between a write and a chmod; and a storage failure of any kind is a cache miss, never an
+error, because the token can always be fetched again.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import os
+from typing import TYPE_CHECKING
+
+from filelock import FileLock, Timeout
+
+from .wire import parse_json_object
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+__all__ = ["JsonFileTokenCache"]
+
+logger = logging.getLogger(__name__)
+
+_FILE_MODE = 0o600
+_DIR_MODE = 0o700
+_STORAGE_ERRORS = (Timeout, OSError, ValueError)
+
+
+class JsonFileTokenCache:
+    """Stores string values by key in one JSON object file.
+
+    Examples:
+        >>> import tempfile
+        >>> from pathlib import Path
+        >>> cache = JsonFileTokenCache(Path(tempfile.mkdtemp()) / "tokens.json")
+        >>> cache.set("k", "v")
+        >>> cache.get("k"), cache.get("other")
+        ('v', None)
+    """
+
+    def __init__(self, path: Path, *, lock_timeout: float = 10.0) -> None:
+        """Create the cache; the file and its directory appear on the first write.
+
+        Args:
+            path: The JSON file.
+            lock_timeout: Seconds to wait for the lock before treating the call as a miss.
+        """
+        self.path = path
+        self._lock = FileLock(path.with_name(path.name + ".lock"), timeout=lock_timeout)
+
+    def get(self, key: str) -> str | None:
+        """Return the value stored under ``key``, or None (also when the file cannot be read)."""
+        try:
+            with self._lock:
+                return self._read().get(key)
+        except _STORAGE_ERRORS as exc:
+            logger.debug("token cache read failed: %s", type(exc).__name__)
+            return None
+
+    def set(self, key: str, value: str) -> None:
+        """Store ``value`` under ``key``; a storage failure is logged and ignored."""
+        self._update(key, value)
+
+    def delete(self, key: str) -> None:
+        """Remove ``key``; a storage failure is logged and ignored."""
+        self._update(key, None)
+
+    def _update(self, key: str, value: str | None) -> None:
+        try:
+            with self._lock:
+                data = self._read()
+                if value is None:
+                    if data.pop(key, None) is None:
+                        return
+                else:
+                    data[key] = value
+                self._write(data)
+        except _STORAGE_ERRORS as exc:
+            logger.debug("token cache write failed: %s", type(exc).__name__)
+
+    def _read(self) -> dict[str, str]:
+        try:
+            raw = self.path.read_bytes()
+        except FileNotFoundError:
+            return {}
+        # A damaged file reads as empty and is replaced by the next write.
+        loaded = parse_json_object(raw) or {}
+        return {key: value for key, value in loaded.items() if isinstance(value, str)}
+
+    def _write(self, data: dict[str, str]) -> None:
+        self.path.parent.mkdir(parents=True, exist_ok=True, mode=_DIR_MODE)
+        temporary = self.path.with_name(f".{self.path.name}.{os.getpid()}.tmp")
+        flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC | getattr(os, "O_BINARY", 0)
+        descriptor = os.open(temporary, flags, _FILE_MODE)
+        try:
+            with os.fdopen(descriptor, "wb") as sink:
+                sink.write(json.dumps(data, sort_keys=True).encode("utf-8"))
+            temporary.replace(self.path)
+        finally:
+            temporary.unlink(missing_ok=True)

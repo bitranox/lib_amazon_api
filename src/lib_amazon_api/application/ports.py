@@ -16,11 +16,10 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Protocol
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
     from datetime import datetime
 
     from ..domain.credentials import AccessToken
-    from .operations import OperationRequest, RawResponse
+    from .operations import HttpRequest, OperationRequest, RawResponse
 
 __all__ = [
     "AccessTokenSource",
@@ -96,29 +95,18 @@ class TokenCache(Protocol):
 class HttpSender(Protocol):
     """Performs one HTTP exchange and returns its answer, whatever the status."""
 
-    def send(
-        self,
-        *,
-        method: str,
-        url: str,
-        headers: Mapping[str, str],
-        body: bytes | None,
-        query: tuple[tuple[str, str], ...] = (),
-    ) -> RawResponse:
+    def send(self, request: HttpRequest, *, operation: str) -> RawResponse:
         """Send one request and read the whole answer.
 
         Args:
-            method: HTTP method.
-            url: Absolute URL without the query string.
-            headers: Request headers.
-            body: Request body, or None.
-            query: Query parameters in order.
+            request: The request.
+            operation: The operation id (or ``lwa-token``), named in a timeout or network error.
 
         Returns:
             The answer, any status.
 
         Raises:
             lib_amazon_api.domain.errors.RequestTimeoutError: No complete answer in time.
-            OSError: The connection failed.
+            lib_amazon_api.domain.errors.NetworkError: The connection failed.
         """
         ...

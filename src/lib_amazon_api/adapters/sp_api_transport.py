@@ -1,0 +1,245 @@
+"""The SP-API transport: rate limit, access token, headers, retries and typed errors.
+
+Implements :class:`~lib_amazon_api.application.ports.OperationTransport`, the only thing the
+generated clients call. One call goes:
+
+1. wait for the rate limiter;
+2. take the access token (the provider refreshes it when needed);
+3. send with ``x-amz-access-token``, ``x-amz-date`` and the required ``user-agent``, under the
+   sender's hard deadline (a timeout is never retried: the deadline is the caller's budget);
+4. a 2xx answer is returned; a ``x-amzn-RateLimit-Limit`` header on it adjusts the bucket;
+5. a 401 or 403 drops the token and is tried once more with a new one, then raises
+   :class:`~lib_amazon_api.domain.errors.AuthenticationError`;
+6. a 429 empties the bucket and is retried with backoff; a 5xx is retried the same way, but
+   only for an idempotent method (Amazon sends neither ``Retry-After`` nor a rate header with a
+   429, sp-api-facts.md section 4);
+7. anything else raises :class:`~lib_amazon_api.domain.errors.ApiError` with Amazon's errors.
+
+The backoff before retry ``n`` (1-based) is "equal jitter": half of
+``min(cap, base * 2**(n-1))`` plus a random share of the other half.
+"""
+
+from __future__ import annotations
+
+import platform
+import random
+from dataclasses import dataclass, field
+from typing import TYPE_CHECKING
+
+from ..application.operations import HttpRequest
+from ..domain.errors import ApiError, ApiErrorDetail, AuthenticationError, ThrottledError
+from .wire import SpApiErrorBody, parse_or_none
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from ..application.operations import OperationRequest, RawResponse
+    from ..application.ports import AccessTokenSource, Clock, HttpSender
+    from .rate_limiter import CallerIdentity, RateLimiter
+
+__all__ = [
+    "RetryPolicy",
+    "SpApiTransport",
+    "TransportTarget",
+    "build_user_agent",
+]
+
+_DATE_FORMAT = "%Y%m%dT%H%M%SZ"
+_USER_AGENT_LIMIT = 500
+_HTTP_THROTTLED = 429
+_HTTP_SERVER_ERROR = 500
+_HTTP_SUCCESS_RANGE = range(200, 300)
+_AUTH_STATUSES = frozenset({401, 403})
+
+
+def build_user_agent(*, library_version: str, application: str | None = None) -> str:
+    """Return the ``user-agent`` the SP-API requires, at most 500 characters.
+
+    Amazon asks for ``AppName/AppVersion (Language=LanguageName/LanguageVersion; Platform=...)``
+    (sp-api-facts.md section 2). The library names itself; an application name, when given,
+    goes in front.
+
+    Args:
+        library_version: This library's version.
+        application: ``Name/Version`` of the application using the library, or None.
+
+    Returns:
+        The header value.
+
+    Examples:
+        >>> build_user_agent(library_version="1.0", application="MyTool/2.1").startswith("MyTool/2.1 lib_amazon_api/1.0 (Language=Python/")
+        True
+    """
+    own = f"lib_amazon_api/{library_version} (Language=Python/{platform.python_version()}; Platform={platform.system()}/{platform.release()})"
+    text = f"{application.strip()} {own}" if application and application.strip() else own
+    # Control characters would break the header line; the limit is Amazon's.
+    cleaned = "".join(char if char.isprintable() and char.isascii() else " " for char in text)
+    return cleaned[:_USER_AGENT_LIMIT]
+
+
+@dataclass(frozen=True, slots=True)
+class RetryPolicy:
+    """How often and how patiently throttled and failed calls are retried.
+
+    Attributes:
+        max_retries: Retries after the first attempt (0 sends once).
+        backoff_base: Seconds of the first backoff step.
+        backoff_cap: Longest backoff step, in seconds.
+        jitter: Returns a number in [0, 1) that spreads each wait; tests pass a fixed one.
+
+    Examples:
+        >>> RetryPolicy(max_retries=3, backoff_base=1.0, backoff_cap=4.0).step(3)
+        4.0
+    """
+
+    max_retries: int = 4
+    backoff_base: float = 1.0
+    backoff_cap: float = 30.0
+    jitter: Callable[[], float] = field(default=random.random, compare=False)
+
+    def __post_init__(self) -> None:
+        if self.max_retries < 0:
+            raise ValueError(f"max_retries must be 0 or more, got {self.max_retries}")
+        if not 0 < self.backoff_base <= self.backoff_cap:
+            raise ValueError("backoff_base must be above 0 and at most backoff_cap")
+
+    def step(self, retry: int) -> float:
+        """Return the full backoff step before retry ``retry`` (1-based), before jitter."""
+        return min(self.backoff_cap, self.backoff_base * 2 ** (retry - 1))
+
+
+def _errors(body: bytes) -> tuple[ApiErrorDetail, ...]:
+    parsed = parse_or_none(SpApiErrorBody, body)
+    if parsed is None:
+        return ()
+    return tuple(ApiErrorDetail(code=entry.code, message=entry.message, details=entry.details) for entry in parsed.errors)
+
+
+@dataclass(frozen=True, slots=True)
+class TransportTarget:
+    """Where and as whom the transport sends.
+
+    Attributes:
+        endpoint: Base URL, for example ``https://sellingpartnerapi-eu.amazon.com``.
+        identity: Who calls (for the rate limiter).
+        user_agent: The ``user-agent`` header value.
+        retry: The retry policy.
+    """
+
+    endpoint: str
+    identity: CallerIdentity
+    user_agent: str
+    retry: RetryPolicy = field(default_factory=RetryPolicy)
+
+
+@dataclass(slots=True)
+class _Attempts:
+    sent: int = 0
+    retries: int = 0
+    auth_retried: bool = False
+
+
+class SpApiTransport:
+    """Sends generated operation calls to one SP-API endpoint for one caller."""
+
+    def __init__(
+        self,
+        *,
+        target: TransportTarget,
+        sender: HttpSender,
+        tokens: AccessTokenSource,
+        limiter: RateLimiter,
+        clock: Clock,
+    ) -> None:
+        """Create the transport.
+
+        Args:
+            target: Endpoint, caller identity, user agent and retry policy.
+            sender: Performs one HTTP exchange under the deadline.
+            tokens: Hands out the access token.
+            limiter: The process's rate limiter.
+            clock: Supplies the date header and sleeps between retries.
+        """
+        self._endpoint = target.endpoint.rstrip("/")
+        self._identity = target.identity
+        self._user_agent = target.user_agent
+        self._retry = target.retry
+        self._sender = sender
+        self._tokens = tokens
+        self._limiter = limiter
+        self._clock = clock
+
+    def call(self, request: OperationRequest) -> RawResponse:
+        """Send ``request`` and return its 2xx answer.
+
+        Args:
+            request: The encoded call.
+
+        Returns:
+            The 2xx answer.
+
+        Raises:
+            AuthenticationError: The token was refused twice, or LWA refused the credentials.
+            ThrottledError: Still throttled after every retry.
+            ApiError: Any other error status.
+            lib_amazon_api.domain.errors.RequestTimeoutError: No answer within the deadline.
+            lib_amazon_api.domain.errors.NetworkError: The connection failed.
+        """
+        attempts = _Attempts()
+        while True:
+            response = self._send_once(request)
+            attempts.sent += 1
+            if response.status in _HTTP_SUCCESS_RANGE:
+                return response
+            self._handle_failure(request, response, attempts)
+
+    def _send_once(self, request: OperationRequest) -> RawResponse:
+        spec = request.spec
+        self._limiter.acquire(self._identity, spec)
+        token = self._tokens.access_token()
+        headers = {
+            **request.headers,
+            "x-amz-access-token": token.value,
+            "x-amz-date": self._clock.now().strftime(_DATE_FORMAT),
+            "user-agent": self._user_agent,
+            "accept": "application/json",
+        }
+        if request.body is not None:
+            headers["content-type"] = "application/json"
+        http_request = HttpRequest(method=spec.method, url=self._endpoint + request.path, headers=headers, body=request.body, query=request.query)
+        response = self._sender.send(http_request, operation=spec.operation_id)
+        self._limiter.observe_rate(self._identity, spec, response.header("x-amzn-ratelimit-limit"))
+        return response
+
+    def _handle_failure(self, request: OperationRequest, response: RawResponse, attempts: _Attempts) -> None:
+        """Return when the call should be sent again; raise otherwise."""
+        spec = request.spec
+        errors = _errors(response.body)
+        request_id = response.header("x-amzn-requestid")
+        if response.status in _AUTH_STATUSES:
+            self._tokens.invalidate()
+            if not attempts.auth_retried:
+                attempts.auth_retried = True
+                return
+            raise AuthenticationError(
+                f"{spec.operation_id} answered HTTP {response.status}: the access token was refused",
+                status=response.status,
+                errors=errors,
+            )
+        if response.status == _HTTP_THROTTLED:
+            self._limiter.throttled(self._identity, spec)
+            if self._backoff(attempts):
+                return
+            raise ThrottledError(operation=spec.operation_id, attempts=attempts.sent, errors=errors, request_id=request_id)
+        if response.status >= _HTTP_SERVER_ERROR and spec.idempotent and self._backoff(attempts):
+            return
+        raise ApiError(status=response.status, operation=spec.operation_id, errors=errors, request_id=request_id)
+
+    def _backoff(self, attempts: _Attempts) -> bool:
+        """Sleep before the next retry and return True, or return False when none is left."""
+        if attempts.retries >= self._retry.max_retries:
+            return False
+        attempts.retries += 1
+        step = self._retry.step(attempts.retries)
+        self._clock.sleep(step / 2 + self._retry.jitter() * step / 2)
+        return True

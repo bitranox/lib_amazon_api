@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
-from .operations import IDEMPOTENT_METHODS, OperationRequest, OperationSpec, RawResponse
+from .operations import IDEMPOTENT_METHODS, HttpRequest, OperationRequest, OperationSpec, RawResponse
 from .ports import AccessTokenSource, Clock, HttpSender, OperationTransport, TokenCache
 
 __all__ = [
     "IDEMPOTENT_METHODS",
     "AccessTokenSource",
     "Clock",
+    "HttpRequest",
     "HttpSender",
     "OperationRequest",
     "OperationSpec",

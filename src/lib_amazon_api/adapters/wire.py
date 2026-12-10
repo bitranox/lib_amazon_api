@@ -1,0 +1,85 @@
+"""Boundary models for the JSON the adapters read: LWA answers, SP-API error bodies, cache entries.
+
+Each is parsed once with :func:`parse_or_none`; a body that does not match is None, never an
+exception, because every caller has a defined fallback (no error details, a cache miss).
+"""
+
+from __future__ import annotations
+
+from typing import TypeVar
+
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, JsonValue, StrictFloat, StrictInt, TypeAdapter, ValidationError
+
+__all__ = [
+    "CachedToken",
+    "LwaAnswer",
+    "SpApiErrorBody",
+    "SpApiErrorEntry",
+    "parse_json_object",
+    "parse_or_none",
+]
+
+_M = TypeVar("_M", bound=BaseModel)
+_OBJECT = TypeAdapter(dict[str, JsonValue])
+
+
+class _Tolerant(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="ignore")
+
+
+class LwaAnswer(_Tolerant):
+    """A Login with Amazon token answer, success or refusal."""
+
+    access_token: str | None = None
+    expires_in: StrictInt | StrictFloat | None = Field(default=None, gt=0)
+    error: str | None = None
+    error_description: str | None = None
+
+
+class SpApiErrorEntry(_Tolerant):
+    """One entry of an SP-API ``errors`` list."""
+
+    code: str = ""
+    message: str = ""
+    details: str | None = None
+
+
+class SpApiErrorBody(_Tolerant):
+    """An SP-API error answer: ``{"errors": [...]}``."""
+
+    errors: list[SpApiErrorEntry] = Field(default_factory=list[SpApiErrorEntry])
+
+
+class CachedToken(_Tolerant):
+    """An access token as the token cache stores it."""
+
+    access_token: str = Field(min_length=1)
+    expires_at: AwareDatetime
+
+
+def parse_or_none(model: type[_M], body: bytes | str) -> _M | None:
+    """Return ``body`` parsed as ``model``, or None when it is not JSON of that shape.
+
+    Examples:
+        >>> parse_or_none(SpApiErrorBody, b'{"errors": [{"code": "X", "message": "m"}]}').errors[0].code
+        'X'
+        >>> parse_or_none(SpApiErrorBody, b"<html>") is None
+        True
+    """
+    try:
+        return model.model_validate_json(body)
+    except ValidationError:
+        return None
+
+
+def parse_json_object(body: bytes) -> dict[str, JsonValue] | None:
+    """Return ``body`` as a JSON object, or None when it is not one.
+
+    Examples:
+        >>> parse_json_object(b'{"a": 1}'), parse_json_object(b"[1]")
+        ({'a': 1}, None)
+    """
+    try:
+        return _OBJECT.validate_json(body)
+    except ValidationError:
+        return None

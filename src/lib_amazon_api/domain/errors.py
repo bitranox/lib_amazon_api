@@ -9,6 +9,7 @@ caller can catch them all at once or tell them apart:
   Amazon's ``errors`` list.
 - :class:`ThrottledError`: the SP-API kept answering 429 until the retry budget ran out.
 - :class:`RequestTimeoutError`: no complete answer arrived within the per-call deadline.
+- :class:`NetworkError`: the connection failed before an answer arrived.
 
 No message carries an access token, a refresh token or a client secret: messages are built
 only from the status, the operation name and the error codes and messages Amazon returned.
@@ -23,6 +24,7 @@ __all__ = [
     "ApiError",
     "ApiErrorDetail",
     "AuthenticationError",
+    "NetworkError",
     "RequestTimeoutError",
     "ThrottledError",
 ]
@@ -145,3 +147,21 @@ class RequestTimeoutError(AmazonApiError, TimeoutError):
         super().__init__(f"{operation} got no complete answer within {timeout:g} seconds")
         self.operation = operation
         self.timeout = timeout
+
+
+class NetworkError(AmazonApiError, ConnectionError):
+    """The connection failed (refused, reset, TLS or DNS failure) before an answer arrived.
+
+    It is also a builtin :class:`ConnectionError` (an :class:`OSError`).
+
+    Attributes:
+        operation: The operation id, or ``token`` for a Login with Amazon request.
+
+    Examples:
+        >>> isinstance(NetworkError(operation="getCatalogItem", reason="connection refused"), OSError)
+        True
+    """
+
+    def __init__(self, *, operation: str, reason: str) -> None:
+        super().__init__(f"{operation} failed before an answer arrived: {reason}")
+        self.operation = operation

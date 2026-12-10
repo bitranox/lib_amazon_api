@@ -1,0 +1,391 @@
+"""The transport against real local sockets: LWA tokens, deadline, retries, rate limits, errors.
+
+Every test builds the transport the way production does (:func:`create_transport`) and points
+its two URLs at local fake servers; only the clock, the backoff jitter and the rate limiter are
+handed in, through the overrides the composition offers for that.
+"""
+
+from __future__ import annotations
+
+import json
+import socket
+import time
+import urllib.parse
+from typing import TYPE_CHECKING, Any
+
+import pytest
+from sp_api_fakes import FakeClock, FakeServer, Recorded, Reply, Silent, Trickle, running_server
+
+from lib_amazon_api.adapters.rate_limiter import CallerIdentity, RateLimiter
+from lib_amazon_api.apis._runtime import UnexpectedResponseError
+from lib_amazon_api.apis.catalog_items_2022_04_01 import CatalogItemsClient
+from lib_amazon_api.application.operations import OperationRequest, OperationSpec
+from lib_amazon_api.composition import TransportOverrides, create_transport
+from lib_amazon_api.config import AmazonSettings, ConfigurationError
+from lib_amazon_api.domain import (
+    ApiError,
+    AuthenticationError,
+    GrantlessScope,
+    NetworkError,
+    RateLimitSpec,
+    RateSource,
+    RequestTimeoutError,
+    ThrottledError,
+)
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
+    from pathlib import Path
+
+    from lib_amazon_api.adapters.sp_api_transport import SpApiTransport
+
+CLIENT_SECRET = "client-secret-for-tests"
+REFRESH_TOKEN = "Atzr|refresh-token-for-tests"
+ITEM = {"asin": "B000TEST01"}
+DEADLINE = 1.0
+# Thread start-up and a loaded CI host add a little to every measured wait.
+DEADLINE_SLACK = 1.5
+
+
+class TokenIssuer:
+    """Answers LWA token requests with numbered tokens, or with a scripted refusal."""
+
+    def __init__(self, *, expires_in: int = 3600) -> None:
+        self.expires_in = expires_in
+        self.issued = 0
+        self.refusal: Reply | None = None
+
+    def __call__(self, request: Recorded) -> Reply:
+        if self.refusal is not None:
+            return self.refusal
+        self.issued += 1
+        return Reply(body=json.dumps({"access_token": f"Atza|token-{self.issued}", "token_type": "bearer", "expires_in": self.expires_in}).encode())
+
+
+@pytest.fixture
+def issuer() -> TokenIssuer:
+    return TokenIssuer()
+
+
+@pytest.fixture
+def lwa(issuer: TokenIssuer) -> Iterator[FakeServer]:
+    with running_server(issuer) as server:
+        yield server
+
+
+@pytest.fixture
+def clock() -> FakeClock:
+    return FakeClock()
+
+
+def _settings(**changes: Any) -> AmazonSettings:
+    base: dict[str, Any] = {
+        "client_id": "amzn1.application-oa2-client.test",
+        "client_secret": CLIENT_SECRET,
+        "refresh_token": REFRESH_TOKEN,
+        "region": "EU",
+        "seller_id": "SELLER1",
+        "token_cache": {"enabled": False},
+        "http": {"request_timeout": DEADLINE, "lwa_timeout": DEADLINE, "max_retries": 2, "backoff_base": 1.0, "backoff_cap": 8.0},
+    }
+    return AmazonSettings.model_validate(base | changes)
+
+
+def _transport(
+    sp: FakeServer, lwa: FakeServer, clock: FakeClock, *, settings: AmazonSettings | None = None, scope: GrantlessScope | None = None
+) -> SpApiTransport:
+    overrides = TransportOverrides(
+        endpoint=sp.url,
+        lwa_url=lwa.url + "/auth/o2/token",
+        clock=clock,
+        jitter=lambda: 0.0,
+        limiter=RateLimiter(clock=clock),
+    )
+    return create_transport(settings or _settings(), scope=scope, overrides=overrides)
+
+
+def _catalog(sp: FakeServer, lwa: FakeServer, clock: FakeClock, **kwargs: Any) -> CatalogItemsClient:
+    return CatalogItemsClient(_transport(sp, lwa, clock, **kwargs))
+
+
+def _ok(body: object = ITEM, headers: dict[str, str] | None = None) -> Reply:
+    return Reply(body=json.dumps(body).encode(), headers=headers or {})
+
+
+def _form(request: Recorded) -> dict[str, str]:
+    return dict(urllib.parse.parse_qsl(request.body.decode()))
+
+
+SPEC_POST = OperationSpec(
+    api="test_api",
+    operation_id="createThing",
+    method="POST",
+    path="/things",
+    rate_limit=RateLimitSpec(rate=10.0, burst=10, source=RateSource.MODEL),
+)
+
+
+@pytest.mark.os_agnostic
+def test_a_call_carries_the_token_date_and_user_agent(lwa: FakeServer, clock: FakeClock) -> None:
+    with running_server([_ok()]) as sp:
+        _catalog(sp, lwa, clock).get_catalog_item(asin="B000TEST01", marketplace_ids=["A1PA6795UKMFR9"])
+
+        sent = sp.requests[0]
+        assert sent.headers["x-amz-access-token"] == "Atza|token-1"
+        assert sent.headers["x-amz-date"] == "20260101T000000Z"
+        assert sent.headers["user-agent"].startswith("lib_amazon_api/")
+        assert "Language=Python/" in sent.headers["user-agent"]
+        assert (sent.path, sent.query) == ("/catalog/2022-04-01/items/B000TEST01", [("marketplaceIds", "A1PA6795UKMFR9")])
+
+
+@pytest.mark.os_agnostic
+def test_the_refresh_token_grant_is_posted_form_encoded(lwa: FakeServer, clock: FakeClock) -> None:
+    with running_server([_ok()]) as sp:
+        _catalog(sp, lwa, clock).get_catalog_item(asin="B000TEST01", marketplace_ids=["X"])
+
+    request = lwa.requests[0]
+    assert (request.method, request.path) == ("POST", "/auth/o2/token")
+    assert request.headers["content-type"].startswith("application/x-www-form-urlencoded")
+    assert _form(request) == {
+        "grant_type": "refresh_token",
+        "refresh_token": REFRESH_TOKEN,
+        "client_id": "amzn1.application-oa2-client.test",
+        "client_secret": CLIENT_SECRET,
+    }
+
+
+@pytest.mark.os_agnostic
+def test_a_grantless_scope_uses_client_credentials(lwa: FakeServer, clock: FakeClock) -> None:
+    with running_server([_ok()]) as sp:
+        _catalog(sp, lwa, clock, scope=GrantlessScope.NOTIFICATIONS).get_catalog_item(asin="A", marketplace_ids=["X"])
+
+    form = _form(lwa.requests[0])
+    assert (form["grant_type"], form["scope"]) == ("client_credentials", "sellingpartnerapi::notifications")
+    assert "refresh_token" not in form
+
+
+@pytest.mark.os_agnostic
+def test_a_token_is_reused_until_the_refresh_margin(lwa: FakeServer, issuer: TokenIssuer, clock: FakeClock) -> None:
+    issuer.expires_in = 600
+    settings = _settings(token_cache={"enabled": False, "refresh_margin": 120})
+    with running_server([_ok(), _ok(), _ok()]) as sp:
+        catalog = _catalog(sp, lwa, clock, settings=settings)
+        catalog.get_catalog_item(asin="A", marketplace_ids=["X"])
+        clock.advance(470)
+        catalog.get_catalog_item(asin="A", marketplace_ids=["X"])
+        clock.advance(20)
+        catalog.get_catalog_item(asin="A", marketplace_ids=["X"])
+
+        tokens = [request.headers["x-amz-access-token"] for request in sp.requests]
+    assert tokens == ["Atza|token-1", "Atza|token-1", "Atza|token-2"]
+
+
+@pytest.mark.os_agnostic
+def test_the_token_file_cache_spares_a_second_process_the_token_request(lwa: FakeServer, clock: FakeClock, tmp_path: Path) -> None:
+    settings = _settings(token_cache={"enabled": True, "path": str(tmp_path / "cache" / "tokens.json")})
+    with running_server([_ok(), _ok()]) as sp:
+        _catalog(sp, lwa, clock, settings=settings).get_catalog_item(asin="A", marketplace_ids=["X"])
+        _catalog(sp, lwa, clock, settings=settings).get_catalog_item(asin="A", marketplace_ids=["X"])
+
+        assert [request.headers["x-amz-access-token"] for request in sp.requests] == ["Atza|token-1", "Atza|token-1"]
+    assert len(lwa.requests) == 1
+    stored = (tmp_path / "cache" / "tokens.json").read_text(encoding="utf-8")
+    assert REFRESH_TOKEN not in stored
+    assert CLIENT_SECRET not in stored
+
+
+@pytest.mark.os_posix
+def test_the_token_file_is_readable_by_its_owner_only(lwa: FakeServer, clock: FakeClock, tmp_path: Path) -> None:
+    path = tmp_path / "tokens.json"
+    with running_server([_ok()]) as sp:
+        _catalog(sp, lwa, clock, settings=_settings(token_cache={"enabled": True, "path": str(path)})).get_catalog_item(asin="A", marketplace_ids=["X"])
+
+    assert path.stat().st_mode & 0o777 == 0o600
+
+
+@pytest.mark.os_agnostic
+def test_a_refused_token_request_names_lwa_s_reason_and_no_secret(lwa: FakeServer, issuer: TokenIssuer, clock: FakeClock) -> None:
+    issuer.refusal = Reply(status=400, body=b'{"error":"invalid_grant","error_description":"The request has an invalid grant parameter"}')
+    with running_server([]) as sp:
+        with pytest.raises(AuthenticationError, match="invalid_grant: The request has an invalid grant parameter") as caught:
+            _catalog(sp, lwa, clock).get_catalog_item(asin="A", marketplace_ids=["X"])
+
+        assert sp.requests == []
+    assert REFRESH_TOKEN not in str(caught.value)
+    assert CLIENT_SECRET not in str(caught.value)
+
+
+@pytest.mark.os_agnostic
+def test_a_refused_access_token_is_replaced_once(lwa: FakeServer, clock: FakeClock) -> None:
+    with running_server([Reply(status=403, body=b'{"errors":[{"code":"Unauthorized","message":"expired"}]}'), _ok()]) as sp:
+        _catalog(sp, lwa, clock).get_catalog_item(asin="A", marketplace_ids=["X"])
+
+        assert [request.headers["x-amz-access-token"] for request in sp.requests] == ["Atza|token-1", "Atza|token-2"]
+
+
+@pytest.mark.os_agnostic
+def test_a_token_refused_twice_raises_an_authentication_error(lwa: FakeServer, clock: FakeClock) -> None:
+    denied = Reply(status=401, body=b'{"errors":[{"code":"Unauthorized","message":"Access to requested resource is denied."}]}')
+    with running_server([denied, denied, _ok()]) as sp:
+        with pytest.raises(AuthenticationError, match="getCatalogItem answered HTTP 401") as caught:
+            _catalog(sp, lwa, clock).get_catalog_item(asin="A", marketplace_ids=["X"])
+
+        assert len(sp.requests) == 2
+    assert caught.value.errors[0].code == "Unauthorized"
+    assert "Atza|" not in str(caught.value)
+
+
+@pytest.mark.os_agnostic
+@pytest.mark.parametrize("behaviour", [Silent(), Trickle(interval=0.2)], ids=["silent", "trickling"])
+def test_the_deadline_bounds_a_peer_that_never_finishes(lwa: FakeServer, clock: FakeClock, behaviour: Silent | Trickle) -> None:
+    with running_server([behaviour]) as sp:
+        catalog = _catalog(sp, lwa, clock)
+        start = time.perf_counter()
+
+        with pytest.raises(RequestTimeoutError, match="getCatalogItem got no complete answer within 1 seconds"):
+            catalog.get_catalog_item(asin="A", marketplace_ids=["X"])
+
+        elapsed = time.perf_counter() - start
+        assert DEADLINE <= elapsed < DEADLINE + DEADLINE_SLACK
+        assert len(sp.requests) == 1
+
+
+@pytest.mark.os_agnostic
+def test_a_silent_token_endpoint_is_bounded_too(clock: FakeClock) -> None:
+    with running_server([Silent()]) as lwa, running_server([]) as sp:
+        start = time.perf_counter()
+        with pytest.raises(RequestTimeoutError, match="lwa-token"):
+            _catalog(sp, lwa, clock).get_catalog_item(asin="A", marketplace_ids=["X"])
+        assert time.perf_counter() - start < DEADLINE + DEADLINE_SLACK
+
+
+@pytest.mark.os_agnostic
+def test_a_throttled_call_backs_off_and_retries(lwa: FakeServer, clock: FakeClock) -> None:
+    throttled = Reply(status=429, body=b'{"errors":[{"code":"QuotaExceeded","message":"You exceeded your quota."}]}')
+    with running_server([throttled, throttled, _ok()]) as sp:
+        item = _catalog(sp, lwa, clock).get_catalog_item(asin="A", marketplace_ids=["X"])
+
+        assert item.asin == "B000TEST01"
+        assert len(sp.requests) == 3
+    # Jitter 0 gives half of each step: steps 1 s and 2 s; the drained bucket (2/s) has refilled by then.
+    assert clock.sleeps == [0.5, 1.0]
+
+
+@pytest.mark.os_agnostic
+def test_throttling_beyond_the_retry_budget_raises(lwa: FakeServer, clock: FakeClock) -> None:
+    throttled = Reply(status=429, body=b'{"errors":[{"code":"QuotaExceeded","message":"You exceeded your quota."}]}')
+    with running_server([throttled] * 5) as sp:
+        with pytest.raises(ThrottledError, match="QuotaExceeded") as caught:
+            _catalog(sp, lwa, clock).get_catalog_item(asin="A", marketplace_ids=["X"])
+
+        assert len(sp.requests) == 3
+    assert caught.value.attempts == 3
+
+
+@pytest.mark.os_agnostic
+def test_the_backoff_step_is_capped(lwa: FakeServer, clock: FakeClock) -> None:
+    settings = _settings(http={"request_timeout": DEADLINE, "max_retries": 4, "backoff_base": 2.0, "backoff_cap": 5.0})
+    with running_server([Reply(status=429)] * 4 + [_ok()]) as sp:
+        _catalog(sp, lwa, clock, settings=settings).get_catalog_item(asin="A", marketplace_ids=["X"])
+
+    assert clock.sleeps == [1.0, 2.0, 2.5, 2.5]
+
+
+@pytest.mark.os_agnostic
+def test_a_server_error_on_get_is_retried(lwa: FakeServer, clock: FakeClock) -> None:
+    with running_server([Reply(status=503), _ok()]) as sp:
+        _catalog(sp, lwa, clock).get_catalog_item(asin="A", marketplace_ids=["X"])
+
+        assert len(sp.requests) == 2
+
+
+@pytest.mark.os_agnostic
+def test_a_server_error_on_post_is_not_retried_but_a_429_is(lwa: FakeServer, clock: FakeClock) -> None:
+    request = OperationRequest(spec=SPEC_POST, path="/things", body=b"{}")
+    with running_server([Reply(status=429), Reply(status=500, body=b'{"errors":[{"code":"InternalFailure","message":"x"}]}'), _ok()]) as sp:
+        with pytest.raises(ApiError, match="createThing answered HTTP 500: InternalFailure") as caught:
+            _transport(sp, lwa, clock).call(request)
+
+        assert [r.method for r in sp.requests] == ["POST", "POST"]
+        assert sp.requests[0].headers["content-type"] == "application/json"
+    assert caught.value.status == 500
+
+
+@pytest.mark.os_agnostic
+def test_a_client_error_is_raised_with_amazon_s_errors_and_request_id(lwa: FakeServer, clock: FakeClock) -> None:
+    body = b'{"errors":[{"code":"InvalidInput","message":"Invalid input","details":"asin"}]}'
+    with running_server([Reply(status=400, body=body, headers={"x-amzn-RequestId": "req-1"})]) as sp:
+        with pytest.raises(ApiError) as caught:
+            _catalog(sp, lwa, clock).get_catalog_item(asin="A", marketplace_ids=["X"])
+
+        assert len(sp.requests) == 1
+    assert (caught.value.status, caught.value.request_id, caught.value.errors[0].details) == (400, "req-1", "asin")
+
+
+@pytest.mark.os_agnostic
+def test_a_rate_header_moves_the_bucket(lwa: FakeServer, clock: FakeClock) -> None:
+    with running_server([_ok(headers={"x-amzn-RateLimit-Limit": "0.25"}), _ok(), _ok()]) as sp:
+        catalog = _catalog(sp, lwa, clock)
+        for _ in range(3):
+            catalog.get_catalog_item(asin="A", marketplace_ids=["X"])
+
+    # The model's 2 per second would make the third call wait 0.5 s; after the header the
+    # burst of 2 covers two calls and the third waits for one token at 0.25 per second.
+    assert clock.sleeps == [4.0]
+
+
+@pytest.mark.os_agnostic
+def test_without_a_rate_header_the_model_rate_holds(lwa: FakeServer, clock: FakeClock) -> None:
+    with running_server([_ok(), _ok(), _ok()]) as sp:
+        catalog = _catalog(sp, lwa, clock)
+        for _ in range(3):
+            catalog.get_catalog_item(asin="A", marketplace_ids=["X"])
+
+    assert clock.sleeps == [0.5]
+
+
+@pytest.mark.os_agnostic
+def test_the_limiter_reports_the_rate_a_header_set(clock: FakeClock) -> None:
+    limiter = RateLimiter(clock=clock)
+    identity = CallerIdentity(application="app", partner="SELLER1", region="EU")
+
+    limiter.acquire(identity, SPEC_POST)
+    limiter.observe_rate(identity, SPEC_POST, "2.5")
+
+    assert limiter.rate_of(identity, SPEC_POST) == 2.5
+
+
+@pytest.mark.os_agnostic
+def test_a_refused_connection_is_a_network_error(lwa: FakeServer, clock: FakeClock) -> None:
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        port = probe.getsockname()[1]
+    overrides = TransportOverrides(endpoint=f"http://127.0.0.1:{port}", lwa_url=lwa.url, clock=clock, limiter=RateLimiter(clock=clock))
+    # Windows reports a refused loopback connect only after about 2 s of SYN retries, so the
+    # deadline here must be longer than that or the refusal reads as a timeout.
+    settings = _settings(http={"request_timeout": 10.0, "max_retries": 0})
+
+    with pytest.raises(NetworkError, match="getCatalogItem failed before an answer arrived"):
+        CatalogItemsClient(create_transport(settings, overrides=overrides)).get_catalog_item(asin="A", marketplace_ids=["X"])
+
+
+@pytest.mark.os_agnostic
+def test_an_answer_that_does_not_match_the_model_is_refused(lwa: FakeServer, clock: FakeClock) -> None:
+    expected = "getCatalogItem answered with a body that does not match its model: asin"
+    with running_server([_ok({"asin": 5})]) as sp, pytest.raises(UnexpectedResponseError, match=expected):
+        _catalog(sp, lwa, clock).get_catalog_item(asin="A", marketplace_ids=["X"])
+
+
+@pytest.mark.os_agnostic
+@pytest.mark.parametrize("endpoint", ["http://example.com", "ftp://127.0.0.1", "not a url"])
+def test_an_endpoint_override_must_be_https_or_loopback(endpoint: str, clock: FakeClock) -> None:
+    with pytest.raises(ConfigurationError, match="endpoint must be an https URL"):
+        create_transport(_settings(), overrides=TransportOverrides(endpoint=endpoint, clock=clock))
+
+
+@pytest.mark.os_agnostic
+def test_a_transport_needs_a_region_and_credentials() -> None:
+    with pytest.raises(ConfigurationError, match="region"):
+        create_transport(_settings(region=""))
+    with pytest.raises(ConfigurationError, match="client_secret"):
+        create_transport(_settings(client_secret=""))

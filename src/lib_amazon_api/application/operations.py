@@ -18,6 +18,7 @@ if TYPE_CHECKING:
 
 __all__ = [
     "IDEMPOTENT_METHODS",
+    "HttpRequest",
     "OperationRequest",
     "OperationSpec",
     "RawResponse",
@@ -77,6 +78,25 @@ class OperationRequest:
     query: tuple[tuple[str, str], ...] = ()
     headers: Mapping[str, str] = field(default_factory=dict[str, str])
     body: bytes | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class HttpRequest:
+    """One HTTP request as the transport hands it to the sender.
+
+    Attributes:
+        method: The HTTP method.
+        url: The absolute URL without the query string.
+        headers: Every request header.
+        body: The body, or None.
+        query: Query parameters in order.
+    """
+
+    method: str
+    url: str
+    headers: Mapping[str, str] = field(default_factory=dict[str, str])
+    body: bytes | None = None
+    query: tuple[tuple[str, str], ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
