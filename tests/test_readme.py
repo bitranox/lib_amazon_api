@@ -11,6 +11,7 @@ The ``uv`` installation lines are the only lines not run.
 from __future__ import annotations
 
 import json
+import os
 import re
 import runpy
 import shlex
@@ -39,6 +40,7 @@ _ENV_LINE = re.compile(r"^AMAZON__\w+=.*$", re.MULTILINE)
 _TRANSPORT_CALL = "create_transport(settings)"
 _COMMAND = "lib-amazon-api"
 SKU = "SKU-1"
+_ENV_PREFIX = "LIB_AMAZON_API___"
 
 
 def _blocks(language: str) -> list[str]:
@@ -108,6 +110,9 @@ def readers_directory(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterat
         monkeypatch.setenv(name, str(tmp_path / "isolated" / name.lower()))
     for name in ("LIB_LAYERED_CONFIG_ETC", "LIB_LAYERED_CONFIG_MAC_APP_ROOT", "LIB_LAYERED_CONFIG_MAC_HOME_ROOT"):
         monkeypatch.setenv(name, str(tmp_path / "isolated" / name.lower()))
+    # The environment layer outranks the .env: a variable the developer exported would win.
+    for name in [name for name in os.environ if name.startswith(_ENV_PREFIX)]:
+        monkeypatch.delenv(name)
     (env_lines,) = [found for block in _blocks("bash") if (found := _ENV_LINE.findall(block))]
     (tmp_path / ".env").write_text("\n".join(env_lines) + "\n", encoding="utf-8")
     (tmp_path / "listings.json").write_text('{"header": {}, "messages": []}', encoding="utf-8")
@@ -120,6 +125,20 @@ def readers_directory(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterat
 def _overrides(server: FakeServer) -> TransportOverrides:
     clock = FakeClock()
     return TransportOverrides(endpoint=server.url, lwa_url=server.url + "/auth/o2/token", clock=clock, limiter=RateLimiter(clock=clock))
+
+
+@pytest.fixture
+def developer_shell(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A shell that exported its own settings, as a developer trying the library has."""
+    monkeypatch.setenv(f"{_ENV_PREFIX}AMAZON__SELLER_ID", "OTHERSELLER")
+    monkeypatch.setenv(f"{_ENV_PREFIX}AMAZON__REGION", "FE")
+
+
+@pytest.mark.os_agnostic
+def test_the_readme_dotenv_block_is_not_outranked_by_the_developer_s_shell(developer_shell: None, readers_directory: Path) -> None:
+    settings = load_settings()
+
+    assert (settings.region, settings.seller_id) == (Region.EU, "A2EXAMPLESELLER")
 
 
 @pytest.mark.os_agnostic
