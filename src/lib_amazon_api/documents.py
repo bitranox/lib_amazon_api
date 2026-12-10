@@ -32,7 +32,7 @@ import os
 import tempfile
 import zlib
 from pathlib import Path
-from typing import TYPE_CHECKING, BinaryIO
+from typing import IO, TYPE_CHECKING
 
 from .apis.feeds_2021_06_30.models import CreateFeedDocumentSpecification
 from .domain.errors import DocumentError
@@ -124,7 +124,7 @@ def _write(chunks: Iterable[bytes], target: Path) -> int:
     return written
 
 
-def _file_chunks(stream: BinaryIO) -> Iterator[bytes]:
+def _file_chunks(stream: IO[bytes]) -> Iterator[bytes]:
     while piece := stream.read(_PIECE_SIZE):
         yield piece
 
