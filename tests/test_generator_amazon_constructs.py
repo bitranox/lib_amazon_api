@@ -75,6 +75,9 @@ FIXTURE: dict[str, Any] = {
             "x-amzn-api-sandbox-only": True,
             "post": {"operationId": "createSandboxThing", "responses": {"204": {"description": "made"}, **_ERRORS}},
         },
+        f"{_ROOT}/archive": {
+            "post": {"operationId": "archiveThing", "responses": {"204": {"description": "done", "schema": {"$ref": "#/definitions/ErrorList"}}, **_ERRORS}},
+        },
         f"{_ROOT}/contexts": {
             "get": {
                 "operationId": "getContext",
@@ -175,6 +178,13 @@ def test_several_2xx_answers_decode_by_status(generated: ModuleType, status: int
 
     assert type(result) is getattr(models, kind)
     assert result.model_dump(mode="json", exclude_none=True) == body
+
+
+@pytest.mark.os_agnostic
+def test_a_204_answer_returns_none_even_where_the_model_gives_it_a_schema(generated: ModuleType) -> None:
+    transport = RecordingTransport([answer(204)])
+
+    assert _client(generated, transport).archive_thing() is None
 
 
 @pytest.mark.os_agnostic

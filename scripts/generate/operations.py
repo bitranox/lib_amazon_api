@@ -6,7 +6,8 @@ body parameters, a greedy path parameter (``x-amazon-spds-greedy-path-parameter`
 a path, so its slashes are kept), ``deprecated``, ``x-amzn-api-sandbox-only`` on the operation
 or the path item, answers in ``application/hal+json`` (JSON with HAL's ``_links`` and
 ``_embedded``; the call then asks for that media type), several 2xx answers (the method decodes
-by status; a 2xx without a schema returns None), and duplicate operation ids.
+by status; a 2xx without a schema returns None, and so does a 204 even where the model gives
+it a schema), and duplicate operation ids.
 
 Method names: ``snake_case(operationId)`` plus a trailing underscore when that is a reserved
 name. When one file uses an operationId for more than one path and method (shippingV2
@@ -216,7 +217,10 @@ def _responses(operation: JsonMap, ctx: _Context, *, owner: str, where: str) -> 
         if is_success and not code.isdigit():
             raise UnhandledConstructError(response_where, f"unhandled status code {code!r}")
         response_type: TypeExpr | None = None
-        if "schema" in response:
+        # A 204 answer has no body (RFC 9110, section 15.3.5), whatever schema the model gives it:
+        # services cancelReservation and setAppointmentFulfillmentData and three supplySources
+        # operations name one, and decoding the empty body with it would fail every call.
+        if "schema" in response and code != "204":
             response_type = ctx.converter.type_of(
                 get_map(response, "schema", response_where), owner=owner, prop=f"Response{code}", where=f"{response_where}/schema"
             )

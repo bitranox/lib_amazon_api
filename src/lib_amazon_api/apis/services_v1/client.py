@@ -10,16 +10,14 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from pydantic import TypeAdapter
 from typing_extensions import TypedDict
 
-from lib_amazon_api.apis._runtime import RequestBuilder, check_params, decode_adapter, decode_model
+from lib_amazon_api.apis._runtime import RequestBuilder, check_params, decode_model
 from lib_amazon_api.application.operations import OperationSpec
 from lib_amazon_api.domain.rate_limit import RateLimitSpec, RateSource
 
 from .models import (
     AssignAppointmentResourcesResponse,
-    CancelReservationResponse,
     CancelServiceJobByServiceJobIdResponse,
     CompleteServiceJobByServiceJobIdResponse,
     CreateReservationResponse,
@@ -306,7 +304,6 @@ _CREATE_SERVICE_DOCUMENT_UPLOAD_DESTINATION = OperationSpec(
 )
 _CREATE_SERVICE_DOCUMENT_UPLOAD_DESTINATION_NAMES: frozenset[str] = frozenset(["body"])
 _CREATE_SERVICE_DOCUMENT_UPLOAD_DESTINATION_REQUIRED: frozenset[str] = frozenset(["body"])
-_SET_APPOINTMENT_FULFILLMENT_DATA_ADAPTER = TypeAdapter(str)
 
 
 class GetServiceJobByServiceJobIdParams(TypedDict):
@@ -948,7 +945,7 @@ class ServicesClient:
         response = self._transport.call(builder.build())
         return decode_model(AssignAppointmentResourcesResponse, response, operation="assignAppointmentResources")
 
-    def set_appointment_fulfillment_data(self, **params: Unpack[SetAppointmentFulfillmentDataParams]) -> str:
+    def set_appointment_fulfillment_data(self, **params: Unpack[SetAppointmentFulfillmentDataParams]) -> None:
         """Updates the appointment fulfillment data related to a given `jobID` and `appointmentID`.
 
         **Usage Plan:**
@@ -973,7 +970,7 @@ class ServicesClient:
                 * ``body`` (required): Appointment fulfillment data collection details.
 
         Returns:
-            The decoded 2xx answer.
+            None: the 2xx answer has no body schema.
 
         Raises:
             lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
@@ -986,8 +983,7 @@ class ServicesClient:
         builder.path("serviceJobId", params["service_job_id"])
         builder.path("appointmentId", params["appointment_id"])
         builder.json_body(params["body"])
-        response = self._transport.call(builder.build())
-        return decode_adapter(_SET_APPOINTMENT_FULFILLMENT_DATA_ADAPTER, response, operation="setAppointmentFulfillmentData")
+        self._transport.call(builder.build())
 
     def get_range_slot_capacity(self, **params: Unpack[GetRangeSlotCapacityParams]) -> RangeSlotCapacity:
         """Provides capacity slots in a format similar to availability records.
@@ -1227,7 +1223,7 @@ class ServicesClient:
         response = self._transport.call(builder.build())
         return decode_model(UpdateReservationResponse, response, operation="updateReservation")
 
-    def cancel_reservation(self, **params: Unpack[CancelReservationParams]) -> CancelReservationResponse:
+    def cancel_reservation(self, **params: Unpack[CancelReservationParams]) -> None:
         """Cancel a reservation.
 
         **Usage Plan:**
@@ -1250,7 +1246,7 @@ class ServicesClient:
                 * ``marketplace_ids`` (required): An identifier for the marketplace in which the resource operates.
 
         Returns:
-            The decoded 2xx answer.
+            None: the 2xx answer has no body schema.
 
         Raises:
             lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
@@ -1260,8 +1256,7 @@ class ServicesClient:
         builder = RequestBuilder(_CANCEL_RESERVATION)
         builder.path("reservationId", params["reservation_id"])
         builder.query_csv("marketplaceIds", params["marketplace_ids"])
-        response = self._transport.call(builder.build())
-        return decode_model(CancelReservationResponse, response, operation="cancelReservation")
+        self._transport.call(builder.build())
 
     def get_appointmment_slots_by_job_id(self, **params: Unpack[GetAppointmmentSlotsByJobIdParams]) -> GetAppointmentSlotsResponse:
         """Gets appointment slots for the service associated with the service job id specified.

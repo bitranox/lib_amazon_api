@@ -16,7 +16,7 @@ from lib_amazon_api.apis._runtime import RequestBuilder, check_params, decode_mo
 from lib_amazon_api.application.operations import OperationSpec
 from lib_amazon_api.domain.rate_limit import RateLimitSpec, RateSource
 
-from .models import CreateSupplySourceResponse, ErrorList, GetSupplySourcesResponse, SupplySource
+from .models import CreateSupplySourceResponse, GetSupplySourcesResponse, SupplySource
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -272,7 +272,7 @@ class SupplySourcesClient:
         response = self._transport.call(builder.build())
         return decode_model(SupplySource, response, operation="getSupplySource")
 
-    def update_supply_source(self, **params: Unpack[UpdateSupplySourceParams]) -> ErrorList:
+    def update_supply_source(self, **params: Unpack[UpdateSupplySourceParams]) -> None:
         """Update the configuration and capabilities of a supply source.
 
         Rate limit: 1 requests per second, burst 1 (from the rate-limit page).
@@ -284,7 +284,7 @@ class SupplySourcesClient:
                 * ``payload``: No description in the model.
 
         Returns:
-            The decoded 2xx answer.
+            None: the 2xx answer has no body schema.
 
         Raises:
             lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
@@ -295,10 +295,9 @@ class SupplySourcesClient:
         builder.path("supplySourceId", params["supply_source_id"])
         if "payload" in params:
             builder.json_body(params["payload"])
-        response = self._transport.call(builder.build())
-        return decode_model(ErrorList, response, operation="updateSupplySource")
+        self._transport.call(builder.build())
 
-    def archive_supply_source(self, **params: Unpack[ArchiveSupplySourceParams]) -> ErrorList:
+    def archive_supply_source(self, **params: Unpack[ArchiveSupplySourceParams]) -> None:
         """Archive a supply source, making it inactive. Cannot be undone.
 
         Rate limit: 20 requests per second, burst 20 (from the rate-limit page).
@@ -309,7 +308,7 @@ class SupplySourcesClient:
                 * ``supply_source_id`` (required): The unique identifier of a supply source.
 
         Returns:
-            The decoded 2xx answer.
+            None: the 2xx answer has no body schema.
 
         Raises:
             lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
@@ -318,10 +317,9 @@ class SupplySourcesClient:
         check_params("archive_supply_source", params, allowed=_ARCHIVE_SUPPLY_SOURCE_NAMES, required=_ARCHIVE_SUPPLY_SOURCE_REQUIRED)
         builder = RequestBuilder(_ARCHIVE_SUPPLY_SOURCE)
         builder.path("supplySourceId", params["supply_source_id"])
-        response = self._transport.call(builder.build())
-        return decode_model(ErrorList, response, operation="archiveSupplySource")
+        self._transport.call(builder.build())
 
-    def update_supply_source_status(self, **params: Unpack[UpdateSupplySourceStatusParams]) -> ErrorList:
+    def update_supply_source_status(self, **params: Unpack[UpdateSupplySourceStatusParams]) -> None:
         """Update the status of a supply source.
 
         Rate limit: 20 requests per second, burst 20 (from the rate-limit page).
@@ -333,7 +331,7 @@ class SupplySourcesClient:
                 * ``payload``: No description in the model.
 
         Returns:
-            The decoded 2xx answer.
+            None: the 2xx answer has no body schema.
 
         Raises:
             lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
@@ -344,8 +342,7 @@ class SupplySourcesClient:
         builder.path("supplySourceId", params["supply_source_id"])
         if "payload" in params:
             builder.json_body(params["payload"])
-        response = self._transport.call(builder.build())
-        return decode_model(ErrorList, response, operation="updateSupplySourceStatus")
+        self._transport.call(builder.build())
 
 
 def _next_token_get_supply_sources(page: GetSupplySourcesResponse) -> str | None:
