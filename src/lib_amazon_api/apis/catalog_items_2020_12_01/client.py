@@ -41,7 +41,7 @@ _SEARCH_CATALOG_ITEMS = OperationSpec(
     operation_id="searchCatalogItems",
     method="GET",
     path="/catalog/2020-12-01/items",
-    rate_limit=RateLimitSpec(rate=2.0, burst=2, source=RateSource.MODEL, application_rate=None),
+    rate_limit=RateLimitSpec(rate=2.0, burst=2, source=RateSource.MODEL, application_rate=500.0),
     deprecated=False,
     sandbox_only=False,
 )
@@ -55,7 +55,7 @@ _GET_CATALOG_ITEM = OperationSpec(
     operation_id="getCatalogItem",
     method="GET",
     path="/catalog/2020-12-01/items/{asin}",
-    rate_limit=RateLimitSpec(rate=2.0, burst=2, source=RateSource.MODEL, application_rate=None),
+    rate_limit=RateLimitSpec(rate=2.0, burst=2, source=RateSource.MODEL, application_rate=250.0),
     deprecated=False,
     sandbox_only=False,
 )
@@ -144,7 +144,7 @@ class CatalogItemsClient:
         throughput may see higher rate and burst values than those shown here. For more information, see [Usage Plans and Rate Limits in the Selling
         Partner API](doc:usage-plans-and-rate-limits-in-the-sp-api).
 
-        Rate limit: 2 requests per second, burst 2 (from the model).
+        Rate limit: 2 requests per second, burst 2 (from the model). The whole application may send 500 requests per second (rate-limit page).
 
         Args:
             **params: The operation's parameters, by keyword:
@@ -217,7 +217,7 @@ class CatalogItemsClient:
         throughput may see higher rate and burst values than those shown here. For more information, see [Usage Plans and Rate Limits in the Selling
         Partner API](doc:usage-plans-and-rate-limits-in-the-sp-api).
 
-        Rate limit: 2 requests per second, burst 2 (from the model).
+        Rate limit: 2 requests per second, burst 2 (from the model). The whole application may send 250 requests per second (rate-limit page).
 
         Args:
             **params: The operation's parameters, by keyword:

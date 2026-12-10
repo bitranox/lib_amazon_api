@@ -43,7 +43,7 @@ _GET_SUPPLY_SOURCES = OperationSpec(
     operation_id="getSupplySources",
     method="GET",
     path="/supplySources/2020-07-01/supplySources",
-    rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
+    rate_limit=RateLimitSpec(rate=10.0, burst=10, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
     sandbox_only=False,
 )
@@ -55,7 +55,7 @@ _CREATE_SUPPLY_SOURCE = OperationSpec(
     operation_id="createSupplySource",
     method="POST",
     path="/supplySources/2020-07-01/supplySources",
-    rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
+    rate_limit=RateLimitSpec(rate=2.0, burst=2, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
     sandbox_only=False,
 )
@@ -67,7 +67,7 @@ _GET_SUPPLY_SOURCE = OperationSpec(
     operation_id="getSupplySource",
     method="GET",
     path="/supplySources/2020-07-01/supplySources/{supplySourceId}",
-    rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
+    rate_limit=RateLimitSpec(rate=40.0, burst=40, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
     sandbox_only=False,
 )
@@ -79,7 +79,7 @@ _UPDATE_SUPPLY_SOURCE = OperationSpec(
     operation_id="updateSupplySource",
     method="PUT",
     path="/supplySources/2020-07-01/supplySources/{supplySourceId}",
-    rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
+    rate_limit=RateLimitSpec(rate=1.0, burst=1, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
     sandbox_only=False,
 )
@@ -91,7 +91,7 @@ _ARCHIVE_SUPPLY_SOURCE = OperationSpec(
     operation_id="archiveSupplySource",
     method="DELETE",
     path="/supplySources/2020-07-01/supplySources/{supplySourceId}",
-    rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
+    rate_limit=RateLimitSpec(rate=20.0, burst=20, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
     sandbox_only=False,
 )
@@ -103,7 +103,7 @@ _UPDATE_SUPPLY_SOURCE_STATUS = OperationSpec(
     operation_id="updateSupplySourceStatus",
     method="PUT",
     path="/supplySources/2020-07-01/supplySources/{supplySourceId}/status",
-    rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
+    rate_limit=RateLimitSpec(rate=20.0, burst=20, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
     sandbox_only=False,
 )
@@ -181,7 +181,7 @@ class SupplySourcesClient:
     def get_supply_sources(self, **params: Unpack[GetSupplySourcesParams]) -> GetSupplySourcesResponse:
         """The path to retrieve paginated supply sources.
 
-        Rate limit: 0.5 requests per second, burst 1 (no rate stated anywhere; a conservative default).
+        Rate limit: 10 requests per second, burst 10 (from the rate-limit page).
 
         Args:
             **params: The operation's parameters, by keyword:
@@ -229,7 +229,7 @@ class SupplySourcesClient:
     def create_supply_source(self, **params: Unpack[CreateSupplySourceParams]) -> CreateSupplySourceResponse:
         """Create a new supply source.
 
-        Rate limit: 0.5 requests per second, burst 1 (no rate stated anywhere; a conservative default).
+        Rate limit: 2 requests per second, burst 2 (from the rate-limit page).
 
         Args:
             **params: The operation's parameters, by keyword:
@@ -252,7 +252,7 @@ class SupplySourcesClient:
     def get_supply_source(self, **params: Unpack[GetSupplySourceParams]) -> SupplySource:
         """Retrieve a supply source.
 
-        Rate limit: 0.5 requests per second, burst 1 (no rate stated anywhere; a conservative default).
+        Rate limit: 40 requests per second, burst 40 (from the rate-limit page).
 
         Args:
             **params: The operation's parameters, by keyword:
@@ -275,7 +275,7 @@ class SupplySourcesClient:
     def update_supply_source(self, **params: Unpack[UpdateSupplySourceParams]) -> ErrorList:
         """Update the configuration and capabilities of a supply source.
 
-        Rate limit: 0.5 requests per second, burst 1 (no rate stated anywhere; a conservative default).
+        Rate limit: 1 requests per second, burst 1 (from the rate-limit page).
 
         Args:
             **params: The operation's parameters, by keyword:
@@ -301,7 +301,7 @@ class SupplySourcesClient:
     def archive_supply_source(self, **params: Unpack[ArchiveSupplySourceParams]) -> ErrorList:
         """Archive a supply source, making it inactive. Cannot be undone.
 
-        Rate limit: 0.5 requests per second, burst 1 (no rate stated anywhere; a conservative default).
+        Rate limit: 20 requests per second, burst 20 (from the rate-limit page).
 
         Args:
             **params: The operation's parameters, by keyword:
@@ -324,7 +324,7 @@ class SupplySourcesClient:
     def update_supply_source_status(self, **params: Unpack[UpdateSupplySourceStatusParams]) -> ErrorList:
         """Update the status of a supply source.
 
-        Rate limit: 0.5 requests per second, burst 1 (no rate stated anywhere; a conservative default).
+        Rate limit: 20 requests per second, burst 20 (from the rate-limit page).
 
         Args:
             **params: The operation's parameters, by keyword:

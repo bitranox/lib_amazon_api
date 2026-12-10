@@ -39,7 +39,7 @@ _GET_VEHICLES = OperationSpec(
     operation_id="getVehicles",
     method="GET",
     path="/catalog/2024-11-01/automotive/vehicles",
-    rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
+    rate_limit=RateLimitSpec(rate=20.0, burst=5, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
     sandbox_only=False,
 )
@@ -85,7 +85,7 @@ class VehiclesClient:
     def get_vehicles(self, **params: Unpack[GetVehiclesParams]) -> VehiclesResponse:
         """Get the latest collection of vehicles
 
-        Rate limit: 0.5 requests per second, burst 1 (no rate stated anywhere; a conservative default).
+        Rate limit: 20 requests per second, burst 5 (from the rate-limit page).
 
         Args:
             **params: The operation's parameters, by keyword:

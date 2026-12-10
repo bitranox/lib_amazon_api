@@ -88,7 +88,7 @@ _DELIVERY_OFFERS = OperationSpec(
     operation_id="deliveryOffers",
     method="POST",
     path="/fba/outbound/2020-07-01/deliveryOffers",
-    rate_limit=RateLimitSpec(rate=5.0, burst=30, source=RateSource.MODEL, application_rate=None),
+    rate_limit=RateLimitSpec(rate=10.0, burst=30, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
     sandbox_only=False,
 )
@@ -457,7 +457,7 @@ class FulfillmentOutboundClient:
         throughput may have higher rate and burst values than those shown here. For more information, refer to [Usage Plans and Rate Limits in the
         Selling Partner API](https://developer-docs.amazon.com/sp-api/docs/usage-plans-and-rate-limits-in-the-sp-api).
 
-        Rate limit: 5 requests per second, burst 30 (from the model).
+        Rate limit: 10 requests per second, burst 30 (from the rate-limit page).
 
         Args:
             **params: The operation's parameters, by keyword:

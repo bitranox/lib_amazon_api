@@ -365,7 +365,7 @@ _GET_SHIPMENT = OperationSpec(
     operation_id="getShipment",
     method="GET",
     path="/inbound/fba/2024-03-20/inboundPlans/{inboundPlanId}/shipments/{shipmentId}",
-    rate_limit=RateLimitSpec(rate=2.0, burst=6, source=RateSource.MODEL, application_rate=None),
+    rate_limit=RateLimitSpec(rate=5.0, burst=6, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
     sandbox_only=False,
 )
@@ -377,7 +377,7 @@ _LIST_SHIPMENT_BOXES = OperationSpec(
     operation_id="listShipmentBoxes",
     method="GET",
     path="/inbound/fba/2024-03-20/inboundPlans/{inboundPlanId}/shipments/{shipmentId}/boxes",
-    rate_limit=RateLimitSpec(rate=2.0, burst=30, source=RateSource.MODEL, application_rate=None),
+    rate_limit=RateLimitSpec(rate=5.0, burst=30, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
     sandbox_only=False,
 )
@@ -449,7 +449,7 @@ _LIST_DELIVERY_WINDOW_OPTIONS = OperationSpec(
     operation_id="listDeliveryWindowOptions",
     method="GET",
     path="/inbound/fba/2024-03-20/inboundPlans/{inboundPlanId}/shipments/{shipmentId}/deliveryWindowOptions",
-    rate_limit=RateLimitSpec(rate=2.0, burst=30, source=RateSource.MODEL, application_rate=None),
+    rate_limit=RateLimitSpec(rate=5.0, burst=30, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
     sandbox_only=False,
 )
@@ -521,7 +521,7 @@ _CANCEL_SELF_SHIP_APPOINTMENT = OperationSpec(
     operation_id="cancelSelfShipAppointment",
     method="PUT",
     path="/inbound/fba/2024-03-20/inboundPlans/{inboundPlanId}/shipments/{shipmentId}/selfShipAppointmentCancellation",
-    rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
+    rate_limit=RateLimitSpec(rate=2.0, burst=30, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
     sandbox_only=False,
 )
@@ -533,7 +533,7 @@ _GET_SELF_SHIP_APPOINTMENT_SLOTS = OperationSpec(
     operation_id="getSelfShipAppointmentSlots",
     method="GET",
     path="/inbound/fba/2024-03-20/inboundPlans/{inboundPlanId}/shipments/{shipmentId}/selfShipAppointmentSlots",
-    rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
+    rate_limit=RateLimitSpec(rate=2.0, burst=6, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
     sandbox_only=False,
 )
@@ -545,7 +545,7 @@ _GENERATE_SELF_SHIP_APPOINTMENT_SLOTS = OperationSpec(
     operation_id="generateSelfShipAppointmentSlots",
     method="POST",
     path="/inbound/fba/2024-03-20/inboundPlans/{inboundPlanId}/shipments/{shipmentId}/selfShipAppointmentSlots",
-    rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
+    rate_limit=RateLimitSpec(rate=2.0, burst=2, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
     sandbox_only=False,
 )
@@ -557,7 +557,7 @@ _SCHEDULE_SELF_SHIP_APPOINTMENT = OperationSpec(
     operation_id="scheduleSelfShipAppointment",
     method="POST",
     path="/inbound/fba/2024-03-20/inboundPlans/{inboundPlanId}/shipments/{shipmentId}/selfShipAppointmentSlots/{slotId}/schedule",
-    rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
+    rate_limit=RateLimitSpec(rate=2.0, burst=2, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
     sandbox_only=False,
 )
@@ -593,7 +593,7 @@ _LIST_TRANSPORTATION_OPTIONS = OperationSpec(
     operation_id="listTransportationOptions",
     method="GET",
     path="/inbound/fba/2024-03-20/inboundPlans/{inboundPlanId}/transportationOptions",
-    rate_limit=RateLimitSpec(rate=2.0, burst=6, source=RateSource.MODEL, application_rate=None),
+    rate_limit=RateLimitSpec(rate=5.0, burst=6, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
     sandbox_only=False,
 )
@@ -641,7 +641,7 @@ _UPDATE_ITEM_COMPLIANCE_DETAILS = OperationSpec(
     operation_id="updateItemComplianceDetails",
     method="PUT",
     path="/inbound/fba/2024-03-20/items/compliance",
-    rate_limit=RateLimitSpec(rate=2.0, burst=6, source=RateSource.MODEL, application_rate=None),
+    rate_limit=RateLimitSpec(rate=2.0, burst=2, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
     sandbox_only=False,
 )
@@ -665,7 +665,7 @@ _LIST_PREP_DETAILS = OperationSpec(
     operation_id="listPrepDetails",
     method="GET",
     path="/inbound/fba/2024-03-20/items/prepDetails",
-    rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
+    rate_limit=RateLimitSpec(rate=2.0, burst=30, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
     sandbox_only=False,
 )
@@ -689,7 +689,7 @@ _GET_INBOUND_OPERATION_STATUS = OperationSpec(
     operation_id="getInboundOperationStatus",
     method="GET",
     path="/inbound/fba/2024-03-20/operations/{operationId}",
-    rate_limit=RateLimitSpec(rate=2.0, burst=6, source=RateSource.MODEL, application_rate=None),
+    rate_limit=RateLimitSpec(rate=5.0, burst=6, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
     sandbox_only=False,
 )
@@ -2195,7 +2195,7 @@ class FulfillmentInboundClient:
         throughput may have higher rate and burst values than those shown here. For more information, refer to [Usage Plans and Rate Limits in the
         Selling Partner API](https://developer-docs.amazon.com/sp-api/docs/usage-plans-and-rate-limits-in-the-sp-api).
 
-        Rate limit: 2 requests per second, burst 6 (from the model).
+        Rate limit: 5 requests per second, burst 6 (from the rate-limit page).
 
         Args:
             **params: The operation's parameters, by keyword:
@@ -2231,7 +2231,7 @@ class FulfillmentInboundClient:
         throughput may have higher rate and burst values than those shown here. For more information, refer to [Usage Plans and Rate Limits in the
         Selling Partner API](https://developer-docs.amazon.com/sp-api/docs/usage-plans-and-rate-limits-in-the-sp-api).
 
-        Rate limit: 2 requests per second, burst 30 (from the model).
+        Rate limit: 5 requests per second, burst 30 (from the rate-limit page).
 
         Args:
             **params: The operation's parameters, by keyword:
@@ -2546,7 +2546,7 @@ class FulfillmentInboundClient:
         throughput may have higher rate and burst values than those shown here. For more information, refer to [Usage Plans and Rate Limits in the
         Selling Partner API](https://developer-docs.amazon.com/sp-api/docs/usage-plans-and-rate-limits-in-the-sp-api).
 
-        Rate limit: 2 requests per second, burst 30 (from the model).
+        Rate limit: 5 requests per second, burst 30 (from the rate-limit page).
 
         Args:
             **params: The operation's parameters, by keyword:
@@ -2861,7 +2861,7 @@ class FulfillmentInboundClient:
         throughput may see higher rate and burst values than those shown here. For more information, refer to [Usage Plans and Rate Limits in the
         Selling Partner API](https://developer-docs.amazon.com/sp-api/docs/usage-plans-and-rate-limits-in-the-sp-api).
 
-        Rate limit: 0.5 requests per second, burst 1 (no rate stated anywhere; a conservative default).
+        Rate limit: 2 requests per second, burst 30 (from the rate-limit page).
 
         Args:
             **params: The operation's parameters, by keyword:
@@ -2900,7 +2900,7 @@ class FulfillmentInboundClient:
         throughput may see higher rate and burst values than those shown here. For more information, refer to [Usage Plans and Rate Limits in the
         Selling Partner API](https://developer-docs.amazon.com/sp-api/docs/usage-plans-and-rate-limits-in-the-sp-api).
 
-        Rate limit: 0.5 requests per second, burst 1 (no rate stated anywhere; a conservative default).
+        Rate limit: 2 requests per second, burst 6 (from the rate-limit page).
 
         Args:
             **params: The operation's parameters, by keyword:
@@ -2970,7 +2970,7 @@ class FulfillmentInboundClient:
         throughput may see higher rate and burst values than those shown here. For more information, refer to [Usage Plans and Rate Limits in the
         Selling Partner API](https://developer-docs.amazon.com/sp-api/docs/usage-plans-and-rate-limits-in-the-sp-api).
 
-        Rate limit: 0.5 requests per second, burst 1 (no rate stated anywhere; a conservative default).
+        Rate limit: 2 requests per second, burst 2 (from the rate-limit page).
 
         Args:
             **params: The operation's parameters, by keyword:
@@ -3014,7 +3014,7 @@ class FulfillmentInboundClient:
         throughput may see higher rate and burst values than those shown here. For more information, refer to [Usage Plans and Rate Limits in the
         Selling Partner API](https://developer-docs.amazon.com/sp-api/docs/usage-plans-and-rate-limits-in-the-sp-api).
 
-        Rate limit: 0.5 requests per second, burst 1 (no rate stated anywhere; a conservative default).
+        Rate limit: 2 requests per second, burst 2 (from the rate-limit page).
 
         Args:
             **params: The operation's parameters, by keyword:
@@ -3135,7 +3135,7 @@ class FulfillmentInboundClient:
         throughput may have higher rate and burst values than those shown here. For more information, refer to [Usage Plans and Rate Limits in the
         Selling Partner API](https://developer-docs.amazon.com/sp-api/docs/usage-plans-and-rate-limits-in-the-sp-api).
 
-        Rate limit: 2 requests per second, burst 6 (from the model).
+        Rate limit: 5 requests per second, burst 6 (from the rate-limit page).
 
         Args:
             **params: The operation's parameters, by keyword:
@@ -3327,7 +3327,7 @@ class FulfillmentInboundClient:
         throughput may have higher rate and burst values than those shown here. For more information, refer to [Usage Plans and Rate Limits in the
         Selling Partner API](https://developer-docs.amazon.com/sp-api/docs/usage-plans-and-rate-limits-in-the-sp-api).
 
-        Rate limit: 2 requests per second, burst 6 (from the model).
+        Rate limit: 2 requests per second, burst 2 (from the rate-limit page).
 
         Args:
             **params: The operation's parameters, by keyword:
@@ -3409,7 +3409,7 @@ class FulfillmentInboundClient:
         throughput may see higher rate and burst values than those shown here. For more information, refer to [Usage Plans and Rate Limits in the
         Selling Partner API](https://developer-docs.amazon.com/sp-api/docs/usage-plans-and-rate-limits-in-the-sp-api).
 
-        Rate limit: 0.5 requests per second, burst 1 (no rate stated anywhere; a conservative default).
+        Rate limit: 2 requests per second, burst 30 (from the rate-limit page).
 
         Args:
             **params: The operation's parameters, by keyword:
@@ -3480,7 +3480,7 @@ class FulfillmentInboundClient:
         throughput may have higher rate and burst values than those shown here. For more information, refer to [Usage Plans and Rate Limits in the
         Selling Partner API](https://developer-docs.amazon.com/sp-api/docs/usage-plans-and-rate-limits-in-the-sp-api).
 
-        Rate limit: 2 requests per second, burst 6 (from the model).
+        Rate limit: 5 requests per second, burst 6 (from the rate-limit page).
 
         Args:
             **params: The operation's parameters, by keyword:

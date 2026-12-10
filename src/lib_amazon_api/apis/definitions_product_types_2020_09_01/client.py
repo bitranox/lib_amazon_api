@@ -47,7 +47,7 @@ _SEARCH_DEFINITIONS_PRODUCT_TYPES = OperationSpec(
     operation_id="searchDefinitionsProductTypes",
     method="GET",
     path="/definitions/2020-09-01/productTypes",
-    rate_limit=RateLimitSpec(rate=5.0, burst=10, source=RateSource.MODEL, application_rate=None),
+    rate_limit=RateLimitSpec(rate=5.0, burst=5, source=RateSource.OVERRIDE, application_rate=100.0),
     deprecated=False,
     sandbox_only=False,
 )
@@ -59,7 +59,7 @@ _GET_DEFINITIONS_PRODUCT_TYPE = OperationSpec(
     operation_id="getDefinitionsProductType",
     method="GET",
     path="/definitions/2020-09-01/productTypes/{productType}",
-    rate_limit=RateLimitSpec(rate=5.0, burst=10, source=RateSource.MODEL, application_rate=None),
+    rate_limit=RateLimitSpec(rate=5.0, burst=5, source=RateSource.OVERRIDE, application_rate=100.0),
     deprecated=False,
     sandbox_only=False,
 )
@@ -158,7 +158,7 @@ class DefinitionsProductTypesClient:
         selling partners will vary from the default rate and burst shown in the table above. For more information, see [Usage Plans and Rate Limits in
         the Selling Partner API](doc:usage-plans-and-rate-limits-in-the-sp-api).
 
-        Rate limit: 5 requests per second, burst 10 (from the model).
+        Rate limit: 5 requests per second, burst 5 (from the rate-limit page). The whole application may send 100 requests per second (rate-limit page).
 
         Args:
             **params: The operation's parameters, by keyword:
@@ -202,7 +202,7 @@ class DefinitionsProductTypesClient:
         selling partners will vary from the default rate and burst shown in the table above. For more information, see [Usage Plans and Rate Limits in
         the Selling Partner API](doc:usage-plans-and-rate-limits-in-the-sp-api).
 
-        Rate limit: 5 requests per second, burst 10 (from the model).
+        Rate limit: 5 requests per second, burst 5 (from the rate-limit page). The whole application may send 100 requests per second (rate-limit page).
 
         Args:
             **params: The operation's parameters, by keyword:

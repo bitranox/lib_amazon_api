@@ -39,7 +39,7 @@ _GET_LISTINGS_RESTRICTIONS = OperationSpec(
     operation_id="getListingsRestrictions",
     method="GET",
     path="/listings/2021-08-01/restrictions",
-    rate_limit=RateLimitSpec(rate=5.0, burst=10, source=RateSource.MODEL, application_rate=None),
+    rate_limit=RateLimitSpec(rate=5.0, burst=10, source=RateSource.MODEL, application_rate=20.0),
     deprecated=False,
     sandbox_only=False,
 )
@@ -103,7 +103,7 @@ class ListingsRestrictionsClient:
         throughput may see higher rate and burst values then those shown here. For more information, see [Usage Plans and Rate Limits in the Selling
         Partner API](doc:usage-plans-and-rate-limits-in-the-sp-api).
 
-        Rate limit: 5 requests per second, burst 10 (from the model).
+        Rate limit: 5 requests per second, burst 10 (from the model). The whole application may send 20 requests per second (rate-limit page).
 
         Args:
             **params: The operation's parameters, by keyword:

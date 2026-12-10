@@ -62,7 +62,7 @@ _LIST_ACCOUNTS = OperationSpec(
     operation_id="listAccounts",
     method="GET",
     path="/finances/transfers/wallet/2024-03-01/accounts",
-    rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
+    rate_limit=RateLimitSpec(rate=0.5, burst=15, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
     sandbox_only=False,
 )
@@ -74,7 +74,7 @@ _GET_ACCOUNT = OperationSpec(
     operation_id="getAccount",
     method="GET",
     path="/finances/transfers/wallet/2024-03-01/accounts/{accountId}",
-    rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
+    rate_limit=RateLimitSpec(rate=0.5, burst=15, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
     sandbox_only=False,
 )
@@ -86,7 +86,7 @@ _LIST_ACCOUNT_BALANCES = OperationSpec(
     operation_id="listAccountBalances",
     method="GET",
     path="/finances/transfers/wallet/2024-03-01/accounts/{accountId}/balance",
-    rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
+    rate_limit=RateLimitSpec(rate=0.5, burst=15, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
     sandbox_only=False,
 )
@@ -98,7 +98,7 @@ _GET_TRANSFER_PREVIEW = OperationSpec(
     operation_id="getTransferPreview",
     method="GET",
     path="/finances/transfers/wallet/2024-03-01/transferPreview",
-    rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
+    rate_limit=RateLimitSpec(rate=0.5, burst=10, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
     sandbox_only=False,
 )
@@ -114,7 +114,7 @@ _LIST_ACCOUNT_TRANSACTIONS = OperationSpec(
     operation_id="listAccountTransactions",
     method="GET",
     path="/finances/transfers/wallet/2024-03-01/transactions",
-    rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
+    rate_limit=RateLimitSpec(rate=0.5, burst=15, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
     sandbox_only=False,
 )
@@ -126,7 +126,7 @@ _CREATE_TRANSACTION = OperationSpec(
     operation_id="createTransaction",
     method="POST",
     path="/finances/transfers/wallet/2024-03-01/transactions",
-    rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
+    rate_limit=RateLimitSpec(rate=1.0, burst=10, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
     sandbox_only=False,
 )
@@ -138,7 +138,7 @@ _GET_TRANSACTION = OperationSpec(
     operation_id="getTransaction",
     method="GET",
     path="/finances/transfers/wallet/2024-03-01/transactions/{transactionId}",
-    rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
+    rate_limit=RateLimitSpec(rate=0.5, burst=10, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
     sandbox_only=False,
 )
@@ -150,7 +150,7 @@ _LIST_TRANSFER_SCHEDULES = OperationSpec(
     operation_id="listTransferSchedules",
     method="GET",
     path="/finances/transfers/wallet/2024-03-01/transferSchedules",
-    rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
+    rate_limit=RateLimitSpec(rate=0.5, burst=10, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
     sandbox_only=False,
 )
@@ -162,7 +162,7 @@ _UPDATE_TRANSFER_SCHEDULE = OperationSpec(
     operation_id="updateTransferSchedule",
     method="PUT",
     path="/finances/transfers/wallet/2024-03-01/transferSchedules",
-    rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
+    rate_limit=RateLimitSpec(rate=0.5, burst=10, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
     sandbox_only=False,
 )
@@ -174,7 +174,7 @@ _CREATE_TRANSFER_SCHEDULE = OperationSpec(
     operation_id="createTransferSchedule",
     method="POST",
     path="/finances/transfers/wallet/2024-03-01/transferSchedules",
-    rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
+    rate_limit=RateLimitSpec(rate=0.5, burst=10, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
     sandbox_only=False,
 )
@@ -186,7 +186,7 @@ _GET_TRANSFER_SCHEDULE = OperationSpec(
     operation_id="getTransferSchedule",
     method="GET",
     path="/finances/transfers/wallet/2024-03-01/transferSchedules/{transferScheduleId}",
-    rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
+    rate_limit=RateLimitSpec(rate=0.5, burst=10, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
     sandbox_only=False,
 )
@@ -198,7 +198,7 @@ _DELETE_SCHEDULE_TRANSACTION = OperationSpec(
     operation_id="deleteScheduleTransaction",
     method="DELETE",
     path="/finances/transfers/wallet/2024-03-01/transferSchedules/{transferScheduleId}",
-    rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
+    rate_limit=RateLimitSpec(rate=0.5, burst=10, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
     sandbox_only=False,
 )
@@ -420,7 +420,7 @@ class SellerWalletClient:
     def list_accounts(self, **params: Unpack[ListAccountsParams]) -> BankAccountListing:
         """Get Seller Wallet accounts for a seller.
 
-        Rate limit: 0.5 requests per second, burst 1 (no rate stated anywhere; a conservative default).
+        Rate limit: 0.5 requests per second, burst 15 (from the rate-limit page).
 
         Args:
             **params: The operation's parameters, by keyword:
@@ -445,7 +445,7 @@ class SellerWalletClient:
     def get_account(self, **params: Unpack[GetAccountParams]) -> BankAccount:
         """Retrieve a Seller Wallet bank account by Amazon account identifier.
 
-        Rate limit: 0.5 requests per second, burst 1 (no rate stated anywhere; a conservative default).
+        Rate limit: 0.5 requests per second, burst 15 (from the rate-limit page).
 
         Args:
             **params: The operation's parameters, by keyword:
@@ -472,7 +472,7 @@ class SellerWalletClient:
     def list_account_balances(self, **params: Unpack[ListAccountBalancesParams]) -> BalanceListing:
         """Retrieve the balance in a given Seller Wallet bank account.
 
-        Rate limit: 0.5 requests per second, burst 1 (no rate stated anywhere; a conservative default).
+        Rate limit: 0.5 requests per second, burst 15 (from the rate-limit page).
 
         Args:
             **params: The operation's parameters, by keyword:
@@ -499,7 +499,7 @@ class SellerWalletClient:
     def get_transfer_preview(self, **params: Unpack[GetTransferPreviewParams]) -> TransferRatePreview:
         """Retrieve a list of potential fees on a transaction.
 
-        Rate limit: 0.5 requests per second, burst 1 (no rate stated anywhere; a conservative default).
+        Rate limit: 0.5 requests per second, burst 10 (from the rate-limit page).
 
         Args:
             **params: The operation's parameters, by keyword:
@@ -534,7 +534,7 @@ class SellerWalletClient:
     def list_account_transactions(self, **params: Unpack[ListAccountTransactionsParams]) -> TransactionListing:
         """Retrieve a list of transactions for a given Seller Wallet bank account.
 
-        Rate limit: 0.5 requests per second, burst 1 (no rate stated anywhere; a conservative default).
+        Rate limit: 0.5 requests per second, burst 15 (from the rate-limit page).
 
         Args:
             **params: The operation's parameters, by keyword:
@@ -589,7 +589,7 @@ class SellerWalletClient:
     def create_transaction(self, **params: Unpack[CreateTransactionParams]) -> CreateTransactionResponse:
         """Create a transaction request from a Seller Wallet account to another customer-provided account.
 
-        Rate limit: 0.5 requests per second, burst 1 (no rate stated anywhere; a conservative default).
+        Rate limit: 1 requests per second, burst 10 (from the rate-limit page).
 
         Args:
             **params: The operation's parameters, by keyword:
@@ -623,7 +623,7 @@ class SellerWalletClient:
     def get_transaction(self, **params: Unpack[GetTransactionParams]) -> Transaction:
         """Find a transaction by the Amazon transaction identifier.
 
-        Rate limit: 0.5 requests per second, burst 1 (no rate stated anywhere; a conservative default).
+        Rate limit: 0.5 requests per second, burst 10 (from the rate-limit page).
 
         Args:
             **params: The operation's parameters, by keyword:
@@ -650,7 +650,7 @@ class SellerWalletClient:
     def list_transfer_schedules(self, **params: Unpack[ListTransferSchedulesParams]) -> TransferScheduleListing:
         """Retrieve transfer schedules of a Seller Wallet bank account.
 
-        Rate limit: 0.5 requests per second, burst 1 (no rate stated anywhere; a conservative default).
+        Rate limit: 0.5 requests per second, burst 10 (from the rate-limit page).
 
         Args:
             **params: The operation's parameters, by keyword:
@@ -705,7 +705,7 @@ class SellerWalletClient:
     def update_transfer_schedule(self, **params: Unpack[UpdateTransferScheduleParams]) -> TransferSchedule:
         """Update transfer schedule information. Returns a transfer belonging to the updated scheduled transfer request.
 
-        Rate limit: 0.5 requests per second, burst 1 (no rate stated anywhere; a conservative default).
+        Rate limit: 0.5 requests per second, burst 10 (from the rate-limit page).
 
         Args:
             **params: The operation's parameters, by keyword:
@@ -736,7 +736,7 @@ class SellerWalletClient:
     def create_transfer_schedule(self, **params: Unpack[CreateTransferScheduleParams]) -> TransferSchedule:
         """Create a transfer schedule request from a Seller Wallet account to another customer-provided account.
 
-        Rate limit: 0.5 requests per second, burst 1 (no rate stated anywhere; a conservative default).
+        Rate limit: 0.5 requests per second, burst 10 (from the rate-limit page).
 
         Args:
             **params: The operation's parameters, by keyword:
@@ -767,7 +767,7 @@ class SellerWalletClient:
     def get_transfer_schedule(self, **params: Unpack[GetTransferScheduleParams]) -> TransferSchedule:
         """Find a particular Amazon Seller Wallet account transfer schedule.
 
-        Rate limit: 0.5 requests per second, burst 1 (no rate stated anywhere; a conservative default).
+        Rate limit: 0.5 requests per second, burst 10 (from the rate-limit page).
 
         Args:
             **params: The operation's parameters, by keyword:
@@ -794,7 +794,7 @@ class SellerWalletClient:
     def delete_schedule_transaction(self, **params: Unpack[DeleteScheduleTransactionParams]) -> DeleteTransferSchedule:
         """Delete a transaction request that is scheduled from Amazon Seller Wallet account to another customer-provided account.
 
-        Rate limit: 0.5 requests per second, burst 1 (no rate stated anywhere; a conservative default).
+        Rate limit: 0.5 requests per second, burst 10 (from the rate-limit page).
 
         Args:
             **params: The operation's parameters, by keyword:

@@ -49,7 +49,7 @@ _GET_ITEM_REVIEW_TOPICS = OperationSpec(
     operation_id="getItemReviewTopics",
     method="GET",
     path="/customerFeedback/2024-06-01/items/{asin}/reviews/topics",
-    rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
+    rate_limit=RateLimitSpec(rate=1.0, burst=10, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
     sandbox_only=False,
 )
@@ -61,7 +61,7 @@ _GET_ITEM_BROWSE_NODE = OperationSpec(
     operation_id="getItemBrowseNode",
     method="GET",
     path="/customerFeedback/2024-06-01/items/{asin}/browseNode",
-    rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
+    rate_limit=RateLimitSpec(rate=1.0, burst=10, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
     sandbox_only=False,
 )
@@ -73,7 +73,7 @@ _GET_BROWSE_NODE_REVIEW_TOPICS = OperationSpec(
     operation_id="getBrowseNodeReviewTopics",
     method="GET",
     path="/customerFeedback/2024-06-01/browseNodes/{browseNodeId}/reviews/topics",
-    rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
+    rate_limit=RateLimitSpec(rate=1.0, burst=10, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
     sandbox_only=False,
 )
@@ -85,7 +85,7 @@ _GET_ITEM_REVIEW_TRENDS = OperationSpec(
     operation_id="getItemReviewTrends",
     method="GET",
     path="/customerFeedback/2024-06-01/items/{asin}/reviews/trends",
-    rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
+    rate_limit=RateLimitSpec(rate=1.0, burst=10, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
     sandbox_only=False,
 )
@@ -97,7 +97,7 @@ _GET_BROWSE_NODE_REVIEW_TRENDS = OperationSpec(
     operation_id="getBrowseNodeReviewTrends",
     method="GET",
     path="/customerFeedback/2024-06-01/browseNodes/{browseNodeId}/reviews/trends",
-    rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
+    rate_limit=RateLimitSpec(rate=1.0, burst=10, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
     sandbox_only=False,
 )
@@ -109,7 +109,7 @@ _GET_BROWSE_NODE_RETURN_TOPICS = OperationSpec(
     operation_id="getBrowseNodeReturnTopics",
     method="GET",
     path="/customerFeedback/2024-06-01/browseNodes/{browseNodeId}/returns/topics",
-    rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
+    rate_limit=RateLimitSpec(rate=1.0, burst=10, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
     sandbox_only=False,
 )
@@ -121,7 +121,7 @@ _GET_BROWSE_NODE_RETURN_TRENDS = OperationSpec(
     operation_id="getBrowseNodeReturnTrends",
     method="GET",
     path="/customerFeedback/2024-06-01/browseNodes/{browseNodeId}/returns/trends",
-    rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
+    rate_limit=RateLimitSpec(rate=1.0, burst=10, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
     sandbox_only=False,
 )
@@ -245,7 +245,7 @@ class CustomerFeedbackClient:
     def get_item_review_topics(self, **params: Unpack[GetItemReviewTopicsParams]) -> ItemReviewTopicsResponse | None:
         """Retrieve an item's ten most positive and ten most negative review topics.
 
-        Rate limit: 0.5 requests per second, burst 1 (no rate stated anywhere; a conservative default).
+        Rate limit: 1 requests per second, burst 10 (from the rate-limit page).
 
         Args:
             **params: The operation's parameters, by keyword:
@@ -277,7 +277,7 @@ class CustomerFeedbackClient:
         """This API returns the associated browse node of the requested ASIN. A browse node is a location in a browse tree that is used for navigation,
         product classification, and website content on the Amazon retail website.
 
-        Rate limit: 0.5 requests per second, burst 1 (no rate stated anywhere; a conservative default).
+        Rate limit: 1 requests per second, burst 10 (from the rate-limit page).
 
         Args:
             **params: The operation's parameters, by keyword:
@@ -305,7 +305,7 @@ class CustomerFeedbackClient:
     def get_browse_node_review_topics(self, **params: Unpack[GetBrowseNodeReviewTopicsParams]) -> BrowseNodeReviewTopicsResponse | None:
         """Retrieve a browse node's ten most positive and ten most negative review topics.
 
-        Rate limit: 0.5 requests per second, burst 1 (no rate stated anywhere; a conservative default).
+        Rate limit: 1 requests per second, burst 10 (from the rate-limit page).
 
         Args:
             **params: The operation's parameters, by keyword:
@@ -336,7 +336,7 @@ class CustomerFeedbackClient:
     def get_item_review_trends(self, **params: Unpack[GetItemReviewTrendsParams]) -> ItemReviewTrendsResponse | None:
         """Retrieve an item's positive and negative review trends for the past six months.
 
-        Rate limit: 0.5 requests per second, burst 1 (no rate stated anywhere; a conservative default).
+        Rate limit: 1 requests per second, burst 10 (from the rate-limit page).
 
         Args:
             **params: The operation's parameters, by keyword:
@@ -365,7 +365,7 @@ class CustomerFeedbackClient:
     def get_browse_node_review_trends(self, **params: Unpack[GetBrowseNodeReviewTrendsParams]) -> BrowseNodeReviewTrendsResponse | None:
         """Retrieve the positive and negative review trends of items in a browse node for the past six months.
 
-        Rate limit: 0.5 requests per second, burst 1 (no rate stated anywhere; a conservative default).
+        Rate limit: 1 requests per second, burst 10 (from the rate-limit page).
 
         Args:
             **params: The operation's parameters, by keyword:
@@ -394,7 +394,7 @@ class CustomerFeedbackClient:
     def get_browse_node_return_topics(self, **params: Unpack[GetBrowseNodeReturnTopicsParams]) -> BrowseNodeReturnTopicsResponse | None:
         """Retrieve the topics that customers mention when they return items in a browse node.
 
-        Rate limit: 0.5 requests per second, burst 1 (no rate stated anywhere; a conservative default).
+        Rate limit: 1 requests per second, burst 10 (from the rate-limit page).
 
         Args:
             **params: The operation's parameters, by keyword:
@@ -423,7 +423,7 @@ class CustomerFeedbackClient:
     def get_browse_node_return_trends(self, **params: Unpack[GetBrowseNodeReturnTrendsParams]) -> BrowseNodeReturnTrendsResponse | None:
         """Retrieve the trends of topics that customers mention when they return items in a browse node.
 
-        Rate limit: 0.5 requests per second, burst 1 (no rate stated anywhere; a conservative default).
+        Rate limit: 1 requests per second, burst 10 (from the rate-limit page).
 
         Args:
             **params: The operation's parameters, by keyword:

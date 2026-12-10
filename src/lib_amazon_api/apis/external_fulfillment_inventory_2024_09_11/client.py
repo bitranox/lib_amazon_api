@@ -36,7 +36,7 @@ _BATCH_INVENTORY = OperationSpec(
     operation_id="batchInventory",
     method="POST",
     path="/externalFulfillment/inventory/2024-09-11/inventories",
-    rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
+    rate_limit=RateLimitSpec(rate=50.0, burst=100, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
     sandbox_only=False,
 )
@@ -70,7 +70,7 @@ class ExternalFulfillmentInventoryClient:
         """Make up to 10 inventory requests. The response includes the set of responses that correspond to requests. The response for each successful
         request in the set includes the  inventory count for the provided `sku` and `locationId` pair.
 
-        Rate limit: 0.5 requests per second, burst 1 (no rate stated anywhere; a conservative default).
+        Rate limit: 50 requests per second, burst 100 (from the rate-limit page).
 
         Args:
             **params: The operation's parameters, by keyword:

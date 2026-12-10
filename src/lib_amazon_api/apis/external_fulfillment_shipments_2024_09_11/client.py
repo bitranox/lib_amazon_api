@@ -63,7 +63,7 @@ _GET_SHIPMENTS = OperationSpec(
     operation_id="getShipments",
     method="GET",
     path="/externalFulfillment/2024-09-11/shipments",
-    rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
+    rate_limit=RateLimitSpec(rate=2.0, burst=5, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
     sandbox_only=False,
 )
@@ -89,7 +89,7 @@ _GET_SHIPMENT = OperationSpec(
     operation_id="getShipment",
     method="GET",
     path="/externalFulfillment/2024-09-11/shipments/{shipmentId}",
-    rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
+    rate_limit=RateLimitSpec(rate=2.0, burst=5, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
     sandbox_only=False,
 )
@@ -101,7 +101,7 @@ _PROCESS_SHIPMENT = OperationSpec(
     operation_id="processShipment",
     method="POST",
     path="/externalFulfillment/2024-09-11/shipments/{shipmentId}",
-    rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
+    rate_limit=RateLimitSpec(rate=1.0, burst=5, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
     sandbox_only=False,
 )
@@ -125,7 +125,7 @@ _CREATE_PACKAGES = OperationSpec(
     operation_id="createPackages",
     method="POST",
     path="/externalFulfillment/2024-09-11/shipments/{shipmentId}/packages",
-    rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
+    rate_limit=RateLimitSpec(rate=1.0, burst=5, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
     sandbox_only=False,
 )
@@ -137,7 +137,7 @@ _UPDATE_PACKAGE = OperationSpec(
     operation_id="updatePackage",
     method="PUT",
     path="/externalFulfillment/2024-09-11/shipments/{shipmentId}/packages/{packageId}",
-    rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
+    rate_limit=RateLimitSpec(rate=1.0, burst=5, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
     sandbox_only=False,
 )
@@ -149,7 +149,7 @@ _UPDATE_PACKAGE_STATUS = OperationSpec(
     operation_id="updatePackageStatus",
     method="PATCH",
     path="/externalFulfillment/2024-09-11/shipments/{shipmentId}/packages/{packageId}",
-    rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
+    rate_limit=RateLimitSpec(rate=1.0, burst=5, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
     sandbox_only=False,
 )
@@ -161,7 +161,7 @@ _RETRIEVE_SHIPPING_OPTIONS = OperationSpec(
     operation_id="retrieveShippingOptions",
     method="GET",
     path="/externalFulfillment/2024-09-11/shipments/{shipmentId}/shippingOptions",
-    rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
+    rate_limit=RateLimitSpec(rate=1.0, burst=5, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
     sandbox_only=False,
 )
@@ -173,7 +173,7 @@ _RETRIEVE_INVOICE = OperationSpec(
     operation_id="retrieveInvoice",
     method="GET",
     path="/externalFulfillment/2024-09-11/shipments/{shipmentId}/invoice",
-    rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
+    rate_limit=RateLimitSpec(rate=1.0, burst=5, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
     sandbox_only=False,
 )
@@ -185,7 +185,7 @@ _GENERATE_INVOICE = OperationSpec(
     operation_id="generateInvoice",
     method="POST",
     path="/externalFulfillment/2024-09-11/shipments/{shipmentId}/invoice",
-    rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
+    rate_limit=RateLimitSpec(rate=1.0, burst=5, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
     sandbox_only=False,
 )
@@ -197,7 +197,7 @@ _GENERATE_SHIP_LABELS = OperationSpec(
     operation_id="generateShipLabels",
     method="PUT",
     path="/externalFulfillment/2024-09-11/shipments/{shipmentId}/shipLabels",
-    rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
+    rate_limit=RateLimitSpec(rate=1.0, burst=5, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
     sandbox_only=False,
 )
@@ -381,7 +381,7 @@ class ExternalFulfillmentShipmentsClient:
         """Get a list of shipments created for the seller in the status you specify. Shipments can be further filtered based on the fulfillment node or the
         time of the shipments' last update.
 
-        Rate limit: 0.5 requests per second, burst 1 (no rate stated anywhere; a conservative default).
+        Rate limit: 2 requests per second, burst 5 (from the rate-limit page).
 
         Args:
             **params: The operation's parameters, by keyword:
@@ -475,7 +475,7 @@ class ExternalFulfillmentShipmentsClient:
     def get_shipment(self, **params: Unpack[GetShipmentParams]) -> Shipment:
         """Get a single shipment with the ID you specify.
 
-        Rate limit: 0.5 requests per second, burst 1 (no rate stated anywhere; a conservative default).
+        Rate limit: 2 requests per second, burst 5 (from the rate-limit page).
 
         Args:
             **params: The operation's parameters, by keyword:
@@ -498,7 +498,7 @@ class ExternalFulfillmentShipmentsClient:
     def process_shipment(self, **params: Unpack[ProcessShipmentParams]) -> None:
         """Confirm or reject the specified shipment.
 
-        Rate limit: 0.5 requests per second, burst 1 (no rate stated anywhere; a conservative default).
+        Rate limit: 1 requests per second, burst 5 (from the rate-limit page).
 
         Args:
             **params: The operation's parameters, by keyword:
@@ -552,7 +552,7 @@ class ExternalFulfillmentShipmentsClient:
     def create_packages(self, **params: Unpack[CreatePackagesParams]) -> None:
         """Provide details about the packages in the specified shipment.
 
-        Rate limit: 0.5 requests per second, burst 1 (no rate stated anywhere; a conservative default).
+        Rate limit: 1 requests per second, burst 5 (from the rate-limit page).
 
         Args:
             **params: The operation's parameters, by keyword:
@@ -576,7 +576,7 @@ class ExternalFulfillmentShipmentsClient:
     def update_package(self, **params: Unpack[UpdatePackageParams]) -> None:
         """Updates the details about the packages that will be used to fulfill the specified shipment.
 
-        Rate limit: 0.5 requests per second, burst 1 (no rate stated anywhere; a conservative default).
+        Rate limit: 1 requests per second, burst 5 (from the rate-limit page).
 
         Args:
             **params: The operation's parameters, by keyword:
@@ -602,7 +602,7 @@ class ExternalFulfillmentShipmentsClient:
     def update_package_status(self, **params: Unpack[UpdatePackageStatusParams]) -> None:
         """Updates the status of the packages.
 
-        Rate limit: 0.5 requests per second, burst 1 (no rate stated anywhere; a conservative default).
+        Rate limit: 1 requests per second, burst 5 (from the rate-limit page).
 
         Args:
             **params: The operation's parameters, by keyword:
@@ -633,7 +633,7 @@ class ExternalFulfillmentShipmentsClient:
         """Get a list of shipping options for a package in a shipment given the shipment's marketplace and channel. If the marketplace and channel have a
         pre-determined shipping option, then this operation returns an empty response.
 
-        Rate limit: 0.5 requests per second, burst 1 (no rate stated anywhere; a conservative default).
+        Rate limit: 1 requests per second, burst 5 (from the rate-limit page).
 
         Args:
             **params: The operation's parameters, by keyword:
@@ -658,7 +658,7 @@ class ExternalFulfillmentShipmentsClient:
     def retrieve_invoice(self, **params: Unpack[RetrieveInvoiceParams]) -> InvoiceResponse:
         """Retrieve invoices for the shipment you specify.
 
-        Rate limit: 0.5 requests per second, burst 1 (no rate stated anywhere; a conservative default).
+        Rate limit: 1 requests per second, burst 5 (from the rate-limit page).
 
         Args:
             **params: The operation's parameters, by keyword:
@@ -681,7 +681,7 @@ class ExternalFulfillmentShipmentsClient:
     def generate_invoice(self, **params: Unpack[GenerateInvoiceParams]) -> InvoiceResponse:
         """Get invoices for the shipment you specify.
 
-        Rate limit: 0.5 requests per second, burst 1 (no rate stated anywhere; a conservative default).
+        Rate limit: 1 requests per second, burst 5 (from the rate-limit page).
 
         Args:
             **params: The operation's parameters, by keyword:
@@ -704,7 +704,7 @@ class ExternalFulfillmentShipmentsClient:
     def generate_ship_labels(self, **params: Unpack[GenerateShipLabelsParams]) -> ShipLabelsResponse:
         """Generate and retrieve all shipping labels for one or more packages in the shipment you specify.
 
-        Rate limit: 0.5 requests per second, burst 1 (no rate stated anywhere; a conservative default).
+        Rate limit: 1 requests per second, burst 5 (from the rate-limit page).
 
         Args:
             **params: The operation's parameters, by keyword:

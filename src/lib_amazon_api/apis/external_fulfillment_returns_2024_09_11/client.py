@@ -41,7 +41,7 @@ _LIST_RETURNS = OperationSpec(
     operation_id="listReturns",
     method="GET",
     path="/externalFulfillment/2024-09-11/returns",
-    rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
+    rate_limit=RateLimitSpec(rate=10.0, burst=20, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
     sandbox_only=False,
 )
@@ -68,7 +68,7 @@ _GET_RETURN = OperationSpec(
     operation_id="getReturn",
     method="GET",
     path="/externalFulfillment/2024-09-11/returns/{returnId}",
-    rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
+    rate_limit=RateLimitSpec(rate=10.0, burst=20, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
     sandbox_only=False,
 )
@@ -162,7 +162,7 @@ class ExternalFulfillmentReturnsClient:
     def list_returns(self, **params: Unpack[ListReturnsParams]) -> ReturnsResponse:
         """Retrieve a list of return items. You can filter results by location, RMA ID, status, or time.
 
-        Rate limit: 0.5 requests per second, burst 1 (no rate stated anywhere; a conservative default).
+        Rate limit: 10 requests per second, burst 20 (from the rate-limit page).
 
         Args:
             **params: The operation's parameters, by keyword:
@@ -239,7 +239,7 @@ class ExternalFulfillmentReturnsClient:
     def get_return(self, **params: Unpack[GetReturnParams]) -> Return:
         """Retrieve the return item with the specified ID.
 
-        Rate limit: 0.5 requests per second, burst 1 (no rate stated anywhere; a conservative default).
+        Rate limit: 10 requests per second, burst 20 (from the rate-limit page).
 
         Args:
             **params: The operation's parameters, by keyword:

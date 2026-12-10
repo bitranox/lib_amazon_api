@@ -172,3 +172,84 @@ def test_the_rate_forms_across_every_model_match_the_facts_file() -> None:
     assert kinds.count(RateParse.NUMERIC) == 309
     assert kinds.count(RateParse.PLACEHOLDER) == 5
     assert kinds.count(RateParse.NONE) == 80
+
+
+def _operations() -> dict[tuple[str, str], str]:
+    """(file name, operationId) -> description, over every model file."""
+    found: dict[tuple[str, str], str] = {}
+    for path in sorted(SPEC_MODELS.rglob("*.json")):
+        document = json.loads(path.read_text(encoding="utf-8"))
+        for item in document["paths"].values():
+            for method, operation in item.items():
+                if method in {"get", "put", "post", "delete", "patch"}:
+                    found[(path.name, operation["operationId"])] = operation.get("description", "")
+    return found
+
+
+#: Every operation that states no rate in its model nor on a rate-limit page, by model file. The
+#: facts file (section 4) counts 41 as well, but names generateShipLabels where the External
+#: Fulfillment page gives it 1 / 5, and leaves out submitFulfillmentOrderStatusUpdate, which that
+#: page lists with "-". It also counts both Product Type Definitions operations as page-only (46),
+#: though their models state 5 / 10, so here they are corrections (13) and page-only rows are 44.
+RATE_LESS = {
+    "actionItems_2026-06-01.json": {"listActionItems", "getActionItem", "dismissActionItem"},
+    "actionPlans_2026-06-01.json": {"getActionPlan", "listActionPlans", "createActionPlan"},
+    "awd_2024-05-09.json": {"listReplenishmentOrders", "createReplenishmentOrder", "getReplenishmentOrder", "confirmReplenishmentOrder"},
+    "externalFulfillmentLocation_2026-07-30.json": {"createSandboxLocation"},
+    "externalFulfillmentShipments_2024-09-11.json": {"createSandboxShipment", "updateSandboxShipment"},
+    "fbaInventory.json": {"createInventoryItem", "deleteInventoryItem", "addInventory"},
+    "financeRemittance-2026-03-17.json": {"getRemittanceHeaders", "getRemittance"},
+    "financesInvoices_2026-06-25.json": {"getInvoiceHeaders", "getInvoice"},
+    "fulfillmentOutbound_2020-07-01.json": {"submitFulfillmentOrderStatusUpdate"},
+    "fulfillmentOutbound_2026-07-04.json": {"updateOrderStatus", "updatePackage"},
+    "InvoicesApiModel_2024-06-19.json": {
+        "getInvoicesAttributes",
+        "getInvoicesDocument",
+        "getInvoicesExports",
+        "createInvoicesExport",
+        "getInvoicesExport",
+        "getGovernmentInvoiceStatus",
+        "createGovernmentInvoice",
+        "getGovernmentInvoiceDocument",
+        "getInvoices",
+        "getInvoice",
+    },
+    "messaging.json": {"sendInvoice"},
+    "messaging_2026-04-20.json": {
+        "listAutomationConfigurations",
+        "createAutomationConfiguration",
+        "getAutomationConfiguration",
+        "updateAutomationConfiguration",
+    },
+    "tracking_2026-01-30.json": {"getShipmentTracking"},
+    "vendorDirectFulfillmentSandboxData_2021-10-28.json": {"generateOrderScenarios", "getOrderScenarios"},
+}
+
+
+@pytest.mark.os_agnostic
+def test_every_override_row_names_an_operation_of_its_model() -> None:
+    assert set(OVERRIDES) <= set(_operations())
+
+
+@pytest.mark.os_agnostic
+def test_the_override_table_holds_every_rate_page_row_that_changes_something() -> None:
+    """13 rows correct the model, 44 fill a rate the model lacks, 16 add an application-wide rate."""
+    operations = _operations()
+    corrected = filled = with_application_rate = 0
+    for key, row in OVERRIDES.items():
+        model = parse_model_rate(operations[key])
+        if row.rate is not None or row.burst is not None:
+            assert (row.rate, row.burst) != (model.rate, model.burst), f"{key} repeats the model"
+            corrected += model.kind is RateParse.NUMERIC
+            filled += model.kind is not RateParse.NUMERIC
+        with_application_rate += row.application_rate is not None
+
+    assert (len(OVERRIDES), corrected, filled, with_application_rate) == (68, 13, 44, 16)
+
+
+@pytest.mark.os_agnostic
+def test_only_the_rate_less_operations_get_the_default() -> None:
+    defaults = {key for key, text in _operations().items() if decide_rate(parse_model_rate(text), OVERRIDES.get(key)).source == "default"}
+
+    assert defaults == {(file, operation) for file, names in RATE_LESS.items() for operation in names}
+    assert len(defaults) == 41

@@ -43,7 +43,7 @@ _PUT_LISTINGS_ITEM = OperationSpec(
     operation_id="putListingsItem",
     method="PUT",
     path="/listings/2020-09-01/items/{sellerId}/{sku}",
-    rate_limit=RateLimitSpec(rate=5.0, burst=10, source=RateSource.MODEL, application_rate=None),
+    rate_limit=RateLimitSpec(rate=5.0, burst=10, source=RateSource.MODEL, application_rate=100.0),
     deprecated=False,
     sandbox_only=False,
 )
@@ -55,7 +55,7 @@ _DELETE_LISTINGS_ITEM = OperationSpec(
     operation_id="deleteListingsItem",
     method="DELETE",
     path="/listings/2020-09-01/items/{sellerId}/{sku}",
-    rate_limit=RateLimitSpec(rate=5.0, burst=10, source=RateSource.MODEL, application_rate=None),
+    rate_limit=RateLimitSpec(rate=5.0, burst=10, source=RateSource.MODEL, application_rate=100.0),
     deprecated=False,
     sandbox_only=False,
 )
@@ -67,7 +67,7 @@ _PATCH_LISTINGS_ITEM = OperationSpec(
     operation_id="patchListingsItem",
     method="PATCH",
     path="/listings/2020-09-01/items/{sellerId}/{sku}",
-    rate_limit=RateLimitSpec(rate=5.0, burst=10, source=RateSource.MODEL, application_rate=None),
+    rate_limit=RateLimitSpec(rate=5.0, burst=10, source=RateSource.MODEL, application_rate=500.0),
     deprecated=False,
     sandbox_only=False,
 )
@@ -170,7 +170,7 @@ class ListingsItemsClient:
         throughput may see higher rate and burst values than those shown here. For more information, see [Usage Plans and Rate Limits in the Selling
         Partner API](https://developer-docs.amazon.com/sp-api/docs/usage-plans-and-rate-limits-in-the-sp-api).
 
-        Rate limit: 5 requests per second, burst 10 (from the model).
+        Rate limit: 5 requests per second, burst 10 (from the model). The whole application may send 100 requests per second (rate-limit page).
 
         Args:
             **params: The operation's parameters, by keyword:
@@ -217,7 +217,7 @@ class ListingsItemsClient:
         throughput may see higher rate and burst values than those shown here. For more information, see [Usage Plans and Rate Limits in the Selling
         Partner API](https://developer-docs.amazon.com/sp-api/docs/usage-plans-and-rate-limits-in-the-sp-api).
 
-        Rate limit: 5 requests per second, burst 10 (from the model).
+        Rate limit: 5 requests per second, burst 10 (from the model). The whole application may send 100 requests per second (rate-limit page).
 
         Args:
             **params: The operation's parameters, by keyword:
@@ -263,7 +263,7 @@ class ListingsItemsClient:
         throughput may see higher rate and burst values than those shown here. For more information, see [Usage Plans and Rate Limits in the Selling
         Partner API](https://developer-docs.amazon.com/sp-api/docs/usage-plans-and-rate-limits-in-the-sp-api).
 
-        Rate limit: 5 requests per second, burst 10 (from the model).
+        Rate limit: 5 requests per second, burst 10 (from the model). The whole application may send 500 requests per second (rate-limit page).
 
         Args:
             **params: The operation's parameters, by keyword:
