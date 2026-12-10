@@ -44,7 +44,7 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
   report. Content streams in pieces, GZIP is decompressed on the way, and `save` replaces the target
   file only when the document is complete.
 - Command line: `health` (getMarketplaceParticipations), `call <api> <operation> --param name=value`
-  for any generated operation, `asin-for-sku <sku>` and `catalog-search --identifier <ean>` (one
-  search per marketplace, as the operation takes one at a time). Each
+  for any generated operation, `asin-for-sku <sku>` and `catalog-search --identifier <ean>` (both
+  ask each marketplace in its own call, as the operations take one at a time). Each
   takes `--json` for one envelope `{ok, command, data, skipped}` on stdout; errors and warnings go to
   stderr; exit code 0 yes, 1 no, 2 error.

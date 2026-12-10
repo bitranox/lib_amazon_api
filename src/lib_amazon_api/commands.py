@@ -156,30 +156,40 @@ def health(transport: OperationTransport) -> tuple[MarketplaceStatus, ...]:
 def asins_for_sku(transport: OperationTransport, *, seller_id: str, sku: str, marketplace_ids: Sequence[str]) -> tuple[ListingAsin, ...] | None:
     """Ask Listings Items ``getListingsItem`` for a SKU's ASIN in each marketplace.
 
+    The operation takes one marketplace per call (``marketplaceIds`` has ``maxItems: 1`` in
+    Amazon's model), so each marketplace is asked on its own and the summaries are merged.
+
     Args:
         transport: The transport.
         seller_id: The selling partner id.
         sku: The seller's SKU.
-        marketplace_ids: The marketplaces to ask about.
+        marketplace_ids: The marketplaces to ask about, each once.
 
     Returns:
-        One entry per marketplace summary, or None when Amazon knows no such listing (404).
+        One entry per marketplace summary, or None when Amazon knows no such listing in any of
+        the marketplaces (404 for every one).
 
     Raises:
         CommandError: The SKU or the seller id cannot be sent as a path segment.
-        lib_amazon_api.domain.errors.AmazonApiError: The call failed otherwise.
+        lib_amazon_api.domain.errors.AmazonApiError: A call failed otherwise.
     """
-    try:
-        item = _sent(
-            lambda: ListingsItems20210801Client(transport).get_listings_item(
-                seller_id=seller_id, sku=sku, marketplace_ids=list(marketplace_ids), included_data=[GetListingsItemIncludedData.SUMMARIES]
+    client = ListingsItems20210801Client(transport)
+    found: list[ListingAsin] = []
+    listed = False
+    for marketplace_id in dict.fromkeys(marketplace_ids):
+        try:
+            item = _sent(
+                lambda marketplace_id=marketplace_id: client.get_listings_item(
+                    seller_id=seller_id, sku=sku, marketplace_ids=[marketplace_id], included_data=[GetListingsItemIncludedData.SUMMARIES]
+                )
             )
-        )
-    except ApiError as exc:
-        if exc.status == _HTTP_NOT_FOUND:
-            return None
-        raise
-    return tuple(ListingAsin(marketplace_id=summary.marketplace_id, asin=summary.asin, item_name=summary.item_name) for summary in item.summaries or [])
+        except ApiError as exc:
+            if exc.status == _HTTP_NOT_FOUND:
+                continue
+            raise
+        listed = True
+        found.extend(ListingAsin(marketplace_id=summary.marketplace_id, asin=summary.asin, item_name=summary.item_name) for summary in item.summaries or [])
+    return tuple(found) if listed else None
 
 
 def _item_name(item: Item, marketplace_id: str) -> str | None:

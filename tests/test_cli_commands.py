@@ -35,10 +35,14 @@ LISTING = {"sku": "SKU-1", "summaries": [{"marketplaceId": "A1PA6795UKMFR9", "as
 SEARCH = {"numberOfResults": 1, "items": [{"asin": "B000TEST01", "summaries": [{"marketplaceId": "A1PA6795UKMFR9", "itemName": "Test item"}]}]}
 
 
+Answers = dict[str, "Reply | Callable[[Recorded], Reply]"]
+"""Each path's answer: a fixed reply, or a function of the request for answers that depend on the query."""
+
+
 class SpApi:
     """Answers each path from a table; an unknown path gets 404 with Amazon's error shape."""
 
-    def __init__(self, answers: dict[str, Reply]) -> None:
+    def __init__(self, answers: Answers) -> None:
         self.answers = answers
 
     def __call__(self, request: Recorded) -> Reply:
@@ -46,8 +50,8 @@ class SpApi:
             return Reply(body=b'{"access_token": "Atza|lwa-token", "token_type": "bearer", "expires_in": 3600}')
         if request.path == "/tokens/2021-03-01/restrictedDataToken":
             return Reply(body=b'{"restrictedDataToken": "Atz.sprdt|rdt", "expiresIn": 3600}')
-        default = Reply(status=404, body=b'{"errors": [{"code": "NotFound", "message": "Resource not found."}]}')
-        return self.answers.get(request.path, default)
+        answer = self.answers.get(request.path, Reply(status=404, body=b'{"errors": [{"code": "NotFound", "message": "Resource not found."}]}'))
+        return answer if isinstance(answer, Reply) else answer(request)
 
 
 def _json(body: object) -> Reply:
@@ -55,7 +59,7 @@ def _json(body: object) -> Reply:
 
 
 @pytest.fixture
-def answers() -> dict[str, Reply]:
+def answers() -> Answers:
     return {
         "/sellers/v1/marketplaceParticipations": _json(PARTICIPATIONS),
         "/listings/2021-08-01/items/SELLER1/SKU-1": _json(LISTING),
@@ -67,7 +71,7 @@ def answers() -> dict[str, Reply]:
 
 
 @pytest.fixture
-def sp(answers: dict[str, Reply]) -> Iterator[FakeServer]:
+def sp(answers: Answers) -> Iterator[FakeServer]:
     with running_server(SpApi(answers)) as server:
         yield server
 
@@ -142,7 +146,7 @@ def test_health_as_json_is_one_envelope(sp: FakeServer, capsys: pytest.CaptureFi
 
 
 @pytest.mark.os_agnostic
-def test_health_answers_no_when_no_marketplace_participates(answers: dict[str, Reply], sp: FakeServer, capsys: pytest.CaptureFixture[str]) -> None:
+def test_health_answers_no_when_no_marketplace_participates(answers: Answers, sp: FakeServer, capsys: pytest.CaptureFixture[str]) -> None:
     answers["/sellers/v1/marketplaceParticipations"] = _json({"payload": [PARTICIPATIONS["payload"][1]]})
 
     code, _, _ = _run(sp, ["health"], capsys)
@@ -151,7 +155,7 @@ def test_health_answers_no_when_no_marketplace_participates(answers: dict[str, R
 
 
 @pytest.mark.os_agnostic
-def test_a_failed_call_is_one_stderr_line_and_exit_2(answers: dict[str, Reply], sp: FakeServer, capsys: pytest.CaptureFixture[str]) -> None:
+def test_a_failed_call_is_one_stderr_line_and_exit_2(answers: Answers, sp: FakeServer, capsys: pytest.CaptureFixture[str]) -> None:
     answers["/sellers/v1/marketplaceParticipations"] = Reply(status=400, body=b'{"errors": [{"code": "InvalidInput", "message": "Bad."}]}')
 
     code, out, err = _run(sp, ["health"], capsys)
@@ -161,7 +165,7 @@ def test_a_failed_call_is_one_stderr_line_and_exit_2(answers: dict[str, Reply], 
 
 
 @pytest.mark.os_agnostic
-def test_a_failed_call_with_json_is_an_envelope_with_the_error(answers: dict[str, Reply], sp: FakeServer, capsys: pytest.CaptureFixture[str]) -> None:
+def test_a_failed_call_with_json_is_an_envelope_with_the_error(answers: Answers, sp: FakeServer, capsys: pytest.CaptureFixture[str]) -> None:
     answers["/sellers/v1/marketplaceParticipations"] = Reply(status=403, body=b'{"errors": [{"code": "Unauthorized", "message": "Denied."}]}')
 
     code, out, _ = _run(sp, ["health", "--json"], capsys)
@@ -247,10 +251,24 @@ def test_asin_for_sku_prints_the_asin_per_marketplace(sp: FakeServer, capsys: py
 
 
 @pytest.mark.os_agnostic
-def test_asin_for_sku_takes_the_marketplace_option_over_the_settings(sp: FakeServer, capsys: pytest.CaptureFixture[str]) -> None:
-    _run(sp, ["asin-for-sku", "SKU-1", "-m", "FR", "-m", "A1PA6795UKMFR9"], capsys)
+def test_asin_for_sku_asks_each_marketplace_of_the_option_on_its_own(sp: FakeServer, capsys: pytest.CaptureFixture[str]) -> None:
+    _run(sp, ["asin-for-sku", "SKU-1", "-m", "FR", "-m", "A1PA6795UKMFR9", "-m", "DE"], capsys)
 
-    assert ("marketplaceIds", "A13V1IB3VIYZZH,A1PA6795UKMFR9") in _calls(sp)[0].query
+    sent = [dict(request.query)["marketplaceIds"] for request in _calls(sp)]
+    assert sent == ["A13V1IB3VIYZZH", "A1PA6795UKMFR9"]
+
+
+@pytest.mark.os_agnostic
+def test_a_sku_unknown_in_one_marketplace_still_answers_for_the_other(answers: Answers, sp: FakeServer, capsys: pytest.CaptureFixture[str]) -> None:
+    def answer(request: Recorded) -> Reply:
+        if dict(request.query).get("marketplaceIds") == "A13V1IB3VIYZZH":
+            return Reply(status=404, body=b'{"errors": [{"code": "NOT_FOUND", "message": "not listed"}]}')
+        return _json(LISTING)
+
+    answers["/listings/2021-08-01/items/SELLER1/SKU-1"] = answer
+    code, out, _ = _run(sp, ["asin-for-sku", "SKU-1", "-m", "FR", "-m", "DE"], capsys)
+
+    assert (code, out) == (EXIT_YES, "A1PA6795UKMFR9  B000TEST01  Test item\n")
 
 
 @pytest.mark.os_agnostic
@@ -262,7 +280,7 @@ def test_an_unknown_sku_answers_no(sp: FakeServer, capsys: pytest.CaptureFixture
 
 
 @pytest.mark.os_agnostic
-def test_a_listing_without_an_asin_answers_no(answers: dict[str, Reply], sp: FakeServer, capsys: pytest.CaptureFixture[str]) -> None:
+def test_a_listing_without_an_asin_answers_no(answers: Answers, sp: FakeServer, capsys: pytest.CaptureFixture[str]) -> None:
     answers["/listings/2021-08-01/items/SELLER1/SKU-1"] = _json({"sku": "SKU-1", "summaries": [{"marketplaceId": "A1PA6795UKMFR9"}]})
 
     code, out, _ = _run(sp, ["asin-for-sku", "SKU-1"], capsys)
@@ -323,7 +341,7 @@ def test_catalog_search_asks_each_marketplace_on_its_own_and_merges_the_matches(
 
 
 @pytest.mark.os_agnostic
-def test_catalog_search_answers_no_when_nothing_matches(answers: dict[str, Reply], sp: FakeServer, capsys: pytest.CaptureFixture[str]) -> None:
+def test_catalog_search_answers_no_when_nothing_matches(answers: Answers, sp: FakeServer, capsys: pytest.CaptureFixture[str]) -> None:
     answers["/catalog/2022-04-01/items"] = _json({"numberOfResults": 0, "items": []})
 
     code, out, _ = _run(sp, ["catalog-search", "-i", "036000291452", "-t", "UPC", "--json"], capsys)
