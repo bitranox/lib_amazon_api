@@ -1,0 +1,320 @@
+"""Support code every generated API package imports: model bases, request building, decoding.
+
+The generated ``models.py`` files subclass :class:`ResponseModel` (Amazon adds fields, so
+unknown ones are kept, not refused) or :class:`RequestModel` (a misspelt field is refused).
+JSON names reach the Python names through ``validation_alias`` and ``serialization_alias``;
+both bases validate by name too and dump by alias, so ``model_dump()`` without arguments gives
+the wire form. :data:`OpenEnum` types an enum field of a response: a value Amazon added after
+the model was generated stays a plain ``str`` instead of failing the whole response.
+
+The generated ``client.py`` files build an :class:`~lib_amazon_api.application.operations.OperationRequest`
+with :class:`RequestBuilder` and decode the answer with :func:`decode_model` or
+:func:`decode_adapter`.
+"""
+
+from __future__ import annotations
+
+import urllib.parse
+from datetime import date, datetime
+from enum import Enum
+from typing import TYPE_CHECKING, Annotated, TypeVar
+
+import pydantic_core
+from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, ValidationError
+
+from ..application.operations import OperationRequest, OperationSpec, RawResponse
+from ..domain.errors import AmazonApiError
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping, Sequence
+
+__all__ = [
+    "OpenEnum",
+    "RequestBuilder",
+    "RequestModel",
+    "ResponseModel",
+    "Scalar",
+    "UnexpectedResponseError",
+    "check_params",
+    "decode_adapter",
+    "decode_model",
+    "encode_scalar",
+]
+
+_E = TypeVar("_E", bound=Enum)
+_M = TypeVar("_M", bound=BaseModel)
+_T = TypeVar("_T")
+
+#: A value a path, query or header parameter accepts.
+Scalar = str | int | float | bool | Enum | datetime | date
+
+#: An enum-typed response field: a known value becomes the enum member, an unknown one stays text.
+OpenEnum = Annotated[_E | str, Field(union_mode="left_to_right")]
+
+
+#: How many validation problems an UnexpectedResponseError message names; the rest are counted.
+_SHOWN_PROBLEMS = 3
+
+
+class ResponseModel(BaseModel):
+    """Base of every generated model that a response can carry; keeps unknown fields."""
+
+    model_config = ConfigDict(
+        extra="allow",
+        frozen=True,
+        validate_by_name=True,
+        validate_by_alias=True,
+        serialize_by_alias=True,
+        use_attribute_docstrings=True,
+    )
+
+
+class RequestModel(BaseModel):
+    """Base of every generated model that only requests carry; refuses unknown fields."""
+
+    model_config = ConfigDict(
+        extra="forbid",
+        frozen=True,
+        validate_by_name=True,
+        validate_by_alias=True,
+        serialize_by_alias=True,
+        use_attribute_docstrings=True,
+    )
+
+
+class UnexpectedResponseError(AmazonApiError):
+    """A 2xx answer did not match the operation's response model.
+
+    Attributes:
+        operation: The operation id.
+        problems: One ``<field>: <reason>`` line per validation error (input values left out).
+    """
+
+    def __init__(self, *, operation: str, problems: tuple[str, ...]) -> None:
+        hidden = len(problems) - _SHOWN_PROBLEMS
+        shown = "; ".join(problems[:_SHOWN_PROBLEMS]) + (f" (+{hidden} more)" if hidden > 0 else "")
+        super().__init__(f"{operation} answered with a body that does not match its model: {shown}")
+        self.operation = operation
+        self.problems = problems
+
+
+def encode_scalar(value: Scalar) -> str:
+    """Return the text form of a parameter value.
+
+    Args:
+        value: The value; a datetime must carry a timezone.
+
+    Returns:
+        ``true``/``false`` for a bool, the value of an enum member, ISO 8601 for dates and times,
+        ``str()`` otherwise.
+
+    Raises:
+        ValueError: A naive datetime, which would be sent with an unknown offset.
+
+    Examples:
+        >>> encode_scalar(True), encode_scalar(5), encode_scalar(date(2026, 1, 2))
+        ('true', '5', '2026-01-02')
+    """
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, Enum):
+        return str(value.value)
+    if isinstance(value, datetime):
+        if value.tzinfo is None:
+            raise ValueError("a datetime parameter needs a timezone (use an aware datetime, for example in UTC)")
+        return value.isoformat()
+    if isinstance(value, date):
+        return value.isoformat()
+    return str(value)
+
+
+def _encode_sequence(name: str, values: Sequence[Scalar]) -> list[str]:
+    # A str is a Sequence[str] too; joining its characters would send a different value.
+    if isinstance(values, (str, bytes)):
+        raise TypeError(f"parameter {name!r} takes a sequence of values, not a single string")
+    return [encode_scalar(item) for item in values]
+
+
+class RequestBuilder:
+    """Collects the encoded parts of one operation call.
+
+    Examples:
+        >>> from lib_amazon_api.domain.rate_limit import RateLimitSpec, RateSource
+        >>> spec = OperationSpec(api="a", operation_id="getItem", method="GET", path="/items/{asin}",
+        ...                      rate_limit=RateLimitSpec(rate=1.0, burst=1, source=RateSource.MODEL))
+        >>> builder = RequestBuilder(spec)
+        >>> builder.path("asin", "B0 1/2")
+        >>> builder.query_csv("marketplaceIds", ["A", "B"])
+        >>> builder.query("pageSize", None)
+        >>> request = builder.build()
+        >>> request.path, request.query
+        ('/items/B0%201%2F2', (('marketplaceIds', 'A,B'),))
+    """
+
+    def __init__(self, spec: OperationSpec) -> None:
+        """Start a call of ``spec``.
+
+        Args:
+            spec: The operation.
+        """
+        self._spec = spec
+        self._path = spec.path
+        self._query: list[tuple[str, str]] = []
+        self._headers: dict[str, str] = {}
+        self._body: bytes | None = None
+
+    def path(self, name: str, value: Scalar) -> None:
+        """Fill the ``{name}`` placeholder, escaping every reserved character (``/`` included).
+
+        Args:
+            name: The placeholder name as the model spells it.
+            value: The value.
+
+        Raises:
+            ValueError: The path has no such placeholder.
+        """
+        placeholder = "{" + name + "}"
+        if placeholder not in self._path:
+            raise ValueError(f"{self._spec.operation_id} has no path parameter {name!r}")
+        self._path = self._path.replace(placeholder, urllib.parse.quote(encode_scalar(value), safe=""))
+
+    def query(self, name: str, value: Scalar | None) -> None:
+        """Add a query parameter; None leaves it out.
+
+        Args:
+            name: The wire name.
+            value: The value, or None.
+        """
+        if value is not None:
+            self._query.append((name, encode_scalar(value)))
+
+    def query_csv(self, name: str, values: Sequence[Scalar] | None) -> None:
+        """Add an array parameter as one comma-separated value (``collectionFormat: csv``).
+
+        Args:
+            name: The wire name.
+            values: The values, or None.
+        """
+        if values is not None:
+            self._query.append((name, ",".join(_encode_sequence(name, values))))
+
+    def query_multi(self, name: str, values: Sequence[Scalar] | None) -> None:
+        """Add an array parameter as one repeated parameter per value (``collectionFormat: multi``).
+
+        Args:
+            name: The wire name.
+            values: The values, or None.
+        """
+        if values is not None:
+            self._query.extend((name, text) for text in _encode_sequence(name, values))
+
+    def header(self, name: str, value: Scalar | None) -> None:
+        """Add a header parameter; None leaves it out.
+
+        Args:
+            name: The header name.
+            value: The value, or None.
+        """
+        if value is not None:
+            self._headers[name] = encode_scalar(value)
+
+    def json_body(self, value: object) -> None:
+        """Set the JSON body: models dump by alias and leave unset (None) fields out.
+
+        Args:
+            value: A request model, a list of them, or another JSON-serialisable value.
+        """
+        self._body = pydantic_core.to_json(value, by_alias=True, exclude_none=True)
+
+    def build(self) -> OperationRequest:
+        """Return the finished request.
+
+        Returns:
+            The request.
+
+        Raises:
+            ValueError: A path placeholder was left unfilled.
+        """
+        if "{" in self._path:
+            raise ValueError(f"{self._spec.operation_id}: path parameter missing in {self._path!r}")
+        return OperationRequest(spec=self._spec, path=self._path, query=tuple(self._query), headers=dict(self._headers), body=self._body)
+
+
+def check_params(method: str, params: Mapping[str, object], *, allowed: frozenset[str], required: frozenset[str]) -> None:
+    """Refuse unknown and missing keyword arguments, as a plain signature would.
+
+    The generated methods take ``**params`` typed by a ``TypedDict``: a type checker sees every
+    name, but nothing checks them at run time without this.
+
+    Args:
+        method: The method name, for the message.
+        params: The keyword arguments received.
+        allowed: Every accepted name.
+        required: The names that must be present.
+
+    Raises:
+        TypeError: An unknown name, or a required one missing.
+
+    Examples:
+        >>> check_params("get_item", {"asin": "B0"}, allowed=frozenset({"asin"}), required=frozenset({"asin"}))
+        >>> check_params("get_item", {"asn": "B0"}, allowed=frozenset({"asin"}), required=frozenset())
+        Traceback (most recent call last):
+        ...
+        TypeError: get_item() got an unexpected keyword argument 'asn'
+    """
+    unknown = sorted(set(params) - allowed)
+    if unknown:
+        raise TypeError(f"{method}() got an unexpected keyword argument {unknown[0]!r}")
+    missing = sorted(required - set(params))
+    if missing:
+        raise TypeError(f"{method}() missing required keyword argument {missing[0]!r}")
+
+
+def _problems(error: ValidationError) -> tuple[str, ...]:
+    lines: list[str] = []
+    for item in error.errors(include_input=False, include_url=False):
+        location = ".".join(str(part) for part in item["loc"]) or "<body>"
+        lines.append(f"{location}: {item['msg']}")
+    return tuple(lines)
+
+
+def decode_model(model: type[_M], response: RawResponse, *, operation: str) -> _M:
+    """Validate a JSON answer into a generated model.
+
+    Args:
+        model: The response model class.
+        response: The 2xx answer.
+        operation: The operation id, for the error message.
+
+    Returns:
+        The validated model.
+
+    Raises:
+        UnexpectedResponseError: The body does not match the model.
+    """
+    try:
+        return model.model_validate_json(response.body)
+    except ValidationError as exc:
+        problems = _problems(exc)
+    raise UnexpectedResponseError(operation=operation, problems=problems)
+
+
+def decode_adapter(adapter: TypeAdapter[_T], response: RawResponse, *, operation: str) -> _T:
+    """Validate a JSON answer whose schema is not a model (a list, a map, a scalar).
+
+    Args:
+        adapter: A type adapter for the response type.
+        response: The 2xx answer.
+        operation: The operation id, for the error message.
+
+    Returns:
+        The validated value.
+
+    Raises:
+        UnexpectedResponseError: The body does not match the type.
+    """
+    try:
+        return adapter.validate_json(response.body)
+    except ValidationError as exc:
+        problems = _problems(exc)
+    raise UnexpectedResponseError(operation=operation, problems=problems)

@@ -1,0 +1,147 @@
+"""Typed errors raised by the Selling Partner API client.
+
+Every error the library raises for a failed call derives from :class:`AmazonApiError`, so a
+caller can catch them all at once or tell them apart:
+
+- :class:`AuthenticationError`: Login with Amazon refused the credentials, or the SP-API
+  answered 401 or 403.
+- :class:`ApiError`: the SP-API answered with any other error status; carries the status and
+  Amazon's ``errors`` list.
+- :class:`ThrottledError`: the SP-API kept answering 429 until the retry budget ran out.
+- :class:`RequestTimeoutError`: no complete answer arrived within the per-call deadline.
+
+No message carries an access token, a refresh token or a client secret: messages are built
+only from the status, the operation name and the error codes and messages Amazon returned.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+__all__ = [
+    "AmazonApiError",
+    "ApiError",
+    "ApiErrorDetail",
+    "AuthenticationError",
+    "RequestTimeoutError",
+    "ThrottledError",
+]
+
+
+@dataclass(frozen=True, slots=True)
+class ApiErrorDetail:
+    """One entry of the ``errors`` list in an SP-API error response.
+
+    Attributes:
+        code: Amazon's error code, for example ``InvalidInput``.
+        message: The human-readable message.
+        details: Additional details, when Amazon sends them.
+
+    Examples:
+        >>> ApiErrorDetail(code="InvalidInput", message="bad asin").code
+        'InvalidInput'
+    """
+
+    code: str
+    message: str
+    details: str | None = None
+
+
+def _describe(errors: tuple[ApiErrorDetail, ...]) -> str:
+    """Render the first error of a list for an exception message."""
+    if not errors:
+        return "no error details"
+    first = errors[0]
+    more = f" (+{len(errors) - 1} more)" if len(errors) > 1 else ""
+    return f"{first.code}: {first.message}{more}"
+
+
+class AmazonApiError(Exception):
+    """Base class of every error the client raises for a failed call."""
+
+
+class AuthenticationError(AmazonApiError):
+    """The credentials were refused, by Login with Amazon or by the SP-API (401, 403).
+
+    Attributes:
+        status: The HTTP status, or None when no response arrived.
+        errors: Amazon's error entries, empty when the answer carried none.
+
+    Examples:
+        >>> str(AuthenticationError("token request refused", status=400))
+        'token request refused'
+    """
+
+    def __init__(self, message: str, *, status: int | None = None, errors: tuple[ApiErrorDetail, ...] = ()) -> None:
+        super().__init__(message)
+        self.status = status
+        self.errors = errors
+
+
+class ApiError(AmazonApiError):
+    """The SP-API answered an operation with an error status.
+
+    Attributes:
+        status: The HTTP status.
+        operation: The operation id, for example ``getCatalogItem``.
+        errors: Amazon's ``errors`` list, parsed.
+        request_id: The ``x-amzn-RequestId`` response header, when present.
+
+    Examples:
+        >>> err = ApiError(status=400, operation="getCatalogItem", errors=(ApiErrorDetail("InvalidInput", "bad asin"),))
+        >>> str(err)
+        'getCatalogItem answered HTTP 400: InvalidInput: bad asin'
+    """
+
+    def __init__(
+        self,
+        *,
+        status: int,
+        operation: str,
+        errors: tuple[ApiErrorDetail, ...] = (),
+        request_id: str | None = None,
+    ) -> None:
+        super().__init__(f"{operation} answered HTTP {status}: {_describe(errors)}")
+        self.status = status
+        self.operation = operation
+        self.errors = errors
+        self.request_id = request_id
+
+
+class ThrottledError(ApiError):
+    """The SP-API kept answering 429 (throttled) until the retry budget was spent.
+
+    Attributes:
+        attempts: How many requests were sent, the first one included.
+    """
+
+    def __init__(
+        self,
+        *,
+        operation: str,
+        attempts: int,
+        errors: tuple[ApiErrorDetail, ...] = (),
+        request_id: str | None = None,
+    ) -> None:
+        super().__init__(status=429, operation=operation, errors=errors, request_id=request_id)
+        self.attempts = attempts
+
+
+class RequestTimeoutError(AmazonApiError, TimeoutError):
+    """No complete answer arrived within the per-call deadline.
+
+    It is also a builtin :class:`TimeoutError`, so ``except TimeoutError`` catches it.
+
+    Attributes:
+        operation: The operation id, or ``token`` for a Login with Amazon request.
+        timeout: The deadline in seconds.
+
+    Examples:
+        >>> isinstance(RequestTimeoutError(operation="getCatalogItem", timeout=5.0), TimeoutError)
+        True
+    """
+
+    def __init__(self, *, operation: str, timeout: float) -> None:
+        super().__init__(f"{operation} got no complete answer within {timeout:g} seconds")
+        self.operation = operation
+        self.timeout = timeout

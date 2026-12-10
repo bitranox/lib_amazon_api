@@ -1,0 +1,123 @@
+"""Python names for the JSON names, operation ids and file names in Amazon's models.
+
+Every generated identifier comes from here, so one rule decides how ``marketplaceIds``,
+``x-amzn-IdempotencyKey``, ``type`` or ``catalogItems_2022-04-01.json`` are spelt in Python.
+"""
+
+from __future__ import annotations
+
+import builtins
+import keyword
+import re
+
+from pydantic import BaseModel
+
+__all__ = [
+    "enum_member_name",
+    "package_name",
+    "pascal_case",
+    "safe_identifier",
+    "snake_case",
+]
+
+# Names a generated attribute, parameter or method must not take as they are: Python keywords,
+# builtins (shadowing them confuses readers and linters), and every attribute pydantic's
+# BaseModel already defines (a field named ``json`` or ``copy`` would hide the method).
+_RESERVED = frozenset(keyword.kwlist) | frozenset(keyword.softkwlist) | frozenset(dir(builtins)) | frozenset(dir(BaseModel)) | {"self", "cls"}
+
+_NON_WORD = re.compile(r"[^0-9A-Za-z]+")
+_LOWER_UPPER = re.compile(r"([a-z0-9])([A-Z])")
+_ACRONYM_WORD = re.compile(r"([A-Z]+)([A-Z][a-z])")
+_UNDERSCORES = re.compile(r"_+")
+
+
+def snake_case(name: str) -> str:
+    """Return ``name`` in snake_case.
+
+    Args:
+        name: A camelCase, PascalCase, kebab-case or mixed name.
+
+    Returns:
+        The lower-case name with words joined by single underscores; a leading digit gets an
+        ``n`` prefix so the result can be an identifier.
+
+    Examples:
+        >>> snake_case("marketplaceIds"), snake_case("NextToken"), snake_case("x-amzn-IdempotencyKey")
+        ('marketplace_ids', 'next_token', 'x_amzn_idempotency_key')
+        >>> snake_case("ASIN"), snake_case("HTTPServerError"), snake_case("2022-04-01")
+        ('asin', 'http_server_error', 'n2022_04_01')
+    """
+    text = _ACRONYM_WORD.sub(r"\1_\2", name)
+    text = _LOWER_UPPER.sub(r"\1_\2", text)
+    text = _UNDERSCORES.sub("_", _NON_WORD.sub("_", text)).strip("_").lower()
+    if not text:
+        raise ValueError(f"cannot derive a name from {name!r}")
+    return f"n{text}" if text[0].isdigit() else text
+
+
+def pascal_case(name: str) -> str:
+    """Return ``name`` in PascalCase, keeping the capitals it already has.
+
+    Examples:
+        >>> pascal_case("searchCatalogItems"), pascal_case("item_relationship"), pascal_case("ItemASIN")
+        ('SearchCatalogItems', 'ItemRelationship', 'ItemASIN')
+    """
+    parts = [part for part in _NON_WORD.sub(" ", name).replace("_", " ").split(" ") if part]
+    if not parts:
+        raise ValueError(f"cannot derive a name from {name!r}")
+    text = "".join(part[0].upper() + part[1:] for part in parts)
+    return f"N{text}" if text[0].isdigit() else text
+
+
+def safe_identifier(name: str) -> str:
+    """Append an underscore when ``name`` is a keyword, a builtin or a BaseModel attribute.
+
+    Examples:
+        >>> safe_identifier("type"), safe_identifier("id"), safe_identifier("json"), safe_identifier("asin")
+        ('type_', 'id_', 'json_', 'asin')
+    """
+    return f"{name}_" if name in _RESERVED else name
+
+
+def enum_member_name(value: str) -> str:
+    """Return the member name for an enum value.
+
+    Examples:
+        >>> enum_member_name("productTypes"), enum_member_name("PT01"), enum_member_name("")
+        ('PRODUCT_TYPES', 'PT01', 'EMPTY')
+        >>> enum_member_name("2D")
+        'VALUE_2_D'
+    """
+    if value == "":
+        return "EMPTY"
+    text = snake_case(value).upper()
+    if text.startswith("N") and value[:1].isdigit():
+        text = "VALUE_" + text[1:]
+    return text if text not in _RESERVED else f"{text}_"
+
+
+def package_name(file_stem: str, version: str) -> str:
+    """Return the Python package of one model file: its API name plus its ``info.version``.
+
+    The version is taken from ``info.version``, never parsed from the file name, because the
+    names follow no single pattern; a copy of the version at the end of the stem is dropped.
+
+    Examples:
+        >>> package_name("catalogItems_2022-04-01", "2022-04-01")
+        'catalog_items_2022_04_01'
+        >>> package_name("catalogItemsV0", "v0"), package_name("fbaInbound", "v1")
+        ('catalog_items_v0', 'fba_inbound_v1')
+        >>> package_name("deliveryShipmentInvoiceV2022-07-01", "2022-07-01")
+        'delivery_shipment_invoice_2022_07_01'
+    """
+    base = file_stem
+    lowered_version = version.lower()
+    for candidate in (lowered_version, lowered_version.lstrip("v")):
+        if candidate and base.lower().endswith(candidate) and len(base) > len(candidate):
+            base = base[: -len(candidate)].rstrip("-_ ")
+            # "deliveryShipmentInvoiceV2022-07-01": the V belongs to the version, not the name.
+            if base[-1:] in {"V", "v"} and len(base) > 1:
+                base = base[:-1]
+            break
+    version_part = snake_case(version).removeprefix("n")
+    return f"{snake_case(base)}_{version_part}"

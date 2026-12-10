@@ -1,0 +1,224 @@
+"""Render a file's models, enums and aliases as a ``models.py`` module.
+
+The module does not use ``from __future__ import annotations``: pydantic evaluates the field
+annotations, so every name they use is a real runtime import (which keeps the type-checking
+import rules of the linter satisfied). Models are written in dependency order; a field that
+names a model not yet defined (a self-reference, a cycle) gets a quoted annotation, which
+pydantic resolves once the module is complete.
+
+Direction decides the base class: a model any answer can carry is a ``ResponseModel`` (unknown
+fields kept, enum fields open to values added later); a model only requests carry is a
+``RequestModel`` (unknown fields refused, enum fields strict).
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+from .ir import AliasDecl, EnumDecl, FieldDecl, ListOf, MapOf, ModelDecl, Named, NamedKind, Prim, TypeExpr
+from .text import docstring_lines
+
+__all__ = [
+    "ModelsModule",
+    "model_refs",
+    "render_models",
+    "render_type",
+]
+
+_LINE = 160
+_IMPORT_LINES = {
+    "datetime": "import datetime as _dt",
+    "enum": "from enum import Enum as _Enum",
+    "type_alias": "from typing import TypeAlias as _TypeAlias",
+    "field": "from pydantic import Field as _Field",
+    "json_value": "from pydantic import JsonValue as _JsonValue",
+    "open_enum": "from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum",
+    "request_model": "from lib_amazon_api.apis._runtime import RequestModel as _RequestModel",
+    "response_model": "from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel",
+}
+
+
+@dataclass(slots=True)
+class ModelsModule:
+    """Everything ``models.py`` holds.
+
+    Attributes:
+        header: The ``@generated`` comment line.
+        doc: The module docstring text.
+        enums: Enum classes.
+        models: Model classes.
+        aliases: Alias definitions.
+        request_only: Names of the models only requests carry.
+    """
+
+    header: str
+    doc: str
+    enums: list[EnumDecl] = field(default_factory=list[EnumDecl])
+    models: list[ModelDecl] = field(default_factory=list[ModelDecl])
+    aliases: list[AliasDecl] = field(default_factory=list[AliasDecl])
+    request_only: frozenset[str] = frozenset()
+
+
+def model_refs(type_expr: TypeExpr) -> set[str]:
+    """Return the model class names a type expression names.
+
+    Examples:
+        >>> sorted(model_refs(ListOf(Named("Item", NamedKind.MODEL))))
+        ['Item']
+    """
+    if isinstance(type_expr, Named):
+        return {type_expr.name} if type_expr.kind is NamedKind.MODEL else set()
+    if isinstance(type_expr, ListOf):
+        return model_refs(type_expr.item)
+    if isinstance(type_expr, MapOf):
+        return model_refs(type_expr.value)
+    return set()
+
+
+def render_type(type_expr: TypeExpr, *, open_enums: bool, needs: set[str]) -> str:
+    """Return the annotation text of a type expression and record the imports it needs.
+
+    Args:
+        type_expr: The type.
+        open_enums: Render enums as ``_OpenEnum[...]`` (response side).
+        needs: Receives import keys.
+
+    Returns:
+        The annotation text.
+
+    Examples:
+        >>> needs: set[str] = set()
+        >>> render_type(MapOf(ListOf(Named("Kind", NamedKind.ENUM))), open_enums=True, needs=needs), sorted(needs)
+        ('dict[str, list[_OpenEnum[Kind]]]', ['open_enum'])
+    """
+    if isinstance(type_expr, Prim):
+        needs.update(type_expr.needs)
+        return type_expr.text
+    if isinstance(type_expr, Named):
+        if type_expr.kind is NamedKind.ENUM and open_enums:
+            needs.add("open_enum")
+            return f"_OpenEnum[{type_expr.name}]"
+        return type_expr.name
+    if isinstance(type_expr, ListOf):
+        return f"list[{render_type(type_expr.item, open_enums=open_enums, needs=needs)}]"
+    return f"dict[str, {render_type(type_expr.value, open_enums=open_enums, needs=needs)}]"
+
+
+def _docstring(lines: list[str], text: str, *, indent: str) -> None:
+    body = docstring_lines(text, width=_LINE - len(indent) - 8)
+    if not body:
+        return
+    if len(body) == 1:
+        lines.append(f'{indent}"""{body[0]}"""')
+        return
+    lines.append(f'{indent}"""{body[0]}')
+    lines.extend(f"{indent}{line}" if line.strip() else "" for line in body[1:])
+    lines.append(f'{indent}"""')
+
+
+def _render_enum(decl: EnumDecl, needs: set[str]) -> list[str]:
+    needs.add("enum")
+    lines = [f"class {decl.name}(str, _Enum):"]
+    _docstring(lines, decl.doc or f"Values of {decl.name}.", indent="    ")
+    lines.append("")
+    for member in decl.members:
+        lines.extend(f"    #: {doc_line}".rstrip() for doc_line in docstring_lines(member.doc, width=_LINE - 8))
+        lines.append(f"    {member.name} = {member.value!r}")
+    return lines
+
+
+def _field_lines(decl: FieldDecl, *, open_enums: bool, defined: set[str], needs: set[str]) -> list[str]:
+    annotation = render_type(decl.type, open_enums=open_enums, needs=needs)
+    if not decl.required:
+        annotation = f"{annotation} | None"
+    if not model_refs(decl.type) <= defined:
+        annotation = f'"{annotation}"'
+    arguments: list[str] = [] if decl.required else ["default=None"]
+    if decl.py_name != decl.json_name:
+        arguments += [f"validation_alias={decl.json_name!r}", f"serialization_alias={decl.json_name!r}"]
+    if any(argument.startswith("validation_alias") for argument in arguments):
+        needs.add("field")
+        value = f" = _Field({', '.join(arguments)})"
+    else:
+        value = "" if decl.required else " = None"
+    lines = [f"    {decl.py_name}: {annotation}{value}"]
+    _docstring(lines, decl.doc, indent="    ")
+    return lines
+
+
+def _render_model(decl: ModelDecl, *, request_only: bool, defined: set[str], needs: set[str]) -> list[str]:
+    base = "_RequestModel" if request_only else "_ResponseModel"
+    needs.add("request_model" if request_only else "response_model")
+    keyword = ', extra="allow"' if request_only and decl.extra_allowed else ""
+    lines = [f"class {decl.name}({base}{keyword}):"]
+    _docstring(lines, decl.doc or f"The {decl.name} object.", indent="    ")
+    for item in decl.fields:
+        lines.append("")
+        lines.extend(_field_lines(item, open_enums=not request_only, defined=defined, needs=needs))
+    return lines
+
+
+def _dependency_order(models: list[ModelDecl]) -> list[ModelDecl]:
+    by_name = {model.name: model for model in models}
+    ordered: list[ModelDecl] = []
+    state: dict[str, bool] = {}
+
+    def visit(model: ModelDecl) -> None:
+        if model.name in state:
+            return
+        state[model.name] = False
+        for item in model.fields:
+            for ref in sorted(model_refs(item.type)):
+                visit(by_name[ref])
+        state[model.name] = True
+        ordered.append(model)
+
+    for model in models:
+        visit(model)
+    return ordered
+
+
+def _render_alias(decl: AliasDecl, needs: set[str]) -> list[str]:
+    needs.add("type_alias")
+    lines = [f"{decl.name}: _TypeAlias = {render_type(decl.target, open_enums=False, needs=needs)}"]
+    _docstring(lines, decl.doc, indent="")
+    return lines
+
+
+def _body(module: ModelsModule, needs: set[str]) -> list[str]:
+    blocks: list[list[str]] = [_render_enum(decl, needs) for decl in module.enums]
+    defined: set[str] = set()
+    for model in _dependency_order(module.models):
+        # Added after rendering: inside its own body the class name is not bound yet.
+        blocks.append(_render_model(model, request_only=model.name in module.request_only, defined=defined, needs=needs))
+        defined.add(model.name)
+    blocks.extend(_render_alias(decl, needs) for decl in module.aliases)
+    lines: list[str] = []
+    for block in blocks:
+        lines += ["", "", *block]
+    return lines
+
+
+def render_models(module: ModelsModule) -> str:
+    """Return the source of ``models.py``.
+
+    Args:
+        module: What the module holds.
+
+    Returns:
+        The source text (not yet formatted).
+    """
+    needs: set[str] = set()
+    body = _body(module, needs)
+    names = sorted([decl.name for decl in module.enums] + [decl.name for decl in module.models] + [decl.name for decl in module.aliases])
+    lines = [module.header]
+    _docstring(lines, module.doc, indent="")
+    lines.append("")
+    lines += [_IMPORT_LINES[key] for key in ("datetime", "enum", "type_alias") if key in needs]
+    lines.append("")
+    lines += [_IMPORT_LINES[key] for key in ("field", "json_value") if key in needs]
+    lines.append("")
+    lines += [_IMPORT_LINES[key] for key in ("open_enum", "request_model", "response_model") if key in needs]
+    lines += ["", "__all__ = [", *(f"    {name!r}," for name in names), "]"]
+    lines += body
+    return "\n".join(lines) + "\n"

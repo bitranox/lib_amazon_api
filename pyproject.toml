@@ -5,9 +5,14 @@ description = "Template for backward compatible python libs with registered cli 
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
+    "filelock>=4.1.0",
+    "httpx2>=2.14.0",
+    "lib-layered-config>=9.0.4",
     "lib_cli_exit_tools>=2.5.0",
+    "pydantic>=2.14.4",
     "rich-click>=1.9.9",
     "rtoml>=0.14.0",
+    "typing-extensions>=4.16.0",
 ]
 license = { text = "MIT" }
 authors = [{ name = "bitranox", email = "bitranox@gmail.com" }]
@@ -236,6 +241,15 @@ layers = [
   "lib_amazon_api.behaviors",
 ]
 
+[[tool.importlinter.contracts]]
+name = "SP-API client layers: generated clients over application over domain"
+type = "layers"
+layers = [
+  "lib_amazon_api.apis",
+  "lib_amazon_api.application",
+  "lib_amazon_api.domain",
+]
+
 [tool.pip-audit]
 # Vulnerability ids pip-audit should not fail on. Empty on purpose: as of 2.0.0 the
 # resolved dev tree audits clean with no ignores, so every previous entry was removed
@@ -254,4 +268,4 @@ ignores = ["E003"]
 
 [tool.uv]
 exclude-newer = "7 days"
-exclude-newer-package = {lib-cli-exit-tools = false}
+exclude-newer-package = {lib-cli-exit-tools = false,lib-layered-config = false}

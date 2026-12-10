@@ -1,0 +1,104 @@
+"""Derive how an operation pages: the token parameter and the next-page token in its answer.
+
+The models follow about 16 conventions (docs/systemdesign/sp-api-facts.md, section 8), so no
+single name works. The pair is derived per operation from the schema:
+
+- request side: the one query parameter whose name ends in ``token`` (idempotency tokens and
+  ``requestToken`` excluded);
+- response side: the one string property named ``nextToken``, ``NextToken`` or ``nextPageToken``
+  reachable from the 2xx model through nested objects (not arrays), at most four levels deep.
+
+Both found once: the operation pages. Either side found more than once: refused (milestone 3
+adds a table for those). Only one side found: the operation does not page, and the generator's
+report names it.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from .ir import ModelDecl, Named, NamedKind, PaginationDecl, ParamDecl, ParamLocation, Prim, TypeExpr
+from .jsonutil import UnhandledConstructError
+
+__all__ = [
+    "TOKEN_RESPONSE_NAMES",
+    "PaginationProbe",
+    "derive_pagination",
+]
+
+#: Property names that carry the next page's token in an answer.
+TOKEN_RESPONSE_NAMES = frozenset({"nextToken", "NextToken", "nextPageToken"})
+_MAX_DEPTH = 4
+
+
+@dataclass(frozen=True, slots=True)
+class PaginationProbe:
+    """What was found for one operation.
+
+    Attributes:
+        pagination: The pair, when both sides were found.
+        half: A note when only one side was found, else None.
+    """
+
+    pagination: PaginationDecl | None
+    half: str | None = None
+
+
+def _token_params(params: tuple[ParamDecl, ...]) -> list[ParamDecl]:
+    found: list[ParamDecl] = []
+    for param in params:
+        lowered = param.wire_name.lower()
+        if param.location is ParamLocation.QUERY and lowered.endswith("token") and "idempotency" not in lowered and lowered != "requesttoken":
+            found.append(param)
+    return found
+
+
+def _token_paths(model: ModelDecl, models: dict[str, ModelDecl], seen: frozenset[str]) -> list[tuple[tuple[str, ...], tuple[tuple[str, bool], ...]]]:
+    """Return (wire path, attribute steps) of every token property below ``model``."""
+    paths: list[tuple[tuple[str, ...], tuple[tuple[str, bool], ...]]] = []
+    if len(seen) > _MAX_DEPTH:
+        return paths
+    for field in model.fields:
+        step = (field.py_name, not field.required)
+        if field.json_name in TOKEN_RESPONSE_NAMES and isinstance(field.type, Prim) and field.type.text == "str":
+            paths.append(((field.json_name,), (step,)))
+        elif isinstance(field.type, Named) and field.type.kind is NamedKind.MODEL and field.type.name not in seen:
+            child = models[field.type.name]
+            for wire, steps in _token_paths(child, models, seen | {child.name}):
+                paths.append(((field.json_name, *wire), (step, *steps)))
+    return paths
+
+
+def derive_pagination(
+    operation_id: str, params: tuple[ParamDecl, ...], return_type: TypeExpr | None, models: dict[str, ModelDecl], *, where: str
+) -> PaginationProbe:
+    """Find the (request parameter, response path) pair of one operation.
+
+    Args:
+        operation_id: The operation id, for notes.
+        params: Its parameters.
+        return_type: Its 2xx body type.
+        models: Every model of the file by class name.
+        where: The operation's JSON pointer, for a refusal.
+
+    Returns:
+        The pair, or a note that only one side exists, or neither.
+
+    Raises:
+        UnhandledConstructError: More than one candidate on either side.
+    """
+    request = _token_params(params)
+    response: list[tuple[tuple[str, ...], tuple[tuple[str, bool], ...]]] = []
+    if isinstance(return_type, Named) and return_type.kind is NamedKind.MODEL:
+        response = _token_paths(models[return_type.name], models, frozenset({return_type.name}))
+    if len(request) > 1 or len(response) > 1:
+        names = [param.wire_name for param in request] + [".".join(path) for path, _ in response]
+        raise UnhandledConstructError(where, f"ambiguous pagination candidates: {', '.join(names)}")
+    if request and response:
+        wire, steps = response[0]
+        return PaginationProbe(PaginationDecl(request_param=request[0].py_name, token_wire_path=wire, token_steps=steps))
+    if request:
+        return PaginationProbe(None, half=f"{operation_id}: token parameter {request[0].wire_name} but no next-page token in the answer")
+    if response:
+        return PaginationProbe(None, half=f"{operation_id}: next-page token {'.'.join(response[0][0])} but no token parameter")
+    return PaginationProbe(None)

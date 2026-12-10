@@ -1,0 +1,291 @@
+"""Swagger 2.0 paths to the generator's operations: parameters, return type, rate, pagination.
+
+Handled: path-item ``parameters`` merged into each operation (the operation's own entry wins),
+file-level ``#/parameters/...`` references, ``csv`` and ``multi`` array parameters, header and
+body parameters, ``deprecated``, ``x-amzn-api-sandbox-only`` on the operation or the path item,
+and duplicate operation ids (the method names then carry the HTTP method). Refused: any other
+parameter location or collection format, a media type other than ``application/json``, more
+than one distinct 2xx schema, and every unknown keyword.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field, replace
+from typing import TYPE_CHECKING
+
+from .ir import ListOf, OperationDecl, ParamDecl, ParamLocation, TypeExpr
+from .jsonutil import JsonMap, UnhandledConstructError, as_map, check_keys, get_bool, get_list, get_map, get_str, opt_str
+from .naming import pascal_case, safe_identifier, snake_case
+from .pagination import derive_pagination
+from .rates import OVERRIDES, decide_rate, parse_model_rate
+
+if TYPE_CHECKING:
+    from .schema import SchemaConverter
+
+__all__ = [
+    "HTTP_METHODS",
+    "OperationsResult",
+    "convert_operations",
+]
+
+HTTP_METHODS = ("get", "put", "post", "delete", "patch", "head", "options")
+
+_PATH_ITEM_KEYS = frozenset({*HTTP_METHODS, "parameters", "x-amzn-api-sandbox", "x-amzn-api-sandbox-only"})
+_OPERATION_KEYS = frozenset(
+    {
+        "operationId",
+        "tags",
+        "summary",
+        "description",
+        "parameters",
+        "responses",
+        "consumes",
+        "produces",
+        "deprecated",
+        "x-amzn-api-internal",
+        "x-amzn-api-sandbox",
+        "x-amzn-api-sandbox-only",
+    }
+)
+_PARAM_KEYS = frozenset(
+    {
+        "name",
+        "in",
+        "required",
+        "type",
+        "format",
+        "items",
+        "collectionFormat",
+        "enum",
+        "description",
+        "schema",
+        "default",
+        "x-example",
+        "x-examples",
+        "x-docgen-enum-table-extension",
+        "minimum",
+        "maximum",
+        "minLength",
+        "maxLength",
+        "minItems",
+        "maxItems",
+        "uniqueItems",
+        "pattern",
+    }
+)
+_RESPONSE_KEYS = frozenset({"description", "headers", "schema", "examples", "x-amzn-api-sandbox", "x-amazon-spds-sandbox-behaviors"})
+_JSON_MEDIA = frozenset({"application/json"})
+_PARAM_SCHEMA_KEYS = ("type", "format", "items", "enum", "x-docgen-enum-table-extension")
+_COLLECTIONS = frozenset({"csv", "multi"})
+
+
+@dataclass(slots=True)
+class OperationsResult:
+    """Every operation of a file plus what the direction analysis needs.
+
+    Attributes:
+        operations: The operations, in model order.
+        request_roots: Types that requests carry (body parameters).
+        response_roots: Types that answers carry (every response schema, errors included).
+        half_pagination: Notes on operations with only one side of a pagination pair.
+    """
+
+    operations: list[OperationDecl] = field(default_factory=list[OperationDecl])
+    request_roots: list[TypeExpr] = field(default_factory=list[TypeExpr])
+    response_roots: list[TypeExpr] = field(default_factory=list[TypeExpr])
+    half_pagination: list[str] = field(default_factory=list[str])
+
+
+@dataclass(frozen=True, slots=True)
+class _Context:
+    document: JsonMap
+    converter: SchemaConverter
+    file_name: str
+    consumes: tuple[str, ...]
+    produces: tuple[str, ...]
+    result: OperationsResult
+
+
+def _media(node: JsonMap, key: str, default: tuple[str, ...], where: str) -> tuple[str, ...]:
+    if key not in node:
+        return default
+    values = tuple(str(item) for item in get_list(node, key, where))
+    unknown = sorted(set(values) - _JSON_MEDIA)
+    if unknown:
+        raise UnhandledConstructError(where, f"unhandled media type(s) in {key}: {', '.join(unknown)}")
+    return values
+
+
+def _resolve_param(raw: object, ctx: _Context, where: str) -> JsonMap:
+    node = as_map(raw, where)
+    ref = opt_str(node, "$ref", where)
+    if ref is None:
+        return node
+    prefix = "#/parameters/"
+    if not ref.startswith(prefix):
+        raise UnhandledConstructError(where, f"unhandled parameter reference {ref!r}")
+    return get_map(get_map(ctx.document, "parameters", ref), ref.removeprefix(prefix), ref)
+
+
+def _merged_params(path_item: JsonMap, operation: JsonMap, ctx: _Context, where: str) -> list[tuple[JsonMap, str]]:
+    merged: dict[tuple[str, str], tuple[JsonMap, str]] = {}
+    for source, source_where in ((path_item, where.rsplit("/", 1)[0]), (operation, where)):
+        for index, raw in enumerate(get_list(source, "parameters", source_where)):
+            param_where = f"{source_where}/parameters/{index}"
+            node = _resolve_param(raw, ctx, param_where)
+            merged[(get_str(node, "name", param_where), get_str(node, "in", param_where))] = (node, param_where)
+    return list(merged.values())
+
+
+def _param_type(node: JsonMap, location: ParamLocation, ctx: _Context, *, owner: str, where: str) -> tuple[TypeExpr, str | None]:
+    name = get_str(node, "name", where)
+    if location is ParamLocation.BODY:
+        return ctx.converter.type_of(get_map(node, "schema", where), owner=owner, prop=name, where=f"{where}/schema"), None
+    schema = {key: node[key] for key in _PARAM_SCHEMA_KEYS if key in node}
+    param_type = ctx.converter.type_of(schema, owner=owner, prop=name, where=where)
+    if not isinstance(param_type, ListOf):
+        return param_type, None
+    collection = opt_str(node, "collectionFormat", where) or "csv"
+    if collection not in _COLLECTIONS or (location is not ParamLocation.QUERY and collection != "csv"):
+        raise UnhandledConstructError(where, f"unhandled collectionFormat {collection!r} for a {location.value} parameter")
+    return param_type, collection
+
+
+def _param(node: JsonMap, ctx: _Context, *, owner: str, where: str) -> ParamDecl:
+    check_keys(node, _PARAM_KEYS, where)
+    location_text = get_str(node, "in", where)
+    try:
+        location = ParamLocation(location_text)
+    except ValueError:
+        raise UnhandledConstructError(where, f"unhandled parameter location {location_text!r}") from None
+    required = get_bool(node, "required", where)
+    if location is ParamLocation.PATH and not required:
+        raise UnhandledConstructError(where, "a path parameter that is not required")
+    param_type, collection = _param_type(node, location, ctx, owner=owner, where=where)
+    wire_name = get_str(node, "name", where)
+    description = opt_str(node, "description", where) or ""
+    return ParamDecl(
+        py_name=safe_identifier(snake_case(wire_name)),
+        wire_name=wire_name,
+        location=location,
+        type=param_type,
+        required=required,
+        doc=description,
+        collection=collection,
+    )
+
+
+def _params(path_item: JsonMap, operation: JsonMap, ctx: _Context, *, owner: str, where: str) -> tuple[ParamDecl, ...]:
+    params = [_param(node, ctx, owner=owner, where=param_where) for node, param_where in _merged_params(path_item, operation, ctx, where)]
+    seen: dict[str, str] = {}
+    for param in params:
+        if param.py_name in seen:
+            raise UnhandledConstructError(where, f"parameters {param.wire_name!r} and {seen[param.py_name]!r} both become {param.py_name!r}")
+        seen[param.py_name] = param.wire_name
+    if sum(1 for param in params if param.location is ParamLocation.BODY) > 1:
+        raise UnhandledConstructError(where, "more than one body parameter")
+    return tuple([param for param in params if param.required] + [param for param in params if not param.required])
+
+
+def _responses(operation: JsonMap, ctx: _Context, *, owner: str, where: str) -> TypeExpr | None:
+    responses = get_map(operation, "responses", where)
+    success: list[TypeExpr] = []
+    for code, raw in responses.items():
+        response_where = f"{where}/responses/{code}"
+        response = as_map(raw, response_where)
+        check_keys(response, _RESPONSE_KEYS, response_where)
+        if "schema" not in response:
+            continue
+        response_type = ctx.converter.type_of(
+            get_map(response, "schema", response_where), owner=owner, prop=f"Response{code}", where=f"{response_where}/schema"
+        )
+        ctx.result.response_roots.append(response_type)
+        if code.startswith("2") and response_type not in success:
+            success.append(response_type)
+    if len(success) > 1:
+        raise UnhandledConstructError(where, "more than one distinct 2xx response schema")
+    return success[0] if success else None
+
+
+def _summary(operation: JsonMap, description: str, where: str) -> str:
+    summary = opt_str(operation, "summary", where)
+    if summary:
+        return summary
+    return description.strip().split("\n\n", 1)[0].strip()
+
+
+def _operation(path: str, method: str, path_item: JsonMap, ctx: _Context, *, where: str) -> OperationDecl:
+    operation = get_map(path_item, method, where)
+    op_where = f"{where}/{method}"
+    check_keys(operation, _OPERATION_KEYS, op_where)
+    operation_id = get_str(operation, "operationId", op_where)
+    _media(operation, "consumes", ctx.consumes, op_where)
+    _media(operation, "produces", ctx.produces, op_where)
+    owner = pascal_case(operation_id)
+    params = _params(path_item, operation, ctx, owner=owner, where=op_where)
+    ctx.result.request_roots.extend(param.type for param in params if param.location is ParamLocation.BODY)
+    return_type = _responses(operation, ctx, owner=owner, where=op_where)
+    description = opt_str(operation, "description", op_where) or ""
+    try:
+        model_rate = parse_model_rate(description)
+    except ValueError as exc:
+        raise UnhandledConstructError(op_where, str(exc)) from None
+    probe = derive_pagination(operation_id, params, return_type, ctx.converter.models, where=op_where)
+    if probe.half is not None:
+        ctx.result.half_pagination.append(probe.half)
+    return OperationDecl(
+        operation_id=operation_id,
+        method_name=safe_identifier(snake_case(operation_id)),
+        http_method=method.upper(),
+        path=path,
+        summary=_summary(operation, description, op_where),
+        description=description,
+        params=params,
+        return_type=return_type,
+        rate=decide_rate(model_rate, OVERRIDES.get((ctx.file_name, operation_id))),
+        deprecated=get_bool(operation, "deprecated", op_where),
+        sandbox_only=get_bool(operation, "x-amzn-api-sandbox-only", op_where) or get_bool(path_item, "x-amzn-api-sandbox-only", where),
+        pagination=probe.pagination,
+    )
+
+
+def _unique_method_names(operations: list[OperationDecl]) -> list[OperationDecl]:
+    counts: dict[str, int] = {}
+    for operation in operations:
+        counts[operation.method_name] = counts.get(operation.method_name, 0) + 1
+    return [replace(op, method_name=f"{op.method_name}_{op.http_method.lower()}") if counts[op.method_name] > 1 else op for op in operations]
+
+
+def convert_operations(document: JsonMap, converter: SchemaConverter, *, file_name: str) -> OperationsResult:
+    """Read every operation of a model file.
+
+    Args:
+        document: The parsed model file.
+        converter: The schema converter of the same file (it receives the inline classes).
+        file_name: The model file's name (the override table's key and the pointer prefix).
+
+    Returns:
+        The operations and the roots of the direction analysis.
+
+    Raises:
+        UnhandledConstructError: An unhandled construct.
+    """
+    where = f"{file_name}#"
+    result = OperationsResult()
+    ctx = _Context(
+        document=document,
+        converter=converter,
+        file_name=file_name,
+        consumes=_media(document, "consumes", ("application/json",), where),
+        produces=_media(document, "produces", ("application/json",), where),
+        result=result,
+    )
+    for path, raw_item in get_map(document, "paths", where).items():
+        item_where = f"{where}/paths/{path.replace('/', '~1')}"
+        path_item = as_map(raw_item, item_where)
+        check_keys(path_item, _PATH_ITEM_KEYS, item_where)
+        for method in HTTP_METHODS:
+            if method in path_item:
+                result.operations.append(_operation(path, method, path_item, ctx, where=item_where))
+    result.operations = _unique_method_names(result.operations)
+    return result

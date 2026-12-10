@@ -1,0 +1,326 @@
+"""Swagger 2.0 schemas to the generator's type expressions, models, enums and aliases.
+
+One :class:`SchemaConverter` reads the ``definitions`` of one model file. Every schema keyword
+is either handled, deliberately ignored (the validation keywords: Amazon validates requests, and
+a response model must not refuse what Amazon sends), or refused:
+
+- ``$ref`` to ``#/definitions/...``; a definition becomes a model (it has ``properties`` or
+  ``allOf``), an enum (it has ``enum``) or an alias (anything else, expanded where it is used).
+- ``allOf`` is flattened into one model; the parts' properties and required lists are merged.
+- An inline object with ``properties`` or an inline ``enum`` becomes a class named after its
+  owner and property (``ItemRelationship`` + ``type`` -> ``ItemRelationshipType``).
+- ``additionalProperties`` without ``properties`` is a map; beside ``properties`` it lets the
+  model keep fields it does not declare.
+- A definition that refers to itself (``ItemBrowseClassification.parent``) is a model that names
+  itself; pydantic resolves the forward reference.
+"""
+
+from __future__ import annotations
+
+from .ir import AliasDecl, EnumDecl, EnumMember, FieldDecl, ListOf, MapOf, ModelDecl, Named, NamedKind, Prim, TypeExpr
+from .jsonutil import JsonMap, UnhandledConstructError, as_map, check_keys, get_list, get_map, opt_map, opt_str
+from .naming import enum_member_name, pascal_case, safe_identifier, snake_case
+
+__all__ = [
+    "BOOL",
+    "FLOAT",
+    "INT",
+    "JSON_VALUE",
+    "SCHEMA_KEYS",
+    "STR",
+    "SchemaConverter",
+]
+
+#: Keywords a schema may carry. Validation keywords and examples are accepted and not enforced.
+SCHEMA_KEYS = frozenset(
+    {
+        "$ref",
+        "type",
+        "format",
+        "description",
+        "title",
+        "properties",
+        "required",
+        "items",
+        "enum",
+        "allOf",
+        "additionalProperties",
+        "x-docgen-enum-table-extension",
+        "example",
+        "x-example",
+        "default",
+        "readOnly",
+        "minItems",
+        "maxItems",
+        "uniqueItems",
+        "minLength",
+        "maxLength",
+        "pattern",
+        "minimum",
+        "maximum",
+        "exclusiveMinimum",
+        "exclusiveMaximum",
+        "multipleOf",
+    }
+)
+
+STR = Prim("str")
+INT = Prim("int")
+FLOAT = Prim("float")
+BOOL = Prim("bool")
+JSON_VALUE = Prim("_JsonValue", frozenset({"json_value"}))
+_DATETIME = Prim("_dt.datetime", frozenset({"datetime"}))
+_DATE = Prim("_dt.date", frozenset({"datetime"}))
+
+# Formats with a Python type of their own, and formats that stay text. Any other format is
+# refused, so a format that changes the meaning of a value is never read as a plain string.
+_STRING_FORMATS: dict[str | None, Prim] = {None: STR, "date-time": _DATETIME, "date": _DATE, "byte": STR, "uri": STR, "ip": STR}
+_INTEGER_FORMATS = frozenset({None, "int32", "int64"})
+_NUMBER_FORMATS = frozenset({None, "double", "float"})
+_DEFINITION_PREFIX = "#/definitions/"
+
+
+class SchemaConverter:
+    """Reads the definitions of one model file into models, enums and aliases.
+
+    Attributes:
+        models: Generated models by class name, in the order they were first reached.
+        enums: Generated enums by class name.
+        aliases: Alias definitions by name.
+    """
+
+    def __init__(self, document: JsonMap, *, where: str) -> None:
+        """Prepare to read ``document``.
+
+        Args:
+            document: The parsed model file.
+            where: The file's name, the prefix of every JSON pointer in a refusal.
+        """
+        self._where = where
+        self._definitions: JsonMap = get_map(document, "definitions", where) if "definitions" in document else {}
+        self._resolved: dict[str, TypeExpr] = {}
+        self._alias_in_progress: set[str] = set()
+        self._taken: dict[str, str] = {}
+        self.models: dict[str, ModelDecl] = {}
+        self.enums: dict[str, EnumDecl] = {}
+        self.aliases: dict[str, AliasDecl] = {}
+
+    def convert_definitions(self) -> None:
+        """Read every definition, reachable or not."""
+        for name in self._definitions:
+            self.definition_type(name)
+
+    def definition_type(self, name: str) -> TypeExpr:
+        """Return the type a ``#/definitions/<name>`` reference stands for.
+
+        Args:
+            name: The definition name.
+
+        Returns:
+            A model or enum class, or the expanded type of an alias.
+
+        Raises:
+            UnhandledConstructError: The definition is missing, unhandled, or an alias refers to itself.
+        """
+        if name in self._resolved:
+            return self._resolved[name]
+        where = f"{self._where}#/definitions/{name}"
+        if name not in self._definitions:
+            raise UnhandledConstructError(where, "reference to a missing definition")
+        schema = as_map(self._definitions[name], where)
+        check_keys(schema, SCHEMA_KEYS, where)
+        if "properties" in schema or "allOf" in schema:
+            return self._model(self._class_name(name, where), schema, where, definition=name)
+        if "enum" in schema:
+            resolved = self._enum(self._class_name(name, where), schema, where)
+            self._resolved[name] = resolved
+            return resolved
+        return self._alias(name, schema, where)
+
+    def type_of(self, schema: JsonMap, *, owner: str, prop: str, where: str) -> TypeExpr:
+        """Return the type of a property, parameter or response schema.
+
+        Args:
+            schema: The schema.
+            owner: The class or operation the schema belongs to (names inline classes).
+            prop: The property or parameter name (names inline classes).
+            where: The schema's JSON pointer.
+
+        Returns:
+            The type expression.
+
+        Raises:
+            UnhandledConstructError: An unhandled keyword, type, format or reference.
+        """
+        check_keys(schema, SCHEMA_KEYS, where)
+        ref = opt_str(schema, "$ref", where)
+        if ref is not None:
+            return self._reference(ref, where)
+        if "allOf" in schema or "properties" in schema:
+            return self._model(self._inline_name(owner, prop, where), schema, where, definition=None)
+        if "enum" in schema:
+            return self._enum(self._inline_name(owner, prop, where), schema, where)
+        return self._plain(schema, owner=owner, prop=prop, where=where)
+
+    def description_of(self, schema: JsonMap) -> str:
+        """Return a schema's description, or the description of the definition it refers to."""
+        text = schema.get("description")
+        if isinstance(text, str):
+            return text
+        ref = schema.get("$ref")
+        if isinstance(ref, str) and ref.startswith(_DEFINITION_PREFIX):
+            target = self._definitions.get(ref.removeprefix(_DEFINITION_PREFIX))
+            if target is not None:
+                return self.description_of(as_map(target, ref))
+        return ""
+
+    def _reference(self, ref: str, where: str) -> TypeExpr:
+        if not ref.startswith(_DEFINITION_PREFIX):
+            raise UnhandledConstructError(where, f"unhandled reference {ref!r}")
+        return self.definition_type(ref.removeprefix(_DEFINITION_PREFIX))
+
+    def _plain(self, schema: JsonMap, *, owner: str, prop: str, where: str) -> TypeExpr:
+        kind = opt_str(schema, "type", where)
+        fmt = opt_str(schema, "format", where)
+        if kind == "array":
+            return ListOf(self.type_of(get_map(schema, "items", where), owner=owner, prop=prop, where=f"{where}/items"))
+        if kind == "object" or (kind is None and "additionalProperties" in schema):
+            return self._map(schema, owner=owner, prop=prop, where=where)
+        if kind is None:
+            return JSON_VALUE
+        return _scalar(kind, fmt, where)
+
+    def _map(self, schema: JsonMap, *, owner: str, prop: str, where: str) -> TypeExpr:
+        extra = schema.get("additionalProperties", True)
+        if extra is True:
+            return MapOf(JSON_VALUE)
+        if extra is False:
+            raise UnhandledConstructError(where, "an object with neither properties nor additionalProperties")
+        value = as_map(extra, f"{where}/additionalProperties")
+        return MapOf(self.type_of(value, owner=owner, prop=prop, where=f"{where}/additionalProperties"))
+
+    def _alias(self, name: str, schema: JsonMap, where: str) -> TypeExpr:
+        if name in self._alias_in_progress:
+            raise UnhandledConstructError(where, "an alias that refers to itself")
+        self._alias_in_progress.add(name)
+        try:
+            target = (
+                self.type_of(schema, owner=name, prop="Item", where=where) if "$ref" in schema else self._plain(schema, owner=name, prop="Item", where=where)
+            )
+        finally:
+            self._alias_in_progress.discard(name)
+        self._resolved[name] = target
+        alias_name = self._class_name(name, where)
+        self.aliases[alias_name] = AliasDecl(name=alias_name, doc=self.description_of(schema), target=target)
+        return target
+
+    def _class_name(self, name: str, where: str) -> str:
+        candidate = safe_identifier(pascal_case(name))
+        owner = self._taken.get(candidate)
+        if owner is not None and owner != where:
+            raise UnhandledConstructError(where, f"class name {candidate!r} is already taken by {owner}")
+        self._taken[candidate] = where
+        return candidate
+
+    def _inline_name(self, owner: str, prop: str, where: str) -> str:
+        return self._class_name(pascal_case(owner) + (pascal_case(prop) if prop else ""), where)
+
+    def _model(self, name: str, schema: JsonMap, where: str, *, definition: str | None) -> Named:
+        named = Named(name, NamedKind.MODEL)
+        if definition is not None:
+            self._resolved[definition] = named
+        if name in self.models:
+            return named
+        # Registered before its fields are read, so a field naming the model itself resolves.
+        self.models[name] = ModelDecl(name=name, doc="", fields=(), origin=where)
+        properties, required, extra = self._collect(schema, where)
+        fields = self._fields(name, properties, required, where)
+        self.models[name] = ModelDecl(name=name, doc=self.description_of(schema), fields=fields, origin=where, extra_allowed=extra)
+        return named
+
+    def _collect(self, schema: JsonMap, where: str) -> tuple[dict[str, tuple[JsonMap, str]], set[str], bool]:
+        """Return the properties (schema and pointer), required names and extra flag, allOf flattened."""
+        properties: dict[str, tuple[JsonMap, str]] = {}
+        required: set[str] = set()
+        extra = "additionalProperties" in schema and schema["additionalProperties"] is not False
+        for index, part in enumerate(get_list(schema, "allOf", where)):
+            part_where = f"{where}/allOf/{index}"
+            part_map = self._dereference(as_map(part, part_where), part_where)
+            sub_props, sub_required, sub_extra = self._collect(part_map, part_where)
+            _merge(properties, sub_props, part_where)
+            required |= sub_required
+            extra = extra or sub_extra
+        own = opt_map(schema, "properties", where) or {}
+        _merge(properties, {key: (as_map(value, f"{where}/properties/{key}"), f"{where}/properties/{key}") for key, value in own.items()}, where)
+        required |= {str(item) for item in get_list(schema, "required", where)}
+        return properties, required, extra
+
+    def _dereference(self, part: JsonMap, where: str) -> JsonMap:
+        ref = opt_str(part, "$ref", where)
+        if ref is None:
+            check_keys(part, SCHEMA_KEYS, where)
+            return part
+        if not ref.startswith(_DEFINITION_PREFIX) or ref.removeprefix(_DEFINITION_PREFIX) not in self._definitions:
+            raise UnhandledConstructError(where, f"unhandled reference {ref!r}")
+        return as_map(self._definitions[ref.removeprefix(_DEFINITION_PREFIX)], ref)
+
+    def _fields(self, owner: str, properties: dict[str, tuple[JsonMap, str]], required: set[str], where: str) -> tuple[FieldDecl, ...]:
+        unknown = sorted(required - set(properties))
+        if unknown:
+            raise UnhandledConstructError(where, f"required name(s) without a property: {', '.join(unknown)}")
+        fields: list[FieldDecl] = []
+        seen: dict[str, str] = {}
+        for json_name, (schema, prop_where) in properties.items():
+            py_name = safe_identifier(snake_case(json_name))
+            if py_name in seen:
+                raise UnhandledConstructError(prop_where, f"{json_name!r} and {seen[py_name]!r} both become the attribute {py_name!r}")
+            seen[py_name] = json_name
+            field_type = self.type_of(schema, owner=owner, prop=json_name, where=prop_where)
+            fields.append(FieldDecl(py_name=py_name, json_name=json_name, type=field_type, required=json_name in required, doc=self.description_of(schema)))
+        return tuple(fields)
+
+    def _enum(self, name: str, schema: JsonMap, where: str) -> Named:
+        kind = opt_str(schema, "type", where)
+        values = get_list(schema, "enum", where)
+        if kind not in (None, "string") or not all(isinstance(value, str) for value in values):
+            raise UnhandledConstructError(where, "an enum whose values are not all strings")
+        docs = _enum_docs(schema, where)
+        members: list[EnumMember] = []
+        seen: set[str] = set()
+        for value in (str(item) for item in values):
+            member = enum_member_name(value)
+            if member in seen:
+                raise UnhandledConstructError(where, f"two enum values become the member {member!r}")
+            seen.add(member)
+            members.append(EnumMember(name=member, value=value, doc=docs.get(value, "")))
+        self.enums[name] = EnumDecl(name=name, doc=self.description_of(schema), members=tuple(members), origin=where)
+        return Named(name, NamedKind.ENUM)
+
+
+def _merge(target: dict[str, tuple[JsonMap, str]], extra: dict[str, tuple[JsonMap, str]], where: str) -> None:
+    for key, value in extra.items():
+        if key in target and target[key][0] != value[0]:
+            raise UnhandledConstructError(where, f"allOf parts define the property {key!r} differently")
+        target.setdefault(key, value)
+
+
+def _enum_docs(schema: JsonMap, where: str) -> dict[str, str]:
+    docs: dict[str, str] = {}
+    for index, entry in enumerate(get_list(schema, "x-docgen-enum-table-extension", where)):
+        row = as_map(entry, f"{where}/x-docgen-enum-table-extension/{index}")
+        value, text = row.get("value"), row.get("description")
+        if isinstance(value, str) and isinstance(text, str):
+            docs[value] = text
+    return docs
+
+
+def _scalar(kind: str, fmt: str | None, where: str) -> Prim:
+    if kind == "string" and fmt in _STRING_FORMATS:
+        return _STRING_FORMATS[fmt]
+    if kind == "integer" and fmt in _INTEGER_FORMATS:
+        return INT
+    if kind == "number" and fmt in _NUMBER_FORMATS:
+        return FLOAT
+    if kind == "boolean" and fmt is None:
+        return BOOL
+    raise UnhandledConstructError(where, f"unhandled type {kind!r} with format {fmt!r}")

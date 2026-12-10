@@ -47,6 +47,8 @@ KEPT_FILES = ("LICENSE", "NOTICE")
 _SHA_PATTERN = re.compile(r"[0-9a-f]{40}")
 _DOWNLOAD_TIMEOUT_SECONDS = 120.0
 _PINNED_NAME = "PINNED"
+# A member path needs the archive's top-level directory plus at least one part below it.
+_MIN_MEMBER_PARTS = 2
 
 
 class SyncError(Exception):
@@ -105,7 +107,7 @@ def read_pinned(spec_dir: Path) -> str:
 def _kept_relative(name: str) -> PurePosixPath | None:
     """Return a member's path below the top directory when it is kept, else None."""
     parts = PurePosixPath(name).parts
-    if len(parts) < 2:  # noqa: PLR2004 - the top-level directory itself carries no content
+    if len(parts) < _MIN_MEMBER_PARTS:
         return None
     relative = PurePosixPath(*parts[1:])
     if relative.parts[0] in KEPT_TREES or str(relative) in KEPT_FILES:
@@ -172,7 +174,7 @@ def _download(commit: str, destination: Path) -> None:
     """Stream the archive of ``commit`` into ``destination``."""
     url = ARCHIVE_URL.format(commit=commit)
     # The URL is a fixed https host with a validated sha, never caller-supplied text.
-    with urllib.request.urlopen(url, timeout=_DOWNLOAD_TIMEOUT_SECONDS) as response, destination.open("wb") as sink:  # noqa: S310
+    with urllib.request.urlopen(url, timeout=_DOWNLOAD_TIMEOUT_SECONDS) as response, destination.open("wb") as sink:  # noqa: S310 - the URL is the fixed https archive URL plus a validated hex sha
         shutil.copyfileobj(response, sink)
 
 

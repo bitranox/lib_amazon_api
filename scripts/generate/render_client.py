@@ -1,0 +1,356 @@
+"""Render a file's operations as a ``client.py`` module: one method per operation.
+
+Each method takes its parameters as keyword arguments typed by a ``TypedDict``
+(``**params: Unpack[...]``): a type checker sees every name and type, the call stays
+keyword-only, and an operation with a dozen parameters needs no dozen-argument signature.
+:func:`~lib_amazon_api.apis._runtime.check_params` refuses unknown and missing names at run time.
+
+An operation that pages also gets ``iter_<method>_pages``, which follows the next-page token
+into the token parameter until the answer carries none.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from .ir import ListOf, MapOf, Named, NamedKind, OperationDecl, PaginationDecl, ParamDecl, ParamLocation, TypeExpr
+from .render_models import model_refs, render_type
+from .text import docstring_lines, one_paragraph
+
+__all__ = [
+    "ClientModule",
+    "render_client",
+]
+
+_LINE = 160
+_SOURCE_TEXT = {"model": "from the model", "override": "from the rate-limit page", "default": "no rate stated anywhere; a conservative default"}
+_SCALAR_IMPORTS = {
+    "datetime": "import datetime as _dt",
+    "json_value": "from pydantic import JsonValue as _JsonValue",
+    "open_enum": "from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum",
+}
+_BUILDER_CALL = {
+    ParamLocation.PATH: "path",
+    ParamLocation.QUERY: "query",
+    ParamLocation.HEADER: "header",
+}
+
+
+@dataclass(frozen=True, slots=True)
+class ClientModule:
+    """Everything ``client.py`` holds.
+
+    Attributes:
+        header: The ``@generated`` comment line.
+        doc: The module and class docstring text.
+        api: The package name (the operations' ``api`` key).
+        class_name: The client class name.
+        operations: The operations.
+    """
+
+    header: str
+    doc: str
+    api: str
+    class_name: str
+    operations: tuple[OperationDecl, ...]
+
+
+@dataclass(slots=True)
+class _Imports:
+    runtime_models: set[str]
+    typing_models: set[str]
+    needs: set[str]
+
+
+def _constant(operation: OperationDecl) -> str:
+    return "_" + operation.method_name.upper()
+
+
+def _params_class(operation: OperationDecl, *, pages: bool) -> str:
+    base = "".join(part.capitalize() for part in operation.method_name.split("_"))
+    return f"{base}PageParams" if pages else f"{base}Params"
+
+
+def _doc_block(lines: list[str], text: str, *, indent: str) -> None:
+    body = docstring_lines(text, width=_LINE - len(indent) - 8)
+    if not body:
+        return
+    if len(body) == 1:
+        lines.append(f'{indent}"""{body[0]}"""')
+        return
+    lines.append(f'{indent}"""{body[0]}')
+    lines.extend(f"{indent}{line}" if line.strip() else "" for line in body[1:])
+    lines.append(f'{indent}"""')
+
+
+def _param_annotation(param: ParamDecl, imports: _Imports) -> str:
+    text = render_type(param.type, open_enums=False, needs=imports.needs)
+    imports.typing_models |= _enum_and_model_names(param.type)
+    if param.collection is not None and text.startswith("list["):
+        imports.needs.add("sequence")
+        text = "Sequence[" + text[len("list[") :]
+    return text if param.required else f"NotRequired[{text}]"
+
+
+def _enum_and_model_names(type_expr: TypeExpr) -> set[str]:
+    if isinstance(type_expr, Named):
+        return {type_expr.name}
+    if isinstance(type_expr, ListOf):
+        return _enum_and_model_names(type_expr.item)
+    if isinstance(type_expr, MapOf):
+        return _enum_and_model_names(type_expr.value)
+    return set()
+
+
+def _render_params_classes(operation: OperationDecl, imports: _Imports) -> list[str]:
+    lines: list[str] = []
+    page_param = operation.pagination.request_param if operation.pagination else None
+    groups = [(_params_class(operation, pages=True), "TypedDict", [p for p in operation.params if p.py_name != page_param])] if page_param else []
+    full_base = groups[0][0] if groups else "TypedDict"
+    full_params = [p for p in operation.params if p.py_name == page_param] if page_param else list(operation.params)
+    groups.append((_params_class(operation, pages=False), full_base, full_params))
+    for name, base, params in groups:
+        lines += ["", "", f"class {name}({base}):"]
+        _doc_block(lines, f"Keyword arguments of {operation.method_name}() ({operation.operation_id}).", indent="    ")
+        for param in params:
+            lines += ["", f"    {param.py_name}: {_param_annotation(param, imports)}"]
+            _doc_block(lines, param.doc, indent="    ")
+    return lines
+
+
+def _rate_sentence(operation: OperationDecl) -> str:
+    rate = operation.rate
+    text = f"Rate limit: {rate.rate:g} requests per second, burst {rate.burst} ({_SOURCE_TEXT[rate.source]})."
+    if rate.application_rate is not None:
+        text += f" The whole application may send {rate.application_rate:g} requests per second (rate-limit page)."
+    return text
+
+
+def _spec_constant(module: ClientModule, operation: OperationDecl) -> list[str]:
+    rate = operation.rate
+    return [
+        f"{_constant(operation)} = OperationSpec(",
+        f"    api={module.api!r},",
+        f"    operation_id={operation.operation_id!r},",
+        f"    method={operation.http_method!r},",
+        f"    path={operation.path!r},",
+        f"    rate_limit=RateLimitSpec(rate={rate.rate!r}, burst={rate.burst!r}, source=RateSource.{rate.source.upper()}, "
+        f"application_rate={rate.application_rate!r}),",
+        f"    deprecated={operation.deprecated!r},",
+        f"    sandbox_only={operation.sandbox_only!r},",
+        ")",
+        f"{_constant(operation)}_NAMES = frozenset({sorted(p.py_name for p in operation.params)!r})",
+        f"{_constant(operation)}_REQUIRED = frozenset({sorted(p.py_name for p in operation.params if p.required)!r})",
+    ]
+
+
+def _builder_line(param: ParamDecl) -> list[str]:
+    value = f'params["{param.py_name}"]' if param.required else f'params.get("{param.py_name}")'
+    if param.location is ParamLocation.BODY:
+        if param.required:
+            return [f"        builder.json_body({value})"]
+        return [f'        if "{param.py_name}" in params:', f'            builder.json_body(params["{param.py_name}"])']
+    call = _BUILDER_CALL[param.location]
+    if param.collection is not None:
+        call = f"query_{param.collection}"
+    return [f"        builder.{call}({param.wire_name!r}, {value})"]
+
+
+def _return_annotation(operation: OperationDecl, imports: _Imports) -> str:
+    if operation.return_type is None:
+        return "None"
+    text = render_type(operation.return_type, open_enums=True, needs=imports.needs)
+    imports.runtime_models |= _enum_and_model_names(operation.return_type)
+    return text
+
+
+def _decode_lines(operation: OperationDecl, imports: _Imports) -> list[str]:
+    call = "        response = self._transport.call(builder.build())"
+    if operation.return_type is None:
+        return ["        self._transport.call(builder.build())"]
+    if isinstance(operation.return_type, Named) and operation.return_type.kind is NamedKind.MODEL:
+        imports.needs.add("decode_model")
+        return [call, f"        return decode_model({operation.return_type.name}, response, operation={operation.operation_id!r})"]
+    imports.needs.add("decode_adapter")
+    return [call, f"        return decode_adapter({_constant(operation)}_ADAPTER, response, operation={operation.operation_id!r})"]
+
+
+def _args_doc(operation: OperationDecl) -> str:
+    if not operation.params:
+        return ""
+    entries: list[str] = []
+    for param in operation.params:
+        flag = " (required)" if param.required else ""
+        entries.append(f"        * ``{param.py_name}``{flag}: {one_paragraph(param.doc) or 'No description in the model.'}")
+    return "Args:\n    **params: The operation's parameters, by keyword:\n\n" + "\n".join(entries)
+
+
+def _method_doc(operation: OperationDecl) -> str:
+    parts = [operation.description.strip() or operation.summary, _rate_sentence(operation)]
+    if operation.deprecated:
+        parts.append("The model marks this operation deprecated; calling it emits a DeprecationWarning.")
+    if operation.sandbox_only:
+        parts.append("The model marks this operation sandbox-only: it succeeds only against a sandbox endpoint.")
+    args = _args_doc(operation)
+    if args:
+        parts.append(args)
+    returns = "None: the 2xx answer has no body schema." if operation.return_type is None else "The decoded 2xx answer."
+    parts.append(f"Returns:\n    {returns}")
+    parts.append(
+        "Raises:\n"
+        "    lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.\n"
+        "    TypeError: An unknown or a missing required keyword argument."
+    )
+    return "\n\n".join(parts)
+
+
+def _render_method(operation: OperationDecl, imports: _Imports) -> list[str]:
+    returns = _return_annotation(operation, imports)
+    lines = ["", f"    def {operation.method_name}(self, **params: Unpack[{_params_class(operation, pages=False)}]) -> {returns}:"]
+    _doc_block(lines, _method_doc(operation), indent="        ")
+    if operation.deprecated:
+        imports.needs.add("warnings")
+        lines.append(f'        _warnings.warn("{operation.operation_id} is deprecated in the model", DeprecationWarning, stacklevel=2)')
+    constant = _constant(operation)
+    lines.append(f"        check_params({operation.method_name!r}, params, allowed={constant}_NAMES, required={constant}_REQUIRED)")
+    lines.append(f"        builder = RequestBuilder({constant})")
+    for param in operation.params:
+        lines += _builder_line(param)
+    lines += _decode_lines(operation, imports)
+    return lines
+
+
+def _render_pages_method(operation: OperationDecl, pagination: PaginationDecl, returns: str) -> list[str]:
+    path = ".".join(pagination.token_wire_path)
+    wire_param = next(p.wire_name for p in operation.params if p.py_name == pagination.request_param)
+    lines = ["", f"    def iter_{operation.method_name}_pages(self, **params: Unpack[{_params_class(operation, pages=True)}]) -> Iterator[{returns}]:"]
+    doc = (
+        f"Yield every page of {operation.method_name}(), following ``{path}`` into ``{wire_param}``.\n\n"
+        "Each page is one call, under the same rate limit. Iteration ends when an answer carries no "
+        "next-page token (or repeats the one just sent).\n\n"
+        "Args:\n    **params: The parameters of the first call, without the page token.\n\n"
+        "Yields:\n    One decoded answer per page.\n\n"
+        "Raises:\n    lib_amazon_api.domain.errors.AmazonApiError: A call failed."
+    )
+    _doc_block(lines, doc, indent="        ")
+    lines += [
+        "        token: str | None = None",
+        "        while True:",
+        f"            page = self.{operation.method_name}(**params) if token is None "
+        f"else self.{operation.method_name}(**params, {pagination.request_param}=token)",
+        "            yield page",
+        f"            next_token = _next_token_{operation.method_name}(page)",
+        "            if not next_token or next_token == token:",
+        "                return",
+        "            token = next_token",
+    ]
+    return lines
+
+
+def _render_token_function(operation: OperationDecl, pagination: PaginationDecl, returns: str) -> list[str]:
+    lines = ["", "", f"def _next_token_{operation.method_name}(page: {returns}) -> str | None:"]
+    lines.append(f'    """Return ``{".".join(pagination.token_wire_path)}`` of a page, or None."""')
+    current = "page"
+    for index, (attribute, optional) in enumerate(pagination.token_steps[:-1], start=1):
+        lines.append(f"    step_{index} = {current}.{attribute}")
+        if optional:
+            lines += [f"    if step_{index} is None:", "        return None"]
+        current = f"step_{index}"
+    lines.append(f"    return {current}.{pagination.token_steps[-1][0]}")
+    return lines
+
+
+def _render_class(module: ClientModule, imports: _Imports) -> tuple[list[str], list[str]]:
+    lines = ["", "", f"class {module.class_name}:"]
+    _doc_block(lines, module.doc, indent="    ")
+    lines += [
+        "",
+        "    def __init__(self, transport: OperationTransport) -> None:",
+        '        """Create the client.',
+        "",
+        "        Args:",
+        "            transport: Sends the calls; build one with lib_amazon_api.composition.",
+        '        """',
+        "        self._transport = transport",
+    ]
+    helpers: list[str] = []
+    for operation in module.operations:
+        lines += _render_method(operation, imports)
+        if operation.pagination is not None:
+            returns = _return_annotation(operation, imports)
+            imports.needs.add("iterator")
+            lines += _render_pages_method(operation, operation.pagination, returns)
+            helpers += _render_token_function(operation, operation.pagination, returns)
+    return lines, helpers
+
+
+def _adapter_lines(module: ClientModule, imports: _Imports) -> list[str]:
+    lines: list[str] = []
+    for operation in module.operations:
+        if operation.return_type is not None and not (isinstance(operation.return_type, Named) and operation.return_type.kind is NamedKind.MODEL):
+            imports.needs.add("type_adapter")
+            text = render_type(operation.return_type, open_enums=True, needs=imports.needs)
+            imports.runtime_models |= model_refs(operation.return_type) | _enum_and_model_names(operation.return_type)
+            lines.append(f"{_constant(operation)}_ADAPTER = TypeAdapter({text})")
+    return lines
+
+
+def _import_lines(imports: _Imports) -> list[str]:
+    lines = ["from __future__ import annotations", ""]
+    if "warnings" in imports.needs:
+        lines.append("import warnings as _warnings")
+    lines.append("from typing import TYPE_CHECKING")
+    lines.append("")
+    if "type_adapter" in imports.needs:
+        # A TypeAdapter evaluates its type at import time, so its names must exist at run time.
+        lines.append("from pydantic import TypeAdapter")
+        lines += [_SCALAR_IMPORTS[key] for key in sorted(_SCALAR_IMPORTS) if key in imports.needs]
+    lines.append("from typing_extensions import TypedDict")
+    lines.append("")
+    runtime = sorted({"RequestBuilder", "check_params"} | {name for name in ("decode_model", "decode_adapter") if name in imports.needs})
+    lines.append(f"from lib_amazon_api.apis._runtime import {', '.join(runtime)}")
+    lines.append("from lib_amazon_api.application.operations import OperationSpec")
+    lines.append("from lib_amazon_api.domain.rate_limit import RateLimitSpec, RateSource")
+    if imports.runtime_models:
+        lines.append(f"from .models import {', '.join(sorted(imports.runtime_models))}")
+    lines += ["", "if TYPE_CHECKING:"]
+    collections = sorted(name for key, name in (("iterator", "Iterator"), ("sequence", "Sequence")) if key in imports.needs)
+    if collections:
+        lines.append(f"    from collections.abc import {', '.join(collections)}")
+    lines.append("    from typing_extensions import NotRequired, Unpack")
+    lines.append("    from lib_amazon_api.application.ports import OperationTransport")
+    lines += [f"    {_SCALAR_IMPORTS[key]}" for key in sorted(_SCALAR_IMPORTS) if key in imports.needs and "type_adapter" not in imports.needs]
+    typing_only = sorted(imports.typing_models - imports.runtime_models)
+    if typing_only:
+        lines.append(f"    from .models import {', '.join(typing_only)}")
+    return lines
+
+
+def render_client(module: ClientModule) -> str:
+    """Return the source of ``client.py``.
+
+    Args:
+        module: What the module holds.
+
+    Returns:
+        The source text (not yet formatted).
+    """
+    imports = _Imports(runtime_models=set(), typing_models=set(), needs=set())
+    params_classes: list[str] = []
+    for operation in module.operations:
+        params_classes += _render_params_classes(operation, imports)
+    class_lines, helpers = _render_class(module, imports)
+    adapters = _adapter_lines(module, imports)
+    constants: list[str] = []
+    for operation in module.operations:
+        constants += ["", *_spec_constant(module, operation)]
+    exported = sorted(
+        [module.class_name]
+        + [_params_class(op, pages=False) for op in module.operations]
+        + [_params_class(op, pages=True) for op in module.operations if op.pagination]
+    )
+    lines = [module.header]
+    _doc_block(lines, module.doc, indent="")
+    lines += ["", *_import_lines(imports), "", "__all__ = [", *(f"    {name!r}," for name in exported), "]"]
+    lines += constants + adapters + params_classes + class_lines + helpers
+    return "\n".join(lines) + "\n"
