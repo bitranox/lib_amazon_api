@@ -9,6 +9,7 @@ import pytest
 from pydantic import TypeAdapter
 
 from lib_amazon_api.apis._runtime import (
+    ParameterValueError,
     RequestBuilder,
     RequestModel,
     ResponseModel,
@@ -111,6 +112,23 @@ def test_a_string_in_place_of_a_list_is_refused() -> None:
 def test_an_unknown_path_parameter_is_refused() -> None:
     with pytest.raises(ValueError, match="no path parameter 'other'"):
         RequestBuilder(SPEC).path("other", "1")
+
+
+@pytest.mark.os_agnostic
+@pytest.mark.parametrize("value", ["", ".", ".."], ids=["empty", "dot", "dot-dot"])
+def test_a_path_value_that_would_name_another_resource_is_refused(value: str) -> None:
+    with pytest.raises(ParameterValueError, match=r"^getThing: 'thingId' must not be empty, '\.' or '\.\.'"):
+        RequestBuilder(SPEC).path("thingId", value)
+
+
+@pytest.mark.os_agnostic
+@pytest.mark.parametrize("value", ["...", ".a", "a..b"])
+def test_a_path_value_with_dots_inside_is_escaped_and_kept(value: str) -> None:
+    builder = RequestBuilder(SPEC)
+    builder.path("thingId", value)
+    builder.path("partId", "p")
+
+    assert builder.build().path == f"/things/{value}/parts/p"
 
 
 @pytest.mark.os_agnostic

@@ -204,9 +204,15 @@ class RequestBuilder:
             value: The value.
 
         Raises:
+            ParameterValueError: The value is empty, ``.`` or ``..``: those pass the escaping
+                unchanged, and the URL would then name another resource (``/orders/v0/orders/..``
+                is ``/orders/v0``).
             ValueError: The path has no such placeholder.
         """
-        self._fill(name, urllib.parse.quote(encode_scalar(value), safe=""))
+        text = encode_scalar(value)
+        if text in {"", ".", ".."}:
+            raise ParameterValueError(f"{self._spec.operation_id}: {name!r} must not be empty, '.' or '..', which would name another resource")
+        self._fill(name, urllib.parse.quote(text, safe=""))
 
     def greedy_path(self, name: str, value: str) -> None:
         """Fill a placeholder whose value is itself a path (``x-amazon-spds-greedy-path-parameter``).

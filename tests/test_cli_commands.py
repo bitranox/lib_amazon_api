@@ -364,8 +364,18 @@ def test_catalog_search_refuses_an_unknown_identifier_type(sp: FakeServer, capsy
             ],
             "'..' segments",
         ),
+        (["asin-for-sku", "..", "-m", "DE"], "'sku' must not be empty, '.' or '..'"),
+        (["call", "orders_2026_01_01", "getOrder", "-p", "order_id=.."], "'orderId' must not be empty, '.' or '..'"),
     ],
-    ids=["asin-for-sku-unknown-store", "catalog-search-unknown-store", "naive-datetime", "date-without-time", "greedy-path-dot-dot"],
+    ids=[
+        "asin-for-sku-unknown-store",
+        "catalog-search-unknown-store",
+        "naive-datetime",
+        "date-without-time",
+        "greedy-path-dot-dot",
+        "asin-for-sku-dot-dot",
+        "path-dot-dot",
+    ],
 )
 def test_a_bad_value_is_a_command_error_envelope_and_nothing_is_sent(sp: FakeServer, capsys: pytest.CaptureFixture[str], args: list[str], message: str) -> None:
     code, out, err = _run(sp, [*args, "--json"], capsys)
