@@ -227,8 +227,15 @@ def _guarded(ctx: click.Context, *, as_json: bool, work: Callable[[AmazonSetting
                 click.echo(f"warning: {warning.message}", err=True)
 
 
+def _resolved(code_or_id: str) -> str:
+    try:
+        return resolve_marketplace(code_or_id).marketplace_id
+    except ValueError as exc:
+        raise CommandError(str(exc)) from None
+
+
 def _marketplace_ids(settings: AmazonSettings, given: Sequence[str]) -> list[str]:
-    ids = [resolve_marketplace(item).marketplace_id for item in given] if given else [item.marketplace_id for item in settings.marketplaces()]
+    ids = [_resolved(item) for item in given] if given else [item.marketplace_id for item in settings.marketplaces()]
     if not ids:
         raise ConfigurationError("no marketplace: pass --marketplace or set [amazon] marketplace_ids")
     return ids

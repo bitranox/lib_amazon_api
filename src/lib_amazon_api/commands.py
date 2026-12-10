@@ -16,13 +16,14 @@ import re
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from functools import lru_cache
-from typing import TYPE_CHECKING, Any, ForwardRef, cast, get_args, get_origin
+from typing import TYPE_CHECKING, Any, ForwardRef, TypeVar, cast, get_args, get_origin
 
 from pydantic import TypeAdapter, ValidationError
 from pydantic_core import to_jsonable_python
 from typing_extensions import Format, NotRequired, Unpack, evaluate_forward_ref, get_annotations
 
 from . import apis
+from .apis._runtime import ParameterValueError
 from .apis.catalog_items_2022_04_01 import CatalogItems20220401Client
 from .apis.catalog_items_2022_04_01.models import SearchCatalogItemsIdentifiersType, SearchCatalogItemsIncludedData
 from .apis.listings_items_2021_08_01 import ListingsItems20210801Client
@@ -48,6 +49,7 @@ __all__ = [
     "health",
 ]
 
+_T = TypeVar("_T")
 _HTTP_NOT_FOUND = 404
 _API_NAME = re.compile(r"[a-z][a-z0-9_]*")
 _UNPACKED_PARAMS = re.compile(r"Unpack\[(\w+)\]")
@@ -64,6 +66,14 @@ _ANNOTATION_NAMES: dict[str, object] = {
 
 class CommandError(ValueError):
     """The command's input cannot be used: an unknown API, operation or parameter, or a value of the wrong type."""
+
+
+def _sent(call: Callable[[], _T]) -> _T:
+    """Run ``call``; a value the request builder cannot send (a path naming another resource) becomes a CommandError."""
+    try:
+        return call()
+    except ParameterValueError as exc:
+        raise CommandError(str(exc)) from None
 
 
 @dataclass(frozen=True, slots=True)
@@ -154,11 +164,14 @@ def asins_for_sku(transport: OperationTransport, *, seller_id: str, sku: str, ma
         One entry per marketplace summary, or None when Amazon knows no such listing (404).
 
     Raises:
+        CommandError: The SKU or the seller id cannot be sent as a path segment.
         lib_amazon_api.domain.errors.AmazonApiError: The call failed otherwise.
     """
     try:
-        item = ListingsItems20210801Client(transport).get_listings_item(
-            seller_id=seller_id, sku=sku, marketplace_ids=list(marketplace_ids), included_data=[GetListingsItemIncludedData.SUMMARIES]
+        item = _sent(
+            lambda: ListingsItems20210801Client(transport).get_listings_item(
+                seller_id=seller_id, sku=sku, marketplace_ids=list(marketplace_ids), included_data=[GetListingsItemIncludedData.SUMMARIES]
+            )
         )
     except ApiError as exc:
         if exc.status == _HTTP_NOT_FOUND:
@@ -263,7 +276,10 @@ def _attempt(convert: Callable[[], object]) -> object:
 
 
 def _converted(name: str, text: str, wanted: Any) -> object:
-    """Turn ``text`` into a value of type ``wanted``: as JSON, as plain text, or comma-separated."""
+    """Turn ``text`` into a value of type ``wanted``: as JSON, as plain text, or comma-separated.
+
+    A date and time without a timezone is refused here: it names no instant, so it cannot be sent.
+    """
     adapter: TypeAdapter[Any] = TypeAdapter(wanted)
     attempts: list[Callable[[], object]] = [
         lambda: adapter.validate_json(text),
@@ -272,6 +288,8 @@ def _converted(name: str, text: str, wanted: Any) -> object:
     ]
     for attempt in attempts:
         value = _attempt(attempt)
+        if isinstance(value, datetime.datetime) and value.tzinfo is None:
+            raise CommandError(f"parameter {name!r}: {text!r} has no timezone; add one, for example 2024-01-01T00:00:00Z")
         if value is not _NOT_CONVERTED:
             return value
     raise CommandError(f"parameter {name!r}: {text!r} is not a valid {getattr(wanted, '__name__', wanted)!s}")
@@ -292,7 +310,8 @@ def call_operation(transport: OperationTransport, *, api: str, operation: str, p
         The decoded answer as JSON-ready data (field names as Amazon spells them), or None.
 
     Raises:
-        CommandError: Unknown API, operation or parameter, or a value of the wrong type.
+        CommandError: Unknown API, operation or parameter, a value of the wrong type, or a value
+            that cannot be sent (a date and time without a timezone, a path naming another resource).
         lib_amazon_api.domain.errors.AmazonApiError: The call failed.
     """
     module, models, client = _client_of(api, transport)
@@ -305,7 +324,7 @@ def call_operation(transport: OperationTransport, *, api: str, operation: str, p
             raise CommandError(f"unknown parameter {name!r} for {method_name}; it takes: {', '.join(sorted(types)) or 'none'}")
         arguments[name] = _converted(name, text, types[name])
     try:
-        answer = cast("Callable[..., object]", method)(**arguments)
+        answer = _sent(lambda: cast("Callable[..., object]", method)(**arguments))
     except TypeError as exc:
         # check_params names a missing required parameter; nothing from the call is in it.
         raise CommandError(str(exc)) from None

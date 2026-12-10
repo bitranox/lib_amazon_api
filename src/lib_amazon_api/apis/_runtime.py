@@ -32,6 +32,7 @@ if TYPE_CHECKING:
 
 __all__ = [
     "OpenEnum",
+    "ParameterValueError",
     "RequestBuilder",
     "RequestModel",
     "ResponseModel",
@@ -84,6 +85,10 @@ class RequestModel(BaseModel):
     )
 
 
+class ParameterValueError(ValueError):
+    """A parameter value cannot be sent as given: a naive datetime, or a path value that would name another resource."""
+
+
 class UnexpectedResponseError(AmazonApiError):
     """A 2xx answer did not match the operation's response model.
 
@@ -111,7 +116,7 @@ def encode_scalar(value: Scalar) -> str:
         ``str()`` otherwise.
 
     Raises:
-        ValueError: A naive datetime, which would be sent with an unknown offset.
+        ParameterValueError: A naive datetime, which would be sent with an unknown offset.
 
     Examples:
         >>> encode_scalar(True), encode_scalar(5), encode_scalar(date(2026, 1, 2))
@@ -123,7 +128,7 @@ def encode_scalar(value: Scalar) -> str:
         return str(value.value)
     if isinstance(value, datetime):
         if value.tzinfo is None:
-            raise ValueError("a datetime parameter needs a timezone (use an aware datetime, for example in UTC)")
+            raise ParameterValueError("a datetime parameter needs a timezone (use an aware datetime, for example in UTC)")
         return value.isoformat()
     if isinstance(value, date):
         return value.isoformat()
@@ -189,8 +194,9 @@ class RequestBuilder:
             value: The path, for example ``aplus/2020-11-01/contentDocuments``.
 
         Raises:
-            ValueError: An empty, ``.`` or ``..`` segment, which would change which resource the
-                request names; or the path has no such placeholder.
+            ParameterValueError: An empty, ``.`` or ``..`` segment, which would change which
+                resource the request names.
+            ValueError: The path has no such placeholder.
 
         Examples:
             >>> from lib_amazon_api.domain.rate_limit import RateLimitSpec, RateSource
@@ -203,7 +209,7 @@ class RequestBuilder:
         """
         segments = value.removeprefix("/").split("/")
         if any(segment in {"", ".", ".."} for segment in segments):
-            raise ValueError(f"{self._spec.operation_id}: {name!r} must be a path without empty, '.' or '..' segments")
+            raise ParameterValueError(f"{self._spec.operation_id}: {name!r} must be a path without empty, '.' or '..' segments")
         self._fill(name, "/".join(urllib.parse.quote(segment, safe="") for segment in segments))
 
     def _fill(self, name: str, encoded: str) -> None:

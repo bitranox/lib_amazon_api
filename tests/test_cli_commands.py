@@ -313,3 +313,41 @@ def test_catalog_search_refuses_an_unknown_identifier_type(sp: FakeServer, capsy
     assert code == EXIT_ERROR
     assert "'ean' is not one of" in err
     assert _calls(sp) == []
+
+
+@pytest.mark.os_agnostic
+@pytest.mark.parametrize(
+    ("args", "message"),
+    [
+        (["asin-for-sku", "SKU-1", "-m", "XX"], "unknown marketplace 'XX'"),
+        (["catalog-search", "-i", "4006381333931", "-m", "XX"], "unknown marketplace 'XX'"),
+        (["call", "reports_2021_06_30", "getReports", "-p", "created_since=2024-01-01T00:00:00"], "parameter 'created_since'"),
+        (["call", "reports_2021_06_30", "getReports", "-p", "created_since=2024-01-01"], "add one, for example"),
+        (
+            [
+                "call",
+                "uploads_2020_11_01",
+                "createUploadDestinationForResource",
+                "-p",
+                "resource=a/../b",
+                "-p",
+                "content_md5=x",
+                "-p",
+                "marketplace_ids=A1PA6795UKMFR9",
+            ],
+            "'..' segments",
+        ),
+    ],
+    ids=["asin-for-sku-unknown-store", "catalog-search-unknown-store", "naive-datetime", "date-without-time", "greedy-path-dot-dot"],
+)
+def test_a_bad_value_is_a_command_error_envelope_and_nothing_is_sent(sp: FakeServer, capsys: pytest.CaptureFixture[str], args: list[str], message: str) -> None:
+    code, out, err = _run(sp, [*args, "--json"], capsys)
+
+    lines = out.splitlines()
+    assert len(lines) == 1, "stdout must hold exactly one JSON envelope"
+    envelope = json.loads(lines[0])
+    assert code == EXIT_ERROR
+    assert (envelope["ok"], envelope["command"], envelope["data"], envelope["error"]["type"]) == (False, args[0], None, "CommandError")
+    assert message in envelope["error"]["message"]
+    assert err == ""
+    assert _calls(sp) == []
