@@ -275,10 +275,16 @@ def _render_pages_method(operation: OperationDecl, pagination: PaginationDecl, r
     path = ".".join(pagination.token_wire_path)
     wire_param = next(p.wire_name for p in operation.params if p.py_name == pagination.request_param)
     lines = ["", f"    def iter_{operation.method_name}_pages(self, **params: Unpack[{_params_class(operation, pages=True)}]) -> Iterator[{returns}]:"]
+    if pagination.token_alone:
+        # The model says the token goes alone; what the model requires still has to be sent.
+        kept = "".join(f'{p.py_name}=params["{p.py_name}"], ' for p in operation.params if p.required and p.py_name != pagination.request_param)
+        alone = f" A later page is sent with ``{wire_param}`` and the required parameters only, as the model asks."
+    else:
+        kept, alone = "**params, ", ""
     doc = (
         f"Yield every page of {operation.method_name}(), following ``{path}`` into ``{wire_param}``.\n\n"
         "Each page is one call, under the same rate limit. Iteration ends when an answer carries no "
-        "next-page token (or repeats the one just sent).\n\n"
+        f"next-page token (or repeats the one just sent).{alone}\n\n"
         "Args:\n    **params: The parameters of the first call, without the page token.\n\n"
         "Yields:\n    One decoded answer per page.\n\n"
         "Raises:\n    lib_amazon_api.domain.errors.AmazonApiError: A call failed."
@@ -287,8 +293,7 @@ def _render_pages_method(operation: OperationDecl, pagination: PaginationDecl, r
     lines += [
         "        token: str | None = None",
         "        while True:",
-        f"            page = self.{operation.method_name}(**params) if token is None "
-        f"else self.{operation.method_name}(**params, {pagination.request_param}=token)",
+        f"            page = self.{operation.method_name}(**params) if token is None else self.{operation.method_name}({kept}{pagination.request_param}=token)",
         "            yield page",
         f"            next_token = _next_token_{operation.method_name}(page)",
         "            if not next_token or next_token == token:",

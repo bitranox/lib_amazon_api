@@ -259,7 +259,8 @@ class FeedsClient:
     def iter_get_feeds_pages(self, **params: Unpack[GetFeedsPageParams]) -> Iterator[GetFeedsResponse]:
         """Yield every page of get_feeds(), following ``nextToken`` into ``nextToken``.
 
-        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token (or repeats the one just sent).
+        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token (or repeats the one just sent). A
+        later page is sent with ``nextToken`` and the required parameters only, as the model asks.
 
         Args:
             **params: The parameters of the first call, without the page token.
@@ -272,7 +273,7 @@ class FeedsClient:
         """
         token: str | None = None
         while True:
-            page = self.get_feeds(**params) if token is None else self.get_feeds(**params, next_token=token)
+            page = self.get_feeds(**params) if token is None else self.get_feeds(next_token=token)
             yield page
             next_token = _next_token_get_feeds(page)
             if not next_token or next_token == token:

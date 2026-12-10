@@ -483,7 +483,8 @@ class AplusContentClient:
     def iter_search_content_documents_pages(self, **params: Unpack[SearchContentDocumentsPageParams]) -> Iterator[SearchContentDocumentsResponse]:
         """Yield every page of search_content_documents(), following ``nextPageToken`` into ``pageToken``.
 
-        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token (or repeats the one just sent).
+        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token (or repeats the one just sent). A
+        later page is sent with ``pageToken`` and the required parameters only, as the model asks.
 
         Args:
             **params: The parameters of the first call, without the page token.
@@ -496,7 +497,11 @@ class AplusContentClient:
         """
         token: str | None = None
         while True:
-            page = self.search_content_documents(**params) if token is None else self.search_content_documents(**params, page_token=token)
+            page = (
+                self.search_content_documents(**params)
+                if token is None
+                else self.search_content_documents(marketplace_id=params["marketplace_id"], page_token=token)
+            )
             yield page
             next_token = _next_token_search_content_documents(page)
             if not next_token or next_token == token:
@@ -675,7 +680,8 @@ class AplusContentClient:
     ) -> Iterator[ListContentDocumentAsinRelationsResponse]:
         """Yield every page of list_content_document_asin_relations(), following ``nextPageToken`` into ``pageToken``.
 
-        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token (or repeats the one just sent).
+        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token (or repeats the one just sent). A
+        later page is sent with ``pageToken`` and the required parameters only, as the model asks.
 
         Args:
             **params: The parameters of the first call, without the page token.
@@ -689,7 +695,11 @@ class AplusContentClient:
         token: str | None = None
         while True:
             page = (
-                self.list_content_document_asin_relations(**params) if token is None else self.list_content_document_asin_relations(**params, page_token=token)
+                self.list_content_document_asin_relations(**params)
+                if token is None
+                else self.list_content_document_asin_relations(
+                    content_reference_key=params["content_reference_key"], marketplace_id=params["marketplace_id"], page_token=token
+                )
             )
             yield page
             next_token = _next_token_list_content_document_asin_relations(page)
@@ -833,7 +843,8 @@ class AplusContentClient:
     ) -> Iterator[SearchContentPublishRecordsResponse]:
         """Yield every page of search_content_publish_records(), following ``nextPageToken`` into ``pageToken``.
 
-        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token (or repeats the one just sent).
+        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token (or repeats the one just sent). A
+        later page is sent with ``pageToken`` and the required parameters only, as the model asks.
 
         Args:
             **params: The parameters of the first call, without the page token.
@@ -846,7 +857,11 @@ class AplusContentClient:
         """
         token: str | None = None
         while True:
-            page = self.search_content_publish_records(**params) if token is None else self.search_content_publish_records(**params, page_token=token)
+            page = (
+                self.search_content_publish_records(**params)
+                if token is None
+                else self.search_content_publish_records(marketplace_id=params["marketplace_id"], asin=params["asin"], page_token=token)
+            )
             yield page
             next_token = _next_token_search_content_publish_records(page)
             if not next_token or next_token == token:

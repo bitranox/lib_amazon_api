@@ -12,7 +12,9 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
 - Generated clients for all 73 SP-API model files, read from Amazon's models vendored under `spec/` at a
   pinned commit: one package per model file, `lib_amazon_api.apis.<api>_<version>`, holding a client
   class, pydantic models and typed keyword parameters. An operation that pages with a token also gets
-  an `iter_<operation>_pages` method; a deprecated operation warns with `DeprecationWarning`.
+  an `iter_<operation>_pages` method; where the model says the token goes alone ("include this
+  token as the only parameter"), later pages carry only the token and the required parameters. A
+  deprecated operation warns with `DeprecationWarning`.
   `scripts/generate_apis.py --check` reports any generated file that differs from the models.
 - Client class names: the API name (`SellersClient`); when more than one version of an API is
   generated, every version carries its own (`OrdersV0Client`, `Orders20260101Client`).

@@ -9,6 +9,12 @@ single name works. The pair is derived per operation from the schema:
   ``nextTokenForLineItems`` reachable from the 2xx model through nested objects (not arrays), at
   most four levels deep.
 
+When the token parameter's description says the token goes alone ("include this token as the
+only parameter", "Specifying nextToken with any other parameters will cause the request to
+fail": Reports getReports, Feeds getFeeds, three A+ Content operations), the pager sends a later
+page with the token and the parameters the model requires only (A+ Content requires its
+``marketplaceId`` and path parameters; the description cannot drop what the model requires).
+
 Both found once: the operation pages. Either side found more than once: refused. Only one side
 found: the operation gets no pager, and the generator's report names it. Across the 73 models
 that leaves four operations without one, each for a reason a pager cannot cover: support
@@ -22,6 +28,7 @@ record with the next line items.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 
 from .ir import ModelDecl, Named, NamedKind, PaginationDecl, ParamDecl, ParamLocation, Prim, TypeExpr
@@ -36,6 +43,8 @@ __all__ = [
 #: Property names that carry the next page's token in an answer.
 TOKEN_RESPONSE_NAMES = frozenset({"nextToken", "NextToken", "nextPageToken", "nextTokenForLineItems"})
 _MAX_DEPTH = 4
+# How a token parameter's description says the token must be sent without the other parameters.
+_TOKEN_ALONE = re.compile(r"as the only parameter|with any other parameters?\b", re.IGNORECASE)
 
 
 @dataclass(frozen=True, slots=True)
@@ -104,7 +113,8 @@ def derive_pagination(
         raise UnhandledConstructError(where, f"ambiguous pagination candidates: {', '.join(names)}")
     if request and response:
         wire, steps = response[0]
-        return PaginationProbe(PaginationDecl(request_param=request[0].py_name, token_wire_path=wire, token_steps=steps))
+        alone = _TOKEN_ALONE.search(request[0].doc) is not None
+        return PaginationProbe(PaginationDecl(request_param=request[0].py_name, token_wire_path=wire, token_steps=steps, token_alone=alone))
     if request:
         return PaginationProbe(None, half=f"{operation_id}: token parameter {request[0].wire_name} but no next-page token in the answer")
     if response:

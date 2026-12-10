@@ -29,7 +29,9 @@ What it does:
 - **Feed and report documents in bounded memory.** Uploads and downloads stream in pieces, GZIP
   content is decompressed on the way, and a report file is replaced only once it is complete.
 - **Paging done for you.** An operation that pages with a token also has an `iter_<operation>_pages`
-  method that follows the token to the last page.
+  method that follows the token to the last page. Where Amazon's model says the token must be sent
+  alone (Reports `getReports`, Feeds `getFeeds`, three A+ Content operations), later pages carry
+  only the token and the parameters the model requires.
 - **A command line.** `health` checks the credentials, `call` reaches any operation, and
   `asin-for-sku` and `catalog-search` answer two everyday questions; `--json` gives scripts one
   envelope, and the exit code says yes (0), no (1) or error (2).

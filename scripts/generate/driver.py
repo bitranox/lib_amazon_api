@@ -158,6 +158,8 @@ class GenerationReport:
         default_rate: Operations that got the default rate.
         override_rate: Operations whose rate row came from the override table.
         half_pagination: Operations with only one side of a pagination pair.
+        token_alone: Operations whose model says the next-page token goes alone: their pager
+            sends later pages with the token and the required parameters only.
     """
 
     file: str
@@ -172,6 +174,7 @@ class GenerationReport:
     default_rate: list[str] = field(default_factory=list[str])
     override_rate: list[str] = field(default_factory=list[str])
     half_pagination: list[str] = field(default_factory=list[str])
+    token_alone: list[str] = field(default_factory=list[str])
 
     def lines(self) -> list[str]:
         """Return the report as text lines."""
@@ -182,6 +185,7 @@ class GenerationReport:
         lines += [f"  default rate: {name}" for name in self.default_rate]
         lines += [f"  override rate: {name}" for name in self.override_rate]
         lines += [f"  half pagination: {note}" for note in self.half_pagination]
+        lines += [f"  token alone on later pages: {name}" for name in self.token_alone]
         return lines
 
 
@@ -289,6 +293,7 @@ def _report(relative: str, package: str, converter: SchemaConverter, result: Ope
     report.default_rate = [op.operation_id for op in result.operations if op.rate.source == "default"]
     report.override_rate = [op.operation_id for op in result.operations if op.rate.source == "override" or op.rate.application_rate is not None]
     report.half_pagination = list(result.half_pagination)
+    report.token_alone = [op.operation_id for op in result.operations if op.pagination is not None and op.pagination.token_alone]
     return report
 
 

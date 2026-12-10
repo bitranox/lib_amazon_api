@@ -328,7 +328,8 @@ class ReportsClient:
     def iter_get_reports_pages(self, **params: Unpack[GetReportsPageParams]) -> Iterator[GetReportsResponse]:
         """Yield every page of get_reports(), following ``nextToken`` into ``nextToken``.
 
-        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token (or repeats the one just sent).
+        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token (or repeats the one just sent). A
+        later page is sent with ``nextToken`` and the required parameters only, as the model asks.
 
         Args:
             **params: The parameters of the first call, without the page token.
@@ -341,7 +342,7 @@ class ReportsClient:
         """
         token: str | None = None
         while True:
-            page = self.get_reports(**params) if token is None else self.get_reports(**params, next_token=token)
+            page = self.get_reports(**params) if token is None else self.get_reports(next_token=token)
             yield page
             next_token = _next_token_get_reports(page)
             if not next_token or next_token == token:

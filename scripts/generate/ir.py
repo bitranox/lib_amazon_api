@@ -220,11 +220,14 @@ class PaginationDecl:
         token_wire_path: The wire names from the response root down to the next-page token.
         token_steps: The fields' ``py_name`` along that path. Every step may be None: the path
             runs through response models, whose fields are all optional.
+        token_alone: The token parameter's description says the token goes alone ("as the only
+            parameter"): a later page sends it with the required parameters only.
     """
 
     request_param: str
     token_wire_path: tuple[str, ...]
     token_steps: tuple[str, ...]
+    token_alone: bool = False
 
 
 @dataclass(frozen=True, slots=True)

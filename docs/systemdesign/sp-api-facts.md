@@ -480,6 +480,11 @@ READ IN A MODEL FILE: for each operation, the query parameter that takes a token
 (following `$ref` and `allOf`) of a property named like a next-page token. 85 operations carry one
 or both (the rows below; recounted by a script over the generator's own reading). The generator
 writes a pager for the 81 that carry both; the last four rows have no token parameter to follow.
+Five token parameters say in their description that the token goes alone ("as the only
+parameter", "with any other parameter(s) will cause the request to fail"): reports getReports,
+feeds getFeeds, aplusContent searchContentDocuments, listContentDocumentAsinRelations and
+searchContentPublishRecords. Their pagers send later pages with the token and the parameters the
+model marks required (the A+ Content ones require `marketplaceId` and path parameters).
 
 | Request parameter | Response property | Operations | Files |
 |---|---|---|---|
