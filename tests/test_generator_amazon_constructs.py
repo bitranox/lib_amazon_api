@@ -165,6 +165,19 @@ def _client(generated: ModuleType, transport: RecordingTransport) -> Any:
     return generated.QuirksApiClient(transport)
 
 
+def _param_lines(generated: ModuleType, params_class: str) -> list[str]:
+    """Return the ``name: type`` lines of a generated parameter class, as written in its source.
+
+    The annotations are what a type checker holds a caller to; at run time the client does not
+    check value types, so the source is where a wrong parameter type shows.
+    """
+    client_file = sys.modules[f"{generated.__name__}.client"].__file__
+    assert client_file is not None
+    source = Path(client_file).read_text(encoding="utf-8")
+    body = source.split(f"class {params_class}(TypedDict):", 1)[1].split("\nclass ", 1)[0]
+    return [line.strip() for line in body.splitlines() if ": " in line]
+
+
 @pytest.mark.os_agnostic
 def test_a_greedy_path_parameter_keeps_its_slashes_and_drops_a_leading_one(generated: ModuleType) -> None:
     transport = RecordingTransport([answer(201, {"uploadDestinationId": "u1"})])
@@ -212,13 +225,7 @@ def test_path_item_and_file_level_parameters_reach_the_call_and_the_operation_s_
 
 @pytest.mark.os_agnostic
 def test_the_operation_s_parameter_type_replaces_the_path_item_s(generated: ModuleType) -> None:
-    client_file = sys.modules[f"{generated.__name__}.client"].__file__
-    assert client_file is not None
-
-    source = Path(client_file).read_text(encoding="utf-8")
-    params_class = source.split("class GetBlobParams(TypedDict):", 1)[1].split("\nclass ", 1)[0]
-
-    assert [line.strip() for line in params_class.splitlines() if ": " in line] == ["blob_id: str", "marketplace_id: str", "mode: NotRequired[int]"]
+    assert _param_lines(generated, "GetBlobParams") == ["blob_id: str", "marketplace_id: str", "mode: NotRequired[int]"]
 
 
 @pytest.mark.os_agnostic
@@ -256,6 +263,7 @@ def test_a_string_boolean_parameter_takes_a_bool_and_sends_true_or_false(generat
     client.get_topics(include_details=True, country_code="DE")
     client.get_topics(include_details=False)
 
+    assert _param_lines(generated, "GetTopicsParams") == ["include_details: NotRequired[bool]", "country_code: NotRequired[str]"]
     assert [request.query for request in transport.requests] == [(("includeDetails", "true"), ("countryCode", "DE")), (("includeDetails", "false"),)]
 
 
