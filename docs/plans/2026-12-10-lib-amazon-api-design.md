@@ -14,12 +14,24 @@ Decisions (AskUserQuestion, 2026-12-10):
   Pydantic models plus one client method per operation, on our own transport (LWA token cache, per-operation
   rate limit, 429 retry, hard deadline as in lib_shopify_graphql, RDT).
 
-Facts measured so far: models are Swagger 2.0 JSON, Apache-2.0; each model states per-operation rate and
-burst (catalog searchCatalogItems 2/2, listings getListingsItem 5/10); hosts sellingpartnerapi-na/-eu/-fe
-.amazon.com; the official Python SDK (amzn-sp-api) lists RDT and rate limiter as missing for Python. NOT
-verified from a primary source (developer-docs.amazon.com was unreadable by fetch): LWA token endpoint and
-grants, that SigV4 is no longer required, grantless scopes, which operations need an RDT, rate-limit header
-semantics, marketplace ids (Amazon.de A1PA6795UKMFR9 from the community lib), sandbox behaviour. No Amazon
+Facts: milestone 1 verified them with sources in `docs/systemdesign/sp-api-facts.md` (models repo pinned
+at amzn/selling-partner-api-models d2f82d9afd02b18f3ba8ac9c4773b06a3475eb01). That file wins where this
+plan and it disagree. The ones that shaped the design below:
+
+- "57" counts directories, not APIs: 57 directories under models/, two hold only a "This API has been
+  removed" stub; 73 Swagger 2.0 files carry the models, 394 operations, 2704 definitions. One directory can
+  hold several APIs, so the unit of generation is one model FILE, keyed by its `info.version`.
+- No SigV4 and no IAM: a request carries the LWA access token (or an RDT) in `x-amz-access-token`, plus a
+  required `user-agent` (`AppName/AppVersion (Language=Python/3.x; Platform=...)`, max 500 chars).
+- Nothing in the models marks an operation as grantless or restricted: the grantless list (3 scopes) and
+  the RDT list are hand-kept data, each citing the docs page and its updatedAt stamp.
+- Rate and burst sit in a Markdown table inside each operation's description (307 numeric, 5 `n | n`
+  placeholders, 2 three-column tables, 80 none); the per-API rate-limit pages disagree with 11 models,
+  fill 46 gaps and add application-wide limits; 41 operations have no rate anywhere.
+  `x-amzn-RateLimit-Limit` comes only with 20x/400/404, never with a 429, and there is no Retry-After.
+- Pagination has about 16 (request parameter, response path) conventions; no single name works.
+
+The official Python SDK (amzn-sp-api) lists RDT and rate limiter as missing for Python. No Amazon
 credentials exist on this machine; no code here talks to Amazon yet.
 
 ## Step A (done by the planning session)
@@ -44,27 +56,49 @@ models/, config via lib_layered_config with defaultconfig.d/, lib_log_rich, rich
 
 - `spec/` - pinned copy of amzn/selling-partner-api-models (models/ and schemas/) at a recorded commit sha,
   its LICENSE/NOTICE kept; `scripts/sync_models.py` refreshes it.
-- `scripts/generate/` - the generator (dev only, not in the wheel). Per API family and version it writes
-  `src/lib_amazon_api/apis/<family>_<version>/models.py` and `client.py`, each with an @generated header.
+- `scripts/generate/` - the generator (dev only, not in the wheel). Per model file (API and `info.version`)
+  it writes `src/lib_amazon_api/apis/<api>_<version>/models.py` and `client.py`, each with an @generated
+  header. The `.md` "removed" stubs are skipped and named in its report.
   - definitions -> Pydantic v2 models: response models tolerate unknown fields (Amazon adds fields), request
     models forbid them; JSON names via validation_alias + serialization_alias, serialize_by_alias; enums as
     (str, Enum) serialised by value (3.10 floor); date-time, collectionFormat csv, nested/recursive refs,
     Python keywords and name clashes handled; descriptions become docstrings.
-  - operations -> one method each with keyword-only params (path, query, body), typed return, docstring with
-    summary, rate and burst; pagination (nextToken / pageToken) also as a generator method yielding items.
-  - every family and version found, none skipped silently: the generator reports counts and refuses an
+  - operations -> one method each with keyword-only params (path, query, header, body), typed return,
+    docstring with summary, rate and burst; pagination also as a generator method yielding items, from a
+    per-operation (request parameter, response path) pair derived from the schema and pinned by a test.
+  - constructs the facts file lists (section 7): allOf, additionalProperties, an enum without type, csv and
+    multi array parameters, file-level `#/parameters`, path-item `parameters` and `x-amzn-api-sandbox*`
+    keys, recursive definitions, `application/hal+json` (messaging, solicitations), builtin-shadowing
+    property names, and the duplicate operationId in shippingV2 (`linkCarrierAccount` on PUT and POST:
+    method names must stay unique). `deprecated: true` becomes a DeprecationWarning on call.
+  - rate and burst: parsed from the description table (all three forms); an override table (hand-kept,
+    from the per-API rate-limit pages, each row citing its page) wins over the model; an operation with no
+    rate anywhere gets a conservative default and is listed in the report, never refused.
+  - Data Kiosk queries are GraphQL text: the query string and its result stay untyped (str / JSON).
+    `schemas/` (JSON Schema for feed, report and notification payloads) is not generated in milestone 3.
+  - every model file found, none skipped silently: the generator reports counts and refuses an
     unhandled construct instead of dropping it.
 - Transport (hand-written, `adapters/`):
-  - LWA token provider (refresh_token grant; grantless client_credentials with scope), cached per
+  - LWA token provider (`POST https://api.amazon.com/auth/o2/token`, form-encoded; refresh_token grant, or
+    grantless client_credentials with one of the hand-kept scopes), tokens live 3600 s, cached per
     client_id/seller with a refresh margin, file cache with filelock as in lib_shopify_graphql.
-  - httpx2 client per region (NA/EU/FE, sandbox hosts), x-amz-access-token header; SigV4 only if the
-    verification says it is still needed.
+  - httpx2 client per region (NA/EU/FE production, `sandbox.` hosts), headers `x-amz-access-token`,
+    `x-amz-date` and the required `user-agent`. No SigV4. The region comes from config, never from a
+    model's `host` field (not reliable).
+  - marketplace ids: the 23-store table from the facts file is built in (code -> id -> region); config may
+    name stores by code (DE) or id.
   - hard deadline per call: copy `_call_with_deadline` / `_validate_timeout` from lib_shopify_graphql
     origin/master adapters/shopify_sdk.py (the local checkout is 10 commits behind; read origin/master).
-  - rate limiter: token bucket per (seller, operation) seeded from the model's rate/burst, adjusted by the
-    x-amzn-RateLimit-Limit header; 429 and 5xx retried with backoff and jitter, bounded; non-idempotent
-    calls retried only on 429.
-  - RDT: Tokens API createRestrictedDataToken used for restricted operations (list from Amazon's docs).
+  - rate limiter: token bucket per (application, seller, region, operation) seeded from the effective
+    rate/burst (override table, else model, else default), plus an application-wide bucket where a rate
+    page names one; adjusted by `x-amzn-RateLimit-Limit` when a 20x/400/404 carries it (best effort, may be
+    absent). A 429 carries neither that header nor Retry-After: 429 and 5xx retried with exponential
+    backoff, a delay cap and jitter, bounded; non-idempotent calls retried only on 429. Sandbox: 5/s
+    burst 15 for every operation.
+  - RDT: Tokens API createRestrictedDataToken (max 50 resources; `dataElements` only for Orders v0
+    getOrder/getOrders/getOrderItems; token lives 3600 s, cached per resource set) used for the hand-kept
+    restricted-operation list; the RDT replaces the LWA token in `x-amz-access-token`. Orders 2026-01-01
+    needs no RDT.
   - Documents: feeds upload (createFeedDocument + presigned PUT) and report download (gzip) streamed, never
     held whole in memory.
 - Errors: typed hierarchy (AuthenticationError, ThrottledError, ApiError with status and Amazon's errors
@@ -83,8 +117,8 @@ models/, config via lib_layered_config with defaultconfig.d/, lib_log_rich, rich
    this design.
 2. Generator end to end for one family (catalog-items 2022-04-01) plus transport (LWA, deadline, limiter,
    retry) against local fake servers.
-3. All 57 families generated; coverage test: operations counted in every model == methods generated;
-   drift test: regenerating gives the committed files.
+3. All 73 model files generated; coverage test: operations counted in every model (394 at the pinned
+   commit) == methods generated; drift test: regenerating gives the committed files.
 4. RDT, documents (feeds/reports), pagination generators, CLI, docs (README, module_reference.md,
    CHANGELOG), full review (bitranox:coding-full-review).
 5. Sandbox integration tests (markers integration + local_only) once the user has created SP-API
@@ -96,7 +130,10 @@ models/, config via lib_layered_config with defaultconfig.d/, lib_log_rich, rich
   `make test-windows`.
 - Generator: coverage test and drift test above; unit tests on small Swagger fixtures, each RED-proved.
 - Transport against real local sockets: a silent and a trickling server (deadline, elapsed asserted), a fake
-  LWA server (token cache, refresh margin), 429 with header (limiter, retry count), fake clock for buckets.
+  LWA server (token cache, refresh margin), 429 WITHOUT a rate header (limiter, retry count, backoff),
+  a 200 carrying `x-amzn-RateLimit-Limit` (bucket adjusted), fake clock for buckets.
+- The models' 717 `x-amzn-api-sandbox` static examples serve as request/response fixtures for the
+  generated models and clients.
 - After credentials exist: `lib-amazon-api health` and `asin-for-sku` against the sandbox, then production
   read-only.
 
@@ -104,3 +141,6 @@ models/, config via lib_layered_config with defaultconfig.d/, lib_log_rich, rich
 
 An SP-API developer registration and a self-authorized (private) app in Rotek's Seller Central, giving LWA
 client_id, client_secret and refresh_token (stored outside the repo). Not needed for milestones 1-4.
+The hosted sandbox documents its own app type: a sandbox application registered in the Solution Provider
+Portal gives its own client id, secret and refresh token. Whether a production private app's credentials
+also work against the sandbox endpoints is unverified (facts file, last section).
