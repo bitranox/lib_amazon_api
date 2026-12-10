@@ -9,8 +9,8 @@ generated clients call. One call goes:
 3. send with ``x-amz-access-token``, ``x-amz-date`` and the required ``user-agent``, under the
    sender's hard deadline (a timeout is never retried: the deadline is the caller's budget);
 4. a 2xx answer is returned; a ``x-amzn-RateLimit-Limit`` header on it adjusts the bucket;
-5. a 401 or 403 drops the token (and the operation's Restricted Data Token) and is tried once more with a new one, then raises
-   :class:`~lib_amazon_api.domain.errors.AuthenticationError`;
+5. a 401 or 403 drops the token (and the operation's Restricted Data Token) and is tried once more with a new one;
+   a second refusal keeps that fresh token and raises :class:`~lib_amazon_api.domain.errors.AuthenticationError`;
 6. a 429 empties the bucket and is retried with backoff; a 5xx is retried the same way, but
    only for an idempotent method (Amazon sends neither ``Retry-After`` nor a rate header with a
    429, sp-api-facts.md section 4);
@@ -218,7 +218,8 @@ class SpApiTransport:
             The 2xx answer.
 
         Raises:
-            AuthenticationError: The token was refused twice, or LWA refused the credentials.
+            AuthenticationError: The call was refused twice (the second time with a fresh token), or
+                LWA refused the credentials.
             ThrottledError: Still throttled after every retry.
             ApiError: Any other error status.
             lib_amazon_api.domain.errors.RequestTimeoutError: No answer within the deadline.
@@ -261,14 +262,18 @@ class SpApiTransport:
         errors = _errors(response.body)
         request_id = response.header("x-amzn-requestid")
         if response.status in _AUTH_STATUSES:
-            self._tokens.invalidate()
-            if self._restricted is not None:
-                self._restricted.invalidate(spec)
             if not attempts.auth_retried:
+                # An expired token is refused with 403 too, so the first refusal renews it.
                 attempts.auth_retried = True
+                self._tokens.invalidate()
+                if self._restricted is not None:
+                    self._restricted.invalidate(spec)
                 return
+            # The second refusal met a token fetched for this call; dropping it again would only
+            # cost every process sharing the cache another token request.
             raise AuthenticationError(
-                f"{spec.operation_id} answered HTTP {response.status}: the access token was refused",
+                f"{spec.operation_id} answered HTTP {response.status}: the call was refused twice, the second time with a fresh token, "
+                "so the credentials or the application's role for this operation are the likely cause",
                 status=response.status,
                 errors=errors,
             )

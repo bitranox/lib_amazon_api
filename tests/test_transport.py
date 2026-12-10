@@ -239,6 +239,27 @@ def test_a_token_refused_twice_raises_an_authentication_error(lwa: FakeServer, c
 
 
 @pytest.mark.os_agnostic
+def test_a_call_refused_with_a_fresh_token_keeps_that_token(lwa: FakeServer, clock: FakeClock, tmp_path: Path) -> None:
+    path = tmp_path / "tokens.json"
+    settings = _settings(token_cache={"enabled": True, "path": str(path)})
+    denied = Reply(status=403, body=b'{"errors":[{"code":"Unauthorized","message":"Access to requested resource is denied."}]}')
+    with running_server([denied, denied, _ok()]) as sp:
+        catalog = _catalog(sp, lwa, clock, settings=settings)
+        with pytest.raises(AuthenticationError) as caught:
+            catalog.get_catalog_item(asin="A", marketplace_ids=["X"])
+        stored = path.read_text(encoding="utf-8")
+        catalog.get_catalog_item(asin="A", marketplace_ids=["X"])
+
+        assert [request.headers["x-amz-access-token"] for request in sp.requests] == ["Atza|token-1", "Atza|token-2", "Atza|token-2"]
+    assert len(lwa.requests) == 2
+    assert "Atza|token-2" in stored
+    assert str(caught.value) == (
+        "getCatalogItem answered HTTP 403: the call was refused twice, the second time with a fresh token, "
+        "so the credentials or the application's role for this operation are the likely cause"
+    )
+
+
+@pytest.mark.os_agnostic
 @pytest.mark.parametrize("behaviour", [Silent(), Trickle(interval=0.2)], ids=["silent", "trickling"])
 def test_the_deadline_bounds_a_peer_that_never_finishes(lwa: FakeServer, clock: FakeClock, behaviour: Silent | Trickle) -> None:
     with running_server([behaviour]) as sp:
