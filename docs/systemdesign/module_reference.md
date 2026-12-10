@@ -187,7 +187,8 @@ other half. A timeout is never retried.
 so one token serves every order; `getReportDocument` is never sent with one automatically.
 
 **Documents:** a document whose `compressionAlgorithm` is GZIP is decompressed on the fly; `save`
-writes to `.<name>.<pid>.part` beside the target and replaces the target only when complete.
+writes to a file beside the target with a random name (`.<name>.<random>.part`, created exclusively,
+mode 0600) and replaces the target only when complete.
 
 **Generator:** `build_file` renders the three modules of one model file; all modules are formatted
 by one `ruff check --select I,RUF022 --fix` and one `ruff format` run over a temporary copy of the

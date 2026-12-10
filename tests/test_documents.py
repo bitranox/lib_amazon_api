@@ -10,8 +10,11 @@ from __future__ import annotations
 import gzip
 import json
 import os
+import stat
 import subprocess
 import sys
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -27,7 +30,7 @@ from lib_amazon_api.documents import FeedDocuments, ReportDocuments, gunzip_chun
 from lib_amazon_api.domain import DocumentError
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
+    from collections.abc import Iterable, Iterator
 
 TAB_REPORT = b"sku\tasin\tquantity\n" + b"".join(f"SKU-{n}\tB000TEST{n:02d}\t{n}\n".encode() for n in range(2000))
 SETTINGS = AmazonSettings.model_validate(
@@ -139,6 +142,66 @@ def test_a_plain_report_is_saved_as_it_is_stored(storage: FakeServer, tmp_path: 
     (download,) = storage.requests
     assert (download.method, download.path) == ("GET", "/download")
     assert "x-amz-access-token" not in download.headers
+    assert list(tmp_path.iterdir()) == [target]
+
+
+@pytest.mark.os_posix
+def test_a_symlink_planted_at_a_predictable_partial_name_is_left_alone(storage: FakeServer, tmp_path: Path) -> None:
+    victim = tmp_path / "victim.txt"
+    victim.write_bytes(b"precious user data")
+    planted = tmp_path / f".report.tsv.{os.getpid()}.part"
+    planted.symlink_to(victim)
+    target = tmp_path / "report.tsv"
+    with running_server(SpApi(storage.url)) as sp:
+        _reports(sp).save("amzn1.spdoc.1.4.eu.DOC", target)
+
+    assert victim.read_bytes() == b"precious user data"
+    assert (planted.is_symlink(), planted.resolve()) == (True, victim.resolve())
+    assert (target.is_symlink(), target.read_bytes()) == (False, TAB_REPORT)
+
+
+@pytest.mark.os_posix
+def test_a_saved_report_is_readable_by_its_owner_only(storage: FakeServer, tmp_path: Path) -> None:
+    target = tmp_path / "report.tsv"
+    with running_server(SpApi(storage.url)) as sp:
+        _reports(sp).save("amzn1.spdoc.1.4.eu.DOC", target)
+
+    assert stat.S_IMODE(target.stat().st_mode) == 0o600
+
+
+class _InterleavedDownloads:
+    """Hands each download its own content in two pieces and holds every download between them
+    until all have sent their first piece, so concurrent saves are inside their files together."""
+
+    def __init__(self, contents: Iterable[bytes]) -> None:
+        self._contents = list(contents)
+        self._lock = threading.Lock()
+        self._between = threading.Barrier(len(self._contents), timeout=10)
+
+    def upload(self, url: str, *, content_type: str, chunks: Iterable[bytes], size: int) -> None:
+        raise AssertionError("not used")
+
+    def download(self, url: str) -> Iterator[bytes]:
+        with self._lock:
+            content = self._contents.pop()
+        half = len(content) // 2
+        yield content[:half]
+        self._between.wait()
+        yield content[half:]
+
+
+@pytest.mark.os_agnostic
+def test_two_threads_saving_one_target_leave_one_complete_file(storage: FakeServer, tmp_path: Path) -> None:
+    # Pieces larger than the file buffer reach the disk while both saves are under way.
+    contents = (b"A" * 256 * 1024, b"B" * 256 * 1024)
+    target = tmp_path / "report.tsv"
+    with running_server(SpApi(storage.url)) as sp, ThreadPoolExecutor(max_workers=len(contents)) as pool:
+        documents = ReportDocuments(reports=_clients(sp)[1], transfer=_InterleavedDownloads(contents))
+        saves = [pool.submit(documents.save, "amzn1.spdoc.1.4.eu.DOC", target) for _ in contents]
+        failures = [save.exception(timeout=30) for save in saves]
+
+    assert failures == [None] * len(contents)
+    assert target.read_bytes() in contents
     assert list(tmp_path.iterdir()) == [target]
 
 

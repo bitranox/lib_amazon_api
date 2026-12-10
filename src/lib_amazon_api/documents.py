@@ -109,11 +109,18 @@ def _decoded(chunks: Iterable[bytes], compression: object, *, what: str) -> Iter
 
 
 def _write(chunks: Iterable[bytes], target: Path) -> int:
-    """Write ``chunks`` to ``target`` through a temporary file beside it; return the byte count."""
-    partial = target.with_name(f".{target.name}.{os.getpid()}.part")
+    """Write ``chunks`` to ``target`` through a temporary file beside it; return the byte count.
+
+    The temporary file gets a fresh random name, is created exclusively (never through a link
+    someone planted) and is readable by its owner only, as a report can carry personal data.
+    """
+    # mkstemp: O_CREAT | O_EXCL (O_NOFOLLOW where the OS has it), mode 0600, a random name;
+    # each save, also of one target from two threads, writes its own file.
+    handle, name = tempfile.mkstemp(dir=target.parent, prefix=f".{target.name}.", suffix=".part")
+    partial = Path(name)
     written = 0
     try:
-        with partial.open("wb") as out:
+        with os.fdopen(handle, "wb") as out:
             for chunk in chunks:
                 out.write(chunk)
                 written += len(chunk)
@@ -166,7 +173,8 @@ class ReportDocuments:
         """Write the report's content, decompressed, to ``target``.
 
         The content goes to a temporary file beside ``target`` first and replaces it only when
-        complete, so a failed download leaves an existing file as it was.
+        complete, so a failed download leaves an existing file as it was. The saved file is
+        readable by its owner only (mode 0600 on POSIX).
 
         Args:
             report_document_id: The id ``getReport`` returned as ``reportDocumentId``.
