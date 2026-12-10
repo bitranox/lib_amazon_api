@@ -212,9 +212,10 @@ def test_path_item_and_file_level_parameters_reach_the_call_and_the_operation_s_
 
 @pytest.mark.os_agnostic
 def test_the_operation_s_parameter_type_replaces_the_path_item_s(generated: ModuleType) -> None:
-    client_module = sys.modules[f"{generated.__name__}.client"]
+    client_file = sys.modules[f"{generated.__name__}.client"].__file__
+    assert client_file is not None
 
-    source = Path(client_module.__file__).read_text(encoding="utf-8")
+    source = Path(client_file).read_text(encoding="utf-8")
     params_class = source.split("class GetBlobParams(TypedDict):", 1)[1].split("\nclass ", 1)[0]
 
     assert [line.strip() for line in params_class.splitlines() if ": " in line] == ["blob_id: str", "marketplace_id: str", "mode: NotRequired[int]"]
