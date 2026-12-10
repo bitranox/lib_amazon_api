@@ -13,6 +13,7 @@ fields kept, enum fields open to values added later); a model only requests carr
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 
 from .ir import AliasDecl, EnumDecl, FieldDecl, ListOf, MapOf, ModelDecl, Named, NamedKind, Prim, TypeExpr
@@ -26,6 +27,8 @@ __all__ = [
 ]
 
 _LINE = 160
+# The name pattern ruff's flake8-bandit S105 matches (hardcoded-password-string).
+_SECRET_LIKE = re.compile(r"(^|_)(pas+wo?r?d|pass(phrase)?|pwd|token|secrete?)($|_)", re.IGNORECASE)
 _IMPORT_LINES = {
     "datetime": "import datetime as _dt",
     "enum": "from enum import Enum as _Enum",
@@ -123,7 +126,10 @@ def _render_enum(decl: EnumDecl, needs: set[str]) -> list[str]:
     lines.append("")
     for member in decl.members:
         lines.extend(f"    #: {doc_line}".rstrip() for doc_line in docstring_lines(member.doc, width=_LINE - 8))
-        lines.append(f"    {member.name} = {member.value!r}")
+        # bandit reads a string assigned to a name like NEXT_TOKEN or PASSWORD as a hard-coded
+        # secret; here it is the wire value of an enum member (ordersV0 QueryType, shippingV2).
+        marker = "  # noqa: S105 - an enum wire value, not a secret" if _SECRET_LIKE.search(member.name) else ""
+        lines.append(f"    {member.name} = {member.value!r}{marker}")
     return lines
 
 

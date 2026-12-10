@@ -87,4 +87,8 @@ def docstring_lines(text: str, *, width: int) -> list[str]:
         lines.extend(_wrap(line, width))
     while lines and not lines[-1].strip():
         lines.pop()
-    return [escape_docstring(line) for line in lines]
+    escaped = [escape_docstring(line) for line in lines]
+    # A text ending in a quote would run into the closing triple quote of a one-line docstring.
+    if escaped and escaped[-1].endswith('"'):
+        escaped[-1] = escaped[-1][:-1] + '\\"'
+    return escaped

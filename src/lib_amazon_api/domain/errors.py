@@ -26,6 +26,7 @@ __all__ = [
     "AuthenticationError",
     "NetworkError",
     "RequestTimeoutError",
+    "SandboxOnlyOperationError",
     "ThrottledError",
 ]
 
@@ -108,6 +109,25 @@ class ApiError(AmazonApiError):
         self.operation = operation
         self.errors = errors
         self.request_id = request_id
+
+
+class SandboxOnlyOperationError(AmazonApiError):
+    """A sandbox-only operation was called through a transport for production; nothing was sent.
+
+    Amazon marks some operations ``x-amzn-api-sandbox-only`` (test-data helpers such as
+    ``createSandboxShipment``); they succeed only against a sandbox endpoint.
+
+    Attributes:
+        operation: The operation id.
+
+    Examples:
+        >>> str(SandboxOnlyOperationError(operation="createSandboxShipment"))
+        'createSandboxShipment is sandbox-only: call it through a transport built with sandbox = true'
+    """
+
+    def __init__(self, *, operation: str) -> None:
+        super().__init__(f"{operation} is sandbox-only: call it through a transport built with sandbox = true")
+        self.operation = operation
 
 
 class ThrottledError(ApiError):

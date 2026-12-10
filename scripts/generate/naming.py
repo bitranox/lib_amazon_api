@@ -13,6 +13,7 @@ import re
 from pydantic import BaseModel
 
 __all__ = [
+    "class_name",
     "enum_member_name",
     "package_name",
     "pascal_case",
@@ -24,6 +25,10 @@ __all__ = [
 # builtins (shadowing them confuses readers and linters), and every attribute pydantic's
 # BaseModel already defines (a field named ``json`` or ``copy`` would hide the method).
 _RESERVED = frozenset(keyword.kwlist) | frozenset(keyword.softkwlist) | frozenset(dir(builtins)) | frozenset(dir(BaseModel)) | {"self", "cls"}
+
+# Single letters that read like digits (pycodestyle E741): an enum member named I or O gets an
+# underscore, as a reserved name does.
+_AMBIGUOUS = frozenset({"I", "O", "l"})
 
 _NON_WORD = re.compile(r"[^0-9A-Za-z]+")
 _LOWER_UPPER = re.compile(r"([a-z0-9])([A-Z])")
@@ -93,7 +98,21 @@ def enum_member_name(value: str) -> str:
     text = snake_case(value).upper()
     if text.startswith("N") and value[:1].isdigit():
         text = "VALUE_" + text[1:]
-    return text if text not in _RESERVED else f"{text}_"
+    return text if text not in _RESERVED and text not in _AMBIGUOUS else f"{text}_"
+
+
+def class_name(name: str) -> str:
+    """Return the PascalCase class name of a definition; one a builtin holds gets ``Model`` appended.
+
+    A trailing underscore (as for attributes) would break the CapWords naming rule, and a class
+    named ``Warning`` would hide the builtin exception in the generated module.
+
+    Examples:
+        >>> class_name("Warning"), class_name("item_summary"), class_name("ItemASIN")
+        ('WarningModel', 'ItemSummary', 'ItemASIN')
+    """
+    text = pascal_case(name)
+    return f"{text}Model" if text in _RESERVED else text
 
 
 def package_name(file_stem: str, version: str) -> str:

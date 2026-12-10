@@ -6,11 +6,12 @@ under ``src/lib_amazon_api/apis``. Run it with ``python scripts/generate_apis.py
 
 from __future__ import annotations
 
-from .driver import GENERATED_FILES, GeneratedPackage, GenerationReport, format_source, generate_file, main
+from .driver import GENERATED_FILES, REMOVED_STUBS, GeneratedPackage, GenerationReport, format_source, generate_file, main
 from .jsonutil import UnhandledConstructError
 
 __all__ = [
     "GENERATED_FILES",
+    "REMOVED_STUBS",
     "GeneratedPackage",
     "GenerationReport",
     "UnhandledConstructError",

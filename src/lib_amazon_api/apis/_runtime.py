@@ -173,10 +173,42 @@ class RequestBuilder:
         Raises:
             ValueError: The path has no such placeholder.
         """
+        self._fill(name, urllib.parse.quote(encode_scalar(value), safe=""))
+
+    def greedy_path(self, name: str, value: str) -> None:
+        """Fill a placeholder whose value is itself a path (``x-amazon-spds-greedy-path-parameter``).
+
+        The slashes between segments are kept and every other reserved character is escaped. A
+        leading slash is dropped: the template already ends in one, and Amazon's own example
+        (``/uploads/2020-11-01/uploadDestinations/messaging/v1/...``) has no double slash.
+
+        Args:
+            name: The placeholder name as the model spells it.
+            value: The path, for example ``aplus/2020-11-01/contentDocuments``.
+
+        Raises:
+            ValueError: An empty, ``.`` or ``..`` segment, which would change which resource the
+                request names; or the path has no such placeholder.
+
+        Examples:
+            >>> from lib_amazon_api.domain.rate_limit import RateLimitSpec, RateSource
+            >>> spec = OperationSpec(api="u", operation_id="createUpload", method="POST", path="/uploads/{resource}",
+            ...                      rate_limit=RateLimitSpec(rate=1.0, burst=1, source=RateSource.MODEL))
+            >>> builder = RequestBuilder(spec)
+            >>> builder.greedy_path("resource", "/messaging/v1/orders/123-4 5/messages")
+            >>> builder.build().path
+            '/uploads/messaging/v1/orders/123-4%205/messages'
+        """
+        segments = value.removeprefix("/").split("/")
+        if any(segment in {"", ".", ".."} for segment in segments):
+            raise ValueError(f"{self._spec.operation_id}: {name!r} must be a path without empty, '.' or '..' segments")
+        self._fill(name, "/".join(urllib.parse.quote(segment, safe="") for segment in segments))
+
+    def _fill(self, name: str, encoded: str) -> None:
         placeholder = "{" + name + "}"
         if placeholder not in self._path:
             raise ValueError(f"{self._spec.operation_id} has no path parameter {name!r}")
-        self._path = self._path.replace(placeholder, urllib.parse.quote(encode_scalar(value), safe=""))
+        self._path = self._path.replace(placeholder, encoded)
 
     def query(self, name: str, value: Scalar | None) -> None:
         """Add a query parameter; None leaves it out.

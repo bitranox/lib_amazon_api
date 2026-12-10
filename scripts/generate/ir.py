@@ -198,6 +198,7 @@ class ParamDecl:
         required: True when the model requires it.
         doc: Its description.
         collection: ``csv`` or ``multi`` for an array query parameter, else None.
+        greedy: A path parameter whose value is itself a path (its slashes are kept).
     """
 
     py_name: str
@@ -207,6 +208,7 @@ class ParamDecl:
     required: bool
     doc: str
     collection: str | None = None
+    greedy: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -236,8 +238,10 @@ class OperationDecl:
         summary: The first sentence or summary.
         description: The description with the usage-plan table.
         params: The parameters, required first.
-        return_type: The 2xx body type, or None when the 2xx answer has no schema.
+        return_type: The body type of the first 2xx answer that has a schema, or None.
         rate: The effective usage plan.
+        success: Every 2xx status with its body type (None: no schema), in model order.
+        accept: The ``accept`` header value (the media types the model says it produces).
         deprecated: The model marks it deprecated.
         sandbox_only: The model marks it sandbox-only.
         pagination: How it pages, or None.
@@ -252,6 +256,22 @@ class OperationDecl:
     params: tuple[ParamDecl, ...]
     return_type: TypeExpr | None
     rate: RateDecision
+    success: tuple[tuple[int, TypeExpr | None], ...] = ()
+    accept: str = "application/json"
     deprecated: bool = False
     sandbox_only: bool = False
     pagination: PaginationDecl | None = None
+
+    @property
+    def return_types(self) -> tuple[TypeExpr, ...]:
+        """The distinct 2xx body types, in model order."""
+        found: list[TypeExpr] = []
+        for _, response_type in self.success:
+            if response_type is not None and response_type not in found:
+                found.append(response_type)
+        return tuple(found)
+
+    @property
+    def may_return_none(self) -> bool:
+        """True when a 2xx answer without a body schema exists beside one with a schema."""
+        return bool(self.return_types) and any(response_type is None for _, response_type in self.success)

@@ -9,18 +9,16 @@ next-page token. The client talks to a recording transport, a real implementatio
 from __future__ import annotations
 
 import copy
-import importlib
 import json
 import re
 import sys
-from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
 import pytest
 from generate import UnhandledConstructError, generate_file
+from generator_harness import RecordingTransport, answer, imported_package, write_fixture
 from pydantic import ValidationError
 
-from lib_amazon_api.application.operations import OperationRequest, RawResponse
 from lib_amazon_api.domain.rate_limit import RateSource
 
 if TYPE_CHECKING:
@@ -117,47 +115,11 @@ FIXTURE: dict[str, Any] = {
 RELATIVE = "fixture-api-model/fixtureApi_2024-01-01.json"
 
 
-@dataclass
-class RecordingTransport:
-    """Answers each call with the next queued answer and keeps the requests."""
-
-    answers: list[RawResponse]
-    requests: list[OperationRequest] = field(default_factory=list[OperationRequest])
-
-    def call(self, request: OperationRequest) -> RawResponse:
-        """Record the request and return the next answer."""
-        self.requests.append(request)
-        return self.answers.pop(0)
-
-
-def _answer(status: int, body: object = None) -> RawResponse:
-    return RawResponse(status=status, headers={}, body=b"" if body is None else json.dumps(body).encode())
-
-
-def _write_fixture(root: Path, document: dict[str, Any]) -> Path:
-    spec_models = root / "models"
-    path = spec_models / RELATIVE
-    path.parent.mkdir(parents=True)
-    path.write_text(json.dumps(document), encoding="utf-8")
-    return spec_models
-
-
 @pytest.fixture(scope="module")
 def generated(tmp_path_factory: pytest.TempPathFactory) -> Iterator[ModuleType]:
     """Generate the fixture package once, import it, and drop it from sys.modules afterwards."""
-    root = tmp_path_factory.mktemp("generated")
-    package = generate_file(_write_fixture(root, FIXTURE), RELATIVE, commit="0" * 40)
-    target = root / "out" / package.package
-    target.mkdir(parents=True)
-    for name, text in package.modules.items():
-        (target / name).write_text(text, encoding="utf-8")
-    sys.path.insert(0, str(root / "out"))
-    try:
-        yield importlib.import_module(package.package)
-    finally:
-        sys.path.remove(str(root / "out"))
-        for name in [name for name in sys.modules if name.startswith(package.package)]:
-            del sys.modules[name]
+    with imported_package(tmp_path_factory.mktemp("generated"), RELATIVE, FIXTURE) as package:
+        yield package
 
 
 def _models(generated: ModuleType) -> Any:
@@ -249,7 +211,7 @@ def test_an_enum_value_that_is_no_identifier_gets_a_spelled_member(generated: Mo
 
 @pytest.mark.os_agnostic
 def test_the_call_carries_each_parameter_where_the_model_puts_it(generated: ModuleType) -> None:
-    transport = RecordingTransport([_answer(200, {"payload": {"things": [{"id": "1"}]}})])
+    transport = RecordingTransport([answer(200, {"payload": {"things": [{"id": "1"}]}})])
 
     page = _client(generated, transport).list_things(marketplace_ids=["A", "B"], tags=["t1", "t2"], type_="SMALL", x_amzn_trace="tr")
 
@@ -262,7 +224,7 @@ def test_the_call_carries_each_parameter_where_the_model_puts_it(generated: Modu
 
 @pytest.mark.os_agnostic
 def test_a_path_parameter_is_percent_encoded(generated: ModuleType) -> None:
-    transport = RecordingTransport([_answer(204)])
+    transport = RecordingTransport([answer(204)])
 
     with pytest.warns(DeprecationWarning, match="deleteThing"):
         result = _client(generated, transport).delete_thing(thing_id="a/b c")
@@ -274,7 +236,7 @@ def test_a_path_parameter_is_percent_encoded(generated: ModuleType) -> None:
 @pytest.mark.os_agnostic
 def test_a_body_parameter_is_sent_as_json_by_wire_name(generated: ModuleType) -> None:
     models = _models(generated)
-    transport = RecordingTransport([_answer(201, {"id": "9"})])
+    transport = RecordingTransport([answer(201, {"id": "9"})])
 
     thing = _client(generated, transport).create_thing(body=models.CreateThingRequest(name="n"))
 
@@ -285,7 +247,7 @@ def test_a_body_parameter_is_sent_as_json_by_wire_name(generated: ModuleType) ->
 @pytest.mark.os_agnostic
 def test_the_rate_the_transport_receives_comes_from_the_table_or_the_default(generated: ModuleType) -> None:
     models = _models(generated)
-    transport = RecordingTransport([_answer(200, {}), _answer(201, {"id": "9"})])
+    transport = RecordingTransport([answer(200, {}), answer(201, {"id": "9"})])
     client = _client(generated, transport)
 
     client.list_things(marketplace_ids=["A"])
@@ -312,9 +274,9 @@ def test_an_unknown_or_missing_keyword_is_refused_before_sending(generated: Modu
 def test_pages_follow_the_next_token_through_an_optional_parent(generated: ModuleType) -> None:
     transport = RecordingTransport(
         [
-            _answer(200, {"payload": {"things": [{"id": "1"}], "nextToken": "t2"}}),
-            _answer(200, {"payload": {"things": [{"id": "2"}], "nextToken": "t3"}}),
-            _answer(200, {"payload": {"things": [{"id": "3"}]}}),
+            answer(200, {"payload": {"things": [{"id": "1"}], "nextToken": "t2"}}),
+            answer(200, {"payload": {"things": [{"id": "2"}], "nextToken": "t3"}}),
+            answer(200, {"payload": {"things": [{"id": "3"}]}}),
         ],
     )
 
@@ -326,7 +288,7 @@ def test_pages_follow_the_next_token_through_an_optional_parent(generated: Modul
 
 @pytest.mark.os_agnostic
 def test_pages_stop_when_the_parent_of_the_token_is_absent(generated: ModuleType) -> None:
-    transport = RecordingTransport([_answer(200, {})])
+    transport = RecordingTransport([answer(200, {})])
 
     pages = list(_client(generated, transport).iter_list_things_pages(marketplace_ids=["A"]))
 
@@ -335,7 +297,7 @@ def test_pages_stop_when_the_parent_of_the_token_is_absent(generated: ModuleType
 
 @pytest.mark.os_agnostic
 def test_pages_stop_when_the_same_token_comes_back(generated: ModuleType) -> None:
-    transport = RecordingTransport([_answer(200, {"payload": {"nextToken": "t"}}), _answer(200, {"payload": {"nextToken": "t"}})])
+    transport = RecordingTransport([answer(200, {"payload": {"nextToken": "t"}}), answer(200, {"payload": {"nextToken": "t"}})])
 
     pages = list(_client(generated, transport).iter_list_things_pages(marketplace_ids=["A"]))
 
@@ -365,14 +327,14 @@ _LIST_OP = ["paths", "/fixture/2024-01-01/things", "get"]
         ([*_THING_PROPS, "bag"], {"type": "object", "additionalProperties": False}, "neither properties nor additionalProperties"),
         ([*_THING_PROPS, "other"], {"$ref": "#/definitions/Missing"}, "missing definition"),
         (["produces"], ["application/xml"], "unhandled media type"),
-        ([*_LIST_OP, "responses", "202"], {"description": "x", "schema": {"$ref": "#/definitions/ErrorList"}}, "more than one distinct 2xx"),
+        ([*_LIST_OP, "responses", "202"], {"description": "x", "schema": {"$ref": "#/definitions/ErrorList"}}, "pages and answers in more than one shape"),
         ([*_LIST_OP, "parameters", 1, "collectionFormat"], "pipes", "unhandled collectionFormat 'pipes'"),
         ([*_LIST_OP, "description"], "| Rate (requests per second) | Burst | Notes |\n|---|---|---|\n| 1 | 2 | x |", "none of the known forms"),
         ([*_LIST_OP, "parameters", 4, "in"], "cookie", "unhandled parameter location"),
     ],
 )
 def test_an_unhandled_construct_is_refused_with_its_place(tmp_path: Path, path: list[str | int], value: object, reason: str) -> None:
-    spec_models = _write_fixture(tmp_path, _variant(path, value))
+    spec_models = write_fixture(tmp_path, RELATIVE, _variant(path, value))
 
     with pytest.raises(UnhandledConstructError, match=re.escape(reason)) as caught:
         generate_file(spec_models, RELATIVE, commit="0" * 40)
@@ -382,7 +344,7 @@ def test_an_unhandled_construct_is_refused_with_its_place(tmp_path: Path, path: 
 
 @pytest.mark.os_agnostic
 def test_a_non_swagger_2_document_is_refused(tmp_path: Path) -> None:
-    spec_models = _write_fixture(tmp_path, _variant(["swagger"], "3.0"))
+    spec_models = write_fixture(tmp_path, RELATIVE, _variant(["swagger"], "3.0"))
 
     with pytest.raises(UnhandledConstructError, match=r"Swagger 2\.0"):
         generate_file(spec_models, RELATIVE, commit="0" * 40)

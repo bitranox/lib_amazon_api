@@ -40,6 +40,8 @@ class OperationSpec:
         rate_limit: The effective usage plan.
         deprecated: True when the model marks the operation ``deprecated``.
         sandbox_only: True when the model marks it ``x-amzn-api-sandbox-only``.
+        accept: The ``accept`` header: the media types the model says the operation produces
+            (``application/hal+json`` for Messaging v1 and Solicitations).
     """
 
     api: str
@@ -49,6 +51,7 @@ class OperationSpec:
     rate_limit: RateLimitSpec
     deprecated: bool = False
     sandbox_only: bool = False
+    accept: str = "application/json"
 
     @property
     def idempotent(self) -> bool:

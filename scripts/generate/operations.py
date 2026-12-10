@@ -2,10 +2,20 @@
 
 Handled: path-item ``parameters`` merged into each operation (the operation's own entry wins),
 file-level ``#/parameters/...`` references, ``csv`` and ``multi`` array parameters, header and
-body parameters, ``deprecated``, ``x-amzn-api-sandbox-only`` on the operation or the path item,
-and duplicate operation ids (the method names then carry the HTTP method). Refused: any other
-parameter location or collection format, a media type other than ``application/json``, more
-than one distinct 2xx schema, and every unknown keyword.
+body parameters, a greedy path parameter (``x-amazon-spds-greedy-path-parameter``: its value is
+a path, so its slashes are kept), ``deprecated``, ``x-amzn-api-sandbox-only`` on the operation
+or the path item, answers in ``application/hal+json`` (JSON with HAL's ``_links`` and
+``_embedded``; the call then asks for that media type), several 2xx answers (the method decodes
+by status; a 2xx without a schema returns None), and duplicate operation ids.
+
+Method names: ``snake_case(operationId)`` plus a trailing underscore when that is a reserved
+name. When one file uses an operationId for more than one path and method (shippingV2
+``linkCarrierAccount`` on PUT and POST), every method of that id gets ``_<http method>``
+appended (``link_carrier_account_put``, ``link_carrier_account_post``), so the names stay unique
+and do not depend on the order of the file.
+
+Refused: any other parameter location or collection format, a request media type other than
+``application/json``, an answer media type other than JSON or HAL JSON, and every unknown keyword.
 """
 
 from __future__ import annotations
@@ -71,10 +81,13 @@ _PARAM_KEYS = frozenset(
         "maxItems",
         "uniqueItems",
         "pattern",
+        "x-amazon-spds-greedy-path-parameter",
     }
 )
 _RESPONSE_KEYS = frozenset({"description", "headers", "schema", "examples", "x-amzn-api-sandbox", "x-amazon-spds-sandbox-behaviors"})
-_JSON_MEDIA = frozenset({"application/json"})
+_JSON_MEDIA = "application/json"
+_CONSUMES_MEDIA = frozenset({_JSON_MEDIA})
+_PRODUCES_MEDIA = frozenset({_JSON_MEDIA, "application/hal+json"})
 _PARAM_SCHEMA_KEYS = ("type", "format", "items", "enum", "x-docgen-enum-table-extension")
 _COLLECTIONS = frozenset({"csv", "multi"})
 
@@ -110,7 +123,7 @@ def _media(node: JsonMap, key: str, default: tuple[str, ...], where: str) -> tup
     if key not in node:
         return default
     values = tuple(str(item) for item in get_list(node, key, where))
-    unknown = sorted(set(values) - _JSON_MEDIA)
+    unknown = sorted(set(values) - (_PRODUCES_MEDIA if key == "produces" else _CONSUMES_MEDIA))
     if unknown:
         raise UnhandledConstructError(where, f"unhandled media type(s) in {key}: {', '.join(unknown)}")
     return values
@@ -162,6 +175,9 @@ def _param(node: JsonMap, ctx: _Context, *, owner: str, where: str) -> ParamDecl
     if location is ParamLocation.PATH and not required:
         raise UnhandledConstructError(where, "a path parameter that is not required")
     param_type, collection = _param_type(node, location, ctx, owner=owner, where=where)
+    greedy = get_bool(node, "x-amazon-spds-greedy-path-parameter", where)
+    if greedy and location is not ParamLocation.PATH:
+        raise UnhandledConstructError(where, "a greedy parameter that is not a path parameter")
     wire_name = get_str(node, "name", where)
     description = opt_str(node, "description", where) or ""
     return ParamDecl(
@@ -172,6 +188,7 @@ def _param(node: JsonMap, ctx: _Context, *, owner: str, where: str) -> ParamDecl
         required=required,
         doc=description,
         collection=collection,
+        greedy=greedy,
     )
 
 
@@ -187,24 +204,26 @@ def _params(path_item: JsonMap, operation: JsonMap, ctx: _Context, *, owner: str
     return tuple([param for param in params if param.required] + [param for param in params if not param.required])
 
 
-def _responses(operation: JsonMap, ctx: _Context, *, owner: str, where: str) -> TypeExpr | None:
+def _responses(operation: JsonMap, ctx: _Context, *, owner: str, where: str) -> tuple[tuple[int, TypeExpr | None], ...]:
+    """Return every 2xx status with its body type (None: no schema), in model order."""
     responses = get_map(operation, "responses", where)
-    success: list[TypeExpr] = []
+    success: list[tuple[int, TypeExpr | None]] = []
     for code, raw in responses.items():
         response_where = f"{where}/responses/{code}"
         response = as_map(raw, response_where)
         check_keys(response, _RESPONSE_KEYS, response_where)
-        if "schema" not in response:
-            continue
-        response_type = ctx.converter.type_of(
-            get_map(response, "schema", response_where), owner=owner, prop=f"Response{code}", where=f"{response_where}/schema"
-        )
-        ctx.result.response_roots.append(response_type)
-        if code.startswith("2") and response_type not in success:
-            success.append(response_type)
-    if len(success) > 1:
-        raise UnhandledConstructError(where, "more than one distinct 2xx response schema")
-    return success[0] if success else None
+        is_success = code.startswith("2")
+        if is_success and not code.isdigit():
+            raise UnhandledConstructError(response_where, f"unhandled status code {code!r}")
+        response_type: TypeExpr | None = None
+        if "schema" in response:
+            response_type = ctx.converter.type_of(
+                get_map(response, "schema", response_where), owner=owner, prop=f"Response{code}", where=f"{response_where}/schema"
+            )
+            ctx.result.response_roots.append(response_type)
+        if is_success:
+            success.append((int(code), response_type))
+    return tuple(success)
 
 
 def _summary(operation: JsonMap, description: str, where: str) -> str:
@@ -220,17 +239,20 @@ def _operation(path: str, method: str, path_item: JsonMap, ctx: _Context, *, whe
     check_keys(operation, _OPERATION_KEYS, op_where)
     operation_id = get_str(operation, "operationId", op_where)
     _media(operation, "consumes", ctx.consumes, op_where)
-    _media(operation, "produces", ctx.produces, op_where)
+    produces = _media(operation, "produces", ctx.produces, op_where)
     owner = pascal_case(operation_id)
     params = _params(path_item, operation, ctx, owner=owner, where=op_where)
     ctx.result.request_roots.extend(param.type for param in params if param.location is ParamLocation.BODY)
-    return_type = _responses(operation, ctx, owner=owner, where=op_where)
+    success = _responses(operation, ctx, owner=owner, where=op_where)
+    return_type = next((response_type for _, response_type in success if response_type is not None), None)
     description = opt_str(operation, "description", op_where) or ""
     try:
         model_rate = parse_model_rate(description)
     except ValueError as exc:
         raise UnhandledConstructError(op_where, str(exc)) from None
     probe = derive_pagination(operation_id, params, return_type, ctx.converter.models, where=op_where)
+    if probe.pagination is not None and len({response_type for _, response_type in success}) > 1:
+        raise UnhandledConstructError(op_where, "an operation that pages and answers in more than one shape")
     if probe.half is not None:
         ctx.result.half_pagination.append(probe.half)
     return OperationDecl(
@@ -242,6 +264,8 @@ def _operation(path: str, method: str, path_item: JsonMap, ctx: _Context, *, whe
         description=description,
         params=params,
         return_type=return_type,
+        success=success,
+        accept=", ".join(produces),
         rate=decide_rate(model_rate, OVERRIDES.get((ctx.file_name, operation_id))),
         deprecated=get_bool(operation, "deprecated", op_where),
         sandbox_only=get_bool(operation, "x-amzn-api-sandbox-only", op_where) or get_bool(path_item, "x-amzn-api-sandbox-only", where),

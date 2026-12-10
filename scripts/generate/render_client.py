@@ -11,7 +11,8 @@ into the token parameter until the answer carries none.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from http import HTTPStatus
 
 from .ir import ListOf, MapOf, Named, NamedKind, OperationDecl, PaginationDecl, ParamDecl, ParamLocation, TypeExpr
 from .render_models import model_refs, render_type
@@ -34,6 +35,7 @@ _BUILDER_CALL = {
     ParamLocation.QUERY: "query",
     ParamLocation.HEADER: "header",
 }
+_DEFAULT_ACCEPT = "application/json"
 
 
 @dataclass(frozen=True, slots=True)
@@ -60,6 +62,8 @@ class _Imports:
     runtime_models: set[str]
     typing_models: set[str]
     needs: set[str]
+    #: Scalar imports a ``TypeAdapter`` evaluates at import time, so they cannot be typing-only.
+    runtime_needs: set[str] = field(default_factory=set[str])
 
 
 def _constant(operation: OperationDecl) -> str:
@@ -89,7 +93,10 @@ def _param_annotation(param: ParamDecl, imports: _Imports) -> str:
     if param.collection is not None and text.startswith("list["):
         imports.needs.add("sequence")
         text = "Sequence[" + text[len("list[") :]
-    return text if param.required else f"NotRequired[{text}]"
+    if param.required:
+        return text
+    imports.needs.add("not_required")
+    return f"NotRequired[{text}]"
 
 
 def _enum_and_model_names(type_expr: TypeExpr) -> set[str]:
@@ -138,9 +145,10 @@ def _spec_constant(module: ClientModule, operation: OperationDecl) -> list[str]:
         f"application_rate={rate.application_rate!r}),",
         f"    deprecated={operation.deprecated!r},",
         f"    sandbox_only={operation.sandbox_only!r},",
+        *([f"    accept={operation.accept!r},"] if operation.accept != _DEFAULT_ACCEPT else []),
         ")",
-        f"{_constant(operation)}_NAMES = frozenset({sorted(p.py_name for p in operation.params)!r})",
-        f"{_constant(operation)}_REQUIRED = frozenset({sorted(p.py_name for p in operation.params if p.required)!r})",
+        f"{_constant(operation)}_NAMES: frozenset[str] = frozenset({sorted(p.py_name for p in operation.params)!r})",
+        f"{_constant(operation)}_REQUIRED: frozenset[str] = frozenset({sorted(p.py_name for p in operation.params if p.required)!r})",
     ]
 
 
@@ -153,26 +161,57 @@ def _builder_line(param: ParamDecl) -> list[str]:
     call = _BUILDER_CALL[param.location]
     if param.collection is not None:
         call = f"query_{param.collection}"
+    if param.greedy:
+        call = "greedy_path"
     return [f"        builder.{call}({param.wire_name!r}, {value})"]
 
 
 def _return_annotation(operation: OperationDecl, imports: _Imports) -> str:
-    if operation.return_type is None:
+    if not operation.return_types:
         return "None"
-    text = render_type(operation.return_type, open_enums=True, needs=imports.needs)
-    imports.runtime_models |= _enum_and_model_names(operation.return_type)
-    return text
+    texts: list[str] = []
+    for response_type in operation.return_types:
+        texts.append(render_type(response_type, open_enums=True, needs=imports.needs))
+        imports.runtime_models |= _enum_and_model_names(response_type)
+    return " | ".join(texts + (["None"] if operation.may_return_none else []))
+
+
+def _decoded_types(operation: OperationDecl) -> list[tuple[int | None, TypeExpr]]:
+    """The types the method decodes: (None, the first type), then (status, type) for each other one."""
+    if not operation.return_types:
+        return []
+    primary = operation.return_types[0]
+    decoded: list[tuple[int | None, TypeExpr]] = [(None, primary)]
+    decoded += [(status, kind) for status, kind in operation.success if kind is not None and kind != primary]
+    return decoded
+
+
+def _adapter_name(operation: OperationDecl, status: int | None) -> str:
+    return f"{_constant(operation)}_ADAPTER" + ("" if status is None else f"_{status}")
+
+
+def _decode_call(operation: OperationDecl, type_expr: TypeExpr, status: int | None, imports: _Imports) -> str:
+    if isinstance(type_expr, Named) and type_expr.kind is NamedKind.MODEL:
+        imports.needs.add("decode_model")
+        return f"decode_model({type_expr.name}, response, operation={operation.operation_id!r})"
+    imports.needs.add("decode_adapter")
+    return f"decode_adapter({_adapter_name(operation, status)}, response, operation={operation.operation_id!r})"
 
 
 def _decode_lines(operation: OperationDecl, imports: _Imports) -> list[str]:
-    call = "        response = self._transport.call(builder.build())"
-    if operation.return_type is None:
+    decoded = _decoded_types(operation)
+    if not decoded:
         return ["        self._transport.call(builder.build())"]
-    if isinstance(operation.return_type, Named) and operation.return_type.kind is NamedKind.MODEL:
-        imports.needs.add("decode_model")
-        return [call, f"        return decode_model({operation.return_type.name}, response, operation={operation.operation_id!r})"]
-    imports.needs.add("decode_adapter")
-    return [call, f"        return decode_adapter({_constant(operation)}_ADAPTER, response, operation={operation.operation_id!r})"]
+    lines = ["        response = self._transport.call(builder.build())"]
+    primary = decoded[0][1]
+    for status, response_type in operation.success:
+        if response_type is not None and response_type == primary:
+            continue
+        imports.needs.add("http_status")
+        lines.append(f"        if response.status == HTTPStatus.{HTTPStatus(status).name}:")
+        lines.append("            return None" if response_type is None else f"            return {_decode_call(operation, response_type, status, imports)}")
+    lines.append(f"        return {_decode_call(operation, primary, None, imports)}")
+    return lines
 
 
 def _args_doc(operation: OperationDecl) -> str:
@@ -185,16 +224,28 @@ def _args_doc(operation: OperationDecl) -> str:
     return "Args:\n    **params: The operation's parameters, by keyword:\n\n" + "\n".join(entries)
 
 
+def _status_list(operation: OperationDecl) -> str:
+    return ", ".join(f"{status}: {render_type(kind, open_enums=False, needs=set())}" for status, kind in operation.success if kind is not None)
+
+
 def _method_doc(operation: OperationDecl) -> str:
     parts = [operation.description.strip() or operation.summary, _rate_sentence(operation)]
     if operation.deprecated:
         parts.append("The model marks this operation deprecated; calling it emits a DeprecationWarning.")
     if operation.sandbox_only:
-        parts.append("The model marks this operation sandbox-only: it succeeds only against a sandbox endpoint.")
+        parts.append(
+            "The model marks this operation sandbox-only: it succeeds only against a sandbox endpoint, "
+            "and a transport for production refuses it with SandboxOnlyOperationError before sending."
+        )
     args = _args_doc(operation)
     if args:
         parts.append(args)
-    returns = "None: the 2xx answer has no body schema." if operation.return_type is None else "The decoded 2xx answer."
+    returns = "None: the 2xx answer has no body schema." if not operation.return_types else "The decoded 2xx answer."
+    if len(operation.return_types) > 1:
+        returns = "The decoded 2xx answer; its type follows the HTTP status (" + _status_list(operation) + ")."
+    if operation.may_return_none:
+        statuses = ", ".join(str(status) for status, kind in operation.success if kind is None)
+        returns += f" None for HTTP {statuses}, which has no body."
     parts.append(f"Returns:\n    {returns}")
     parts.append(
         "Raises:\n"
@@ -287,11 +338,13 @@ def _render_class(module: ClientModule, imports: _Imports) -> tuple[list[str], l
 def _adapter_lines(module: ClientModule, imports: _Imports) -> list[str]:
     lines: list[str] = []
     for operation in module.operations:
-        if operation.return_type is not None and not (isinstance(operation.return_type, Named) and operation.return_type.kind is NamedKind.MODEL):
+        for status, response_type in _decoded_types(operation):
+            if isinstance(response_type, Named) and response_type.kind is NamedKind.MODEL:
+                continue
             imports.needs.add("type_adapter")
-            text = render_type(operation.return_type, open_enums=True, needs=imports.needs)
-            imports.runtime_models |= model_refs(operation.return_type) | _enum_and_model_names(operation.return_type)
-            lines.append(f"{_constant(operation)}_ADAPTER = TypeAdapter({text})")
+            text = render_type(response_type, open_enums=True, needs=imports.runtime_needs)
+            imports.runtime_models |= model_refs(response_type) | _enum_and_model_names(response_type)
+            lines.append(f"{_adapter_name(operation, status)} = TypeAdapter({text})")
     return lines
 
 
@@ -299,12 +352,14 @@ def _import_lines(imports: _Imports) -> list[str]:
     lines = ["from __future__ import annotations", ""]
     if "warnings" in imports.needs:
         lines.append("import warnings as _warnings")
+    if "http_status" in imports.needs:
+        lines.append("from http import HTTPStatus")
     lines.append("from typing import TYPE_CHECKING")
     lines.append("")
     if "type_adapter" in imports.needs:
         # A TypeAdapter evaluates its type at import time, so its names must exist at run time.
         lines.append("from pydantic import TypeAdapter")
-        lines += [_SCALAR_IMPORTS[key] for key in sorted(_SCALAR_IMPORTS) if key in imports.needs]
+        lines += [_SCALAR_IMPORTS[key] for key in sorted(_SCALAR_IMPORTS) if key in imports.runtime_needs]
     lines.append("from typing_extensions import TypedDict")
     lines.append("")
     runtime = sorted({"RequestBuilder", "check_params"} | {name for name in ("decode_model", "decode_adapter") if name in imports.needs})
@@ -317,9 +372,9 @@ def _import_lines(imports: _Imports) -> list[str]:
     collections = sorted(name for key, name in (("iterator", "Iterator"), ("sequence", "Sequence")) if key in imports.needs)
     if collections:
         lines.append(f"    from collections.abc import {', '.join(collections)}")
-    lines.append("    from typing_extensions import NotRequired, Unpack")
+    lines.append("    from typing_extensions import NotRequired, Unpack" if "not_required" in imports.needs else "    from typing_extensions import Unpack")
     lines.append("    from lib_amazon_api.application.ports import OperationTransport")
-    lines += [f"    {_SCALAR_IMPORTS[key]}" for key in sorted(_SCALAR_IMPORTS) if key in imports.needs and "type_adapter" not in imports.needs]
+    lines += [f"    {_SCALAR_IMPORTS[key]}" for key in sorted(_SCALAR_IMPORTS) if key in imports.needs and key not in imports.runtime_needs]
     typing_only = sorted(imports.typing_models - imports.runtime_models)
     if typing_only:
         lines.append(f"    from .models import {', '.join(typing_only)}")

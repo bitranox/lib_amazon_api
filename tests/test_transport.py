@@ -30,6 +30,7 @@ from lib_amazon_api.domain import (
     RateLimitSpec,
     RateSource,
     RequestTimeoutError,
+    SandboxOnlyOperationError,
     ThrottledError,
 )
 
@@ -434,3 +435,49 @@ def test_a_transport_needs_a_region_and_credentials() -> None:
         create_transport(_settings(region=""))
     with pytest.raises(ConfigurationError, match="client_secret"):
         create_transport(_settings(client_secret=""))
+
+
+SPEC_SANDBOX_ONLY = OperationSpec(
+    api="test_api",
+    operation_id="createSandboxThing",
+    method="POST",
+    path="/things/sandbox",
+    rate_limit=RateLimitSpec(rate=10.0, burst=10, source=RateSource.MODEL),
+    sandbox_only=True,
+)
+
+
+@pytest.mark.os_agnostic
+def test_a_sandbox_only_operation_is_refused_by_a_production_transport_before_sending(lwa: FakeServer, clock: FakeClock) -> None:
+    with running_server([_ok()]) as sp:
+        with pytest.raises(SandboxOnlyOperationError, match="createSandboxThing is sandbox-only"):
+            _transport(sp, lwa, clock).call(OperationRequest(spec=SPEC_SANDBOX_ONLY, path="/things/sandbox", body=b"{}"))
+
+        assert sp.requests == []
+    assert lwa.requests == []
+
+
+@pytest.mark.os_agnostic
+def test_a_sandbox_only_operation_is_sent_by_a_sandbox_transport(lwa: FakeServer, clock: FakeClock) -> None:
+    with running_server([_ok({})]) as sp:
+        _transport(sp, lwa, clock, settings=_settings(sandbox=True)).call(OperationRequest(spec=SPEC_SANDBOX_ONLY, path="/things/sandbox", body=b"{}"))
+
+        assert [request.path for request in sp.requests] == ["/things/sandbox"]
+
+
+@pytest.mark.os_agnostic
+def test_the_accept_header_names_the_media_type_the_operation_produces(lwa: FakeServer, clock: FakeClock) -> None:
+    spec = OperationSpec(
+        api="test_api",
+        operation_id="getMessagingActions",
+        method="GET",
+        path="/messages",
+        rate_limit=RateLimitSpec(rate=10.0, burst=10, source=RateSource.MODEL),
+        accept="application/hal+json",
+    )
+    with running_server([_ok({}), _ok()]) as sp:
+        transport = _transport(sp, lwa, clock)
+        transport.call(OperationRequest(spec=spec, path="/messages"))
+        _catalog(sp, lwa, clock).get_catalog_item(asin="A", marketplace_ids=["X"])
+
+        assert [request.headers["accept"] for request in sp.requests] == ["application/hal+json", "application/json"]

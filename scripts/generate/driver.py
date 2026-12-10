@@ -29,6 +29,7 @@ if TYPE_CHECKING:
 
 __all__ = [
     "GENERATED_FILES",
+    "REMOVED_STUBS",
     "GeneratedPackage",
     "GenerationReport",
     "format_source",
@@ -36,8 +37,93 @@ __all__ = [
     "main",
 ]
 
-#: Model files the repository carries generated packages for, relative to ``spec/models``.
-GENERATED_FILES = ("catalog-items-api-model/catalogItems_2022-04-01.json",)
+#: Model files the repository carries generated packages for, relative to ``spec/models``: every
+#: Swagger file at the pinned commit. Kept as a literal so a model a sync adds or removes shows
+#: up as a failing test instead of slipping in or out of the generated set.
+GENERATED_FILES = (
+    "action-items-api-model/actionItems_2026-06-01.json",
+    "action-plans-api-model/actionPlans_2026-06-01.json",
+    "amazon-warehousing-and-distribution-model/awd_2024-05-09.json",
+    "aplus-content-api-model/aplusContent_2020-11-01.json",
+    "application-integrations-api-model/appIntegrations-2024-04-01.json",
+    "application-management-api-model/application_2023-11-30.json",
+    "catalog-items-api-model/catalogItemsV0.json",
+    "catalog-items-api-model/catalogItems_2020-12-01.json",
+    "catalog-items-api-model/catalogItems_2022-04-01.json",
+    "customer-feedback-api-model/customerFeedback_2024-06-01.json",
+    "data-kiosk-api-model/dataKiosk_2023-11-15.json",
+    "delivery-by-amazon/deliveryShipmentInvoiceV2022-07-01.json",
+    "easy-ship-model/easyShip_2022-03-23.json",
+    "external-fulfillment/externalFulfillmentInventory_2024-09-11.json",
+    "external-fulfillment/externalFulfillmentLocation_2026-07-30.json",
+    "external-fulfillment/externalFulfillmentReturns_2024-09-11.json",
+    "external-fulfillment/externalFulfillmentShipments_2024-09-11.json",
+    "fba-inbound-eligibility-api-model/fbaInbound.json",
+    "fba-inventory-api-model/fbaInventory.json",
+    "feeds-api-model/feeds_2021-06-30.json",
+    "finance-remittance-api-model/financeRemittance-2026-03-17.json",
+    "finances-api-model/financesInvoices_2026-06-25.json",
+    "finances-api-model/financesV0.json",
+    "finances-api-model/finances_2024-06-19.json",
+    "finances-api-model/transfers_2024-06-01.json",
+    "fulfillment-inbound-api-model/fulfillmentInboundV0.json",
+    "fulfillment-inbound-api-model/fulfillmentInbound_2024-03-20.json",
+    "fulfillment-outbound-api-model/fulfillmentOutbound_2020-07-01.json",
+    "fulfillment-outbound-api-model/fulfillmentOutbound_2026-07-04.json",
+    "invoices-api-model/InvoicesApiModel_2024-06-19.json",
+    "listings-items-api-model/listingsItems_2020-09-01.json",
+    "listings-items-api-model/listingsItems_2021-08-01.json",
+    "listings-restrictions-api-model/listingsRestrictions_2021-08-01.json",
+    "merchant-fulfillment-api-model/merchantFulfillmentV0.json",
+    "messaging-api-model/messaging.json",
+    "messaging-api-model/messaging_2026-04-20.json",
+    "notifications-api-model/notifications.json",
+    "orders-api-model/ordersV0.json",
+    "orders-api-model/orders_2026-01-01.json",
+    "product-fees-api-model/productFeesV0.json",
+    "product-pricing-api-model/productPricingV0.json",
+    "product-pricing-api-model/productPricing_2022-05-01.json",
+    "product-type-definitions-api-model/definitionsProductTypes_2020-09-01.json",
+    "promotions-api-model/promotions_2025-12-01.json",
+    "replenishment-api-model/replenishment-2022-11-07.json",
+    "reports-api-model/reports_2021-06-30.json",
+    "sales-api-model/sales.json",
+    "seller-wallet-api-model/sellerWallet_2024-03-01.json",
+    "sellers-api-model/sellers.json",
+    "services-api-model/services.json",
+    "shipment-invoicing-api-model/shipmentInvoicingV0.json",
+    "shipping-api-model/shipping.json",
+    "shipping-api-model/shippingV2.json",
+    "solicitations-api-model/solicitations.json",
+    "supply-sources-api-model/supplySources_2020-07-01.json",
+    "support-api-model/support_2025-02-01.json",
+    "tokens-api-model/tokens_2021-03-01.json",
+    "tracking-api-model/tracking_2026-01-30.json",
+    "uploads-api-model/uploads_2020-11-01.json",
+    "vehicles-api-model/vehicles_2024-11-01.json",
+    "vendor-direct-fulfillment-inventory-api-model/vendorDirectFulfillmentInventoryV1.json",
+    "vendor-direct-fulfillment-orders-api-model/vendorDirectFulfillmentOrdersV1.json",
+    "vendor-direct-fulfillment-orders-api-model/vendorDirectFulfillmentOrders_2021-12-28.json",
+    "vendor-direct-fulfillment-payments-api-model/vendorDirectFulfillmentPaymentsV1.json",
+    "vendor-direct-fulfillment-sandbox-test-data-api-model/vendorDirectFulfillmentSandboxData_2021-10-28.json",
+    "vendor-direct-fulfillment-shipping-api-model/vendorDirectFulfillmentShippingV1.json",
+    "vendor-direct-fulfillment-shipping-api-model/vendorDirectFulfillmentShipping_2021-12-28.json",
+    "vendor-direct-fulfillment-transactions-api-model/vendorDirectFulfillmentTransactionsV1.json",
+    "vendor-direct-fulfillment-transactions-api-model/vendorDirectFulfillmentTransactions_2021-12-28.json",
+    "vendor-invoices-api-model/vendorInvoices.json",
+    "vendor-orders-api-model/vendorOrders.json",
+    "vendor-shipments-api-model/vendorShipments.json",
+    "vendor-transaction-status-api-model/vendorTransactionStatus.json",
+)
+
+#: The Markdown files under ``spec/models`` whose whole text says "This API has been removed";
+#: they hold no model, so nothing is generated for them, and every run names them.
+REMOVED_STUBS = (
+    "authorization-api-model/authorization.md",
+    "fba-small-and-light-api-model/fbaSmallandLight.md",
+    "feeds-api-model/feeds_2020-09-04.md",
+    "reports-api-model/reports_2020-09-04.md",
+)
 
 _PROJECT_ROOT = Path(__file__).resolve().parents[2]
 _SWAGGER_VERSION = "2.0"
@@ -173,7 +259,9 @@ def _load(path: Path) -> JsonMap:
 
 
 def _header(relative: str, commit: str) -> str:
-    return f"# @generated by scripts/generate_apis.py; do not edit by hand.\n# Source: spec/models/{relative} at spec commit {commit}."
+    # Two lines, so a long model path stays within the line length; worded so that neither line
+    # parses as Python (ruff's commented-out-code check reads "Source: a/b.json" as code).
+    return f"# @generated by scripts/generate_apis.py; do not edit by hand.\n# Read from spec/models/{relative}\n# at spec commit {commit}."
 
 
 def _info(document: JsonMap, where: str) -> tuple[str, str, str]:
@@ -270,6 +358,7 @@ def main(argv: list[str] | None = None) -> int:
     commit = (root / "spec" / "PINNED").read_text(encoding="utf-8").strip()
     target = root / "src" / "lib_amazon_api" / "apis"
     drifted: list[str] = []
+    totals = {"operations": 0, "methods": 0, "default rate": 0}
     for relative in args.files or GENERATED_FILES:
         try:
             package = generate_file(root / "spec" / "models", relative, commit=commit)
@@ -277,7 +366,13 @@ def main(argv: list[str] | None = None) -> int:
             sys.stderr.write(f"refused: {exc}\n")
             return 2
         sys.stdout.write("\n".join(package.report.lines()) + "\n")
+        totals["operations"] += package.report.operations
+        totals["methods"] += package.report.methods
+        totals["default rate"] += len(package.report.default_rate)
         drifted += _apply(package, target, check=args.check)
+    if not args.files:
+        sys.stdout.write("".join(f"skipped (API removed): {stub}\n" for stub in REMOVED_STUBS))
+    sys.stdout.write("total: " + ", ".join(f"{value} {name}" for name, value in totals.items()) + "\n")
     for path in drifted:
         sys.stdout.write(f"{'drifted' if args.check else 'wrote'}: {path}\n")
     return 1 if args.check and drifted else 0

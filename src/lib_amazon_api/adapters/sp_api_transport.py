@@ -27,7 +27,7 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 from ..application.operations import HttpRequest
-from ..domain.errors import ApiError, ApiErrorDetail, AuthenticationError, ThrottledError
+from ..domain.errors import ApiError, ApiErrorDetail, AuthenticationError, SandboxOnlyOperationError, ThrottledError
 from .wire import SpApiErrorBody, parse_or_none
 
 if TYPE_CHECKING:
@@ -124,12 +124,14 @@ class TransportTarget:
         identity: Who calls (for the rate limiter).
         user_agent: The ``user-agent`` header value.
         retry: The retry policy.
+        sandbox: The endpoint is a sandbox; only then are sandbox-only operations sent.
     """
 
     endpoint: str
     identity: CallerIdentity
     user_agent: str
     retry: RetryPolicy = field(default_factory=RetryPolicy)
+    sandbox: bool = False
 
 
 @dataclass(slots=True)
@@ -164,6 +166,7 @@ class SpApiTransport:
         self._identity = target.identity
         self._user_agent = target.user_agent
         self._retry = target.retry
+        self._sandbox = target.sandbox
         self._sender = sender
         self._tokens = tokens
         self._limiter = limiter
@@ -184,7 +187,10 @@ class SpApiTransport:
             ApiError: Any other error status.
             lib_amazon_api.domain.errors.RequestTimeoutError: No answer within the deadline.
             lib_amazon_api.domain.errors.NetworkError: The connection failed.
+            SandboxOnlyOperationError: The operation is sandbox-only and this transport is not.
         """
+        if request.spec.sandbox_only and not self._sandbox:
+            raise SandboxOnlyOperationError(operation=request.spec.operation_id)
         attempts = _Attempts()
         while True:
             response = self._send_once(request)
@@ -202,7 +208,7 @@ class SpApiTransport:
             "x-amz-access-token": token.value,
             "x-amz-date": self._clock.now().strftime(_DATE_FORMAT),
             "user-agent": self._user_agent,
-            "accept": "application/json",
+            "accept": spec.accept,
         }
         if request.body is not None:
             headers["content-type"] = "application/json"

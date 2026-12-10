@@ -148,6 +148,7 @@ def create_transport(
         identity=CallerIdentity(application=settings.client_id, partner=settings.partner(scope), region=region.value),
         user_agent=build_user_agent(library_version=__init__conf__.version, application=settings.application or None),
         retry=retry,
+        sandbox=settings.sandbox,
     )
     return SpApiTransport(
         target=target,

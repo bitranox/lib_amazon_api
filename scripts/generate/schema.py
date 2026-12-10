@@ -17,9 +17,11 @@ a response model must not refuse what Amazon sends), or refused:
 
 from __future__ import annotations
 
+import itertools
+
 from .ir import AliasDecl, EnumDecl, EnumMember, FieldDecl, ListOf, MapOf, ModelDecl, Named, NamedKind, Prim, TypeExpr
 from .jsonutil import JsonMap, UnhandledConstructError, as_map, check_keys, get_list, get_map, opt_map, opt_str
-from .naming import enum_member_name, pascal_case, safe_identifier, snake_case
+from .naming import class_name, enum_member_name, pascal_case, safe_identifier, snake_case
 
 __all__ = [
     "BOOL",
@@ -74,9 +76,29 @@ _DATE = Prim("_dt.date", frozenset({"datetime"}))
 
 # Formats with a Python type of their own, and formats that stay text. Any other format is
 # refused, so a format that changes the meaning of a value is never read as a plain string.
-_STRING_FORMATS: dict[str | None, Prim] = {None: STR, "date-time": _DATETIME, "date": _DATE, "byte": STR, "uri": STR, "ip": STR}
+# Four entries are Amazon's own spellings rather than Swagger formats, each read where it occurs:
+# "dateTime" is date-time misspelt (shippingV2 DateRange, CollectionFormsHistoryRecord);
+# "boolean" on a string query parameter means the text true/false (vendorOrders and both
+# vendorDirectFulfillmentOrders files), so the method takes a bool and sends "true"/"false";
+# "[A-Z]{2}" is a pattern written into format (fulfillmentInboundV0 ShipToCountryCode) and
+# "application/pdf" a media type written into format (shippingV2 CollectionsFormDocument).
+_STRING_FORMATS: dict[str | None, Prim] = {
+    None: STR,
+    "date-time": _DATETIME,
+    "dateTime": _DATETIME,
+    "date": _DATE,
+    "byte": STR,
+    "uri": STR,
+    "ip": STR,
+    "boolean": BOOL,
+    "[A-Z]{2}": STR,
+    "application/pdf": STR,
+}
 _INTEGER_FORMATS = frozenset({None, "int32", "int64"})
-_NUMBER_FORMATS = frozenset({None, "double", "float"})
+# A number with an integer format (externalFulfillmentShipments, replenishment, services): the
+# type decides and the format is only a size hint, so the value stays a float and a fraction
+# Amazon may send is not refused.
+_NUMBER_FORMATS = frozenset({None, "double", "float", "int32", "int64"})
 _DEFINITION_PREFIX = "#/definitions/"
 
 
@@ -101,6 +123,9 @@ class SchemaConverter:
         self._resolved: dict[str, TypeExpr] = {}
         self._alias_in_progress: set[str] = set()
         self._taken: dict[str, str] = {}
+        self._inline_names: dict[str, str] = {}
+        for name in self._definitions:
+            self._class_name(name, f"{where}#/definitions/{name}")
         self.models: dict[str, ModelDecl] = {}
         self.enums: dict[str, EnumDecl] = {}
         self.aliases: dict[str, AliasDecl] = {}
@@ -215,7 +240,7 @@ class SchemaConverter:
         return target
 
     def _class_name(self, name: str, where: str) -> str:
-        candidate = safe_identifier(pascal_case(name))
+        candidate = class_name(name)
         owner = self._taken.get(candidate)
         if owner is not None and owner != where:
             raise UnhandledConstructError(where, f"class name {candidate!r} is already taken by {owner}")
@@ -223,7 +248,22 @@ class SchemaConverter:
         return candidate
 
     def _inline_name(self, owner: str, prop: str, where: str) -> str:
-        return self._class_name(pascal_case(owner) + (pascal_case(prop) if prop else ""), where)
+        """Name an inline class ``<Owner><Prop>``; a name already held gets ``Inline``, ``Inline2`` ...
+
+        Every definition holds its own name from the start (``__init__`` reserves them), so an
+        inline enum ``Transaction.status`` never takes ``TransactionStatus`` from the
+        definition of that name, whichever of the two is read first: it becomes
+        ``TransactionStatusInline``.
+        """
+        known = self._inline_names.get(where)
+        if known is not None:
+            return known
+        base = pascal_case(owner) + (pascal_case(prop) if prop else "")
+        suffixes = itertools.chain(("", "Inline"), (f"Inline{number}" for number in itertools.count(2)))
+        candidate = next(name for name in (class_name(base + suffix) for suffix in suffixes) if self._taken.get(name, where) == where)
+        self._taken[candidate] = where
+        self._inline_names[where] = candidate
+        return candidate
 
     def _model(self, name: str, schema: JsonMap, where: str, *, definition: str | None) -> Named:
         named = Named(name, NamedKind.MODEL)
@@ -297,11 +337,33 @@ class SchemaConverter:
         return Named(name, NamedKind.ENUM)
 
 
+def _is_plain_string(schema: JsonMap) -> bool:
+    return schema.get("type") == "string" and not {"enum", "format", "$ref"} & set(schema)
+
+
+def _is_string_enum(schema: JsonMap) -> bool:
+    return schema.get("type") in (None, "string") and "enum" in schema and "$ref" not in schema
+
+
 def _merge(target: dict[str, tuple[JsonMap, str]], extra: dict[str, tuple[JsonMap, str]], where: str) -> None:
+    """Merge allOf properties; two parts may disagree only as a plain string against a string enum.
+
+    finances_2024-06-19 ``Context`` joins the context kinds with allOf, and ``storeName`` is free
+    text in ``AmazonPayContext`` but an enum in ``BusinessContext``. The merged property is the
+    plain string, the wider of the two, so neither kind's values are refused. Any other
+    disagreement is refused.
+    """
     for key, value in extra.items():
-        if key in target and target[key][0] != value[0]:
-            raise UnhandledConstructError(where, f"allOf parts define the property {key!r} differently")
-        target.setdefault(key, value)
+        if key not in target or target[key][0] == value[0]:
+            target.setdefault(key, value)
+            continue
+        current = target[key][0]
+        if _is_plain_string(current) and _is_string_enum(value[0]):
+            continue
+        if _is_string_enum(current) and _is_plain_string(value[0]):
+            target[key] = value
+            continue
+        raise UnhandledConstructError(where, f"allOf parts define the property {key!r} differently")
 
 
 def _enum_docs(schema: JsonMap, where: str) -> dict[str, str]:
