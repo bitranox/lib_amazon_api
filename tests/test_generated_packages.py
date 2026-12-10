@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib
+import os
 import re
 import subprocess
 import sys
@@ -100,9 +101,12 @@ def test_every_generated_package_comes_from_one_model_file_of_the_set() -> None:
 @pytest.mark.os_agnostic
 def test_importing_the_library_imports_no_generated_package() -> None:
     """A fresh interpreter (tests/lazy_import_probe.py): the root package and ``apis`` load none of the 73."""
+    # The child imports the tree under test, not whatever copy the venv's install points at.
+    src = ROOT / "src"
     done = subprocess.run(
         [sys.executable, "-m", "lazy_import_probe"],
         cwd=Path(__file__).parent,
+        env={**os.environ, "PYTHONPATH": os.pathsep.join([str(src), os.environ.get("PYTHONPATH", "")])},
         capture_output=True,
         encoding="utf-8",
         errors="replace",
@@ -111,7 +115,8 @@ def test_importing_the_library_imports_no_generated_package() -> None:
     )
 
     assert done.returncode == 0, done.stderr
-    before, name, after = done.stdout.splitlines()
+    library, before, name, after = done.stdout.splitlines()
+    assert Path(library).resolve().is_relative_to(src.resolve())
     assert before == ""
     assert name == "OrdersV0Client"
     assert after.split(",") == ["lib_amazon_api.apis.orders_v0", "lib_amazon_api.apis.orders_v0.client", "lib_amazon_api.apis.orders_v0.models"]

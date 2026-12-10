@@ -3,7 +3,8 @@
 Usage: ``DOCUMENT_PROBE_MIB=<MiB> python -m document_memory_probe``. Starts its own SP-API and storage servers on
 127.0.0.1; the storage server makes the gzip report on the fly and reads an upload in pieces,
 so the servers hold no document either. Prints one JSON object: the decompressed bytes
-downloaded, the bytes uploaded, and the peak traced memory of each direction.
+downloaded, the bytes uploaded, the peak traced memory of each direction, and the file the
+library was imported from (so the caller can tell it measured the tree under test).
 """
 
 from __future__ import annotations
@@ -17,6 +18,7 @@ import zlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import TYPE_CHECKING, ClassVar
 
+import lib_amazon_api
 from lib_amazon_api.adapters.clock import SystemClock
 from lib_amazon_api.adapters.rate_limiter import RateLimiter
 from lib_amazon_api.apis.feeds_2021_06_30 import FeedsClient
@@ -134,7 +136,8 @@ def main() -> None:
     feeds.upload(_zeros(size), content_type="text/plain", size=size)
     upload_peak = tracemalloc.get_traced_memory()[1]
     tracemalloc.stop()
-    print(json.dumps({"downloaded": downloaded, "uploaded": _Storage.uploaded[-1], "download_peak": download_peak, "upload_peak": upload_peak}))
+    measured = {"downloaded": downloaded, "uploaded": _Storage.uploaded[-1], "download_peak": download_peak, "upload_peak": upload_peak}
+    print(json.dumps({**measured, "library": lib_amazon_api.__file__}))
 
 
 if __name__ == "__main__":

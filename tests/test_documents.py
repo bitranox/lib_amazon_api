@@ -323,11 +323,16 @@ def test_each_decompressed_piece_is_at_most_64_kib() -> None:
     assert max(sizes) == 64 * 1024
 
 
+_SRC = Path(__file__).resolve().parent.parent / "src"
+
+
 def _peak(size_mib: int) -> dict[str, int]:
+    # The child imports the tree under test, not whatever copy the venv's install points at.
+    tree = os.pathsep.join([str(_SRC), os.environ.get("PYTHONPATH", "")])
     done = subprocess.run(
         [sys.executable, "-m", "document_memory_probe"],
         cwd=Path(__file__).parent,
-        env={**os.environ, "DOCUMENT_PROBE_MIB": str(size_mib)},
+        env={**os.environ, "DOCUMENT_PROBE_MIB": str(size_mib), "PYTHONPATH": tree},
         capture_output=True,
         encoding="utf-8",
         errors="replace",
@@ -335,8 +340,10 @@ def _peak(size_mib: int) -> dict[str, int]:
         check=False,
     )
     assert done.returncode == 0, done.stderr
-    result: dict[str, int] = json.loads(done.stdout)
-    return result
+    result: dict[str, int | str] = json.loads(done.stdout)
+    library = result.pop("library")
+    assert Path(str(library)).resolve().is_relative_to(_SRC.resolve())
+    return {name: int(value) for name, value in result.items()}
 
 
 @pytest.mark.os_agnostic
