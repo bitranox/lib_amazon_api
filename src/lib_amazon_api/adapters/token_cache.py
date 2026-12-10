@@ -1,10 +1,11 @@
 """A token cache in one JSON file, shared by processes through a file lock.
 
 Implements :class:`~lib_amazon_api.application.ports.TokenCache` as in lib_shopify_graphql
-(adapters/cache_json.py), with two changes: the file is written to a temporary file created
-with mode 0600 and renamed into place, so it is never readable by others, not even for the
-moment between a write and a chmod; and a storage failure of any kind is a cache miss, never an
-error, because the token can always be fetched again.
+(adapters/cache_json.py), with two changes: the file is written to a temporary file with a
+random name, created exclusively (never through a link someone planted) with mode 0600, and
+renamed into place, so it is never readable by others, not even for the moment between a write
+and a chmod; and a storage failure of any kind is a cache miss, never an error, because the
+token can always be fetched again.
 """
 
 from __future__ import annotations
@@ -12,20 +13,17 @@ from __future__ import annotations
 import json
 import logging
 import os
-from typing import TYPE_CHECKING
+import tempfile
+from pathlib import Path
 
 from filelock import FileLock, Timeout
 
 from .wire import parse_json_object
 
-if TYPE_CHECKING:
-    from pathlib import Path
-
 __all__ = ["JsonFileTokenCache"]
 
 logger = logging.getLogger(__name__)
 
-_FILE_MODE = 0o600
 _DIR_MODE = 0o700
 _STORAGE_ERRORS = (Timeout, OSError, ValueError)
 
@@ -93,9 +91,9 @@ class JsonFileTokenCache:
 
     def _write(self, data: dict[str, str]) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True, mode=_DIR_MODE)
-        temporary = self.path.with_name(f".{self.path.name}.{os.getpid()}.tmp")
-        flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC | getattr(os, "O_BINARY", 0)
-        descriptor = os.open(temporary, flags, _FILE_MODE)
+        # mkstemp: O_CREAT | O_EXCL (O_NOFOLLOW where the OS has it), binary, mode 0600, a random name.
+        descriptor, name = tempfile.mkstemp(dir=self.path.parent, prefix=f".{self.path.name}.", suffix=".tmp")
+        temporary = Path(name)
         try:
             with os.fdopen(descriptor, "wb") as sink:
                 sink.write(json.dumps(data, sort_keys=True).encode("utf-8"))
