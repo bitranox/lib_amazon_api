@@ -1,18 +1,26 @@
 """Generate the client package of one model file, and the command line around it.
 
-``generate_file`` reads one Swagger 2.0 model file and returns the three module texts of its
-package (``__init__.py``, ``models.py``, ``client.py``), already formatted by ruff, plus a
-report: counts, operations on the default rate, operations with only half a pagination pair.
-``main`` writes the packages of :data:`GENERATED_FILES` (or of the files named on the command
-line), or with ``--check`` only compares them with what is on disk.
+``build_file`` reads one Swagger 2.0 model file and returns the three module texts of its
+package (``__init__.py``, ``models.py``, ``client.py``), not yet formatted, plus a report:
+counts, operations on the default rate, operations with only half a pagination pair.
+``format_sources`` formats any number of module texts with one ``ruff check`` and one ``ruff
+format`` run; ``generate_file`` is the two together for one file. ``main`` builds the packages
+of :data:`GENERATED_FILES` (or of the files named on the command line), formats all of them in
+one batch, and writes them, or with ``--check`` only compares them with what is on disk.
+
+Formatting in one batch matters: two ruff processes per module meant 438 interpreter and 438
+ruff starts for the whole set, enough load to slow every other test running beside the drift
+test (a deadline test overran its bound on a Windows runner).
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import shutil
 import subprocess
 import sys
+import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -25,6 +33,8 @@ from .render_models import ModelsModule, model_refs, render_models
 from .schema import SchemaConverter
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping
+
     from .ir import ModelDecl, TypeExpr
 
 __all__ = [
@@ -32,7 +42,8 @@ __all__ = [
     "REMOVED_STUBS",
     "GeneratedPackage",
     "GenerationReport",
-    "format_source",
+    "build_file",
+    "format_sources",
     "generate_file",
     "main",
 ]
@@ -188,54 +199,52 @@ class GeneratedPackage:
     report: GenerationReport
 
 
-def format_source(source: str) -> str:
-    """Return ``source`` with its imports sorted and formatted by the project's ruff settings.
+def _check_ruff(done: subprocess.CompletedProcess[bytes], *, what: str) -> None:
+    if done.returncode != 0:
+        raise RuntimeError(f"ruff {what} failed: {done.stderr.decode('utf-8', 'replace')}")
 
-    ruff runs from the project root on standard input, with a fixed file name inside the
-    package so it applies the package's settings (first-party imports). The argument lists are
-    literal on purpose: the source travels on stdin, never on the command line.
+
+def format_sources(sources: Mapping[str, str]) -> dict[str, str]:
+    """Return every source with its imports sorted and formatted by the project's ruff settings.
+
+    The sources are written into a temporary copy of the project's layout: the project's
+    ``pyproject.toml`` at its root and each module where it belongs, under
+    ``src/lib_amazon_api/apis`` (with the two ``__init__.py`` files that make that path a
+    package). ruff then runs once to sort the imports and once to format, over that whole tree,
+    so it reads the project's settings and sorts ``lib_amazon_api`` as the file's own,
+    first-party package, exactly as it would in the project itself. The argument lists are
+    literal on purpose: the tree is the working directory, so no path travels on the command line.
 
     Args:
-        source: Python source.
+        sources: A relative POSIX path (``<package>/<module>.py``) to Python source.
 
     Returns:
-        The formatted source.
+        The same keys, the formatted sources.
 
     Raises:
-        RuntimeError: ruff refused the source (it does not parse).
+        RuntimeError: ruff refused a source (it does not parse).
     """
-    fixed = subprocess.run(
-        [
-            sys.executable,
-            "-m",
-            "ruff",
-            "check",
-            "--select",
-            "I,RUF022",
-            "--fix",
-            "--exit-zero",
-            "--quiet",
-            "--stdin-filename",
-            "src/lib_amazon_api/apis/generated.py",
-            "-",
-        ],
-        input=source.encode("utf-8"),
-        capture_output=True,
-        cwd=_PROJECT_ROOT,
-        check=False,
-    )
-    if fixed.returncode != 0:
-        raise RuntimeError(f"ruff check failed: {fixed.stderr.decode('utf-8', 'replace')}")
-    formatted = subprocess.run(
-        [sys.executable, "-m", "ruff", "format", "--quiet", "--stdin-filename", "src/lib_amazon_api/apis/generated.py", "-"],
-        input=fixed.stdout,
-        capture_output=True,
-        cwd=_PROJECT_ROOT,
-        check=False,
-    )
-    if formatted.returncode != 0:
-        raise RuntimeError(f"ruff format failed: {formatted.stderr.decode('utf-8', 'replace')}")
-    return formatted.stdout.decode("utf-8")
+    with tempfile.TemporaryDirectory(prefix="lib_amazon_api-generate-") as scratch:
+        tree = Path(scratch)
+        shutil.copyfile(_PROJECT_ROOT / "pyproject.toml", tree / "pyproject.toml")
+        apis = tree / "src" / "lib_amazon_api" / "apis"
+        apis.mkdir(parents=True)
+        (apis.parent / "__init__.py").write_text("", encoding="utf-8")
+        (apis / "__init__.py").write_text("", encoding="utf-8")
+        for key, text in sources.items():
+            path = apis / key
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8", newline="\n")
+        checked = subprocess.run(
+            [sys.executable, "-m", "ruff", "check", "--select", "I,RUF022", "--fix", "--exit-zero", "--quiet", "."],
+            capture_output=True,
+            cwd=tree,
+            check=False,
+        )
+        _check_ruff(checked, what="check")
+        formatted = subprocess.run([sys.executable, "-m", "ruff", "format", "--quiet", "."], capture_output=True, cwd=tree, check=False)
+        _check_ruff(formatted, what="format")
+        return {key: (apis / key).read_text(encoding="utf-8") for key in sources}
 
 
 def _closure(roots: list[TypeExpr], models: dict[str, ModelDecl]) -> set[str]:
@@ -282,8 +291,8 @@ def _report(relative: str, package: str, converter: SchemaConverter, result: Ope
     return report
 
 
-def generate_file(spec_models: Path, relative: str, *, commit: str) -> GeneratedPackage:
-    """Generate the package of one model file.
+def build_file(spec_models: Path, relative: str, *, commit: str) -> GeneratedPackage:
+    """Build the package of one model file, its modules not yet formatted.
 
     Args:
         spec_models: The ``spec/models`` directory.
@@ -291,7 +300,7 @@ def generate_file(spec_models: Path, relative: str, *, commit: str) -> Generated
         commit: The spec commit, written into the ``@generated`` header.
 
     Returns:
-        The formatted modules and the report.
+        The unformatted modules and the report.
 
     Raises:
         UnhandledConstructError: The file holds a construct the generator does not handle.
@@ -317,8 +326,35 @@ def generate_file(spec_models: Path, relative: str, *, commit: str) -> Generated
     client_doc = f"Client of the {title}, version {version}.\n\n{description.strip()}".strip()
     client = ClientModule(header=header, doc=client_doc, api=package, class_name=class_name, operations=tuple(result.operations))
     init = f'{header}\n"""{title}, version {version}: the client and its models."""\n\nfrom .client import {class_name}\n\n__all__ = ["{class_name}"]\n'
-    modules = {"__init__.py": format_source(init), "models.py": format_source(render_models(models)), "client.py": format_source(render_client(client))}
+    modules = {"__init__.py": init, "models.py": render_models(models), "client.py": render_client(client)}
     return GeneratedPackage(package=package, modules=modules, report=_report(relative, package, converter, result, document))
+
+
+def _formatted(packages: list[GeneratedPackage]) -> list[GeneratedPackage]:
+    """Return the packages with every module formatted, all in one batch."""
+    batch = {f"{package.package}/{name}": text for package in packages for name, text in package.modules.items()}
+    done = format_sources(batch)
+    return [
+        GeneratedPackage(package=package.package, modules={name: done[f"{package.package}/{name}"] for name in package.modules}, report=package.report)
+        for package in packages
+    ]
+
+
+def generate_file(spec_models: Path, relative: str, *, commit: str) -> GeneratedPackage:
+    """Generate the package of one model file, formatted.
+
+    Args:
+        spec_models: The ``spec/models`` directory.
+        relative: The model file, relative to ``spec_models`` (forward slashes).
+        commit: The spec commit, written into the ``@generated`` header.
+
+    Returns:
+        The formatted modules and the report.
+
+    Raises:
+        UnhandledConstructError: The file holds a construct the generator does not handle.
+    """
+    return _formatted([build_file(spec_models, relative, commit=commit)])[0]
 
 
 def _parse_args(argv: list[str]) -> argparse.Namespace:
@@ -357,11 +393,11 @@ def main(argv: list[str] | None = None) -> int:
     root: Path = args.root
     commit = (root / "spec" / "PINNED").read_text(encoding="utf-8").strip()
     target = root / "src" / "lib_amazon_api" / "apis"
-    drifted: list[str] = []
     totals = {"operations": 0, "methods": 0, "default rate": 0}
+    built: list[GeneratedPackage] = []
     for relative in args.files or GENERATED_FILES:
         try:
-            package = generate_file(root / "spec" / "models", relative, commit=commit)
+            package = build_file(root / "spec" / "models", relative, commit=commit)
         except UnhandledConstructError as exc:
             sys.stderr.write(f"refused: {exc}\n")
             return 2
@@ -369,7 +405,8 @@ def main(argv: list[str] | None = None) -> int:
         totals["operations"] += package.report.operations
         totals["methods"] += package.report.methods
         totals["default rate"] += len(package.report.default_rate)
-        drifted += _apply(package, target, check=args.check)
+        built.append(package)
+    drifted = [path for package in _formatted(built) for path in _apply(package, target, check=args.check)]
     if not args.files:
         sys.stdout.write("".join(f"skipped (API removed): {stub}\n" for stub in REMOVED_STUBS))
     sys.stdout.write("total: " + ", ".join(f"{value} {name}" for name, value in totals.items()) + "\n")

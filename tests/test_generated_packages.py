@@ -27,6 +27,23 @@ def test_regenerating_every_model_file_changes_nothing_on_disk(capsys: pytest.Ca
 
 
 @pytest.mark.os_agnostic
+def test_the_whole_set_is_formatted_by_two_ruff_runs(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+    """Two ruff processes for all 219 modules; one pair per module (438) slowed every test running beside this one."""
+    started: list[list[str]] = []
+    real_run = subprocess.run
+
+    def counting_run(args: list[str], *, capture_output: bool, cwd: Path, check: bool) -> subprocess.CompletedProcess[bytes]:
+        started.append(args)
+        return real_run(args, capture_output=capture_output, cwd=cwd, check=check)
+
+    monkeypatch.setattr(subprocess, "run", counting_run)
+
+    assert main(["--check"]) == 0
+    capsys.readouterr()
+    assert [args[3] for args in started] == ["check", "format"]
+
+
+@pytest.mark.os_agnostic
 def test_every_generated_package_comes_from_one_model_file_of_the_set() -> None:
     packages = sorted(path for path in APIS.iterdir() if path.is_dir() and not path.name.startswith("_"))
     sources: list[str] = []

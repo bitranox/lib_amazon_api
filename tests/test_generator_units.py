@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 import pytest
+from generate.driver import format_sources
 from generate.naming import enum_member_name, package_name, safe_identifier, snake_case
 from generate.rates import DEFAULT_BURST, DEFAULT_RATE, OVERRIDES, ModelRate, RateOverride, RateParse, decide_rate, parse_model_rate
 from generate.text import docstring_lines, escape_docstring
@@ -253,3 +254,27 @@ def test_only_the_rate_less_operations_get_the_default() -> None:
 
     assert defaults == {(file, operation) for file, names in RATE_LESS.items() for operation in names}
     assert len(defaults) == 41
+
+
+@pytest.mark.os_agnostic
+def test_one_batch_sorts_each_module_s_imports_into_stdlib_third_party_and_first_party() -> None:
+    source = "import pydantic\nfrom lib_amazon_api.apis import _runtime\nimport os\n\n__all__ = ['b',   'a']\n"
+
+    done = format_sources({"pkg_a/models.py": source, "pkg_b/client.py": source})
+
+    expected = 'import os\n\nimport pydantic\n\nfrom lib_amazon_api.apis import _runtime\n\n__all__ = ["a", "b"]\n'
+    assert done == {"pkg_a/models.py": expected, "pkg_b/client.py": expected}
+
+
+@pytest.mark.os_agnostic
+def test_the_batch_formats_with_the_project_s_line_length() -> None:
+    call = "value = some_function_name(first_argument_value, second_argument_value, third_argument_value, fourth_argument)\n"
+
+    assert 88 < len(call) <= 160
+    assert format_sources({"pkg/models.py": call}) == {"pkg/models.py": call}
+
+
+@pytest.mark.os_agnostic
+def test_a_source_that_does_not_parse_is_refused() -> None:
+    with pytest.raises(RuntimeError, match="ruff format failed"):
+        format_sources({"pkg/models.py": "def broken(:\n"})
