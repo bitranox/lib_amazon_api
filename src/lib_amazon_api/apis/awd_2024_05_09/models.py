@@ -533,8 +533,11 @@ class ListReplenishmentOrdersSortOrder(str, _Enum):
 class Address(_ResponseModel):
     """Shipping address that represents the origin or destination location."""
 
-    address_line1: str = _Field(validation_alias="addressLine1", serialization_alias="addressLine1")
-    """First line of the address text."""
+    address_line1: str | None = _Field(default=None, validation_alias="addressLine1", serialization_alias="addressLine1")
+    """First line of the address text.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     address_line2: str | None = _Field(default=None, validation_alias="addressLine2", serialization_alias="addressLine2")
     """Optional second line of the address text."""
@@ -545,8 +548,11 @@ class Address(_ResponseModel):
     city: str | None = None
     """Optional city where this address is located."""
 
-    country_code: str = _Field(validation_alias="countryCode", serialization_alias="countryCode")
-    """Two-digit, ISO 3166-1 alpha-2 formatted country code where this address is located."""
+    country_code: str | None = _Field(default=None, validation_alias="countryCode", serialization_alias="countryCode")
+    """Two-digit, ISO 3166-1 alpha-2 formatted country code where this address is located.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     county: str | None = None
     """Optional county where this address is located."""
@@ -554,8 +560,11 @@ class Address(_ResponseModel):
     district: str | None = None
     """Optional district where this address is located."""
 
-    name: str
-    """Name of the person, business, or institution at this address."""
+    name: str | None = None
+    """Name of the person, business, or institution at this address.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     phone_number: str | None = _Field(default=None, validation_alias="phoneNumber", serialization_alias="phoneNumber")
     """Optional E.164-formatted phone number for an available contact at this address."""
@@ -563,8 +572,11 @@ class Address(_ResponseModel):
     postal_code: str | None = _Field(default=None, validation_alias="postalCode", serialization_alias="postalCode")
     """Optional postal code where this address is located."""
 
-    state_or_region: str = _Field(validation_alias="stateOrRegion", serialization_alias="stateOrRegion")
-    """State or region where this address is located. Note that this is contextual to the specified country code."""
+    state_or_region: str | None = _Field(default=None, validation_alias="stateOrRegion", serialization_alias="stateOrRegion")
+    """State or region where this address is located. Note that this is contextual to the specified country code.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class CarrierCode(_ResponseModel):
@@ -597,11 +609,17 @@ class DestinationDetails(_ResponseModel):
 class DistributionIneligibleReason(_ResponseModel):
     """Execution errors associated with the replenishment order. This field will be populated if the order failed validation."""
 
-    failure_code: str = _Field(validation_alias="failureCode", serialization_alias="failureCode")
-    """Failure code details of the error."""
+    failure_code: str | None = _Field(default=None, validation_alias="failureCode", serialization_alias="failureCode")
+    """Failure code details of the error.
 
-    failure_reasons: list[str] = _Field(validation_alias="failureReasons", serialization_alias="failureReasons")
-    """Failure reasons of the error."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    failure_reasons: list[str] | None = _Field(default=None, validation_alias="failureReasons", serialization_alias="failureReasons")
+    """Failure reasons of the error.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     sku: str | None = None
     """SKU associated with the error."""
@@ -610,11 +628,17 @@ class DistributionIneligibleReason(_ResponseModel):
 class DistributionPackageQuantity(_ResponseModel):
     """Represents a distribution package with its respective quantity."""
 
-    count: int
-    """Number of cases or pallets with the same package configuration."""
+    count: int | None = None
+    """Number of cases or pallets with the same package configuration.
 
-    distribution_package: "DistributionPackage" = _Field(validation_alias="distributionPackage", serialization_alias="distributionPackage")
-    """Represents an AWD distribution package."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    distribution_package: "DistributionPackage | None" = _Field(default=None, validation_alias="distributionPackage", serialization_alias="distributionPackage")
+    """Represents an AWD distribution package.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ProductAttribute(_ResponseModel):
@@ -667,11 +691,17 @@ class ProductQuantity(_ResponseModel):
     is metadata for the product and Amazon does not process this data.
     """
 
-    quantity: int
-    """Product quantity."""
+    quantity: int | None = None
+    """Product quantity.
 
-    sku: str
-    """The seller or merchant SKU."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    sku: str | None = None
+    """The seller or merchant SKU.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     expiration: _dt.datetime | None = None
     """The expiration date for the SKU. Values are in [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) date-time format."""
@@ -696,37 +726,67 @@ class DistributionPackageContents(_ResponseModel):
 class PackageDimensions(_ResponseModel):
     """Dimensions of the package."""
 
-    height: float
-    """Height of the package."""
+    height: float | None = None
+    """Height of the package.
 
-    length: float
-    """Length of the package."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    unit_of_measurement: _OpenEnum[DimensionUnitOfMeasurement] = _Field(validation_alias="unitOfMeasurement", serialization_alias="unitOfMeasurement")
-    """Unit of measurement for package dimensions."""
+    length: float | None = None
+    """Length of the package.
 
-    width: float
-    """Width of the package."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    unit_of_measurement: _OpenEnum[DimensionUnitOfMeasurement] | None = _Field(
+        default=None, validation_alias="unitOfMeasurement", serialization_alias="unitOfMeasurement"
+    )
+    """Unit of measurement for package dimensions.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    width: float | None = None
+    """Width of the package.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class PackageVolume(_ResponseModel):
     """Represents the volume of the package with a unit of measurement."""
 
-    unit_of_measurement: _OpenEnum[VolumeUnitOfMeasurement] = _Field(validation_alias="unitOfMeasurement", serialization_alias="unitOfMeasurement")
-    """Unit of measurement for the package volume."""
+    unit_of_measurement: _OpenEnum[VolumeUnitOfMeasurement] | None = _Field(
+        default=None, validation_alias="unitOfMeasurement", serialization_alias="unitOfMeasurement"
+    )
+    """Unit of measurement for the package volume.
 
-    volume: float
-    """The package volume value."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    volume: float | None = None
+    """The package volume value.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class PackageWeight(_ResponseModel):
     """Represents the weight of the package with a unit of measurement."""
 
-    unit_of_measurement: _OpenEnum[WeightUnitOfMeasurement] = _Field(validation_alias="unitOfMeasurement", serialization_alias="unitOfMeasurement")
-    """Unit of measurement for the package weight."""
+    unit_of_measurement: _OpenEnum[WeightUnitOfMeasurement] | None = _Field(
+        default=None, validation_alias="unitOfMeasurement", serialization_alias="unitOfMeasurement"
+    )
+    """Unit of measurement for the package weight.
 
-    weight: float
-    """The package weight value."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    weight: float | None = None
+    """The package weight value.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class MeasurementData(_ResponseModel):
@@ -738,21 +798,33 @@ class MeasurementData(_ResponseModel):
     volume: PackageVolume | None = None
     """Volume of the package."""
 
-    weight: PackageWeight
-    """Weight of the package."""
+    weight: PackageWeight | None = None
+    """Weight of the package.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class DistributionPackage(_ResponseModel):
     """Represents an AWD distribution package."""
 
-    contents: DistributionPackageContents
-    """The contents appropriate for the type."""
+    contents: DistributionPackageContents | None = None
+    """The contents appropriate for the type.
 
-    measurements: MeasurementData
-    """Measurements of a package, including weight, volume, and dimensions."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    type_: _OpenEnum[DistributionPackageType] = _Field(validation_alias="type", serialization_alias="type")
-    """Type of distribution package."""
+    measurements: MeasurementData | None = None
+    """Measurements of a package, including weight, volume, and dimensions.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    type_: _OpenEnum[DistributionPackageType] | None = _Field(default=None, validation_alias="type", serialization_alias="type")
+    """Type of distribution package.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class DistributionProduct(_ResponseModel):
@@ -763,51 +835,78 @@ class DistributionProduct(_ResponseModel):
     attributes that distinguish the product beyond the SKU.
     """
 
-    quantity: int
-    """Quantity of the product"""
+    quantity: int | None = None
+    """Quantity of the product
 
-    sku: str
-    """The seller/merchant stock keeping unit (SKU)."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    sku: str | None = None
+    """The seller/merchant stock keeping unit (SKU).
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
-    code: str
-    """An error code that identifies the type of error that occurred."""
+    code: str | None = None
+    """An error code that identifies the type of error that occurred.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     details: str | None = None
     """Additional details that can help the caller understand or fix the issue."""
 
-    message: str
-    """A message that describes the error condition."""
+    message: str | None = None
+    """A message that describes the error condition.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ErrorList(_ResponseModel):
     """This exception is thrown when client inputs are invalid."""
 
-    errors: list[Error]
-    """A list of errors describing the failures."""
+    errors: list[Error] | None = None
+    """A list of errors describing the failures.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class OrderIneligibilityReason(_ResponseModel):
     """Represents one ineligibility reason for the order (there can be multiple reasons)."""
 
-    code: str
-    """Code for the order ineligibility."""
+    code: str | None = None
+    """Code for the order ineligibility.
 
-    description: str
-    """Description detailing the ineligibility reason of the order."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    description: str | None = None
+    """Description detailing the ineligibility reason of the order.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class SkuIneligibilityReason(_ResponseModel):
     """Represents the ineligibility reason for one SKU."""
 
-    code: str
-    """Code for the SKU ineligibility."""
+    code: str | None = None
+    """Code for the SKU ineligibility.
 
-    description: str
-    """Detailed description of the SKU ineligibility."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    description: str | None = None
+    """Detailed description of the SKU ineligibility.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class SkuEligibility(_ResponseModel):
@@ -818,11 +917,17 @@ class SkuEligibility(_ResponseModel):
     )
     """If not eligible, these are list of error codes and descriptions."""
 
-    package_quantity: DistributionPackageQuantity = _Field(validation_alias="packageQuantity", serialization_alias="packageQuantity")
-    """Represents a distribution package with its respective quantity."""
+    package_quantity: DistributionPackageQuantity | None = _Field(default=None, validation_alias="packageQuantity", serialization_alias="packageQuantity")
+    """Represents a distribution package with its respective quantity.
 
-    status: _OpenEnum[InboundEligibilityStatus]
-    """Enum denoting the package inbound eligibility."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    status: _OpenEnum[InboundEligibilityStatus] | None = None
+    """Enum denoting the package inbound eligibility.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class InboundEligibility(_ResponseModel):
@@ -833,14 +938,23 @@ class InboundEligibility(_ResponseModel):
     )
     """If there are order level eligibility issues, then this list will contain those error codes and descriptions."""
 
-    packages_to_inbound: list[SkuEligibility] = _Field(validation_alias="packagesToInbound", serialization_alias="packagesToInbound")
-    """Details on SKU eligibility for each inbound package."""
+    packages_to_inbound: list[SkuEligibility] | None = _Field(default=None, validation_alias="packagesToInbound", serialization_alias="packagesToInbound")
+    """Details on SKU eligibility for each inbound package.
 
-    previewed_at: _dt.datetime = _Field(validation_alias="previewedAt", serialization_alias="previewedAt")
-    """Timestamp when the eligibility check is performed."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    status: _OpenEnum[InboundEligibilityStatus]
-    """Enum denoting the package inbound eligibility."""
+    previewed_at: _dt.datetime | None = _Field(default=None, validation_alias="previewedAt", serialization_alias="previewedAt")
+    """Timestamp when the eligibility check is performed.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    status: _OpenEnum[InboundEligibilityStatus] | None = None
+    """Enum denoting the package inbound eligibility.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class InboundPreferences(_ResponseModel):
@@ -856,8 +970,11 @@ class InboundPreferences(_ResponseModel):
 class InboundOrder(_ResponseModel):
     """Represents an AWD inbound order."""
 
-    created_at: _dt.datetime = _Field(validation_alias="createdAt", serialization_alias="createdAt")
-    """Date when this order was created."""
+    created_at: _dt.datetime | None = _Field(default=None, validation_alias="createdAt", serialization_alias="createdAt")
+    """Date when this order was created.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     destination_details: DestinationDetails | None = _Field(default=None, validation_alias="destinationDetails", serialization_alias="destinationDetails")
     """Destination details of an inbound order based on the assigned region and DC for the order."""
@@ -865,17 +982,31 @@ class InboundOrder(_ResponseModel):
     external_reference_id: str | None = _Field(default=None, validation_alias="externalReferenceId", serialization_alias="externalReferenceId")
     """Reference ID that can be used to correlate the order with partner resources."""
 
-    order_id: str = _Field(validation_alias="orderId", serialization_alias="orderId")
-    """Inbound order ID."""
+    order_id: str | None = _Field(default=None, validation_alias="orderId", serialization_alias="orderId")
+    """Inbound order ID.
 
-    order_status: _OpenEnum[InboundStatus] = _Field(validation_alias="orderStatus", serialization_alias="orderStatus")
-    """Inbound order status."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    origin_address: Address = _Field(validation_alias="originAddress", serialization_alias="originAddress")
-    """Origin address from where the inbound order will be shipped."""
+    order_status: _OpenEnum[InboundStatus] | None = _Field(default=None, validation_alias="orderStatus", serialization_alias="orderStatus")
+    """Inbound order status.
 
-    packages_to_inbound: list[DistributionPackageQuantity] = _Field(validation_alias="packagesToInbound", serialization_alias="packagesToInbound")
-    """List of packages to be inbounded."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    origin_address: Address | None = _Field(default=None, validation_alias="originAddress", serialization_alias="originAddress")
+    """Origin address from where the inbound order will be shipped.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    packages_to_inbound: list[DistributionPackageQuantity] | None = _Field(
+        default=None, validation_alias="packagesToInbound", serialization_alias="packagesToInbound"
+    )
+    """List of packages to be inbounded.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     preferences: InboundPreferences | None = None
     """Preferences that can be passed in context of an inbound order"""
@@ -903,8 +1034,11 @@ class InboundOrderCreationData(_RequestModel):
 class InboundOrderReference(_ResponseModel):
     """A response that contains the reference identifiers for the newly created or updated inbound order. Consists of an order ID and version."""
 
-    order_id: str = _Field(validation_alias="orderId", serialization_alias="orderId")
-    """Order ID of the inbound order."""
+    order_id: str | None = _Field(default=None, validation_alias="orderId", serialization_alias="orderId")
+    """Order ID of the inbound order.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class InboundPackages(_RequestModel):
@@ -917,24 +1051,38 @@ class InboundPackages(_RequestModel):
 class InventoryQuantity(_ResponseModel):
     """Quantity of inventory with an associated measurement unit context."""
 
-    quantity: float
-    """Quantity of the respective inventory."""
+    quantity: float | None = None
+    """Quantity of the respective inventory.
 
-    unit_of_measurement: _OpenEnum[InventoryUnitOfMeasurement] = _Field(validation_alias="unitOfMeasurement", serialization_alias="unitOfMeasurement")
-    """Unit of measurement for the inventory."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    unit_of_measurement: _OpenEnum[InventoryUnitOfMeasurement] | None = _Field(
+        default=None, validation_alias="unitOfMeasurement", serialization_alias="unitOfMeasurement"
+    )
+    """Unit of measurement for the inventory.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class SkuQuantity(_ResponseModel):
     """Quantity details for a SKU as part of a shipment"""
 
-    expected_quantity: InventoryQuantity = _Field(validation_alias="expectedQuantity", serialization_alias="expectedQuantity")
-    """Quantity of inventory with an associated measurement unit context."""
+    expected_quantity: InventoryQuantity | None = _Field(default=None, validation_alias="expectedQuantity", serialization_alias="expectedQuantity")
+    """Quantity of inventory with an associated measurement unit context.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     received_quantity: InventoryQuantity | None = _Field(default=None, validation_alias="receivedQuantity", serialization_alias="receivedQuantity")
     """Quantity of inventory with an associated measurement unit context."""
 
-    sku: str
-    """The merchant stock keeping unit"""
+    sku: str | None = None
+    """The merchant stock keeping unit
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class InboundShipment(_ResponseModel):
@@ -948,19 +1096,28 @@ class InboundShipment(_ResponseModel):
     format.
     """
 
-    destination_address: Address = _Field(validation_alias="destinationAddress", serialization_alias="destinationAddress")
-    """Destination address for this shipment."""
+    destination_address: Address | None = _Field(default=None, validation_alias="destinationAddress", serialization_alias="destinationAddress")
+    """Destination address for this shipment.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     external_reference_id: str | None = _Field(default=None, validation_alias="externalReferenceId", serialization_alias="externalReferenceId")
     """Client-provided reference ID that can correlate this shipment to client resources. For example, to map this shipment to an internal bookkeeping
     order record.
     """
 
-    order_id: str = _Field(validation_alias="orderId", serialization_alias="orderId")
-    """The AWD inbound order ID that this inbound shipment belongs to."""
+    order_id: str | None = _Field(default=None, validation_alias="orderId", serialization_alias="orderId")
+    """The AWD inbound order ID that this inbound shipment belongs to.
 
-    origin_address: Address = _Field(validation_alias="originAddress", serialization_alias="originAddress")
-    """Origin address for this shipment."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    origin_address: Address | None = _Field(default=None, validation_alias="originAddress", serialization_alias="originAddress")
+    """Origin address for this shipment.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     received_quantity: list[InventoryQuantity] | None = _Field(default=None, validation_alias="receivedQuantity", serialization_alias="receivedQuantity")
     """Quantity received (at the receiving end) as part of this shipment."""
@@ -968,13 +1125,19 @@ class InboundShipment(_ResponseModel):
     ship_by: _dt.datetime | None = _Field(default=None, validation_alias="shipBy", serialization_alias="shipBy")
     """Timestamp when the shipment will be shipped."""
 
-    shipment_container_quantities: list[DistributionPackageQuantity] = _Field(
-        validation_alias="shipmentContainerQuantities", serialization_alias="shipmentContainerQuantities"
+    shipment_container_quantities: list[DistributionPackageQuantity] | None = _Field(
+        default=None, validation_alias="shipmentContainerQuantities", serialization_alias="shipmentContainerQuantities"
     )
-    """Packages that are part of this shipment."""
+    """Packages that are part of this shipment.
 
-    shipment_id: str = _Field(validation_alias="shipmentId", serialization_alias="shipmentId")
-    """Unique shipment ID."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    shipment_id: str | None = _Field(default=None, validation_alias="shipmentId", serialization_alias="shipmentId")
+    """Unique shipment ID.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     shipment_sku_quantities: list[SkuQuantity] | None = _Field(
         default=None, validation_alias="shipmentSkuQuantities", serialization_alias="shipmentSkuQuantities"
@@ -986,8 +1149,11 @@ class InboundShipment(_ResponseModel):
     [us-west, us-east, us-southcentral, us-southeast]
     """
 
-    shipment_status: _OpenEnum[InboundShipmentStatus] = _Field(validation_alias="shipmentStatus", serialization_alias="shipmentStatus")
-    """Current status of this shipment."""
+    shipment_status: _OpenEnum[InboundShipmentStatus] | None = _Field(default=None, validation_alias="shipmentStatus", serialization_alias="shipmentStatus")
+    """Current status of this shipment.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     tracking_id: str | None = _Field(default=None, validation_alias="trackingId", serialization_alias="trackingId")
     """Carrier-unique tracking ID for this shipment."""
@@ -1012,14 +1178,23 @@ class InboundShipmentSummary(_ResponseModel):
     internal bookkeeping order record.
     """
 
-    order_id: str = _Field(validation_alias="orderId", serialization_alias="orderId")
-    """The AWD inbound order ID that this inbound shipment belongs to."""
+    order_id: str | None = _Field(default=None, validation_alias="orderId", serialization_alias="orderId")
+    """The AWD inbound order ID that this inbound shipment belongs to.
 
-    shipment_id: str = _Field(validation_alias="shipmentId", serialization_alias="shipmentId")
-    """A unique shipment ID."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    shipment_status: _OpenEnum[InboundShipmentStatus] = _Field(validation_alias="shipmentStatus", serialization_alias="shipmentStatus")
-    """Possible shipment statuses used by shipments."""
+    shipment_id: str | None = _Field(default=None, validation_alias="shipmentId", serialization_alias="shipmentId")
+    """A unique shipment ID.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    shipment_status: _OpenEnum[InboundShipmentStatus] | None = _Field(default=None, validation_alias="shipmentStatus", serialization_alias="shipmentStatus")
+    """Possible shipment statuses used by shipments.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     updated_at: _dt.datetime | None = _Field(default=None, validation_alias="updatedAt", serialization_alias="updatedAt")
     """Timestamp when the shipment was updated."""
@@ -1061,8 +1236,11 @@ class InventorySummary(_ResponseModel):
     inventory_details: InventoryDetails | None = _Field(default=None, validation_alias="inventoryDetails", serialization_alias="inventoryDetails")
     """Additional inventory details. This object is only displayed if the details parameter in the request is set to `SHOW`."""
 
-    sku: str
-    """The seller or merchant SKU."""
+    sku: str | None = None
+    """The seller or merchant SKU.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     total_inbound_quantity: int | None = _Field(default=None, validation_alias="totalInboundQuantity", serialization_alias="totalInboundQuantity")
     """Total quantity that is in-transit from the seller and has not yet been received at an AWD Distribution Center"""
@@ -1074,8 +1252,11 @@ class InventorySummary(_ResponseModel):
 class InventoryListing(_ResponseModel):
     """AWD inventory payload."""
 
-    inventory: list[InventorySummary]
-    """List of inventory summaries."""
+    inventory: list[InventorySummary] | None = None
+    """List of inventory summaries.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     next_token: str | None = _Field(default=None, validation_alias="nextToken", serialization_alias="nextToken")
     """A token that is used to retrieve the next page of results. The response includes `nextToken` when the number of results exceeds the specified
@@ -1087,21 +1268,35 @@ class InventoryListing(_ResponseModel):
 class OrderAttribute(_ResponseModel):
     """Consists of the order preference and corresponding preference value."""
 
-    order_preference: _OpenEnum[OrderPreference] = _Field(validation_alias="orderPreference", serialization_alias="orderPreference")
-    """Preference for the distribution order."""
+    order_preference: _OpenEnum[OrderPreference] | None = _Field(default=None, validation_alias="orderPreference", serialization_alias="orderPreference")
+    """Preference for the distribution order.
 
-    order_preference_value: _OpenEnum[OrderPreferenceValue] = _Field(validation_alias="orderPreferenceValue", serialization_alias="orderPreferenceValue")
-    """Value for the order preference."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    order_preference_value: _OpenEnum[OrderPreferenceValue] | None = _Field(
+        default=None, validation_alias="orderPreferenceValue", serialization_alias="orderPreferenceValue"
+    )
+    """Value for the order preference.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class OutboundExecutionError(_ResponseModel):
     """Execution errors associated with the outbound order. This field will be populated if the order failed validation."""
 
-    failure_code: str = _Field(validation_alias="failureCode", serialization_alias="failureCode")
-    """Failure code details for the error."""
+    failure_code: str | None = _Field(default=None, validation_alias="failureCode", serialization_alias="failureCode")
+    """Failure code details for the error.
 
-    failure_reasons: list[str] = _Field(validation_alias="failureReasons", serialization_alias="failureReasons")
-    """Failure reasons for the error."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    failure_reasons: list[str] | None = _Field(default=None, validation_alias="failureReasons", serialization_alias="failureReasons")
+    """Failure reasons for the error.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     sku: str | None = None
     """MSKU associated with the error."""
@@ -1113,30 +1308,45 @@ class OutboundShipment(_ResponseModel):
     created_at: _dt.datetime | None = _Field(default=None, validation_alias="createdAt", serialization_alias="createdAt")
     """Timestamp when the shipment was created."""
 
-    destination_address: Address = _Field(validation_alias="destinationAddress", serialization_alias="destinationAddress")
-    """Destination address for this shipment."""
+    destination_address: Address | None = _Field(default=None, validation_alias="destinationAddress", serialization_alias="destinationAddress")
+    """Destination address for this shipment.
 
-    order_id: str = _Field(validation_alias="orderId", serialization_alias="orderId")
-    """Outbound order ID this outbound shipment belongs to."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    origin_address: Address = _Field(validation_alias="originAddress", serialization_alias="originAddress")
-    """Origin address for this shipment."""
+    order_id: str | None = _Field(default=None, validation_alias="orderId", serialization_alias="orderId")
+    """Outbound order ID this outbound shipment belongs to.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    origin_address: Address | None = _Field(default=None, validation_alias="originAddress", serialization_alias="originAddress")
+    """Origin address for this shipment.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     shipment_package_quantities: list[DistributionPackageQuantity] | None = _Field(
         default=None, validation_alias="shipmentPackageQuantities", serialization_alias="shipmentPackageQuantities"
     )
     """Specific distribution packages that are included in the context of this shipment."""
 
-    shipment_id: str = _Field(validation_alias="shipmentId", serialization_alias="shipmentId")
-    """Unique shipment ID."""
+    shipment_id: str | None = _Field(default=None, validation_alias="shipmentId", serialization_alias="shipmentId")
+    """Unique shipment ID.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     shipment_product_quantities: list[ProductQuantity] | None = _Field(
         default=None, validation_alias="shipmentProductQuantities", serialization_alias="shipmentProductQuantities"
     )
     """Specific product units that are included in the context of this shipment."""
 
-    shipment_status: _OpenEnum[OutboundShipmentStatus] = _Field(validation_alias="shipmentStatus", serialization_alias="shipmentStatus")
-    """Current status of this shipment."""
+    shipment_status: _OpenEnum[OutboundShipmentStatus] | None = _Field(default=None, validation_alias="shipmentStatus", serialization_alias="shipmentStatus")
+    """Current status of this shipment.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     updated_at: _dt.datetime | None = _Field(default=None, validation_alias="updatedAt", serialization_alias="updatedAt")
     """Timestamp when the shipment was updated."""
@@ -1164,17 +1374,26 @@ class OutboundOrder(_ResponseModel):
     execution_errors: list[OutboundExecutionError] | None = _Field(default=None, validation_alias="executionErrors", serialization_alias="executionErrors")
     """Execution errors associated with the outbound order. This field will be populated if the order failed validation."""
 
-    order_id: str = _Field(validation_alias="orderId", serialization_alias="orderId")
-    """Order ID for the outbound order."""
+    order_id: str | None = _Field(default=None, validation_alias="orderId", serialization_alias="orderId")
+    """Order ID for the outbound order.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     order_preferences: list[OrderAttribute] | None = _Field(default=None, validation_alias="orderPreferences", serialization_alias="orderPreferences")
     """Order preferences for this outbound order."""
 
-    order_status: _OpenEnum[OutboundStatus] = _Field(validation_alias="orderStatus", serialization_alias="orderStatus")
-    """Status for the outbound order."""
+    order_status: _OpenEnum[OutboundStatus] | None = _Field(default=None, validation_alias="orderStatus", serialization_alias="orderStatus")
+    """Status for the outbound order.
 
-    outbound_shipments: list[OutboundShipment] = _Field(validation_alias="outboundShipments", serialization_alias="outboundShipments")
-    """List of outbound shipments that are part of this order."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    outbound_shipments: list[OutboundShipment] | None = _Field(default=None, validation_alias="outboundShipments", serialization_alias="outboundShipments")
+    """List of outbound shipments that are part of this order.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     packages_to_outbound: list[DistributionPackageQuantity] | None = _Field(
         default=None, validation_alias="packagesToOutbound", serialization_alias="packagesToOutbound"
@@ -1229,8 +1448,11 @@ class OutboundOrderCreationData(_RequestModel):
 class OutboundOrderReference(_ResponseModel):
     """A response that contains the reference identifier for the newly created or updated outbound order. This includes an order ID."""
 
-    order_id: str = _Field(validation_alias="orderId", serialization_alias="orderId")
-    """outbound order ID."""
+    order_id: str | None = _Field(default=None, validation_alias="orderId", serialization_alias="orderId")
+    """outbound order ID.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class OutboundShipmentSummary(_ResponseModel):
@@ -1241,14 +1463,23 @@ class OutboundShipmentSummary(_ResponseModel):
     created_at: _dt.datetime | None = _Field(default=None, validation_alias="createdAt", serialization_alias="createdAt")
     """Timestamp denoting when the shipment was created"""
 
-    order_id: str = _Field(validation_alias="orderId", serialization_alias="orderId")
-    """Order ID of AWD inbound order this inbound shipment belongs to"""
+    order_id: str | None = _Field(default=None, validation_alias="orderId", serialization_alias="orderId")
+    """Order ID of AWD inbound order this inbound shipment belongs to
 
-    shipment_id: str = _Field(validation_alias="shipmentId", serialization_alias="shipmentId")
-    """Unique shipment ID"""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    shipment_status: _OpenEnum[OutboundShipmentStatus] = _Field(validation_alias="shipmentStatus", serialization_alias="shipmentStatus")
-    """Possible shipment statuses for outbound shipments."""
+    shipment_id: str | None = _Field(default=None, validation_alias="shipmentId", serialization_alias="shipmentId")
+    """Unique shipment ID
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    shipment_status: _OpenEnum[OutboundShipmentStatus] | None = _Field(default=None, validation_alias="shipmentStatus", serialization_alias="shipmentStatus")
+    """Possible shipment statuses for outbound shipments.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     updated_at: _dt.datetime | None = _Field(default=None, validation_alias="updatedAt", serialization_alias="updatedAt")
     """Timestamp denoting when the shipment was updated"""
@@ -1273,14 +1504,25 @@ class ReplenishmentOrder(_ResponseModel):
     eligible_products: list[DistributionProduct] | None = _Field(default=None, validation_alias="eligibleProducts", serialization_alias="eligibleProducts")
     """List of product units that are eligible for replenishment."""
 
-    order_id: str = _Field(validation_alias="orderId", serialization_alias="orderId")
-    """Order Id of the replenishment order."""
+    order_id: str | None = _Field(default=None, validation_alias="orderId", serialization_alias="orderId")
+    """Order Id of the replenishment order.
 
-    status: _OpenEnum[ReplenishmentOrderStatus]
-    """Statuses supported for an replenishment order."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    outbound_shipments: list[OutboundShipmentSummary] = _Field(validation_alias="outboundShipments", serialization_alias="outboundShipments")
-    """List of outbound shipments that are part of this order."""
+    status: _OpenEnum[ReplenishmentOrderStatus] | None = None
+    """Statuses supported for an replenishment order.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    outbound_shipments: list[OutboundShipmentSummary] | None = _Field(
+        default=None, validation_alias="outboundShipments", serialization_alias="outboundShipments"
+    )
+    """List of outbound shipments that are part of this order.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     products: list[DistributionProduct] | None = None
     """Requested amount of single product units to be replenished."""
@@ -1327,15 +1569,21 @@ class ReplenishmentOrderListing(_ResponseModel):
 class ReplenishmentOrderReference(_ResponseModel):
     """Response containing the reference identifier for the newly created/updated replenishment order consisting of the order ID."""
 
-    order_id: str = _Field(validation_alias="orderId", serialization_alias="orderId")
-    """Order ID of the Replenishment order."""
+    order_id: str | None = _Field(default=None, validation_alias="orderId", serialization_alias="orderId")
+    """Order ID of the Replenishment order.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ShipmentLabelPageTypes(_ResponseModel):
     """Shipment label page types."""
 
-    label_status: _OpenEnum[LabelStatus] = _Field(validation_alias="labelStatus", serialization_alias="labelStatus")
-    """Status of label page types."""
+    label_status: _OpenEnum[LabelStatus] | None = _Field(default=None, validation_alias="labelStatus", serialization_alias="labelStatus")
+    """Status of label page types.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     page_types: list[_OpenEnum[PageType]] | None = _Field(default=None, validation_alias="pageTypes", serialization_alias="pageTypes")
     """List of available page types."""
@@ -1347,8 +1595,11 @@ class ShipmentLabels(_ResponseModel):
     label_download_url: str | None = _Field(default=None, validation_alias="labelDownloadURL", serialization_alias="labelDownloadURL")
     """The URL to download shipment labels. The URL is active for 600 seconds from generation."""
 
-    label_status: _OpenEnum[LabelStatus] = _Field(validation_alias="labelStatus", serialization_alias="labelStatus")
-    """Status of label generation."""
+    label_status: _OpenEnum[LabelStatus] | None = _Field(default=None, validation_alias="labelStatus", serialization_alias="labelStatus")
+    """Status of label generation.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ShipmentListing(_ResponseModel):

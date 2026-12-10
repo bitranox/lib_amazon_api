@@ -92,15 +92,23 @@ class EventFilterEventFilterType(str, _Enum):
 class AggregationSettings(_ResponseModel):
     """A container that holds all of the necessary properties to configure the aggregation of notifications."""
 
-    aggregation_time_period: _OpenEnum[AggregationTimePeriod] = _Field(validation_alias="aggregationTimePeriod", serialization_alias="aggregationTimePeriod")
-    """The supported time period to use to perform marketplace-ASIN level aggregation."""
+    aggregation_time_period: _OpenEnum[AggregationTimePeriod] | None = _Field(
+        default=None, validation_alias="aggregationTimePeriod", serialization_alias="aggregationTimePeriod"
+    )
+    """The supported time period to use to perform marketplace-ASIN level aggregation.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class TrackingIdentifierCarrierTracking(_ResponseModel):
     """Carrier-provided tracking identifier."""
 
-    tracking_number: str = _Field(validation_alias="trackingNumber", serialization_alias="trackingNumber")
-    """Carrier tracking number"""
+    tracking_number: str | None = _Field(default=None, validation_alias="trackingNumber", serialization_alias="trackingNumber")
+    """Carrier tracking number
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     carrier_code: str | None = _Field(default=None, validation_alias="carrierCode", serialization_alias="carrierCode")
     """Carrier code"""
@@ -158,10 +166,14 @@ class EventFilter(_ResponseModel):
     identifier fields in a single request is not supported.
     """
 
-    event_filter_type: _OpenEnum[EventFilterEventFilterType] = _Field(validation_alias="eventFilterType", serialization_alias="eventFilterType")
+    event_filter_type: _OpenEnum[EventFilterEventFilterType] | None = _Field(
+        default=None, validation_alias="eventFilterType", serialization_alias="eventFilterType"
+    )
     """An `eventFilterType` value that the `notificationType` supports. The subscription service uses the `eventFilterType` to determine the type of event
     filter. To determine if a specific `notificationType` supports an `eventFilterType`, refer to [Notification Type Values](
     https://developer-docs.amazon.com/sp-api/docs/notification-type-values).
+
+    Required in the model; None when an answer leaves it out.
     """
 
 
@@ -228,14 +240,23 @@ class OrderChangeTypeFilter(_ResponseModel):
 class Subscription(_ResponseModel):
     """Information about the subscription."""
 
-    subscription_id: str = _Field(validation_alias="subscriptionId", serialization_alias="subscriptionId")
-    """The subscription identifier generated when the subscription is created."""
+    subscription_id: str | None = _Field(default=None, validation_alias="subscriptionId", serialization_alias="subscriptionId")
+    """The subscription identifier generated when the subscription is created.
 
-    payload_version: str = _Field(validation_alias="payloadVersion", serialization_alias="payloadVersion")
-    """The version of the payload object to be used in the notification."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    destination_id: str = _Field(validation_alias="destinationId", serialization_alias="destinationId")
-    """The identifier for the destination where notifications will be delivered."""
+    payload_version: str | None = _Field(default=None, validation_alias="payloadVersion", serialization_alias="payloadVersion")
+    """The version of the payload object to be used in the notification.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    destination_id: str | None = _Field(default=None, validation_alias="destinationId", serialization_alias="destinationId")
+    """The identifier for the destination where notifications will be delivered.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     processing_directive: ProcessingDirective | None = _Field(default=None, validation_alias="processingDirective", serialization_alias="processingDirective")
     """Additional information passed to the subscription to control the processing of notifications. For example, you can use an `eventFilter` to customize
@@ -248,11 +269,17 @@ class Subscription(_ResponseModel):
 class Error(_ResponseModel):
     """An error response returned when the request is unsuccessful."""
 
-    code: str
-    """An error code that identifies the type of error that occurred."""
+    code: str | None = None
+    """An error code that identifies the type of error that occurred.
 
-    message: str
-    """A message that describes the error condition."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    message: str | None = None
+    """A message that describes the error condition.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     details: str | None = None
     """Additional details that can help the caller understand or fix the issue."""
@@ -369,23 +396,34 @@ class SendTestNotificationResponse(_ResponseModel):
 class SqsResource(_ResponseModel):
     """The information required to create an Amazon Simple Queue Service (Amazon SQS) queue destination."""
 
-    arn: str
-    """The Amazon Resource Name (ARN) associated with the SQS queue."""
+    arn: str | None = None
+    """The Amazon Resource Name (ARN) associated with the SQS queue.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class EventBridgeResource(_ResponseModel):
     """The Amazon EventBridge destination."""
 
-    name: str
-    """The name of the partner event source associated with the destination."""
+    name: str | None = None
+    """The name of the partner event source associated with the destination.
 
-    region: str
-    """The AWS region in which you receive the notifications. For AWS regions that Amazon EventBridge supports, refer to [Amazon EventBridge endpoints and
-    quotas](https://docs.aws.amazon.com/general/latest/gr/ev.html).
+    Required in the model; None when an answer leaves it out.
     """
 
-    account_id: str = _Field(validation_alias="accountId", serialization_alias="accountId")
-    """The identifier for the AWS account that is responsible for charges related to receiving notifications."""
+    region: str | None = None
+    """The AWS region in which you receive the notifications. For AWS regions that Amazon EventBridge supports, refer to [Amazon EventBridge endpoints and
+    quotas](https://docs.aws.amazon.com/general/latest/gr/ev.html).
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    account_id: str | None = _Field(default=None, validation_alias="accountId", serialization_alias="accountId")
+    """The identifier for the AWS account that is responsible for charges related to receiving notifications.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class DestinationResource(_ResponseModel):
@@ -401,14 +439,23 @@ class DestinationResource(_ResponseModel):
 class Destination(_ResponseModel):
     """Information about the destination you create when you call the `createDestination` operation."""
 
-    name: str
-    """The developer-defined name for this destination."""
+    name: str | None = None
+    """The developer-defined name for this destination.
 
-    destination_id: str = _Field(validation_alias="destinationId", serialization_alias="destinationId")
-    """The destination identifier generated when you created the destination."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    resource: DestinationResource
-    """The resource that will receive notifications associated with this destination."""
+    destination_id: str | None = _Field(default=None, validation_alias="destinationId", serialization_alias="destinationId")
+    """The destination identifier generated when you created the destination.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    resource: DestinationResource | None = None
+    """The resource that will receive notifications associated with this destination.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class EventBridgeResourceSpecification(_RequestModel):

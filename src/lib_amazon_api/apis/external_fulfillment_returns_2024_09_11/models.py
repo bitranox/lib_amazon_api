@@ -135,11 +135,17 @@ class ListReturnsStatus(str, _Enum):
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
-    code: str
-    """An error code that identifies the type of error that occurred."""
+    code: str | None = None
+    """An error code that identifies the type of error that occurred.
 
-    message: str
-    """A message that describes the error condition."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    message: str | None = None
+    """A message that describes the error condition.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     details: str | None = None
     """Additional details that can help the caller understand or fix the issue."""
@@ -148,22 +154,31 @@ class Error(_ResponseModel):
 class ErrorList(_ResponseModel):
     """An object containing a list of error responses returned when a request is unsuccessful."""
 
-    errors: list[Error]
-    """A list of error responses returned when a request is unsuccessful."""
+    errors: list[Error] | None = None
+    """A list of error responses returned when a request is unsuccessful.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class InvoiceInformation(_ResponseModel):
     """Invoice-related information for the return created for Amazon SmartConnect."""
 
-    id_: str = _Field(validation_alias="id", serialization_alias="id")
-    """The unique ID of the invoice that corresponds to the return."""
+    id_: str | None = _Field(default=None, validation_alias="id", serialization_alias="id")
+    """The unique ID of the invoice that corresponds to the return.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ReturnMetadata(_ResponseModel):
     """Metadata about the return item."""
 
-    return_reason: str = _Field(validation_alias="returnReason", serialization_alias="returnReason")
-    """The reason for the return."""
+    return_reason: str | None = _Field(default=None, validation_alias="returnReason", serialization_alias="returnReason")
+    """The reason for the return.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     rma_id: str | None = _Field(default=None, validation_alias="rmaId", serialization_alias="rmaId")
     """The RMA ID of the return."""
@@ -178,11 +193,17 @@ class ReturnMetadata(_ResponseModel):
 class TrackingInfo(_ResponseModel):
     """Information for tracking a return."""
 
-    carrier_name: str = _Field(validation_alias="carrierName", serialization_alias="carrierName")
-    """The name of the third party courier service used to ship the return package."""
+    carrier_name: str | None = _Field(default=None, validation_alias="carrierName", serialization_alias="carrierName")
+    """The name of the third party courier service used to ship the return package.
 
-    tracking_id: str = _Field(validation_alias="trackingId", serialization_alias="trackingId")
-    """The tracking ID of the return package."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    tracking_id: str | None = _Field(default=None, validation_alias="trackingId", serialization_alias="trackingId")
+    """The tracking ID of the return package.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ReturnShippingInfo(_ResponseModel):
@@ -239,11 +260,17 @@ class MarketplaceChannelDetails(_ResponseModel):
 class OtpDetails(_ResponseModel):
     """One-time password (OTP) details of the return item."""
 
-    otp: str
-    """One-time password to validate the return delivered to the seller."""
+    otp: str | None = None
+    """One-time password to validate the return delivered to the seller.
 
-    valid_till: int = _Field(validation_alias="validTill", serialization_alias="validTill")
-    """The UNIX timestamp of when the verification code expires."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    valid_till: int | None = _Field(default=None, validation_alias="validTill", serialization_alias="validTill")
+    """The UNIX timestamp of when the verification code expires.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ReplanningDetails(_ResponseModel):
@@ -258,8 +285,11 @@ class ReplanningDetails(_ResponseModel):
 class Return(_ResponseModel):
     """Information about the return item."""
 
-    id_: str = _Field(validation_alias="id", serialization_alias="id")
-    """The return item's ID."""
+    id_: str | None = _Field(default=None, validation_alias="id", serialization_alias="id")
+    """The return item's ID.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     return_location_id: str | None = _Field(default=None, validation_alias="returnLocationId", serialization_alias="returnLocationId")
     """The SmartConnect identifier for where the return item was dropped for delivery."""
@@ -267,8 +297,11 @@ class Return(_ResponseModel):
     merchant_sku: str | None = _Field(default=None, validation_alias="merchantSku", serialization_alias="merchantSku")
     """The seller's identifier for the SKU."""
 
-    return_type: _OpenEnum[ReturnReturnType] = _Field(validation_alias="returnType", serialization_alias="returnType")
-    """The type of return."""
+    return_type: _OpenEnum[ReturnReturnType] | None = _Field(default=None, validation_alias="returnType", serialization_alias="returnType")
+    """The type of return.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     return_sub_type: _OpenEnum[ReturnReturnSubType] | None = _Field(default=None, validation_alias="returnSubType", serialization_alias="returnSubType")
     """The sub-type of return."""
@@ -276,28 +309,46 @@ class Return(_ResponseModel):
     number_of_units: int | None = _Field(default=None, validation_alias="numberOfUnits", serialization_alias="numberOfUnits")
     """The total number of units in the return."""
 
-    status: _OpenEnum[ReturnStatus]
-    """The current status of the return."""
+    status: _OpenEnum[ReturnStatus] | None = None
+    """The current status of the return.
 
-    fulfillment_location_id: str = _Field(validation_alias="fulfillmentLocationId", serialization_alias="fulfillmentLocationId")
-    """The ID of the location that fulfilled the order."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    fulfillment_location_id: str | None = _Field(default=None, validation_alias="fulfillmentLocationId", serialization_alias="fulfillmentLocationId")
+    """The ID of the location that fulfilled the order.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     creation_date_time: str | None = _Field(default=None, validation_alias="creationDateTime", serialization_alias="creationDateTime")
     """The date and time when the return was created."""
 
-    last_updated_date_time: str = _Field(validation_alias="lastUpdatedDateTime", serialization_alias="lastUpdatedDateTime")
-    """The date and time of the most recent update to the return."""
+    last_updated_date_time: str | None = _Field(default=None, validation_alias="lastUpdatedDateTime", serialization_alias="lastUpdatedDateTime")
+    """The date and time of the most recent update to the return.
 
-    return_metadata: ReturnMetadata = _Field(validation_alias="returnMetadata", serialization_alias="returnMetadata")
-    """Metadata about the return item."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    return_shipping_info: ReturnShippingInfo = _Field(validation_alias="returnShippingInfo", serialization_alias="returnShippingInfo")
-    """Information about the shipping of the return packages."""
+    return_metadata: ReturnMetadata | None = _Field(default=None, validation_alias="returnMetadata", serialization_alias="returnMetadata")
+    """Metadata about the return item.
 
-    marketplace_channel_details: MarketplaceChannelDetails = _Field(
-        validation_alias="marketplaceChannelDetails", serialization_alias="marketplaceChannelDetails"
+    Required in the model; None when an answer leaves it out.
+    """
+
+    return_shipping_info: ReturnShippingInfo | None = _Field(default=None, validation_alias="returnShippingInfo", serialization_alias="returnShippingInfo")
+    """Information about the shipping of the return packages.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    marketplace_channel_details: MarketplaceChannelDetails | None = _Field(
+        default=None, validation_alias="marketplaceChannelDetails", serialization_alias="marketplaceChannelDetails"
     )
-    """Channel-specific attributes for the return. These attributes are not mandatory and each channel can provide them differently."""
+    """Channel-specific attributes for the return. These attributes are not mandatory and each channel can provide them differently.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     otp_details: OtpDetails | None = _Field(default=None, validation_alias="otpDetails", serialization_alias="otpDetails")
     """The one-time password (OTP) details of the return item."""

@@ -267,7 +267,7 @@ class TimeInterval(_ResponseModel):
     * For the `getSellingPartnerMetrics` operation with DAY aggregation frequency, the time interval cannot exceed 31 days.
     """
 
-    start_date: _dt.datetime = _Field(validation_alias="startDate", serialization_alias="startDate")
+    start_date: _dt.datetime | None = _Field(default=None, validation_alias="startDate", serialization_alias="startDate")
     """When this object is used as a request parameter, the specified `startDate` is adjusted based on the aggregation frequency.
 
     * For `DAY` the metric is computed from the specific day indicated by the `startDate`.
@@ -275,9 +275,11 @@ class TimeInterval(_ResponseModel):
     * For `MONTH` the metric is computed from the first day of the month that contains the `startDate`.
     * For `QUARTER` the metric is computed from the first day of the quarter that contains the `startDate`.
     * For `YEAR` the metric is computed from the first day of the year that contains the `startDate`.
+
+    Required in the model; None when an answer leaves it out.
     """
 
-    end_date: _dt.datetime = _Field(validation_alias="endDate", serialization_alias="endDate")
+    end_date: _dt.datetime | None = _Field(default=None, validation_alias="endDate", serialization_alias="endDate")
     """When this object is used as a request parameter, the specified `endDate` is adjusted based on the aggregation frequency.
 
     * For `DAY` the metric is computed up to the specific day indicated by the `endDate`.
@@ -286,6 +288,8 @@ class TimeInterval(_ResponseModel):
     * For `QUARTER` the metric is computed up to the last day of the quarter that contains the `endDate`.
     * For `YEAR` the metric is computed up to the last day of the year that contains the `endDate`.
      Note: The end date may be adjusted to a lower value based on the data available in our system.
+
+    Required in the model; None when an answer leaves it out.
     """
 
 
@@ -996,11 +1000,17 @@ class ListOffersResponse(_ResponseModel):
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
-    code: str
-    """An error code that identifies the type of error that occurred."""
+    code: str | None = None
+    """An error code that identifies the type of error that occurred.
 
-    message: str
-    """A message that describes the error condition."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    message: str | None = None
+    """A message that describes the error condition.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     details: str | None = None
     """Additional details that can help the caller understand or fix the issue."""
@@ -1009,8 +1019,11 @@ class Error(_ResponseModel):
 class ErrorList(_ResponseModel):
     """A list of error responses returned when a request is unsuccessful."""
 
-    errors: list[Error]
-    """A list of error responses returned when a request is unsuccessful."""
+    errors: list[Error] | None = None
+    """A list of error responses returned when a request is unsuccessful.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 MarketplaceId: _TypeAlias = str

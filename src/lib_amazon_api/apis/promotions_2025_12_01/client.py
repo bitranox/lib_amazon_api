@@ -455,6 +455,8 @@ def _next_token_search_promotions(page: SearchPromotionsResponse) -> str | None:
 def _next_token_get_selection(page: GetSelectionResponse) -> str | None:
     """Return ``selection.selectionDetails.pagination.nextToken`` of a page, or None."""
     step_1 = page.selection
+    if step_1 is None:
+        return None
     step_2 = step_1.selection_details
     if step_2 is None:
         return None

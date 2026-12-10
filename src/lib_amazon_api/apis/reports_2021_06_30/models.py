@@ -123,11 +123,17 @@ class GetReportsProcessingStatuses(str, _Enum):
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
-    code: str
-    """An error code that identifies the type of error that occurred."""
+    code: str | None = None
+    """An error code that identifies the type of error that occurred.
 
-    message: str
-    """A message that describes the error condition."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    message: str | None = None
+    """A message that describes the error condition.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     details: str | None = None
     """Additional details that can help the caller understand or fix the issue."""
@@ -136,8 +142,11 @@ class Error(_ResponseModel):
 class ErrorList(_ResponseModel):
     """A list of error responses returned when a request is unsuccessful."""
 
-    errors: list[Error]
-    """Error response returned when the request is unsuccessful."""
+    errors: list[Error] | None = None
+    """Error response returned when the request is unsuccessful.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Report(_ResponseModel):
@@ -146,11 +155,17 @@ class Report(_ResponseModel):
     marketplace_ids: list[str] | None = _Field(default=None, validation_alias="marketplaceIds", serialization_alias="marketplaceIds")
     """A list of marketplace identifiers for the report."""
 
-    report_id: str = _Field(validation_alias="reportId", serialization_alias="reportId")
-    """The identifier for the report. This identifier is unique only in combination with a seller ID."""
+    report_id: str | None = _Field(default=None, validation_alias="reportId", serialization_alias="reportId")
+    """The identifier for the report. This identifier is unique only in combination with a seller ID.
 
-    report_type: str = _Field(validation_alias="reportType", serialization_alias="reportType")
-    """The report type. Refer to [Report Type Values](https://developer-docs.amazon.com/sp-api/docs/report-type-values) for more information."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    report_type: str | None = _Field(default=None, validation_alias="reportType", serialization_alias="reportType")
+    """The report type. Refer to [Report Type Values](https://developer-docs.amazon.com/sp-api/docs/report-type-values) for more information.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     data_start_time: _dt.datetime | None = _Field(default=None, validation_alias="dataStartTime", serialization_alias="dataStartTime")
     """The start of a date and time range used for selecting the data to report."""
@@ -161,11 +176,19 @@ class Report(_ResponseModel):
     report_schedule_id: str | None = _Field(default=None, validation_alias="reportScheduleId", serialization_alias="reportScheduleId")
     """The identifier of the report schedule that created this report (if any). This identifier is unique only in combination with a seller ID."""
 
-    created_time: _dt.datetime = _Field(validation_alias="createdTime", serialization_alias="createdTime")
-    """The date and time when the report was created."""
+    created_time: _dt.datetime | None = _Field(default=None, validation_alias="createdTime", serialization_alias="createdTime")
+    """The date and time when the report was created.
 
-    processing_status: _OpenEnum[ReportProcessingStatus] = _Field(validation_alias="processingStatus", serialization_alias="processingStatus")
-    """The processing status of the report."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    processing_status: _OpenEnum[ReportProcessingStatus] | None = _Field(
+        default=None, validation_alias="processingStatus", serialization_alias="processingStatus"
+    )
+    """The processing status of the report.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     processing_start_time: _dt.datetime | None = _Field(default=None, validation_alias="processingStartTime", serialization_alias="processingStartTime")
     """The date and time when the report processing started, in <a href='https://developer-docs.amazon.com/sp-api/docs/iso-8601'>ISO 8601</a> date time
@@ -238,11 +261,17 @@ class CreateReportSpecification(_RequestModel):
 class ReportSchedule(_ResponseModel):
     """Detailed information about a report schedule."""
 
-    report_schedule_id: str = _Field(validation_alias="reportScheduleId", serialization_alias="reportScheduleId")
-    """The identifier for the report schedule. This identifier is unique only in combination with a seller ID."""
+    report_schedule_id: str | None = _Field(default=None, validation_alias="reportScheduleId", serialization_alias="reportScheduleId")
+    """The identifier for the report schedule. This identifier is unique only in combination with a seller ID.
 
-    report_type: str = _Field(validation_alias="reportType", serialization_alias="reportType")
-    """The report type. Refer to [Report Type Values](https://developer-docs.amazon.com/sp-api/docs/report-type-values) for more information."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    report_type: str | None = _Field(default=None, validation_alias="reportType", serialization_alias="reportType")
+    """The report type. Refer to [Report Type Values](https://developer-docs.amazon.com/sp-api/docs/report-type-values) for more information.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     marketplace_ids: list[str] | None = _Field(default=None, validation_alias="marketplaceIds", serialization_alias="marketplaceIds")
     """A list of marketplace identifiers. The report document's contents will contain data for all of the specified marketplaces, unless the report type
@@ -252,8 +281,11 @@ class ReportSchedule(_ResponseModel):
     report_options: dict[str, str] | None = _Field(default=None, validation_alias="reportOptions", serialization_alias="reportOptions")
     """Additional information passed to reports. This varies by report type."""
 
-    period: str
-    """An <a href='https://developer-docs.amazon.com/sp-api/docs/iso-8601'>ISO 8601</a> period value that indicates how often a report should be created."""
+    period: str | None = None
+    """An <a href='https://developer-docs.amazon.com/sp-api/docs/iso-8601'>ISO 8601</a> period value that indicates how often a report should be created.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     next_report_creation_time: _dt.datetime | None = _Field(
         default=None, validation_alias="nextReportCreationTime", serialization_alias="nextReportCreationTime"
@@ -266,22 +298,31 @@ class ReportSchedule(_ResponseModel):
 class ReportScheduleList(_ResponseModel):
     """A list of report schedules."""
 
-    report_schedules: list[ReportSchedule] = _Field(validation_alias="reportSchedules", serialization_alias="reportSchedules")
-    """Detailed information about a report schedule."""
+    report_schedules: list[ReportSchedule] | None = _Field(default=None, validation_alias="reportSchedules", serialization_alias="reportSchedules")
+    """Detailed information about a report schedule.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class CreateReportResponse(_ResponseModel):
     """The response schema."""
 
-    report_id: str = _Field(validation_alias="reportId", serialization_alias="reportId")
-    """The identifier for the report. This identifier is unique only in combination with a seller ID."""
+    report_id: str | None = _Field(default=None, validation_alias="reportId", serialization_alias="reportId")
+    """The identifier for the report. This identifier is unique only in combination with a seller ID.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class GetReportsResponse(_ResponseModel):
     """The response for the `getReports` operation."""
 
-    reports: list[Report]
-    """The reports."""
+    reports: list[Report] | None = None
+    """The reports.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     next_token: str | None = _Field(default=None, validation_alias="nextToken", serialization_alias="nextToken")
     """Returned when the number of results exceeds `pageSize`. To get the next page of results, call `getReports` with this token as the only parameter."""
@@ -290,19 +331,27 @@ class GetReportsResponse(_ResponseModel):
 class CreateReportScheduleResponse(_ResponseModel):
     """Response schema."""
 
-    report_schedule_id: str = _Field(validation_alias="reportScheduleId", serialization_alias="reportScheduleId")
-    """The identifier for the report schedule. This identifier is unique only in combination with a seller ID."""
+    report_schedule_id: str | None = _Field(default=None, validation_alias="reportScheduleId", serialization_alias="reportScheduleId")
+    """The identifier for the report schedule. This identifier is unique only in combination with a seller ID.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ReportDocument(_ResponseModel):
     """Information required for the report document."""
 
-    report_document_id: str = _Field(validation_alias="reportDocumentId", serialization_alias="reportDocumentId")
-    """The identifier for the report document. This identifier is unique only in combination with a seller ID."""
+    report_document_id: str | None = _Field(default=None, validation_alias="reportDocumentId", serialization_alias="reportDocumentId")
+    """The identifier for the report document. This identifier is unique only in combination with a seller ID.
 
-    url: str
+    Required in the model; None when an answer leaves it out.
+    """
+
+    url: str | None = None
     """A presigned URL for the report document. If `compressionAlgorithm` is not returned, you can download the report directly from this URL. This URL
     expires after 5 minutes.
+
+    Required in the model; None when an answer leaves it out.
     """
 
     compression_algorithm: _OpenEnum[ReportDocumentCompressionAlgorithm] | None = _Field(

@@ -72,46 +72,75 @@ class GetOrderMetricsAmazonProgram(str, _Enum):
 class Money(_ResponseModel):
     """The currency type and the amount."""
 
-    currency_code: str = _Field(validation_alias="currencyCode", serialization_alias="currencyCode")
-    """Three-digit currency code. In ISO 4217 format."""
+    currency_code: str | None = _Field(default=None, validation_alias="currencyCode", serialization_alias="currencyCode")
+    """Three-digit currency code. In ISO 4217 format.
 
-    amount: str
-    """The currency amount."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    amount: str | None = None
+    """The currency amount.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class OrderMetricsInterval(_ResponseModel):
     """Contains order metrics."""
 
-    interval: str
+    interval: str | None = None
     """The interval of time based on requested granularity (ex. Hour, Day, etc.) If this is the first or the last interval from the list, it might contain
     incomplete data if the requested interval doesn't align with the requested granularity (ex. request interval
     2018-09-01T02:00:00Z--2018-09-04T19:00:00Z and granularity day will result in Sept 1st UTC day and Sept 4th UTC days having partial data).
+
+    Required in the model; None when an answer leaves it out.
     """
 
-    unit_count: int = _Field(validation_alias="unitCount", serialization_alias="unitCount")
-    """The number of units in orders based on the specified filters."""
+    unit_count: int | None = _Field(default=None, validation_alias="unitCount", serialization_alias="unitCount")
+    """The number of units in orders based on the specified filters.
 
-    order_item_count: int = _Field(validation_alias="orderItemCount", serialization_alias="orderItemCount")
-    """The number of order items based on the specified filters."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    order_count: int = _Field(validation_alias="orderCount", serialization_alias="orderCount")
-    """The number of orders based on the specified filters."""
+    order_item_count: int | None = _Field(default=None, validation_alias="orderItemCount", serialization_alias="orderItemCount")
+    """The number of order items based on the specified filters.
 
-    average_unit_price: Money = _Field(validation_alias="averageUnitPrice", serialization_alias="averageUnitPrice")
-    """The average price for an item based on the specified filters. Formula is totalSales/unitCount."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    total_sales: Money = _Field(validation_alias="totalSales", serialization_alias="totalSales")
-    """The total ordered product sales for all orders based on the specified filters."""
+    order_count: int | None = _Field(default=None, validation_alias="orderCount", serialization_alias="orderCount")
+    """The number of orders based on the specified filters.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    average_unit_price: Money | None = _Field(default=None, validation_alias="averageUnitPrice", serialization_alias="averageUnitPrice")
+    """The average price for an item based on the specified filters. Formula is totalSales/unitCount.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    total_sales: Money | None = _Field(default=None, validation_alias="totalSales", serialization_alias="totalSales")
+    """The total ordered product sales for all orders based on the specified filters.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
-    code: str
-    """An error code that identifies the type of error that occured."""
+    code: str | None = None
+    """An error code that identifies the type of error that occured.
 
-    message: str
-    """A message that describes the error condition in a human-readable form."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    message: str | None = None
+    """A message that describes the error condition in a human-readable form.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     details: str | None = None
     """Additional details that can help the caller understand or fix the issue."""

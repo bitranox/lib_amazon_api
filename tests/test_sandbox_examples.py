@@ -6,6 +6,9 @@ wire names, no ``None``); the dump must equal the example. Two differences are n
 JSON ``null`` the example spells out (the model drops it, like an absent key), and a date-time
 written in another form for the same instant (``.000Z`` against ``Z``). An answer the client
 returns None for (no schema, or a 204) must carry an empty example.
+
+Response models are lenient: an example that leaves out a field its schema marks required
+decodes, and the field reads None. Only an example whose value cannot be read at all is refused.
 """
 
 from __future__ import annotations
@@ -17,7 +20,7 @@ from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
 from types import GenericAlias
-from typing import cast
+from typing import Any, cast
 
 import pytest
 from generate import GENERATED_FILES
@@ -33,15 +36,20 @@ _HTTP_METHODS = frozenset({"get", "put", "post", "delete", "patch"})
 _PRIMS: dict[str, object] = {"str": str, "int": int, "float": float, "bool": bool, "_dt.datetime": dt.datetime, "_dt.date": dt.date, "_JsonValue": JsonValue}
 _DATETIME: TypeAdapter[dt.datetime] = TypeAdapter(dt.datetime)
 
-#: Examples that contradict their own schema, keyed (model file stem, operationId, status, index of
-#: the example) with Amazon's contradiction as the reason. The generated model follows the schema
-#: as written; these examples are refused by it.
+#: Examples whose values contradict their own schema, keyed (model file stem, operationId, status,
+#: index of the example) with Amazon's contradiction as the reason. A date or date-time that is no
+#: date cannot be decoded into one, so the generated type refuses these examples.
 CONTRADICTING: dict[tuple[str, str, str, int], str] = {
-    ("fulfillmentInboundV0", "getShipments", "200", 0): "InboundShipmentInfo requires AreCasesRequired; the example omits it",
     ("customerFeedback_2024-06-01", "getItemReviewTrends", "200", 0): "dateRange.endDate 2024-02-30 is not a date",
     ("productFeesV0", "getMyFeesEstimateForSKU", "200", 0): "TimeOfFeesEstimation is format date-time; the example says Mon Oct 28 18:49:32 UTC 2019",
     ("productFeesV0", "getMyFeesEstimateForASIN", "200", 0): "TimeOfFeesEstimation is format date-time; the example says Mon Oct 28 18:49:32 UTC 2019",
     ("productFeesV0", "getMyFeesEstimates", "200", 0): "TimeOfFeesEstimation is format date-time; the example says Mon Oct 28 18:49:32 UTC 2019",
+}
+
+#: Examples that leave out fields their schema marks required. The lenient response models decode
+#: them (the missing fields read None), so they take the ordinary round-trip test.
+OMITS_REQUIRED: dict[tuple[str, str, str, int], str] = {
+    ("fulfillmentInboundV0", "getShipments", "200", 0): "InboundShipmentInfo requires AreCasesRequired; the example omits it",
     ("sellers", "getAccount", "200", 0): "Marketplace requires defaultCurrencyCode and defaultLanguageCode; the example omits both",
     ("shipping", "getShipment", "200", 0): "Address requires name, addressLine1, stateOrRegion, city, countryCode, postalCode; shipFrom and shipTo are {}",
     ("supplySources_2020-07-01", "getSupplySources", "200", 0): "Address requires name; the example's address has none",
@@ -211,3 +219,18 @@ def test_the_model_set_carries_the_expected_number_of_examples() -> None:
 
     assert len(_CASES) == 942
     assert set(CONTRADICTING) <= keys
+    assert set(OMITS_REQUIRED) <= keys
+    assert not set(CONTRADICTING) & set(OMITS_REQUIRED)
+
+
+@pytest.mark.os_agnostic
+def test_a_required_field_the_example_leaves_out_reads_none() -> None:
+    case = next(case for case in _CASES if case.key == ("sellers", "getAccount", "200", 0))
+    adapter = _adapter(case.stem, case.operation, case.status)
+    assert adapter is not None
+
+    account = cast("Any", adapter.validate_python(case.body))
+    marketplace = account.payload.marketplace_participation_list[0].marketplace
+
+    assert (marketplace.default_currency_code, marketplace.default_language_code) == (None, None)
+    assert marketplace.id_

@@ -118,8 +118,11 @@ class ListAutomationConfigurationsIncludeMarketplaceAutomations(str, _Enum):
 class AutomationDetails(_ResponseModel):
     """The details of the automated action."""
 
-    auto_response_text: str = _Field(validation_alias="autoResponseText", serialization_alias="autoResponseText")
-    """The auto-response message text sent to the buyer. Required for `AUTO_RESPONSE` automation configurations."""
+    auto_response_text: str | None = _Field(default=None, validation_alias="autoResponseText", serialization_alias="autoResponseText")
+    """The auto-response message text sent to the buyer. Required for `AUTO_RESPONSE` automation configurations.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     auto_response_attachment_url: str | None = _Field(
         default=None, validation_alias="autoResponseAttachmentUrl", serialization_alias="autoResponseAttachmentUrl"
@@ -135,18 +138,28 @@ class TriggerConditions(_ResponseModel):
     and buyer contact type is already covered by another active configuration, the request is rejected with a `409` error.
     """
 
-    asin_list: list[str] = _Field(validation_alias="asinList", serialization_alias="asinList")
+    asin_list: list[str] | None = _Field(default=None, validation_alias="asinList", serialization_alias="asinList")
     """The ASINs this automation configuration applies to. The configuration only triggers for buyer inquiries about these ASINs. ASINs are validated for
     format only (10 alphanumeric characters); they are not checked against the catalog. Non-existent ASINs won't match a buyer inquiry.
+
+    Required in the model; None when an answer leaves it out.
     """
 
-    buyer_contact_topics: list[_OpenEnum[TriggerConditionsBuyerContactTopics]] = _Field(
-        validation_alias="buyerContactTopics", serialization_alias="buyerContactTopics"
+    buyer_contact_topics: list[_OpenEnum[TriggerConditionsBuyerContactTopics]] | None = _Field(
+        default=None, validation_alias="buyerContactTopics", serialization_alias="buyerContactTopics"
     )
-    """The buyer contact topics that trigger this automation configuration."""
+    """The buyer contact topics that trigger this automation configuration.
 
-    buyer_contact_type: _OpenEnum[TriggerConditionsBuyerContactType] = _Field(validation_alias="buyerContactType", serialization_alias="buyerContactType")
-    """The buyer contact type that triggers this automation configuration. There is no default value."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    buyer_contact_type: _OpenEnum[TriggerConditionsBuyerContactType] | None = _Field(
+        default=None, validation_alias="buyerContactType", serialization_alias="buyerContactType"
+    )
+    """The buyer contact type that triggers this automation configuration. There is no default value.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class MarketplaceAutomation(_ResponseModel):
@@ -155,18 +168,26 @@ class MarketplaceAutomation(_ResponseModel):
     the trigger conditions (for example, specific buyer contact topics or ASINs) for that specific store.
     """
 
-    marketplace_id: str = _Field(validation_alias="marketplaceId", serialization_alias="marketplaceId")
-    """The [Amazon store identifier](https://developer-docs.amazon/sp-api/docs/marketplace-ids)."""
+    marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
+    """The [Amazon store identifier](https://developer-docs.amazon/sp-api/docs/marketplace-ids).
 
-    automation_details: AutomationDetails = _Field(validation_alias="automationDetails", serialization_alias="automationDetails")
-    """The details of the automated action."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    trigger_conditions: TriggerConditions = _Field(validation_alias="triggerConditions", serialization_alias="triggerConditions")
+    automation_details: AutomationDetails | None = _Field(default=None, validation_alias="automationDetails", serialization_alias="automationDetails")
+    """The details of the automated action.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    trigger_conditions: TriggerConditions | None = _Field(default=None, validation_alias="triggerConditions", serialization_alias="triggerConditions")
     """The conditions that determine when an automation configuration activates for a given store. All conditions must be met simultaneously using `AND`
     logic. Within list-based conditions (such as `buyerContactTopics` or `asinList`), any single match satisfies that condition using `OR` logic. For
     example, if `buyerContactTopics` contains `SHIPPING` and `WHERES_MY_STUFF`, the automation triggers when the buyer's inquiry matches either topic.
     Trigger conditions cannot overlap with another active automation configuration in the same store; if any combination of ASIN, buyer contact topic,
     and buyer contact type is already covered by another active configuration, the request is rejected with a `409` error.
+
+    Required in the model; None when an answer leaves it out.
     """
 
 
@@ -177,11 +198,17 @@ class AutomationConfiguration(_ResponseModel):
     conditions.
     """
 
-    automation_id: str = _Field(validation_alias="automationId", serialization_alias="automationId")
-    """The unique identifier of the automation configuration."""
+    automation_id: str | None = _Field(default=None, validation_alias="automationId", serialization_alias="automationId")
+    """The unique identifier of the automation configuration.
 
-    automation_type: _OpenEnum[AutomationType] = _Field(validation_alias="automationType", serialization_alias="automationType")
-    """The primary category of the automation configuration. Determines the kind of automated action performed when trigger conditions are met."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    automation_type: _OpenEnum[AutomationType] | None = _Field(default=None, validation_alias="automationType", serialization_alias="automationType")
+    """The primary category of the automation configuration. Determines the kind of automated action performed when trigger conditions are met.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     automation_sub_type: _OpenEnum[AutomationSubType] | None = _Field(
         default=None, validation_alias="automationSubType", serialization_alias="automationSubType"
@@ -190,14 +217,19 @@ class AutomationConfiguration(_ResponseModel):
     types of auto-responses or refund automations). Currently, the only supported value is `AUTO_RESPONSE`.
     """
 
-    automation_status: _OpenEnum[AutomationStatus] = _Field(validation_alias="automationStatus", serialization_alias="automationStatus")
+    automation_status: _OpenEnum[AutomationStatus] | None = _Field(default=None, validation_alias="automationStatus", serialization_alias="automationStatus")
     """The current status of the automation configuration. A configuration is `ACTIVE` as soon as it is created. The auto-response text is validated when
     you create a configuration or update it with `automationStatus` set to `ACTIVE`. A request that contains text that is not permitted is rejected with
     a `422` error. Set the status to `DEACTIVATED` to stop the configuration from activating without deleting it, and reset it to `ACTIVE` to resume it.
+
+    Required in the model; None when an answer leaves it out.
     """
 
-    automation_display_name: str = _Field(validation_alias="automationDisplayName", serialization_alias="automationDisplayName")
-    """The seller-provided display name for the automation configuration."""
+    automation_display_name: str | None = _Field(default=None, validation_alias="automationDisplayName", serialization_alias="automationDisplayName")
+    """The seller-provided display name for the automation configuration.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     current_automation_version: int | None = _Field(default=None, validation_alias="currentAutomationVersion", serialization_alias="currentAutomationVersion")
     """The version number of the automation configuration that is currently serving buyer messages. The version number increases by one with each update."""
@@ -231,11 +263,17 @@ class Pagination(_ResponseModel):
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
-    code: str
-    """An error code that identifies the type of error that occurred."""
+    code: str | None = None
+    """An error code that identifies the type of error that occurred.
 
-    message: str
-    """A message that describes the error condition."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    message: str | None = None
+    """A message that describes the error condition.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     details: str | None = None
     """Additional details that can help the caller understand or fix the issue."""
@@ -244,8 +282,11 @@ class Error(_ResponseModel):
 class ErrorList(_ResponseModel):
     """A list of error responses returned when a request is unsuccessful."""
 
-    errors: list[Error]
-    """A list of error responses returned when a request is unsuccessful."""
+    errors: list[Error] | None = None
+    """A list of error responses returned when a request is unsuccessful.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class CreateAutomationConfigRequest(_RequestModel):
@@ -289,10 +330,13 @@ class UpdateAutomationConfigRequest(_RequestModel):
 class ListAutomationConfigsResponse(_ResponseModel):
     """The response for the `listAutomationConfigurations` operation."""
 
-    automation_configurations: list[AutomationConfiguration] = _Field(
-        validation_alias="automationConfigurations", serialization_alias="automationConfigurations"
+    automation_configurations: list[AutomationConfiguration] | None = _Field(
+        default=None, validation_alias="automationConfigurations", serialization_alias="automationConfigurations"
     )
-    """A list of automation configurations."""
+    """A list of automation configurations.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     pagination: Pagination | None = None
     """Contains a token for retrieving the next page of results. Only present when additional pages are available."""

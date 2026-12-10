@@ -434,8 +434,11 @@ class TrackingMilestoneStatusSubCode(str, _Enum):
 class CarrierTracking(_ResponseModel):
     """The carrier information."""
 
-    tracking_number: str = _Field(validation_alias="trackingNumber", serialization_alias="trackingNumber")
-    """The tracking number assigned by the carrier."""
+    tracking_number: str | None = _Field(default=None, validation_alias="trackingNumber", serialization_alias="trackingNumber")
+    """The tracking number assigned by the carrier.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     carrier_code: str | None = _Field(default=None, validation_alias="carrierCode", serialization_alias="carrierCode")
     """The carrier code associated with the carrier tracking number."""
@@ -469,39 +472,60 @@ class TrackingIdentifier(_ResponseModel):
 class BoundedInterval(_ResponseModel):
     """A time interval defined by a start time and end time."""
 
-    start_time: str = _Field(validation_alias="startTime", serialization_alias="startTime")
-    """The inclusive start of the interval, in UTC RFC 3339 date-time format."""
+    start_time: str | None = _Field(default=None, validation_alias="startTime", serialization_alias="startTime")
+    """The inclusive start of the interval, in UTC RFC 3339 date-time format.
 
-    end_time: str = _Field(validation_alias="endTime", serialization_alias="endTime")
-    """The inclusive end of the interval, in UTC RFC 3339 date-time format. Must not precede `startTime`."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    end_time: str | None = _Field(default=None, validation_alias="endTime", serialization_alias="endTime")
+    """The inclusive end of the interval, in UTC RFC 3339 date-time format. Must not precede `startTime`.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class TrackingEstimate(_ResponseModel):
     """A time-based estimate for the shipment, such as estimated delivery date."""
 
-    type_: str = _Field(validation_alias="type", serialization_alias="type")
-    """The type of estimate. For example, `ESTIMATED_DELIVERY_DATE` or `ESTIMATED_TIME_OF_DEPARTURE`."""
+    type_: str | None = _Field(default=None, validation_alias="type", serialization_alias="type")
+    """The type of estimate. For example, `ESTIMATED_DELIVERY_DATE` or `ESTIMATED_TIME_OF_DEPARTURE`.
 
-    estimated_interval: BoundedInterval = _Field(validation_alias="estimatedInterval", serialization_alias="estimatedInterval")
-    """The estimated time window for this event, represented as a start and end time in UTC RFC 3339 date-time format."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    last_updated_time: str = _Field(validation_alias="lastUpdatedTime", serialization_alias="lastUpdatedTime")
-    """The timestamp when this estimate was last modified, in UTC RFC 3339 date-time format."""
+    estimated_interval: BoundedInterval | None = _Field(default=None, validation_alias="estimatedInterval", serialization_alias="estimatedInterval")
+    """The estimated time window for this event, represented as a start and end time in UTC RFC 3339 date-time format.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    last_updated_time: str | None = _Field(default=None, validation_alias="lastUpdatedTime", serialization_alias="lastUpdatedTime")
+    """The timestamp when this estimate was last modified, in UTC RFC 3339 date-time format.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class TrackingMilestoneStatus(_ResponseModel):
     """The status codes and description of the milestone event."""
 
-    code: _OpenEnum[TrackingMilestoneStatusCode]
-    """A status code that identifies the milestone event (for example, `DELIVERED`, `CUSTOMS_CLEARED`, `DEPARTED`)."""
+    code: _OpenEnum[TrackingMilestoneStatusCode] | None = None
+    """A status code that identifies the milestone event (for example, `DELIVERED`, `CUSTOMS_CLEARED`, `DEPARTED`).
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     sub_code: _OpenEnum[TrackingMilestoneStatusSubCode] | None = _Field(default=None, validation_alias="subCode", serialization_alias="subCode")
     """Status subcode that provides additional details about the milestone status. Valid values vary by milestone (for example, a `DELIVERED` milestone
     might include a `subCode` for the delivery location).
     """
 
-    description: str
-    """A human-readable explanation of the milestone event."""
+    description: str | None = None
+    """A human-readable explanation of the milestone event.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class TrackingMilestoneAddress(_ResponseModel):
@@ -527,21 +551,30 @@ class TrackingMilestoneLocation(_ResponseModel):
 class TrackingMilestone(_ResponseModel):
     """A single milestone event in a shipment's journey."""
 
-    status: TrackingMilestoneStatus
-    """The milestone's status details."""
+    status: TrackingMilestoneStatus | None = None
+    """The milestone's status details.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     location: TrackingMilestoneLocation | None = None
     """The location where this milestone occurred, if available. Contains an address with city, region, and country code."""
 
-    occurred_at: str = _Field(validation_alias="occurredAt", serialization_alias="occurredAt")
-    """The timestamp when this milestone occurred, in UTC RFC 3339 date-time format."""
+    occurred_at: str | None = _Field(default=None, validation_alias="occurredAt", serialization_alias="occurredAt")
+    """The timestamp when this milestone occurred, in UTC RFC 3339 date-time format.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class TrackingDetail(_ResponseModel):
     """Tracking information for the shipment identifier."""
 
-    identifier: TrackingIdentifier
-    """The tracking identifier used to look up this shipment (for example, `id`, `acsin`, or `containerNumber`)."""
+    identifier: TrackingIdentifier | None = None
+    """The tracking identifier used to look up this shipment (for example, `id`, `acsin`, or `containerNumber`).
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     tracking_url: str | None = _Field(default=None, validation_alias="trackingUrl", serialization_alias="trackingUrl")
     """The URL to view the shipment's tracking information."""
@@ -552,25 +585,37 @@ class TrackingDetail(_ResponseModel):
     latest_milestone: TrackingMilestone | None = _Field(default=None, validation_alias="latestMilestone", serialization_alias="latestMilestone")
     """The most recent milestone event for the shipment."""
 
-    milestone_history: list[TrackingMilestone] = _Field(validation_alias="milestoneHistory", serialization_alias="milestoneHistory")
-    """A chronological list of all milestone events for the shipment, from most recent to oldest."""
+    milestone_history: list[TrackingMilestone] | None = _Field(default=None, validation_alias="milestoneHistory", serialization_alias="milestoneHistory")
+    """A chronological list of all milestone events for the shipment, from most recent to oldest.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class GetShipmentTrackingResponse(_ResponseModel):
     """Contains tracking details for a requested shipment."""
 
-    tracking_detail: TrackingDetail = _Field(validation_alias="trackingDetail", serialization_alias="trackingDetail")
-    """Current and historical tracking information for a shipment."""
+    tracking_detail: TrackingDetail | None = _Field(default=None, validation_alias="trackingDetail", serialization_alias="trackingDetail")
+    """Current and historical tracking information for a shipment.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
-    code: str
-    """An error code that identifies the type of error that occurred."""
+    code: str | None = None
+    """An error code that identifies the type of error that occurred.
 
-    message: str
-    """A message that describes the error condition."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    message: str | None = None
+    """A message that describes the error condition.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     details: str | None = None
     """Additional details that can help the caller understand or fix the issue."""
@@ -579,8 +624,11 @@ class Error(_ResponseModel):
 class ErrorList(_ResponseModel):
     """A list of errors for an unsuccessful request."""
 
-    errors: list[Error]
-    """An array of error details."""
+    errors: list[Error] | None = None
+    """An array of error details.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 Instant: _TypeAlias = str

@@ -147,11 +147,17 @@ class ListCasesRequest(_RequestModel):
 class PhoneNumber(_ResponseModel):
     """The selling partner's phone number."""
 
-    country_code: str = _Field(validation_alias="countryCode", serialization_alias="countryCode")
-    """The ISO 3166-1 two-digit country code for the calling country."""
+    country_code: str | None = _Field(default=None, validation_alias="countryCode", serialization_alias="countryCode")
+    """The ISO 3166-1 two-digit country code for the calling country.
 
-    number: str
-    """The phone number to call."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    number: str | None = None
+    """The phone number to call.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     extension: str | None = None
     """The extension to use for the call, if applicable."""
@@ -160,59 +166,97 @@ class PhoneNumber(_ResponseModel):
 class CallbackTiming(_ResponseModel):
     """The time window for an appointment callback"""
 
-    earliest_callback_time: _dt.datetime = _Field(validation_alias="earliestCallbackTime", serialization_alias="earliestCallbackTime")
-    """The earliest time at which to call the selling partner."""
+    earliest_callback_time: _dt.datetime | None = _Field(default=None, validation_alias="earliestCallbackTime", serialization_alias="earliestCallbackTime")
+    """The earliest time at which to call the selling partner.
 
-    latest_callback_time: _dt.datetime = _Field(validation_alias="latestCallbackTime", serialization_alias="latestCallbackTime")
-    """The latest time at which to call the selling partner."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    latest_callback_time: _dt.datetime | None = _Field(default=None, validation_alias="latestCallbackTime", serialization_alias="latestCallbackTime")
+    """The latest time at which to call the selling partner.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Appointment(_ResponseModel):
     """An appointment for a contact at a future date."""
 
-    appointment_id: str = _Field(validation_alias="appointmentId", serialization_alias="appointmentId")
-    """The unique identifier for the scheduled appointment."""
+    appointment_id: str | None = _Field(default=None, validation_alias="appointmentId", serialization_alias="appointmentId")
+    """The unique identifier for the scheduled appointment.
 
-    phone_number: PhoneNumber = _Field(validation_alias="phoneNumber", serialization_alias="phoneNumber")
-    """The selling partner's phone number."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    phone_number: PhoneNumber | None = _Field(default=None, validation_alias="phoneNumber", serialization_alias="phoneNumber")
+    """The selling partner's phone number.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     answering_party: _OpenEnum[AppointmentAnsweringParty] | None = _Field(default=None, validation_alias="answeringParty", serialization_alias="answeringParty")
     """The person who is expected to answer the call."""
 
-    callback_timing: CallbackTiming = _Field(validation_alias="callbackTiming", serialization_alias="callbackTiming")
-    """The time window during which the appointment is scheduled."""
+    callback_timing: CallbackTiming | None = _Field(default=None, validation_alias="callbackTiming", serialization_alias="callbackTiming")
+    """The time window during which the appointment is scheduled.
 
-    status: _OpenEnum[AppointmentStatus]
-    """The appointment status."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    status: _OpenEnum[AppointmentStatus] | None = None
+    """The appointment status.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Case(_ResponseModel):
     """The support case."""
 
-    case_id: str = _Field(validation_alias="caseId", serialization_alias="caseId")
-    """A globally unique identifier for the case"""
+    case_id: str | None = _Field(default=None, validation_alias="caseId", serialization_alias="caseId")
+    """A globally unique identifier for the case
 
-    status: _OpenEnum[CaseStatus]
-    """The current status of the case."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    subject: str
-    """The subject of the case."""
+    status: _OpenEnum[CaseStatus] | None = None
+    """The current status of the case.
 
-    primary_email: str = _Field(validation_alias="primaryEmail", serialization_alias="primaryEmail")
-    """The primary email associated with the case."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    cc_emails: list[str] = _Field(validation_alias="ccEmails", serialization_alias="ccEmails")
-    """Additional emails that are attached to the case."""
+    subject: str | None = None
+    """The subject of the case.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    primary_email: str | None = _Field(default=None, validation_alias="primaryEmail", serialization_alias="primaryEmail")
+    """The primary email associated with the case.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    cc_emails: list[str] | None = _Field(default=None, validation_alias="ccEmails", serialization_alias="ccEmails")
+    """Additional emails that are attached to the case.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     appointments: list[Appointment] | None = None
     """All appointments for the case."""
 
-    created_date: _dt.datetime = _Field(validation_alias="createdDate", serialization_alias="createdDate")
-    """The time when the case was created. In [ISO 8601](https://developer-docs.amazon/sp-api/docs/iso-8601) format."""
+    created_date: _dt.datetime | None = _Field(default=None, validation_alias="createdDate", serialization_alias="createdDate")
+    """The time when the case was created. In [ISO 8601](https://developer-docs.amazon/sp-api/docs/iso-8601) format.
 
-    last_updated_date: _dt.datetime = _Field(validation_alias="lastUpdatedDate", serialization_alias="lastUpdatedDate")
+    Required in the model; None when an answer leaves it out.
+    """
+
+    last_updated_date: _dt.datetime | None = _Field(default=None, validation_alias="lastUpdatedDate", serialization_alias="lastUpdatedDate")
     """The time when the case was last updated, which includes updates to the case details and new contacts added to the case. In [ISO
     8601](https://developer-docs.amazon/sp-api/docs/iso-8601) format.
+
+    Required in the model; None when an answer leaves it out.
     """
 
     resolved_date: _dt.datetime | None = _Field(default=None, validation_alias="resolvedDate", serialization_alias="resolvedDate")
@@ -228,25 +272,37 @@ class ListCasesResult(_ResponseModel):
     complete list, call this operation until `nextToken` is null. Note that this operation can return empty pages.
     """
 
-    cases: list[Case]
-    """A paginated list of support cases."""
+    cases: list[Case] | None = None
+    """A paginated list of support cases.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Participant(_ResponseModel):
     """A participant for a single-directional communication between a selling partner and Amazon support."""
 
-    display_name: str = _Field(validation_alias="displayName", serialization_alias="displayName")
-    """The human-readable name of the participant."""
+    display_name: str | None = _Field(default=None, validation_alias="displayName", serialization_alias="displayName")
+    """The human-readable name of the participant.
 
-    role: _OpenEnum[ParticipantRole]
-    """The role of the participant."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    role: _OpenEnum[ParticipantRole] | None = None
+    """The role of the participant.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Attachment(_ResponseModel):
     """A file attachment."""
 
-    name: str
-    """The name of the attachment."""
+    name: str | None = None
+    """The name of the attachment.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     download_url: str | None = _Field(default=None, validation_alias="downloadUrl", serialization_alias="downloadUrl")
     """The download link to the attachment file. The `downloadUrl` is included in the response if available. If there is a failure to return the
@@ -257,11 +313,17 @@ class Attachment(_ResponseModel):
 class EmailContent(_ResponseModel):
     """The content of an email contact."""
 
-    sender: Participant
-    """The entity who sent the contact."""
+    sender: Participant | None = None
+    """The entity who sent the contact.
 
-    message: str
-    """The email body of the contact."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    message: str | None = None
+    """The email body of the contact.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     attachments: list[Attachment] | None = None
     """All attachments included in the contact."""
@@ -277,11 +339,17 @@ class PhoneContent(_ResponseModel):
 class ChatEvent(_ResponseModel):
     """A single event from a chat contact."""
 
-    timestamp: _dt.datetime
-    """The time at which the event occurred."""
+    timestamp: _dt.datetime | None = None
+    """The time at which the event occurred.
 
-    type_: _OpenEnum[ChatEventType] = _Field(validation_alias="type", serialization_alias="type")
-    """The type of chat event."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    type_: _OpenEnum[ChatEventType] | None = _Field(default=None, validation_alias="type", serialization_alias="type")
+    """The type of chat event.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     message: str | None = None
     """The message from the chat event. Only present if the event type is `MESSAGE`."""
@@ -296,23 +364,34 @@ class ChatEvent(_ResponseModel):
 class ChatContent(_ResponseModel):
     """The content for a chat contact."""
 
-    events: list[ChatEvent]
+    events: list[ChatEvent] | None = None
     """A list of events that make up the chat contact. Not all chat contacts are broken into chat events, and it is recommended to fallback on the
     `transcript` when `events` is empty.
+
+    Required in the model; None when an answer leaves it out.
     """
 
-    transcript: str
-    """The human-readable transcript of the chat contact."""
+    transcript: str | None = None
+    """The human-readable transcript of the chat contact.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Contact(_ResponseModel):
     """A contact."""
 
-    contact_id: str = _Field(validation_alias="contactId", serialization_alias="contactId")
-    """A unique identifier for the contact"""
+    contact_id: str | None = _Field(default=None, validation_alias="contactId", serialization_alias="contactId")
+    """A unique identifier for the contact
 
-    channel: _OpenEnum[ContactChannel]
-    """The contact channel for communication between the selling partner and Amazon."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    channel: _OpenEnum[ContactChannel] | None = None
+    """The contact channel for communication between the selling partner and Amazon.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     email_content: EmailContent | None = _Field(default=None, validation_alias="emailContent", serialization_alias="emailContent")
     """The content of the contact. Only available if the contact channel is `EMAIL`."""
@@ -323,8 +402,11 @@ class Contact(_ResponseModel):
     chat_content: ChatContent | None = _Field(default=None, validation_alias="chatContent", serialization_alias="chatContent")
     """The content of the contact. Only available if the contact channel is `CHAT`."""
 
-    created_date: _dt.datetime = _Field(validation_alias="createdDate", serialization_alias="createdDate")
-    """The time at which the contact was created. In [ISO 8601](https://developer-docs.amazon/sp-api/docs/iso-8601) format."""
+    created_date: _dt.datetime | None = _Field(default=None, validation_alias="createdDate", serialization_alias="createdDate")
+    """The time at which the contact was created. In [ISO 8601](https://developer-docs.amazon/sp-api/docs/iso-8601) format.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ListContactsResult(_ResponseModel):
@@ -336,18 +418,27 @@ class ListContactsResult(_ResponseModel):
     complete list, call this operation until `nextToken` is null. Note that this operation can return empty pages.
     """
 
-    contacts: list[Contact]
-    """A list of contacts."""
+    contacts: list[Contact] | None = None
+    """A list of contacts.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
-    code: str
-    """An error code that identifies the type of error that occurred."""
+    code: str | None = None
+    """An error code that identifies the type of error that occurred.
 
-    message: str
-    """A message that describes the error condition."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    message: str | None = None
+    """A message that describes the error condition.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     details: str | None = None
     """Additional details that can help the caller understand or fix the issue."""
@@ -356,5 +447,8 @@ class Error(_ResponseModel):
 class ErrorList(_ResponseModel):
     """A list of error responses returned when a request is unsuccessful."""
 
-    errors: list[Error]
-    """array of errors"""
+    errors: list[Error] | None = None
+    """array of errors
+
+    Required in the model; None when an answer leaves it out.
+    """

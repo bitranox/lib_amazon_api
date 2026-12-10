@@ -184,18 +184,27 @@ class GetActionItemIncludedData(str, _Enum):
 class LocalizedText(_ResponseModel):
     """A localized text value paired with the locale it is rendered in."""
 
-    text: str
-    """The localized text."""
+    text: str | None = None
+    """The localized text.
 
-    locale: str
-    """A BCP 47 language tag."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    locale: str | None = None
+    """A BCP 47 language tag.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ActionItemTypeDefinition(_ResponseModel):
     """A reference to the versioned action item definition, with a localized display name."""
 
-    type_definition_id: str = _Field(validation_alias="typeDefinitionId", serialization_alias="typeDefinitionId")
-    """The semantic identifier of the action item definition. For example, `AFN_CROSS_STORE_EXPANSION`."""
+    type_definition_id: str | None = _Field(default=None, validation_alias="typeDefinitionId", serialization_alias="typeDefinitionId")
+    """The semantic identifier of the action item definition. For example, `AFN_CROSS_STORE_EXPANSION`.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     display_name: LocalizedText | None = _Field(default=None, validation_alias="displayName", serialization_alias="displayName")
     """Localized display name of the definition."""
@@ -204,18 +213,27 @@ class ActionItemTypeDefinition(_ResponseModel):
 class ActionItemType(_ResponseModel):
     """The structured classification of an action item and a reference to the definition it instantiates."""
 
-    classifications: list[_OpenEnum[ActionItemTypeClassification]]
-    """One or more classifications for this action item."""
+    classifications: list[_OpenEnum[ActionItemTypeClassification]] | None = None
+    """One or more classifications for this action item.
 
-    definition: ActionItemTypeDefinition
-    """A reference to the versioned action item definition this item is an instance of."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    definition: ActionItemTypeDefinition | None = None
+    """A reference to the versioned action item definition this item is an instance of.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ImpactDefinitionRef(_ResponseModel):
     """A reference to an impact type definition with a localized display name."""
 
-    impact_definition_id: str = _Field(validation_alias="impactDefinitionId", serialization_alias="impactDefinitionId")
-    """Machine-readable identifier of the impact type. For example, `REFERRAL_FEE`, `POTENTIAL_SALES_LIFT`."""
+    impact_definition_id: str | None = _Field(default=None, validation_alias="impactDefinitionId", serialization_alias="impactDefinitionId")
+    """Machine-readable identifier of the impact type. For example, `REFERRAL_FEE`, `POTENTIAL_SALES_LIFT`.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     display_name: LocalizedText | None = _Field(default=None, validation_alias="displayName", serialization_alias="displayName")
     """Localized display name."""
@@ -224,8 +242,11 @@ class ImpactDefinitionRef(_ResponseModel):
 class EstimateDefinitionRef(_ResponseModel):
     """A reference to an estimate type definition with a localized display name."""
 
-    estimate_definition_id: str = _Field(validation_alias="estimateDefinitionId", serialization_alias="estimateDefinitionId")
-    """Machine-readable identifier of the estimate type. For example, `CATEGORY_REFERRAL_RATE`, `NINETY_DAY_SALES_LIFT`."""
+    estimate_definition_id: str | None = _Field(default=None, validation_alias="estimateDefinitionId", serialization_alias="estimateDefinitionId")
+    """Machine-readable identifier of the estimate type. For example, `CATEGORY_REFERRAL_RATE`, `NINETY_DAY_SALES_LIFT`.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     display_name: LocalizedText | None = _Field(default=None, validation_alias="displayName", serialization_alias="displayName")
     """Localized display name."""
@@ -234,8 +255,11 @@ class EstimateDefinitionRef(_ResponseModel):
 class Estimate(_ResponseModel):
     """A quantified estimate for an impact. If value is present it is a single-point estimate; if minimum and maximum are present it is a range."""
 
-    type_: _OpenEnum[EstimateType] = _Field(validation_alias="type", serialization_alias="type")
-    """The type of estimate."""
+    type_: _OpenEnum[EstimateType] | None = _Field(default=None, validation_alias="type", serialization_alias="type")
+    """The type of estimate.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     value: float | None = None
     """A single-point estimate value. Present when the estimate is not a range."""
@@ -256,11 +280,17 @@ class Estimate(_ResponseModel):
 class Impact(_ResponseModel):
     """A typed impact associated with an action item, classified as a cost, benefit, or enforcement, and optionally quantified with one or more estimates."""
 
-    classifications: list[_OpenEnum[ImpactClassification]]
-    """One or more impact classifications (`COST`, `BENEFIT`, `ENFORCEMENT`)."""
+    classifications: list[_OpenEnum[ImpactClassification]] | None = None
+    """One or more impact classifications (`COST`, `BENEFIT`, `ENFORCEMENT`).
 
-    definition: ImpactDefinitionRef
-    """Reference to the impact type definition, with a localized display name."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    definition: ImpactDefinitionRef | None = None
+    """Reference to the impact type definition, with a localized display name.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     description: LocalizedText | None = None
     """Optional localized description specific to this impact line."""
@@ -272,8 +302,11 @@ class Impact(_ResponseModel):
 class ResolutionDefinitionRef(_ResponseModel):
     """Details of a resolution, drawn from a catalog of resolution definitions that can be shared across action item types."""
 
-    resolution_definition_id: str = _Field(validation_alias="resolutionDefinitionId", serialization_alias="resolutionDefinitionId")
-    """Machine-readable identifier of the resolution definition (the change this resolution produces)."""
+    resolution_definition_id: str | None = _Field(default=None, validation_alias="resolutionDefinitionId", serialization_alias="resolutionDefinitionId")
+    """Machine-readable identifier of the resolution definition (the change this resolution produces).
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     display_name: LocalizedText | None = _Field(default=None, validation_alias="displayName", serialization_alias="displayName")
     """Localized display name of the resolution."""
@@ -285,8 +318,11 @@ class ActionPlanReference(_ResponseModel):
     localized text for this plan, distinguishing it from other action plans offered on the same resolution.
     """
 
-    action_plan_template_id: str = _Field(validation_alias="actionPlanTemplateId", serialization_alias="actionPlanTemplateId")
-    """The identifier of the plan template."""
+    action_plan_template_id: str | None = _Field(default=None, validation_alias="actionPlanTemplateId", serialization_alias="actionPlanTemplateId")
+    """The identifier of the plan template.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     action_plan_id: str | None = _Field(default=None, validation_alias="actionPlanId", serialization_alias="actionPlanId")
     """The identifier of the created plan instance, when one exists. Optional; the backend may not populate it yet."""
@@ -306,15 +342,20 @@ class Resolution(_ResponseModel):
     `ActionPlanReference.description`.
     """
 
-    type_: str = _Field(validation_alias="type", serialization_alias="type")
+    type_: str | None = _Field(default=None, validation_alias="type", serialization_alias="type")
     """The top-level mechanism for reaching this resolution's end state, expressed as a verb (for example, `EXPAND_CROSS_STORE`). This is an open string:
     additional resolution types may be introduced over time without a new API version, so clients should tolerate unrecognized values rather than fail
     deserialization. Known values are documented below. Each mechanism offers one or more pathways to accomplish it: the seller can perform it
     themselves with the `url`, or have Amazon carry it out with an automated action plan (`actionPlans`).
+
+    Required in the model; None when an answer leaves it out.
     """
 
-    definition: ResolutionDefinitionRef
-    """Details of a resolution, drawn from a catalog of resolution definitions that can be shared across action item types."""
+    definition: ResolutionDefinitionRef | None = None
+    """Details of a resolution, drawn from a catalog of resolution definitions that can be shared across action item types.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     description: LocalizedText | None = None
     """A localized text value paired with the locale it is rendered in."""
@@ -333,8 +374,11 @@ class Resolution(_ResponseModel):
 class CatalogReference(_ResponseModel):
     """A reference to a catalog, scoped to one or more Amazon stores."""
 
-    catalog_id: str = _Field(validation_alias="catalogId", serialization_alias="catalogId")
-    """The catalog identifier."""
+    catalog_id: str | None = _Field(default=None, validation_alias="catalogId", serialization_alias="catalogId")
+    """The catalog identifier.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     marketplace_ids: list[str] | None = _Field(default=None, validation_alias="marketplaceIds", serialization_alias="marketplaceIds")
     """The Amazon store identifiers to which this catalog reference applies."""
@@ -355,18 +399,29 @@ class ActionItem(_ResponseModel):
     (a mid-execution prompt requiring seller action).
     """
 
-    action_item_id: str = _Field(validation_alias="actionItemId", serialization_alias="actionItemId")
-    """Uniquely and permanently identifies the action item throughout its lifecycle."""
+    action_item_id: str | None = _Field(default=None, validation_alias="actionItemId", serialization_alias="actionItemId")
+    """Uniquely and permanently identifies the action item throughout its lifecycle.
 
-    type_: ActionItemType = _Field(validation_alias="type", serialization_alias="type")
-    """The structured classification of this action item and a reference to the definition it instantiates."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    description: LocalizedText
-    """A localized explanation of why Amazon is surfacing this action item."""
+    type_: ActionItemType | None = _Field(default=None, validation_alias="type", serialization_alias="type")
+    """The structured classification of this action item and a reference to the definition it instantiates.
 
-    status: list[_OpenEnum[ActionItemStatus]]
+    Required in the model; None when an answer leaves it out.
+    """
+
+    description: LocalizedText | None = None
+    """A localized explanation of why Amazon is surfacing this action item.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    status: list[_OpenEnum[ActionItemStatus]] | None = None
     """The current state of the action item. A list that combines its lifecycle state with the capabilities currently available on it. For example,
     `AUTOMATABLE`, `DISMISSABLE`.
+
+    Required in the model; None when an answer leaves it out.
     """
 
     impacts: list[Impact] | None = None
@@ -382,8 +437,11 @@ class ActionItem(_ResponseModel):
     references: References | None = None
     """The entities this action item applies to. Only returned when `includedData` contains `references`."""
 
-    last_updated_date: _dt.datetime = _Field(validation_alias="lastUpdatedDate", serialization_alias="lastUpdatedDate")
-    """When the action item was last updated. In [ISO 8601](https://developer-docs.amazon/sp-api/docs/iso-8601) date-time format."""
+    last_updated_date: _dt.datetime | None = _Field(default=None, validation_alias="lastUpdatedDate", serialization_alias="lastUpdatedDate")
+    """When the action item was last updated. In [ISO 8601](https://developer-docs.amazon/sp-api/docs/iso-8601) date-time format.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     due_date: _dt.datetime | None = _Field(default=None, validation_alias="dueDate", serialization_alias="dueDate")
     """The date by which action must be taken. Items past this date transition to `OVERDUE` status. Absent means no due date."""
@@ -392,20 +450,28 @@ class ActionItem(_ResponseModel):
 class GetActionItemResponse(_ResponseModel):
     """The response schema for the `getActionItem` operation."""
 
-    action_item: ActionItem = _Field(validation_alias="actionItem", serialization_alias="actionItem")
+    action_item: ActionItem | None = _Field(default=None, validation_alias="actionItem", serialization_alias="actionItem")
     """A specific actionable item surfaced to a selling partner. Can be a recommendation (an opportunity to pursue), an issue (a problem to fix), or a task
     (a mid-execution prompt requiring seller action).
+
+    Required in the model; None when an answer leaves it out.
     """
 
 
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
-    code: str
-    """An error code that identifies the type of error that occurred."""
+    code: str | None = None
+    """An error code that identifies the type of error that occurred.
 
-    message: str
-    """A message that describes the error condition."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    message: str | None = None
+    """A message that describes the error condition.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     details: str | None = None
     """Additional details that can help the caller understand or fix the issue."""
@@ -414,8 +480,11 @@ class Error(_ResponseModel):
 class ErrorList(_ResponseModel):
     """A list of error responses returned when a request is unsuccessful."""
 
-    errors: list[Error]
-    """A list of error responses."""
+    errors: list[Error] | None = None
+    """A list of error responses.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Pagination(_ResponseModel):
@@ -431,21 +500,33 @@ class Pagination(_ResponseModel):
 class SearchRefinementValue(_ResponseModel):
     """A refinement value with its count in the full filtered result set."""
 
-    display_name: str = _Field(validation_alias="displayName", serialization_alias="displayName")
-    """Human-readable label for the refinement value."""
+    display_name: str | None = _Field(default=None, validation_alias="displayName", serialization_alias="displayName")
+    """Human-readable label for the refinement value.
 
-    count: int
-    """Number of results matching this refinement value."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    value: str
-    """The refinement value to pass back as a filter."""
+    count: int | None = None
+    """Number of results matching this refinement value.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    value: str | None = None
+    """The refinement value to pass back as a filter.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ListActionItemsResponse(_ResponseModel):
     """The response schema for the `listActionItems` operation."""
 
-    action_items: list[ActionItem] = _Field(validation_alias="actionItems", serialization_alias="actionItems")
-    """The action items matching the query, as full `ActionItem` objects."""
+    action_items: list[ActionItem] | None = _Field(default=None, validation_alias="actionItems", serialization_alias="actionItems")
+    """The action items matching the query, as full `ActionItem` objects.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     pagination: Pagination | None = None
     """Pagination details for the response."""
@@ -471,11 +552,17 @@ class DismissActionItemRequest(_RequestModel):
 class DismissActionItemResponse(_ResponseModel):
     """The response schema for the `dismissActionItem` operation."""
 
-    action_item_id: str = _Field(validation_alias="actionItemId", serialization_alias="actionItemId")
-    """The identifier of the dismissed action item."""
+    action_item_id: str | None = _Field(default=None, validation_alias="actionItemId", serialization_alias="actionItemId")
+    """The identifier of the dismissed action item.
 
-    status: list[_OpenEnum[ActionItemStatus]]
-    """The action item's status after dismissal; contains `DISMISSED`."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    status: list[_OpenEnum[ActionItemStatus]] | None = None
+    """The action item's status after dismissal; contains `DISMISSED`.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 ActionItemTypeClassifications: _TypeAlias = list[ActionItemTypeClassification]

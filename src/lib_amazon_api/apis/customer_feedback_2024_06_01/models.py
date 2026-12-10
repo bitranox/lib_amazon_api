@@ -55,23 +55,34 @@ __all__ = [
 class BrowseNodeResponse(_ResponseModel):
     """The response for the `getItemBrowseNode` operation."""
 
-    browse_node_id: str = _Field(validation_alias="browseNodeId", serialization_alias="browseNodeId")
+    browse_node_id: str | None = _Field(default=None, validation_alias="browseNodeId", serialization_alias="browseNodeId")
     """A browse node id is the unique identifier of a given browse node. A browse node is a location in a browse tree that is used for navigation, product
     classification, and website content.
+
+    Required in the model; None when an answer leaves it out.
     """
 
-    display_name: str = _Field(validation_alias="displayName", serialization_alias="displayName")
-    """The display name of the browse node as visible on the Amazon retail website."""
+    display_name: str | None = _Field(default=None, validation_alias="displayName", serialization_alias="displayName")
+    """The display name of the browse node as visible on the Amazon retail website.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class DateRange(_ResponseModel):
     """A date range."""
 
-    start_date: _dt.datetime = _Field(validation_alias="startDate", serialization_alias="startDate")
-    """The start date of the date range in ISO-8601 date/time format."""
+    start_date: _dt.datetime | None = _Field(default=None, validation_alias="startDate", serialization_alias="startDate")
+    """The start date of the date range in ISO-8601 date/time format.
 
-    end_date: _dt.datetime = _Field(validation_alias="endDate", serialization_alias="endDate")
-    """The end date of the date range in ISO-8601 date/time format."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    end_date: _dt.datetime | None = _Field(default=None, validation_alias="endDate", serialization_alias="endDate")
+    """The end date of the date range in ISO-8601 date/time format.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ItemReviewTopicMetrics(_ResponseModel):
@@ -92,15 +103,21 @@ class ItemReviewTopicMetrics(_ResponseModel):
 class BrowseNodeOccurrence(_ResponseModel):
     """The browse node review trend occurrence metrics."""
 
-    all_products: float = _Field(validation_alias="allProducts", serialization_alias="allProducts")
-    """The percentage of reviews of products in the browse node that mention a topic."""
+    all_products: float | None = _Field(default=None, validation_alias="allProducts", serialization_alias="allProducts")
+    """The percentage of reviews of products in the browse node that mention a topic.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class BrowseNodeStarRatingImpact(_ResponseModel):
     """The effects of a topic on a browse node's star rating."""
 
-    all_products: float = _Field(validation_alias="allProducts", serialization_alias="allProducts")
-    """The effect of the topic on the star rating for all products in this browse node. This value can be positive or negative."""
+    all_products: float | None = _Field(default=None, validation_alias="allProducts", serialization_alias="allProducts")
+    """The effect of the topic on the star rating for all products in this browse node. This value can be positive or negative.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ItemReviewBrowseNodeMetrics(_ResponseModel):
@@ -120,11 +137,17 @@ class ItemReviewBrowseNodeMetrics(_ResponseModel):
 class ChildAsinMentionMetrics(_ResponseModel):
     """The child ASIN review topic mention metrics."""
 
-    asin: str
-    """The child ASIN of the requested item."""
+    asin: str | None = None
+    """The child ASIN of the requested item.
 
-    number_of_mentions: int = _Field(validation_alias="numberOfMentions", serialization_alias="numberOfMentions")
-    """The number of times reviews of the child ASIN mention the topic."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    number_of_mentions: int | None = _Field(default=None, validation_alias="numberOfMentions", serialization_alias="numberOfMentions")
+    """The number of times reviews of the child ASIN mention the topic.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ChildAsinMetrics(_ResponseModel):
@@ -144,21 +167,33 @@ class ChildAsinMetrics(_ResponseModel):
 class ItemReviewSubtopicMetrics(_ResponseModel):
     """The item review subtopic metrics."""
 
-    number_of_mentions: int = _Field(validation_alias="numberOfMentions", serialization_alias="numberOfMentions")
-    """The number of times that reviews mention the subtopic."""
+    number_of_mentions: int | None = _Field(default=None, validation_alias="numberOfMentions", serialization_alias="numberOfMentions")
+    """The number of times that reviews mention the subtopic.
 
-    occurrence_percentage: float = _Field(validation_alias="occurrencePercentage", serialization_alias="occurrencePercentage")
-    """The percentage of reviews that mention the subtopic."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    occurrence_percentage: float | None = _Field(default=None, validation_alias="occurrencePercentage", serialization_alias="occurrencePercentage")
+    """The percentage of reviews that mention the subtopic.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ItemReviewSubtopic(_ResponseModel):
     """Details of the subtopic for an item review topic."""
 
-    subtopic: str
-    """The name of the subtopic."""
+    subtopic: str | None = None
+    """The name of the subtopic.
 
-    metrics: ItemReviewSubtopicMetrics
-    """The subtopic metrics."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    metrics: ItemReviewSubtopicMetrics | None = None
+    """The subtopic metrics.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     review_snippets: list[str] | None = _Field(default=None, validation_alias="reviewSnippets", serialization_alias="reviewSnippets")
     """A list of up to three snippets from reviews that contain the subtopic. This value is `null` if there aren't enough review snippets for the subtopic."""
@@ -167,11 +202,17 @@ class ItemReviewSubtopic(_ResponseModel):
 class ItemReviewTopic(_ResponseModel):
     """Details of item review topic."""
 
-    topic: str
-    """The name of the item review topic."""
+    topic: str | None = None
+    """The name of the item review topic.
 
-    asin_metrics: ItemReviewTopicMetrics = _Field(validation_alias="asinMetrics", serialization_alias="asinMetrics")
-    """The ASIN's review topic metrics."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    asin_metrics: ItemReviewTopicMetrics | None = _Field(default=None, validation_alias="asinMetrics", serialization_alias="asinMetrics")
+    """The ASIN's review topic metrics.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     parent_asin_metrics: ItemReviewTopicMetrics | None = _Field(default=None, validation_alias="parentAsinMetrics", serialization_alias="parentAsinMetrics")
     """The parent ASIN's review topic metrics. This value is `null` if there isn't enough topic data for the parent ASIN."""
@@ -216,50 +257,87 @@ class ItemReviewTopics(_ResponseModel):
 class ItemReviewTopicsResponse(_ResponseModel):
     """The response for the `getItemReviewTopics` operation."""
 
-    asin: str
-    """The requested ASIN. The Amazon Standard Identification Number (ASIN) is the unique identifier of a product within a marketplace."""
+    asin: str | None = None
+    """The requested ASIN. The Amazon Standard Identification Number (ASIN) is the unique identifier of a product within a marketplace.
 
-    item_name: str = _Field(validation_alias="itemName", serialization_alias="itemName")
-    """The product title of the requested ASIN."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    marketplace_id: str = _Field(validation_alias="marketplaceId", serialization_alias="marketplaceId")
-    """The requested marketplace id."""
+    item_name: str | None = _Field(default=None, validation_alias="itemName", serialization_alias="itemName")
+    """The product title of the requested ASIN.
 
-    country_code: str = _Field(validation_alias="countryCode", serialization_alias="countryCode")
-    """The two digit country code of the requested marketplace id, in ISO 3166-1 alpha-2 format."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    date_range: DateRange = _Field(validation_alias="dateRange", serialization_alias="dateRange")
-    """The date range of the item review topics."""
+    marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
+    """The requested marketplace id.
 
-    topics: ItemReviewTopics
-    """The item review topics for the requested ASIN."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    country_code: str | None = _Field(default=None, validation_alias="countryCode", serialization_alias="countryCode")
+    """The two digit country code of the requested marketplace id, in ISO 3166-1 alpha-2 format.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    date_range: DateRange | None = _Field(default=None, validation_alias="dateRange", serialization_alias="dateRange")
+    """The date range of the item review topics.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    topics: ItemReviewTopics | None = None
+    """The item review topics for the requested ASIN.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class BrowseNodeReviewSubtopicMetrics(_ResponseModel):
     """The browse node review subtopic metrics."""
 
-    occurrence_percentage: float = _Field(validation_alias="occurrencePercentage", serialization_alias="occurrencePercentage")
-    """The percentage of reviews that mention the subtopic."""
+    occurrence_percentage: float | None = _Field(default=None, validation_alias="occurrencePercentage", serialization_alias="occurrencePercentage")
+    """The percentage of reviews that mention the subtopic.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class BrowseNodeAllOccurrence(_ResponseModel):
     """The browse node review occurrence metrics."""
 
-    top_twenty_five_percent_products: float = _Field(validation_alias="topTwentyFivePercentProducts", serialization_alias="topTwentyFivePercentProducts")
-    """The percentage of reviews of the top 25 percent of products in the browse node that mention the topic."""
+    top_twenty_five_percent_products: float | None = _Field(
+        default=None, validation_alias="topTwentyFivePercentProducts", serialization_alias="topTwentyFivePercentProducts"
+    )
+    """The percentage of reviews of the top 25 percent of products in the browse node that mention the topic.
 
-    all_products: float = _Field(validation_alias="allProducts", serialization_alias="allProducts")
-    """The percentage of reviews of products in the browse node that mention the topic."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    all_products: float | None = _Field(default=None, validation_alias="allProducts", serialization_alias="allProducts")
+    """The percentage of reviews of products in the browse node that mention the topic.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class BrowseNodeAllStarRatingImpact(_ResponseModel):
     """The effects of a topic on the star ratings in a browse node."""
 
-    top_twenty_five_percent_products: float = _Field(validation_alias="topTwentyFivePercentProducts", serialization_alias="topTwentyFivePercentProducts")
-    """The effect of the topic on the star rating of the top 25 percent of products in the browse node. This value can be positive or negative."""
+    top_twenty_five_percent_products: float | None = _Field(
+        default=None, validation_alias="topTwentyFivePercentProducts", serialization_alias="topTwentyFivePercentProducts"
+    )
+    """The effect of the topic on the star rating of the top 25 percent of products in the browse node. This value can be positive or negative.
 
-    all_products: float = _Field(validation_alias="allProducts", serialization_alias="allProducts")
-    """The effect of the topic on the star rating of all products in the browse node. This value can be positive or negative."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    all_products: float | None = _Field(default=None, validation_alias="allProducts", serialization_alias="allProducts")
+    """The effect of the topic on the star rating of all products in the browse node. This value can be positive or negative.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class BrowseNodeReviewTopicMetrics(_ResponseModel):
@@ -277,11 +355,17 @@ class BrowseNodeReviewTopicMetrics(_ResponseModel):
 class BrowseNodeSubtopic(_ResponseModel):
     """The browse node review subtopic."""
 
-    subtopic: str
-    """The name of the browse node review subtopic."""
+    subtopic: str | None = None
+    """The name of the browse node review subtopic.
 
-    metrics: BrowseNodeReviewSubtopicMetrics
-    """The browse node review subtopic metrics."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    metrics: BrowseNodeReviewSubtopicMetrics | None = None
+    """The browse node review subtopic metrics.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     review_snippets: list[str] | None = _Field(default=None, validation_alias="reviewSnippets", serialization_alias="reviewSnippets")
     """A list of up to three snippets from reviews that contain the topic. This value is `null` if there aren't enough review snippets for the subtopic."""
@@ -290,11 +374,19 @@ class BrowseNodeSubtopic(_ResponseModel):
 class BrowseNodeReviewTopic(_ResponseModel):
     """The browse node review topic."""
 
-    topic: str
-    """The name browse node review topic."""
+    topic: str | None = None
+    """The name browse node review topic.
 
-    browse_node_metrics: BrowseNodeReviewTopicMetrics = _Field(validation_alias="browseNodeMetrics", serialization_alias="browseNodeMetrics")
-    """The percentage of browse node reviews that mention the topic, and the effect the topic has on the star rating."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    browse_node_metrics: BrowseNodeReviewTopicMetrics | None = _Field(
+        default=None, validation_alias="browseNodeMetrics", serialization_alias="browseNodeMetrics"
+    )
+    """The percentage of browse node reviews that mention the topic, and the effect the topic has on the star rating.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     review_snippets: list[str] | None = _Field(default=None, validation_alias="reviewSnippets", serialization_alias="reviewSnippets")
     """A list of up to three snippets from reviews that contain the topic. This value is `null` if there aren't enough review snippets for the topic."""
@@ -328,47 +420,79 @@ class BrowseNodeReviewTopics(_ResponseModel):
 class BrowseNodeReviewTopicsResponse(_ResponseModel):
     """The response for the `getBrowseNodeReviewTopics` operation."""
 
-    browse_node_id: str = _Field(validation_alias="browseNodeId", serialization_alias="browseNodeId")
-    """The requested browse node id. A browse node id is the unique identifier of a given browse node."""
+    browse_node_id: str | None = _Field(default=None, validation_alias="browseNodeId", serialization_alias="browseNodeId")
+    """The requested browse node id. A browse node id is the unique identifier of a given browse node.
 
-    display_name: str = _Field(validation_alias="displayName", serialization_alias="displayName")
-    """The display name of the requested browse node id. The display name of the browse node as visible on the Amazon retail website."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    marketplace_id: str = _Field(validation_alias="marketplaceId", serialization_alias="marketplaceId")
-    """The requested marketplace id."""
+    display_name: str | None = _Field(default=None, validation_alias="displayName", serialization_alias="displayName")
+    """The display name of the requested browse node id. The display name of the browse node as visible on the Amazon retail website.
 
-    country_code: str = _Field(validation_alias="countryCode", serialization_alias="countryCode")
-    """The two digit country code of requested marketplace id, in ISO 3166-1 alpha-2 format."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    date_range: DateRange = _Field(validation_alias="dateRange", serialization_alias="dateRange")
-    """The range of dates in which the reviews were made."""
+    marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
+    """The requested marketplace id.
 
-    topics: BrowseNodeReviewTopics
-    """The most positive and most negative topics for all items in the browse node."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    country_code: str | None = _Field(default=None, validation_alias="countryCode", serialization_alias="countryCode")
+    """The two digit country code of requested marketplace id, in ISO 3166-1 alpha-2 format.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    date_range: DateRange | None = _Field(default=None, validation_alias="dateRange", serialization_alias="dateRange")
+    """The range of dates in which the reviews were made.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    topics: BrowseNodeReviewTopics | None = None
+    """The most positive and most negative topics for all items in the browse node.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ReviewTrendMetrics(_ResponseModel):
     """The item review trend metrics."""
 
-    occurrence_percentage: float = _Field(validation_alias="occurrencePercentage", serialization_alias="occurrencePercentage")
-    """The percentage of reviews that mention the topic."""
+    occurrence_percentage: float | None = _Field(default=None, validation_alias="occurrencePercentage", serialization_alias="occurrencePercentage")
+    """The percentage of reviews that mention the topic.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class BrowseNodeTrendMetrics(_ResponseModel):
     """A single browse node review or return trend metric."""
 
-    occurrence_percentage: BrowseNodeOccurrence = _Field(validation_alias="occurrencePercentage", serialization_alias="occurrencePercentage")
-    """The percentage of feedback that mentions the topic."""
+    occurrence_percentage: BrowseNodeOccurrence | None = _Field(
+        default=None, validation_alias="occurrencePercentage", serialization_alias="occurrencePercentage"
+    )
+    """The percentage of feedback that mentions the topic.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ItemReviewTrendPoint(_ResponseModel):
     """The review metrics for a certain month."""
 
-    date_range: DateRange = _Field(validation_alias="dateRange", serialization_alias="dateRange")
-    """The date range of the item review trend metric."""
+    date_range: DateRange | None = _Field(default=None, validation_alias="dateRange", serialization_alias="dateRange")
+    """The date range of the item review trend metric.
 
-    asin_metrics: ReviewTrendMetrics = _Field(validation_alias="asinMetrics", serialization_alias="asinMetrics")
-    """The ASIN's review trend metrics."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    asin_metrics: ReviewTrendMetrics | None = _Field(default=None, validation_alias="asinMetrics", serialization_alias="asinMetrics")
+    """The ASIN's review trend metrics.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     parent_asin_metrics: ReviewTrendMetrics | None = _Field(default=None, validation_alias="parentAsinMetrics", serialization_alias="parentAsinMetrics")
     """The parent ASIN's review trend metrics. This value is `null` if there isn't enough topic data for the parent ASIN."""
@@ -380,11 +504,17 @@ class ItemReviewTrendPoint(_ResponseModel):
 class ItemReviewTrend(_ResponseModel):
     """The trend of review topic metrics for the requested item."""
 
-    topic: str
-    """The name of the item review topic."""
+    topic: str | None = None
+    """The name of the item review topic.
 
-    trend_metrics: list[ItemReviewTrendPoint] = _Field(validation_alias="trendMetrics", serialization_alias="trendMetrics")
-    """The item's review trend metrics for the past six months."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    trend_metrics: list[ItemReviewTrendPoint] | None = _Field(default=None, validation_alias="trendMetrics", serialization_alias="trendMetrics")
+    """The item's review trend metrics for the past six months.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ItemReviewTrends(_ResponseModel):
@@ -408,50 +538,87 @@ class ItemReviewTrends(_ResponseModel):
 class ItemReviewTrendsResponse(_ResponseModel):
     """The response for the `getItemReviewTrends` operation."""
 
-    asin: str
-    """The requested ASIN. The Amazon Standard Identification Number (ASIN) is the unique identifier of a product within a marketplace."""
+    asin: str | None = None
+    """The requested ASIN. The Amazon Standard Identification Number (ASIN) is the unique identifier of a product within a marketplace.
 
-    item_name: str = _Field(validation_alias="itemName", serialization_alias="itemName")
-    """The product title of the requested ASIN."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    marketplace_id: str = _Field(validation_alias="marketplaceId", serialization_alias="marketplaceId")
-    """The requested marketplace id."""
+    item_name: str | None = _Field(default=None, validation_alias="itemName", serialization_alias="itemName")
+    """The product title of the requested ASIN.
 
-    country_code: str = _Field(validation_alias="countryCode", serialization_alias="countryCode")
-    """The two digit country code of the requested marketplace id, in ISO 3166-1 alpha-2 format."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    date_range: DateRange = _Field(validation_alias="dateRange", serialization_alias="dateRange")
-    """The range of dates in which the reviews were made."""
+    marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
+    """The requested marketplace id.
 
-    review_trends: ItemReviewTrends = _Field(validation_alias="reviewTrends", serialization_alias="reviewTrends")
-    """The item review trends."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    country_code: str | None = _Field(default=None, validation_alias="countryCode", serialization_alias="countryCode")
+    """The two digit country code of the requested marketplace id, in ISO 3166-1 alpha-2 format.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    date_range: DateRange | None = _Field(default=None, validation_alias="dateRange", serialization_alias="dateRange")
+    """The range of dates in which the reviews were made.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    review_trends: ItemReviewTrends | None = _Field(default=None, validation_alias="reviewTrends", serialization_alias="reviewTrends")
+    """The item review trends.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class BrowseNodeReviewTrendMetrics(_ResponseModel):
     """The browse node review topic metrics."""
 
-    occurrence_percentage: BrowseNodeAllOccurrence = _Field(validation_alias="occurrencePercentage", serialization_alias="occurrencePercentage")
-    """The percent of reviews that mention the topic."""
+    occurrence_percentage: BrowseNodeAllOccurrence | None = _Field(
+        default=None, validation_alias="occurrencePercentage", serialization_alias="occurrencePercentage"
+    )
+    """The percent of reviews that mention the topic.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class BrowseNodeReviewTrendPoint(_ResponseModel):
     """The browse node's review metrics for a certain month."""
 
-    date_range: DateRange = _Field(validation_alias="dateRange", serialization_alias="dateRange")
-    """The date range of the browse node review trend metric."""
+    date_range: DateRange | None = _Field(default=None, validation_alias="dateRange", serialization_alias="dateRange")
+    """The date range of the browse node review trend metric.
 
-    browse_node_metrics: BrowseNodeReviewTrendMetrics = _Field(validation_alias="browseNodeMetrics", serialization_alias="browseNodeMetrics")
-    """The browse node review trend metrics."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    browse_node_metrics: BrowseNodeReviewTrendMetrics | None = _Field(
+        default=None, validation_alias="browseNodeMetrics", serialization_alias="browseNodeMetrics"
+    )
+    """The browse node review trend metrics.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class BrowseNodeReviewTrend(_ResponseModel):
     """The trend of review topic metrics for all items in the requested browse node."""
 
-    topic: str
-    """The name of the topic."""
+    topic: str | None = None
+    """The name of the topic.
 
-    trend_metrics: list[BrowseNodeReviewTrendPoint] = _Field(validation_alias="trendMetrics", serialization_alias="trendMetrics")
-    """The browse node's review trend metrics for the past six months."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    trend_metrics: list[BrowseNodeReviewTrendPoint] | None = _Field(default=None, validation_alias="trendMetrics", serialization_alias="trendMetrics")
+    """The browse node's review trend metrics for the past six months.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class BrowseNodeReviewTrends(_ResponseModel):
@@ -475,107 +642,185 @@ class BrowseNodeReviewTrends(_ResponseModel):
 class BrowseNodeReviewTrendsResponse(_ResponseModel):
     """The response for the `getBrowseNodeReviewTrends` operation."""
 
-    browse_node_id: str = _Field(validation_alias="browseNodeId", serialization_alias="browseNodeId")
-    """The requested browse node id. A browse node id is the unique identifier of a given browse node."""
+    browse_node_id: str | None = _Field(default=None, validation_alias="browseNodeId", serialization_alias="browseNodeId")
+    """The requested browse node id. A browse node id is the unique identifier of a given browse node.
 
-    display_name: str = _Field(validation_alias="displayName", serialization_alias="displayName")
-    """The display name of the requested browse node id. The display name of the browse node as visible on the Amazon retail website."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    marketplace_id: str = _Field(validation_alias="marketplaceId", serialization_alias="marketplaceId")
-    """The requested marketplace id."""
+    display_name: str | None = _Field(default=None, validation_alias="displayName", serialization_alias="displayName")
+    """The display name of the requested browse node id. The display name of the browse node as visible on the Amazon retail website.
 
-    country_code: str = _Field(validation_alias="countryCode", serialization_alias="countryCode")
-    """The two digit country code of requested marketplace id, in ISO 3166-1 alpha-2 format."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    date_range: DateRange = _Field(validation_alias="dateRange", serialization_alias="dateRange")
-    """The range of dates during which the reviews were made."""
+    marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
+    """The requested marketplace id.
 
-    review_trends: BrowseNodeReviewTrends = _Field(validation_alias="reviewTrends", serialization_alias="reviewTrends")
-    """Browse Node review trends."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    country_code: str | None = _Field(default=None, validation_alias="countryCode", serialization_alias="countryCode")
+    """The two digit country code of requested marketplace id, in ISO 3166-1 alpha-2 format.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    date_range: DateRange | None = _Field(default=None, validation_alias="dateRange", serialization_alias="dateRange")
+    """The range of dates during which the reviews were made.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    review_trends: BrowseNodeReviewTrends | None = _Field(default=None, validation_alias="reviewTrends", serialization_alias="reviewTrends")
+    """Browse Node review trends.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class BrowseNodeReturnTopics(_ResponseModel):
     """Topics from returns for all items in a browse node."""
 
-    topic: str
-    """The name of the return feedback topic ."""
+    topic: str | None = None
+    """The name of the return feedback topic .
 
-    browse_node_metrics: BrowseNodeTrendMetrics = _Field(validation_alias="browseNodeMetrics", serialization_alias="browseNodeMetrics")
-    """The browse node return topic metrics."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    browse_node_metrics: BrowseNodeTrendMetrics | None = _Field(default=None, validation_alias="browseNodeMetrics", serialization_alias="browseNodeMetrics")
+    """The browse node return topic metrics.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class BrowseNodeReturnTopicsResponse(_ResponseModel):
     """The response for the `getBrowseNodeReturnTopics` operation."""
 
-    browse_node_id: str = _Field(validation_alias="browseNodeId", serialization_alias="browseNodeId")
-    """The requested browse node id. A browse node id is the unique identifier of a given browse node."""
+    browse_node_id: str | None = _Field(default=None, validation_alias="browseNodeId", serialization_alias="browseNodeId")
+    """The requested browse node id. A browse node id is the unique identifier of a given browse node.
 
-    display_name: str = _Field(validation_alias="displayName", serialization_alias="displayName")
-    """The display name of the browse node, as visible on the Amazon retail website."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    marketplace_id: str = _Field(validation_alias="marketplaceId", serialization_alias="marketplaceId")
-    """The requested marketplace id."""
+    display_name: str | None = _Field(default=None, validation_alias="displayName", serialization_alias="displayName")
+    """The display name of the browse node, as visible on the Amazon retail website.
 
-    country_code: str = _Field(validation_alias="countryCode", serialization_alias="countryCode")
-    """The two digit country code of requested marketplace id, in ISO 3166-1 alpha-2 format."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    date_range: DateRange = _Field(validation_alias="dateRange", serialization_alias="dateRange")
-    """The range of dates during which the returns were made."""
+    marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
+    """The requested marketplace id.
 
-    topics: list[BrowseNodeReturnTopics]
-    """The list of browse node return topics."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    country_code: str | None = _Field(default=None, validation_alias="countryCode", serialization_alias="countryCode")
+    """The two digit country code of requested marketplace id, in ISO 3166-1 alpha-2 format.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    date_range: DateRange | None = _Field(default=None, validation_alias="dateRange", serialization_alias="dateRange")
+    """The range of dates during which the returns were made.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    topics: list[BrowseNodeReturnTopics] | None = None
+    """The list of browse node return topics.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class BrowseNodeReturnTrendPoint(_ResponseModel):
     """The return metrics for a certain month."""
 
-    date_range: DateRange = _Field(validation_alias="dateRange", serialization_alias="dateRange")
-    """The range of dates during which the returns were made."""
+    date_range: DateRange | None = _Field(default=None, validation_alias="dateRange", serialization_alias="dateRange")
+    """The range of dates during which the returns were made.
 
-    browse_node_metrics: BrowseNodeTrendMetrics = _Field(validation_alias="browseNodeMetrics", serialization_alias="browseNodeMetrics")
-    """The browse node return metrics."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    browse_node_metrics: BrowseNodeTrendMetrics | None = _Field(default=None, validation_alias="browseNodeMetrics", serialization_alias="browseNodeMetrics")
+    """The browse node return metrics.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class BrowseNodeReturnTrend(_ResponseModel):
     """The trend of return topic metrics for all items in the requested browse node."""
 
-    topic: str
-    """The name of the topic."""
+    topic: str | None = None
+    """The name of the topic.
 
-    trend_metrics: list[BrowseNodeReturnTrendPoint] = _Field(validation_alias="trendMetrics", serialization_alias="trendMetrics")
-    """The browse node return trend metrics."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    trend_metrics: list[BrowseNodeReturnTrendPoint] | None = _Field(default=None, validation_alias="trendMetrics", serialization_alias="trendMetrics")
+    """The browse node return trend metrics.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class BrowseNodeReturnTrendsResponse(_ResponseModel):
     """The response for the `getBrowseNodeReturnTrends` operation."""
 
-    browse_node_id: str = _Field(validation_alias="browseNodeId", serialization_alias="browseNodeId")
-    """The requested browse node id. A browse node id is the unique identifier of a given browse node."""
+    browse_node_id: str | None = _Field(default=None, validation_alias="browseNodeId", serialization_alias="browseNodeId")
+    """The requested browse node id. A browse node id is the unique identifier of a given browse node.
 
-    display_name: str = _Field(validation_alias="displayName", serialization_alias="displayName")
-    """The display name of the browse node, as visible on the Amazon retail website."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    marketplace_id: str = _Field(validation_alias="marketplaceId", serialization_alias="marketplaceId")
-    """The requested marketplace id."""
+    display_name: str | None = _Field(default=None, validation_alias="displayName", serialization_alias="displayName")
+    """The display name of the browse node, as visible on the Amazon retail website.
 
-    country_code: str = _Field(validation_alias="countryCode", serialization_alias="countryCode")
-    """The two digit country code of requested marketplace id, in ISO 3166-1 alpha-2 format."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    date_range: DateRange = _Field(validation_alias="dateRange", serialization_alias="dateRange")
-    """The range of dates during which the returns were made."""
+    marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
+    """The requested marketplace id.
 
-    return_trends: list[BrowseNodeReturnTrend] = _Field(validation_alias="returnTrends", serialization_alias="returnTrends")
-    """The browse node return trends."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    country_code: str | None = _Field(default=None, validation_alias="countryCode", serialization_alias="countryCode")
+    """The two digit country code of requested marketplace id, in ISO 3166-1 alpha-2 format.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    date_range: DateRange | None = _Field(default=None, validation_alias="dateRange", serialization_alias="dateRange")
+    """The range of dates during which the returns were made.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    return_trends: list[BrowseNodeReturnTrend] | None = _Field(default=None, validation_alias="returnTrends", serialization_alias="returnTrends")
+    """The browse node return trends.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
-    code: str
-    """An error code that identifies the type of error that occurred."""
+    code: str | None = None
+    """An error code that identifies the type of error that occurred.
 
-    message: str
-    """A message that describes the error condition."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    message: str | None = None
+    """A message that describes the error condition.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     details: str | None = None
     """Additional details that can help the caller understand or fix the issue."""
@@ -584,5 +829,8 @@ class Error(_ResponseModel):
 class ErrorList(_ResponseModel):
     """A list of error responses returned when a request is unsuccessful."""
 
-    errors: list[Error]
-    """List of errors."""
+    errors: list[Error] | None = None
+    """List of errors.
+
+    Required in the model; None when an answer leaves it out.
+    """

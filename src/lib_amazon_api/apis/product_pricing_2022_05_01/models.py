@@ -326,13 +326,18 @@ class GetFeaturedOfferExpectedPriceBatchRequest(_RequestModel):
 class FeaturedOfferExpectedPriceRequestParams(_ResponseModel):
     """The parameters for an individual request."""
 
-    marketplace_id: str = _Field(validation_alias="marketplaceId", serialization_alias="marketplaceId")
+    marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
     """The `MarketplaceID` is the globally unique identifier of an Amazon store. To find the ID for your Amazon store, refer to [Amazon store
     IDs](https://developer-docs.amazon.com/sp-api/docs/marketplace-ids).
+
+    Required in the model; None when an answer leaves it out.
     """
 
-    sku: str
-    """The seller SKU of the item."""
+    sku: str | None = None
+    """The seller SKU of the item.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     segment: Segment | None = None
     """Input segment for featured offer expected price. The segment contains the location information for which featured offer expected price is requested."""
@@ -353,8 +358,11 @@ class HttpStatusLine(_ResponseModel):
 class OfferIdentifier(_ResponseModel):
     """Identifies an offer from a particular seller for a specified ASIN."""
 
-    marketplace_id: str = _Field(validation_alias="marketplaceId", serialization_alias="marketplaceId")
-    """An Amazon store identifier."""
+    marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
+    """An Amazon store identifier.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     seller_id: str | None = _Field(default=None, validation_alias="sellerId", serialization_alias="sellerId")
     """The seller identifier for the offer."""
@@ -362,8 +370,11 @@ class OfferIdentifier(_ResponseModel):
     sku: str | None = None
     """The seller SKU of the item. This will only be present for the target offer, which belongs to the requesting seller."""
 
-    asin: str
-    """The Amazon identifier for the item."""
+    asin: str | None = None
+    """The Amazon identifier for the item.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     fulfillment_type: _OpenEnum[FulfillmentType] | None = _Field(default=None, validation_alias="fulfillmentType", serialization_alias="fulfillmentType")
     """The fulfillment type for the offer."""
@@ -392,8 +403,11 @@ class Points(_ResponseModel):
 class FeaturedOfferExpectedPrice(_ResponseModel):
     """The item price at or below which the target offer may be featured."""
 
-    listing_price: MoneyType = _Field(validation_alias="listingPrice", serialization_alias="listingPrice")
-    """A computed listing price at or below which a seller can expect to become the featured offer (before applicable promotions)."""
+    listing_price: MoneyType | None = _Field(default=None, validation_alias="listingPrice", serialization_alias="listingPrice")
+    """A computed listing price at or below which a seller can expect to become the featured offer (before applicable promotions).
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     points: Points | None = None
     """The number of Amazon Points that are offered with the purchase of an item and the monetary value of these points."""
@@ -402,8 +416,11 @@ class FeaturedOfferExpectedPrice(_ResponseModel):
 class Price(_ResponseModel):
     """The schema for item's price information, including listing price, shipping price, and Amazon Points."""
 
-    listing_price: MoneyType = _Field(validation_alias="listingPrice", serialization_alias="listingPrice")
-    """The listing price for the item, excluding any promotions."""
+    listing_price: MoneyType | None = _Field(default=None, validation_alias="listingPrice", serialization_alias="listingPrice")
+    """The listing price for the item, excluding any promotions.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     shipping_price: MoneyType | None = _Field(default=None, validation_alias="shippingPrice", serialization_alias="shippingPrice")
     """The shipping cost of the product. Note that the shipping cost is not always available."""
@@ -415,8 +432,11 @@ class Price(_ResponseModel):
 class FeaturedOffer(_ResponseModel):
     """Schema for `currentFeaturedOffer` or `competingFeaturedOffer`."""
 
-    offer_identifier: OfferIdentifier = _Field(validation_alias="offerIdentifier", serialization_alias="offerIdentifier")
-    """An offer identifier used to identify the merchant of the featured offer. Since this may not belong to the requester, the SKU field is omitted."""
+    offer_identifier: OfferIdentifier | None = _Field(default=None, validation_alias="offerIdentifier", serialization_alias="offerIdentifier")
+    """An offer identifier used to identify the merchant of the featured offer. Since this may not belong to the requester, the SKU field is omitted.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     condition: _OpenEnum[Condition] | None = None
     """The item condition."""
@@ -433,9 +453,11 @@ class FeaturedOfferExpectedPriceResult(_ResponseModel):
     )
     """The item price at or below which the target offer may be featured."""
 
-    result_status: str = _Field(validation_alias="resultStatus", serialization_alias="resultStatus")
+    result_status: str | None = _Field(default=None, validation_alias="resultStatus", serialization_alias="resultStatus")
     """The status of the FOEP computation. Possible values include `VALID_FOEP`, `NO_COMPETING_OFFER`, `OFFER_NOT_ELIGIBLE`, `OFFER_NOT_FOUND`, and
     `ASIN_NOT_ELIGIBLE`. Additional values might be added in the future.
+
+    Required in the model; None when an answer leaves it out.
     """
 
     competing_featured_offer: FeaturedOffer | None = _Field(
@@ -454,11 +476,17 @@ class FeaturedOfferExpectedPriceResult(_ResponseModel):
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
-    code: str
-    """An error code that identifies the type of error that occurred."""
+    code: str | None = None
+    """An error code that identifies the type of error that occurred.
 
-    message: str
-    """A message that describes the error condition."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    message: str | None = None
+    """A message that describes the error condition.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     details: str | None = None
     """Additional details that can help the caller understand or fix the issue."""
@@ -482,16 +510,24 @@ class FeaturedOfferExpectedPriceResponseBody(_ResponseModel):
 class FeaturedOfferExpectedPriceResponse(_ResponseModel):
     """Schema for an individual FOEP response."""
 
-    headers: dict[str, str]
-    """A mapping of additional HTTP headers to send or receive for an individual request within a batch."""
+    headers: dict[str, str] | None = None
+    """A mapping of additional HTTP headers to send or receive for an individual request within a batch.
 
-    status: HttpStatusLine
-    """The HTTP status line associated with the response for an individual request within a batch. For more information, refer to [RFC
-    2616](https://www.w3.org/Protocols/rfc2616/rfc2616-sec6.html).
+    Required in the model; None when an answer leaves it out.
     """
 
-    request: FeaturedOfferExpectedPriceRequestParams
-    """Use these request parameters to map the response back to the request."""
+    status: HttpStatusLine | None = None
+    """The HTTP status line associated with the response for an individual request within a batch. For more information, refer to [RFC
+    2616](https://www.w3.org/Protocols/rfc2616/rfc2616-sec6.html).
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    request: FeaturedOfferExpectedPriceRequestParams | None = None
+    """Use these request parameters to map the response back to the request.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     body: FeaturedOfferExpectedPriceResponseBody | None = None
     """The FOEP response data for a requested SKU."""
@@ -507,14 +543,18 @@ class GetFeaturedOfferExpectedPriceBatchResponse(_ResponseModel):
 class LowestPricedOffersInput(_ResponseModel):
     """The input required for building `LowestPricedOffers` data in the response."""
 
-    item_condition: _OpenEnum[Condition] = _Field(validation_alias="itemCondition", serialization_alias="itemCondition")
+    item_condition: _OpenEnum[Condition] | None = _Field(default=None, validation_alias="itemCondition", serialization_alias="itemCondition")
     """The input parameter specifies the `itemCondition` of the offer that is requested for `LowestPricedOffers`. `New` is the default value for
     `itemCondition`.
+
+    Required in the model; None when an answer leaves it out.
     """
 
-    offer_type: _OpenEnum[LowestPricedOffersInputOfferType] = _Field(validation_alias="offerType", serialization_alias="offerType")
+    offer_type: _OpenEnum[LowestPricedOffersInputOfferType] | None = _Field(default=None, validation_alias="offerType", serialization_alias="offerType")
     """The input parameter specifies the type of offers requested for `LowestPricedOffers`. This applies to `Consumer` and `Business` offers. `Consumer` is
     the default `offerType`.
+
+    Required in the model; None when an answer leaves it out.
     """
 
 
@@ -556,18 +596,29 @@ class CompetitiveSummaryBatchRequest(_RequestModel):
 class ShippingOption(_ResponseModel):
     """The shipping option available for the offer."""
 
-    shipping_option_type: _OpenEnum[ShippingOptionShippingOptionType] = _Field(validation_alias="shippingOptionType", serialization_alias="shippingOptionType")
-    """The type of shipping option."""
+    shipping_option_type: _OpenEnum[ShippingOptionShippingOptionType] | None = _Field(
+        default=None, validation_alias="shippingOptionType", serialization_alias="shippingOptionType"
+    )
+    """The type of shipping option.
 
-    price: MoneyType
-    """Shipping price for the offer."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    price: MoneyType | None = None
+    """Shipping price for the offer.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class PrimeDetails(_ResponseModel):
     """Amazon Prime details."""
 
-    eligibility: _OpenEnum[PrimeDetailsEligibility]
-    """Indicates whether the offer is an Amazon Prime offer."""
+    eligibility: _OpenEnum[PrimeDetailsEligibility] | None = None
+    """Indicates whether the offer is an Amazon Prime offer.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class PromotionDiscount(_ResponseModel):
@@ -596,28 +647,38 @@ class PromotionSavings(_ResponseModel):
 class QuantityThreshold(_ResponseModel):
     """Quantity-based purchase conditions for basket building promotions."""
 
-    type_: str = _Field(validation_alias="type", serialization_alias="type")
+    type_: str | None = _Field(default=None, validation_alias="type", serialization_alias="type")
     """Indicates how the quantity requirement is evaluated. Possible values include:
 
     - AT_LEAST: The customer must purchase at least the specified quantity of items to qualify for the benefit.
     - FOR_EACH: The benefit applies for every group of the specified quantity purchased (for example, the discount applies for each set of 2 items
       purchased).
+
+    Required in the model; None when an answer leaves it out.
     """
 
-    quantity: int
-    """Number of items required to meet this purchase condition."""
+    quantity: int | None = None
+    """Number of items required to meet this purchase condition.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class AmountThreshold(_ResponseModel):
     """Amount-based purchase conditions for basket building promotions. Customers must spend a minimum dollar amount."""
 
-    type_: str = _Field(validation_alias="type", serialization_alias="type")
+    type_: str | None = _Field(default=None, validation_alias="type", serialization_alias="type")
     """Indicates how the amount requirement is evaluated. For spend-based conditions, the supported value is AT_LEAST, meaning the customer must spend at
     least the specified dollar amount to qualify.
+
+    Required in the model; None when an answer leaves it out.
     """
 
-    currency: MoneyType
-    """Minimum spend amount customers must meet."""
+    currency: MoneyType | None = None
+    """Minimum spend amount customers must meet.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class PurchaseCondition(_ResponseModel):
@@ -644,11 +705,17 @@ class PurchaseRequirements(_ResponseModel):
 class Promotion(_ResponseModel):
     """A promotion applicable to the offer."""
 
-    promotion_type: str = _Field(validation_alias="promotionType", serialization_alias="promotionType")
-    """The type of promotion, categorized by the customer-facing experience."""
+    promotion_type: str | None = _Field(default=None, validation_alias="promotionType", serialization_alias="promotionType")
+    """The type of promotion, categorized by the customer-facing experience.
 
-    promotion_savings: PromotionSavings = _Field(validation_alias="promotionSavings", serialization_alias="promotionSavings")
-    """The savings applied by the promotion, including discount amount, percentage off, and discounted price."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    promotion_savings: PromotionSavings | None = _Field(default=None, validation_alias="promotionSavings", serialization_alias="promotionSavings")
+    """The savings applied by the promotion, including discount amount, percentage off, and discounted price.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     purchase_requirements: PurchaseRequirements | None = _Field(
         default=None, validation_alias="purchaseRequirements", serialization_alias="purchaseRequirements"
@@ -659,34 +726,52 @@ class Promotion(_ResponseModel):
 class FeaturedOfferSegment(_ResponseModel):
     """Describes the segment in which the offer is featured."""
 
-    customer_membership: _OpenEnum[FeaturedOfferSegmentCustomerMembership] = _Field(
-        validation_alias="customerMembership", serialization_alias="customerMembership"
+    customer_membership: _OpenEnum[FeaturedOfferSegmentCustomerMembership] | None = _Field(
+        default=None, validation_alias="customerMembership", serialization_alias="customerMembership"
     )
-    """The customer membership type that makes up this segment"""
+    """The customer membership type that makes up this segment
 
-    segment_details: SegmentDetails = _Field(validation_alias="segmentDetails", serialization_alias="segmentDetails")
-    """The details about the segment."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    segment_details: SegmentDetails | None = _Field(default=None, validation_alias="segmentDetails", serialization_alias="segmentDetails")
+    """The details about the segment.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class SegmentedFeaturedOffer(_ResponseModel):
     """A product offer with segment information indicating where it's featured."""
 
-    seller_id: str = _Field(validation_alias="sellerId", serialization_alias="sellerId")
-    """The seller identifier for the offer."""
+    seller_id: str | None = _Field(default=None, validation_alias="sellerId", serialization_alias="sellerId")
+    """The seller identifier for the offer.
 
-    condition: _OpenEnum[Condition]
-    """Item Condition."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    condition: _OpenEnum[Condition] | None = None
+    """Item Condition.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     sub_condition: _OpenEnum[SegmentedFeaturedOfferSubCondition] | None = _Field(
         default=None, validation_alias="subCondition", serialization_alias="subCondition"
     )
     """The item subcondition of the offer."""
 
-    fulfillment_type: _OpenEnum[FulfillmentType] = _Field(validation_alias="fulfillmentType", serialization_alias="fulfillmentType")
-    """The fulfillment type for the offer. Possible values are `AFN` (Amazon Fulfillment Network) and `MFN` (Merchant Fulfillment Network)."""
+    fulfillment_type: _OpenEnum[FulfillmentType] | None = _Field(default=None, validation_alias="fulfillmentType", serialization_alias="fulfillmentType")
+    """The fulfillment type for the offer. Possible values are `AFN` (Amazon Fulfillment Network) and `MFN` (Merchant Fulfillment Network).
 
-    listing_price: MoneyType = _Field(validation_alias="listingPrice", serialization_alias="listingPrice")
-    """The offer buying price. This doesn't include shipping, points, or applicable promotions."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    listing_price: MoneyType | None = _Field(default=None, validation_alias="listingPrice", serialization_alias="listingPrice")
+    """The offer buying price. This doesn't include shipping, points, or applicable promotions.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     shipping_options: list[ShippingOption] | None = _Field(default=None, validation_alias="shippingOptions", serialization_alias="shippingOptions")
     """A list of shipping options associated with this offer"""
@@ -702,41 +787,66 @@ class SegmentedFeaturedOffer(_ResponseModel):
     promotions: list[Promotion] | None = None
     """A list of live promotions with this offer"""
 
-    featured_offer_segments: list[FeaturedOfferSegment] = _Field(validation_alias="featuredOfferSegments", serialization_alias="featuredOfferSegments")
-    """The list of segment information in which the offer is featured."""
+    featured_offer_segments: list[FeaturedOfferSegment] | None = _Field(
+        default=None, validation_alias="featuredOfferSegments", serialization_alias="featuredOfferSegments"
+    )
+    """The list of segment information in which the offer is featured.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class FeaturedBuyingOption(_ResponseModel):
     """Describes a featured buying option, which includes a list of segmented featured offers for a particular item condition."""
 
-    buying_option_type: _OpenEnum[FeaturedBuyingOptionBuyingOptionType] = _Field(validation_alias="buyingOptionType", serialization_alias="buyingOptionType")
+    buying_option_type: _OpenEnum[FeaturedBuyingOptionBuyingOptionType] | None = _Field(
+        default=None, validation_alias="buyingOptionType", serialization_alias="buyingOptionType"
+    )
     """The buying option type for the featured offer. `buyingOptionType` represents the buying options that a customer receives on the detail page, such as
     `B2B`, `Fresh`, and `Subscribe n Save`. `buyingOptionType` currently supports `NEW` as a value.
+
+    Required in the model; None when an answer leaves it out.
     """
 
-    segmented_featured_offers: list[SegmentedFeaturedOffer] = _Field(validation_alias="segmentedFeaturedOffers", serialization_alias="segmentedFeaturedOffers")
+    segmented_featured_offers: list[SegmentedFeaturedOffer] | None = _Field(
+        default=None, validation_alias="segmentedFeaturedOffers", serialization_alias="segmentedFeaturedOffers"
+    )
     """A list of segmented featured offers for the current buying option type. A segment can be considered as a group of regional contexts that all have
     the same featured offer. A regional context is a combination of factors such as customer type, region, or postal code and buying option.
+
+    Required in the model; None when an answer leaves it out.
     """
 
 
 class Offer(_ResponseModel):
     """The offer data of a product."""
 
-    seller_id: str = _Field(validation_alias="sellerId", serialization_alias="sellerId")
-    """The seller identifier for the offer."""
+    seller_id: str | None = _Field(default=None, validation_alias="sellerId", serialization_alias="sellerId")
+    """The seller identifier for the offer.
 
-    condition: _OpenEnum[Condition]
-    """Item Condition."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    condition: _OpenEnum[Condition] | None = None
+    """Item Condition.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     sub_condition: _OpenEnum[OfferSubCondition] | None = _Field(default=None, validation_alias="subCondition", serialization_alias="subCondition")
     """The item subcondition of the offer."""
 
-    fulfillment_type: _OpenEnum[FulfillmentType] = _Field(validation_alias="fulfillmentType", serialization_alias="fulfillmentType")
-    """The fulfillment type for the offer. Possible values are `AFN` (Amazon Fulfillment Network) and `MFN` (Merchant Fulfillment Network)."""
+    fulfillment_type: _OpenEnum[FulfillmentType] | None = _Field(default=None, validation_alias="fulfillmentType", serialization_alias="fulfillmentType")
+    """The fulfillment type for the offer. Possible values are `AFN` (Amazon Fulfillment Network) and `MFN` (Merchant Fulfillment Network).
 
-    listing_price: MoneyType = _Field(validation_alias="listingPrice", serialization_alias="listingPrice")
-    """The offer buying price. This doesn't include shipping, points, or applicable promotions."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    listing_price: MoneyType | None = _Field(default=None, validation_alias="listingPrice", serialization_alias="listingPrice")
+    """The offer buying price. This doesn't include shipping, points, or applicable promotions.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     shipping_options: list[ShippingOption] | None = _Field(default=None, validation_alias="shippingOptions", serialization_alias="shippingOptions")
     """A list of shipping options associated with this offer"""
@@ -756,30 +866,46 @@ class Offer(_ResponseModel):
 class LowestPricedOffer(_ResponseModel):
     """Describes the lowest priced offers for the specified item condition and offer type."""
 
-    lowest_priced_offers_input: LowestPricedOffersInput = _Field(validation_alias="lowestPricedOffersInput", serialization_alias="lowestPricedOffersInput")
-    """The filtering criteria that are used to retrieve the lowest priced offers that correspond to the `lowestPricedOffersInputs` request."""
+    lowest_priced_offers_input: LowestPricedOffersInput | None = _Field(
+        default=None, validation_alias="lowestPricedOffersInput", serialization_alias="lowestPricedOffersInput"
+    )
+    """The filtering criteria that are used to retrieve the lowest priced offers that correspond to the `lowestPricedOffersInputs` request.
 
-    offers: list[Offer]
-    """A list of up to 20 lowest priced offers that match the criteria specified in `lowestPricedOffersInput`."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    offers: list[Offer] | None = None
+    """A list of up to 20 lowest priced offers that match the criteria specified in `lowestPricedOffersInput`.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ReferencePrice(_ResponseModel):
     """The reference price for the specified ASIN `marketplaceId` combination."""
 
-    name: str
+    name: str | None = None
     """Reference price type (e.g., `CompetitivePriceThreshold`, `WasPrice`, `CompetitivePrice`). For definitions, refer to the [Product Pricing API Use
     Case Guide](https://developer-docs.amazon.com/sp-api/docs/product-pricing-api).
+
+    Required in the model; None when an answer leaves it out.
     """
 
-    price: MoneyType
-    """The reference price for the ASIN `marketplaceId` combination."""
+    price: MoneyType | None = None
+    """The reference price for the ASIN `marketplaceId` combination.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Item(_ResponseModel):
     """A similar item for the specified ASIN `marketplaceId` combination."""
 
-    asin: str
-    """The Amazon identifier for the item."""
+    asin: str | None = None
+    """The Amazon identifier for the item.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class SimilarItems(_ResponseModel):
@@ -792,11 +918,17 @@ class SimilarItems(_ResponseModel):
 class CompetitiveSummaryResponseBody(_ResponseModel):
     """The `competitiveSummaryResponse` body for a requested ASIN and `marketplaceId`."""
 
-    asin: str
-    """The Amazon identifier for the item."""
+    asin: str | None = None
+    """The Amazon identifier for the item.
 
-    marketplace_id: str = _Field(validation_alias="marketplaceId", serialization_alias="marketplaceId")
-    """An Amazon store identifier."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
+    """An Amazon store identifier.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     featured_buying_options: list[FeaturedBuyingOption] | None = _Field(
         default=None, validation_alias="featuredBuyingOptions", serialization_alias="featuredBuyingOptions"
@@ -819,39 +951,55 @@ class CompetitiveSummaryResponseBody(_ResponseModel):
 class CompetitiveSummaryResponse(_ResponseModel):
     """The response for the individual `competitiveSummary` request in the batch operation."""
 
-    status: HttpStatusLine
+    status: HttpStatusLine | None = None
     """The HTTP status line associated with the response. For more information, refer to [RFC
     2616](https://www.w3.org/Protocols/rfc2616/rfc2616-sec6.html).
+
+    Required in the model; None when an answer leaves it out.
     """
 
-    body: CompetitiveSummaryResponseBody
-    """The `competitiveSummaryResponse` body for a requested ASIN and `marketplaceId`."""
+    body: CompetitiveSummaryResponseBody | None = None
+    """The `competitiveSummaryResponse` body for a requested ASIN and `marketplaceId`.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class CompetitiveSummaryBatchResponse(_ResponseModel):
     """The response schema for the `competitiveSummaryBatch` operation."""
 
-    responses: list[CompetitiveSummaryResponse]
-    """The response list for the `competitiveSummaryBatch` operation."""
+    responses: list[CompetitiveSummaryResponse] | None = None
+    """The response list for the `competitiveSummaryBatch` operation.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Errors(_ResponseModel):
     """A list of error responses returned when a request is unsuccessful."""
 
-    errors: list[Error]
-    """One or more unexpected errors occurred during the operation."""
+    errors: list[Error] | None = None
+    """One or more unexpected errors occurred during the operation.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class BatchRequest(_ResponseModel):
     """The common properties for individual requests within a batch."""
 
-    uri: str
+    uri: str | None = None
     """The URI associated with an individual request within a batch. For `FeaturedOfferExpectedPrice`, this is
     `/products/pricing/2022-05-01/offer/featuredOfferExpectedPrice`.
+
+    Required in the model; None when an answer leaves it out.
     """
 
-    method: _OpenEnum[HttpMethod]
-    """The HTTP method associated with an individual request within a batch."""
+    method: _OpenEnum[HttpMethod] | None = None
+    """The HTTP method associated with an individual request within a batch.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     body: dict[str, _JsonValue] | None = None
     """Additional HTTP body information that is associated with an individual request within a batch."""
@@ -863,12 +1011,17 @@ class BatchRequest(_ResponseModel):
 class BatchResponse(_ResponseModel):
     """The common properties for responses to individual requests within a batch."""
 
-    headers: dict[str, str]
-    """A mapping of additional HTTP headers to send or receive for an individual request within a batch."""
+    headers: dict[str, str] | None = None
+    """A mapping of additional HTTP headers to send or receive for an individual request within a batch.
 
-    status: HttpStatusLine
+    Required in the model; None when an answer leaves it out.
+    """
+
+    status: HttpStatusLine | None = None
     """The HTTP status line associated with the response for an individual request within a batch. For more information, refer to [RFC
     2616](https://www.w3.org/Protocols/rfc2616/rfc2616-sec6.html).
+
+    Required in the model; None when an answer leaves it out.
     """
 
 

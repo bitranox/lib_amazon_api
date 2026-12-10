@@ -147,14 +147,20 @@ class CarrierDetailsContext(_RequestModel):
 class Error(_ResponseModel):
     """The error response that is returned when the request is unsuccessful."""
 
-    code: str
-    """An error code that identifies the type of error that occurred."""
+    code: str | None = None
+    """An error code that identifies the type of error that occurred.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     details: str | None = None
     """Additional details that can help the caller understand or fix the issue."""
 
-    message: str
-    """A message that describes the error condition."""
+    message: str | None = None
+    """A message that describes the error condition.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Export(_ResponseModel):
@@ -440,5 +446,8 @@ class GovtInvoiceDocumentResponse(_ResponseModel):
 class ErrorList(_ResponseModel):
     """A list of error responses that are returned when a request is unsuccessful."""
 
-    errors: list[Error]
-    """List of errors."""
+    errors: list[Error] | None = None
+    """List of errors.
+
+    Required in the model; None when an answer leaves it out.
+    """

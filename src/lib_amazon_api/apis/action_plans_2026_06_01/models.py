@@ -149,38 +149,59 @@ class CreateActionPlanMode(str, _Enum):
 class LocalizedText(_ResponseModel):
     """A localized text value paired with the locale it is rendered in."""
 
-    text: str
-    """The localized text content."""
+    text: str | None = None
+    """The localized text content.
 
-    locale: str
-    """The BCP 47 language tag, as an ISO 639 language code and ISO 3166 country code separated by a hyphen."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    locale: str | None = None
+    """The BCP 47 language tag, as an ISO 639 language code and ISO 3166 country code separated by a hyphen.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ActionItemTypeDefinition(_ResponseModel):
     """The action item's type and its display name."""
 
-    type_definition_id: str = _Field(validation_alias="typeDefinitionId", serialization_alias="typeDefinitionId")
-    """The semantic identifier of the action item type definition."""
+    type_definition_id: str | None = _Field(default=None, validation_alias="typeDefinitionId", serialization_alias="typeDefinitionId")
+    """The semantic identifier of the action item type definition.
 
-    display_name: LocalizedText = _Field(validation_alias="displayName", serialization_alias="displayName")
-    """Localized display name of the action item type."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    display_name: LocalizedText | None = _Field(default=None, validation_alias="displayName", serialization_alias="displayName")
+    """Localized display name of the action item type.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ActionItemType(_ResponseModel):
     """Combines one or more classifications with a reference to the action item's type definition."""
 
-    classifications: list[_OpenEnum[ActionItemTypeClassification]]
-    """One or more classifications for this action item."""
+    classifications: list[_OpenEnum[ActionItemTypeClassification]] | None = None
+    """One or more classifications for this action item.
 
-    definition: ActionItemTypeDefinition
-    """The action item's type definition."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    definition: ActionItemTypeDefinition | None = None
+    """The action item's type definition.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ActionItemStepReference(_ResponseModel):
     """A reference from an action item to a specific step and its affected attributes."""
 
-    step_id: str = _Field(validation_alias="stepId", serialization_alias="stepId")
-    """The step identifier (UUID) this action item relates to."""
+    step_id: str | None = _Field(default=None, validation_alias="stepId", serialization_alias="stepId")
+    """The step identifier (UUID) this action item relates to.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     attribute_names: list[str] | None = _Field(default=None, validation_alias="attributeNames", serialization_alias="attributeNames")
     """The input or output attribute names on the step that this action item relates to."""
@@ -196,11 +217,17 @@ class ActionItemReferences(_ResponseModel):
 class ActionItem(_ResponseModel):
     """An issue or required action on a specific step surfaced during plan creation or execution."""
 
-    type_: ActionItemType = _Field(validation_alias="type", serialization_alias="type")
-    """The classification of this action item and a reference to its type definition."""
+    type_: ActionItemType | None = _Field(default=None, validation_alias="type", serialization_alias="type")
+    """The classification of this action item and a reference to its type definition.
 
-    description: LocalizedText
-    """Localized description of the action item."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    description: LocalizedText | None = None
+    """Localized description of the action item.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     references: ActionItemReferences | None = None
     """The steps and attributes within the plan that this action item relates to."""
@@ -209,22 +236,31 @@ class ActionItem(_ResponseModel):
 class ResolutionDefinitionRef(_ResponseModel):
     """The resolution definition on an action item."""
 
-    resolution_definition_id: str = _Field(validation_alias="resolutionDefinitionId", serialization_alias="resolutionDefinitionId")
-    """The identifier of the resolution definition."""
+    resolution_definition_id: str | None = _Field(default=None, validation_alias="resolutionDefinitionId", serialization_alias="resolutionDefinitionId")
+    """The identifier of the resolution definition.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ActionItemResolutionRef(_ResponseModel):
     """The resolution definition that satisfies an action item."""
 
-    definition: ResolutionDefinitionRef
-    """The resolution definition."""
+    definition: ResolutionDefinitionRef | None = None
+    """The resolution definition.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ActionItemReference(_ResponseModel):
     """A reference from a plan to the action item it resolves."""
 
-    action_item_id: str = _Field(validation_alias="actionItemId", serialization_alias="actionItemId")
-    """The identifier of the action item this plan resolves."""
+    action_item_id: str | None = _Field(default=None, validation_alias="actionItemId", serialization_alias="actionItemId")
+    """The identifier of the action item this plan resolves.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     resolution: ActionItemResolutionRef | None = None
     """The resolution on the action item that this plan fulfills."""
@@ -243,28 +279,40 @@ class ActionItemResolutionReference(_RequestModel):
 class InputDeclaration(_ResponseModel):
     """A display-name declaration for a named input or output."""
 
-    display_name: LocalizedText = _Field(validation_alias="displayName", serialization_alias="displayName")
-    """Localized display name for this input or output."""
+    display_name: LocalizedText | None = _Field(default=None, validation_alias="displayName", serialization_alias="displayName")
+    """Localized display name for this input or output.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class PlanDefinitionRef(_ResponseModel):
     """The plan template and its input declarations."""
 
-    display_name: LocalizedText = _Field(validation_alias="displayName", serialization_alias="displayName")
-    """Localized display name of the plan template."""
+    display_name: LocalizedText | None = _Field(default=None, validation_alias="displayName", serialization_alias="displayName")
+    """Localized display name of the plan template.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     inputs: dict[str, InputDeclaration] | None = None
     """Input declarations for the plan, keyed by input name."""
 
-    plan_definition_id: str = _Field(validation_alias="planDefinitionId", serialization_alias="planDefinitionId")
-    """The semantic identifier of the plan template."""
+    plan_definition_id: str | None = _Field(default=None, validation_alias="planDefinitionId", serialization_alias="planDefinitionId")
+    """The semantic identifier of the plan template.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ActionPlanType(_ResponseModel):
     """The plan template this plan instantiates."""
 
-    definition: PlanDefinitionRef
-    """The plan template."""
+    definition: PlanDefinitionRef | None = None
+    """The plan template.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class PlanReferences(_ResponseModel):
@@ -277,15 +325,21 @@ class PlanReferences(_ResponseModel):
 class InputValue(_ResponseModel):
     """An input or output value carried as an array of strings."""
 
-    value: list[str]
-    """The value, as an array of strings."""
+    value: list[str] | None = None
+    """The value, as an array of strings.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class StepDefinitionRef(_ResponseModel):
     """The step template and its input and output declarations."""
 
-    display_name: LocalizedText = _Field(validation_alias="displayName", serialization_alias="displayName")
-    """Localized display name of the step definition."""
+    display_name: LocalizedText | None = _Field(default=None, validation_alias="displayName", serialization_alias="displayName")
+    """Localized display name of the step definition.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     inputs: dict[str, InputDeclaration] | None = None
     """Input declarations for the step, keyed by name."""
@@ -293,21 +347,33 @@ class StepDefinitionRef(_ResponseModel):
     outputs: dict[str, InputDeclaration] | None = None
     """Output declarations for the step, keyed by name."""
 
-    step_definition_id: str = _Field(validation_alias="stepDefinitionId", serialization_alias="stepDefinitionId")
-    """The semantic identifier of the step definition."""
+    step_definition_id: str | None = _Field(default=None, validation_alias="stepDefinitionId", serialization_alias="stepDefinitionId")
+    """The semantic identifier of the step definition.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class PlanStep(_ResponseModel):
     """A step instance within a plan."""
 
-    step_id: str = _Field(validation_alias="stepId", serialization_alias="stepId")
-    """Opaque unique identifier of this step within the plan (UUID)."""
+    step_id: str | None = _Field(default=None, validation_alias="stepId", serialization_alias="stepId")
+    """Opaque unique identifier of this step within the plan (UUID).
 
-    mode: _OpenEnum[StepMode]
-    """Whether this step completes automatically or requires manual seller action."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    definition: StepDefinitionRef
-    """The step template this step instantiates."""
+    mode: _OpenEnum[StepMode] | None = None
+    """Whether this step completes automatically or requires manual seller action.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    definition: StepDefinitionRef | None = None
+    """The step template this step instantiates.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     description: LocalizedText | None = None
     """Localized description of the step."""
@@ -337,8 +403,11 @@ class PlanStep(_ResponseModel):
 class ActionPlan(_ResponseModel):
     """An action plan instance."""
 
-    action_plan_id: str = _Field(validation_alias="actionPlanId", serialization_alias="actionPlanId")
-    """Unique identifier for this action plan (UUID, system-generated)."""
+    action_plan_id: str | None = _Field(default=None, validation_alias="actionPlanId", serialization_alias="actionPlanId")
+    """Unique identifier for this action plan (UUID, system-generated).
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     type_: ActionPlanType | None = _Field(default=None, validation_alias="type", serialization_alias="type")
     """The plan template this plan instantiates."""
@@ -346,8 +415,11 @@ class ActionPlan(_ResponseModel):
     references: PlanReferences | None = None
     """Entities related to this plan."""
 
-    status: list[_OpenEnum[PlanStatus]]
-    """Current lifecycle state of the plan."""
+    status: list[_OpenEnum[PlanStatus]] | None = None
+    """Current lifecycle state of the plan.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     inputs: dict[str, InputValue] | None = None
     """Input values for the plan, keyed by name. Omitted when empty."""
@@ -393,11 +465,17 @@ class CreateActionPlanRequest(_RequestModel):
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
-    code: str
-    """An error code that identifies the type of error that occurred."""
+    code: str | None = None
+    """An error code that identifies the type of error that occurred.
 
-    message: str
-    """A message that describes the error condition."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    message: str | None = None
+    """A message that describes the error condition.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     details: str | None = None
     """Additional details that can help the caller understand or fix the issue."""
@@ -406,28 +484,43 @@ class Error(_ResponseModel):
 class ErrorList(_ResponseModel):
     """A list of error responses returned when a request is unsuccessful."""
 
-    errors: list[Error]
-    """Error list."""
+    errors: list[Error] | None = None
+    """Error list.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class GetActionPlanResponse(_ResponseModel):
     """Response for the getActionPlan operation, containing the requested action plan."""
 
-    plan: ActionPlan
-    """The action plan."""
+    plan: ActionPlan | None = None
+    """The action plan.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class SearchRefinementValue(_ResponseModel):
     """A single search refinement value with its display name and result count."""
 
-    display_name: str = _Field(validation_alias="displayName", serialization_alias="displayName")
-    """The localized display name for this refinement value."""
+    display_name: str | None = _Field(default=None, validation_alias="displayName", serialization_alias="displayName")
+    """The localized display name for this refinement value.
 
-    count: int
-    """The number of results matching this refinement value."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    value: str
-    """The value to supply as a filter to refine the result set."""
+    count: int | None = None
+    """The number of results matching this refinement value.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    value: str | None = None
+    """The value to supply as a filter to refine the result set.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Pagination(_ResponseModel):
@@ -443,11 +536,17 @@ class Pagination(_ResponseModel):
 class ListActionPlansResponse(_ResponseModel):
     """Response for the `listActionPlans` operation, containing the matching action plans and the total results count."""
 
-    action_plans: list[ActionPlan] = _Field(validation_alias="actionPlans", serialization_alias="actionPlans")
-    """The action plans matching the query. Steps are omitted by default."""
+    action_plans: list[ActionPlan] | None = _Field(default=None, validation_alias="actionPlans", serialization_alias="actionPlans")
+    """The action plans matching the query. Steps are omitted by default.
 
-    number_of_results: int = _Field(validation_alias="numberOfResults", serialization_alias="numberOfResults")
-    """The total number of action plans matching the query."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    number_of_results: int | None = _Field(default=None, validation_alias="numberOfResults", serialization_alias="numberOfResults")
+    """The total number of action plans matching the query.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     refinements: dict[str, list[SearchRefinementValue]] | None = None
     """Search refinements for progressive filtering. Returned only when `includedData` contains `refinements`. This value is not yet supported."""

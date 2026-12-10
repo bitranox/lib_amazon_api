@@ -302,12 +302,10 @@ def _render_token_function(operation: OperationDecl, pagination: PaginationDecl,
     lines = ["", "", f"def _next_token_{operation.method_name}(page: {returns}) -> str | None:"]
     lines.append(f'    """Return ``{".".join(pagination.token_wire_path)}`` of a page, or None."""')
     current = "page"
-    for index, (attribute, optional) in enumerate(pagination.token_steps[:-1], start=1):
-        lines.append(f"    step_{index} = {current}.{attribute}")
-        if optional:
-            lines += [f"    if step_{index} is None:", "        return None"]
+    for index, attribute in enumerate(pagination.token_steps[:-1], start=1):
+        lines += [f"    step_{index} = {current}.{attribute}", f"    if step_{index} is None:", "        return None"]
         current = f"step_{index}"
-    lines.append(f"    return {current}.{pagination.token_steps[-1][0]}")
+    lines.append(f"    return {current}.{pagination.token_steps[-1]}")
     return lines
 
 

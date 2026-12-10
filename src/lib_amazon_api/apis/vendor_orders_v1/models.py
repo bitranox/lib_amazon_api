@@ -366,11 +366,17 @@ class ImportDetails(_ResponseModel):
 class Address(_ResponseModel):
     """Address of the party."""
 
-    name: str
-    """The name of the person, business or institution at that address."""
+    name: str | None = None
+    """The name of the person, business or institution at that address.
 
-    address_line1: str = _Field(validation_alias="addressLine1", serialization_alias="addressLine1")
-    """First line of the address."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    address_line1: str | None = _Field(default=None, validation_alias="addressLine1", serialization_alias="addressLine1")
+    """First line of the address.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     address_line2: str | None = _Field(default=None, validation_alias="addressLine2", serialization_alias="addressLine2")
     """Additional address information, if required."""
@@ -393,8 +399,11 @@ class Address(_ResponseModel):
     postal_code: str | None = _Field(default=None, validation_alias="postalCode", serialization_alias="postalCode")
     """The postal code of that address. It conatins a series of letters or digits or both, sometimes including spaces or punctuation."""
 
-    country_code: str = _Field(validation_alias="countryCode", serialization_alias="countryCode")
-    """The two digit country code. In ISO 3166-1 alpha-2 format."""
+    country_code: str | None = _Field(default=None, validation_alias="countryCode", serialization_alias="countryCode")
+    """The two digit country code. In ISO 3166-1 alpha-2 format.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     phone: str | None = None
     """The phone number of the person, business or institution located at that address."""
@@ -403,20 +412,29 @@ class Address(_ResponseModel):
 class TaxRegistrationDetails(_ResponseModel):
     """Tax registration details of the entity."""
 
-    tax_registration_type: _OpenEnum[TaxRegistrationDetailsTaxRegistrationType] = _Field(
-        validation_alias="taxRegistrationType", serialization_alias="taxRegistrationType"
+    tax_registration_type: _OpenEnum[TaxRegistrationDetailsTaxRegistrationType] | None = _Field(
+        default=None, validation_alias="taxRegistrationType", serialization_alias="taxRegistrationType"
     )
-    """Tax registration type for the entity."""
+    """Tax registration type for the entity.
 
-    tax_registration_number: str = _Field(validation_alias="taxRegistrationNumber", serialization_alias="taxRegistrationNumber")
-    """Tax registration number for the entity. For example, VAT ID."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    tax_registration_number: str | None = _Field(default=None, validation_alias="taxRegistrationNumber", serialization_alias="taxRegistrationNumber")
+    """Tax registration number for the entity. For example, VAT ID.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class PartyIdentification(_ResponseModel):
     """Name, address and tax details of a party."""
 
-    party_id: str = _Field(validation_alias="partyId", serialization_alias="partyId")
-    """Assigned identification for the party. For example, warehouse code or vendor code. Please refer to specific party for more details."""
+    party_id: str | None = _Field(default=None, validation_alias="partyId", serialization_alias="partyId")
+    """Assigned identification for the party. For example, warehouse code or vendor code. Please refer to specific party for more details.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     address: Address | None = None
     """Identification of the party by address."""
@@ -456,8 +474,11 @@ class Money(_ResponseModel):
 class OrderItem(_ResponseModel):
     """Represents an individual item in an order, including item details, quantities, pricing, and backorder information."""
 
-    item_sequence_number: str = _Field(validation_alias="itemSequenceNumber", serialization_alias="itemSequenceNumber")
-    """Numbering of the item on the purchase order. The first item will be 1, the second 2, and so on."""
+    item_sequence_number: str | None = _Field(default=None, validation_alias="itemSequenceNumber", serialization_alias="itemSequenceNumber")
+    """Numbering of the item on the purchase order. The first item will be 1, the second 2, and so on.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     amazon_product_identifier: str | None = _Field(default=None, validation_alias="amazonProductIdentifier", serialization_alias="amazonProductIdentifier")
     """Amazon Standard Identification Number (ASIN) of an item."""
@@ -465,11 +486,17 @@ class OrderItem(_ResponseModel):
     vendor_product_identifier: str | None = _Field(default=None, validation_alias="vendorProductIdentifier", serialization_alias="vendorProductIdentifier")
     """The vendor selected product identification of the item."""
 
-    ordered_quantity: ItemQuantity = _Field(validation_alias="orderedQuantity", serialization_alias="orderedQuantity")
-    """Item quantity ordered."""
+    ordered_quantity: ItemQuantity | None = _Field(default=None, validation_alias="orderedQuantity", serialization_alias="orderedQuantity")
+    """Item quantity ordered.
 
-    is_back_order_allowed: bool = _Field(validation_alias="isBackOrderAllowed", serialization_alias="isBackOrderAllowed")
-    """When true, we will accept backorder confirmations for this item."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    is_back_order_allowed: bool | None = _Field(default=None, validation_alias="isBackOrderAllowed", serialization_alias="isBackOrderAllowed")
+    """When true, we will accept backorder confirmations for this item.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     net_cost: Money | None = _Field(default=None, validation_alias="netCost", serialization_alias="netCost")
     """The net cost of an item per each or weight unit."""
@@ -481,8 +508,11 @@ class OrderItem(_ResponseModel):
 class OrderDetails(_ResponseModel):
     """Details of an order."""
 
-    purchase_order_date: _dt.datetime = _Field(validation_alias="purchaseOrderDate", serialization_alias="purchaseOrderDate")
-    """The date the purchase order was placed. Must be in ISO-8601 date/time format."""
+    purchase_order_date: _dt.datetime | None = _Field(default=None, validation_alias="purchaseOrderDate", serialization_alias="purchaseOrderDate")
+    """The date the purchase order was placed. Must be in ISO-8601 date/time format.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     purchase_order_changed_date: _dt.datetime | None = _Field(
         default=None, validation_alias="purchaseOrderChangedDate", serialization_alias="purchaseOrderChangedDate"
@@ -492,11 +522,13 @@ class OrderDetails(_ResponseModel):
     Location, Ship Window etc. This field will not be present in orders that have not changed after creation. Must be in ISO-8601 date/time format.
     """
 
-    purchase_order_state_changed_date: _dt.datetime = _Field(
-        validation_alias="purchaseOrderStateChangedDate", serialization_alias="purchaseOrderStateChangedDate"
+    purchase_order_state_changed_date: _dt.datetime | None = _Field(
+        default=None, validation_alias="purchaseOrderStateChangedDate", serialization_alias="purchaseOrderStateChangedDate"
     )
     """The date when current purchase order state was changed. Current purchase order state is available in the field 'purchaseOrderState'. Must be in
     ISO-8601 date/time format.
+
+    Required in the model; None when an answer leaves it out.
     """
 
     purchase_order_type: _OpenEnum[OrderDetailsPurchaseOrderType] | None = _Field(
@@ -539,18 +571,29 @@ class OrderDetails(_ResponseModel):
     2007-03-01T13:00:00Z--2007-03-11T15:30:00Z.
     """
 
-    items: list[OrderItem]
-    """A list of items in this purchase order."""
+    items: list[OrderItem] | None = None
+    """A list of items in this purchase order.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Order(_ResponseModel):
     """Represents an order placed by Amazon, including the purchase order number, current state, and order details."""
 
-    purchase_order_number: str = _Field(validation_alias="purchaseOrderNumber", serialization_alias="purchaseOrderNumber")
-    """The purchase order number for this order. Formatting Notes: 8-character alpha-numeric code."""
+    purchase_order_number: str | None = _Field(default=None, validation_alias="purchaseOrderNumber", serialization_alias="purchaseOrderNumber")
+    """The purchase order number for this order. Formatting Notes: 8-character alpha-numeric code.
 
-    purchase_order_state: _OpenEnum[OrderPurchaseOrderState] = _Field(validation_alias="purchaseOrderState", serialization_alias="purchaseOrderState")
-    """This field will contain the current state of the purchase order."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    purchase_order_state: _OpenEnum[OrderPurchaseOrderState] | None = _Field(
+        default=None, validation_alias="purchaseOrderState", serialization_alias="purchaseOrderState"
+    )
+    """This field will contain the current state of the purchase order.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     order_details: OrderDetails | None = _Field(default=None, validation_alias="orderDetails", serialization_alias="orderDetails")
     """Details of an order."""
@@ -569,11 +612,17 @@ class OrderList(_ResponseModel):
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
-    code: str
-    """An error code that identifies the type of error that occurred."""
+    code: str | None = None
+    """An error code that identifies the type of error that occurred.
 
-    message: str
-    """A message that describes the error condition."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    message: str | None = None
+    """A message that describes the error condition.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     details: str | None = None
     """Additional details that can help the caller understand or fix the issue."""
@@ -776,8 +825,11 @@ class OrderItemStatusReceivingStatus(_ResponseModel):
 class OrderItemStatus(_ResponseModel):
     """Represents the current status of an order item, including acknowledgement and receiving details."""
 
-    item_sequence_number: str = _Field(validation_alias="itemSequenceNumber", serialization_alias="itemSequenceNumber")
-    """Numbering of the item on the purchase order. The first item will be 1, the second 2, and so on."""
+    item_sequence_number: str | None = _Field(default=None, validation_alias="itemSequenceNumber", serialization_alias="itemSequenceNumber")
+    """Numbering of the item on the purchase order. The first item will be 1, the second 2, and so on.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     buyer_product_identifier: str | None = _Field(default=None, validation_alias="buyerProductIdentifier", serialization_alias="buyerProductIdentifier")
     """Buyer's Standard Identification Number (ASIN) of an item."""
@@ -806,28 +858,47 @@ class OrderItemStatus(_ResponseModel):
 class OrderStatus(_ResponseModel):
     """Current status of a purchase order."""
 
-    purchase_order_number: str = _Field(validation_alias="purchaseOrderNumber", serialization_alias="purchaseOrderNumber")
-    """The buyer's purchase order number for this order. Formatting Notes: 8-character alpha-numeric code."""
+    purchase_order_number: str | None = _Field(default=None, validation_alias="purchaseOrderNumber", serialization_alias="purchaseOrderNumber")
+    """The buyer's purchase order number for this order. Formatting Notes: 8-character alpha-numeric code.
 
-    purchase_order_status: _OpenEnum[OrderStatusPurchaseOrderStatus] = _Field(validation_alias="purchaseOrderStatus", serialization_alias="purchaseOrderStatus")
-    """The status of the buyer's purchase order for this order."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    purchase_order_date: _dt.datetime = _Field(validation_alias="purchaseOrderDate", serialization_alias="purchaseOrderDate")
-    """The date the purchase order was placed. Must be in ISO-8601 date/time format."""
+    purchase_order_status: _OpenEnum[OrderStatusPurchaseOrderStatus] | None = _Field(
+        default=None, validation_alias="purchaseOrderStatus", serialization_alias="purchaseOrderStatus"
+    )
+    """The status of the buyer's purchase order for this order.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    purchase_order_date: _dt.datetime | None = _Field(default=None, validation_alias="purchaseOrderDate", serialization_alias="purchaseOrderDate")
+    """The date the purchase order was placed. Must be in ISO-8601 date/time format.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     last_updated_date: _dt.datetime | None = _Field(default=None, validation_alias="lastUpdatedDate", serialization_alias="lastUpdatedDate")
     """The date when the purchase order was last updated. Must be in ISO-8601 date/time format."""
 
-    selling_party: PartyIdentification = _Field(validation_alias="sellingParty", serialization_alias="sellingParty")
-    """Name/Address and tax details of the selling party."""
+    selling_party: PartyIdentification | None = _Field(default=None, validation_alias="sellingParty", serialization_alias="sellingParty")
+    """Name/Address and tax details of the selling party.
 
-    ship_to_party: PartyIdentification = _Field(validation_alias="shipToParty", serialization_alias="shipToParty")
-    """Name/Address and tax details of the ship to party. Find a list of fulfillment center addresses for a region on the [Resources page of Amazon Vendor
-    Central](https://vendorcentral.amazon.com/hz/vendor/members/support/help/node/GPZ88XH8HQM97ZV6).
+    Required in the model; None when an answer leaves it out.
     """
 
-    item_status: list[OrderItemStatus] = _Field(validation_alias="itemStatus", serialization_alias="itemStatus")
-    """Detailed order status."""
+    ship_to_party: PartyIdentification | None = _Field(default=None, validation_alias="shipToParty", serialization_alias="shipToParty")
+    """Name/Address and tax details of the ship to party. Find a list of fulfillment center addresses for a region on the [Resources page of Amazon Vendor
+    Central](https://vendorcentral.amazon.com/hz/vendor/members/support/help/node/GPZ88XH8HQM97ZV6).
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    item_status: list[OrderItemStatus] | None = _Field(default=None, validation_alias="itemStatus", serialization_alias="itemStatus")
+    """Detailed order status.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class OrderListStatus(_ResponseModel):

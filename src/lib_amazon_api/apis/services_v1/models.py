@@ -338,11 +338,17 @@ class ServiceJobProvider(_ResponseModel):
 class AppointmentTime(_ResponseModel):
     """The time of the appointment window."""
 
-    start_time: _dt.datetime = _Field(validation_alias="startTime", serialization_alias="startTime")
-    """The date and time of the start of the appointment window in ISO 8601 format."""
+    start_time: _dt.datetime | None = _Field(default=None, validation_alias="startTime", serialization_alias="startTime")
+    """The date and time of the start of the appointment window in ISO 8601 format.
 
-    duration_in_minutes: int = _Field(validation_alias="durationInMinutes", serialization_alias="durationInMinutes")
-    """The duration of the appointment window, in minutes."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    duration_in_minutes: int | None = _Field(default=None, validation_alias="durationInMinutes", serialization_alias="durationInMinutes")
+    """The duration of the appointment window, in minutes.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Technician(_ResponseModel):
@@ -478,11 +484,17 @@ class AssociatedItem(_ResponseModel):
 class Address(_ResponseModel):
     """The shipping address for the service job."""
 
-    name: str
-    """The name of the person, business, or institution."""
+    name: str | None = None
+    """The name of the person, business, or institution.
 
-    address_line1: str = _Field(validation_alias="addressLine1", serialization_alias="addressLine1")
-    """The first line of the address."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    address_line1: str | None = _Field(default=None, validation_alias="addressLine1", serialization_alias="addressLine1")
+    """The first line of the address.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     address_line2: str | None = _Field(default=None, validation_alias="addressLine2", serialization_alias="addressLine2")
     """Additional address information, if required."""
@@ -527,11 +539,17 @@ class ServiceLocation(_ResponseModel):
 class MoneyAmount(_ResponseModel):
     """The monetary amount and type of currency."""
 
-    value: float
-    """The monetary value."""
+    value: float | None = None
+    """The monetary value.
 
-    currency: str
-    """The currency code in ISO 4217 format."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    currency: str | None = None
+    """The currency code in ISO 4217 format.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Payment(_ResponseModel):
@@ -606,11 +624,17 @@ class ServiceJob(_ResponseModel):
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
-    code: str
-    """An error code that identifies the type of error that occurred."""
+    code: str | None = None
+    """An error code that identifies the type of error that occurred.
 
-    message: str
-    """A message that describes the error condition."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    message: str | None = None
+    """A message that describes the error condition.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     details: str | None = None
     """Additional details that can help the caller understand or fix the issue."""
@@ -676,11 +700,17 @@ class GetServiceJobsResponse(_ResponseModel):
 class WarningModel(_ResponseModel):
     """Warning returned when the request is successful, but there are important callouts based on which API clients should take defined actions."""
 
-    code: str
-    """An warning code that identifies the type of warning that occurred."""
+    code: str | None = None
+    """An warning code that identifies the type of warning that occurred.
 
-    message: str
-    """A message that describes the warning condition in a human-readable form."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    message: str | None = None
+    """A message that describes the warning condition in a human-readable form.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     details: str | None = None
     """Additional details that can help the caller understand or address the warning."""
@@ -847,8 +877,11 @@ class FixedSlotCapacity(_ResponseModel):
 class Recurrence(_ResponseModel):
     """Repeated occurrence of an event in a time range."""
 
-    end_time: _dt.datetime = _Field(validation_alias="endTime", serialization_alias="endTime")
-    """End time of the recurrence."""
+    end_time: _dt.datetime | None = _Field(default=None, validation_alias="endTime", serialization_alias="endTime")
+    """End time of the recurrence.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     days_of_week: list[_OpenEnum[DayOfWeek]] | None = _Field(default=None, validation_alias="daysOfWeek", serialization_alias="daysOfWeek")
     """Days of the week when recurrence is valid. If the schedule is valid every Monday, input will only contain `MONDAY` in the list."""
@@ -860,11 +893,17 @@ class Recurrence(_ResponseModel):
 class AvailabilityRecord(_ResponseModel):
     """`AvailabilityRecord` to represent the capacity of a resource over a time range."""
 
-    start_time: _dt.datetime = _Field(validation_alias="startTime", serialization_alias="startTime")
-    """Denotes the time from when the resource is available in a day in ISO-8601 format."""
+    start_time: _dt.datetime | None = _Field(default=None, validation_alias="startTime", serialization_alias="startTime")
+    """Denotes the time from when the resource is available in a day in ISO-8601 format.
 
-    end_time: _dt.datetime = _Field(validation_alias="endTime", serialization_alias="endTime")
-    """Denotes the time till when the resource is available in a day in ISO-8601 format."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    end_time: _dt.datetime | None = _Field(default=None, validation_alias="endTime", serialization_alias="endTime")
+    """Denotes the time till when the resource is available in a day in ISO-8601 format.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     recurrence: Recurrence | None = None
     """Recurrence object containing the recurrence pattern of schedule."""
@@ -954,11 +993,17 @@ class Reservation(_ResponseModel):
     Otherwise, it is treated as a new create reservation request.
     """
 
-    type_: _OpenEnum[ReservationType] = _Field(validation_alias="type", serialization_alias="type")
-    """Type of reservation."""
+    type_: _OpenEnum[ReservationType] | None = _Field(default=None, validation_alias="type", serialization_alias="type")
+    """Type of reservation.
 
-    availability: AvailabilityRecord
-    """`AvailabilityRecord` to represent the capacity of a resource over a time range."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    availability: AvailabilityRecord | None = None
+    """`AvailabilityRecord` to represent the capacity of a resource over a time range.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class CreateReservationRecord(_ResponseModel):
@@ -1139,14 +1184,23 @@ class ServiceUploadDocument(_RequestModel):
 class EncryptionDetails(_ResponseModel):
     """Encryption details for required client-side encryption and decryption of document contents."""
 
-    standard: _OpenEnum[EncryptionDetailsStandard]
-    """The encryption standard required to encrypt or decrypt the document contents."""
+    standard: _OpenEnum[EncryptionDetailsStandard] | None = None
+    """The encryption standard required to encrypt or decrypt the document contents.
 
-    initialization_vector: str = _Field(validation_alias="initializationVector", serialization_alias="initializationVector")
-    """The vector to encrypt or decrypt the document contents using Cipher Block Chaining (CBC)."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    key: str
-    """The encryption key used to encrypt or decrypt the document contents."""
+    initialization_vector: str | None = _Field(default=None, validation_alias="initializationVector", serialization_alias="initializationVector")
+    """The vector to encrypt or decrypt the document contents using Cipher Block Chaining (CBC).
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    key: str | None = None
+    """The encryption key used to encrypt or decrypt the document contents.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ServiceDocumentUploadDestinationHeaders(_ResponseModel):
@@ -1156,14 +1210,23 @@ class ServiceDocumentUploadDestinationHeaders(_ResponseModel):
 class ServiceDocumentUploadDestination(_ResponseModel):
     """Information about an upload destination."""
 
-    upload_destination_id: str = _Field(validation_alias="uploadDestinationId", serialization_alias="uploadDestinationId")
-    """The unique identifier to be used by APIs that reference the upload destination."""
+    upload_destination_id: str | None = _Field(default=None, validation_alias="uploadDestinationId", serialization_alias="uploadDestinationId")
+    """The unique identifier to be used by APIs that reference the upload destination.
 
-    url: str
-    """The URL to which to upload the file."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    encryption_details: EncryptionDetails = _Field(validation_alias="encryptionDetails", serialization_alias="encryptionDetails")
-    """Encryption details for required client-side encryption and decryption of document contents."""
+    url: str | None = None
+    """The URL to which to upload the file.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    encryption_details: EncryptionDetails | None = _Field(default=None, validation_alias="encryptionDetails", serialization_alias="encryptionDetails")
+    """Encryption details for required client-side encryption and decryption of document contents.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     headers: ServiceDocumentUploadDestinationHeaders | None = None
     """The headers to include in the upload request."""

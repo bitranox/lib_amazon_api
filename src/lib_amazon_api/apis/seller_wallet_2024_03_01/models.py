@@ -284,10 +284,13 @@ class BankAccount(_ResponseModel):
     bank_name: str | None = _Field(default=None, validation_alias="bankName", serialization_alias="bankName")
     """The name of the bank. This value is Amazon Seller Wallet for Amazon Seller Wallet accounts."""
 
-    bank_account_ownership_type: _OpenEnum[BankAccountOwnershipType] = _Field(
-        validation_alias="bankAccountOwnershipType", serialization_alias="bankAccountOwnershipType"
+    bank_account_ownership_type: _OpenEnum[BankAccountOwnershipType] | None = _Field(
+        default=None, validation_alias="bankAccountOwnershipType", serialization_alias="bankAccountOwnershipType"
     )
-    """Type of ownership of the bank account. This value is `SELF` for Amazon Seller Wallet accounts."""
+    """Type of ownership of the bank account. This value is `SELF` for Amazon Seller Wallet accounts.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     routing_number: str | None = _Field(default=None, validation_alias="routingNumber", serialization_alias="routingNumber")
     """Routing number for automated clearing house transfers for `THIRD_PARTY` transaction requests. This value is nine consecutive zeros for Amazon Seller
@@ -297,14 +300,23 @@ class BankAccount(_ResponseModel):
     bank_number_format: _OpenEnum[BankNumberFormat] | None = _Field(default=None, validation_alias="bankNumberFormat", serialization_alias="bankNumberFormat")
     """The bank number format or routing number type for `THIRD_PARTY` transaction requests."""
 
-    account_country_code: str = _Field(validation_alias="accountCountryCode", serialization_alias="accountCountryCode")
-    """The two-digit country code in ISO 3166 format."""
+    account_country_code: str | None = _Field(default=None, validation_alias="accountCountryCode", serialization_alias="accountCountryCode")
+    """The two-digit country code in ISO 3166 format.
 
-    account_currency: str = _Field(validation_alias="accountCurrency", serialization_alias="accountCurrency")
-    """Bank account currency code in ISO 4217 format."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    bank_account_number_tail: str = _Field(validation_alias="bankAccountNumberTail", serialization_alias="bankAccountNumberTail")
-    """The last 3 digit of the bank account number. This value is three consecutive zeros for Amazon Seller Wallet accounts."""
+    account_currency: str | None = _Field(default=None, validation_alias="accountCurrency", serialization_alias="accountCurrency")
+    """Bank account currency code in ISO 4217 format.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    bank_account_number_tail: str | None = _Field(default=None, validation_alias="bankAccountNumberTail", serialization_alias="bankAccountNumberTail")
+    """The last 3 digit of the bank account number. This value is three consecutive zeros for Amazon Seller Wallet accounts.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     bank_account_holder_status: _OpenEnum[BankAccountHolderStatus] | None = _Field(
         default=None, validation_alias="bankAccountHolderStatus", serialization_alias="bankAccountHolderStatus"
@@ -315,27 +327,42 @@ class BankAccount(_ResponseModel):
 class BankAccountListing(_ResponseModel):
     """A list of bank accounts."""
 
-    accounts: list[BankAccount]
-    """A list of bank accounts."""
+    accounts: list[BankAccount] | None = None
+    """A list of bank accounts.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Balance(_ResponseModel):
     """The balance amount in the Amazon Seller Wallet bank account."""
 
-    account_id: str = _Field(validation_alias="accountId", serialization_alias="accountId")
-    """The unique identifier provided by Amazon to identify the account."""
+    account_id: str | None = _Field(default=None, validation_alias="accountId", serialization_alias="accountId")
+    """The unique identifier provided by Amazon to identify the account.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     balance_type: _OpenEnum[BalanceType] | None = _Field(default=None, validation_alias="balanceType", serialization_alias="balanceType")
     """The type of balance."""
 
-    balance_amount: float = _Field(validation_alias="balanceAmount", serialization_alias="balanceAmount")
-    """The balance amount in number format."""
+    balance_amount: float | None = _Field(default=None, validation_alias="balanceAmount", serialization_alias="balanceAmount")
+    """The balance amount in number format.
 
-    balance_currency: str = _Field(validation_alias="balanceCurrency", serialization_alias="balanceCurrency")
-    """The Amazon Seller Wallet bank account currency code in ISO 4217 format."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    last_update_date: _dt.datetime = _Field(validation_alias="lastUpdateDate", serialization_alias="lastUpdateDate")
-    """The date of the most recent account balance update."""
+    balance_currency: str | None = _Field(default=None, validation_alias="balanceCurrency", serialization_alias="balanceCurrency")
+    """The Amazon Seller Wallet bank account currency code in ISO 4217 format.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    last_update_date: _dt.datetime | None = _Field(default=None, validation_alias="lastUpdateDate", serialization_alias="lastUpdateDate")
+    """The date of the most recent account balance update.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class BalanceListing(_ResponseModel):
@@ -354,13 +381,19 @@ class TransactionAccount(_ResponseModel):
     bank_account_holder_name: str | None = _Field(default=None, validation_alias="bankAccountHolderName", serialization_alias="bankAccountHolderName")
     """The account holder's name."""
 
-    bank_name: str = _Field(validation_alias="bankName", serialization_alias="bankName")
-    """The name of the bank."""
+    bank_name: str | None = _Field(default=None, validation_alias="bankName", serialization_alias="bankName")
+    """The name of the bank.
 
-    bank_account_number_format: _OpenEnum[BankAccountNumberFormat] = _Field(
-        validation_alias="bankAccountNumberFormat", serialization_alias="bankAccountNumberFormat"
+    Required in the model; None when an answer leaves it out.
+    """
+
+    bank_account_number_format: _OpenEnum[BankAccountNumberFormat] | None = _Field(
+        default=None, validation_alias="bankAccountNumberFormat", serialization_alias="bankAccountNumberFormat"
     )
-    """The format for the bank account number."""
+    """The format for the bank account number.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     bank_account_number_tail: str | None = _Field(default=None, validation_alias="bankAccountNumberTail", serialization_alias="bankAccountNumberTail")
     """The last three digits of the bank account number."""
@@ -370,8 +403,11 @@ class TransactionAccount(_ResponseModel):
     `transactionDestinationAccount`.
     """
 
-    bank_account_currency: str = _Field(validation_alias="bankAccountCurrency", serialization_alias="bankAccountCurrency")
-    """The currency code in ISO 4217 format."""
+    bank_account_currency: str | None = _Field(default=None, validation_alias="bankAccountCurrency", serialization_alias="bankAccountCurrency")
+    """The currency code in ISO 4217 format.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Currency(_ResponseModel):
@@ -387,33 +423,57 @@ class Currency(_ResponseModel):
 class FxRateDetails(_ResponseModel):
     """Foreign exchange rate details."""
 
-    fx_rate_id: str = _Field(validation_alias="fxRateId", serialization_alias="fxRateId")
-    """The unique identifier assigned to the fees / foreign exchange rate of a transaction."""
+    fx_rate_id: str | None = _Field(default=None, validation_alias="fxRateId", serialization_alias="fxRateId")
+    """The unique identifier assigned to the fees / foreign exchange rate of a transaction.
 
-    base_rate: float = _Field(validation_alias="baseRate", serialization_alias="baseRate")
-    """The market foreign exchange rate."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    effective_fx_rate: float = _Field(validation_alias="effectiveFxRate", serialization_alias="effectiveFxRate")
-    """The total rate applied to the money transfer. This includes all exchange rates, markups, and fees."""
+    base_rate: float | None = _Field(default=None, validation_alias="baseRate", serialization_alias="baseRate")
+    """The market foreign exchange rate.
 
-    rate_direction: _OpenEnum[RateDirection] = _Field(validation_alias="rateDirection", serialization_alias="rateDirection")
-    """Whether the customer is buying or selling the source currency."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    effective_fx_rate: float | None = _Field(default=None, validation_alias="effectiveFxRate", serialization_alias="effectiveFxRate")
+    """The total rate applied to the money transfer. This includes all exchange rates, markups, and fees.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    rate_direction: _OpenEnum[RateDirection] | None = _Field(default=None, validation_alias="rateDirection", serialization_alias="rateDirection")
+    """Whether the customer is buying or selling the source currency.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Fee(_ResponseModel):
     """Details of the fee."""
 
-    fee_id: str = _Field(validation_alias="feeId", serialization_alias="feeId")
-    """The unique identifier assigned to the fee."""
+    fee_id: str | None = _Field(default=None, validation_alias="feeId", serialization_alias="feeId")
+    """The unique identifier assigned to the fee.
 
-    fee_type: _OpenEnum[FeeType] = _Field(validation_alias="feeType", serialization_alias="feeType")
-    """The type of the fee."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    fee_rate_value: str = _Field(validation_alias="feeRateValue", serialization_alias="feeRateValue")
-    """The value of the fee in percentage format."""
+    fee_type: _OpenEnum[FeeType] | None = _Field(default=None, validation_alias="feeType", serialization_alias="feeType")
+    """The type of the fee.
 
-    fee_amount: Currency = _Field(validation_alias="feeAmount", serialization_alias="feeAmount")
-    """The actual value of the fee in numeric format."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    fee_rate_value: str | None = _Field(default=None, validation_alias="feeRateValue", serialization_alias="feeRateValue")
+    """The value of the fee in percentage format.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    fee_amount: Currency | None = _Field(default=None, validation_alias="feeAmount", serialization_alias="feeAmount")
+    """The actual value of the fee in numeric format.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class TransferRatePreview(_ResponseModel):
@@ -428,36 +488,67 @@ class TransferRatePreview(_ResponseModel):
     In the preceding expressions, **fees** is equal to the sum of all `feeAmount.currencyAmount` values in the `fees` array.
     """
 
-    base_amount: Currency = _Field(validation_alias="baseAmount", serialization_alias="baseAmount")
-    """The base amount of the transaction."""
+    base_amount: Currency | None = _Field(default=None, validation_alias="baseAmount", serialization_alias="baseAmount")
+    """The base amount of the transaction.
 
-    fx_rate_details: FxRateDetails = _Field(validation_alias="fxRateDetails", serialization_alias="fxRateDetails")
-    """The foreign exchange rate value of the transaction."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    transfer_amount: Currency = _Field(validation_alias="transferAmount", serialization_alias="transferAmount")
-    """The final amount transferred, which includes both the fee deduction and currency conversion rate."""
+    fx_rate_details: FxRateDetails | None = _Field(default=None, validation_alias="fxRateDetails", serialization_alias="fxRateDetails")
+    """The foreign exchange rate value of the transaction.
 
-    fees: list[Fee]
-    """A list of fees."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    transfer_amount: Currency | None = _Field(default=None, validation_alias="transferAmount", serialization_alias="transferAmount")
+    """The final amount transferred, which includes both the fee deduction and currency conversion rate.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    fees: list[Fee] | None = None
+    """A list of fees.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Transaction(_ResponseModel):
     """The current transaction status and related historical details."""
 
-    account_id: str = _Field(validation_alias="accountId", serialization_alias="accountId")
-    """The unique identifier of the Amazon Seller Wallet bank account from which the money is debited."""
+    account_id: str | None = _Field(default=None, validation_alias="accountId", serialization_alias="accountId")
+    """The unique identifier of the Amazon Seller Wallet bank account from which the money is debited.
 
-    transaction_id: str = _Field(validation_alias="transactionId", serialization_alias="transactionId")
-    """The unique identifier provided by Amazon to the transaction."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    transaction_type: _OpenEnum[TransactionType] = _Field(validation_alias="transactionType", serialization_alias="transactionType")
-    """The type of the transaction."""
+    transaction_id: str | None = _Field(default=None, validation_alias="transactionId", serialization_alias="transactionId")
+    """The unique identifier provided by Amazon to the transaction.
 
-    transaction_status: _OpenEnum[TransactionStatus] = _Field(validation_alias="transactionStatus", serialization_alias="transactionStatus")
-    """The status of the transaction."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    transaction_request_date: _dt.datetime = _Field(validation_alias="transactionRequestDate", serialization_alias="transactionRequestDate")
-    """The date when the transaction was initiated."""
+    transaction_type: _OpenEnum[TransactionType] | None = _Field(default=None, validation_alias="transactionType", serialization_alias="transactionType")
+    """The type of the transaction.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    transaction_status: _OpenEnum[TransactionStatus] | None = _Field(
+        default=None, validation_alias="transactionStatus", serialization_alias="transactionStatus"
+    )
+    """The status of the transaction.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    transaction_request_date: _dt.datetime | None = _Field(
+        default=None, validation_alias="transactionRequestDate", serialization_alias="transactionRequestDate"
+    )
+    """The date when the transaction was initiated.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     expected_completion_date: _dt.datetime | None = _Field(
         default=None, validation_alias="expectedCompletionDate", serialization_alias="expectedCompletionDate"
@@ -469,33 +560,55 @@ class Transaction(_ResponseModel):
     )
     """The transaction's completion date."""
 
-    last_update_date: _dt.datetime = _Field(validation_alias="lastUpdateDate", serialization_alias="lastUpdateDate")
-    """The date of the most recent account balance update."""
+    last_update_date: _dt.datetime | None = _Field(default=None, validation_alias="lastUpdateDate", serialization_alias="lastUpdateDate")
+    """The date of the most recent account balance update.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     requester_name: str | None = _Field(default=None, validation_alias="requesterName", serialization_alias="requesterName")
     """The Amazon Seller Wallet customer who requested the transaction."""
 
-    transaction_requester_source: str = _Field(validation_alias="transactionRequesterSource", serialization_alias="transactionRequesterSource")
-    """The transaction initiation source. This value is either the Amazon portal or PISP name that the customer used to start the transaction."""
+    transaction_requester_source: str | None = _Field(
+        default=None, validation_alias="transactionRequesterSource", serialization_alias="transactionRequesterSource"
+    )
+    """The transaction initiation source. This value is either the Amazon portal or PISP name that the customer used to start the transaction.
 
-    transaction_description: str = _Field(validation_alias="transactionDescription", serialization_alias="transactionDescription")
-    """A description of the transaction that the requester provides when they initiate the transaction."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    transaction_description: str | None = _Field(default=None, validation_alias="transactionDescription", serialization_alias="transactionDescription")
+    """A description of the transaction that the requester provides when they initiate the transaction.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     transaction_source_account: TransactionAccount | None = _Field(
         default=None, validation_alias="transactionSourceAccount", serialization_alias="transactionSourceAccount"
     )
     """The source bank account details in the transaction."""
 
-    transaction_destination_account: TransactionAccount = _Field(
-        validation_alias="transactionDestinationAccount", serialization_alias="transactionDestinationAccount"
+    transaction_destination_account: TransactionAccount | None = _Field(
+        default=None, validation_alias="transactionDestinationAccount", serialization_alias="transactionDestinationAccount"
     )
-    """The destination bank account details in the transaction."""
+    """The destination bank account details in the transaction.
 
-    transaction_request_amount: Currency = _Field(validation_alias="transactionRequestAmount", serialization_alias="transactionRequestAmount")
-    """The amount for which the transfer was initiated."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    transfer_rate_details: TransferRatePreview = _Field(validation_alias="transferRateDetails", serialization_alias="transferRateDetails")
-    """The fees and rates that apply to the transaction, as applicable."""
+    transaction_request_amount: Currency | None = _Field(
+        default=None, validation_alias="transactionRequestAmount", serialization_alias="transactionRequestAmount"
+    )
+    """The amount for which the transfer was initiated.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    transfer_rate_details: TransferRatePreview | None = _Field(default=None, validation_alias="transferRateDetails", serialization_alias="transferRateDetails")
+    """The fees and rates that apply to the transaction, as applicable.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     transaction_final_amount: Currency | None = _Field(default=None, validation_alias="transactionFinalAmount", serialization_alias="transactionFinalAmount")
     """The amount of completed transaction in the destination account currency. This value is only populated for international transactions"""
@@ -507,21 +620,33 @@ class Transaction(_ResponseModel):
 class CreateTransactionResponse(_ResponseModel):
     """The transaction response and historical details related to it."""
 
-    transaction: Transaction
-    """The transaction response details."""
+    transaction: Transaction | None = None
+    """The transaction response details.
 
-    call_back_url: str = _Field(validation_alias="callBackURL", serialization_alias="callBackURL")
-    """The callback URL for the transaction which the user have to click to approve/consent the transaction"""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    call_back_url: str | None = _Field(default=None, validation_alias="callBackURL", serialization_alias="callBackURL")
+    """The callback URL for the transaction which the user have to click to approve/consent the transaction
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class DeleteTransferSchedule(_ResponseModel):
     """The response returned when the schedule transfer's delete request is successful."""
 
-    code: str
-    """A success code that specifies that the delete operation was successful. For example, HTTP 200."""
+    code: str | None = None
+    """A success code that specifies that the delete operation was successful. For example, HTTP 200.
 
-    message: str
-    """A message that describes the success condition of the delete schedule transaction."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    message: str | None = None
+    """A message that describes the success condition of the delete schedule transaction.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     details: str | None = None
     """Additional details that can help the caller understand the operation execution."""
@@ -530,11 +655,17 @@ class DeleteTransferSchedule(_ResponseModel):
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
-    code: str
-    """An error code that identifies the type of error that occurred."""
+    code: str | None = None
+    """An error code that identifies the type of error that occurred.
 
-    message: str
-    """A message that describes the error condition."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    message: str | None = None
+    """A message that describes the error condition.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     details: str | None = None
     """Additional details that can help the caller understand or fix the issue."""
@@ -543,29 +674,41 @@ class Error(_ResponseModel):
 class ErrorList(_ResponseModel):
     """A list of error responses returned when a request is unsuccessful."""
 
-    errors: list[Error]
-    """List of errors"""
+    errors: list[Error] | None = None
+    """List of errors
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class PaymentPreference(_ResponseModel):
     """The type of payment preference in which the transfer is being scheduled."""
 
-    payment_preference_payment_type: _OpenEnum[PaymentPreferencePaymentType] = _Field(
-        validation_alias="paymentPreferencePaymentType", serialization_alias="paymentPreferencePaymentType"
+    payment_preference_payment_type: _OpenEnum[PaymentPreferencePaymentType] | None = _Field(
+        default=None, validation_alias="paymentPreferencePaymentType", serialization_alias="paymentPreferencePaymentType"
     )
-    """The preferred payment type for the scheduled transaction. Can be `PERCENTAGE` or `AMOUNT`."""
+    """The preferred payment type for the scheduled transaction. Can be `PERCENTAGE` or `AMOUNT`.
 
-    value: float
-    """The value of the payment preference."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    value: float | None = None
+    """The value of the payment preference.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ScheduleExpression(_ResponseModel):
     """The configuration of the schedule."""
 
-    schedule_expression_type: _OpenEnum[ScheduleExpressionType] = _Field(
-        validation_alias="scheduleExpressionType", serialization_alias="scheduleExpressionType"
+    schedule_expression_type: _OpenEnum[ScheduleExpressionType] | None = _Field(
+        default=None, validation_alias="scheduleExpressionType", serialization_alias="scheduleExpressionType"
     )
-    """The type of the scheduled transfer."""
+    """The type of the scheduled transfer.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     recurring_frequency: _OpenEnum[RecurringFrequency] | None = _Field(
         default=None, validation_alias="recurringFrequency", serialization_alias="recurringFrequency"
@@ -658,56 +801,87 @@ class TransactionListing(_ResponseModel):
     call this operation until `nextPageToken` is null. Note that this operation can return empty pages.
     """
 
-    transactions: list[Transaction]
-    """A list of transactions."""
+    transactions: list[Transaction] | None = None
+    """A list of transactions.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class TransferScheduleFailures(_ResponseModel):
     """The time of and reason for the transfer schedule failure."""
 
-    transfer_schedule_failure_date: _dt.datetime = _Field(validation_alias="transferScheduleFailureDate", serialization_alias="transferScheduleFailureDate")
-    """The transfer schedule failure date."""
+    transfer_schedule_failure_date: _dt.datetime | None = _Field(
+        default=None, validation_alias="transferScheduleFailureDate", serialization_alias="transferScheduleFailureDate"
+    )
+    """The transfer schedule failure date.
 
-    transfer_schedule_failure_reason: str = _Field(validation_alias="transferScheduleFailureReason", serialization_alias="transferScheduleFailureReason")
-    """The reason listed for the failure of the transfer schedule."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    transfer_schedule_failure_reason: str | None = _Field(
+        default=None, validation_alias="transferScheduleFailureReason", serialization_alias="transferScheduleFailureReason"
+    )
+    """The reason listed for the failure of the transfer schedule.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class TransferSchedule(_ResponseModel):
     """Transfer schedule details and related historical details."""
 
-    transfer_schedule_id: str = _Field(validation_alias="transferScheduleId", serialization_alias="transferScheduleId")
-    """The unique identifier provided by Amazon to the scheduled transfer."""
+    transfer_schedule_id: str | None = _Field(default=None, validation_alias="transferScheduleId", serialization_alias="transferScheduleId")
+    """The unique identifier provided by Amazon to the scheduled transfer.
 
-    transaction_type: _OpenEnum[TransactionType] = _Field(validation_alias="transactionType", serialization_alias="transactionType")
-    """The type of transfer."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    transaction_type: _OpenEnum[TransactionType] | None = _Field(default=None, validation_alias="transactionType", serialization_alias="transactionType")
+    """The type of transfer.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     transaction_source_account: TransactionAccount | None = _Field(
         default=None, validation_alias="transactionSourceAccount", serialization_alias="transactionSourceAccount"
     )
     """Details of the source bank account in the scheduled transfer."""
 
-    transaction_destination_account: TransactionAccount = _Field(
-        validation_alias="transactionDestinationAccount", serialization_alias="transactionDestinationAccount"
+    transaction_destination_account: TransactionAccount | None = _Field(
+        default=None, validation_alias="transactionDestinationAccount", serialization_alias="transactionDestinationAccount"
     )
-    """Details of the destination bank account in the scheduled transfer. Here `bankAccountCountryCode` is a required field."""
+    """Details of the destination bank account in the scheduled transfer. Here `bankAccountCountryCode` is a required field.
 
-    transfer_schedule_status: _OpenEnum[TransferScheduleStatus] = _Field(
-        validation_alias="transferScheduleStatus", serialization_alias="transferScheduleStatus"
-    )
-    """The type of transfer schedule. This information can be modified when you update a transfer schedule."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    transfer_schedule_information: TransferScheduleInformation = _Field(
-        validation_alias="transferScheduleInformation", serialization_alias="transferScheduleInformation"
+    transfer_schedule_status: _OpenEnum[TransferScheduleStatus] | None = _Field(
+        default=None, validation_alias="transferScheduleStatus", serialization_alias="transferScheduleStatus"
     )
-    """The fields required for the scheduled transfer. This information can be modified when you update a transfer schedule."""
+    """The type of transfer schedule. This information can be modified when you update a transfer schedule.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    transfer_schedule_information: TransferScheduleInformation | None = _Field(
+        default=None, validation_alias="transferScheduleInformation", serialization_alias="transferScheduleInformation"
+    )
+    """The fields required for the scheduled transfer. This information can be modified when you update a transfer schedule.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     payment_preference: PaymentPreference | None = _Field(default=None, validation_alias="paymentPreference", serialization_alias="paymentPreference")
     """The payment preference of the scheduled transfer. This information can be modified when you update a transfer schedule."""
 
-    transfer_schedule_failures: list[TransferScheduleFailures] = _Field(
-        validation_alias="transferScheduleFailures", serialization_alias="transferScheduleFailures"
+    transfer_schedule_failures: list[TransferScheduleFailures] | None = _Field(
+        default=None, validation_alias="transferScheduleFailures", serialization_alias="transferScheduleFailures"
     )
-    """A list of transfer schedule failures."""
+    """A list of transfer schedule failures.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class TransferScheduleListing(_ResponseModel):
@@ -719,8 +893,11 @@ class TransferScheduleListing(_ResponseModel):
     call this operation until `nextPageToken` is null. Note that this operation can return empty pages.
     """
 
-    transfer_schedules: list[TransferSchedule] = _Field(validation_alias="transferSchedules", serialization_alias="transferSchedules")
-    """A list of transfer schedules."""
+    transfer_schedules: list[TransferSchedule] | None = _Field(default=None, validation_alias="transferSchedules", serialization_alias="transferSchedules")
+    """A list of transfer schedules.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class TransferScheduleRequest(_RequestModel):

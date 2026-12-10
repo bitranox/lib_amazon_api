@@ -420,20 +420,29 @@ class ListInboundPlansSortOrder(str, _Enum):
 class Address(_ResponseModel):
     """Specific details to identify a place."""
 
-    address_line1: str = _Field(validation_alias="addressLine1", serialization_alias="addressLine1")
-    """Street address information."""
+    address_line1: str | None = _Field(default=None, validation_alias="addressLine1", serialization_alias="addressLine1")
+    """Street address information.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     address_line2: str | None = _Field(default=None, validation_alias="addressLine2", serialization_alias="addressLine2")
     """Additional street address information."""
 
-    city: str
-    """The city."""
+    city: str | None = None
+    """The city.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     company_name: str | None = _Field(default=None, validation_alias="companyName", serialization_alias="companyName")
     """The name of the business."""
 
-    country_code: str = _Field(validation_alias="countryCode", serialization_alias="countryCode")
-    """The country code in two-character ISO 3166-1 alpha-2 format."""
+    country_code: str | None = _Field(default=None, validation_alias="countryCode", serialization_alias="countryCode")
+    """The country code in two-character ISO 3166-1 alpha-2 format.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     district_or_county: str | None = _Field(default=None, validation_alias="districtOrCounty", serialization_alias="districtOrCounty")
     """The district or county."""
@@ -441,14 +450,20 @@ class Address(_ResponseModel):
     email: str | None = None
     """The email address."""
 
-    name: str
-    """The name of the individual who is the primary contact."""
+    name: str | None = None
+    """The name of the individual who is the primary contact.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     phone_number: str | None = _Field(default=None, validation_alias="phoneNumber", serialization_alias="phoneNumber")
     """The phone number."""
 
-    postal_code: str = _Field(validation_alias="postalCode", serialization_alias="postalCode")
-    """The postal code."""
+    postal_code: str | None = _Field(default=None, validation_alias="postalCode", serialization_alias="postalCode")
+    """The postal code.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     state_or_province_code: str | None = _Field(default=None, validation_alias="stateOrProvinceCode", serialization_alias="stateOrProvinceCode")
     """The state or province code."""
@@ -494,21 +509,33 @@ class AddressInput(_RequestModel):
 class AppointmentSlotTime(_ResponseModel):
     """An appointment slot time with start and end."""
 
-    end_time: _dt.datetime = _Field(validation_alias="endTime", serialization_alias="endTime")
-    """The end timestamp of the appointment in UTC."""
+    end_time: _dt.datetime | None = _Field(default=None, validation_alias="endTime", serialization_alias="endTime")
+    """The end timestamp of the appointment in UTC.
 
-    start_time: _dt.datetime = _Field(validation_alias="startTime", serialization_alias="startTime")
-    """The start timestamp of the appointment in UTC."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    start_time: _dt.datetime | None = _Field(default=None, validation_alias="startTime", serialization_alias="startTime")
+    """The start timestamp of the appointment in UTC.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class AppointmentSlot(_ResponseModel):
     """The fulfillment center appointment slot for the transportation option."""
 
-    slot_id: str = _Field(validation_alias="slotId", serialization_alias="slotId")
-    """An identifier to a self-ship appointment slot."""
+    slot_id: str | None = _Field(default=None, validation_alias="slotId", serialization_alias="slotId")
+    """An identifier to a self-ship appointment slot.
 
-    slot_time: AppointmentSlotTime = _Field(validation_alias="slotTime", serialization_alias="slotTime")
-    """An appointment slot time with start and end."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    slot_time: AppointmentSlotTime | None = _Field(default=None, validation_alias="slotTime", serialization_alias="slotTime")
+    """An appointment slot time with start and end.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Region(_ResponseModel):
@@ -527,27 +554,47 @@ class Region(_ResponseModel):
 class Dimensions(_ResponseModel):
     """Measurement of a package's dimensions."""
 
-    height: float
-    """The height of a package."""
+    height: float | None = None
+    """The height of a package.
 
-    length: float
-    """The length of a package."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    unit_of_measurement: _OpenEnum[UnitOfMeasurement] = _Field(validation_alias="unitOfMeasurement", serialization_alias="unitOfMeasurement")
-    """Unit of linear measure."""
+    length: float | None = None
+    """The length of a package.
 
-    width: float
-    """The width of a package."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    unit_of_measurement: _OpenEnum[UnitOfMeasurement] | None = _Field(
+        default=None, validation_alias="unitOfMeasurement", serialization_alias="unitOfMeasurement"
+    )
+    """Unit of linear measure.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    width: float | None = None
+    """The width of a package.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Currency(_ResponseModel):
     """The type and amount of currency."""
 
-    amount: float
-    """Decimal value of the currency."""
+    amount: float | None = None
+    """Decimal value of the currency.
 
-    code: str
-    """ISO 4217 standard of a currency code."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    code: str | None = None
+    """ISO 4217 standard of a currency code.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class PrepInstruction(_ResponseModel):
@@ -573,41 +620,65 @@ class PrepInstruction(_ResponseModel):
 class Item(_ResponseModel):
     """Information associated with a single SKU in the seller's catalog."""
 
-    asin: str
-    """The Amazon Standard Identification Number (ASIN) of the item."""
+    asin: str | None = None
+    """The Amazon Standard Identification Number (ASIN) of the item.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     expiration: str | None = None
     """The expiration date of the MSKU. In [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) datetime format with pattern`YYYY-MM-DD`. The
     same MSKU with different expiration dates cannot go into the same box.
     """
 
-    fnsku: str
-    """A unique identifier assigned by Amazon to products stored in and fulfilled from an Amazon fulfillment center."""
+    fnsku: str | None = None
+    """A unique identifier assigned by Amazon to products stored in and fulfilled from an Amazon fulfillment center.
 
-    label_owner: str = _Field(validation_alias="labelOwner", serialization_alias="labelOwner")
-    """Specifies who will label the items. Options include `AMAZON`, `SELLER`, and `NONE`. `AMAZON` is not an accepted value in the US marketplace."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    label_owner: str | None = _Field(default=None, validation_alias="labelOwner", serialization_alias="labelOwner")
+    """Specifies who will label the items. Options include `AMAZON`, `SELLER`, and `NONE`. `AMAZON` is not an accepted value in the US marketplace.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     manufacturing_lot_code: str | None = _Field(default=None, validation_alias="manufacturingLotCode", serialization_alias="manufacturingLotCode")
     """The manufacturing lot code."""
 
-    msku: str
-    """The merchant-defined SKU ID."""
+    msku: str | None = None
+    """The merchant-defined SKU ID.
 
-    prep_instructions: list[PrepInstruction] = _Field(validation_alias="prepInstructions", serialization_alias="prepInstructions")
-    """Special preparations that are required for an item."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    quantity: int
-    """The number of the specified MSKU."""
+    prep_instructions: list[PrepInstruction] | None = _Field(default=None, validation_alias="prepInstructions", serialization_alias="prepInstructions")
+    """Special preparations that are required for an item.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    quantity: int | None = None
+    """The number of the specified MSKU.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Weight(_ResponseModel):
     """The weight of a package."""
 
-    unit: _OpenEnum[UnitOfWeight]
-    """Unit of the weight being measured."""
+    unit: _OpenEnum[UnitOfWeight] | None = None
+    """Unit of the weight being measured.
 
-    value: float
-    """Value of a weight."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    value: float | None = None
+    """Value of a weight.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Box(_ResponseModel):
@@ -642,8 +713,11 @@ class Box(_ResponseModel):
     items: list[Item] | None = None
     """Items contained within the box."""
 
-    package_id: str = _Field(validation_alias="packageId", serialization_alias="packageId")
-    """Primary key to uniquely identify a Package (Box or Pallet)."""
+    package_id: str | None = _Field(default=None, validation_alias="packageId", serialization_alias="packageId")
+    """Primary key to uniquely identify a Package (Box or Pallet).
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     quantity: int | None = None
     """The number of containers where all other properties like weight or dimensions are identical."""
@@ -663,20 +737,32 @@ class ItemInput(_ResponseModel):
     Items with the same MSKU but different expiration dates cannot go into the same box.
     """
 
-    label_owner: _OpenEnum[LabelOwner] = _Field(validation_alias="labelOwner", serialization_alias="labelOwner")
-    """Specifies who will label the items. Options include `AMAZON`, `SELLER` or `NONE`. `AMAZON` is not an accepted value in the US marketplace."""
+    label_owner: _OpenEnum[LabelOwner] | None = _Field(default=None, validation_alias="labelOwner", serialization_alias="labelOwner")
+    """Specifies who will label the items. Options include `AMAZON`, `SELLER` or `NONE`. `AMAZON` is not an accepted value in the US marketplace.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     manufacturing_lot_code: str | None = _Field(default=None, validation_alias="manufacturingLotCode", serialization_alias="manufacturingLotCode")
     """The manufacturing lot code."""
 
-    msku: str
-    """The merchant SKU, a merchant-supplied identifier of a specific SKU."""
+    msku: str | None = None
+    """The merchant SKU, a merchant-supplied identifier of a specific SKU.
 
-    prep_owner: _OpenEnum[PrepOwner] = _Field(validation_alias="prepOwner", serialization_alias="prepOwner")
-    """The owner of the preparations, if special preparations are required."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    quantity: int
-    """The number of units of the specified MSKU that will be shipped."""
+    prep_owner: _OpenEnum[PrepOwner] | None = _Field(default=None, validation_alias="prepOwner", serialization_alias="prepOwner")
+    """The owner of the preparations, if special preparations are required.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    quantity: int | None = None
+    """The number of units of the specified MSKU that will be shipped.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class BoxInput(_RequestModel):
@@ -703,33 +789,51 @@ class BoxInput(_RequestModel):
 class WeightRange(_ResponseModel):
     """The range of weights that are allowed for a package."""
 
-    maximum: float
-    """Maximum allowed weight."""
+    maximum: float | None = None
+    """Maximum allowed weight.
 
-    minimum: float
-    """Minimum allowed weight."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    unit: _OpenEnum[UnitOfWeight]
-    """Unit of the weight being measured."""
+    minimum: float | None = None
+    """Minimum allowed weight.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    unit: _OpenEnum[UnitOfWeight] | None = None
+    """Unit of the weight being measured.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class BoxRequirements(_ResponseModel):
     """The requirements for a box in the packing option."""
 
-    weight: WeightRange
-    """The range of weights that are allowed for a package."""
+    weight: WeightRange | None = None
+    """The range of weights that are allowed for a package.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class BoxUpdateInput(_ResponseModel):
     """Input information for updating a box"""
 
-    content_information_source: _OpenEnum[BoxContentInformationSource] = _Field(
-        validation_alias="contentInformationSource", serialization_alias="contentInformationSource"
+    content_information_source: _OpenEnum[BoxContentInformationSource] | None = _Field(
+        default=None, validation_alias="contentInformationSource", serialization_alias="contentInformationSource"
     )
-    """Indication of how box content is meant to be provided."""
+    """Indication of how box content is meant to be provided.
 
-    dimensions: Dimensions
-    """Measurement of a package's dimensions."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    dimensions: Dimensions | None = None
+    """Measurement of a package's dimensions.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     items: list[ItemInput] | None = None
     """The items and their quantity in the box. This must be empty if the box `contentInformationSource` is `BARCODE_2D` or `MANUAL_PROCESS`."""
@@ -739,18 +843,27 @@ class BoxUpdateInput(_ResponseModel):
     require providing this value. Any existing PackageIds not provided will be treated as to-be-removed
     """
 
-    quantity: int
-    """The number of containers where all other properties like weight or dimensions are identical."""
+    quantity: int | None = None
+    """The number of containers where all other properties like weight or dimensions are identical.
 
-    weight: Weight
-    """The weight of a package."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    weight: Weight | None = None
+    """The weight of a package.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class CancelInboundPlanResponse(_ResponseModel):
     """The `cancelInboundPlan` response."""
 
-    operation_id: str = _Field(validation_alias="operationId", serialization_alias="operationId")
-    """UUID for the given operation."""
+    operation_id: str | None = _Field(default=None, validation_alias="operationId", serialization_alias="operationId")
+    """UUID for the given operation.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class CancelSelfShipAppointmentRequest(_RequestModel):
@@ -763,8 +876,11 @@ class CancelSelfShipAppointmentRequest(_RequestModel):
 class CancelSelfShipAppointmentResponse(_ResponseModel):
     """The `CancelSelfShipAppointment` response."""
 
-    operation_id: str = _Field(validation_alias="operationId", serialization_alias="operationId")
-    """UUID for the given operation."""
+    operation_id: str | None = _Field(default=None, validation_alias="operationId", serialization_alias="operationId")
+    """UUID for the given operation.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Carrier(_ResponseModel):
@@ -782,11 +898,17 @@ class CarrierAppointment(_ResponseModel):
     carrier is accepting shipments to be picked up.
     """
 
-    end_time: _dt.datetime = _Field(validation_alias="endTime", serialization_alias="endTime")
-    """The end timestamp of the appointment in UTC."""
+    end_time: _dt.datetime | None = _Field(default=None, validation_alias="endTime", serialization_alias="endTime")
+    """The end timestamp of the appointment in UTC.
 
-    start_time: _dt.datetime = _Field(validation_alias="startTime", serialization_alias="startTime")
-    """The start timestamp of the appointment in UTC."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    start_time: _dt.datetime | None = _Field(default=None, validation_alias="startTime", serialization_alias="startTime")
+    """The start timestamp of the appointment in UTC.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class TaxRate(_ResponseModel):
@@ -834,29 +956,41 @@ class ComplianceDetail(_ResponseModel):
 class ConfirmDeliveryWindowOptionsResponse(_ResponseModel):
     """The `confirmDeliveryWindowOptions` response."""
 
-    operation_id: str = _Field(validation_alias="operationId", serialization_alias="operationId")
-    """UUID for the given operation."""
+    operation_id: str | None = _Field(default=None, validation_alias="operationId", serialization_alias="operationId")
+    """UUID for the given operation.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ConfirmPackingOptionResponse(_ResponseModel):
     """The `confirmPackingOption` response."""
 
-    operation_id: str = _Field(validation_alias="operationId", serialization_alias="operationId")
-    """UUID for the given operation."""
+    operation_id: str | None = _Field(default=None, validation_alias="operationId", serialization_alias="operationId")
+    """UUID for the given operation.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ConfirmPlacementOptionResponse(_ResponseModel):
     """The `confirmPlacementOption` response."""
 
-    operation_id: str = _Field(validation_alias="operationId", serialization_alias="operationId")
-    """UUID for the given operation."""
+    operation_id: str | None = _Field(default=None, validation_alias="operationId", serialization_alias="operationId")
+    """UUID for the given operation.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ConfirmShipmentContentUpdatePreviewResponse(_ResponseModel):
     """The `confirmShipmentContentUpdatePreview` response."""
 
-    operation_id: str = _Field(validation_alias="operationId", serialization_alias="operationId")
-    """UUID for the given operation."""
+    operation_id: str | None = _Field(default=None, validation_alias="operationId", serialization_alias="operationId")
+    """UUID for the given operation.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ContactInformation(_ResponseModel):
@@ -865,11 +999,17 @@ class ContactInformation(_ResponseModel):
     email: str | None = None
     """The email address."""
 
-    name: str
-    """The contact's name."""
+    name: str | None = None
+    """The contact's name.
 
-    phone_number: str = _Field(validation_alias="phoneNumber", serialization_alias="phoneNumber")
-    """The phone number."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    phone_number: str | None = _Field(default=None, validation_alias="phoneNumber", serialization_alias="phoneNumber")
+    """The phone number.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class TransportationSelection(_RequestModel):
@@ -897,8 +1037,11 @@ class ConfirmTransportationOptionsRequest(_RequestModel):
 class ConfirmTransportationOptionsResponse(_ResponseModel):
     """The `confirmTransportationOptions` response."""
 
-    operation_id: str = _Field(validation_alias="operationId", serialization_alias="operationId")
-    """UUID for the given operation."""
+    operation_id: str | None = _Field(default=None, validation_alias="operationId", serialization_alias="operationId")
+    """UUID for the given operation.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class RequestedUpdates(_ResponseModel):
@@ -914,8 +1057,11 @@ class RequestedUpdates(_ResponseModel):
 class Quote(_ResponseModel):
     """The estimated shipping cost associated with the transportation option."""
 
-    cost: Currency
-    """The type and amount of currency."""
+    cost: Currency | None = None
+    """The type and amount of currency.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     expiration: _dt.datetime | None = None
     """The time at which this transportation option quote expires. In [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) datetime with
@@ -929,53 +1075,83 @@ class Quote(_ResponseModel):
 class TransportationOption(_ResponseModel):
     """Contains information pertaining to a transportation option and the related carrier."""
 
-    carrier: Carrier
-    """The carrier for the inbound shipment."""
+    carrier: Carrier | None = None
+    """The carrier for the inbound shipment.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     carrier_appointment: CarrierAppointment | None = _Field(default=None, validation_alias="carrierAppointment", serialization_alias="carrierAppointment")
     """Contains details for a transportation carrier appointment. This appointment is vended out by Amazon and is an indicator for when a transportation
     carrier is accepting shipments to be picked up.
     """
 
-    preconditions: list[str]
-    """Identifies a list of preconditions for confirming the transportation option."""
+    preconditions: list[str] | None = None
+    """Identifies a list of preconditions for confirming the transportation option.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     quote: Quote | None = None
     """The estimated shipping cost associated with the transportation option."""
 
-    shipment_id: str = _Field(validation_alias="shipmentId", serialization_alias="shipmentId")
-    """Identifier of a shipment. A shipment contains the boxes and units being inbounded."""
+    shipment_id: str | None = _Field(default=None, validation_alias="shipmentId", serialization_alias="shipmentId")
+    """Identifier of a shipment. A shipment contains the boxes and units being inbounded.
 
-    shipping_mode: str = _Field(validation_alias="shippingMode", serialization_alias="shippingMode")
+    Required in the model; None when an answer leaves it out.
+    """
+
+    shipping_mode: str | None = _Field(default=None, validation_alias="shippingMode", serialization_alias="shippingMode")
     """Mode of shipment transportation that this option will provide.
 
     Possible values: `GROUND_SMALL_PARCEL`, `FREIGHT_LTL`, `FREIGHT_FTL_PALLET`, `FREIGHT_FTL_NONPALLET`, `OCEAN_LCL`, `OCEAN_FCL`, `AIR_SMALL_PARCEL`,
     `AIR_SMALL_PARCEL_EXPRESS`.
+
+    Required in the model; None when an answer leaves it out.
     """
 
-    shipping_solution: str = _Field(validation_alias="shippingSolution", serialization_alias="shippingSolution")
-    """Shipping program for the option. Possible values: `AMAZON_PARTNERED_CARRIER`, `USE_YOUR_OWN_CARRIER`."""
+    shipping_solution: str | None = _Field(default=None, validation_alias="shippingSolution", serialization_alias="shippingSolution")
+    """Shipping program for the option. Possible values: `AMAZON_PARTNERED_CARRIER`, `USE_YOUR_OWN_CARRIER`.
 
-    transportation_option_id: str = _Field(validation_alias="transportationOptionId", serialization_alias="transportationOptionId")
-    """Identifier of a transportation option. A transportation option represent one option for how to send a shipment."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    transportation_option_id: str | None = _Field(default=None, validation_alias="transportationOptionId", serialization_alias="transportationOptionId")
+    """Identifier of a transportation option. A transportation option represent one option for how to send a shipment.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ContentUpdatePreview(_ResponseModel):
     """Preview of the changes that will be applied to the shipment."""
 
-    content_update_preview_id: str = _Field(validation_alias="contentUpdatePreviewId", serialization_alias="contentUpdatePreviewId")
-    """Identifier of a content update preview."""
+    content_update_preview_id: str | None = _Field(default=None, validation_alias="contentUpdatePreviewId", serialization_alias="contentUpdatePreviewId")
+    """Identifier of a content update preview.
 
-    expiration: _dt.datetime
-    """The time at which the content update expires. In [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) datetime format with pattern
-    `yyyy-MM-ddTHH:mm:ss.sssZ`.
+    Required in the model; None when an answer leaves it out.
     """
 
-    requested_updates: RequestedUpdates = _Field(validation_alias="requestedUpdates", serialization_alias="requestedUpdates")
-    """Objects that were included in the update request."""
+    expiration: _dt.datetime | None = None
+    """The time at which the content update expires. In [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) datetime format with pattern
+    `yyyy-MM-ddTHH:mm:ss.sssZ`.
 
-    transportation_option: TransportationOption = _Field(validation_alias="transportationOption", serialization_alias="transportationOption")
-    """Contains information pertaining to a transportation option and the related carrier."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    requested_updates: RequestedUpdates | None = _Field(default=None, validation_alias="requestedUpdates", serialization_alias="requestedUpdates")
+    """Objects that were included in the update request.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    transportation_option: TransportationOption | None = _Field(
+        default=None, validation_alias="transportationOption", serialization_alias="transportationOption"
+    )
+    """Contains information pertaining to a transportation option and the related carrier.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class CreateInboundPlanRequest(_RequestModel):
@@ -997,11 +1173,17 @@ class CreateInboundPlanRequest(_RequestModel):
 class CreateInboundPlanResponse(_ResponseModel):
     """The `createInboundPlan` response."""
 
-    inbound_plan_id: str = _Field(validation_alias="inboundPlanId", serialization_alias="inboundPlanId")
-    """Identifier of an inbound plan."""
+    inbound_plan_id: str | None = _Field(default=None, validation_alias="inboundPlanId", serialization_alias="inboundPlanId")
+    """Identifier of an inbound plan.
 
-    operation_id: str = _Field(validation_alias="operationId", serialization_alias="operationId")
-    """UUID for the given operation."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    operation_id: str | None = _Field(default=None, validation_alias="operationId", serialization_alias="operationId")
+    """UUID for the given operation.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class MskuQuantity(_RequestModel):
@@ -1044,23 +1226,32 @@ class CreateMarketplaceItemLabelsRequest(_RequestModel):
 class DocumentDownload(_ResponseModel):
     """Resource to download the requested document."""
 
-    download_type: str = _Field(validation_alias="downloadType", serialization_alias="downloadType")
-    """The type of download. Possible values: `URL`."""
+    download_type: str | None = _Field(default=None, validation_alias="downloadType", serialization_alias="downloadType")
+    """The type of download. Possible values: `URL`.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     expiration: _dt.datetime | None = None
     """The URI's expiration time. In [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) datetime format with pattern
     `yyyy-MM-ddTHH:mm:ss.sssZ`.
     """
 
-    uri: str
-    """Uniform resource identifier to identify where the document is located."""
+    uri: str | None = None
+    """Uniform resource identifier to identify where the document is located.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class CreateMarketplaceItemLabelsResponse(_ResponseModel):
     """The `createMarketplaceItemLabels` response."""
 
-    document_downloads: list[DocumentDownload] = _Field(validation_alias="documentDownloads", serialization_alias="documentDownloads")
-    """Resources to download the requested document."""
+    document_downloads: list[DocumentDownload] | None = _Field(default=None, validation_alias="documentDownloads", serialization_alias="documentDownloads")
+    """Resources to download the requested document.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class CustomPlacementInput(_RequestModel):
@@ -1079,11 +1270,17 @@ class Window(_ResponseModel):
     editable_until: _dt.datetime | None = _Field(default=None, validation_alias="editableUntil", serialization_alias="editableUntil")
     """The timestamp at which this Window can no longer be edited."""
 
-    end: _dt.datetime
-    """The end timestamp of the window."""
+    end: _dt.datetime | None = None
+    """The end timestamp of the window.
 
-    start: _dt.datetime
-    """The start timestamp of the window."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    start: _dt.datetime | None = None
+    """The start timestamp of the window.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Dates(_ResponseModel):
@@ -1096,65 +1293,98 @@ class Dates(_ResponseModel):
 class Incentive(_ResponseModel):
     """Contains details about cost related modifications to the placement cost."""
 
-    description: str
-    """Description of the incentive."""
+    description: str | None = None
+    """Description of the incentive.
 
-    target: str
-    """Target of the incentive. Possible values: 'Placement Services', 'Fulfillment Fee Discount'."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    type_: str = _Field(validation_alias="type", serialization_alias="type")
-    """Type of incentive. Possible values: `FEE`, `DISCOUNT`."""
+    target: str | None = None
+    """Target of the incentive. Possible values: 'Placement Services', 'Fulfillment Fee Discount'.
 
-    value: Currency
-    """The type and amount of currency."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    type_: str | None = _Field(default=None, validation_alias="type", serialization_alias="type")
+    """Type of incentive. Possible values: `FEE`, `DISCOUNT`.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    value: Currency | None = None
+    """The type and amount of currency.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class DeliveryWindowOption(_ResponseModel):
     """Contains information pertaining to a delivery window option."""
 
-    availability_type: str = _Field(validation_alias="availabilityType", serialization_alias="availabilityType")
-    """The type of delivery window availability. Values: `AVAILABLE`, `BLOCKED`, `CONGESTED`, `DISCOUNTED`"""
+    availability_type: str | None = _Field(default=None, validation_alias="availabilityType", serialization_alias="availabilityType")
+    """The type of delivery window availability. Values: `AVAILABLE`, `BLOCKED`, `CONGESTED`, `DISCOUNTED`
 
-    delivery_window_option_id: str = _Field(validation_alias="deliveryWindowOptionId", serialization_alias="deliveryWindowOptionId")
-    """Identifier of a delivery window option. A delivery window option represent one option for when a shipment is expected to be delivered."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    delivery_window_option_id: str | None = _Field(default=None, validation_alias="deliveryWindowOptionId", serialization_alias="deliveryWindowOptionId")
+    """Identifier of a delivery window option. A delivery window option represent one option for when a shipment is expected to be delivered.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     discounts: list[Incentive] | None = None
     """Discounts for the offered option."""
 
-    end_date: _dt.datetime = _Field(validation_alias="endDate", serialization_alias="endDate")
+    end_date: _dt.datetime | None = _Field(default=None, validation_alias="endDate", serialization_alias="endDate")
     """The time at which this delivery window option ends. In [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) datetime format with
     pattern `yyyy-MM-ddTHH:mmZ`.
+
+    Required in the model; None when an answer leaves it out.
     """
 
-    start_date: _dt.datetime = _Field(validation_alias="startDate", serialization_alias="startDate")
+    start_date: _dt.datetime | None = _Field(default=None, validation_alias="startDate", serialization_alias="startDate")
     """The time at which this delivery window option starts. In [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) datetime format with
     pattern `yyyy-MM-ddTHH:mmZ`.
+
+    Required in the model; None when an answer leaves it out.
     """
 
-    valid_until: _dt.datetime = _Field(validation_alias="validUntil", serialization_alias="validUntil")
+    valid_until: _dt.datetime | None = _Field(default=None, validation_alias="validUntil", serialization_alias="validUntil")
     """The time at which this window delivery option is no longer valid. In [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) datetime
     format with pattern `yyyy-MM-ddTHH:mmZ`.
+
+    Required in the model; None when an answer leaves it out.
     """
 
 
 class Error(_ResponseModel):
     """Error object containing information about what went wrong."""
 
-    code: str
-    """An error code that identifies the type of error that occurred."""
+    code: str | None = None
+    """An error code that identifies the type of error that occurred.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     details: str | None = None
     """Additional details that can help the caller understand or fix the issue."""
 
-    message: str
-    """A message that describes the error condition."""
+    message: str | None = None
+    """A message that describes the error condition.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ErrorList(_ResponseModel):
     """A list of error responses returned when a request is unsuccessful."""
 
-    errors: list[Error]
-    """List of errors."""
+    errors: list[Error] | None = None
+    """List of errors.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class FreightInformation(_ResponseModel):
@@ -1176,15 +1406,21 @@ class FreightInformation(_ResponseModel):
 class GenerateDeliveryWindowOptionsResponse(_ResponseModel):
     """The `generateDeliveryWindowOptions` response."""
 
-    operation_id: str = _Field(validation_alias="operationId", serialization_alias="operationId")
-    """UUID for the given operation."""
+    operation_id: str | None = _Field(default=None, validation_alias="operationId", serialization_alias="operationId")
+    """UUID for the given operation.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class GeneratePackingOptionsResponse(_ResponseModel):
     """The `generatePackingOptions` response."""
 
-    operation_id: str = _Field(validation_alias="operationId", serialization_alias="operationId")
-    """UUID for the given operation."""
+    operation_id: str | None = _Field(default=None, validation_alias="operationId", serialization_alias="operationId")
+    """UUID for the given operation.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class GeneratePlacementOptionsRequest(_RequestModel):
@@ -1197,8 +1433,11 @@ class GeneratePlacementOptionsRequest(_RequestModel):
 class GeneratePlacementOptionsResponse(_ResponseModel):
     """The `generatePlacementOptions` response."""
 
-    operation_id: str = _Field(validation_alias="operationId", serialization_alias="operationId")
-    """UUID for the given operation."""
+    operation_id: str | None = _Field(default=None, validation_alias="operationId", serialization_alias="operationId")
+    """UUID for the given operation.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class GenerateSelfShipAppointmentSlotsRequest(_RequestModel):
@@ -1214,8 +1453,11 @@ class GenerateSelfShipAppointmentSlotsRequest(_RequestModel):
 class GenerateSelfShipAppointmentSlotsResponse(_ResponseModel):
     """The `generateSelfShipAppointmentSlots` response."""
 
-    operation_id: str = _Field(validation_alias="operationId", serialization_alias="operationId")
-    """UUID for the given operation."""
+    operation_id: str | None = _Field(default=None, validation_alias="operationId", serialization_alias="operationId")
+    """UUID for the given operation.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class GenerateShipmentContentUpdatePreviewsRequest(_RequestModel):
@@ -1231,8 +1473,11 @@ class GenerateShipmentContentUpdatePreviewsRequest(_RequestModel):
 class GenerateShipmentContentUpdatePreviewsResponse(_ResponseModel):
     """The `GenerateShipmentContentUpdatePreviews` response."""
 
-    operation_id: str = _Field(validation_alias="operationId", serialization_alias="operationId")
-    """UUID for the given operation."""
+    operation_id: str | None = _Field(default=None, validation_alias="operationId", serialization_alias="operationId")
+    """UUID for the given operation.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class PalletInput(_RequestModel):
@@ -1299,15 +1544,21 @@ class GenerateTransportationOptionsRequest(_RequestModel):
 class GenerateTransportationOptionsResponse(_ResponseModel):
     """The `generateTransportationOptions` response."""
 
-    operation_id: str = _Field(validation_alias="operationId", serialization_alias="operationId")
-    """UUID for the given operation."""
+    operation_id: str | None = _Field(default=None, validation_alias="operationId", serialization_alias="operationId")
+    """UUID for the given operation.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class GetDeliveryChallanDocumentResponse(_ResponseModel):
     """The `getDeliveryChallanDocumentResponse` response."""
 
-    document_download: DocumentDownload = _Field(validation_alias="documentDownload", serialization_alias="documentDownload")
-    """Resource to download the requested document."""
+    document_download: DocumentDownload | None = _Field(default=None, validation_alias="documentDownload", serialization_alias="documentDownload")
+    """Resource to download the requested document.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Pagination(_ResponseModel):
@@ -1333,100 +1584,154 @@ class GetSelfShipAppointmentSlotsResponse(_ResponseModel):
     pagination: Pagination | None = None
     """Contains tokens to fetch from a certain page."""
 
-    self_ship_appointment_slots_availability: SelfShipAppointmentSlotsAvailability = _Field(
-        validation_alias="selfShipAppointmentSlotsAvailability", serialization_alias="selfShipAppointmentSlotsAvailability"
+    self_ship_appointment_slots_availability: SelfShipAppointmentSlotsAvailability | None = _Field(
+        default=None, validation_alias="selfShipAppointmentSlotsAvailability", serialization_alias="selfShipAppointmentSlotsAvailability"
     )
-    """The self ship appointment time slots availability and an expiration date for which the slots can be scheduled."""
+    """The self ship appointment time slots availability and an expiration date for which the slots can be scheduled.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class OperationProblem(_ResponseModel):
     """A problem with additional properties persisted to an operation."""
 
-    code: str
-    """An error code that identifies the type of error that occurred."""
+    code: str | None = None
+    """An error code that identifies the type of error that occurred.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     details: str | None = None
     """Additional details that can help the caller understand or fix the issue."""
 
-    message: str
-    """A message that describes the error condition."""
+    message: str | None = None
+    """A message that describes the error condition.
 
-    severity: str
-    """The severity of the problem. Possible values: `WARNING`, `ERROR`."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    severity: str | None = None
+    """The severity of the problem. Possible values: `WARNING`, `ERROR`.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class InboundOperationStatus(_ResponseModel):
     """GetInboundOperationStatus response."""
 
-    operation: str
-    """The name of the operation in the asynchronous API call."""
+    operation: str | None = None
+    """The name of the operation in the asynchronous API call.
 
-    operation_id: str = _Field(validation_alias="operationId", serialization_alias="operationId")
-    """The operation ID returned by the asynchronous API call."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    operation_problems: list[OperationProblem] = _Field(validation_alias="operationProblems", serialization_alias="operationProblems")
-    """The problems in the processing of the asynchronous operation."""
+    operation_id: str | None = _Field(default=None, validation_alias="operationId", serialization_alias="operationId")
+    """The operation ID returned by the asynchronous API call.
 
-    operation_status: _OpenEnum[OperationStatus] = _Field(validation_alias="operationStatus", serialization_alias="operationStatus")
-    """The status of an operation."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    operation_problems: list[OperationProblem] | None = _Field(default=None, validation_alias="operationProblems", serialization_alias="operationProblems")
+    """The problems in the processing of the asynchronous operation.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    operation_status: _OpenEnum[OperationStatus] | None = _Field(default=None, validation_alias="operationStatus", serialization_alias="operationStatus")
+    """The status of an operation.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class PackingOptionSummary(_ResponseModel):
     """Summary information about a packing option."""
 
-    packing_option_id: str = _Field(validation_alias="packingOptionId", serialization_alias="packingOptionId")
-    """Identifier of a packing option."""
+    packing_option_id: str | None = _Field(default=None, validation_alias="packingOptionId", serialization_alias="packingOptionId")
+    """Identifier of a packing option.
 
-    status: str
-    """The status of a packing option. Possible values: 'OFFERED', 'ACCEPTED', 'EXPIRED'."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    status: str | None = None
+    """The status of a packing option. Possible values: 'OFFERED', 'ACCEPTED', 'EXPIRED'.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class PlacementOptionSummary(_ResponseModel):
     """Summary information about a placement option."""
 
-    placement_option_id: str = _Field(validation_alias="placementOptionId", serialization_alias="placementOptionId")
-    """The identifier of a placement option. A placement option represents the shipment splits and destinations of SKUs."""
+    placement_option_id: str | None = _Field(default=None, validation_alias="placementOptionId", serialization_alias="placementOptionId")
+    """The identifier of a placement option. A placement option represents the shipment splits and destinations of SKUs.
 
-    status: str
-    """The status of a placement option. Possible values: `OFFERED`, `ACCEPTED`."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    status: str | None = None
+    """The status of a placement option. Possible values: `OFFERED`, `ACCEPTED`.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ShipmentSummary(_ResponseModel):
     """Summary information about a shipment."""
 
-    shipment_id: str = _Field(validation_alias="shipmentId", serialization_alias="shipmentId")
-    """Identifier of a shipment. A shipment contains the boxes and units being inbounded."""
+    shipment_id: str | None = _Field(default=None, validation_alias="shipmentId", serialization_alias="shipmentId")
+    """Identifier of a shipment. A shipment contains the boxes and units being inbounded.
 
-    status: str
+    Required in the model; None when an answer leaves it out.
+    """
+
+    status: str | None = None
     """The status of a shipment. The state of the shipment will typically start as `UNCONFIRMED`, then transition to `WORKING` after a placement option has
     been confirmed, and then to `READY_TO_SHIP` once labels are generated.
 
     Possible values: `ABANDONED`, `CANCELLED`, `CHECKED_IN`, `CLOSED`, `DELETED`, `DELIVERED`, `IN_TRANSIT`, `MIXED`, `READY_TO_SHIP`, `RECEIVING`,
     `SHIPPED`, `UNCONFIRMED`, `WORKING`
+
+    Required in the model; None when an answer leaves it out.
     """
 
 
 class InboundPlan(_ResponseModel):
     """Inbound plan containing details of the inbound workflow."""
 
-    created_at: _dt.datetime = _Field(validation_alias="createdAt", serialization_alias="createdAt")
+    created_at: _dt.datetime | None = _Field(default=None, validation_alias="createdAt", serialization_alias="createdAt")
     """The time at which the inbound plan was created. In [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) datetime with pattern
     `yyyy-MM-ddTHH:mm:ssZ`.
+
+    Required in the model; None when an answer leaves it out.
     """
 
-    inbound_plan_id: str = _Field(validation_alias="inboundPlanId", serialization_alias="inboundPlanId")
-    """Identifier of an inbound plan."""
+    inbound_plan_id: str | None = _Field(default=None, validation_alias="inboundPlanId", serialization_alias="inboundPlanId")
+    """Identifier of an inbound plan.
 
-    last_updated_at: _dt.datetime = _Field(validation_alias="lastUpdatedAt", serialization_alias="lastUpdatedAt")
+    Required in the model; None when an answer leaves it out.
+    """
+
+    last_updated_at: _dt.datetime | None = _Field(default=None, validation_alias="lastUpdatedAt", serialization_alias="lastUpdatedAt")
     """The time at which the inbound plan was last updated. In [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) datetime format with
     pattern `yyyy-MM-ddTHH:mm:ssZ`.
+
+    Required in the model; None when an answer leaves it out.
     """
 
-    marketplace_ids: list[str] = _Field(validation_alias="marketplaceIds", serialization_alias="marketplaceIds")
-    """A list of marketplace IDs."""
+    marketplace_ids: list[str] | None = _Field(default=None, validation_alias="marketplaceIds", serialization_alias="marketplaceIds")
+    """A list of marketplace IDs.
 
-    name: str
-    """Human-readable name of the inbound plan."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    name: str | None = None
+    """Human-readable name of the inbound plan.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     packing_options: list[PackingOptionSummary] | None = _Field(default=None, validation_alias="packingOptions", serialization_alias="packingOptions")
     """Packing options for the inbound plan. This property will be populated when it has been generated via the corresponding operation. If there is a
@@ -1444,47 +1749,77 @@ class InboundPlan(_ResponseModel):
     Only shipments from the chosen placement option are returned. Query the shipment for more details.
     """
 
-    source_address: Address = _Field(validation_alias="sourceAddress", serialization_alias="sourceAddress")
-    """Specific details to identify a place."""
+    source_address: Address | None = _Field(default=None, validation_alias="sourceAddress", serialization_alias="sourceAddress")
+    """Specific details to identify a place.
 
-    status: str
-    """Current status of the inbound plan. Possible values: `ACTIVE`, `VOIDED`, `SHIPPED`, `ERRORED`."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    status: str | None = None
+    """Current status of the inbound plan. Possible values: `ACTIVE`, `VOIDED`, `SHIPPED`, `ERRORED`.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class InboundPlanSummary(_ResponseModel):
     """A light-weight inbound plan."""
 
-    created_at: _dt.datetime = _Field(validation_alias="createdAt", serialization_alias="createdAt")
+    created_at: _dt.datetime | None = _Field(default=None, validation_alias="createdAt", serialization_alias="createdAt")
     """The time at which the inbound plan was created. In [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) datetime format with pattern
     `yyyy-MM-ddTHH:mm:ssZ`.
+
+    Required in the model; None when an answer leaves it out.
     """
 
-    inbound_plan_id: str = _Field(validation_alias="inboundPlanId", serialization_alias="inboundPlanId")
-    """Identifier of an inbound plan."""
+    inbound_plan_id: str | None = _Field(default=None, validation_alias="inboundPlanId", serialization_alias="inboundPlanId")
+    """Identifier of an inbound plan.
 
-    last_updated_at: _dt.datetime = _Field(validation_alias="lastUpdatedAt", serialization_alias="lastUpdatedAt")
+    Required in the model; None when an answer leaves it out.
+    """
+
+    last_updated_at: _dt.datetime | None = _Field(default=None, validation_alias="lastUpdatedAt", serialization_alias="lastUpdatedAt")
     """The time at which the inbound plan was last updated. In [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) datetime format with
     pattern `yyyy-MM-ddTHH:mm:ssZ`.
+
+    Required in the model; None when an answer leaves it out.
     """
 
-    marketplace_ids: list[str] = _Field(validation_alias="marketplaceIds", serialization_alias="marketplaceIds")
-    """A list of marketplace IDs."""
+    marketplace_ids: list[str] | None = _Field(default=None, validation_alias="marketplaceIds", serialization_alias="marketplaceIds")
+    """A list of marketplace IDs.
 
-    name: str
-    """Human-readable name of the inbound plan."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    source_address: Address = _Field(validation_alias="sourceAddress", serialization_alias="sourceAddress")
-    """Specific details to identify a place."""
+    name: str | None = None
+    """Human-readable name of the inbound plan.
 
-    status: str
-    """The current status of the inbound plan. Possible values: `ACTIVE`, `VOIDED`, `SHIPPED`, `ERRORED`."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    source_address: Address | None = _Field(default=None, validation_alias="sourceAddress", serialization_alias="sourceAddress")
+    """Specific details to identify a place.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    status: str | None = None
+    """The current status of the inbound plan. Possible values: `ACTIVE`, `VOIDED`, `SHIPPED`, `ERRORED`.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ListDeliveryWindowOptionsResponse(_ResponseModel):
     """The `listDeliveryWindowOptions` response."""
 
-    delivery_window_options: list[DeliveryWindowOption] = _Field(validation_alias="deliveryWindowOptions", serialization_alias="deliveryWindowOptions")
-    """Delivery window options generated for the placement option."""
+    delivery_window_options: list[DeliveryWindowOption] | None = _Field(
+        default=None, validation_alias="deliveryWindowOptions", serialization_alias="deliveryWindowOptions"
+    )
+    """Delivery window options generated for the placement option.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     pagination: Pagination | None = None
     """Contains tokens to fetch from a certain page."""
@@ -1493,8 +1828,11 @@ class ListDeliveryWindowOptionsResponse(_ResponseModel):
 class ListInboundPlanBoxesResponse(_ResponseModel):
     """The `listInboundPlanBoxes` response."""
 
-    boxes: list[Box]
-    """A list of boxes in an inbound plan."""
+    boxes: list[Box] | None = None
+    """A list of boxes in an inbound plan.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     pagination: Pagination | None = None
     """Contains tokens to fetch from a certain page."""
@@ -1503,8 +1841,11 @@ class ListInboundPlanBoxesResponse(_ResponseModel):
 class ListInboundPlanItemsResponse(_ResponseModel):
     """The `listInboundPlanItems` response."""
 
-    items: list[Item]
-    """The items in an inbound plan."""
+    items: list[Item] | None = None
+    """The items in an inbound plan.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     pagination: Pagination | None = None
     """Contains tokens to fetch from a certain page."""
@@ -1516,8 +1857,11 @@ class Pallet(_ResponseModel):
     dimensions: Dimensions | None = None
     """Measurement of a package's dimensions."""
 
-    package_id: str = _Field(validation_alias="packageId", serialization_alias="packageId")
-    """Primary key to uniquely identify a Package (Box or Pallet)."""
+    package_id: str | None = _Field(default=None, validation_alias="packageId", serialization_alias="packageId")
+    """Primary key to uniquely identify a Package (Box or Pallet).
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     quantity: int | None = None
     """The number of containers where all other properties like weight or dimensions are identical."""
@@ -1535,8 +1879,11 @@ class ListInboundPlanPalletsResponse(_ResponseModel):
     pagination: Pagination | None = None
     """Contains tokens to fetch from a certain page."""
 
-    pallets: list[Pallet]
-    """The pallets in an inbound plan."""
+    pallets: list[Pallet] | None = None
+    """The pallets in an inbound plan.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ListInboundPlansResponse(_ResponseModel):
@@ -1559,8 +1906,11 @@ class ListItemComplianceDetailsResponse(_ResponseModel):
 class ListPackingGroupBoxesResponse(_ResponseModel):
     """The `listPackingGroupBoxes` response."""
 
-    boxes: list[Box]
-    """Provides the information about the list of boxes in the packing group."""
+    boxes: list[Box] | None = None
+    """Provides the information about the list of boxes in the packing group.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     pagination: Pagination | None = None
     """Contains tokens to fetch from a certain page."""
@@ -1569,8 +1919,11 @@ class ListPackingGroupBoxesResponse(_ResponseModel):
 class ListPackingGroupItemsResponse(_ResponseModel):
     """The `listPackingGroupItems` response."""
 
-    items: list[Item]
-    """Provides the information about the list of items in the packing group."""
+    items: list[Item] | None = None
+    """Provides the information about the list of items in the packing group.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     pagination: Pagination | None = None
     """Contains tokens to fetch from a certain page."""
@@ -1582,11 +1935,17 @@ class ShippingRequirements(_ResponseModel):
     FTL non-palletized, ocean less-than-container-load (LCL), ocean full-container load (FCL), air small parcel, and air small parcel express.
     """
 
-    modes: list[str]
-    """Available shipment modes for this shipping program."""
+    modes: list[str] | None = None
+    """Available shipment modes for this shipping program.
 
-    solution: str
-    """Shipping program for the option. Can be: `AMAZON_PARTNERED_CARRIER`, `USE_YOUR_OWN_CARRIER`."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    solution: str | None = None
+    """Shipping program for the option. Can be: `AMAZON_PARTNERED_CARRIER`, `USE_YOUR_OWN_CARRIER`.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class PackingConfiguration(_ResponseModel):
@@ -1628,40 +1987,66 @@ class ShippingConfiguration(_ResponseModel):
 class PackingOption(_ResponseModel):
     """A packing option contains a set of pack groups plus additional information about the packing option, such as any discounts or fees if it's selected."""
 
-    discounts: list[Incentive]
-    """Discount for the offered option."""
+    discounts: list[Incentive] | None = None
+    """Discount for the offered option.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     expiration: _dt.datetime | None = None
     """The time at which this packing option is no longer valid. In [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) datetime format with
     pattern `yyyy-MM-ddTHH:mm:ss.sssZ`.
     """
 
-    fees: list[Incentive]
-    """Fee for the offered option."""
+    fees: list[Incentive] | None = None
+    """Fee for the offered option.
 
-    packing_groups: list[str] = _Field(validation_alias="packingGroups", serialization_alias="packingGroups")
-    """Packing group IDs."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    packing_option_id: str = _Field(validation_alias="packingOptionId", serialization_alias="packingOptionId")
-    """Identifier of a packing option."""
+    packing_groups: list[str] | None = _Field(default=None, validation_alias="packingGroups", serialization_alias="packingGroups")
+    """Packing group IDs.
 
-    status: str
-    """The status of the packing option. Possible values: `OFFERED`, `ACCEPTED`, `EXPIRED`."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    supported_configurations: list[PackingConfiguration] = _Field(validation_alias="supportedConfigurations", serialization_alias="supportedConfigurations")
-    """A list of possible configurations for this option."""
+    packing_option_id: str | None = _Field(default=None, validation_alias="packingOptionId", serialization_alias="packingOptionId")
+    """Identifier of a packing option.
 
-    supported_shipping_configurations: list[ShippingConfiguration] = _Field(
-        validation_alias="supportedShippingConfigurations", serialization_alias="supportedShippingConfigurations"
+    Required in the model; None when an answer leaves it out.
+    """
+
+    status: str | None = None
+    """The status of the packing option. Possible values: `OFFERED`, `ACCEPTED`, `EXPIRED`.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    supported_configurations: list[PackingConfiguration] | None = _Field(
+        default=None, validation_alias="supportedConfigurations", serialization_alias="supportedConfigurations"
     )
-    """**This field is deprecated**. Use the `shippingRequirements` property under `supportedConfigurations` instead. List of supported shipping modes."""
+    """A list of possible configurations for this option.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    supported_shipping_configurations: list[ShippingConfiguration] | None = _Field(
+        default=None, validation_alias="supportedShippingConfigurations", serialization_alias="supportedShippingConfigurations"
+    )
+    """**This field is deprecated**. Use the `shippingRequirements` property under `supportedConfigurations` instead. List of supported shipping modes.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ListPackingOptionsResponse(_ResponseModel):
     """The `listPlacementOptions` response."""
 
-    packing_options: list[PackingOption] = _Field(validation_alias="packingOptions", serialization_alias="packingOptions")
-    """List of packing options."""
+    packing_options: list[PackingOption] | None = _Field(default=None, validation_alias="packingOptions", serialization_alias="packingOptions")
+    """List of packing options.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     pagination: Pagination | None = None
     """Contains tokens to fetch from a certain page."""
@@ -1670,25 +2055,40 @@ class ListPackingOptionsResponse(_ResponseModel):
 class PlacementOption(_ResponseModel):
     """Contains information pertaining to the placement of the contents of an inbound plan and the related costs."""
 
-    discounts: list[Incentive]
-    """Discount for the offered option."""
+    discounts: list[Incentive] | None = None
+    """Discount for the offered option.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     expiration: _dt.datetime | None = None
     """The expiration date of the placement option. In [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) datetime format with pattern
     `yyyy-MM-ddTHH:mm:ss.sssZ`.
     """
 
-    fees: list[Incentive]
-    """The fee for the offered option."""
+    fees: list[Incentive] | None = None
+    """The fee for the offered option.
 
-    placement_option_id: str = _Field(validation_alias="placementOptionId", serialization_alias="placementOptionId")
-    """The identifier of a placement option. A placement option represents the shipment splits and destinations of SKUs."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    shipment_ids: list[str] = _Field(validation_alias="shipmentIds", serialization_alias="shipmentIds")
-    """Shipment ids."""
+    placement_option_id: str | None = _Field(default=None, validation_alias="placementOptionId", serialization_alias="placementOptionId")
+    """The identifier of a placement option. A placement option represents the shipment splits and destinations of SKUs.
 
-    status: str
-    """The status of a placement option. Possible values: `OFFERED`, `ACCEPTED`, `EXPIRED`."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    shipment_ids: list[str] | None = _Field(default=None, validation_alias="shipmentIds", serialization_alias="shipmentIds")
+    """Shipment ids.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    status: str | None = None
+    """The status of a placement option. Possible values: `OFFERED`, `ACCEPTED`, `EXPIRED`.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ListPlacementOptionsResponse(_ResponseModel):
@@ -1697,8 +2097,11 @@ class ListPlacementOptionsResponse(_ResponseModel):
     pagination: Pagination | None = None
     """Contains tokens to fetch from a certain page."""
 
-    placement_options: list[PlacementOption] = _Field(validation_alias="placementOptions", serialization_alias="placementOptions")
-    """Placement options generated for the inbound plan."""
+    placement_options: list[PlacementOption] | None = _Field(default=None, validation_alias="placementOptions", serialization_alias="placementOptions")
+    """Placement options generated for the inbound plan.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class MskuPrepDetail(_ResponseModel):
@@ -1714,33 +2117,48 @@ class MskuPrepDetail(_ResponseModel):
     )
     """A constraint that can apply to an individual owner. If no constraint is specified, both `AMAZON` and `SELLER` are acceptable."""
 
-    msku: str
-    """The merchant SKU, a merchant-supplied identifier for a specific SKU."""
+    msku: str | None = None
+    """The merchant SKU, a merchant-supplied identifier for a specific SKU.
 
-    prep_category: _OpenEnum[PrepCategory] = _Field(validation_alias="prepCategory", serialization_alias="prepCategory")
-    """The preparation category for shipping an item to Amazon's fulfillment network."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    prep_category: _OpenEnum[PrepCategory] | None = _Field(default=None, validation_alias="prepCategory", serialization_alias="prepCategory")
+    """The preparation category for shipping an item to Amazon's fulfillment network.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     prep_owner_constraint: _OpenEnum[OwnerConstraint] | None = _Field(
         default=None, validation_alias="prepOwnerConstraint", serialization_alias="prepOwnerConstraint"
     )
     """A constraint that can apply to an individual owner. If no constraint is specified, both `AMAZON` and `SELLER` are acceptable."""
 
-    prep_types: list[_OpenEnum[PrepType]] = _Field(validation_alias="prepTypes", serialization_alias="prepTypes")
-    """A list of preparation types associated with a preparation category."""
+    prep_types: list[_OpenEnum[PrepType]] | None = _Field(default=None, validation_alias="prepTypes", serialization_alias="prepTypes")
+    """A list of preparation types associated with a preparation category.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ListPrepDetailsResponse(_ResponseModel):
     """The response to the `listPrepDetails` operation."""
 
-    msku_prep_details: list[MskuPrepDetail] = _Field(validation_alias="mskuPrepDetails", serialization_alias="mskuPrepDetails")
-    """A list of MSKUs and related prep details."""
+    msku_prep_details: list[MskuPrepDetail] | None = _Field(default=None, validation_alias="mskuPrepDetails", serialization_alias="mskuPrepDetails")
+    """A list of MSKUs and related prep details.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ListShipmentBoxesResponse(_ResponseModel):
     """The `listShipmentBoxes` response."""
 
-    boxes: list[Box]
-    """A list of boxes in a shipment."""
+    boxes: list[Box] | None = None
+    """A list of boxes in a shipment.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     pagination: Pagination | None = None
     """Contains tokens to fetch from a certain page."""
@@ -1749,8 +2167,13 @@ class ListShipmentBoxesResponse(_ResponseModel):
 class ListShipmentContentUpdatePreviewsResponse(_ResponseModel):
     """The `ListShipmentContentUpdatePreviews` response."""
 
-    content_update_previews: list[ContentUpdatePreview] = _Field(validation_alias="contentUpdatePreviews", serialization_alias="contentUpdatePreviews")
-    """A list of content update previews in a shipment."""
+    content_update_previews: list[ContentUpdatePreview] | None = _Field(
+        default=None, validation_alias="contentUpdatePreviews", serialization_alias="contentUpdatePreviews"
+    )
+    """A list of content update previews in a shipment.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     pagination: Pagination | None = None
     """Contains tokens to fetch from a certain page."""
@@ -1759,8 +2182,11 @@ class ListShipmentContentUpdatePreviewsResponse(_ResponseModel):
 class ListShipmentItemsResponse(_ResponseModel):
     """The `listShipmentItems` response."""
 
-    items: list[Item]
-    """The items in a shipment."""
+    items: list[Item] | None = None
+    """The items in a shipment.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     pagination: Pagination | None = None
     """Contains tokens to fetch from a certain page."""
@@ -1772,8 +2198,11 @@ class ListShipmentPalletsResponse(_ResponseModel):
     pagination: Pagination | None = None
     """Contains tokens to fetch from a certain page."""
 
-    pallets: list[Pallet]
-    """The pallets in a shipment."""
+    pallets: list[Pallet] | None = None
+    """The pallets in a shipment.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ListTransportationOptionsResponse(_ResponseModel):
@@ -1782,8 +2211,13 @@ class ListTransportationOptionsResponse(_ResponseModel):
     pagination: Pagination | None = None
     """Contains tokens to fetch from a certain page."""
 
-    transportation_options: list[TransportationOption] = _Field(validation_alias="transportationOptions", serialization_alias="transportationOptions")
-    """Transportation options generated for the placement option."""
+    transportation_options: list[TransportationOption] | None = _Field(
+        default=None, validation_alias="transportationOptions", serialization_alias="transportationOptions"
+    )
+    """Transportation options generated for the placement option.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class LtlTrackingDetail(_ResponseModel):
@@ -1859,29 +2293,44 @@ class SelfShipAppointmentDetails(_ResponseModel):
 class ScheduleSelfShipAppointmentResponse(_ResponseModel):
     """The `scheduleSelfShipAppointment` response."""
 
-    self_ship_appointment_details: SelfShipAppointmentDetails = _Field(
-        validation_alias="selfShipAppointmentDetails", serialization_alias="selfShipAppointmentDetails"
+    self_ship_appointment_details: SelfShipAppointmentDetails | None = _Field(
+        default=None, validation_alias="selfShipAppointmentDetails", serialization_alias="selfShipAppointmentDetails"
     )
-    """Appointment details for carrier pickup or fulfillment center appointments."""
+    """Appointment details for carrier pickup or fulfillment center appointments.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class SelectedDeliveryWindow(_ResponseModel):
     """Selected delivery window attributes."""
 
-    availability_type: str = _Field(validation_alias="availabilityType", serialization_alias="availabilityType")
-    """The type of delivery window availability. Values: `AVAILABLE`, `BLOCKED`, `CONGESTED`, `DISCOUNTED`"""
+    availability_type: str | None = _Field(default=None, validation_alias="availabilityType", serialization_alias="availabilityType")
+    """The type of delivery window availability. Values: `AVAILABLE`, `BLOCKED`, `CONGESTED`, `DISCOUNTED`
 
-    delivery_window_option_id: str = _Field(validation_alias="deliveryWindowOptionId", serialization_alias="deliveryWindowOptionId")
-    """Identifier of a delivery window option. A delivery window option represent one option for when a shipment is expected to be delivered."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    delivery_window_option_id: str | None = _Field(default=None, validation_alias="deliveryWindowOptionId", serialization_alias="deliveryWindowOptionId")
+    """Identifier of a delivery window option. A delivery window option represent one option for when a shipment is expected to be delivered.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     editable_until: _dt.datetime | None = _Field(default=None, validation_alias="editableUntil", serialization_alias="editableUntil")
     """The timestamp at which this Window can no longer be edited."""
 
-    end_date: _dt.datetime = _Field(validation_alias="endDate", serialization_alias="endDate")
-    """The end timestamp of the window."""
+    end_date: _dt.datetime | None = _Field(default=None, validation_alias="endDate", serialization_alias="endDate")
+    """The end timestamp of the window.
 
-    start_date: _dt.datetime = _Field(validation_alias="startDate", serialization_alias="startDate")
-    """The start timestamp of the window."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    start_date: _dt.datetime | None = _Field(default=None, validation_alias="startDate", serialization_alias="startDate")
+    """The start timestamp of the window.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class SetPackingInformationRequest(_RequestModel):
@@ -1894,8 +2343,11 @@ class SetPackingInformationRequest(_RequestModel):
 class SetPackingInformationResponse(_ResponseModel):
     """The `setPackingInformation` response."""
 
-    operation_id: str = _Field(validation_alias="operationId", serialization_alias="operationId")
-    """UUID for the given operation."""
+    operation_id: str | None = _Field(default=None, validation_alias="operationId", serialization_alias="operationId")
+    """UUID for the given operation.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class SetPrepDetailsRequest(_RequestModel):
@@ -1911,8 +2363,11 @@ class SetPrepDetailsRequest(_RequestModel):
 class SetPrepDetailsResponse(_ResponseModel):
     """The `setPrepDetails` response."""
 
-    operation_id: str = _Field(validation_alias="operationId", serialization_alias="operationId")
-    """UUID for the given operation."""
+    operation_id: str | None = _Field(default=None, validation_alias="operationId", serialization_alias="operationId")
+    """UUID for the given operation.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ShipmentDestination(_ResponseModel):
@@ -1921,8 +2376,11 @@ class ShipmentDestination(_ResponseModel):
     address: Address | None = None
     """The address the shipment should be sent to. This can be empty if the destination type is `AMAZON_OPTIMIZED`."""
 
-    destination_type: str = _Field(validation_alias="destinationType", serialization_alias="destinationType")
-    """The type of destination for this shipment. Possible values: `AMAZON_OPTIMIZED`, `AMAZON_WAREHOUSE`."""
+    destination_type: str | None = _Field(default=None, validation_alias="destinationType", serialization_alias="destinationType")
+    """The type of destination for this shipment. Possible values: `AMAZON_OPTIMIZED`, `AMAZON_WAREHOUSE`.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     warehouse_id: str | None = _Field(default=None, validation_alias="warehouseId", serialization_alias="warehouseId")
     """The warehouse that the shipment should be sent to. This can be empty if the destination type is `AMAZON_OPTIMIZED`."""
@@ -1934,8 +2392,11 @@ class ShipmentSource(_ResponseModel):
     address: Address | None = None
     """Specific details to identify a place."""
 
-    source_type: str = _Field(validation_alias="sourceType", serialization_alias="sourceType")
-    """The type of source for this shipment. Possible values: `SELLER_FACILITY`."""
+    source_type: str | None = _Field(default=None, validation_alias="sourceType", serialization_alias="sourceType")
+    """The type of source for this shipment. Possible values: `SELLER_FACILITY`.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class SpdTrackingItem(_ResponseModel):
@@ -1988,8 +2449,11 @@ class Shipment(_ResponseModel):
     dates: Dates | None = None
     """Specifies the date that the seller expects their shipment will be shipped."""
 
-    destination: ShipmentDestination
-    """The Amazon fulfillment center address and warehouse ID."""
+    destination: ShipmentDestination | None = None
+    """The Amazon fulfillment center address and warehouse ID.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     freight_information: FreightInformation | None = _Field(default=None, validation_alias="freightInformation", serialization_alias="freightInformation")
     """Freight information describes the SKUs that are in transit. Freight carrier options and quotes will only be returned if the freight information is
@@ -1999,8 +2463,11 @@ class Shipment(_ResponseModel):
     name: str | None = None
     """The name of the shipment."""
 
-    placement_option_id: str = _Field(validation_alias="placementOptionId", serialization_alias="placementOptionId")
-    """The identifier of a placement option. A placement option represents the shipment splits and destinations of SKUs."""
+    placement_option_id: str | None = _Field(default=None, validation_alias="placementOptionId", serialization_alias="placementOptionId")
+    """The identifier of a placement option. A placement option represents the shipment splits and destinations of SKUs.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     selected_delivery_window: SelectedDeliveryWindow | None = _Field(
         default=None, validation_alias="selectedDeliveryWindow", serialization_alias="selectedDeliveryWindow"
@@ -2020,11 +2487,17 @@ class Shipment(_ResponseModel):
     shipment_confirmation_id: str | None = _Field(default=None, validation_alias="shipmentConfirmationId", serialization_alias="shipmentConfirmationId")
     """The confirmed shipment ID which shows up on labels (for example, `FBA1234ABCD`)."""
 
-    shipment_id: str = _Field(validation_alias="shipmentId", serialization_alias="shipmentId")
-    """Identifier of a shipment. A shipment contains the boxes and units being inbounded."""
+    shipment_id: str | None = _Field(default=None, validation_alias="shipmentId", serialization_alias="shipmentId")
+    """Identifier of a shipment. A shipment contains the boxes and units being inbounded.
 
-    source: ShipmentSource
-    """Specifies the 'ship from' address for the shipment."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    source: ShipmentSource | None = None
+    """Specifies the 'ship from' address for the shipment.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     status: str | None = None
     """The status of a shipment. The state of the shipment will typically start as `UNCONFIRMED`, then transition to `WORKING` after a placement option has
@@ -2087,8 +2560,11 @@ class UpdateItemComplianceDetailsRequest(_RequestModel):
 class UpdateItemComplianceDetailsResponse(_ResponseModel):
     """The `updateItemComplianceDetails` response."""
 
-    operation_id: str = _Field(validation_alias="operationId", serialization_alias="operationId")
-    """UUID for the given operation."""
+    operation_id: str | None = _Field(default=None, validation_alias="operationId", serialization_alias="operationId")
+    """UUID for the given operation.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class UpdateShipmentNameRequest(_RequestModel):
@@ -2108,8 +2584,11 @@ class UpdateShipmentSourceAddressRequest(_RequestModel):
 class UpdateShipmentSourceAddressResponse(_ResponseModel):
     """The `UpdateShipmentSourceAddress` response."""
 
-    operation_id: str = _Field(validation_alias="operationId", serialization_alias="operationId")
-    """UUID for the given operation."""
+    operation_id: str | None = _Field(default=None, validation_alias="operationId", serialization_alias="operationId")
+    """UUID for the given operation.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class UpdateShipmentTrackingDetailsRequest(_RequestModel):
@@ -2122,5 +2601,8 @@ class UpdateShipmentTrackingDetailsRequest(_RequestModel):
 class UpdateShipmentTrackingDetailsResponse(_ResponseModel):
     """The `updateShipmentTrackingDetails` response."""
 
-    operation_id: str = _Field(validation_alias="operationId", serialization_alias="operationId")
-    """UUID for the given operation."""
+    operation_id: str | None = _Field(default=None, validation_alias="operationId", serialization_alias="operationId")
+    """UUID for the given operation.
+
+    Required in the model; None when an answer leaves it out.
+    """

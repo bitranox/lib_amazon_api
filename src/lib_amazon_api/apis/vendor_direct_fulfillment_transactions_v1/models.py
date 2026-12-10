@@ -35,11 +35,17 @@ class TransactionStatusInline(str, _Enum):
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
-    code: str
-    """An error code that identifies the type of error that occurred."""
+    code: str | None = None
+    """An error code that identifies the type of error that occurred.
 
-    message: str
-    """A message that describes the error condition."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    message: str | None = None
+    """A message that describes the error condition.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     details: str | None = None
     """Additional details that can help the caller understand or fix the issue."""
@@ -48,11 +54,17 @@ class Error(_ResponseModel):
 class Transaction(_ResponseModel):
     """The transaction status details."""
 
-    transaction_id: str = _Field(validation_alias="transactionId", serialization_alias="transactionId")
-    """The unique identifier sent in the 'transactionId' field in response to the post request of a specific transaction."""
+    transaction_id: str | None = _Field(default=None, validation_alias="transactionId", serialization_alias="transactionId")
+    """The unique identifier sent in the 'transactionId' field in response to the post request of a specific transaction.
 
-    status: _OpenEnum[TransactionStatusInline]
-    """Current processing status of the transaction."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    status: _OpenEnum[TransactionStatusInline] | None = None
+    """Current processing status of the transaction.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     errors: list[Error] | None = None
     """Error code and message for the failed transaction. Only available when transaction status is 'Failure'."""

@@ -134,11 +134,17 @@ class ListOrdersShipments(str, _Enum):
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
-    code: str
-    """An error code that identifies the type of error that occurred."""
+    code: str | None = None
+    """An error code that identifies the type of error that occurred.
 
-    message: str
-    """A message that describes the error condition."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    message: str | None = None
+    """A message that describes the error condition.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     details: str | None = None
     """Additional details that can help the caller understand or fix the issue."""
@@ -147,40 +153,60 @@ class Error(_ResponseModel):
 class ErrorList(_ResponseModel):
     """A list of error responses returned when a request is unsuccessful."""
 
-    errors: list[Error]
-    """array of errors"""
+    errors: list[Error] | None = None
+    """array of errors
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Money(_ResponseModel):
     """An amount of money, including units in the form of currency."""
 
-    currency_code: str = _Field(validation_alias="currencyCode", serialization_alias="currencyCode")
-    """Three-digit currency code in ISO 4217 format."""
+    currency_code: str | None = _Field(default=None, validation_alias="currencyCode", serialization_alias="currencyCode")
+    """Three-digit currency code in ISO 4217 format.
 
-    amount: str
+    Required in the model; None when an answer leaves it out.
+    """
+
+    amount: str | None = None
     """A decimal number with no loss of precision. Useful when precision loss is unacceptable, as with currencies. Follows [RFC
     7159](https://datatracker.ietf.org/doc/html/rfc7159) for number representation.
+
+    Required in the model; None when an answer leaves it out.
     """
 
 
 class RollupPrice(_ResponseModel):
     """A component of the total price."""
 
-    type_: str = _Field(validation_alias="type", serialization_alias="type")
-    """The type of price."""
+    type_: str | None = _Field(default=None, validation_alias="type", serialization_alias="type")
+    """The type of price.
 
-    value: Money
-    """The total value of a price type."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    value: Money | None = None
+    """The total value of a price type.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class EstimatedPrice(_ResponseModel):
     """The estimated price information for the fulfillment order."""
 
-    rollup_prices: list[RollupPrice] = _Field(validation_alias="rollupPrices", serialization_alias="rollupPrices")
-    """A breakdown of the price associated with the delivery preview."""
+    rollup_prices: list[RollupPrice] | None = _Field(default=None, validation_alias="rollupPrices", serialization_alias="rollupPrices")
+    """A breakdown of the price associated with the delivery preview.
 
-    total_price: Money = _Field(validation_alias="totalPrice", serialization_alias="totalPrice")
-    """The total price associated with the delivery preview."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    total_price: Money | None = _Field(default=None, validation_alias="totalPrice", serialization_alias="totalPrice")
+    """The total price associated with the delivery preview.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class VariablePrecisionAddress(_RequestModel):
@@ -228,11 +254,17 @@ class OfferDestination(_RequestModel):
 class Address(_ResponseModel):
     """A physical address."""
 
-    name: str
-    """The name of the person, business or institution at the address."""
+    name: str | None = None
+    """The name of the person, business or institution at the address.
 
-    address_line1: str = _Field(validation_alias="addressLine1", serialization_alias="addressLine1")
-    """The first line of the address."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    address_line1: str | None = _Field(default=None, validation_alias="addressLine1", serialization_alias="addressLine1")
+    """The first line of the address.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     address_line2: str | None = _Field(default=None, validation_alias="addressLine2", serialization_alias="addressLine2")
     """Additional address information, if required."""
@@ -251,11 +283,17 @@ class Address(_ResponseModel):
     state_or_region: str | None = _Field(default=None, validation_alias="stateOrRegion", serialization_alias="stateOrRegion")
     """The state or region where the person, business, or institution is located."""
 
-    postal_code: str = _Field(validation_alias="postalCode", serialization_alias="postalCode")
-    """The postal code of the address."""
+    postal_code: str | None = _Field(default=None, validation_alias="postalCode", serialization_alias="postalCode")
+    """The postal code of the address.
 
-    country_code: str = _Field(validation_alias="countryCode", serialization_alias="countryCode")
-    """The two-digit country code (in ISO 3166-1 alpha-2 format) for the country where the person, business or institution is located."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    country_code: str | None = _Field(default=None, validation_alias="countryCode", serialization_alias="countryCode")
+    """The two-digit country code (in ISO 3166-1 alpha-2 format) for the country where the person, business or institution is located.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     phone: str | None = None
     """The phone number of the person, business, or institution located at the address."""
@@ -313,15 +351,21 @@ class PreviewFulfillmentConfiguration(_RequestModel):
 class OrderOrigin(_ResponseModel):
     """The origin of the fulfillment."""
 
-    country_code: str = _Field(validation_alias="countryCode", serialization_alias="countryCode")
-    """The two-digit country code (in ISO 3166-1 alpha-2 format) for the country where the items ship from."""
+    country_code: str | None = _Field(default=None, validation_alias="countryCode", serialization_alias="countryCode")
+    """The two-digit country code (in ISO 3166-1 alpha-2 format) for the country where the items ship from.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ProductIdentifier(_ResponseModel):
     """The identifier of a product."""
 
-    amazon_sku: str = _Field(validation_alias="amazonSku", serialization_alias="amazonSku")
-    """The Amazon SKU of the item."""
+    amazon_sku: str | None = _Field(default=None, validation_alias="amazonSku", serialization_alias="amazonSku")
+    """The Amazon SKU of the item.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class PreviewProduct(_RequestModel):
@@ -340,8 +384,11 @@ class Amount(_ResponseModel):
     unit: str | None = None
     """The unit of measure for the amount. Possible values: `EACHES`."""
 
-    value: str
-    """The amount of a product in the associated unit of measurement."""
+    value: str | None = None
+    """The amount of a product in the associated unit of measurement.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class PreviewLineItem(_RequestModel):
@@ -388,11 +435,17 @@ class GetOrderPreviewRequest(_RequestModel):
 class TimeInterval(_ResponseModel):
     """The time range within which an event (for example, a delivery) will occur."""
 
-    start_time: _dt.datetime = _Field(validation_alias="startTime", serialization_alias="startTime")
-    """The earliest point in a date range in ISO 8601 date-time format."""
+    start_time: _dt.datetime | None = _Field(default=None, validation_alias="startTime", serialization_alias="startTime")
+    """The earliest point in a date range in ISO 8601 date-time format.
 
-    end_time: _dt.datetime = _Field(validation_alias="endTime", serialization_alias="endTime")
-    """The latest point in a date range in ISO 8601 date-time format."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    end_time: _dt.datetime | None = _Field(default=None, validation_alias="endTime", serialization_alias="endTime")
+    """The latest point in a date range in ISO 8601 date-time format.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ServiceLevel(_ResponseModel):
@@ -415,18 +468,27 @@ class ServiceLevel(_ResponseModel):
 class PreviewPlannedShipmentItem(_ResponseModel):
     """Item information for a fulfillment preview."""
 
-    product_identifier: ProductIdentifier = _Field(validation_alias="productIdentifier", serialization_alias="productIdentifier")
-    """The identifier of a product."""
+    product_identifier: ProductIdentifier | None = _Field(default=None, validation_alias="productIdentifier", serialization_alias="productIdentifier")
+    """The identifier of a product.
 
-    amount: Amount
-    """A quantity based on the specified unit of measurement."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    amount: Amount | None = None
+    """A quantity based on the specified unit of measurement.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class OrderProduct(_ResponseModel):
     """Product information for the line item."""
 
-    product_identifier: ProductIdentifier = _Field(validation_alias="productIdentifier", serialization_alias="productIdentifier")
-    """The identifier of a product."""
+    product_identifier: ProductIdentifier | None = _Field(default=None, validation_alias="productIdentifier", serialization_alias="productIdentifier")
+    """The identifier of a product.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     per_unit_declared_value: Money | None = _Field(default=None, validation_alias="perUnitDeclaredValue", serialization_alias="perUnitDeclaredValue")
     """The monetary value assigned by the seller to each unit."""
@@ -504,11 +566,17 @@ class PaymentInformation(_ResponseModel):
 class Weight(_ResponseModel):
     """The weight."""
 
-    unit: str
-    """The unit of weight. Possible values: `KG`, `KILOGRAMS`, `LB`, `POUNDS`."""
+    unit: str | None = None
+    """The unit of weight. Possible values: `KG`, `KILOGRAMS`, `LB`, `POUNDS`.
 
-    value: str
-    """The weight value."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    value: str | None = None
+    """The weight value.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class PreviewOfferServiceLevel(_ResponseModel):
@@ -554,8 +622,11 @@ class PreviewPlannedShipment(_ResponseModel):
     estimated_shipping_weight: Weight | None = _Field(default=None, validation_alias="estimatedShippingWeight", serialization_alias="estimatedShippingWeight")
     """The estimated shipping weight of the planned shipment."""
 
-    items: list[PreviewPlannedShipmentItem]
-    """The items in this planned shipment. These can be a subset of lineItems from the request depending on how shipments are planned."""
+    items: list[PreviewPlannedShipmentItem] | None = None
+    """The items in this planned shipment. These can be a subset of lineItems from the request depending on how shipments are planned.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     offers: list[PreviewDeliveryOffer] | None = None
     """An array of offers for this planned shipment."""
@@ -564,24 +635,39 @@ class PreviewPlannedShipment(_ResponseModel):
 class ConstraintDetail(_ResponseModel):
     """Additional information about a constraint violation, providing the specific type of detail and its corresponding value that caused the violation."""
 
-    type_: str = _Field(validation_alias="type", serialization_alias="type")
-    """The type of the constraint detail."""
+    type_: str | None = _Field(default=None, validation_alias="type", serialization_alias="type")
+    """The type of the constraint detail.
 
-    value: str
-    """The value of the constraint detail."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    value: str | None = None
+    """The value of the constraint detail.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Constraint(_ResponseModel):
     """A constraint that may affect a fulfillment order."""
 
-    message: str
-    """A human-readable description of the constraint."""
+    message: str | None = None
+    """A human-readable description of the constraint.
 
-    type_: str = _Field(validation_alias="type", serialization_alias="type")
-    """The type of constraint."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    code: str
-    """The constraint code."""
+    type_: str | None = _Field(default=None, validation_alias="type", serialization_alias="type")
+    """The type of constraint.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    code: str | None = None
+    """The constraint code.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     details: list[ConstraintDetail] | None = None
     """Array of constraint details"""
@@ -590,8 +676,11 @@ class Constraint(_ResponseModel):
 class GetOrderPreviewResponse(_ResponseModel):
     """The response schema for `getOrderPreview`."""
 
-    planned_shipments: list[PreviewPlannedShipment] = _Field(validation_alias="plannedShipments", serialization_alias="plannedShipments")
-    """An array of planned shipment information."""
+    planned_shipments: list[PreviewPlannedShipment] | None = _Field(default=None, validation_alias="plannedShipments", serialization_alias="plannedShipments")
+    """An array of planned shipment information.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     constraints: list[Constraint] | None = None
     """An array of constraints that may affect the fulfillment order."""
@@ -641,8 +730,11 @@ class OrderDropOffLocation(_ResponseModel):
 class OrderDestination(_ResponseModel):
     """The destination of the fulfillment order."""
 
-    delivery_address: Address = _Field(validation_alias="deliveryAddress", serialization_alias="deliveryAddress")
-    """A physical address."""
+    delivery_address: Address | None = _Field(default=None, validation_alias="deliveryAddress", serialization_alias="deliveryAddress")
+    """A physical address.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     delivery_notes: str | None = _Field(default=None, validation_alias="deliveryNotes", serialization_alias="deliveryNotes")
     """Delivery notes for the fulfillment order."""
@@ -761,14 +853,23 @@ class OrderResponseFulfillmentConfiguration(_ResponseModel):
 class OrderLineItem(_ResponseModel):
     """Line Item information for a fulfillment order."""
 
-    line_item_id: str = _Field(validation_alias="lineItemId", serialization_alias="lineItemId")
-    """The line item identifier for the fulfillment order."""
+    line_item_id: str | None = _Field(default=None, validation_alias="lineItemId", serialization_alias="lineItemId")
+    """The line item identifier for the fulfillment order.
 
-    product: OrderProduct
-    """Product information for the line item."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    amount: Amount
-    """A quantity based on the specified unit of measurement."""
+    product: OrderProduct | None = None
+    """Product information for the line item.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    amount: Amount | None = None
+    """A quantity based on the specified unit of measurement.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     cancelled_amount: Amount | None = _Field(default=None, validation_alias="cancelledAmount", serialization_alias="cancelledAmount")
     """A quantity based on the specified unit of measurement."""
@@ -785,8 +886,11 @@ class OrderLineItem(_ResponseModel):
 class AmazonFacility(_ResponseModel):
     """The Amazon facility from which the shipment is sent."""
 
-    facility_id: str = _Field(validation_alias="facilityId", serialization_alias="facilityId")
-    """An identifier for the Amazon facility from which the shipment is sent."""
+    facility_id: str | None = _Field(default=None, validation_alias="facilityId", serialization_alias="facilityId")
+    """An identifier for the Amazon facility from which the shipment is sent.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     address: Address | None = None
     """The facility address from which the shipment originated."""
@@ -795,14 +899,23 @@ class AmazonFacility(_ResponseModel):
 class ShipmentItem(_ResponseModel):
     """Item information for a shipment in a fulfillment order."""
 
-    product_identifier: ProductIdentifier = _Field(validation_alias="productIdentifier", serialization_alias="productIdentifier")
-    """The identifier of a product."""
+    product_identifier: ProductIdentifier | None = _Field(default=None, validation_alias="productIdentifier", serialization_alias="productIdentifier")
+    """The identifier of a product.
 
-    line_item_id: str = _Field(validation_alias="lineItemId", serialization_alias="lineItemId")
-    """The fulfillment order item identifier that the seller created and submitted with a call to the `createOrder` operation."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    amount: Amount
-    """A quantity based on the specified unit of measurement."""
+    line_item_id: str | None = _Field(default=None, validation_alias="lineItemId", serialization_alias="lineItemId")
+    """The fulfillment order item identifier that the seller created and submitted with a call to the `createOrder` operation.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    amount: Amount | None = None
+    """A quantity based on the specified unit of measurement.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     package_id: str | None = _Field(default=None, validation_alias="packageId", serialization_alias="packageId")
     """An identifier for the package that contains the item quantity."""
@@ -820,8 +933,11 @@ class CarrierTracking(_ResponseModel):
     tracking_number: str | None = _Field(default=None, validation_alias="trackingNumber", serialization_alias="trackingNumber")
     """The tracking number, if provided, can be used to obtain tracking and delivery information."""
 
-    carrier_code: str = _Field(validation_alias="carrierCode", serialization_alias="carrierCode")
-    """Identifies the carrier who delivers the shipment to the recipient."""
+    carrier_code: str | None = _Field(default=None, validation_alias="carrierCode", serialization_alias="carrierCode")
+    """Identifies the carrier who delivers the shipment to the recipient.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     tracking_url: str | None = _Field(default=None, validation_alias="trackingUrl", serialization_alias="trackingUrl")
     """Represents the tracking URL where package tracking information is shown."""
@@ -866,8 +982,11 @@ class Tracking(_ResponseModel):
 class Package(_ResponseModel):
     """Package information for a shipment in a fulfillment order."""
 
-    package_id: str = _Field(validation_alias="packageId", serialization_alias="packageId")
-    """Identifies a package in a shipment."""
+    package_id: str | None = _Field(default=None, validation_alias="packageId", serialization_alias="packageId")
+    """Identifies a package in a shipment.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     delivery_time: _dt.datetime | None = _Field(default=None, validation_alias="deliveryTime", serialization_alias="deliveryTime")
     """The estimated delivery date and time of the package, in ISO 8601 date time format."""
@@ -896,14 +1015,23 @@ class ShipmentServiceLevel(_ResponseModel):
 class Shipment(_ResponseModel):
     """Delivery and item information for a shipment in a fulfillment order."""
 
-    amazon_shipment_id: str = _Field(validation_alias="amazonShipmentId", serialization_alias="amazonShipmentId")
-    """A shipment identifier assigned by Amazon."""
+    amazon_shipment_id: str | None = _Field(default=None, validation_alias="amazonShipmentId", serialization_alias="amazonShipmentId")
+    """A shipment identifier assigned by Amazon.
 
-    amazon_facility: AmazonFacility = _Field(validation_alias="amazonFacility", serialization_alias="amazonFacility")
-    """The Amazon facility from which the shipment is sent."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    status: str
-    """The current status of the shipment. Possible values: `PROCESSING`, `SHIPPED`, `CANCELLED`."""
+    amazon_facility: AmazonFacility | None = _Field(default=None, validation_alias="amazonFacility", serialization_alias="amazonFacility")
+    """The Amazon facility from which the shipment is sent.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    status: str | None = None
+    """The current status of the shipment. Possible values: `PROCESSING`, `SHIPPED`, `CANCELLED`.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     ship_time: _dt.datetime | None = _Field(default=None, validation_alias="shipTime", serialization_alias="shipTime")
     """The meaning of `shipTime` depends on the current status of the shipment:
@@ -924,8 +1052,11 @@ class Shipment(_ResponseModel):
     shipping_notes: list[str] | None = _Field(default=None, validation_alias="shippingNotes", serialization_alias="shippingNotes")
     """Provides additional insight into shipment timeline. Primarily used to communicate that actual delivery dates aren't available."""
 
-    items: list[ShipmentItem]
-    """An array of fulfillment shipment item information."""
+    items: list[ShipmentItem] | None = None
+    """An array of fulfillment shipment item information.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     packages: list[Package] | None = None
     """An array of fulfillment shipment package information."""
@@ -937,8 +1068,11 @@ class Shipment(_ResponseModel):
 class FulfillmentOrder(_ResponseModel):
     """General information about a fulfillment order, including its status."""
 
-    order_id: str = _Field(validation_alias="orderId", serialization_alias="orderId")
-    """The fulfillment order identifier submitted with the `createOrder` operation."""
+    order_id: str | None = _Field(default=None, validation_alias="orderId", serialization_alias="orderId")
+    """The fulfillment order identifier submitted with the `createOrder` operation.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     channel: str | None = None
     """The sales channel for the fulfillment request. This value is required if the channel has compliance requirements for accepted carriers or carrier
@@ -947,8 +1081,11 @@ class FulfillmentOrder(_ResponseModel):
     performance tracking in Seller Central or the ASCS console.
     """
 
-    receive_time: _dt.datetime = _Field(validation_alias="receiveTime", serialization_alias="receiveTime")
-    """The date and time that the fulfillment order was received."""
+    receive_time: _dt.datetime | None = _Field(default=None, validation_alias="receiveTime", serialization_alias="receiveTime")
+    """The date and time that the fulfillment order was received.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     status: str | None = None
     """The current status of the fulfillment order."""
@@ -967,8 +1104,11 @@ class FulfillmentOrder(_ResponseModel):
     destination: OrderDestination | None = None
     """The destination for the fulfillment order."""
 
-    line_items: list[OrderLineItem] = _Field(validation_alias="lineItems", serialization_alias="lineItems")
-    """A list of items in the fulfillment order."""
+    line_items: list[OrderLineItem] | None = _Field(default=None, validation_alias="lineItems", serialization_alias="lineItems")
+    """A list of items in the fulfillment order.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     shipments: list[Shipment] | None = None
     """An array of fulfillment shipment information."""
@@ -980,18 +1120,27 @@ class FulfillmentOrder(_ResponseModel):
 class CreateOrderResponse(_ResponseModel):
     """The response schema for the `createOrder` operation."""
 
-    order: FulfillmentOrder
-    """General information about a fulfillment order, including its status."""
+    order: FulfillmentOrder | None = None
+    """General information about a fulfillment order, including its status.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class CreateOrderAcceptedResponse(_ResponseModel):
     """The response schema for the `createOrder` operation when the request is accepted for async processing."""
 
-    order_id: str = _Field(validation_alias="orderId", serialization_alias="orderId")
-    """The fulfillment order identifier."""
+    order_id: str | None = _Field(default=None, validation_alias="orderId", serialization_alias="orderId")
+    """The fulfillment order identifier.
 
-    status: str
-    """The current status of the fulfillment order."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    status: str | None = None
+    """The current status of the fulfillment order.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class OfferFulfillmentConfiguration(_RequestModel):
@@ -1096,8 +1245,11 @@ class UpdateOrderRequest(_RequestModel):
 class GetOrderResponse(_ResponseModel):
     """The response schema for `getOrder`."""
 
-    order: FulfillmentOrder
-    """General information about a fulfillment order, including its status."""
+    order: FulfillmentOrder | None = None
+    """General information about a fulfillment order, including its status.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class UpdatePackageRequest(_RequestModel):
@@ -1128,8 +1280,11 @@ class Pagination(_ResponseModel):
 class ListOrdersResponse(_ResponseModel):
     """The response schema for the `listOrders` operation."""
 
-    orders: list[FulfillmentOrder]
-    """A list of fulfillment orders."""
+    orders: list[FulfillmentOrder] | None = None
+    """A list of fulfillment orders.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     pagination: Pagination | None = None
     """A token that you use to retrieve the next page of results. The response includes `nextToken` when the number of results exceeds the page size. To

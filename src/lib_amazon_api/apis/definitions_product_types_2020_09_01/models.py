@@ -174,11 +174,17 @@ class GetDefinitionsProductTypeParentageLevel(str, _Enum):
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
-    code: str
-    """An error code that identifies the type of error that occurred."""
+    code: str | None = None
+    """An error code that identifies the type of error that occurred.
 
-    message: str
-    """A message that describes the error condition."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    message: str | None = None
+    """A message that describes the error condition.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     details: str | None = None
     """Additional details that can help the caller understand or fix the issue."""
@@ -187,28 +193,43 @@ class Error(_ResponseModel):
 class ErrorList(_ResponseModel):
     """A list of error responses returned when a request is unsuccessful."""
 
-    errors: list[Error]
-    """A list of error responses."""
+    errors: list[Error] | None = None
+    """A list of error responses.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class SchemaLinkLink(_ResponseModel):
     """Link to retrieve the schema."""
 
-    resource: str
-    """URI resource for the link."""
+    resource: str | None = None
+    """URI resource for the link.
 
-    verb: _OpenEnum[SchemaLinkLinkVerb]
-    """HTTP method for the link operation."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    verb: _OpenEnum[SchemaLinkLinkVerb] | None = None
+    """HTTP method for the link operation.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class SchemaLink(_ResponseModel):
     """A link to metadata schema."""
 
-    link: SchemaLinkLink
-    """Link to retrieve the schema."""
+    link: SchemaLinkLink | None = None
+    """Link to retrieve the schema.
 
-    checksum: str
-    """Checksum hash of the schema (Base64 MD5). Use this to verify schema contents, identify changes between schema versions, and for caching."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    checksum: str | None = None
+    """Checksum hash of the schema (Base64 MD5). Use this to verify schema contents, identify changes between schema versions, and for caching.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class PropertyGroup(_ResponseModel):
@@ -227,11 +248,17 @@ class PropertyGroup(_ResponseModel):
 class ProductTypeVersion(_ResponseModel):
     """The version details for an Amazon product type."""
 
-    version: str
-    """Version identifier."""
+    version: str | None = None
+    """Version identifier.
 
-    latest: bool
-    """When true, the version indicated by the version identifier is the latest available for the Amazon product type."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    latest: bool | None = None
+    """When true, the version indicated by the version identifier is the latest available for the Amazon product type.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     release_candidate: bool | None = _Field(default=None, validation_alias="releaseCandidate", serialization_alias="releaseCandidate")
     """When true, the version indicated by the version identifier is the prerelease (release candidate) for the Amazon product type."""
@@ -246,58 +273,98 @@ class ProductTypeDefinition(_ResponseModel):
     meta_schema: SchemaLink | None = _Field(default=None, validation_alias="metaSchema", serialization_alias="metaSchema")
     """Link to meta-schema describing the vocabulary used by the product type schema."""
 
-    schema_: SchemaLink = _Field(validation_alias="schema", serialization_alias="schema")
-    """Link to schema describing the attributes and requirements for the product type."""
+    schema_: SchemaLink | None = _Field(default=None, validation_alias="schema", serialization_alias="schema")
+    """Link to schema describing the attributes and requirements for the product type.
 
-    requirements: _OpenEnum[ProductTypeDefinitionRequirements]
-    """Name of the requirements set represented in this product type definition."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    requirements_enforced: _OpenEnum[ProductTypeDefinitionRequirementsEnforced] = _Field(
-        validation_alias="requirementsEnforced", serialization_alias="requirementsEnforced"
+    requirements: _OpenEnum[ProductTypeDefinitionRequirements] | None = None
+    """Name of the requirements set represented in this product type definition.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    requirements_enforced: _OpenEnum[ProductTypeDefinitionRequirementsEnforced] | None = _Field(
+        default=None, validation_alias="requirementsEnforced", serialization_alias="requirementsEnforced"
     )
     """Identifies if the required attributes for a requirements set are enforced by the product type definition schema. Non-enforced requirements enable
     structural validation of individual attributes without all of the required attributes being present (such as for partial updates).
+
+    Required in the model; None when an answer leaves it out.
     """
 
-    property_groups: dict[str, PropertyGroup] = _Field(validation_alias="propertyGroups", serialization_alias="propertyGroups")
+    property_groups: dict[str, PropertyGroup] | None = _Field(default=None, validation_alias="propertyGroups", serialization_alias="propertyGroups")
     """Mapping of property group names to property groups. Property groups represent logical groupings of schema properties that can be used for display or
     informational purposes.
+
+    Required in the model; None when an answer leaves it out.
     """
 
-    locale: str
-    """Locale of the display elements contained in the product type definition."""
+    locale: str | None = None
+    """Locale of the display elements contained in the product type definition.
 
-    marketplace_ids: list[str] = _Field(validation_alias="marketplaceIds", serialization_alias="marketplaceIds")
-    """Amazon marketplace identifiers for which the product type definition is applicable."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    product_type: str = _Field(validation_alias="productType", serialization_alias="productType")
-    """The name of the Amazon product type that this product type definition applies to."""
+    marketplace_ids: list[str] | None = _Field(default=None, validation_alias="marketplaceIds", serialization_alias="marketplaceIds")
+    """Amazon marketplace identifiers for which the product type definition is applicable.
 
-    display_name: str = _Field(validation_alias="displayName", serialization_alias="displayName")
-    """Human-readable and localized description of the Amazon product type."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    product_type_version: ProductTypeVersion = _Field(validation_alias="productTypeVersion", serialization_alias="productTypeVersion")
-    """The version details for the Amazon product type."""
+    product_type: str | None = _Field(default=None, validation_alias="productType", serialization_alias="productType")
+    """The name of the Amazon product type that this product type definition applies to.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    display_name: str | None = _Field(default=None, validation_alias="displayName", serialization_alias="displayName")
+    """Human-readable and localized description of the Amazon product type.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    product_type_version: ProductTypeVersion | None = _Field(default=None, validation_alias="productTypeVersion", serialization_alias="productTypeVersion")
+    """The version details for the Amazon product type.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ProductType(_ResponseModel):
     """An Amazon product type with a definition available."""
 
-    name: str
-    """The name of the Amazon product type."""
+    name: str | None = None
+    """The name of the Amazon product type.
 
-    display_name: str = _Field(validation_alias="displayName", serialization_alias="displayName")
-    """Human-readable and localized description of the Amazon product type."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    marketplace_ids: list[str] = _Field(validation_alias="marketplaceIds", serialization_alias="marketplaceIds")
-    """The Amazon marketplace identifiers for which the product type definition is available."""
+    display_name: str | None = _Field(default=None, validation_alias="displayName", serialization_alias="displayName")
+    """Human-readable and localized description of the Amazon product type.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    marketplace_ids: list[str] | None = _Field(default=None, validation_alias="marketplaceIds", serialization_alias="marketplaceIds")
+    """The Amazon marketplace identifiers for which the product type definition is available.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ProductTypeList(_ResponseModel):
     """A list of Amazon product types with definitions available."""
 
-    product_types: list[ProductType] = _Field(validation_alias="productTypes", serialization_alias="productTypes")
-    """A list of product types."""
+    product_types: list[ProductType] | None = _Field(default=None, validation_alias="productTypes", serialization_alias="productTypes")
+    """A list of product types.
 
-    product_type_version: str = _Field(validation_alias="productTypeVersion", serialization_alias="productTypeVersion")
-    """Amazon product type version identifier."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    product_type_version: str | None = _Field(default=None, validation_alias="productTypeVersion", serialization_alias="productTypeVersion")
+    """Amazon product type version identifier.
+
+    Required in the model; None when an answer leaves it out.
+    """

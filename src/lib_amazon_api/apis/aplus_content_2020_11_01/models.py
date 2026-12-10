@@ -422,11 +422,17 @@ class ListContentDocumentAsinRelationsIncludedDataSet(str, _Enum):
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
-    code: str
-    """An error code that identifies the type of error that occurred."""
+    code: str | None = None
+    """An error code that identifies the type of error that occurred.
 
-    message: str
-    """A message that describes the error condition."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    message: str | None = None
+    """A message that describes the error condition.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     details: str | None = None
     """Additional details that can help the caller understand or fix the issue."""
@@ -458,39 +464,62 @@ class AplusPaginatedResponse(_ResponseModel):
 class ErrorList(_ResponseModel):
     """The error response for when a request is unsuccessful."""
 
-    errors: list[Error]
-    """A list of error responses returned when a request is unsuccessful."""
+    errors: list[Error] | None = None
+    """A list of error responses returned when a request is unsuccessful.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ContentMetadata(_ResponseModel):
     """The metadata of an A+ Content document."""
 
-    name: str
-    """The A+ Content document name."""
+    name: str | None = None
+    """The A+ Content document name.
 
-    marketplace_id: str = _Field(validation_alias="marketplaceId", serialization_alias="marketplaceId")
-    """The identifier for the Amazon store where the A+ Content is published."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    status: _OpenEnum[ContentStatus]
-    """The submission status of the content document."""
+    marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
+    """The identifier for the Amazon store where the A+ Content is published.
 
-    badge_set: list[_OpenEnum[ContentBadge]] = _Field(validation_alias="badgeSet", serialization_alias="badgeSet")
-    """The set of content badges."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    update_time: _dt.datetime = _Field(validation_alias="updateTime", serialization_alias="updateTime")
-    """The approximate age of the A+ Content document and metadata."""
+    status: _OpenEnum[ContentStatus] | None = None
+    """The submission status of the content document.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    badge_set: list[_OpenEnum[ContentBadge]] | None = _Field(default=None, validation_alias="badgeSet", serialization_alias="badgeSet")
+    """The set of content badges.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    update_time: _dt.datetime | None = _Field(default=None, validation_alias="updateTime", serialization_alias="updateTime")
+    """The approximate age of the A+ Content document and metadata.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ContentMetadataRecord(_ResponseModel):
     """The metadata for an A+ Content document, with additional information for content management."""
 
-    content_reference_key: str = _Field(validation_alias="contentReferenceKey", serialization_alias="contentReferenceKey")
+    content_reference_key: str | None = _Field(default=None, validation_alias="contentReferenceKey", serialization_alias="contentReferenceKey")
     """A unique reference key for the A+ Content document. A content reference key cannot form a permalink and may change in the future. A content
     reference key is not guaranteed to match any A+ Content identifier.
+
+    Required in the model; None when an answer leaves it out.
     """
 
-    content_metadata: ContentMetadata = _Field(validation_alias="contentMetadata", serialization_alias="contentMetadata")
-    """The metadata of an A+ Content document."""
+    content_metadata: ContentMetadata | None = _Field(default=None, validation_alias="contentMetadata", serialization_alias="contentMetadata")
+    """The metadata of an A+ Content document.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class AsinMetadata(_ResponseModel):
@@ -498,8 +527,11 @@ class AsinMetadata(_ResponseModel):
     `listContentDocumentAsinRelations` operation, the related ASINs are returned without metadata.
     """
 
-    asin: str
-    """The Amazon Standard Identification Number (ASIN)."""
+    asin: str | None = None
+    """The Amazon Standard Identification Number (ASIN).
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     badge_set: list[_OpenEnum[AsinBadge]] | None = _Field(default=None, validation_alias="badgeSet", serialization_alias="badgeSet")
     """The set of ASIN badges."""
@@ -520,40 +552,59 @@ class AsinMetadata(_ResponseModel):
 class PublishRecord(_ResponseModel):
     """The full context for an A+ Content publishing event."""
 
-    marketplace_id: str = _Field(validation_alias="marketplaceId", serialization_alias="marketplaceId")
-    """The identifier for the Amazon store where the A+ Content is published."""
+    marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
+    """The identifier for the Amazon store where the A+ Content is published.
 
-    locale: str
+    Required in the model; None when an answer leaves it out.
+    """
+
+    locale: str | None = None
     """The IETF language tag. This only supports the primary language subtag with one secondary language subtag. The secondary language subtag is almost
     always a regional designation. This does not support additional subtags beyond the primary and secondary subtags.
     **Pattern:** `^[a-z]{2,}-[A-Z0-9]{2,}$`
+
+    Required in the model; None when an answer leaves it out.
     """
 
-    asin: str
-    """The Amazon Standard Identification Number (ASIN)."""
+    asin: str | None = None
+    """The Amazon Standard Identification Number (ASIN).
 
-    content_type: _OpenEnum[ContentType] = _Field(validation_alias="contentType", serialization_alias="contentType")
-    """The A+ Content document type."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    content_type: _OpenEnum[ContentType] | None = _Field(default=None, validation_alias="contentType", serialization_alias="contentType")
+    """The A+ Content document type.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     content_sub_type: str | None = _Field(default=None, validation_alias="contentSubType", serialization_alias="contentSubType")
     """The A+ Content document subtype. This represents a special-purpose type of an A+ Content document. Not every A+ Content document type will have a
     subtype, and subtypes may change at any time.
     """
 
-    content_reference_key: str = _Field(validation_alias="contentReferenceKey", serialization_alias="contentReferenceKey")
+    content_reference_key: str | None = _Field(default=None, validation_alias="contentReferenceKey", serialization_alias="contentReferenceKey")
     """A unique reference key for the A+ Content document. A content reference key cannot form a permalink and may change in the future. A content
     reference key is not guaranteed to match any A+ Content identifier.
+
+    Required in the model; None when an answer leaves it out.
     """
 
 
 class IntegerWithUnits(_ResponseModel):
     """A whole number dimension and its unit of measurement. For example, this can represent 100 pixels."""
 
-    value: int
-    """The dimension value."""
+    value: int | None = None
+    """The dimension value.
 
-    units: str
-    """The unit of measurement."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    units: str | None = None
+    """The unit of measurement.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ImageDimensions(_ResponseModel):
@@ -561,21 +612,33 @@ class ImageDimensions(_ResponseModel):
     `pixels` is allowed as the units value for ImageDimensions.
     """
 
-    width: IntegerWithUnits
-    """A whole number dimension and its unit of measurement. For example, this can represent 100 pixels."""
+    width: IntegerWithUnits | None = None
+    """A whole number dimension and its unit of measurement. For example, this can represent 100 pixels.
 
-    height: IntegerWithUnits
-    """A whole number dimension and its unit of measurement. For example, this can represent 100 pixels."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    height: IntegerWithUnits | None = None
+    """A whole number dimension and its unit of measurement. For example, this can represent 100 pixels.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ImageOffsets(_ResponseModel):
     """The top left corner of the cropped image, specified in the original image's coordinate space."""
 
-    x: IntegerWithUnits
-    """A whole number dimension and its unit of measurement. For example, this can represent 100 pixels."""
+    x: IntegerWithUnits | None = None
+    """A whole number dimension and its unit of measurement. For example, this can represent 100 pixels.
 
-    y: IntegerWithUnits
-    """A whole number dimension and its unit of measurement. For example, this can represent 100 pixels."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    y: IntegerWithUnits | None = None
+    """A whole number dimension and its unit of measurement. For example, this can represent 100 pixels.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ImageCropSpecification(_ResponseModel):
@@ -584,9 +647,11 @@ class ImageCropSpecification(_ResponseModel):
     to (0,0).
     """
 
-    size: ImageDimensions
+    size: ImageDimensions | None = None
     """The dimensions extending from the top left corner of the cropped image, or the top left corner of the original image if there is no cropping. Only
     `pixels` is allowed as the units value for ImageDimensions.
+
+    Required in the model; None when an answer leaves it out.
     """
 
     offset: ImageOffsets | None = None
@@ -596,41 +661,63 @@ class ImageCropSpecification(_ResponseModel):
 class ImageComponent(_ResponseModel):
     """A reference to an image, hosted in the A+ Content media library."""
 
-    upload_destination_id: str = _Field(validation_alias="uploadDestinationId", serialization_alias="uploadDestinationId")
-    """This identifier is provided by the Selling Partner API for Uploads."""
+    upload_destination_id: str | None = _Field(default=None, validation_alias="uploadDestinationId", serialization_alias="uploadDestinationId")
+    """This identifier is provided by the Selling Partner API for Uploads.
 
-    image_crop_specification: ImageCropSpecification = _Field(validation_alias="imageCropSpecification", serialization_alias="imageCropSpecification")
+    Required in the model; None when an answer leaves it out.
+    """
+
+    image_crop_specification: ImageCropSpecification | None = _Field(
+        default=None, validation_alias="imageCropSpecification", serialization_alias="imageCropSpecification"
+    )
     """The instructions for optionally cropping an image. If no cropping is desired, set the dimensions to the original image size. If the image is cropped
     and no offset values are provided, then the coordinates of the top left corner of the cropped image, relative to the original image, are defaulted
     to (0,0).
+
+    Required in the model; None when an answer leaves it out.
     """
 
-    alt_text: str = _Field(validation_alias="altText", serialization_alias="altText")
-    """The alternative text for the image."""
+    alt_text: str | None = _Field(default=None, validation_alias="altText", serialization_alias="altText")
+    """The alternative text for the image.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class StandardCompanyLogoModule(_ResponseModel):
     """The standard company logo image."""
 
-    company_logo: ImageComponent = _Field(validation_alias="companyLogo", serialization_alias="companyLogo")
-    """A reference to an image, hosted in the A+ Content media library."""
+    company_logo: ImageComponent | None = _Field(default=None, validation_alias="companyLogo", serialization_alias="companyLogo")
+    """A reference to an image, hosted in the A+ Content media library.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class PlainTextItem(_ResponseModel):
     """Plain positional text, used in collections of brief labels and descriptors."""
 
-    position: int
-    """The rank or index of this text item within the collection. Different items cannot occupy the same position within a single collection."""
+    position: int | None = None
+    """The rank or index of this text item within the collection. Different items cannot occupy the same position within a single collection.
 
-    value: str
-    """The actual plain text."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    value: str | None = None
+    """The actual plain text.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class StandardComparisonProductBlock(_ResponseModel):
     """The A+ Content standard comparison product block."""
 
-    position: int
-    """The rank or index of this comparison product block within the module. Different blocks cannot occupy the same position within a single module."""
+    position: int | None = None
+    """The rank or index of this comparison product block within the module. Different blocks cannot occupy the same position within a single module.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     image: ImageComponent | None = None
     """A reference to an image, hosted in the A+ Content media library."""
@@ -675,8 +762,11 @@ class Decorator(_ResponseModel):
 class TextComponent(_ResponseModel):
     """Rich text content."""
 
-    value: str
-    """The actual plain text."""
+    value: str | None = None
+    """The actual plain text.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     decorator_set: list[Decorator] | None = _Field(default=None, validation_alias="decoratorSet", serialization_alias="decoratorSet")
     """A set of content decorators."""
@@ -685,7 +775,8 @@ class TextComponent(_ResponseModel):
 class ParagraphComponent(_ResponseModel):
     """A list of rich text content, usually presented in a text box."""
 
-    text_list: list[TextComponent] = _Field(validation_alias="textList", serialization_alias="textList")
+    text_list: list[TextComponent] | None = _Field(default=None, validation_alias="textList", serialization_alias="textList")
+    """Required in the model; None when an answer leaves it out."""
 
 
 class StandardImageTextBlock(_ResponseModel):
@@ -723,17 +814,29 @@ class StandardFourImageTextModule(_ResponseModel):
 class StandardFourImageTextQuadrantModule(_ResponseModel):
     """Four standard images with text, presented on a grid of four quadrants."""
 
-    block1: StandardImageTextBlock
-    """The A+ Content standard image and text box block."""
+    block1: StandardImageTextBlock | None = None
+    """The A+ Content standard image and text box block.
 
-    block2: StandardImageTextBlock
-    """The A+ Content standard image and text box block."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    block3: StandardImageTextBlock
-    """The A+ Content standard image and text box block."""
+    block2: StandardImageTextBlock | None = None
+    """The A+ Content standard image and text box block.
 
-    block4: StandardImageTextBlock
-    """The A+ Content standard image and text box block."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    block3: StandardImageTextBlock | None = None
+    """The A+ Content standard image and text box block.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    block4: StandardImageTextBlock | None = None
+    """The A+ Content standard image and text box block.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class StandardHeaderImageTextModule(_ResponseModel):
@@ -769,17 +872,24 @@ class StandardTextBlock(_ResponseModel):
 class TextItem(_ResponseModel):
     """Rich positional text, usually presented as a collection of bullet points."""
 
-    position: int
-    """The rank or index of this text item within the collection. Different items cannot occupy the same position within a single collection."""
+    position: int | None = None
+    """The rank or index of this text item within the collection. Different items cannot occupy the same position within a single collection.
 
-    text: TextComponent
-    """Rich text content."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    text: TextComponent | None = None
+    """Rich text content.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class StandardTextListBlock(_ResponseModel):
     """The A+ Content standard fixed length list of text, usually presented as bullet points."""
 
-    text_list: list[TextItem] = _Field(validation_alias="textList", serialization_alias="textList")
+    text_list: list[TextItem] | None = _Field(default=None, validation_alias="textList", serialization_alias="textList")
+    """Required in the model; None when an answer leaves it out."""
 
 
 class StandardImageSidebarModule(_ResponseModel):
@@ -811,8 +921,11 @@ class StandardImageSidebarModule(_ResponseModel):
 class StandardImageTextOverlayModule(_ResponseModel):
     """A standard background image with a floating text box."""
 
-    overlay_color_type: _OpenEnum[ColorType] = _Field(validation_alias="overlayColorType", serialization_alias="overlayColorType")
-    """The relative color scheme of content."""
+    overlay_color_type: _OpenEnum[ColorType] | None = _Field(default=None, validation_alias="overlayColorType", serialization_alias="overlayColorType")
+    """The relative color scheme of content.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     block: StandardImageTextBlock | None = None
     """The A+ Content standard image and text box block."""
@@ -837,8 +950,11 @@ class StandardMultipleImageTextModule(_ResponseModel):
 class StandardProductDescriptionModule(_ResponseModel):
     """Standard product description text."""
 
-    body: ParagraphComponent
-    """A list of rich text content, usually presented in a text box."""
+    body: ParagraphComponent | None = None
+    """A list of rich text content, usually presented in a text box.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class StandardHeaderTextListBlock(_ResponseModel):
@@ -910,8 +1026,11 @@ class StandardSingleImageSpecsDetailModule(_ResponseModel):
 class StandardSingleSideImageModule(_ResponseModel):
     """A standard headline and body text with an image on the side."""
 
-    image_position_type: _OpenEnum[PositionType] = _Field(validation_alias="imagePositionType", serialization_alias="imagePositionType")
-    """The relative positioning of content."""
+    image_position_type: _OpenEnum[PositionType] | None = _Field(default=None, validation_alias="imagePositionType", serialization_alias="imagePositionType")
+    """The relative positioning of content.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     block: StandardImageTextBlock | None = None
     """The A+ Content standard image and text box block."""
@@ -933,8 +1052,11 @@ class StandardTechSpecsModule(_ResponseModel):
     headline: TextComponent | None = None
     """Rich text content."""
 
-    specification_list: list[StandardTextPairBlock] = _Field(validation_alias="specificationList", serialization_alias="specificationList")
-    """The specification list."""
+    specification_list: list[StandardTextPairBlock] | None = _Field(default=None, validation_alias="specificationList", serialization_alias="specificationList")
+    """The specification list.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     table_count: int | None = _Field(default=None, validation_alias="tableCount", serialization_alias="tableCount")
     """The number of tables to present. Features are evenly divided between the tables."""
@@ -946,8 +1068,11 @@ class StandardTextModule(_ResponseModel):
     headline: TextComponent | None = None
     """Rich text content."""
 
-    body: ParagraphComponent
-    """A list of rich text content, usually presented in a text box."""
+    body: ParagraphComponent | None = None
+    """A list of rich text content, usually presented in a text box.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class StandardThreeImageTextModule(_ResponseModel):
@@ -969,20 +1094,29 @@ class StandardThreeImageTextModule(_ResponseModel):
 class PremiumImageTextModule(_ResponseModel):
     """A single image paired with text, positioned side by side. The image can appear on the left or right of the text block."""
 
-    position_type: _OpenEnum[PositionType] = _Field(validation_alias="positionType", serialization_alias="positionType")
-    """The relative positioning of content."""
+    position_type: _OpenEnum[PositionType] | None = _Field(default=None, validation_alias="positionType", serialization_alias="positionType")
+    """The relative positioning of content.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     subheadline: TextComponent | None = None
     """Rich text content."""
 
-    headline: TextComponent
-    """Rich text content."""
+    headline: TextComponent | None = None
+    """Rich text content.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     body_text: ParagraphComponent | None = _Field(default=None, validation_alias="bodyText", serialization_alias="bodyText")
     """A list of rich text content, usually presented in a text box."""
 
-    image: ImageComponent
-    """A reference to an image, hosted in the A+ Content media library."""
+    image: ImageComponent | None = None
+    """A reference to an image, hosted in the A+ Content media library.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class PremiumTextModule(_ResponseModel):
@@ -990,8 +1124,11 @@ class PremiumTextModule(_ResponseModel):
     your product.
     """
 
-    description: ParagraphComponent
-    """A list of rich text content, usually presented in a text box."""
+    description: ParagraphComponent | None = None
+    """A list of rich text content, usually presented in a text box.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     headline: TextComponent | None = None
     """Rich text content."""
@@ -1002,11 +1139,17 @@ class PremiumFullBackgroundTextModule(_ResponseModel):
     right, and styled light or dark.
     """
 
-    position_type: _OpenEnum[PositionType] = _Field(validation_alias="positionType", serialization_alias="positionType")
-    """The relative positioning of content."""
+    position_type: _OpenEnum[PositionType] | None = _Field(default=None, validation_alias="positionType", serialization_alias="positionType")
+    """The relative positioning of content.
 
-    color_type: _OpenEnum[ColorType] = _Field(validation_alias="colorType", serialization_alias="colorType")
-    """The relative color scheme of content."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    color_type: _OpenEnum[ColorType] | None = _Field(default=None, validation_alias="colorType", serialization_alias="colorType")
+    """The relative color scheme of content.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     subheadline: TextComponent | None = None
     """Rich text content."""
@@ -1017,11 +1160,17 @@ class PremiumFullBackgroundTextModule(_ResponseModel):
     description: ParagraphComponent | None = None
     """A list of rich text content, usually presented in a text box."""
 
-    desktop_image: ImageComponent = _Field(validation_alias="desktopImage", serialization_alias="desktopImage")
-    """A reference to an image, hosted in the A+ Content media library."""
+    desktop_image: ImageComponent | None = _Field(default=None, validation_alias="desktopImage", serialization_alias="desktopImage")
+    """A reference to an image, hosted in the A+ Content media library.
 
-    mobile_image: ImageComponent = _Field(validation_alias="mobileImage", serialization_alias="mobileImage")
-    """A reference to an image, hosted in the A+ Content media library."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    mobile_image: ImageComponent | None = _Field(default=None, validation_alias="mobileImage", serialization_alias="mobileImage")
+    """A reference to an image, hosted in the A+ Content media library.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class PremiumFullBackgroundImageModule(_ResponseModel):
@@ -1033,21 +1182,33 @@ class PremiumFullBackgroundImageModule(_ResponseModel):
     footer: ParagraphComponent | None = None
     """A list of rich text content, usually presented in a text box."""
 
-    desktop_image: ImageComponent = _Field(validation_alias="desktopImage", serialization_alias="desktopImage")
-    """A reference to an image, hosted in the A+ Content media library."""
+    desktop_image: ImageComponent | None = _Field(default=None, validation_alias="desktopImage", serialization_alias="desktopImage")
+    """A reference to an image, hosted in the A+ Content media library.
 
-    mobile_image: ImageComponent = _Field(validation_alias="mobileImage", serialization_alias="mobileImage")
-    """A reference to an image, hosted in the A+ Content media library."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    mobile_image: ImageComponent | None = _Field(default=None, validation_alias="mobileImage", serialization_alias="mobileImage")
+    """A reference to an image, hosted in the A+ Content media library.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ImageColumn(_ResponseModel):
     """A single column within a multi-column premium image module, containing an image, an optional headline, and an optional description."""
 
-    position: int
-    """Location of the column within the module."""
+    position: int | None = None
+    """Location of the column within the module.
 
-    image: ImageComponent
-    """A reference to an image, hosted in the A+ Content media library."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    image: ImageComponent | None = None
+    """A reference to an image, hosted in the A+ Content media library.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     headline: TextComponent | None = None
     """Rich text content."""
@@ -1059,8 +1220,11 @@ class ImageColumn(_ResponseModel):
 class ImageColumns(_ResponseModel):
     """Wrapper for a repeated image column entry in a multi-column premium image module."""
 
-    image_column: ImageColumn = _Field(validation_alias="imageColumn", serialization_alias="imageColumn")
-    """A single column within a multi-column premium image module, containing an image, an optional headline, and an optional description."""
+    image_column: ImageColumn | None = _Field(default=None, validation_alias="imageColumn", serialization_alias="imageColumn")
+    """A single column within a multi-column premium image module, containing an image, an optional headline, and an optional description.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class PremiumFourColumnImagesModule(_ResponseModel):
@@ -1069,8 +1233,11 @@ class PremiumFourColumnImagesModule(_ResponseModel):
     headline: TextComponent | None = None
     """Rich text content."""
 
-    columns: list[ImageColumns]
-    """The collection of image columns, which must contain between 3 and 4 columns."""
+    columns: list[ImageColumns] | None = None
+    """The collection of image columns, which must contain between 3 and 4 columns.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class PremiumDualImageTextModule(_ResponseModel):
@@ -1079,15 +1246,21 @@ class PremiumDualImageTextModule(_ResponseModel):
     headline: TextComponent | None = None
     """Rich text content."""
 
-    columns: list[ImageColumns]
-    """The collection of image columns, which must contain exactly 2 columns."""
+    columns: list[ImageColumns] | None = None
+    """The collection of image columns, which must contain exactly 2 columns.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ImageCarouselPanel(_ResponseModel):
     """A single panel within the image carousel that features rich text elements, a direct link to a product ASIN, and an image."""
 
-    position: int
-    """The position of the panel within the carousel. Must be a value between 1 and 6."""
+    position: int | None = None
+    """The position of the panel within the carousel. Must be a value between 1 and 6.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     title: TextComponent | None = None
     """Rich text content."""
@@ -1101,18 +1274,27 @@ class ImageCarouselPanel(_ResponseModel):
     description: ParagraphComponent | None = None
     """A list of rich text content, usually presented in a text box."""
 
-    desktop_image: ImageComponent = _Field(validation_alias="desktopImage", serialization_alias="desktopImage")
-    """A reference to an image, hosted in the A+ Content media library."""
+    desktop_image: ImageComponent | None = _Field(default=None, validation_alias="desktopImage", serialization_alias="desktopImage")
+    """A reference to an image, hosted in the A+ Content media library.
 
-    mobile_image: ImageComponent = _Field(validation_alias="mobileImage", serialization_alias="mobileImage")
-    """A reference to an image, hosted in the A+ Content media library."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    mobile_image: ImageComponent | None = _Field(default=None, validation_alias="mobileImage", serialization_alias="mobileImage")
+    """A reference to an image, hosted in the A+ Content media library.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ImageCarouselPanels(_ResponseModel):
     """A wrapper object for a single image carousel panel."""
 
-    image_panel: ImageCarouselPanel = _Field(validation_alias="imagePanel", serialization_alias="imagePanel")
-    """A single panel within the image carousel that features rich text elements, a direct link to a product ASIN, and an image."""
+    image_panel: ImageCarouselPanel | None = _Field(default=None, validation_alias="imagePanel", serialization_alias="imagePanel")
+    """A single panel within the image carousel that features rich text elements, a direct link to a product ASIN, and an image.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class PremiumImageCarouselModule(_ResponseModel):
@@ -1124,21 +1306,30 @@ class PremiumImageCarouselModule(_ResponseModel):
     footer: ParagraphComponent | None = None
     """A list of rich text content, usually presented in a text box."""
 
-    carousel_cards: list[ImageCarouselPanels] = _Field(validation_alias="carouselCards", serialization_alias="carouselCards")
-    """The collection of image panels, which must contain between 2 and 6 panels."""
+    carousel_cards: list[ImageCarouselPanels] | None = _Field(default=None, validation_alias="carouselCards", serialization_alias="carouselCards")
+    """The collection of image panels, which must contain between 2 and 6 panels.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class NavigationCarouselPanel(_ResponseModel):
     """A single panel within the navigation carousel that features rich text elements and an image."""
 
-    position: int
-    """The position of this panel within the carousel. Must be a value between 1 and 5."""
+    position: int | None = None
+    """The position of this panel within the carousel. Must be a value between 1 and 5.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     title: TextComponent | None = None
     """Rich text content."""
 
-    nav_text: TextComponent = _Field(validation_alias="navText", serialization_alias="navText")
-    """Rich text content."""
+    nav_text: TextComponent | None = _Field(default=None, validation_alias="navText", serialization_alias="navText")
+    """Rich text content.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     subtitle: TextComponent | None = None
     """Rich text content."""
@@ -1146,54 +1337,81 @@ class NavigationCarouselPanel(_ResponseModel):
     description: ParagraphComponent | None = None
     """A list of rich text content, usually presented in a text box."""
 
-    desktop_image: ImageComponent = _Field(validation_alias="desktopImage", serialization_alias="desktopImage")
-    """A reference to an image, hosted in the A+ Content media library."""
+    desktop_image: ImageComponent | None = _Field(default=None, validation_alias="desktopImage", serialization_alias="desktopImage")
+    """A reference to an image, hosted in the A+ Content media library.
 
-    mobile_image: ImageComponent = _Field(validation_alias="mobileImage", serialization_alias="mobileImage")
-    """A reference to an image, hosted in the A+ Content media library."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    mobile_image: ImageComponent | None = _Field(default=None, validation_alias="mobileImage", serialization_alias="mobileImage")
+    """A reference to an image, hosted in the A+ Content media library.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class NavigationCarouselPanels(_ResponseModel):
     """A wrapper object for a single navigation carousel panel."""
 
-    navigation_panel: NavigationCarouselPanel = _Field(validation_alias="navigationPanel", serialization_alias="navigationPanel")
-    """A single panel within the navigation carousel that features rich text elements and an image."""
+    navigation_panel: NavigationCarouselPanel | None = _Field(default=None, validation_alias="navigationPanel", serialization_alias="navigationPanel")
+    """A single panel within the navigation carousel that features rich text elements and an image.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class PremiumNavigationCarouselModule(_ResponseModel):
     """A carousel of full-width image panels with clickable navigation tabs. Each panel has its own navigation text, subheadline, headline, and body text."""
 
-    carousel_cards: list[NavigationCarouselPanels] = _Field(validation_alias="carouselCards", serialization_alias="carouselCards")
-    """The collection of navigation panels, which must contain between 2 and 5 panels."""
+    carousel_cards: list[NavigationCarouselPanels] | None = _Field(default=None, validation_alias="carouselCards", serialization_alias="carouselCards")
+    """The collection of navigation panels, which must contain between 2 and 5 panels.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class RegimenCarouselPanel(_ResponseModel):
     """A single panel within the regimen carousel that features rich text elements and an image."""
 
-    position: int
-    """The position of the panel within the carousel. Must be a value between 1 and 5."""
+    position: int | None = None
+    """The position of the panel within the carousel. Must be a value between 1 and 5.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     title: TextComponent | None = None
     """Rich text content."""
 
-    nav_text: TextComponent = _Field(validation_alias="navText", serialization_alias="navText")
-    """Rich text content."""
+    nav_text: TextComponent | None = _Field(default=None, validation_alias="navText", serialization_alias="navText")
+    """Rich text content.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     description: ParagraphComponent | None = None
     """A list of rich text content, usually presented in a text box."""
 
-    desktop_image: ImageComponent = _Field(validation_alias="desktopImage", serialization_alias="desktopImage")
-    """A reference to an image, hosted in the A+ Content media library."""
+    desktop_image: ImageComponent | None = _Field(default=None, validation_alias="desktopImage", serialization_alias="desktopImage")
+    """A reference to an image, hosted in the A+ Content media library.
 
-    mobile_image: ImageComponent = _Field(validation_alias="mobileImage", serialization_alias="mobileImage")
-    """A reference to an image, hosted in the A+ Content media library."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    mobile_image: ImageComponent | None = _Field(default=None, validation_alias="mobileImage", serialization_alias="mobileImage")
+    """A reference to an image, hosted in the A+ Content media library.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class RegimenCarouselPanels(_ResponseModel):
     """A wrapper object for a single regimen carousel panel."""
 
-    regimen_panel: RegimenCarouselPanel = _Field(validation_alias="regimenPanel", serialization_alias="regimenPanel")
-    """A single panel within the regimen carousel that features rich text elements and an image."""
+    regimen_panel: RegimenCarouselPanel | None = _Field(default=None, validation_alias="regimenPanel", serialization_alias="regimenPanel")
+    """A single panel within the regimen carousel that features rich text elements and an image.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class PremiumRegimenCarouselModule(_ResponseModel):
@@ -1204,8 +1422,11 @@ class PremiumRegimenCarouselModule(_ResponseModel):
     headline: TextComponent | None = None
     """Rich text content."""
 
-    carousel_cards: list[RegimenCarouselPanels] = _Field(validation_alias="carouselCards", serialization_alias="carouselCards")
-    """The collection of regimen panels, which must contain between 2 and 5 panels."""
+    carousel_cards: list[RegimenCarouselPanels] | None = _Field(default=None, validation_alias="carouselCards", serialization_alias="carouselCards")
+    """The collection of regimen panels, which must contain between 2 and 5 panels.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ThreeColumnComparisonProduct(_ResponseModel):
@@ -1247,14 +1468,25 @@ class ThreeColumnComparisonRow(_ResponseModel):
 class PremiumThreeColumnComparisonModule(_ResponseModel):
     """A comparison table displaying products side by side with features, tooltips, and detail rows."""
 
-    headline: TextComponent
-    """Rich text content."""
+    headline: TextComponent | None = None
+    """Rich text content.
 
-    comparison_products: list[ThreeColumnComparisonProduct] = _Field(validation_alias="comparisonProducts", serialization_alias="comparisonProducts")
-    """The three products being compared. Exactly three products are required."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    comparison_rows: list[ThreeColumnComparisonRow] = _Field(validation_alias="comparisonRows", serialization_alias="comparisonRows")
-    """The rows of the comparison table. Each row represents a metric compared across all three products."""
+    comparison_products: list[ThreeColumnComparisonProduct] | None = _Field(
+        default=None, validation_alias="comparisonProducts", serialization_alias="comparisonProducts"
+    )
+    """The three products being compared. Exactly three products are required.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    comparison_rows: list[ThreeColumnComparisonRow] | None = _Field(default=None, validation_alias="comparisonRows", serialization_alias="comparisonRows")
+    """The rows of the comparison table. Each row represents a metric compared across all three products.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ComparisonProduct(_ResponseModel):
@@ -1279,15 +1511,21 @@ class ComparisonProduct(_ResponseModel):
 class ComparisonProducts(_ResponseModel):
     """A wrapper object for a single comparison product."""
 
-    comparison_product: ComparisonProduct = _Field(validation_alias="comparisonProduct", serialization_alias="comparisonProduct")
-    """A product in the comparison table carousel modules."""
+    comparison_product: ComparisonProduct | None = _Field(default=None, validation_alias="comparisonProduct", serialization_alias="comparisonProduct")
+    """A product in the comparison table carousel modules.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ComparisonFields(_ResponseModel):
     """A wrapper object for a single comparison field."""
 
-    comparison_field: PlainTextItem = _Field(validation_alias="comparisonField", serialization_alias="comparisonField")
-    """Plain positional text, used in collections of brief labels and descriptors."""
+    comparison_field: PlainTextItem | None = _Field(default=None, validation_alias="comparisonField", serialization_alias="comparisonField")
+    """Plain positional text, used in collections of brief labels and descriptors.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ComparisonRow(_ResponseModel):
@@ -1312,28 +1550,43 @@ class ComparisonRow(_ResponseModel):
 class ComparisonMetrics(_ResponseModel):
     """A wrapper object for a single comparison row."""
 
-    comparison_row: ComparisonRow = _Field(validation_alias="comparisonRow", serialization_alias="comparisonRow")
-    """Comparison row for table-based comparison modules."""
+    comparison_row: ComparisonRow | None = _Field(default=None, validation_alias="comparisonRow", serialization_alias="comparisonRow")
+    """Comparison row for table-based comparison modules.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class PremiumComparisonCarouselModule(_ResponseModel):
     """A comparison table with product images, headline per product, and feature rows with text."""
 
-    headline: TextComponent
-    """Rich text content."""
+    headline: TextComponent | None = None
+    """Rich text content.
 
-    comparison_products: list[ComparisonProducts] = _Field(validation_alias="comparisonProducts", serialization_alias="comparisonProducts")
-    """The collection of comparison products, which must contain between 3 and 5 products."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    comparison_metrics: list[ComparisonMetrics] = _Field(validation_alias="comparisonMetrics", serialization_alias="comparisonMetrics")
-    """The collection of comparison metrics, which must contain between 3 and 7 metrics."""
+    comparison_products: list[ComparisonProducts] | None = _Field(default=None, validation_alias="comparisonProducts", serialization_alias="comparisonProducts")
+    """The collection of comparison products, which must contain between 3 and 5 products.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    comparison_metrics: list[ComparisonMetrics] | None = _Field(default=None, validation_alias="comparisonMetrics", serialization_alias="comparisonMetrics")
+    """The collection of comparison metrics, which must contain between 3 and 7 metrics.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class PremiumComparisonScrollerModule(_ResponseModel):
     """A scrollable comparison view with full-height product images, chart headline, and feature rows with text per product."""
 
-    headline: TextComponent
-    """Rich text content."""
+    headline: TextComponent | None = None
+    """Rich text content.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     show_atc: bool | None = _Field(default=None, validation_alias="showATC", serialization_alias="showATC")
     """Whether to show Add to Cart buttons."""
@@ -1344,103 +1597,163 @@ class PremiumComparisonScrollerModule(_ResponseModel):
     show_reviews: bool | None = _Field(default=None, validation_alias="showReviews", serialization_alias="showReviews")
     """Whether to show product reviews."""
 
-    comparison_products: list[ComparisonProducts] = _Field(validation_alias="comparisonProducts", serialization_alias="comparisonProducts")
-    """The collection of comparison products, which must contain between 3 and 7 products."""
+    comparison_products: list[ComparisonProducts] | None = _Field(default=None, validation_alias="comparisonProducts", serialization_alias="comparisonProducts")
+    """The collection of comparison products, which must contain between 3 and 7 products.
 
-    comparison_rows: list[ComparisonMetrics] = _Field(validation_alias="comparisonRows", serialization_alias="comparisonRows")
-    """The collection of comparison rows, which must contain between 5 and 12 rows."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    comparison_rows: list[ComparisonMetrics] | None = _Field(default=None, validation_alias="comparisonRows", serialization_alias="comparisonRows")
+    """The collection of comparison rows, which must contain between 5 and 12 rows.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ImageHotSpot(_ResponseModel):
     """A hotspot with mobile image, title, description, and coordinates."""
 
-    mobile_image: ImageComponent = _Field(validation_alias="mobileImage", serialization_alias="mobileImage")
-    """A reference to an image, hosted in the A+ Content media library."""
+    mobile_image: ImageComponent | None = _Field(default=None, validation_alias="mobileImage", serialization_alias="mobileImage")
+    """A reference to an image, hosted in the A+ Content media library.
 
-    title: TextComponent
-    """Rich text content."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    title: TextComponent | None = None
+    """Rich text content.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     description: TextComponent | None = None
     """Rich text content."""
 
-    x_coordinate: TextComponent = _Field(validation_alias="xCoordinate", serialization_alias="xCoordinate")
-    """Rich text content."""
+    x_coordinate: TextComponent | None = _Field(default=None, validation_alias="xCoordinate", serialization_alias="xCoordinate")
+    """Rich text content.
 
-    y_coordinate: TextComponent = _Field(validation_alias="yCoordinate", serialization_alias="yCoordinate")
-    """Rich text content."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    y_coordinate: TextComponent | None = _Field(default=None, validation_alias="yCoordinate", serialization_alias="yCoordinate")
+    """Rich text content.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ImageHotSpots(_ResponseModel):
     """A wrapper object for a single ImageHotSpot."""
 
-    image_hot_spot: ImageHotSpot = _Field(validation_alias="imageHotSpot", serialization_alias="imageHotSpot")
-    """A hotspot with mobile image, title, description, and coordinates."""
+    image_hot_spot: ImageHotSpot | None = _Field(default=None, validation_alias="imageHotSpot", serialization_alias="imageHotSpot")
+    """A hotspot with mobile image, title, description, and coordinates.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class PremiumHotspotImageModule(_ResponseModel):
     """A full-width image with clickable hotspot markers that reveal headline and descriptive text for each point of interest."""
 
-    desktop_image: ImageComponent = _Field(validation_alias="desktopImage", serialization_alias="desktopImage")
-    """A reference to an image, hosted in the A+ Content media library."""
+    desktop_image: ImageComponent | None = _Field(default=None, validation_alias="desktopImage", serialization_alias="desktopImage")
+    """A reference to an image, hosted in the A+ Content media library.
 
-    hot_spots: list[ImageHotSpots] = _Field(validation_alias="hotSpots", serialization_alias="hotSpots")
-    """The collection of hotspots, which must contain between 2 and 6 hotspots."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    hot_spots: list[ImageHotSpots] | None = _Field(default=None, validation_alias="hotSpots", serialization_alias="hotSpots")
+    """The collection of hotspots, which must contain between 2 and 6 hotspots.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ImageTextHotSpot(_ResponseModel):
     """A hotspot with mobile image, title, and coordinates."""
 
-    mobile_image: ImageComponent = _Field(validation_alias="mobileImage", serialization_alias="mobileImage")
-    """A reference to an image, hosted in the A+ Content media library."""
+    mobile_image: ImageComponent | None = _Field(default=None, validation_alias="mobileImage", serialization_alias="mobileImage")
+    """A reference to an image, hosted in the A+ Content media library.
 
-    title: TextComponent
-    """Rich text content."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    x_coordinate: TextComponent = _Field(validation_alias="xCoordinate", serialization_alias="xCoordinate")
-    """Rich text content."""
+    title: TextComponent | None = None
+    """Rich text content.
 
-    y_coordinate: TextComponent = _Field(validation_alias="yCoordinate", serialization_alias="yCoordinate")
-    """Rich text content."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    x_coordinate: TextComponent | None = _Field(default=None, validation_alias="xCoordinate", serialization_alias="xCoordinate")
+    """Rich text content.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    y_coordinate: TextComponent | None = _Field(default=None, validation_alias="yCoordinate", serialization_alias="yCoordinate")
+    """Rich text content.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ImageTextHotSpots(_ResponseModel):
     """A wrapper object for a single ImageTextHotSpot."""
 
-    image_text_hot_spot: ImageTextHotSpot = _Field(validation_alias="imageTextHotSpot", serialization_alias="imageTextHotSpot")
-    """A hotspot with mobile image, title, and coordinates."""
+    image_text_hot_spot: ImageTextHotSpot | None = _Field(default=None, validation_alias="imageTextHotSpot", serialization_alias="imageTextHotSpot")
+    """A hotspot with mobile image, title, and coordinates.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class PremiumHotspotImageTextModule(_ResponseModel):
     """A full-width image with clickable hotspot markers, plus a module headline and body text above the image."""
 
-    headline: TextComponent
-    """Rich text content."""
+    headline: TextComponent | None = None
+    """Rich text content.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     main_description: ParagraphComponent | None = _Field(default=None, validation_alias="mainDescription", serialization_alias="mainDescription")
     """A list of rich text content, usually presented in a text box."""
 
-    desktop_image: ImageComponent = _Field(validation_alias="desktopImage", serialization_alias="desktopImage")
-    """A reference to an image, hosted in the A+ Content media library."""
+    desktop_image: ImageComponent | None = _Field(default=None, validation_alias="desktopImage", serialization_alias="desktopImage")
+    """A reference to an image, hosted in the A+ Content media library.
 
-    hot_spots: list[ImageTextHotSpots] = _Field(validation_alias="hotSpots", serialization_alias="hotSpots")
-    """The collection of hotspots, which must contain between 2 and 6 hotspots."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    hot_spots: list[ImageTextHotSpots] | None = _Field(default=None, validation_alias="hotSpots", serialization_alias="hotSpots")
+    """The collection of hotspots, which must contain between 2 and 6 hotspots.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Faq(_ResponseModel):
     """A single frequently asked question with its corresponding answer."""
 
-    question: ParagraphComponent
-    """A list of rich text content, usually presented in a text box."""
+    question: ParagraphComponent | None = None
+    """A list of rich text content, usually presented in a text box.
 
-    answer: ParagraphComponent
-    """A list of rich text content, usually presented in a text box."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    answer: ParagraphComponent | None = None
+    """A list of rich text content, usually presented in a text box.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Faqs(_ResponseModel):
     """A wrapper object for a single FAQ entry."""
 
-    faq: Faq
-    """A single frequently asked question with its corresponding answer."""
+    faq: Faq | None = None
+    """A single frequently asked question with its corresponding answer.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class PremiumFaqModule(_ResponseModel):
@@ -1449,73 +1762,110 @@ class PremiumFaqModule(_ResponseModel):
     color_type: _OpenEnum[ColorType] | None = _Field(default=None, validation_alias="colorType", serialization_alias="colorType")
     """The relative color scheme of content."""
 
-    faqs: list[Faqs]
-    """The collection of FAQ entries, which must contain between 2 and 5 FAQs."""
+    faqs: list[Faqs] | None = None
+    """The collection of FAQ entries, which must contain between 2 and 5 FAQs.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class TechSpec(_ResponseModel):
     """A single technical specification with a key-value pair."""
 
-    spec_key: TextComponent = _Field(validation_alias="specKey", serialization_alias="specKey")
-    """Rich text content."""
+    spec_key: TextComponent | None = _Field(default=None, validation_alias="specKey", serialization_alias="specKey")
+    """Rich text content.
 
-    spec_value: TextComponent = _Field(validation_alias="specValue", serialization_alias="specValue")
-    """Rich text content."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    spec_value: TextComponent | None = _Field(default=None, validation_alias="specValue", serialization_alias="specValue")
+    """Rich text content.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class TechSpecs(_ResponseModel):
     """A wrapper object for a single technical specification."""
 
-    tech_spec: TechSpec = _Field(validation_alias="techSpec", serialization_alias="techSpec")
-    """A single technical specification with a key-value pair."""
+    tech_spec: TechSpec | None = _Field(default=None, validation_alias="techSpec", serialization_alias="techSpec")
+    """A single technical specification with a key-value pair.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class PremiumTechSpecsModule(_ResponseModel):
     """A structured list of specification-definition pairs with a headline, for presenting key technical details of your product."""
 
-    headline: TextComponent
-    """Rich text content."""
+    headline: TextComponent | None = None
+    """Rich text content.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     column_count: int | None = _Field(default=None, validation_alias="columnCount", serialization_alias="columnCount")
     """The number of columns to display in the technical specifications table, with options between 1 and 2 columns."""
 
-    tech_specs: list[TechSpecs] = _Field(validation_alias="techSpecs", serialization_alias="techSpecs")
-    """The collection of technical specifications, which must contain between 4 and 16 technical specifications."""
+    tech_specs: list[TechSpecs] | None = _Field(default=None, validation_alias="techSpecs", serialization_alias="techSpecs")
+    """The collection of technical specifications, which must contain between 4 and 16 technical specifications.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class VideoComponent(_ResponseModel):
     """A reference to a video asset hosted within A+, including metadata and a preview thumbnail image."""
 
-    video_media_id: str = _Field(validation_alias="videoMediaId", serialization_alias="videoMediaId")
-    """This identifier is provided by the create media response, used to locate an uploaded video file."""
+    video_media_id: str | None = _Field(default=None, validation_alias="videoMediaId", serialization_alias="videoMediaId")
+    """This identifier is provided by the create media response, used to locate an uploaded video file.
 
-    image_media_id: str = _Field(validation_alias="imageMediaId", serialization_alias="imageMediaId")
-    """This identifier is provided by the create media response, used to locate an uploaded image file."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    image_crop_specification: ImageCropSpecification = _Field(validation_alias="imageCropSpecification", serialization_alias="imageCropSpecification")
+    image_media_id: str | None = _Field(default=None, validation_alias="imageMediaId", serialization_alias="imageMediaId")
+    """This identifier is provided by the create media response, used to locate an uploaded image file.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    image_crop_specification: ImageCropSpecification | None = _Field(
+        default=None, validation_alias="imageCropSpecification", serialization_alias="imageCropSpecification"
+    )
     """The instructions for optionally cropping an image. If no cropping is desired, set the dimensions to the original image size. If the image is cropped
     and no offset values are provided, then the coordinates of the top left corner of the cropped image, relative to the original image, are defaulted
     to (0,0).
+
+    Required in the model; None when an answer leaves it out.
     """
 
 
 class PremiumVideoTextModule(_ResponseModel):
     """A video paired with text containing subheadline, headline, and body text. The video can appear on the left or right of the text block."""
 
-    position_type: _OpenEnum[PositionType] = _Field(validation_alias="positionType", serialization_alias="positionType")
-    """The relative positioning of content."""
+    position_type: _OpenEnum[PositionType] | None = _Field(default=None, validation_alias="positionType", serialization_alias="positionType")
+    """The relative positioning of content.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     title: TextComponent | None = None
     """Rich text content."""
 
-    headline: TextComponent
-    """Rich text content."""
+    headline: TextComponent | None = None
+    """Rich text content.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     description: ParagraphComponent | None = None
     """A list of rich text content, usually presented in a text box."""
 
-    video: VideoComponent
-    """A reference to a video asset hosted within A+, including metadata and a preview thumbnail image."""
+    video: VideoComponent | None = None
+    """A reference to a video asset hosted within A+, including metadata and a preview thumbnail image.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class PremiumHeroVideoModule(_ResponseModel):
@@ -1524,8 +1874,11 @@ class PremiumHeroVideoModule(_ResponseModel):
     headline: TextComponent | None = None
     """Rich text content."""
 
-    hero_video: VideoComponent = _Field(validation_alias="heroVideo", serialization_alias="heroVideo")
-    """A reference to a video asset hosted within A+, including metadata and a preview thumbnail image."""
+    hero_video: VideoComponent | None = _Field(default=None, validation_alias="heroVideo", serialization_alias="heroVideo")
+    """A reference to a video asset hosted within A+, including metadata and a preview thumbnail image.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     footer: ParagraphComponent | None = None
     """A list of rich text content, usually presented in a text box."""
@@ -1534,8 +1887,11 @@ class PremiumHeroVideoModule(_ResponseModel):
 class VideoImageCarouselPanel(_ResponseModel):
     """A single panel within the video/image carousel containing a video or image with optional text."""
 
-    position: int
-    """The position of the panel within the carousel. Must be a value between 1 and 6."""
+    position: int | None = None
+    """The position of the panel within the carousel. Must be a value between 1 and 6.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     title: TextComponent | None = None
     """Rich text content."""
@@ -1562,8 +1918,11 @@ class VideoImageCarouselPanel(_ResponseModel):
 class VideoImageCarouselPanels(_ResponseModel):
     """A wrapper object for a single video/image carousel panel."""
 
-    video_carousel_panel: VideoImageCarouselPanel = _Field(validation_alias="videoCarouselPanel", serialization_alias="videoCarouselPanel")
-    """A single panel within the video/image carousel containing a video or image with optional text."""
+    video_carousel_panel: VideoImageCarouselPanel | None = _Field(default=None, validation_alias="videoCarouselPanel", serialization_alias="videoCarouselPanel")
+    """A single panel within the video/image carousel containing a video or image with optional text.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class PremiumVideoImageCarouselModule(_ResponseModel):
@@ -1574,8 +1933,11 @@ class PremiumVideoImageCarouselModule(_ResponseModel):
     headline: TextComponent | None = None
     """Rich text content."""
 
-    carousel_cards: list[VideoImageCarouselPanels] = _Field(validation_alias="carouselCards", serialization_alias="carouselCards")
-    """The list of carousel panels, between 2 and 6 items."""
+    carousel_cards: list[VideoImageCarouselPanels] | None = _Field(default=None, validation_alias="carouselCards", serialization_alias="carouselCards")
+    """The list of carousel panels, between 2 and 6 items.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class BrandStoryImageWithLogoModule(_ResponseModel):
@@ -1589,41 +1951,62 @@ class BrandStoryImageWithLogoModule(_ResponseModel):
     description: ParagraphComponent | None = None
     """A list of rich text content, usually presented in a text box."""
 
-    desktop_image: ImageComponent = _Field(validation_alias="desktopImage", serialization_alias="desktopImage")
-    """A reference to an image, hosted in the A+ Content media library."""
+    desktop_image: ImageComponent | None = _Field(default=None, validation_alias="desktopImage", serialization_alias="desktopImage")
+    """A reference to an image, hosted in the A+ Content media library.
 
-    mobile_image: ImageComponent = _Field(validation_alias="mobileImage", serialization_alias="mobileImage")
-    """A reference to an image, hosted in the A+ Content media library."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    mobile_image: ImageComponent | None = _Field(default=None, validation_alias="mobileImage", serialization_alias="mobileImage")
+    """A reference to an image, hosted in the A+ Content media library.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class AsinImage(_ResponseModel):
     """A single ASIN product with its associated image."""
 
-    product_asin: TextComponent = _Field(validation_alias="productAsin", serialization_alias="productAsin")
-    """Rich text content."""
+    product_asin: TextComponent | None = _Field(default=None, validation_alias="productAsin", serialization_alias="productAsin")
+    """Rich text content.
 
-    product_image: ImageComponent = _Field(validation_alias="productImage", serialization_alias="productImage")
-    """A reference to an image, hosted in the A+ Content media library."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    product_image: ImageComponent | None = _Field(default=None, validation_alias="productImage", serialization_alias="productImage")
+    """A reference to an image, hosted in the A+ Content media library.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class AsinImages(_ResponseModel):
     """Wrapper for a single ASIN image entry."""
 
-    asin_image: AsinImage = _Field(validation_alias="asinImage", serialization_alias="asinImage")
-    """A single ASIN product with its associated image."""
+    asin_image: AsinImage | None = _Field(default=None, validation_alias="asinImage", serialization_alias="asinImage")
+    """A single ASIN product with its associated image.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class BrandStoryFourAsinModule(_ResponseModel):
     """A Brand Story card displaying up to four product ASINs with images, enabling cross-selling to other products in your catalog."""
 
-    title: TextComponent
-    """Rich text content."""
+    title: TextComponent | None = None
+    """Rich text content.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     brand_store_id: TextComponent | None = _Field(default=None, validation_alias="brandStoreId", serialization_alias="brandStoreId")
     """Rich text content."""
 
-    asin_images: list[AsinImages] = _Field(validation_alias="asinImages", serialization_alias="asinImages")
-    """Exactly 4 ASIN image entries."""
+    asin_images: list[AsinImages] | None = _Field(default=None, validation_alias="asinImages", serialization_alias="asinImages")
+    """Exactly 4 ASIN image entries.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class BrandStoryMediaAssetModule(_ResponseModel):
@@ -1635,15 +2018,21 @@ class BrandStoryMediaAssetModule(_ResponseModel):
     description: ParagraphComponent | None = None
     """A list of rich text content, usually presented in a text box."""
 
-    image: ImageComponent
-    """A reference to an image, hosted in the A+ Content media library."""
+    image: ImageComponent | None = None
+    """A reference to an image, hosted in the A+ Content media library.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class BrandStoryAboutModule(_ResponseModel):
     """A Brand Story card with text-focused content for telling your Brand's story, mission, or values."""
 
-    logo_image: ImageComponent = _Field(validation_alias="logoImage", serialization_alias="logoImage")
-    """A reference to an image, hosted in the A+ Content media library."""
+    logo_image: ImageComponent | None = _Field(default=None, validation_alias="logoImage", serialization_alias="logoImage")
+    """A reference to an image, hosted in the A+ Content media library.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     title: TextComponent | None = None
     """Rich text content."""
@@ -1655,25 +2044,39 @@ class BrandStoryAboutModule(_ResponseModel):
 class QuestionAnswerPair(_ResponseModel):
     """A single question and answer pair."""
 
-    question: TextComponent
-    """Rich text content."""
+    question: TextComponent | None = None
+    """Rich text content.
 
-    answer: ParagraphComponent
-    """A list of rich text content, usually presented in a text box."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    answer: ParagraphComponent | None = None
+    """A list of rich text content, usually presented in a text box.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class QuestionAnswerPairs(_ResponseModel):
     """Wrapper for a single question-answer pair."""
 
-    question_answer_pair: QuestionAnswerPair = _Field(validation_alias="questionAnswerPair", serialization_alias="questionAnswerPair")
-    """A single question and answer pair."""
+    question_answer_pair: QuestionAnswerPair | None = _Field(default=None, validation_alias="questionAnswerPair", serialization_alias="questionAnswerPair")
+    """A single question and answer pair.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class BrandStoryQuestionsModule(_ResponseModel):
     """A Brand Story card with question-and-answer pairs about your Brand."""
 
-    question_answer_pairs: list[QuestionAnswerPairs] = _Field(validation_alias="questionAnswerPairs", serialization_alias="questionAnswerPairs")
-    """Exactly 3 question-answer pairs."""
+    question_answer_pairs: list[QuestionAnswerPairs] | None = _Field(
+        default=None, validation_alias="questionAnswerPairs", serialization_alias="questionAnswerPairs"
+    )
+    """Exactly 3 question-answer pairs.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ContentModule(_ResponseModel):
@@ -1681,8 +2084,13 @@ class ContentModule(_ResponseModel):
     use.
     """
 
-    content_module_type: _OpenEnum[ContentModuleType] = _Field(validation_alias="contentModuleType", serialization_alias="contentModuleType")
-    """The type of A+ Content module."""
+    content_module_type: _OpenEnum[ContentModuleType] | None = _Field(
+        default=None, validation_alias="contentModuleType", serialization_alias="contentModuleType"
+    )
+    """The type of A+ Content module.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     standard_company_logo: StandardCompanyLogoModule | None = _Field(
         default=None, validation_alias="standardCompanyLogo", serialization_alias="standardCompanyLogo"
@@ -1875,33 +2283,46 @@ class ContentModule(_ResponseModel):
 class ContentDocument(_ResponseModel):
     """The A+ Content document. This is the enhanced content that is published to product detail pages."""
 
-    name: str
-    """The A+ Content document name."""
+    name: str | None = None
+    """The A+ Content document name.
 
-    content_type: _OpenEnum[ContentType] = _Field(validation_alias="contentType", serialization_alias="contentType")
-    """The A+ Content document type."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    content_type: _OpenEnum[ContentType] | None = _Field(default=None, validation_alias="contentType", serialization_alias="contentType")
+    """The A+ Content document type.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     content_sub_type: str | None = _Field(default=None, validation_alias="contentSubType", serialization_alias="contentSubType")
     """The A+ Content document subtype. This represents a special-purpose type of an A+ Content document. Not every A+ Content document type will have a
     subtype, and subtypes may change at any time.
     """
 
-    locale: str
+    locale: str | None = None
     """The IETF language tag. This only supports the primary language subtag with one secondary language subtag. The secondary language subtag is almost
     always a regional designation. This does not support additional subtags beyond the primary and secondary subtags.
     **Pattern:** `^[a-z]{2,}-[A-Z0-9]{2,}$`
+
+    Required in the model; None when an answer leaves it out.
     """
 
-    content_module_list: list[ContentModule] = _Field(validation_alias="contentModuleList", serialization_alias="contentModuleList")
-    """A list of A+ Content modules."""
+    content_module_list: list[ContentModule] | None = _Field(default=None, validation_alias="contentModuleList", serialization_alias="contentModuleList")
+    """A list of A+ Content modules.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ContentRecord(_ResponseModel):
     """A content document with additional information for content management."""
 
-    content_reference_key: str = _Field(validation_alias="contentReferenceKey", serialization_alias="contentReferenceKey")
+    content_reference_key: str | None = _Field(default=None, validation_alias="contentReferenceKey", serialization_alias="contentReferenceKey")
     """A unique reference key for the A+ Content document. A content reference key cannot form a permalink and may change in the future. A content
     reference key is not guaranteed to match any A+ Content identifier.
+
+    Required in the model; None when an answer leaves it out.
     """
 
     content_metadata: ContentMetadata | None = _Field(default=None, validation_alias="contentMetadata", serialization_alias="contentMetadata")
@@ -1922,8 +2343,13 @@ class SearchContentDocumentsResponse(_ResponseModel):
     in this value with the `pageToken` parameter.
     """
 
-    content_metadata_records: list[ContentMetadataRecord] = _Field(validation_alias="contentMetadataRecords", serialization_alias="contentMetadataRecords")
-    """The content metadata records."""
+    content_metadata_records: list[ContentMetadataRecord] | None = _Field(
+        default=None, validation_alias="contentMetadataRecords", serialization_alias="contentMetadataRecords"
+    )
+    """The content metadata records.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class GetContentDocumentResponse(_ResponseModel):
@@ -1932,8 +2358,11 @@ class GetContentDocumentResponse(_ResponseModel):
     warnings: list[Error] | None = None
     """A set of messages to the user, such as warnings or comments."""
 
-    content_record: ContentRecord = _Field(validation_alias="contentRecord", serialization_alias="contentRecord")
-    """A content document with additional information for content management."""
+    content_record: ContentRecord | None = _Field(default=None, validation_alias="contentRecord", serialization_alias="contentRecord")
+    """A content document with additional information for content management.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class PostContentDocumentRequest(_RequestModel):
@@ -1949,9 +2378,11 @@ class PostContentDocumentResponse(_ResponseModel):
     warnings: list[Error] | None = None
     """A set of messages to the user, such as warnings or comments."""
 
-    content_reference_key: str = _Field(validation_alias="contentReferenceKey", serialization_alias="contentReferenceKey")
+    content_reference_key: str | None = _Field(default=None, validation_alias="contentReferenceKey", serialization_alias="contentReferenceKey")
     """A unique reference key for the A+ Content document. A content reference key cannot form a permalink and may change in the future. A content
     reference key is not guaranteed to match any A+ Content identifier.
+
+    Required in the model; None when an answer leaves it out.
     """
 
 
@@ -1966,8 +2397,11 @@ class ListContentDocumentAsinRelationsResponse(_ResponseModel):
     in this value with the `pageToken` parameter.
     """
 
-    asin_metadata_set: list[AsinMetadata] = _Field(validation_alias="asinMetadataSet", serialization_alias="asinMetadataSet")
-    """The set of ASIN metadata."""
+    asin_metadata_set: list[AsinMetadata] | None = _Field(default=None, validation_alias="asinMetadataSet", serialization_alias="asinMetadataSet")
+    """The set of ASIN metadata.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class PostContentDocumentAsinRelationsRequest(_RequestModel):
@@ -1990,8 +2424,11 @@ class ValidateContentDocumentAsinRelationsResponse(_ResponseModel):
     warnings: list[Error] | None = None
     """A set of messages to the user, such as warnings or comments."""
 
-    errors: list[Error]
-    """A list of error responses returned when a request is unsuccessful."""
+    errors: list[Error] | None = None
+    """A list of error responses returned when a request is unsuccessful.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class SearchContentPublishRecordsResponse(_ResponseModel):
@@ -2005,8 +2442,11 @@ class SearchContentPublishRecordsResponse(_ResponseModel):
     in this value with the `pageToken` parameter.
     """
 
-    publish_record_list: list[PublishRecord] = _Field(validation_alias="publishRecordList", serialization_alias="publishRecordList")
-    """A list of A+ Content publishing records."""
+    publish_record_list: list[PublishRecord] | None = _Field(default=None, validation_alias="publishRecordList", serialization_alias="publishRecordList")
+    """A list of A+ Content publishing records.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class PostContentDocumentApprovalSubmissionResponse(_ResponseModel):
@@ -2026,19 +2466,28 @@ class PostContentDocumentSuspendSubmissionResponse(_ResponseModel):
 class Issue(_ResponseModel):
     """An issue associated with a media asset or pairing."""
 
-    code: str
-    """An issue code that identifies the type of issue."""
+    code: str | None = None
+    """An issue code that identifies the type of issue.
 
-    message: str
-    """A message that describes the issue."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    severity: _OpenEnum[IssueSeverity]
-    """The severity of the issue."""
+    message: str | None = None
+    """A message that describes the issue.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    severity: _OpenEnum[IssueSeverity] | None = None
+    """The severity of the issue.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     property_names: list[str] | None = _Field(default=None, validation_alias="propertyNames", serialization_alias="propertyNames")
     """Names of the properties associated with the issue, if applicable."""
 
-    categories: list[str]
+    categories: list[str] | None = None
     """List of issue categories.
 
     **Possible values:**
@@ -2048,36 +2497,56 @@ class Issue(_ResponseModel):
     * `CONTENT_POLICY` - Media asset is subject to content policy restrictions.
 
     * `METADATA_VALIDATION` - Media metadata does not meet requirements (title, descriptions).
+
+    Required in the model; None when an answer leaves it out.
     """
 
 
 class Description(_ResponseModel):
     """An accessibility description for a specific locale."""
 
-    locale: str
-    """A locale identifier (for example, `en-US`, `de-DE`)."""
+    locale: str | None = None
+    """A locale identifier (for example, `en-US`, `de-DE`).
 
-    value: str
-    """The accessibility description text for the locale."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    value: str | None = None
+    """The accessibility description text for the locale.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class MediaInfo(_ResponseModel):
     """The core media entity attributes without associations."""
 
-    media_id: str = _Field(validation_alias="mediaId", serialization_alias="mediaId")
-    """The unique identifier for the media asset."""
+    media_id: str | None = _Field(default=None, validation_alias="mediaId", serialization_alias="mediaId")
+    """The unique identifier for the media asset.
 
-    media_type: _OpenEnum[MediaType] = _Field(validation_alias="mediaType", serialization_alias="mediaType")
-    """The type of media asset."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    title: str
-    """The title for the media asset. For videos, this is the original filename. For images, this is the user-provided title or filename."""
+    media_type: _OpenEnum[MediaType] | None = _Field(default=None, validation_alias="mediaType", serialization_alias="mediaType")
+    """The type of media asset.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    title: str | None = None
+    """The title for the media asset. For videos, this is the original filename. For images, this is the user-provided title or filename.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     descriptions: list[Description] | None = None
     """Accessibility descriptions for the media asset. Present for video assets only. Shared across all pairings."""
 
-    status: list[_OpenEnum[MediaStatus]]
-    """The composite status of the media asset. Multiple statuses can apply simultaneously to represent both the workflow stage and the responsible actor."""
+    status: list[_OpenEnum[MediaStatus]] | None = None
+    """The composite status of the media asset. Multiple statuses can apply simultaneously to represent both the workflow stage and the responsible actor.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     media_url: str | None = _Field(default=None, validation_alias="mediaUrl", serialization_alias="mediaUrl")
     """The CDN URL for downloading or viewing the media asset. The URL is provisioned at upload time and available in all statuses. The media is
@@ -2091,39 +2560,63 @@ class MediaInfo(_ResponseModel):
 class RelatedMedia(_ResponseModel):
     """A relationship between media assets, representing a pairing with its own title, status, and lifecycle."""
 
-    association_type: _OpenEnum[AssociationType] = _Field(validation_alias="associationType", serialization_alias="associationType")
-    """The type of relationship."""
+    association_type: _OpenEnum[AssociationType] | None = _Field(default=None, validation_alias="associationType", serialization_alias="associationType")
+    """The type of relationship.
 
-    title: str
-    """The title for this pairing. For `VIDEO_PAIRING`, this is the user-provided pairing title. Minimum three words; must not be all capital letters."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    status: list[_OpenEnum[MediaStatus]]
-    """The composite status of this pairing. Multiple statuses can apply simultaneously to represent both the workflow stage and the responsible actor."""
+    title: str | None = None
+    """The title for this pairing. For `VIDEO_PAIRING`, this is the user-provided pairing title. Minimum three words; must not be all capital letters.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    status: list[_OpenEnum[MediaStatus]] | None = None
+    """The composite status of this pairing. Multiple statuses can apply simultaneously to represent both the workflow stage and the responsible actor.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     issues: list[Issue] | None = None
     """Issues associated with this pairing."""
 
-    media: MediaInfo
-    """The associated media asset, without nested associations."""
+    media: MediaInfo | None = None
+    """The associated media asset, without nested associations.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Media(_ResponseModel):
     """A media entity with its related media associations. This is the unified shape used across all media operations."""
 
-    media_id: str = _Field(validation_alias="mediaId", serialization_alias="mediaId")
-    """The unique identifier for the media asset."""
+    media_id: str | None = _Field(default=None, validation_alias="mediaId", serialization_alias="mediaId")
+    """The unique identifier for the media asset.
 
-    media_type: _OpenEnum[MediaType] = _Field(validation_alias="mediaType", serialization_alias="mediaType")
-    """The type of media asset."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    title: str
-    """The title for the media asset. For videos, this is the original filename. For images, this is the user-provided title or filename."""
+    media_type: _OpenEnum[MediaType] | None = _Field(default=None, validation_alias="mediaType", serialization_alias="mediaType")
+    """The type of media asset.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    title: str | None = None
+    """The title for the media asset. For videos, this is the original filename. For images, this is the user-provided title or filename.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     descriptions: list[Description] | None = None
     """Accessibility descriptions for the media asset. Present for video assets only. Shared across all pairings."""
 
-    status: list[_OpenEnum[MediaStatus]]
-    """The composite status of the media asset. Multiple statuses can apply simultaneously to represent both the workflow stage and the responsible actor."""
+    status: list[_OpenEnum[MediaStatus]] | None = None
+    """The composite status of the media asset. Multiple statuses can apply simultaneously to represent both the workflow stage and the responsible actor.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     media_url: str | None = _Field(default=None, validation_alias="mediaUrl", serialization_alias="mediaUrl")
     """The CDN URL for downloading or viewing the media asset. The URL is provisioned at upload time and available in all statuses. The media is
@@ -2212,20 +2705,32 @@ class CreateMediaResponse(_ResponseModel):
     warnings: list[Error] | None = None
     """A set of messages to the user, such as warnings or comments."""
 
-    media_id: str = _Field(validation_alias="mediaId", serialization_alias="mediaId")
-    """The unique identifier for the media asset."""
+    media_id: str | None = _Field(default=None, validation_alias="mediaId", serialization_alias="mediaId")
+    """The unique identifier for the media asset.
 
-    media_type: _OpenEnum[MediaType] = _Field(validation_alias="mediaType", serialization_alias="mediaType")
-    """The type of media asset."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    title: str
-    """The title for the media asset. For videos, this is the original filename. For images, this is the user-provided title or filename."""
+    media_type: _OpenEnum[MediaType] | None = _Field(default=None, validation_alias="mediaType", serialization_alias="mediaType")
+    """The type of media asset.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    title: str | None = None
+    """The title for the media asset. For videos, this is the original filename. For images, this is the user-provided title or filename.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     descriptions: list[Description] | None = None
     """Accessibility descriptions for the media asset. Present for video assets only. Shared across all pairings."""
 
-    status: list[_OpenEnum[MediaStatus]]
-    """The composite status of the media asset. Multiple statuses can apply simultaneously to represent both the workflow stage and the responsible actor."""
+    status: list[_OpenEnum[MediaStatus]] | None = None
+    """The composite status of the media asset. Multiple statuses can apply simultaneously to represent both the workflow stage and the responsible actor.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     media_url: str | None = _Field(default=None, validation_alias="mediaUrl", serialization_alias="mediaUrl")
     """The CDN URL for downloading or viewing the media asset. The URL is provisioned at upload time and available in all statuses. The media is
@@ -2245,20 +2750,32 @@ class GetMediaResponse(_ResponseModel):
     warnings: list[Error] | None = None
     """A set of messages to the user, such as warnings or comments."""
 
-    media_id: str = _Field(validation_alias="mediaId", serialization_alias="mediaId")
-    """The unique identifier for the media asset."""
+    media_id: str | None = _Field(default=None, validation_alias="mediaId", serialization_alias="mediaId")
+    """The unique identifier for the media asset.
 
-    media_type: _OpenEnum[MediaType] = _Field(validation_alias="mediaType", serialization_alias="mediaType")
-    """The type of media asset."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    title: str
-    """The title for the media asset. For videos, this is the original filename. For images, this is the user-provided title or filename."""
+    media_type: _OpenEnum[MediaType] | None = _Field(default=None, validation_alias="mediaType", serialization_alias="mediaType")
+    """The type of media asset.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    title: str | None = None
+    """The title for the media asset. For videos, this is the original filename. For images, this is the user-provided title or filename.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     descriptions: list[Description] | None = None
     """Accessibility descriptions for the media asset. Present for video assets only. Shared across all pairings."""
 
-    status: list[_OpenEnum[MediaStatus]]
-    """The composite status of the media asset. Multiple statuses can apply simultaneously to represent both the workflow stage and the responsible actor."""
+    status: list[_OpenEnum[MediaStatus]] | None = None
+    """The composite status of the media asset. Multiple statuses can apply simultaneously to represent both the workflow stage and the responsible actor.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     media_url: str | None = _Field(default=None, validation_alias="mediaUrl", serialization_alias="mediaUrl")
     """The CDN URL for downloading or viewing the media asset. The URL is provisioned at upload time and available in all statuses. The media is
@@ -2278,20 +2795,32 @@ class UpdateMediaResponse(_ResponseModel):
     warnings: list[Error] | None = None
     """A set of messages to the user, such as warnings or comments."""
 
-    media_id: str = _Field(validation_alias="mediaId", serialization_alias="mediaId")
-    """The unique identifier for the media asset."""
+    media_id: str | None = _Field(default=None, validation_alias="mediaId", serialization_alias="mediaId")
+    """The unique identifier for the media asset.
 
-    media_type: _OpenEnum[MediaType] = _Field(validation_alias="mediaType", serialization_alias="mediaType")
-    """The type of media asset."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    title: str
-    """The title for the media asset. For videos, this is the original filename. For images, this is the user-provided title or filename."""
+    media_type: _OpenEnum[MediaType] | None = _Field(default=None, validation_alias="mediaType", serialization_alias="mediaType")
+    """The type of media asset.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    title: str | None = None
+    """The title for the media asset. For videos, this is the original filename. For images, this is the user-provided title or filename.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     descriptions: list[Description] | None = None
     """Accessibility descriptions for the media asset. Present for video assets only. Shared across all pairings."""
 
-    status: list[_OpenEnum[MediaStatus]]
-    """The composite status of the media asset. Multiple statuses can apply simultaneously to represent both the workflow stage and the responsible actor."""
+    status: list[_OpenEnum[MediaStatus]] | None = None
+    """The composite status of the media asset. Multiple statuses can apply simultaneously to represent both the workflow stage and the responsible actor.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     media_url: str | None = _Field(default=None, validation_alias="mediaUrl", serialization_alias="mediaUrl")
     """The CDN URL for downloading or viewing the media asset. The URL is provisioned at upload time and available in all statuses. The media is

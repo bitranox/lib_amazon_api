@@ -214,11 +214,17 @@ class GetCatalogItemIncludedData(str, _Enum):
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
-    code: str
-    """An error code that identifies the type of error that occurred."""
+    code: str | None = None
+    """An error code that identifies the type of error that occurred.
 
-    message: str
-    """A message that describes the error condition."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    message: str | None = None
+    """A message that describes the error condition.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     details: str | None = None
     """Additional details that can help the caller understand or fix the issue."""
@@ -227,18 +233,27 @@ class Error(_ResponseModel):
 class ErrorList(_ResponseModel):
     """A list of error responses returned when a request is unsuccessful."""
 
-    errors: list[Error]
-    """A list of error responses returned when a request is unsuccessful."""
+    errors: list[Error] | None = None
+    """A list of error responses returned when a request is unsuccessful.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ItemBrowseClassification(_ResponseModel):
     """Classification (browse node) for an Amazon catalog item."""
 
-    display_name: str = _Field(validation_alias="displayName", serialization_alias="displayName")
-    """Display name for the classification."""
+    display_name: str | None = _Field(default=None, validation_alias="displayName", serialization_alias="displayName")
+    """Display name for the classification.
 
-    classification_id: str = _Field(validation_alias="classificationId", serialization_alias="classificationId")
-    """Identifier of the classification."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    classification_id: str | None = _Field(default=None, validation_alias="classificationId", serialization_alias="classificationId")
+    """Identifier of the classification.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     parent: "ItemBrowseClassification | None" = None
     """Parent classification of the current classification."""
@@ -247,9 +262,11 @@ class ItemBrowseClassification(_ResponseModel):
 class ItemBrowseClassificationsByMarketplace(_ResponseModel):
     """Classifications (browse nodes) that are associated with the item in the Amazon catalog for the indicated `marketplaceId`."""
 
-    marketplace_id: str = _Field(validation_alias="marketplaceId", serialization_alias="marketplaceId")
+    marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
     """Amazon marketplace identifier. To find the ID for your marketplace, refer to [Marketplace
     IDs](https://developer-docs.amazon.com/sp-api/docs/marketplace-ids).
+
+    Required in the model; None when an answer leaves it out.
     """
 
     classifications: list[ItemBrowseClassification] | None = None
@@ -285,9 +302,11 @@ class Dimensions(_ResponseModel):
 class ItemDimensionsByMarketplace(_ResponseModel):
     """Dimensions that are associated with the item in the Amazon catalog for the indicated `marketplaceId`."""
 
-    marketplace_id: str = _Field(validation_alias="marketplaceId", serialization_alias="marketplaceId")
+    marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
     """Amazon marketplace identifier. To find the ID for your marketplace, refer to [Marketplace
     IDs](https://developer-docs.amazon.com/sp-api/docs/marketplace-ids).
+
+    Required in the model; None when an answer leaves it out.
     """
 
     item: Dimensions | None = None
@@ -300,51 +319,79 @@ class ItemDimensionsByMarketplace(_ResponseModel):
 class ItemIdentifier(_ResponseModel):
     """The identifier that is associated with the item in the Amazon catalog, such as a UPC or EAN identifier."""
 
-    identifier_type: str = _Field(validation_alias="identifierType", serialization_alias="identifierType")
-    """Type of identifier, such as UPC, EAN, or ISBN."""
+    identifier_type: str | None = _Field(default=None, validation_alias="identifierType", serialization_alias="identifierType")
+    """Type of identifier, such as UPC, EAN, or ISBN.
 
-    identifier: str
-    """Identifier of the item."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    identifier: str | None = None
+    """Identifier of the item.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ItemIdentifiersByMarketplace(_ResponseModel):
     """Identifiers that are associated with the item in the Amazon catalog, grouped by `marketplaceId`."""
 
-    marketplace_id: str = _Field(validation_alias="marketplaceId", serialization_alias="marketplaceId")
+    marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
     """Amazon marketplace identifier. To find the ID for your marketplace, refer to [Marketplace
     IDs](https://developer-docs.amazon.com/sp-api/docs/marketplace-ids).identifier.
+
+    Required in the model; None when an answer leaves it out.
     """
 
-    identifiers: list[ItemIdentifier]
-    """Identifiers associated with the item in the Amazon catalog for the indicated `marketplaceId`."""
+    identifiers: list[ItemIdentifier] | None = None
+    """Identifiers associated with the item in the Amazon catalog for the indicated `marketplaceId`.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ItemImage(_ResponseModel):
     """Image for an item in the Amazon catalog."""
 
-    variant: _OpenEnum[ItemImageVariant]
-    """Variant of the image, such as `MAIN` or `PT01`."""
+    variant: _OpenEnum[ItemImageVariant] | None = None
+    """Variant of the image, such as `MAIN` or `PT01`.
 
-    link: str
-    """URL for the image."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    height: int
-    """Height of the image in pixels."""
+    link: str | None = None
+    """URL for the image.
 
-    width: int
-    """Width of the image in pixels."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    height: int | None = None
+    """Height of the image in pixels.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    width: int | None = None
+    """Width of the image in pixels.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ItemImagesByMarketplace(_ResponseModel):
     """Images for an item in the Amazon catalog, grouped by `marketplaceId`."""
 
-    marketplace_id: str = _Field(validation_alias="marketplaceId", serialization_alias="marketplaceId")
+    marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
     """Amazon marketplace identifier. To find the ID for your marketplace, refer to [Marketplace
     IDs](https://developer-docs.amazon.com/sp-api/docs/marketplace-ids).
+
+    Required in the model; None when an answer leaves it out.
     """
 
-    images: list[ItemImage]
-    """Images for an item in the Amazon catalog, grouped by `marketplaceId`."""
+    images: list[ItemImage] | None = None
+    """Images for an item in the Amazon catalog, grouped by `marketplaceId`.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ItemProductTypeByMarketplace(_ResponseModel):
@@ -381,60 +428,88 @@ class ItemRelationship(_ResponseModel):
     variation_theme: ItemVariationTheme | None = _Field(default=None, validation_alias="variationTheme", serialization_alias="variationTheme")
     """For `VARIATION` relationships, the variation theme indicates the combination of Amazon catalog item attributes that define the variation family."""
 
-    type_: _OpenEnum[ItemRelationshipType] = _Field(validation_alias="type", serialization_alias="type")
-    """Type of relationship."""
+    type_: _OpenEnum[ItemRelationshipType] | None = _Field(default=None, validation_alias="type", serialization_alias="type")
+    """Type of relationship.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ItemRelationshipsByMarketplace(_ResponseModel):
     """Relationship details for the Amazon catalog item for the specified Amazon `marketplaceId`."""
 
-    marketplace_id: str = _Field(validation_alias="marketplaceId", serialization_alias="marketplaceId")
+    marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
     """Amazon marketplace identifier. To find the ID for your marketplace, refer to [Marketplace
     IDs](https://developer-docs.amazon.com/sp-api/docs/marketplace-ids).
+
+    Required in the model; None when an answer leaves it out.
     """
 
-    relationships: list[ItemRelationship]
-    """Relationships for the item."""
+    relationships: list[ItemRelationship] | None = None
+    """Relationships for the item.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ItemClassificationSalesRank(_ResponseModel):
     """Sales rank of an Amazon catalog item."""
 
-    classification_id: str = _Field(validation_alias="classificationId", serialization_alias="classificationId")
-    """Identifier of the classification that is associated with the sales rank."""
+    classification_id: str | None = _Field(default=None, validation_alias="classificationId", serialization_alias="classificationId")
+    """Identifier of the classification that is associated with the sales rank.
 
-    title: str
-    """Name of the sales rank."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    title: str | None = None
+    """Name of the sales rank.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     link: str | None = None
     """Corresponding Amazon retail website URL for the sales category."""
 
-    rank: int
-    """Sales rank."""
+    rank: int | None = None
+    """Sales rank.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ItemDisplayGroupSalesRank(_ResponseModel):
     """Sales rank of an Amazon catalog item, grouped by website display group."""
 
-    website_display_group: str = _Field(validation_alias="websiteDisplayGroup", serialization_alias="websiteDisplayGroup")
-    """Name of the website display group that is associated with the sales rank"""
+    website_display_group: str | None = _Field(default=None, validation_alias="websiteDisplayGroup", serialization_alias="websiteDisplayGroup")
+    """Name of the website display group that is associated with the sales rank
 
-    title: str
-    """Name of the sales rank."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    title: str | None = None
+    """Name of the sales rank.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     link: str | None = None
     """Corresponding Amazon retail website URL for the sales rank."""
 
-    rank: int
-    """Sales rank."""
+    rank: int | None = None
+    """Sales rank.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ItemSalesRanksByMarketplace(_ResponseModel):
     """Sales ranks of an Amazon catalog item, grouped by `marketplaceId`."""
 
-    marketplace_id: str = _Field(validation_alias="marketplaceId", serialization_alias="marketplaceId")
+    marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
     """Amazon marketplace identifier. To find the ID for your marketplace, refer to [Marketplace
     IDs](https://developer-docs.amazon.com/sp-api/docs/marketplace-ids).
+
+    Required in the model; None when an answer leaves it out.
     """
 
     classification_ranks: list[ItemClassificationSalesRank] | None = _Field(
@@ -454,26 +529,37 @@ class ItemContributorRole(_ResponseModel):
     display_name: str | None = _Field(default=None, validation_alias="displayName", serialization_alias="displayName")
     """Display name of the role in the requested locale, such as `Author` or `Actor`."""
 
-    value: str
-    """Role value for the Amazon catalog item, such as `author` or `actor`."""
+    value: str | None = None
+    """Role value for the Amazon catalog item, such as `author` or `actor`.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ItemContributor(_ResponseModel):
     """Individual contributor to the creation of an item, such as an author or actor."""
 
-    role: ItemContributorRole
-    """Role of an individual contributor in the creation of an item, such as author or actor."""
+    role: ItemContributorRole | None = None
+    """Role of an individual contributor in the creation of an item, such as author or actor.
 
-    value: str
-    """Name of the contributor, such as `Jane Austen`."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    value: str | None = None
+    """Name of the contributor, such as `Jane Austen`.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ItemSummaryByMarketplace(_ResponseModel):
     """Information about an Amazon catalog item for the indicated `marketplaceId`."""
 
-    marketplace_id: str = _Field(validation_alias="marketplaceId", serialization_alias="marketplaceId")
+    marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
     """Amazon marketplace identifier. To find the ID for your marketplace, refer to [Marketplace
     IDs](https://developer-docs.amazon.com/sp-api/docs/marketplace-ids).
+
+    Required in the model; None when an answer leaves it out.
     """
 
     adult_product: bool | None = _Field(default=None, validation_alias="adultProduct", serialization_alias="adultProduct")
@@ -551,9 +637,11 @@ class ItemVendorDetailsCategory(_ResponseModel):
 class ItemVendorDetailsByMarketplace(_ResponseModel):
     """The vendor details that are associated with an Amazon catalog item for the specified `marketplaceId`."""
 
-    marketplace_id: str = _Field(validation_alias="marketplaceId", serialization_alias="marketplaceId")
+    marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
     """Amazon marketplace identifier. To find the ID for your marketplace, refer to [Marketplace
     IDs](https://developer-docs.amazon.com/sp-api/docs/marketplace-ids).
+
+    Required in the model; None when an answer leaves it out.
     """
 
     brand_code: str | None = _Field(default=None, validation_alias="brandCode", serialization_alias="brandCode")
@@ -585,8 +673,11 @@ class ItemVendorDetailsByMarketplace(_ResponseModel):
 class Item(_ResponseModel):
     """An item in the Amazon catalog."""
 
-    asin: str
-    """The unique identifier of an item in the Amazon catalog."""
+    asin: str | None = None
+    """The unique identifier of an item in the Amazon catalog.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     attributes: dict[str, _JsonValue] | None = None
     """A JSON object containing structured item attribute data that is keyed by attribute name. Catalog item attributes conform to the related Amazon
@@ -638,45 +729,68 @@ class Pagination(_ResponseModel):
 class BrandRefinement(_ResponseModel):
     """A brand that you can use to refine your search."""
 
-    number_of_results: int = _Field(validation_alias="numberOfResults", serialization_alias="numberOfResults")
-    """The estimated number of results that would be returned if you refine your search by the specified `brandName`."""
+    number_of_results: int | None = _Field(default=None, validation_alias="numberOfResults", serialization_alias="numberOfResults")
+    """The estimated number of results that would be returned if you refine your search by the specified `brandName`.
 
-    brand_name: str = _Field(validation_alias="brandName", serialization_alias="brandName")
-    """The brand name that you can use to refine your search."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    brand_name: str | None = _Field(default=None, validation_alias="brandName", serialization_alias="brandName")
+    """The brand name that you can use to refine your search.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ClassificationRefinement(_ResponseModel):
     """A classification that you can use to refine your search."""
 
-    number_of_results: int = _Field(validation_alias="numberOfResults", serialization_alias="numberOfResults")
-    """The estimated number of results that would be returned if you refine your search by the specified `classificationId`."""
+    number_of_results: int | None = _Field(default=None, validation_alias="numberOfResults", serialization_alias="numberOfResults")
+    """The estimated number of results that would be returned if you refine your search by the specified `classificationId`.
 
-    display_name: str = _Field(validation_alias="displayName", serialization_alias="displayName")
-    """Display name for the classification."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    classification_id: str = _Field(validation_alias="classificationId", serialization_alias="classificationId")
-    """The identifier of the classification that you can use to refine your search."""
+    display_name: str | None = _Field(default=None, validation_alias="displayName", serialization_alias="displayName")
+    """Display name for the classification.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    classification_id: str | None = _Field(default=None, validation_alias="classificationId", serialization_alias="classificationId")
+    """The identifier of the classification that you can use to refine your search.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Refinements(_ResponseModel):
     """Optional fields that you can use to refine your search results."""
 
-    brands: list[BrandRefinement]
-    """A list of brands you can use to refine your search."""
+    brands: list[BrandRefinement] | None = None
+    """A list of brands you can use to refine your search.
 
-    classifications: list[ClassificationRefinement]
-    """A list of classifications you can use to refine your search."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    classifications: list[ClassificationRefinement] | None = None
+    """A list of classifications you can use to refine your search.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ItemSearchResults(_ResponseModel):
     """Items in the Amazon catalog and search-related metadata."""
 
-    number_of_results: int = _Field(validation_alias="numberOfResults", serialization_alias="numberOfResults")
+    number_of_results: int | None = _Field(default=None, validation_alias="numberOfResults", serialization_alias="numberOfResults")
     """For searches that are based on `identifiers`, `numberOfResults` is the total number of Amazon catalog items found. For searches that are based on
     `keywords`, `numberOfResults` is the estimated total number of Amazon catalog items that are matched by the search query. Only results up to the
     page count limit are returned per request regardless of the number found.
 
     **Note:** The maximum number of items (ASINs) that can be returned and paged through is 1,000.
+
+    Required in the model; None when an answer leaves it out.
     """
 
     pagination: Pagination | None = None
@@ -685,8 +799,11 @@ class ItemSearchResults(_ResponseModel):
     refinements: Refinements | None = None
     """Search refinements for searches that are based on `keywords`."""
 
-    items: list[Item]
-    """A list of items from the Amazon catalog."""
+    items: list[Item] | None = None
+    """A list of items from the Amazon catalog.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 ItemAsin: _TypeAlias = str

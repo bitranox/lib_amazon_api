@@ -237,14 +237,23 @@ class AffordabilityExpenseEvent(_ResponseModel):
     base_expense: Currency | None = _Field(default=None, validation_alias="BaseExpense", serialization_alias="BaseExpense")
     """The amount charged for clicks incurred under the Sponsored Products program."""
 
-    tax_type_cgst: Currency = _Field(validation_alias="TaxTypeCGST", serialization_alias="TaxTypeCGST")
-    """Central Goods and Service Tax, charged and collected by the central government."""
+    tax_type_cgst: Currency | None = _Field(default=None, validation_alias="TaxTypeCGST", serialization_alias="TaxTypeCGST")
+    """Central Goods and Service Tax, charged and collected by the central government.
 
-    tax_type_sgst: Currency = _Field(validation_alias="TaxTypeSGST", serialization_alias="TaxTypeSGST")
-    """State Goods and Service Tax, charged and collected by the state government."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    tax_type_igst: Currency = _Field(validation_alias="TaxTypeIGST", serialization_alias="TaxTypeIGST")
-    """Integrated Goods and Service Tax, charged and collected by the central government."""
+    tax_type_sgst: Currency | None = _Field(default=None, validation_alias="TaxTypeSGST", serialization_alias="TaxTypeSGST")
+    """State Goods and Service Tax, charged and collected by the state government.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    tax_type_igst: Currency | None = _Field(default=None, validation_alias="TaxTypeIGST", serialization_alias="TaxTypeIGST")
+    """Integrated Goods and Service Tax, charged and collected by the central government.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     total_expense: Currency | None = _Field(default=None, validation_alias="TotalExpense", serialization_alias="TotalExpense")
     """The total amount charged to the seller. `TotalExpense` = `BaseExpense` + `TaxTypeIGST` + `TaxTypeCGST` + `TaxTypeSGST`."""
@@ -1652,11 +1661,17 @@ class ListFinancialEventGroupsPayload(_ResponseModel):
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
-    code: str
-    """An error code that identifies the type of error that occurred."""
+    code: str | None = None
+    """An error code that identifies the type of error that occurred.
 
-    message: str
-    """A message that describes the error condition in a human-readable form."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    message: str | None = None
+    """A message that describes the error condition in a human-readable form.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     details: str | None = None
     """Additional details that can help the caller understand or fix the issue."""

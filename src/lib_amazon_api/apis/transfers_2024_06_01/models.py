@@ -148,33 +148,50 @@ class InitiatePayoutRequest(_RequestModel):
 class InitiatePayoutResponse(_ResponseModel):
     """The response schema for the `initiatePayout` operation."""
 
-    payout_reference_id: str = _Field(validation_alias="payoutReferenceId", serialization_alias="payoutReferenceId")
-    """The financial event group ID for a successfully initiated payout. You can use this ID to track payout information."""
+    payout_reference_id: str | None = _Field(default=None, validation_alias="payoutReferenceId", serialization_alias="payoutReferenceId")
+    """The financial event group ID for a successfully initiated payout. You can use this ID to track payout information.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class PartnerMetadata(_ResponseModel):
     """Metadata that describes the selling partner."""
 
-    partner_id: str = _Field(validation_alias="partnerId", serialization_alias="partnerId")
-    """A unique selling partner identifier."""
+    partner_id: str | None = _Field(default=None, validation_alias="partnerId", serialization_alias="partnerId")
+    """A unique selling partner identifier.
 
-    account_type: str = _Field(validation_alias="accountType", serialization_alias="accountType")
-    """The type of the selling partner's account in the payout."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    marketplace_id: str = _Field(validation_alias="marketplaceId", serialization_alias="marketplaceId")
+    account_type: str | None = _Field(default=None, validation_alias="accountType", serialization_alias="accountType")
+    """The type of the selling partner's account in the payout.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
     """The identifier of the store associated with the payout. To find the ID for your store, refer to [Store
     Identifiers](https://developer-docs.amazon.com/sp-api/docs/marketplace-ids).
+
+    Required in the model; None when an answer leaves it out.
     """
 
 
 class PayoutStatusEntry(_ResponseModel):
     """A record of a payout's status at a specific point in time."""
 
-    status: _OpenEnum[PayoutStatusName]
-    """The payout status when this entry was recorded."""
+    status: _OpenEnum[PayoutStatusName] | None = None
+    """The payout status when this entry was recorded.
 
-    last_updated_date: _dt.datetime = _Field(validation_alias="lastUpdatedDate", serialization_alias="lastUpdatedDate")
-    """The date when this status was last updated."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    last_updated_date: _dt.datetime | None = _Field(default=None, validation_alias="lastUpdatedDate", serialization_alias="lastUpdatedDate")
+    """The date when this status was last updated.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     failure_reason: str | None = _Field(default=None, validation_alias="failureReason", serialization_alias="failureReason")
     """The reason the payout failed."""
@@ -193,8 +210,11 @@ class Currency(_ResponseModel):
 class Period(_ResponseModel):
     """The time interval for calculating the payout amount."""
 
-    start_date: _dt.datetime = _Field(validation_alias="startDate", serialization_alias="startDate")
-    """The starting date for a time interval."""
+    start_date: _dt.datetime | None = _Field(default=None, validation_alias="startDate", serialization_alias="startDate")
+    """The starting date for a time interval.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     end_date: _dt.datetime | None = _Field(default=None, validation_alias="endDate", serialization_alias="endDate")
     """The ending date for a time interval."""
@@ -203,27 +223,47 @@ class Period(_ResponseModel):
 class RelatedIdentifier(_ResponseModel):
     """Related business identifier of the payout."""
 
-    related_identifier_name: _OpenEnum[RelatedIdentifierName] = _Field(validation_alias="relatedIdentifierName", serialization_alias="relatedIdentifierName")
-    """An enumerated set of related business identifier names."""
+    related_identifier_name: _OpenEnum[RelatedIdentifierName] | None = _Field(
+        default=None, validation_alias="relatedIdentifierName", serialization_alias="relatedIdentifierName"
+    )
+    """An enumerated set of related business identifier names.
 
-    related_identifier_value: str = _Field(validation_alias="relatedIdentifierValue", serialization_alias="relatedIdentifierValue")
-    """Corresponding value of `RelatedIdentifierName`."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    related_identifier_value: str | None = _Field(default=None, validation_alias="relatedIdentifierValue", serialization_alias="relatedIdentifierValue")
+    """Corresponding value of `RelatedIdentifierName`.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Payout(_ResponseModel):
     """All the information related to a payout."""
 
-    id_: str = _Field(validation_alias="id", serialization_alias="id")
-    """The unique identifier of the payout."""
+    id_: str | None = _Field(default=None, validation_alias="id", serialization_alias="id")
+    """The unique identifier of the payout.
 
-    partner_metadata: PartnerMetadata = _Field(validation_alias="partnerMetadata", serialization_alias="partnerMetadata")
-    """Metadata that describes the selling partner."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    current_status: _OpenEnum[PayoutStatusName] = _Field(validation_alias="currentStatus", serialization_alias="currentStatus")
-    """The current status of the payout. This value corresponds to the most recent entry in the `statusHistory` list."""
+    partner_metadata: PartnerMetadata | None = _Field(default=None, validation_alias="partnerMetadata", serialization_alias="partnerMetadata")
+    """Metadata that describes the selling partner.
 
-    status_history: list[PayoutStatusEntry] = _Field(validation_alias="statusHistory", serialization_alias="statusHistory")
-    """A chronological list of payout status updates."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    current_status: _OpenEnum[PayoutStatusName] | None = _Field(default=None, validation_alias="currentStatus", serialization_alias="currentStatus")
+    """The current status of the payout. This value corresponds to the most recent entry in the `statusHistory` list.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    status_history: list[PayoutStatusEntry] | None = _Field(default=None, validation_alias="statusHistory", serialization_alias="statusHistory")
+    """A chronological list of payout status updates.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     type_: _OpenEnum[PayoutTypeName] | None = _Field(default=None, validation_alias="type", serialization_alias="type")
     """The type of payout. Can be null when there is no payout."""
@@ -269,14 +309,20 @@ class ListPayoutsResponse(_ResponseModel):
 class ExpectedPayout(_ResponseModel):
     """All the information related to an expected payout."""
 
-    partner_metadata: PartnerMetadata = _Field(validation_alias="partnerMetadata", serialization_alias="partnerMetadata")
-    """Metadata that describes the selling partner."""
+    partner_metadata: PartnerMetadata | None = _Field(default=None, validation_alias="partnerMetadata", serialization_alias="partnerMetadata")
+    """Metadata that describes the selling partner.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     amount: Currency | None = None
     """The total amount of money expected in the payout. Can be null when no payout is expected"""
 
-    status: _OpenEnum[ExpectedPayoutStatusName]
-    """The status of the expected payout."""
+    status: _OpenEnum[ExpectedPayoutStatusName] | None = None
+    """The status of the expected payout.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     period: Period | None = None
     """The interval considered for calculating the payout amount."""
@@ -356,11 +402,17 @@ class GetPaymentMethodsResponse(_ResponseModel):
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
-    code: str
-    """An error code that identifies the type of error that occurred."""
+    code: str | None = None
+    """An error code that identifies the type of error that occurred.
 
-    message: str
-    """A message that describes the error condition."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    message: str | None = None
+    """A message that describes the error condition.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     details: str | None = None
     """Additional details that can help the caller understand or fix the issue."""
@@ -369,8 +421,11 @@ class Error(_ResponseModel):
 class ErrorList(_ResponseModel):
     """A list of error responses returned when a request is unsuccessful."""
 
-    errors: list[Error]
-    """array of errors"""
+    errors: list[Error] | None = None
+    """array of errors
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 MarketplaceId: _TypeAlias = str

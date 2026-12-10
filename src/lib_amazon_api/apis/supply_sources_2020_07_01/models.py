@@ -106,11 +106,17 @@ class SupplySourceStatusReadOnly(str, _Enum):
 class Error(_ResponseModel):
     """An error response returned when the request is unsuccessful."""
 
-    code: str
-    """An error code that identifies the type of error that occurred."""
+    code: str | None = None
+    """An error code that identifies the type of error that occurred.
 
-    message: str
-    """A message that describes the error condition."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    message: str | None = None
+    """A message that describes the error condition.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     details: str | None = None
     """Additional details that can help the caller understand or fix the issue."""
@@ -119,18 +125,27 @@ class Error(_ResponseModel):
 class ErrorList(_ResponseModel):
     """A list of error responses returned when a request is unsuccessful."""
 
-    errors: list[Error]
-    """A list of error responses returned when a request is unsuccessful."""
+    errors: list[Error] | None = None
+    """A list of error responses returned when a request is unsuccessful.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Address(_ResponseModel):
     """A physical address."""
 
-    name: str
-    """The name of the person, business or institution at that address."""
+    name: str | None = None
+    """The name of the person, business or institution at that address.
 
-    address_line1: str = _Field(validation_alias="addressLine1", serialization_alias="addressLine1")
-    """The first line of the address."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    address_line1: str | None = _Field(default=None, validation_alias="addressLine1", serialization_alias="addressLine1")
+    """The first line of the address.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     address_line2: str | None = _Field(default=None, validation_alias="addressLine2", serialization_alias="addressLine2")
     """The additional address information, if required."""
@@ -147,14 +162,20 @@ class Address(_ResponseModel):
     district: str | None = None
     """The district where person, business or institution is located."""
 
-    state_or_region: str = _Field(validation_alias="stateOrRegion", serialization_alias="stateOrRegion")
-    """The state or region where person, business or institution is located."""
+    state_or_region: str | None = _Field(default=None, validation_alias="stateOrRegion", serialization_alias="stateOrRegion")
+    """The state or region where person, business or institution is located.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     postal_code: str | None = _Field(default=None, validation_alias="postalCode", serialization_alias="postalCode")
     """The postal code of that address. It conatins a series of letters or digits or both, sometimes including spaces or punctuation."""
 
-    country_code: str = _Field(validation_alias="countryCode", serialization_alias="countryCode")
-    """The two digit country code. In ISO 3166-1 alpha-2 format."""
+    country_code: str | None = _Field(default=None, validation_alias="countryCode", serialization_alias="countryCode")
+    """The two digit country code. In ISO 3166-1 alpha-2 format.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     phone: str | None = None
     """The phone number of the person, business or institution located at that address."""
@@ -209,11 +230,17 @@ class CreateSupplySourceRequest(_RequestModel):
 class CreateSupplySourceResponse(_ResponseModel):
     """The result of creating a new supply source."""
 
-    supply_source_id: str = _Field(validation_alias="supplySourceId", serialization_alias="supplySourceId")
-    """An Amazon generated unique supply source ID."""
+    supply_source_id: str | None = _Field(default=None, validation_alias="supplySourceId", serialization_alias="supplySourceId")
+    """An Amazon generated unique supply source ID.
 
-    supply_source_code: str = _Field(validation_alias="supplySourceCode", serialization_alias="supplySourceCode")
-    """The seller-provided unique supply source code."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    supply_source_code: str | None = _Field(default=None, validation_alias="supplySourceCode", serialization_alias="supplySourceCode")
+    """The seller-provided unique supply source code.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ContactDetailsPrimary(_ResponseModel):
@@ -248,8 +275,11 @@ class ThroughputConfig(_ResponseModel):
     throughput_cap: ThroughputCap | None = _Field(default=None, validation_alias="throughputCap", serialization_alias="throughputCap")
     """The throughput capacity"""
 
-    throughput_unit: _OpenEnum[ThroughputUnit] = _Field(validation_alias="throughputUnit", serialization_alias="throughputUnit")
-    """The throughput unit"""
+    throughput_unit: _OpenEnum[ThroughputUnit] | None = _Field(default=None, validation_alias="throughputUnit", serialization_alias="throughputUnit")
+    """The throughput unit
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class OperatingHour(_ResponseModel):

@@ -452,11 +452,17 @@ class TransportationDetailsForShipmentConfirmation(_RequestModel):
 class Address(_ResponseModel):
     """Address of the party."""
 
-    name: str
-    """The name of the person, business or institution at that address."""
+    name: str | None = None
+    """The name of the person, business or institution at that address.
 
-    address_line1: str = _Field(validation_alias="addressLine1", serialization_alias="addressLine1")
-    """First line of the address."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    address_line1: str | None = _Field(default=None, validation_alias="addressLine1", serialization_alias="addressLine1")
+    """First line of the address.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     address_line2: str | None = _Field(default=None, validation_alias="addressLine2", serialization_alias="addressLine2")
     """Additional street address information, if required."""
@@ -479,8 +485,11 @@ class Address(_ResponseModel):
     postal_code: str | None = _Field(default=None, validation_alias="postalCode", serialization_alias="postalCode")
     """The postal code of that address. It contains a series of letters or digits or both, sometimes including spaces or punctuation."""
 
-    country_code: str = _Field(validation_alias="countryCode", serialization_alias="countryCode")
-    """The two digit country code in ISO 3166-1 alpha-2 format."""
+    country_code: str | None = _Field(default=None, validation_alias="countryCode", serialization_alias="countryCode")
+    """The two digit country code in ISO 3166-1 alpha-2 format.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     phone: str | None = None
     """The phone number of the person, business or institution located at that address."""
@@ -489,13 +498,19 @@ class Address(_ResponseModel):
 class TaxRegistrationDetails(_ResponseModel):
     """Tax registration details of the entity."""
 
-    tax_registration_type: _OpenEnum[TaxRegistrationDetailsTaxRegistrationType] = _Field(
-        validation_alias="taxRegistrationType", serialization_alias="taxRegistrationType"
+    tax_registration_type: _OpenEnum[TaxRegistrationDetailsTaxRegistrationType] | None = _Field(
+        default=None, validation_alias="taxRegistrationType", serialization_alias="taxRegistrationType"
     )
-    """Tax registration type for the entity."""
+    """Tax registration type for the entity.
 
-    tax_registration_number: str = _Field(validation_alias="taxRegistrationNumber", serialization_alias="taxRegistrationNumber")
-    """Tax registration number for the entity. For example, VAT ID."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    tax_registration_number: str | None = _Field(default=None, validation_alias="taxRegistrationNumber", serialization_alias="taxRegistrationNumber")
+    """Tax registration number for the entity. For example, VAT ID.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class PartyIdentification(_ResponseModel):
@@ -504,8 +519,11 @@ class PartyIdentification(_ResponseModel):
     address: Address | None = None
     """Identification of the party by address."""
 
-    party_id: str = _Field(validation_alias="partyId", serialization_alias="partyId")
-    """Assigned identification for the party."""
+    party_id: str | None = _Field(default=None, validation_alias="partyId", serialization_alias="partyId")
+    """Assigned identification for the party.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     tax_registration_details: list[TaxRegistrationDetails] | None = _Field(
         default=None, validation_alias="taxRegistrationDetails", serialization_alias="taxRegistrationDetails"
@@ -516,21 +534,33 @@ class PartyIdentification(_ResponseModel):
 class Weight(_ResponseModel):
     """The weight of the shipment."""
 
-    unit_of_measure: _OpenEnum[WeightUnitOfMeasure] = _Field(validation_alias="unitOfMeasure", serialization_alias="unitOfMeasure")
-    """The unit of measurement."""
+    unit_of_measure: _OpenEnum[WeightUnitOfMeasure] | None = _Field(default=None, validation_alias="unitOfMeasure", serialization_alias="unitOfMeasure")
+    """The unit of measurement.
 
-    value: str
-    """The measurement value."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    value: str | None = None
+    """The measurement value.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Volume(_ResponseModel):
     """The volume of the shipment."""
 
-    unit_of_measure: _OpenEnum[VolumeUnitOfMeasure] = _Field(validation_alias="unitOfMeasure", serialization_alias="unitOfMeasure")
-    """The unit of measurement."""
+    unit_of_measure: _OpenEnum[VolumeUnitOfMeasure] | None = _Field(default=None, validation_alias="unitOfMeasure", serialization_alias="unitOfMeasure")
+    """The unit of measurement.
 
-    value: str
-    """The measurement value."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    value: str | None = None
+    """The measurement value.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ShipmentMeasurements(_RequestModel):
@@ -565,8 +595,11 @@ class Location(_ResponseModel):
 class Stop(_ResponseModel):
     """Contractual or operational port or point relevant to the movement of the cargo."""
 
-    function_code: _OpenEnum[StopFunctionCode] = _Field(validation_alias="functionCode", serialization_alias="functionCode")
-    """Provide the function code."""
+    function_code: _OpenEnum[StopFunctionCode] | None = _Field(default=None, validation_alias="functionCode", serialization_alias="functionCode")
+    """Provide the function code.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     location_identification: Location | None = _Field(default=None, validation_alias="locationIdentification", serialization_alias="locationIdentification")
     """Location identifier."""
@@ -581,8 +614,11 @@ class Stop(_ResponseModel):
 class Route(_ResponseModel):
     """This is used only for direct import shipment confirmations."""
 
-    stops: list[Stop]
-    """The port or location involved in transporting the cargo, as specified in transportation contracts or operational plans."""
+    stops: list[Stop] | None = None
+    """The port or location involved in transporting the cargo, as specified in transportation contracts or operational plans.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ImportDetails(_ResponseModel):
@@ -617,25 +653,35 @@ class ImportDetails(_ResponseModel):
 class TotalWeight(_ResponseModel):
     """The total weight of units that are sold by weight in a shipment."""
 
-    unit_of_measure: _OpenEnum[TotalWeightUnitOfMeasure] = _Field(validation_alias="unitOfMeasure", serialization_alias="unitOfMeasure")
-    """The unit of measure for the weight of items that are ordered by cases and support pricing by weight."""
+    unit_of_measure: _OpenEnum[TotalWeightUnitOfMeasure] | None = _Field(default=None, validation_alias="unitOfMeasure", serialization_alias="unitOfMeasure")
+    """The unit of measure for the weight of items that are ordered by cases and support pricing by weight.
 
-    amount: str
+    Required in the model; None when an answer leaves it out.
+    """
+
+    amount: str | None = None
     """A decimal number with no loss of precision. Useful when precision loss is unacceptable, as with currencies. Follows RFC7159 for number
     representation. <br>**Pattern** : `^-?(0|([1-9]\\d*))(\\.\\d+)?([eE][+-]?\\d+)?$`.
+
+    Required in the model; None when an answer leaves it out.
     """
 
 
 class ItemQuantity(_ResponseModel):
     """Details of item quantity."""
 
-    amount: int
+    amount: int | None = None
     """Amount of units shipped for a specific item at a shipment level. If the item is present only in certain cartons or pallets within the shipment,
     please provide this at the appropriate carton or pallet level.
+
+    Required in the model; None when an answer leaves it out.
     """
 
-    unit_of_measure: _OpenEnum[ItemQuantityUnitOfMeasure] = _Field(validation_alias="unitOfMeasure", serialization_alias="unitOfMeasure")
-    """Unit of measure for the shipped quantity."""
+    unit_of_measure: _OpenEnum[ItemQuantityUnitOfMeasure] | None = _Field(default=None, validation_alias="unitOfMeasure", serialization_alias="unitOfMeasure")
+    """Unit of measure for the shipped quantity.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     unit_size: int | None = _Field(default=None, validation_alias="unitSize", serialization_alias="unitSize")
     """The case size, in the event that we ordered using cases. Otherwise, 1."""
@@ -669,11 +715,17 @@ class RegulationReferences(_RequestModel):
 class Duration(_ResponseModel):
     """Duration after manufacturing date during which the product is valid for consumption."""
 
-    duration_unit: _OpenEnum[DurationDurationUnit] = _Field(validation_alias="durationUnit", serialization_alias="durationUnit")
-    """Unit for duration."""
+    duration_unit: _OpenEnum[DurationDurationUnit] | None = _Field(default=None, validation_alias="durationUnit", serialization_alias="durationUnit")
+    """Unit for duration.
 
-    duration_value: int = _Field(validation_alias="durationValue", serialization_alias="durationValue")
-    """Value for the duration in terms of the durationUnit."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    duration_value: int | None = _Field(default=None, validation_alias="durationValue", serialization_alias="durationValue")
+    """Value for the duration in terms of the durationUnit.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Expiry(_ResponseModel):
@@ -694,12 +746,17 @@ class Expiry(_ResponseModel):
 class Money(_ResponseModel):
     """An amount of money, including units in the form of currency."""
 
-    currency_code: str = _Field(validation_alias="currencyCode", serialization_alias="currencyCode")
-    """Three digit currency code in ISO 4217 format."""
+    currency_code: str | None = _Field(default=None, validation_alias="currencyCode", serialization_alias="currencyCode")
+    """Three digit currency code in ISO 4217 format.
 
-    amount: str
+    Required in the model; None when an answer leaves it out.
+    """
+
+    amount: str | None = None
     """A decimal number with no loss of precision. Useful when precision loss is unacceptable, as with currencies. Follows RFC7159 for number
     representation. <br>**Pattern** : `^-?(0|([1-9]\\d*))(\\.\\d+)?([eE][+-]?\\d+)?$`.
+
+    Required in the model; None when an answer leaves it out.
     """
 
 
@@ -772,29 +829,49 @@ class Item(_RequestModel):
 class ContainerIdentification(_ResponseModel):
     """A list of carton identifiers."""
 
-    container_identification_type: _OpenEnum[ContainerIdentificationContainerIdentificationType] = _Field(
-        validation_alias="containerIdentificationType", serialization_alias="containerIdentificationType"
+    container_identification_type: _OpenEnum[ContainerIdentificationContainerIdentificationType] | None = _Field(
+        default=None, validation_alias="containerIdentificationType", serialization_alias="containerIdentificationType"
     )
-    """The container identification type."""
+    """The container identification type.
 
-    container_identification_number: str = _Field(validation_alias="containerIdentificationNumber", serialization_alias="containerIdentificationNumber")
-    """Container identification number that adheres to the definition of the container identification type."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    container_identification_number: str | None = _Field(
+        default=None, validation_alias="containerIdentificationNumber", serialization_alias="containerIdentificationNumber"
+    )
+    """Container identification number that adheres to the definition of the container identification type.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Dimensions(_ResponseModel):
     """Physical dimensional measurements of a container."""
 
-    length: str
-    """The length of the container."""
+    length: str | None = None
+    """The length of the container.
 
-    width: str
-    """The width of the container."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    height: str
-    """The height of the container."""
+    width: str | None = None
+    """The width of the container.
 
-    unit_of_measure: _OpenEnum[DimensionsUnitOfMeasure] = _Field(validation_alias="unitOfMeasure", serialization_alias="unitOfMeasure")
-    """The unit of measure for dimensions."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    height: str | None = None
+    """The height of the container.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    unit_of_measure: _OpenEnum[DimensionsUnitOfMeasure] | None = _Field(default=None, validation_alias="unitOfMeasure", serialization_alias="unitOfMeasure")
+    """The unit of measure for dimensions.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ContainerItem(_RequestModel):
@@ -1006,9 +1083,11 @@ class CollectFreightPickupDetails(_ResponseModel):
 class PurchaseOrderItems(_ResponseModel):
     """Details of the item being shipped."""
 
-    item_sequence_number: str = _Field(validation_alias="itemSequenceNumber", serialization_alias="itemSequenceNumber")
+    item_sequence_number: str | None = _Field(default=None, validation_alias="itemSequenceNumber", serialization_alias="itemSequenceNumber")
     """Item sequence number for the item. The first item will be 001, the second 002, and so on. This number is used as a reference to refer to this item
     from the carton or pallet level.
+
+    Required in the model; None when an answer leaves it out.
     """
 
     buyer_product_identifier: str | None = _Field(default=None, validation_alias="buyerProductIdentifier", serialization_alias="buyerProductIdentifier")
@@ -1017,8 +1096,11 @@ class PurchaseOrderItems(_ResponseModel):
     vendor_product_identifier: str | None = _Field(default=None, validation_alias="vendorProductIdentifier", serialization_alias="vendorProductIdentifier")
     """The vendor selected product identification of the item. Should be the same as was sent in the purchase order."""
 
-    shipped_quantity: ItemQuantity = _Field(validation_alias="shippedQuantity", serialization_alias="shippedQuantity")
-    """Total item quantity shipped in this shipment."""
+    shipped_quantity: ItemQuantity | None = _Field(default=None, validation_alias="shippedQuantity", serialization_alias="shippedQuantity")
+    """Total item quantity shipped in this shipment.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     maximum_retail_price: Money | None = _Field(default=None, validation_alias="maximumRetailPrice", serialization_alias="maximumRetailPrice")
     """An amount of money, including units in the form of currency."""
@@ -1103,14 +1185,22 @@ class Containers(_ResponseModel):
     a pallet level, provide them at the corresponding carton or pallet level.
     """
 
-    container_type: _OpenEnum[ContainersContainerType] = _Field(validation_alias="containerType", serialization_alias="containerType")
-    """The type of container."""
+    container_type: _OpenEnum[ContainersContainerType] | None = _Field(default=None, validation_alias="containerType", serialization_alias="containerType")
+    """The type of container.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     container_sequence_number: str | None = _Field(default=None, validation_alias="containerSequenceNumber", serialization_alias="containerSequenceNumber")
     """An integer that must be submitted for multi-box shipments only, where one item may come in separate packages."""
 
-    container_identifiers: list[ContainerIdentification] = _Field(validation_alias="containerIdentifiers", serialization_alias="containerIdentifiers")
-    """A list of carton identifiers."""
+    container_identifiers: list[ContainerIdentification] | None = _Field(
+        default=None, validation_alias="containerIdentifiers", serialization_alias="containerIdentifiers"
+    )
+    """A list of carton identifiers.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     tracking_number: str | None = _Field(default=None, validation_alias="trackingNumber", serialization_alias="trackingNumber")
     """The tracking number used for identifying the shipment."""
@@ -1193,12 +1283,19 @@ class TransportationDetails(_ResponseModel):
 class Shipment(_ResponseModel):
     """A list of one or more shipments with respective details."""
 
-    vendor_shipment_identifier: str = _Field(validation_alias="vendorShipmentIdentifier", serialization_alias="vendorShipmentIdentifier")
-    """Unique Transportation ID created by Vendor (Should not be used over the last 365 days)."""
+    vendor_shipment_identifier: str | None = _Field(default=None, validation_alias="vendorShipmentIdentifier", serialization_alias="vendorShipmentIdentifier")
+    """Unique Transportation ID created by Vendor (Should not be used over the last 365 days).
 
-    transaction_type: _OpenEnum[ShipmentTransactionType] = _Field(validation_alias="transactionType", serialization_alias="transactionType")
+    Required in the model; None when an answer leaves it out.
+    """
+
+    transaction_type: _OpenEnum[ShipmentTransactionType] | None = _Field(
+        default=None, validation_alias="transactionType", serialization_alias="transactionType"
+    )
     """Indicates the type of transportation request (for example, `New` or `Cancel`). Each `transactionType` has a unique set of operations and there are
     corresponding details to be populated for each operation.
+
+    Required in the model; None when an answer leaves it out.
     """
 
     buyer_reference_number: str | None = _Field(default=None, validation_alias="buyerReferenceNumber", serialization_alias="buyerReferenceNumber")
@@ -1206,8 +1303,11 @@ class Shipment(_ResponseModel):
     field is mandatory for Collect/WePay shipments.
     """
 
-    transaction_date: _dt.datetime = _Field(validation_alias="transactionDate", serialization_alias="transactionDate")
-    """Date on which the transportation request was submitted."""
+    transaction_date: _dt.datetime | None = _Field(default=None, validation_alias="transactionDate", serialization_alias="transactionDate")
+    """Date on which the transportation request was submitted.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     current_shipment_status: _OpenEnum[ShipmentCurrentShipmentStatus] | None = _Field(
         default=None, validation_alias="currentShipmentStatus", serialization_alias="currentShipmentStatus"
@@ -1245,14 +1345,23 @@ class Shipment(_ResponseModel):
     )
     """Specifies if payment is Collect (WePay) or Prepaid (TheyPay). Required."""
 
-    selling_party: PartyIdentification = _Field(validation_alias="sellingParty", serialization_alias="sellingParty")
-    """Name/Address and tax details of the selling party."""
+    selling_party: PartyIdentification | None = _Field(default=None, validation_alias="sellingParty", serialization_alias="sellingParty")
+    """Name/Address and tax details of the selling party.
 
-    ship_from_party: PartyIdentification = _Field(validation_alias="shipFromParty", serialization_alias="shipFromParty")
-    """Name/Address and tax details of the ship from party."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    ship_to_party: PartyIdentification = _Field(validation_alias="shipToParty", serialization_alias="shipToParty")
-    """Name/Address of the destination warehouse where the shipment is being shipped to."""
+    ship_from_party: PartyIdentification | None = _Field(default=None, validation_alias="shipFromParty", serialization_alias="shipFromParty")
+    """Name/Address and tax details of the ship from party.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    ship_to_party: PartyIdentification | None = _Field(default=None, validation_alias="shipToParty", serialization_alias="shipToParty")
+    """Name/Address of the destination warehouse where the shipment is being shipped to.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     shipment_measurements: TransportShipmentMeasurements | None = _Field(
         default=None, validation_alias="shipmentMeasurements", serialization_alias="shipmentMeasurements"
@@ -1317,11 +1426,17 @@ class ShipmentDetails(_ResponseModel):
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
-    code: str
-    """An error code that identifies the type of error that occurred."""
+    code: str | None = None
+    """An error code that identifies the type of error that occurred.
 
-    message: str
-    """A message that describes the error condition."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    message: str | None = None
+    """A message that describes the error condition.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     details: str | None = None
     """Additional details that can help the caller understand or fix the issue."""

@@ -343,11 +343,17 @@ class ItemIdentifier(_ResponseModel):
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
-    code: str
-    """An error code that identifies the type of error that occurred."""
+    code: str | None = None
+    """An error code that identifies the type of error that occurred.
 
-    message: str
-    """A message that describes the error condition."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    message: str | None = None
+    """A message that describes the error condition.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     details: str | None = None
     """Additional details that can help the caller understand or fix the issue."""
@@ -359,67 +365,109 @@ class Error(_ResponseModel):
 class ErrorList(_ResponseModel):
     """A list of error responses returned when a request is unsuccessful."""
 
-    errors: list[Error]
-    """List of errors."""
+    errors: list[Error] | None = None
+    """List of errors.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Currency(_ResponseModel):
     """Currency amount with ISO 4217 currency code."""
 
-    amount: float
-    """Amount value."""
+    amount: float | None = None
+    """Amount value.
 
-    currency_code: str = _Field(validation_alias="currencyCode", serialization_alias="currencyCode")
-    """ISO 4217 currency code."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    currency_code: str | None = _Field(default=None, validation_alias="currencyCode", serialization_alias="currencyCode")
+    """ISO 4217 currency code.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Issue(_ResponseModel):
     """Issue information with code, message, and severity."""
 
-    code: str
-    """Issue code identifier."""
+    code: str | None = None
+    """Issue code identifier.
 
-    message: str
-    """Issue description."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    severity: _OpenEnum[IssueSeverity]
-    """Issue severity level."""
+    message: str | None = None
+    """Issue description.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    severity: _OpenEnum[IssueSeverity] | None = None
+    """Issue severity level.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class PromotionIssue(_ResponseModel):
     """A promotion-level validation issue."""
 
-    code: str
-    """Issue code identifier."""
+    code: str | None = None
+    """Issue code identifier.
 
-    message: str
-    """Issue description."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    severity: _OpenEnum[PromotionIssueSeverity]
-    """Issue severity level."""
+    message: str | None = None
+    """Issue description.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    severity: _OpenEnum[PromotionIssueSeverity] | None = None
+    """Issue severity level.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ItemIssue(_ResponseModel):
     """An item-level validation issue."""
 
-    code: str
-    """Issue code identifier."""
+    code: str | None = None
+    """Issue code identifier.
 
-    message: str
-    """Issue description."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    severity: _OpenEnum[ItemIssueSeverity]
-    """Issue severity level."""
+    message: str | None = None
+    """Issue description.
 
-    identifier: ItemIdentifier
-    """Identifier of the item associated with this issue."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    severity: _OpenEnum[ItemIssueSeverity] | None = None
+    """Issue severity level.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    identifier: ItemIdentifier | None = None
+    """Identifier of the item associated with this issue.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Discount(_ResponseModel):
     """The discount configuration shared across benefit types."""
 
-    type_: _OpenEnum[DiscountType] = _Field(validation_alias="type", serialization_alias="type")
-    """The method used to calculate the discount amount."""
+    type_: _OpenEnum[DiscountType] | None = _Field(default=None, validation_alias="type", serialization_alias="type")
+    """The method used to calculate the discount amount.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     percent_off: float | None = _Field(default=None, validation_alias="percentOff", serialization_alias="percentOff")
     """The percentage discount value (1-100). Only valid when `type` is `PERCENTAGE_OFF`."""
@@ -436,8 +484,11 @@ class ItemBenefit(_ResponseModel):
     distinct benefit. For `COUPON` and `BASKET_BUILDING` promotion types, benefits are configured at the promotion level.
     """
 
-    type_: _OpenEnum[ItemBenefitType] = _Field(validation_alias="type", serialization_alias="type")
-    """The benefit type for item-level pricing."""
+    type_: _OpenEnum[ItemBenefitType] | None = _Field(default=None, validation_alias="type", serialization_alias="type")
+    """The benefit type for item-level pricing.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     price: Currency | None = None
     """Fixed price."""
@@ -454,11 +505,17 @@ class Budget(_ResponseModel):
     to the entire promotion. For `DEAL` and `PRICE_DISCOUNT` promotion types, the budget is set at the item level within each item in the selection.
     """
 
-    type_: _OpenEnum[BudgetType] = _Field(validation_alias="type", serialization_alias="type")
-    """The budget type, either monetary or unit-based."""
+    type_: _OpenEnum[BudgetType] | None = _Field(default=None, validation_alias="type", serialization_alias="type")
+    """The budget type, either monetary or unit-based.
 
-    value: float
-    """Budget value (amount or unit count)."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    value: float | None = None
+    """Budget value (amount or unit count).
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     currency_code: str | None = _Field(default=None, validation_alias="currencyCode", serialization_alias="currencyCode")
     """The currency code in ISO 4217 format. Required when `type` is `AMOUNT`."""
@@ -525,8 +582,11 @@ class Selection(_ResponseModel):
     `type` is `CATALOG`.
     """
 
-    type_: _OpenEnum[SelectionType] = _Field(validation_alias="type", serialization_alias="type")
-    """Selection type."""
+    type_: _OpenEnum[SelectionType] | None = _Field(default=None, validation_alias="type", serialization_alias="type")
+    """Selection type.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     selection_details: SelectionDetails | None = _Field(default=None, validation_alias="selectionDetails", serialization_alias="selectionDetails")
     """Detailed selection information."""
@@ -550,8 +610,11 @@ class Schedule(_ResponseModel):
 class BrandSegmentDetails(_ResponseModel):
     """Additional details specific to the `BRAND` segments type."""
 
-    brand_id: str = _Field(validation_alias="brandId", serialization_alias="brandId")
-    """Brand identifier."""
+    brand_id: str | None = _Field(default=None, validation_alias="brandId", serialization_alias="brandId")
+    """Brand identifier.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class CustomerSegmentDetails(_ResponseModel):
@@ -566,12 +629,17 @@ class CustomerSegment(_ResponseModel):
     provided. When `segmentType` is `PROGRAM`, `segmentId` contains the program name (for example, `PRIME_EXCLUSIVE`, `MOM`, `STUDENT`).
     """
 
-    segment_type: _OpenEnum[CustomerSegmentType] = _Field(validation_alias="segmentType", serialization_alias="segmentType")
-    """Top-level segment type."""
+    segment_type: _OpenEnum[CustomerSegmentType] | None = _Field(default=None, validation_alias="segmentType", serialization_alias="segmentType")
+    """Top-level segment type.
 
-    segment_id: str = _Field(validation_alias="segmentId", serialization_alias="segmentId")
+    Required in the model; None when an answer leaves it out.
+    """
+
+    segment_id: str | None = _Field(default=None, validation_alias="segmentId", serialization_alias="segmentId")
     """The segment identifier. For `BRAND`: the segment / audience ID. For `PROGRAM`: the program name (for example, `PRIME_EXCLUSIVE`, `MOM`, `STUDENT`
     etc).
+
+    Required in the model; None when an answer leaves it out.
     """
 
     segment_details: CustomerSegmentDetails | None = _Field(default=None, validation_alias="segmentDetails", serialization_alias="segmentDetails")
@@ -581,21 +649,33 @@ class CustomerSegment(_ResponseModel):
 class QuantityThreshold(_ResponseModel):
     """Quantity-based purchase conditions for basket building promotions."""
 
-    type_: _OpenEnum[QuantityThresholdType] = _Field(validation_alias="type", serialization_alias="type")
-    """How the quantity requirement is evaluated."""
+    type_: _OpenEnum[QuantityThresholdType] | None = _Field(default=None, validation_alias="type", serialization_alias="type")
+    """How the quantity requirement is evaluated.
 
-    quantity: int
-    """The number of items required to meet this purchase condition."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    quantity: int | None = None
+    """The number of items required to meet this purchase condition.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class AmountThreshold(_ResponseModel):
     """Amount-based purchase conditions for basket building promotions. Customers must spend a minimum dollar amount."""
 
-    type_: _OpenEnum[AmountThresholdType] = _Field(validation_alias="type", serialization_alias="type")
-    """The type of amount requirement. Only `AT_LEAST` is supported for spend-based conditions."""
+    type_: _OpenEnum[AmountThresholdType] | None = _Field(default=None, validation_alias="type", serialization_alias="type")
+    """The type of amount requirement. Only `AT_LEAST` is supported for spend-based conditions.
 
-    currency: Currency
-    """The minimum spend amount customers must meet."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    currency: Currency | None = None
+    """The minimum spend amount customers must meet.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class PurchaseCondition(_ResponseModel):
@@ -613,8 +693,11 @@ class PurchaseCondition(_ResponseModel):
 class ClaimCode(_ResponseModel):
     """Claim code configuration for accessing the promotion."""
 
-    type_: _OpenEnum[ClaimCodeType] = _Field(validation_alias="type", serialization_alias="type")
-    """The type of claim code."""
+    type_: _OpenEnum[ClaimCodeType] | None = _Field(default=None, validation_alias="type", serialization_alias="type")
+    """The type of claim code.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     value: str | None = None
     """The claim code (6-12 alphanumeric uppercase). Required when `type` is `GROUP`."""
@@ -625,15 +708,19 @@ class PurchaseRequirements(_ResponseModel):
     condition (how much to buy), and an optional claim code. This is the 'Buy X' portion of 'Buy X Get Y' promotions.
     """
 
-    selection: Selection
+    selection: Selection | None = None
     """Which items customers must purchase to qualify for the promotion. References the eligibility product set. This selection only contains
     `selectionId`, `revisionId`, and `type`; the `selectionDetails` field is not included. For some `BASKET_BUILDING` promotions, this selection may be
     the same as the benefit selection when purchase requirements and benefits apply to the same set of items.
+
+    Required in the model; None when an answer leaves it out.
     """
 
-    condition: PurchaseCondition
+    condition: PurchaseCondition | None = None
     """Minimum purchase requirement that specify either the quantity of items or the total spend amount that customers must meet to qualify. For multi-tier
     `BASKET_BUILDING` promotions, this is the first-tier purchase condition. Additional tier conditions are defined in `benefit.additionalTiers`.
+
+    Required in the model; None when an answer leaves it out.
     """
 
     claim_code: ClaimCode | None = _Field(default=None, validation_alias="claimCode", serialization_alias="claimCode")
@@ -647,11 +734,17 @@ class BenefitTier(_ResponseModel):
     tier specifies a purchase condition and corresponding enhanced discount.
     """
 
-    purchase_condition: PurchaseCondition = _Field(validation_alias="purchaseCondition", serialization_alias="purchaseCondition")
-    """The purchase condition that must be met to receive this tier's enhanced discount."""
+    purchase_condition: PurchaseCondition | None = _Field(default=None, validation_alias="purchaseCondition", serialization_alias="purchaseCondition")
+    """The purchase condition that must be met to receive this tier's enhanced discount.
 
-    discount: Discount
-    """The discount configuration for this tier."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    discount: Discount | None = None
+    """The discount configuration for this tier.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Merchandising(_ResponseModel):
@@ -695,18 +788,27 @@ class PromotionBenefit(_ResponseModel):
 class UpfrontFee(_ResponseModel):
     """Upfront fee (or a flat fee) for each promotion submitted."""
 
-    rate: Currency
-    """Currency amount with ISO 4217 currency code."""
+    rate: Currency | None = None
+    """Currency amount with ISO 4217 currency code.
 
-    frequency: _OpenEnum[FeeFrequency]
-    """For participation fees, the frequency at which fees are charged."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    frequency: _OpenEnum[FeeFrequency] | None = None
+    """For participation fees, the frequency at which fees are charged.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class VariableFee(_ResponseModel):
     """Performance based fee, usually represented as a percentage of promotion sales with a cap amount."""
 
-    sales_percentage: float = _Field(validation_alias="salesPercentage", serialization_alias="salesPercentage")
-    """Sales Percentage"""
+    sales_percentage: float | None = _Field(default=None, validation_alias="salesPercentage", serialization_alias="salesPercentage")
+    """Sales Percentage
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     fee_cap_amount: Currency | None = _Field(default=None, validation_alias="feeCapAmount", serialization_alias="feeCapAmount")
     """Currency amount with ISO 4217 currency code."""
@@ -740,13 +842,18 @@ class LatestRevision(_ResponseModel):
     issues: list[PromotionIssue] | None = None
     """Promotion-level validation issues found during processing."""
 
-    promotion_title: str = _Field(validation_alias="promotionTitle", serialization_alias="promotionTitle")
-    """The name of the promotion for the selling partner. This value is not displayed to buyers."""
+    promotion_title: str | None = _Field(default=None, validation_alias="promotionTitle", serialization_alias="promotionTitle")
+    """The name of the promotion for the selling partner. This value is not displayed to buyers.
 
-    selection: Selection
+    Required in the model; None when an answer leaves it out.
+    """
+
+    selection: Selection | None = None
     """A selection that defines which items in the customer's order qualify for the promotion benefit. The discount or offer is applied to items in this
     selection. For `BASKET_BUILDING` promotions, this denotes the items that receive the discount after purchase requirements are met. For `DEAL`,
     `PRICE_DISCOUNT`, and `COUPON` promotions, this denotes the eligible items that receive the benefit.
+
+    Required in the model; None when an answer leaves it out.
     """
 
     purchase_requirements: PurchaseRequirements | None = _Field(
@@ -754,8 +861,11 @@ class LatestRevision(_ResponseModel):
     )
     """Purchase requirements for `BASKET_BUILDING` promotions."""
 
-    schedule: Schedule
-    """The promotion schedule configuration."""
+    schedule: Schedule | None = None
+    """The promotion schedule configuration.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     budget: Budget | None = None
     """Promotion-level budget configuration. Applicable to `COUPON` and `BASKET_BUILDING` promotion types. For `DEAL` and `PRICE_DISCOUNT` promotion types,
@@ -773,11 +883,17 @@ class LatestRevision(_ResponseModel):
     merchandising: Merchandising | None = None
     """The merchandising configuration that determines promotion display on the retail website."""
 
-    created_date: _dt.datetime = _Field(validation_alias="createdDate", serialization_alias="createdDate")
-    """When the promotion was created. Formatted in ISO 8601 format, including the timezone. For example: `1970-01-01T00:00:00-07:00`."""
+    created_date: _dt.datetime | None = _Field(default=None, validation_alias="createdDate", serialization_alias="createdDate")
+    """When the promotion was created. Formatted in ISO 8601 format, including the timezone. For example: `1970-01-01T00:00:00-07:00`.
 
-    last_updated_date: _dt.datetime = _Field(validation_alias="lastUpdatedDate", serialization_alias="lastUpdatedDate")
-    """When the promotion was last updated. Formatted in ISO 8601 format, including the timezone. For example: `1970-01-01T00:00:00-07:00`."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    last_updated_date: _dt.datetime | None = _Field(default=None, validation_alias="lastUpdatedDate", serialization_alias="lastUpdatedDate")
+    """When the promotion was last updated. Formatted in ISO 8601 format, including the timezone. For example: `1970-01-01T00:00:00-07:00`.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     fee_snapshot: PromotionFeeSnapshot | None = _Field(default=None, validation_alias="feeSnapshot", serialization_alias="feeSnapshot")
     """The promotion's fee information (rates and incentive programs) that was locked at the time of promotion creation. You can estimate promotion fees
@@ -785,25 +901,41 @@ class LatestRevision(_ResponseModel):
     means that no fee information was recorded, which indicates that either a promotion type or a marketplace does not currently support promotion fees.
     """
 
-    marketplace_id: str = _Field(validation_alias="marketplaceId", serialization_alias="marketplaceId")
+    marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
     """The Amazon store identifier. For a complete list of `marketplaceId` values, refer to [Store
     Identifiers](https://developer-docs.amazon/sp-api/docs/store-identifiers).
+
+    Required in the model; None when an answer leaves it out.
     """
 
-    promotion_id: str = _Field(validation_alias="promotionId", serialization_alias="promotionId")
-    """The unique promotion identifier."""
+    promotion_id: str | None = _Field(default=None, validation_alias="promotionId", serialization_alias="promotionId")
+    """The unique promotion identifier.
 
-    promotion_type: _OpenEnum[PromotionType] = _Field(validation_alias="promotionType", serialization_alias="promotionType")
-    """The promotion type."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    promotion_type: _OpenEnum[PromotionType] | None = _Field(default=None, validation_alias="promotionType", serialization_alias="promotionType")
+    """The promotion type.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     coupon_type: _OpenEnum[CouponType] | None = _Field(default=None, validation_alias="couponType", serialization_alias="couponType")
     """The subtype of a COUPON promotion. Only present when `promotionType` is `COUPON`; when omitted, the coupon is treated as `STANDARD`."""
 
-    tracking_id: str = _Field(validation_alias="trackingId", serialization_alias="trackingId")
-    """The tracking ID you can use to uniquely identify a promotion and track its performance."""
+    tracking_id: str | None = _Field(default=None, validation_alias="trackingId", serialization_alias="trackingId")
+    """The tracking ID you can use to uniquely identify a promotion and track its performance.
 
-    revision_status: _OpenEnum[LatestRevisionRevisionStatus] = _Field(validation_alias="revisionStatus", serialization_alias="revisionStatus")
-    """The processing status of the latest revision."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    revision_status: _OpenEnum[LatestRevisionRevisionStatus] | None = _Field(
+        default=None, validation_alias="revisionStatus", serialization_alias="revisionStatus"
+    )
+    """The processing status of the latest revision.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class PromotionSummary(_ResponseModel):
@@ -812,13 +944,18 @@ class PromotionSummary(_ResponseModel):
     issues: list[PromotionIssue] | None = None
     """Promotion-level validation issues found during processing."""
 
-    promotion_title: str = _Field(validation_alias="promotionTitle", serialization_alias="promotionTitle")
-    """The name of the promotion for the selling partner. This value is not displayed to buyers."""
+    promotion_title: str | None = _Field(default=None, validation_alias="promotionTitle", serialization_alias="promotionTitle")
+    """The name of the promotion for the selling partner. This value is not displayed to buyers.
 
-    selection: Selection
+    Required in the model; None when an answer leaves it out.
+    """
+
+    selection: Selection | None = None
     """A selection that defines which items in the customer's order qualify for the promotion benefit. The discount or offer is applied to items in this
     selection. For `BASKET_BUILDING` promotions, this denotes the items that receive the discount after purchase requirements are met. For `DEAL`,
     `PRICE_DISCOUNT`, and `COUPON` promotions, this denotes the eligible items that receive the benefit.
+
+    Required in the model; None when an answer leaves it out.
     """
 
     purchase_requirements: PurchaseRequirements | None = _Field(
@@ -826,8 +963,11 @@ class PromotionSummary(_ResponseModel):
     )
     """Purchase requirements for `BASKET_BUILDING` promotions."""
 
-    schedule: Schedule
-    """The promotion schedule configuration."""
+    schedule: Schedule | None = None
+    """The promotion schedule configuration.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     budget: Budget | None = None
     """Promotion-level budget configuration. Applicable to `COUPON` and `BASKET_BUILDING` promotion types. For `DEAL` and `PRICE_DISCOUNT` promotion types,
@@ -845,11 +985,17 @@ class PromotionSummary(_ResponseModel):
     merchandising: Merchandising | None = None
     """The merchandising configuration that determines promotion display on the retail website."""
 
-    created_date: _dt.datetime = _Field(validation_alias="createdDate", serialization_alias="createdDate")
-    """When the promotion was created. Formatted in ISO 8601 format, including the timezone. For example: `1970-01-01T00:00:00-07:00`."""
+    created_date: _dt.datetime | None = _Field(default=None, validation_alias="createdDate", serialization_alias="createdDate")
+    """When the promotion was created. Formatted in ISO 8601 format, including the timezone. For example: `1970-01-01T00:00:00-07:00`.
 
-    last_updated_date: _dt.datetime = _Field(validation_alias="lastUpdatedDate", serialization_alias="lastUpdatedDate")
-    """When the promotion was last updated. Formatted in ISO 8601 format, including the timezone. For example: `1970-01-01T00:00:00-07:00`."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    last_updated_date: _dt.datetime | None = _Field(default=None, validation_alias="lastUpdatedDate", serialization_alias="lastUpdatedDate")
+    """When the promotion was last updated. Formatted in ISO 8601 format, including the timezone. For example: `1970-01-01T00:00:00-07:00`.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     fee_snapshot: PromotionFeeSnapshot | None = _Field(default=None, validation_alias="feeSnapshot", serialization_alias="feeSnapshot")
     """The promotion's fee information (rates and incentive programs) that was locked at the time of promotion creation. You can estimate promotion fees
@@ -857,25 +1003,39 @@ class PromotionSummary(_ResponseModel):
     means that no fee information was recorded, which indicates that either a promotion type or a marketplace does not currently support promotion fees.
     """
 
-    marketplace_id: str = _Field(validation_alias="marketplaceId", serialization_alias="marketplaceId")
+    marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
     """The Amazon store identifier. For a complete list of `marketplaceId` values, refer to [Store
     Identifiers](https://developer-docs.amazon/sp-api/docs/store-identifiers).
+
+    Required in the model; None when an answer leaves it out.
     """
 
-    promotion_id: str = _Field(validation_alias="promotionId", serialization_alias="promotionId")
-    """The unique promotion identifier."""
+    promotion_id: str | None = _Field(default=None, validation_alias="promotionId", serialization_alias="promotionId")
+    """The unique promotion identifier.
 
-    promotion_type: _OpenEnum[PromotionType] = _Field(validation_alias="promotionType", serialization_alias="promotionType")
-    """The promotion type."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    promotion_type: _OpenEnum[PromotionType] | None = _Field(default=None, validation_alias="promotionType", serialization_alias="promotionType")
+    """The promotion type.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     coupon_type: _OpenEnum[CouponType] | None = _Field(default=None, validation_alias="couponType", serialization_alias="couponType")
     """The subtype of a COUPON promotion. Only present when `promotionType` is `COUPON`; when omitted, the coupon is treated as `STANDARD`."""
 
-    tracking_id: str = _Field(validation_alias="trackingId", serialization_alias="trackingId")
-    """The tracking ID you can use to uniquely identify a promotion and track its performance."""
+    tracking_id: str | None = _Field(default=None, validation_alias="trackingId", serialization_alias="trackingId")
+    """The tracking ID you can use to uniquely identify a promotion and track its performance.
 
-    status: _OpenEnum[PromotionSummaryStatus]
-    """Current promotion status indicating the lifecycle state of the promotion."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    status: _OpenEnum[PromotionSummaryStatus] | None = None
+    """Current promotion status indicating the lifecycle state of the promotion.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     latest_revision: LatestRevision | None = _Field(default=None, validation_alias="latestRevision", serialization_alias="latestRevision")
     """The latest revision data, when it diverges from the published revision. Present only when an edit is still processing (`revisionStatus: PROCESSING`)
@@ -888,17 +1048,22 @@ class SearchPromotionsResponse(_ResponseModel):
     promotion summaries.
     """
 
-    total_results: int = _Field(validation_alias="totalResults", serialization_alias="totalResults")
+    total_results: int | None = _Field(default=None, validation_alias="totalResults", serialization_alias="totalResults")
     """The total number of promotions matching the search criteria, across all pages. This count remains consistent across paginated requests. **Note:** In
     rare cases, individual records cannot be returned and are omitted from the response. When this happens, a page may contain fewer items than
     expected, and the combined number of items across all pages may be less than `totalResults`. The request itself still completes successfully.
+
+    Required in the model; None when an answer leaves it out.
     """
 
     pagination: Pagination | None = None
     """Pagination information for navigating results."""
 
-    promotions: list[PromotionSummary]
-    """A list of promotion summaries that matches the search criteria."""
+    promotions: list[PromotionSummary] | None = None
+    """A list of promotion summaries that matches the search criteria.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class GetPromotionResponse(_ResponseModel):
@@ -907,13 +1072,18 @@ class GetPromotionResponse(_ResponseModel):
     issues: list[PromotionIssue] | None = None
     """Promotion-level validation issues found during processing."""
 
-    promotion_title: str = _Field(validation_alias="promotionTitle", serialization_alias="promotionTitle")
-    """The name of the promotion for the selling partner. This value is not displayed to buyers."""
+    promotion_title: str | None = _Field(default=None, validation_alias="promotionTitle", serialization_alias="promotionTitle")
+    """The name of the promotion for the selling partner. This value is not displayed to buyers.
 
-    selection: Selection
+    Required in the model; None when an answer leaves it out.
+    """
+
+    selection: Selection | None = None
     """A selection that defines which items in the customer's order qualify for the promotion benefit. The discount or offer is applied to items in this
     selection. For `BASKET_BUILDING` promotions, this denotes the items that receive the discount after purchase requirements are met. For `DEAL`,
     `PRICE_DISCOUNT`, and `COUPON` promotions, this denotes the eligible items that receive the benefit.
+
+    Required in the model; None when an answer leaves it out.
     """
 
     purchase_requirements: PurchaseRequirements | None = _Field(
@@ -921,8 +1091,11 @@ class GetPromotionResponse(_ResponseModel):
     )
     """Purchase requirements for `BASKET_BUILDING` promotions."""
 
-    schedule: Schedule
-    """The promotion schedule configuration."""
+    schedule: Schedule | None = None
+    """The promotion schedule configuration.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     budget: Budget | None = None
     """Promotion-level budget configuration. Applicable to `COUPON` and `BASKET_BUILDING` promotion types. For `DEAL` and `PRICE_DISCOUNT` promotion types,
@@ -940,11 +1113,17 @@ class GetPromotionResponse(_ResponseModel):
     merchandising: Merchandising | None = None
     """The merchandising configuration that determines promotion display on the retail website."""
 
-    created_date: _dt.datetime = _Field(validation_alias="createdDate", serialization_alias="createdDate")
-    """When the promotion was created. Formatted in ISO 8601 format, including the timezone. For example: `1970-01-01T00:00:00-07:00`."""
+    created_date: _dt.datetime | None = _Field(default=None, validation_alias="createdDate", serialization_alias="createdDate")
+    """When the promotion was created. Formatted in ISO 8601 format, including the timezone. For example: `1970-01-01T00:00:00-07:00`.
 
-    last_updated_date: _dt.datetime = _Field(validation_alias="lastUpdatedDate", serialization_alias="lastUpdatedDate")
-    """When the promotion was last updated. Formatted in ISO 8601 format, including the timezone. For example: `1970-01-01T00:00:00-07:00`."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    last_updated_date: _dt.datetime | None = _Field(default=None, validation_alias="lastUpdatedDate", serialization_alias="lastUpdatedDate")
+    """When the promotion was last updated. Formatted in ISO 8601 format, including the timezone. For example: `1970-01-01T00:00:00-07:00`.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     fee_snapshot: PromotionFeeSnapshot | None = _Field(default=None, validation_alias="feeSnapshot", serialization_alias="feeSnapshot")
     """The promotion's fee information (rates and incentive programs) that was locked at the time of promotion creation. You can estimate promotion fees
@@ -952,25 +1131,39 @@ class GetPromotionResponse(_ResponseModel):
     means that no fee information was recorded, which indicates that either a promotion type or a marketplace does not currently support promotion fees.
     """
 
-    marketplace_id: str = _Field(validation_alias="marketplaceId", serialization_alias="marketplaceId")
+    marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
     """The Amazon store identifier. For a complete list of `marketplaceId` values, refer to [Store
     Identifiers](https://developer-docs.amazon/sp-api/docs/store-identifiers).
+
+    Required in the model; None when an answer leaves it out.
     """
 
-    promotion_id: str = _Field(validation_alias="promotionId", serialization_alias="promotionId")
-    """The unique promotion identifier."""
+    promotion_id: str | None = _Field(default=None, validation_alias="promotionId", serialization_alias="promotionId")
+    """The unique promotion identifier.
 
-    promotion_type: _OpenEnum[PromotionType] = _Field(validation_alias="promotionType", serialization_alias="promotionType")
-    """The promotion type."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    promotion_type: _OpenEnum[PromotionType] | None = _Field(default=None, validation_alias="promotionType", serialization_alias="promotionType")
+    """The promotion type.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     coupon_type: _OpenEnum[CouponType] | None = _Field(default=None, validation_alias="couponType", serialization_alias="couponType")
     """The subtype of a COUPON promotion. Only present when `promotionType` is `COUPON`; when omitted, the coupon is treated as `STANDARD`."""
 
-    tracking_id: str = _Field(validation_alias="trackingId", serialization_alias="trackingId")
-    """The tracking ID you can use to uniquely identify a promotion and track its performance."""
+    tracking_id: str | None = _Field(default=None, validation_alias="trackingId", serialization_alias="trackingId")
+    """The tracking ID you can use to uniquely identify a promotion and track its performance.
 
-    status: _OpenEnum[GetPromotionResponseStatus]
-    """Current promotion status indicating the lifecycle state of the promotion."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    status: _OpenEnum[GetPromotionResponseStatus] | None = None
+    """Current promotion status indicating the lifecycle state of the promotion.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     latest_revision: LatestRevision | None = _Field(default=None, validation_alias="latestRevision", serialization_alias="latestRevision")
     """Contains the latest revision data when it diverges from the published revision. Present only when an edit is still processing (`revisionStatus:
@@ -981,8 +1174,11 @@ class GetPromotionResponse(_ResponseModel):
 class GetSelectionResponse(_ResponseModel):
     """The response schema for `getSelection`. The `selectionDetails` field is always present when `type` is `ITEMS`."""
 
-    selection: Selection
-    """Defines which products qualify for a benefit, allowing either specific items to be selected by ASIN or the entire catalog with optional exclusions."""
+    selection: Selection | None = None
+    """Defines which products qualify for a benefit, allowing either specific items to be selected by ASIN or the entire catalog with optional exclusions.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class PromotionRevisionAttributes(_ResponseModel):
@@ -991,13 +1187,18 @@ class PromotionRevisionAttributes(_ResponseModel):
     issues: list[PromotionIssue] | None = None
     """Promotion-level validation issues found during processing."""
 
-    promotion_title: str = _Field(validation_alias="promotionTitle", serialization_alias="promotionTitle")
-    """The name of the promotion for the selling partner. This value is not displayed to buyers."""
+    promotion_title: str | None = _Field(default=None, validation_alias="promotionTitle", serialization_alias="promotionTitle")
+    """The name of the promotion for the selling partner. This value is not displayed to buyers.
 
-    selection: Selection
+    Required in the model; None when an answer leaves it out.
+    """
+
+    selection: Selection | None = None
     """A selection that defines which items in the customer's order qualify for the promotion benefit. The discount or offer is applied to items in this
     selection. For `BASKET_BUILDING` promotions, this denotes the items that receive the discount after purchase requirements are met. For `DEAL`,
     `PRICE_DISCOUNT`, and `COUPON` promotions, this denotes the eligible items that receive the benefit.
+
+    Required in the model; None when an answer leaves it out.
     """
 
     purchase_requirements: PurchaseRequirements | None = _Field(
@@ -1005,8 +1206,11 @@ class PromotionRevisionAttributes(_ResponseModel):
     )
     """Purchase requirements for `BASKET_BUILDING` promotions."""
 
-    schedule: Schedule
-    """The promotion schedule configuration."""
+    schedule: Schedule | None = None
+    """The promotion schedule configuration.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     budget: Budget | None = None
     """Promotion-level budget configuration. Applicable to `COUPON` and `BASKET_BUILDING` promotion types. For `DEAL` and `PRICE_DISCOUNT` promotion types,
@@ -1024,11 +1228,17 @@ class PromotionRevisionAttributes(_ResponseModel):
     merchandising: Merchandising | None = None
     """The merchandising configuration that determines promotion display on the retail website."""
 
-    created_date: _dt.datetime = _Field(validation_alias="createdDate", serialization_alias="createdDate")
-    """When the promotion was created. Formatted in ISO 8601 format, including the timezone. For example: `1970-01-01T00:00:00-07:00`."""
+    created_date: _dt.datetime | None = _Field(default=None, validation_alias="createdDate", serialization_alias="createdDate")
+    """When the promotion was created. Formatted in ISO 8601 format, including the timezone. For example: `1970-01-01T00:00:00-07:00`.
 
-    last_updated_date: _dt.datetime = _Field(validation_alias="lastUpdatedDate", serialization_alias="lastUpdatedDate")
-    """When the promotion was last updated. Formatted in ISO 8601 format, including the timezone. For example: `1970-01-01T00:00:00-07:00`."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    last_updated_date: _dt.datetime | None = _Field(default=None, validation_alias="lastUpdatedDate", serialization_alias="lastUpdatedDate")
+    """When the promotion was last updated. Formatted in ISO 8601 format, including the timezone. For example: `1970-01-01T00:00:00-07:00`.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     fee_snapshot: PromotionFeeSnapshot | None = _Field(default=None, validation_alias="feeSnapshot", serialization_alias="feeSnapshot")
     """The promotion's fee information (rates and incentive programs) that was locked at the time of promotion creation. You can estimate promotion fees
@@ -1036,19 +1246,30 @@ class PromotionRevisionAttributes(_ResponseModel):
     means that no fee information was recorded, which indicates that either a promotion type or a marketplace does not currently support promotion fees.
     """
 
-    marketplace_id: str = _Field(validation_alias="marketplaceId", serialization_alias="marketplaceId")
+    marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
     """The Amazon store identifier. For a complete list of `marketplaceId` values, refer to [Store
     Identifiers](https://developer-docs.amazon/sp-api/docs/store-identifiers).
+
+    Required in the model; None when an answer leaves it out.
     """
 
-    promotion_id: str = _Field(validation_alias="promotionId", serialization_alias="promotionId")
-    """The unique promotion identifier."""
+    promotion_id: str | None = _Field(default=None, validation_alias="promotionId", serialization_alias="promotionId")
+    """The unique promotion identifier.
 
-    promotion_type: _OpenEnum[PromotionType] = _Field(validation_alias="promotionType", serialization_alias="promotionType")
-    """The promotion type."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    promotion_type: _OpenEnum[PromotionType] | None = _Field(default=None, validation_alias="promotionType", serialization_alias="promotionType")
+    """The promotion type.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     coupon_type: _OpenEnum[CouponType] | None = _Field(default=None, validation_alias="couponType", serialization_alias="couponType")
     """The subtype of a COUPON promotion. Only present when `promotionType` is `COUPON`; when omitted, the coupon is treated as `STANDARD`."""
 
-    tracking_id: str = _Field(validation_alias="trackingId", serialization_alias="trackingId")
-    """The tracking ID you can use to uniquely identify a promotion and track its performance."""
+    tracking_id: str | None = _Field(default=None, validation_alias="trackingId", serialization_alias="trackingId")
+    """The tracking ID you can use to uniquely identify a promotion and track its performance.
+
+    Required in the model; None when an answer leaves it out.
+    """

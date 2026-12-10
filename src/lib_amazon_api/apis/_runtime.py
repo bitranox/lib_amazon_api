@@ -1,7 +1,9 @@
 """Support code every generated API package imports: model bases, request building, decoding.
 
 The generated ``models.py`` files subclass :class:`ResponseModel` (Amazon adds fields, so
-unknown ones are kept, not refused) or :class:`RequestModel` (a misspelt field is refused).
+unknown ones are kept, not refused; every field is optional, so an answer that leaves out a
+field the model marks required still decodes) or :class:`RequestModel` (a misspelt field is
+refused, a required one must be given).
 JSON names reach the Python names through ``validation_alias`` and ``serialization_alias``;
 both bases validate by name too and dump by alias, so ``model_dump()`` without arguments gives
 the wire form. :data:`OpenEnum` types an enum field of a response: a value Amazon added after

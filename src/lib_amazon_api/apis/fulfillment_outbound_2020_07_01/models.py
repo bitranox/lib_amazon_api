@@ -517,11 +517,17 @@ class EventCode(str, _Enum):
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
-    code: str
-    """An error code that identifies the type of error that occurred."""
+    code: str | None = None
+    """An error code that identifies the type of error that occurred.
 
-    message: str
-    """A message that describes the error condition."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    message: str | None = None
+    """A message that describes the error condition.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     details: str | None = None
     """Additional details that can help the caller understand or fix the issue."""
@@ -530,11 +536,17 @@ class Error(_ResponseModel):
 class Address(_ResponseModel):
     """A physical address."""
 
-    name: str
-    """The name of the person, business or institution at the address."""
+    name: str | None = None
+    """The name of the person, business or institution at the address.
 
-    address_line1: str = _Field(validation_alias="addressLine1", serialization_alias="addressLine1")
-    """The first line of the address."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    address_line1: str | None = _Field(default=None, validation_alias="addressLine1", serialization_alias="addressLine1")
+    """The first line of the address.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     address_line2: str | None = _Field(default=None, validation_alias="addressLine2", serialization_alias="addressLine2")
     """Additional address information, if required."""
@@ -553,11 +565,17 @@ class Address(_ResponseModel):
     state_or_region: str | None = _Field(default=None, validation_alias="stateOrRegion", serialization_alias="stateOrRegion")
     """The state or region where the person, business or institution is located."""
 
-    postal_code: str = _Field(validation_alias="postalCode", serialization_alias="postalCode")
-    """The postal code of the address."""
+    postal_code: str | None = _Field(default=None, validation_alias="postalCode", serialization_alias="postalCode")
+    """The postal code of the address.
 
-    country_code: str = _Field(validation_alias="countryCode", serialization_alias="countryCode")
-    """The two digit country code. In ISO 3166-1 alpha-2 format."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    country_code: str | None = _Field(default=None, validation_alias="countryCode", serialization_alias="countryCode")
+    """The two digit country code. In ISO 3166-1 alpha-2 format.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     phone: str | None = None
     """The phone number of the person, business, or institution located at the address."""
@@ -566,20 +584,28 @@ class Address(_ResponseModel):
 class Money(_ResponseModel):
     """An amount of money, including units in the form of currency."""
 
-    currency_code: str = _Field(validation_alias="currencyCode", serialization_alias="currencyCode")
-    """Three digit currency code in ISO 4217 format."""
+    currency_code: str | None = _Field(default=None, validation_alias="currencyCode", serialization_alias="currencyCode")
+    """Three digit currency code in ISO 4217 format.
 
-    value: str
+    Required in the model; None when an answer leaves it out.
+    """
+
+    value: str | None = None
     """A decimal number with no loss of precision. Useful when precision loss is unacceptable, as with currencies. Follows RFC7159 for number
     representation.
+
+    Required in the model; None when an answer leaves it out.
     """
 
 
 class CODSettings(_ResponseModel):
     """The COD (Cash On Delivery) charges that you associate with a COD fulfillment order."""
 
-    is_cod_required: bool = _Field(validation_alias="isCodRequired", serialization_alias="isCodRequired")
-    """When true, this fulfillment order requires a COD (Cash On Delivery) payment."""
+    is_cod_required: bool | None = _Field(default=None, validation_alias="isCodRequired", serialization_alias="isCodRequired")
+    """When true, this fulfillment order requires a COD (Cash On Delivery) payment.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     cod_charge: Money | None = _Field(default=None, validation_alias="codCharge", serialization_alias="codCharge")
     """The amount of the COD charge to be collected from the recipient for a COD order."""
@@ -631,18 +657,27 @@ class CreateFulfillmentOrderItem(_RequestModel):
 class DeliveryWindow(_ResponseModel):
     """The time range within which a Scheduled Delivery fulfillment order should be delivered. This is only available in the JP marketplace."""
 
-    start_date: _dt.datetime = _Field(validation_alias="startDate", serialization_alias="startDate")
-    """The date and time of the start of the Scheduled Delivery window, in ISO 8601 date time format."""
+    start_date: _dt.datetime | None = _Field(default=None, validation_alias="startDate", serialization_alias="startDate")
+    """The date and time of the start of the Scheduled Delivery window, in ISO 8601 date time format.
 
-    end_date: _dt.datetime = _Field(validation_alias="endDate", serialization_alias="endDate")
-    """The date and time of the end of the Scheduled Delivery window, in ISO 8601 date time format."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    end_date: _dt.datetime | None = _Field(default=None, validation_alias="endDate", serialization_alias="endDate")
+    """The date and time of the end of the Scheduled Delivery window, in ISO 8601 date time format.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class DropOffLocation(_ResponseModel):
     """The drop-off location at the destination address."""
 
-    type_: _OpenEnum[DropOffLocationType] = _Field(validation_alias="type", serialization_alias="type")
-    """The drop-off location type at the destination address."""
+    type_: _OpenEnum[DropOffLocationType] | None = _Field(default=None, validation_alias="type", serialization_alias="type")
+    """The drop-off location type at the destination address.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     attributes: dict[str, str] | None = None
     """Additional information about the drop-off location. This information can vary depending on the type of drop-off location specified in the `type`
@@ -705,14 +740,23 @@ class FeatureSettings(_ResponseModel):
 class PaymentInformation(_ResponseModel):
     """The attributes related to the payment made from customer to seller for this order."""
 
-    payment_transaction_id: str = _Field(validation_alias="paymentTransactionId", serialization_alias="paymentTransactionId")
-    """The transaction identifier of this payment."""
+    payment_transaction_id: str | None = _Field(default=None, validation_alias="paymentTransactionId", serialization_alias="paymentTransactionId")
+    """The transaction identifier of this payment.
 
-    payment_mode: str = _Field(validation_alias="paymentMode", serialization_alias="paymentMode")
-    """The transaction mode of this payment."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    payment_date: _dt.datetime = _Field(validation_alias="paymentDate", serialization_alias="paymentDate")
-    """The transaction date of this payment."""
+    payment_mode: str | None = _Field(default=None, validation_alias="paymentMode", serialization_alias="paymentMode")
+    """The transaction mode of this payment.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    payment_date: _dt.datetime | None = _Field(default=None, validation_alias="paymentDate", serialization_alias="paymentDate")
+    """The transaction date of this payment.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class CreateFulfillmentOrderRequest(_RequestModel):
@@ -823,17 +867,31 @@ class CreateFulfillmentReturnRequest(_RequestModel):
 class ReturnItem(_ResponseModel):
     """An item that Amazon accepted for return."""
 
-    seller_return_item_id: str = _Field(validation_alias="sellerReturnItemId", serialization_alias="sellerReturnItemId")
-    """An identifier the seller assigns to the return item."""
+    seller_return_item_id: str | None = _Field(default=None, validation_alias="sellerReturnItemId", serialization_alias="sellerReturnItemId")
+    """An identifier the seller assigns to the return item.
 
-    seller_fulfillment_order_item_id: str = _Field(validation_alias="sellerFulfillmentOrderItemId", serialization_alias="sellerFulfillmentOrderItemId")
-    """The identifier assigned to the item by the seller when the fulfillment order was created."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    amazon_shipment_id: str = _Field(validation_alias="amazonShipmentId", serialization_alias="amazonShipmentId")
-    """The identifier for the shipment that is associated with the return item."""
+    seller_fulfillment_order_item_id: str | None = _Field(
+        default=None, validation_alias="sellerFulfillmentOrderItemId", serialization_alias="sellerFulfillmentOrderItemId"
+    )
+    """The identifier assigned to the item by the seller when the fulfillment order was created.
 
-    seller_return_reason_code: str = _Field(validation_alias="sellerReturnReasonCode", serialization_alias="sellerReturnReasonCode")
-    """The return reason code assigned to the return item by the seller."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    amazon_shipment_id: str | None = _Field(default=None, validation_alias="amazonShipmentId", serialization_alias="amazonShipmentId")
+    """The identifier for the shipment that is associated with the return item.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    seller_return_reason_code: str | None = _Field(default=None, validation_alias="sellerReturnReasonCode", serialization_alias="sellerReturnReasonCode")
+    """The return reason code assigned to the return item by the seller.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     return_comment: str | None = _Field(default=None, validation_alias="returnComment", serialization_alias="returnComment")
     """An optional comment about the return item."""
@@ -841,11 +899,17 @@ class ReturnItem(_ResponseModel):
     amazon_return_reason_code: str | None = _Field(default=None, validation_alias="amazonReturnReasonCode", serialization_alias="amazonReturnReasonCode")
     """The return reason code that the Amazon fulfillment center assigned to the return item."""
 
-    status: _OpenEnum[FulfillmentReturnItemStatus]
-    """Indicates if the return item has been processed by an Amazon fulfillment center."""
+    status: _OpenEnum[FulfillmentReturnItemStatus] | None = None
+    """Indicates if the return item has been processed by an Amazon fulfillment center.
 
-    status_changed_date: _dt.datetime = _Field(validation_alias="statusChangedDate", serialization_alias="statusChangedDate")
-    """Indicates when the status last changed."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    status_changed_date: _dt.datetime | None = _Field(default=None, validation_alias="statusChangedDate", serialization_alias="statusChangedDate")
+    """Indicates when the status last changed.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     return_authorization_id: str | None = _Field(default=None, validation_alias="returnAuthorizationId", serialization_alias="returnAuthorizationId")
     """Identifies the return authorization used to return this item. Refer to `ReturnAuthorization`."""
@@ -862,43 +926,77 @@ class ReturnItem(_ResponseModel):
 class InvalidItemReason(_ResponseModel):
     """The reason that the item is invalid for return."""
 
-    invalid_item_reason_code: _OpenEnum[InvalidItemReasonCode] = _Field(validation_alias="invalidItemReasonCode", serialization_alias="invalidItemReasonCode")
-    """A code for why the item is invalid for return."""
+    invalid_item_reason_code: _OpenEnum[InvalidItemReasonCode] | None = _Field(
+        default=None, validation_alias="invalidItemReasonCode", serialization_alias="invalidItemReasonCode"
+    )
+    """A code for why the item is invalid for return.
 
-    description: str
-    """A human readable description of the invalid item reason code."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    description: str | None = None
+    """A human readable description of the invalid item reason code.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class InvalidReturnItem(_ResponseModel):
     """An item that is invalid for return."""
 
-    seller_return_item_id: str = _Field(validation_alias="sellerReturnItemId", serialization_alias="sellerReturnItemId")
-    """An identifier the seller assigns to the return item."""
+    seller_return_item_id: str | None = _Field(default=None, validation_alias="sellerReturnItemId", serialization_alias="sellerReturnItemId")
+    """An identifier the seller assigns to the return item.
 
-    seller_fulfillment_order_item_id: str = _Field(validation_alias="sellerFulfillmentOrderItemId", serialization_alias="sellerFulfillmentOrderItemId")
-    """The identifier assigned to the item by the seller when the fulfillment order was created."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    invalid_item_reason: InvalidItemReason = _Field(validation_alias="invalidItemReason", serialization_alias="invalidItemReason")
-    """The reason that the item is invalid for return."""
+    seller_fulfillment_order_item_id: str | None = _Field(
+        default=None, validation_alias="sellerFulfillmentOrderItemId", serialization_alias="sellerFulfillmentOrderItemId"
+    )
+    """The identifier assigned to the item by the seller when the fulfillment order was created.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    invalid_item_reason: InvalidItemReason | None = _Field(default=None, validation_alias="invalidItemReason", serialization_alias="invalidItemReason")
+    """The reason that the item is invalid for return.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ReturnAuthorization(_ResponseModel):
     """Return authorization information for items accepted for return."""
 
-    return_authorization_id: str = _Field(validation_alias="returnAuthorizationId", serialization_alias="returnAuthorizationId")
-    """An identifier for the return authorization. This identifier associates return items with the return authorization used to return them."""
+    return_authorization_id: str | None = _Field(default=None, validation_alias="returnAuthorizationId", serialization_alias="returnAuthorizationId")
+    """An identifier for the return authorization. This identifier associates return items with the return authorization used to return them.
 
-    fulfillment_center_id: str = _Field(validation_alias="fulfillmentCenterId", serialization_alias="fulfillmentCenterId")
-    """An identifier for the Amazon fulfillment center to which the return items should be sent."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    return_to_address: Address = _Field(validation_alias="returnToAddress", serialization_alias="returnToAddress")
-    """The address of the Amazon fulfillment center that the return items should be sent to."""
+    fulfillment_center_id: str | None = _Field(default=None, validation_alias="fulfillmentCenterId", serialization_alias="fulfillmentCenterId")
+    """An identifier for the Amazon fulfillment center to which the return items should be sent.
 
-    amazon_rma_id: str = _Field(validation_alias="amazonRmaId", serialization_alias="amazonRmaId")
-    """The return merchandise authorization (RMA) that Amazon needs to process the return."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    rma_page_url: str = _Field(validation_alias="rmaPageURL", serialization_alias="rmaPageURL")
-    """A URL for a web page that contains the return authorization barcode and the mailing label. This does not include pre-paid shipping."""
+    return_to_address: Address | None = _Field(default=None, validation_alias="returnToAddress", serialization_alias="returnToAddress")
+    """The address of the Amazon fulfillment center that the return items should be sent to.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    amazon_rma_id: str | None = _Field(default=None, validation_alias="amazonRmaId", serialization_alias="amazonRmaId")
+    """The return merchandise authorization (RMA) that Amazon needs to process the return.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    rma_page_url: str | None = _Field(default=None, validation_alias="rmaPageURL", serialization_alias="rmaPageURL")
+    """A URL for a web page that contains the return authorization barcode and the mailing label. This does not include pre-paid shipping.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class CreateFulfillmentReturnResult(_ResponseModel):
@@ -929,48 +1027,74 @@ class CreateFulfillmentReturnResponse(_ResponseModel):
 class Fee(_ResponseModel):
     """Fee type and cost."""
 
-    name: _OpenEnum[FeeName]
-    """The type of fee."""
+    name: _OpenEnum[FeeName] | None = None
+    """The type of fee.
 
-    amount: Money
-    """The amount of the fee."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    amount: Money | None = None
+    """The amount of the fee.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class FulfillmentOrder(_ResponseModel):
     """General information about a fulfillment order, including its status."""
 
-    seller_fulfillment_order_id: str = _Field(validation_alias="sellerFulfillmentOrderId", serialization_alias="sellerFulfillmentOrderId")
-    """The fulfillment order identifier submitted with the `createFulfillmentOrder` operation."""
+    seller_fulfillment_order_id: str | None = _Field(default=None, validation_alias="sellerFulfillmentOrderId", serialization_alias="sellerFulfillmentOrderId")
+    """The fulfillment order identifier submitted with the `createFulfillmentOrder` operation.
 
-    marketplace_id: str = _Field(validation_alias="marketplaceId", serialization_alias="marketplaceId")
-    """The identifier for the marketplace the fulfillment order is placed against."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    displayable_order_id: str = _Field(validation_alias="displayableOrderId", serialization_alias="displayableOrderId")
+    marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
+    """The identifier for the marketplace the fulfillment order is placed against.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    displayable_order_id: str | None = _Field(default=None, validation_alias="displayableOrderId", serialization_alias="displayableOrderId")
     """A fulfillment order identifier submitted with the `createFulfillmentOrder` operation. Displays as the order identifier in recipient-facing materials
     such as the packing slip.
+
+    Required in the model; None when an answer leaves it out.
     """
 
-    displayable_order_date: _dt.datetime = _Field(validation_alias="displayableOrderDate", serialization_alias="displayableOrderDate")
+    displayable_order_date: _dt.datetime | None = _Field(default=None, validation_alias="displayableOrderDate", serialization_alias="displayableOrderDate")
     """A date and time submitted with the `createFulfillmentOrder` operation. Displays as the order date in recipient-facing materials such as the packing
     slip.
+
+    Required in the model; None when an answer leaves it out.
     """
 
-    displayable_order_comment: str = _Field(validation_alias="displayableOrderComment", serialization_alias="displayableOrderComment")
-    """A text block submitted with the `createFulfillmentOrder` operation. Displays in recipient-facing materials such as the packing slip."""
+    displayable_order_comment: str | None = _Field(default=None, validation_alias="displayableOrderComment", serialization_alias="displayableOrderComment")
+    """A text block submitted with the `createFulfillmentOrder` operation. Displays in recipient-facing materials such as the packing slip.
 
-    shipping_speed_category: _OpenEnum[ShippingSpeedCategory] = _Field(validation_alias="shippingSpeedCategory", serialization_alias="shippingSpeedCategory")
+    Required in the model; None when an answer leaves it out.
+    """
+
+    shipping_speed_category: _OpenEnum[ShippingSpeedCategory] | None = _Field(
+        default=None, validation_alias="shippingSpeedCategory", serialization_alias="shippingSpeedCategory"
+    )
     """The shipping method used for the fulfillment order. When this value is `ScheduledDelivery`, choose `Ship` for the `fulfillmentAction`. `Hold` is not
     a valid `fulfillmentAction` value when the `shippingSpeedCategory` value is `ScheduledDelivery`.
     Note: Shipping method service level agreements vary by marketplace. Sellers should refer to the [Seller
     Central](https://developer-docs.amazon.com/sp-api/docs/seller-central-urls) website in their marketplace for shipping method service level
     agreements and fulfillment fees.
+
+    Required in the model; None when an answer leaves it out.
     """
 
     delivery_window: DeliveryWindow | None = _Field(default=None, validation_alias="deliveryWindow", serialization_alias="deliveryWindow")
     """The time range within which a Scheduled Delivery fulfillment order should be delivered. This is only available in the JP marketplace."""
 
-    destination_address: Address = _Field(validation_alias="destinationAddress", serialization_alias="destinationAddress")
-    """The destination address submitted with the `createFulfillmentOrder` operation."""
+    destination_address: Address | None = _Field(default=None, validation_alias="destinationAddress", serialization_alias="destinationAddress")
+    """The destination address submitted with the `createFulfillmentOrder` operation.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     fulfillment_action: _OpenEnum[FulfillmentAction] | None = _Field(
         default=None, validation_alias="fulfillmentAction", serialization_alias="fulfillmentAction"
@@ -985,16 +1109,25 @@ class FulfillmentOrder(_ResponseModel):
     cod_settings: CODSettings | None = _Field(default=None, validation_alias="codSettings", serialization_alias="codSettings")
     """The COD (Cash On Delivery) charges that you associate with a COD fulfillment order."""
 
-    received_date: _dt.datetime = _Field(validation_alias="receivedDate", serialization_alias="receivedDate")
-    """The date and time that the fulfillment order was received by an Amazon fulfillment center."""
+    received_date: _dt.datetime | None = _Field(default=None, validation_alias="receivedDate", serialization_alias="receivedDate")
+    """The date and time that the fulfillment order was received by an Amazon fulfillment center.
 
-    fulfillment_order_status: _OpenEnum[FulfillmentOrderStatus] = _Field(
-        validation_alias="fulfillmentOrderStatus", serialization_alias="fulfillmentOrderStatus"
+    Required in the model; None when an answer leaves it out.
+    """
+
+    fulfillment_order_status: _OpenEnum[FulfillmentOrderStatus] | None = _Field(
+        default=None, validation_alias="fulfillmentOrderStatus", serialization_alias="fulfillmentOrderStatus"
     )
-    """The current status of the fulfillment order."""
+    """The current status of the fulfillment order.
 
-    status_updated_date: _dt.datetime = _Field(validation_alias="statusUpdatedDate", serialization_alias="statusUpdatedDate")
-    """The date and time that the status of the fulfillment order last changed, in ISO 8601 date time format."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    status_updated_date: _dt.datetime | None = _Field(default=None, validation_alias="statusUpdatedDate", serialization_alias="statusUpdatedDate")
+    """The date and time that the status of the fulfillment order last changed, in ISO 8601 date time format.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     notification_emails: list[str] | None = _Field(default=None, validation_alias="notificationEmails", serialization_alias="notificationEmails")
     """A list of email addresses that the seller provides that are used by Amazon to send ship-complete notifications to recipients on behalf of the
@@ -1008,14 +1141,25 @@ class FulfillmentOrder(_ResponseModel):
 class FulfillmentOrderItem(_ResponseModel):
     """Item information for a fulfillment order."""
 
-    seller_sku: str = _Field(validation_alias="sellerSku", serialization_alias="sellerSku")
-    """The seller SKU of the item."""
+    seller_sku: str | None = _Field(default=None, validation_alias="sellerSku", serialization_alias="sellerSku")
+    """The seller SKU of the item.
 
-    seller_fulfillment_order_item_id: str = _Field(validation_alias="sellerFulfillmentOrderItemId", serialization_alias="sellerFulfillmentOrderItemId")
-    """A fulfillment order item identifier submitted with a call to the `createFulfillmentOrder` operation."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    quantity: int
-    """The item quantity."""
+    seller_fulfillment_order_item_id: str | None = _Field(
+        default=None, validation_alias="sellerFulfillmentOrderItemId", serialization_alias="sellerFulfillmentOrderItemId"
+    )
+    """A fulfillment order item identifier submitted with a call to the `createFulfillmentOrder` operation.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    quantity: int | None = None
+    """The item quantity.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     gift_message: str | None = _Field(default=None, validation_alias="giftMessage", serialization_alias="giftMessage")
     """A message to the gift recipient, if applicable."""
@@ -1029,11 +1173,17 @@ class FulfillmentOrderItem(_ResponseModel):
     order_item_disposition: str | None = _Field(default=None, validation_alias="orderItemDisposition", serialization_alias="orderItemDisposition")
     """Indicates whether the item is sellable or unsellable."""
 
-    cancelled_quantity: int = _Field(validation_alias="cancelledQuantity", serialization_alias="cancelledQuantity")
-    """The item quantity that was cancelled by the seller."""
+    cancelled_quantity: int | None = _Field(default=None, validation_alias="cancelledQuantity", serialization_alias="cancelledQuantity")
+    """The item quantity that was cancelled by the seller.
 
-    unfulfillable_quantity: int = _Field(validation_alias="unfulfillableQuantity", serialization_alias="unfulfillableQuantity")
-    """The item quantity that is unfulfillable."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    unfulfillable_quantity: int | None = _Field(default=None, validation_alias="unfulfillableQuantity", serialization_alias="unfulfillableQuantity")
+    """The item quantity that is unfulfillable.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     estimated_ship_date: _dt.datetime | None = _Field(default=None, validation_alias="estimatedShipDate", serialization_alias="estimatedShipDate")
     """The estimated date and time that the item quantity is scheduled to ship from the fulfillment center. Note that this value can change over time. If
@@ -1058,34 +1208,57 @@ class FulfillmentOrderItem(_ResponseModel):
 class ScheduledDeliveryInfo(_ResponseModel):
     """Delivery information for a scheduled delivery. This is only available in the JP marketplace."""
 
-    delivery_time_zone: str = _Field(validation_alias="deliveryTimeZone", serialization_alias="deliveryTimeZone")
-    """The time zone of the destination address for the fulfillment order preview. Must be an IANA time zone name. Example: Asia/Tokyo."""
+    delivery_time_zone: str | None = _Field(default=None, validation_alias="deliveryTimeZone", serialization_alias="deliveryTimeZone")
+    """The time zone of the destination address for the fulfillment order preview. Must be an IANA time zone name. Example: Asia/Tokyo.
 
-    delivery_windows: list[DeliveryWindow] = _Field(validation_alias="deliveryWindows", serialization_alias="deliveryWindows")
-    """An array of time ranges that are available for scheduled delivery."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    delivery_windows: list[DeliveryWindow] | None = _Field(default=None, validation_alias="deliveryWindows", serialization_alias="deliveryWindows")
+    """An array of time ranges that are available for scheduled delivery.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Weight(_ResponseModel):
     """The weight."""
 
-    unit: _OpenEnum[WeightUnit]
-    """The unit of weight."""
+    unit: _OpenEnum[WeightUnit] | None = None
+    """The unit of weight.
 
-    value: str
-    """The weight value."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    value: str | None = None
+    """The weight value.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class FulfillmentPreviewItem(_ResponseModel):
     """Item information for a shipment in a fulfillment order preview."""
 
-    seller_sku: str = _Field(validation_alias="sellerSku", serialization_alias="sellerSku")
-    """The seller SKU of the item."""
+    seller_sku: str | None = _Field(default=None, validation_alias="sellerSku", serialization_alias="sellerSku")
+    """The seller SKU of the item.
 
-    quantity: int
-    """The item quantity."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    seller_fulfillment_order_item_id: str = _Field(validation_alias="sellerFulfillmentOrderItemId", serialization_alias="sellerFulfillmentOrderItemId")
-    """A fulfillment order item identifier that the seller created with a call to the `createFulfillmentOrder` operation."""
+    quantity: int | None = None
+    """The item quantity.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    seller_fulfillment_order_item_id: str | None = _Field(
+        default=None, validation_alias="sellerFulfillmentOrderItemId", serialization_alias="sellerFulfillmentOrderItemId"
+    )
+    """A fulfillment order item identifier that the seller created with a call to the `createFulfillmentOrder` operation.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     estimated_shipping_weight: Weight | None = _Field(default=None, validation_alias="estimatedShippingWeight", serialization_alias="estimatedShippingWeight")
     """The estimated shipping weight of the item quantity for a single item, as identified by `sellerSku`, in a shipment."""
@@ -1114,21 +1287,37 @@ class FulfillmentPreviewShipment(_ResponseModel):
     shipping_notes: list[str] | None = _Field(default=None, validation_alias="shippingNotes", serialization_alias="shippingNotes")
     """Provides additional insight into the shipment timeline when exact delivery dates are not able to be precomputed."""
 
-    fulfillment_preview_items: list[FulfillmentPreviewItem] = _Field(validation_alias="fulfillmentPreviewItems", serialization_alias="fulfillmentPreviewItems")
-    """Information about the items in the shipment."""
+    fulfillment_preview_items: list[FulfillmentPreviewItem] | None = _Field(
+        default=None, validation_alias="fulfillmentPreviewItems", serialization_alias="fulfillmentPreviewItems"
+    )
+    """Information about the items in the shipment.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class UnfulfillablePreviewItem(_ResponseModel):
     """Information about unfulfillable items in a fulfillment order preview."""
 
-    seller_sku: str = _Field(validation_alias="sellerSku", serialization_alias="sellerSku")
-    """The seller SKU of the item."""
+    seller_sku: str | None = _Field(default=None, validation_alias="sellerSku", serialization_alias="sellerSku")
+    """The seller SKU of the item.
 
-    quantity: int
-    """The item quantity."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    seller_fulfillment_order_item_id: str = _Field(validation_alias="sellerFulfillmentOrderItemId", serialization_alias="sellerFulfillmentOrderItemId")
-    """A fulfillment order item identifier created with a call to the `getFulfillmentPreview` operation."""
+    quantity: int | None = None
+    """The item quantity.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    seller_fulfillment_order_item_id: str | None = _Field(
+        default=None, validation_alias="sellerFulfillmentOrderItemId", serialization_alias="sellerFulfillmentOrderItemId"
+    )
+    """A fulfillment order item identifier created with a call to the `getFulfillmentPreview` operation.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     item_unfulfillable_reasons: list[str] | None = _Field(
         default=None, validation_alias="itemUnfulfillableReasons", serialization_alias="itemUnfulfillableReasons"
@@ -1139,12 +1328,16 @@ class UnfulfillablePreviewItem(_ResponseModel):
 class FulfillmentPreview(_ResponseModel):
     """Information about a fulfillment order preview, including delivery and fee information based on shipping method."""
 
-    shipping_speed_category: _OpenEnum[ShippingSpeedCategory] = _Field(validation_alias="shippingSpeedCategory", serialization_alias="shippingSpeedCategory")
+    shipping_speed_category: _OpenEnum[ShippingSpeedCategory] | None = _Field(
+        default=None, validation_alias="shippingSpeedCategory", serialization_alias="shippingSpeedCategory"
+    )
     """The shipping method used for the fulfillment order. When this value is `ScheduledDelivery`, choose `Ship` for the `fulfillmentAction`. `Hold` is not
     a valid `fulfillmentAction` value when the `shippingSpeedCategory` value is `ScheduledDelivery`.
     Note: Shipping method service level agreements vary by marketplace. Sellers should refer to the [Seller
     Central](https://developer-docs.amazon.com/sp-api/docs/seller-central-urls) website in their marketplace for shipping method service level
     agreements and fulfillment fees.
+
+    Required in the model; None when an answer leaves it out.
     """
 
     scheduled_delivery_info: ScheduledDeliveryInfo | None = _Field(
@@ -1152,11 +1345,17 @@ class FulfillmentPreview(_ResponseModel):
     )
     """Delivery information for a scheduled delivery. This is only available in the JP marketplace."""
 
-    is_fulfillable: bool = _Field(validation_alias="isFulfillable", serialization_alias="isFulfillable")
-    """When true, this fulfillment order preview is fulfillable."""
+    is_fulfillable: bool | None = _Field(default=None, validation_alias="isFulfillable", serialization_alias="isFulfillable")
+    """When true, this fulfillment order preview is fulfillable.
 
-    is_cod_capable: bool = _Field(validation_alias="isCODCapable", serialization_alias="isCODCapable")
-    """When true, this fulfillment order preview is for COD (Cash On Delivery)."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    is_cod_capable: bool | None = _Field(default=None, validation_alias="isCODCapable", serialization_alias="isCODCapable")
+    """When true, this fulfillment order preview is for COD (Cash On Delivery).
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     estimated_shipping_weight: Weight | None = _Field(default=None, validation_alias="estimatedShippingWeight", serialization_alias="estimatedShippingWeight")
     """Estimated shipping weight for this fulfillment order preview."""
@@ -1185,8 +1384,11 @@ class FulfillmentPreview(_ResponseModel):
     `InvalidDestinationAddress`
     """
 
-    marketplace_id: str = _Field(validation_alias="marketplaceId", serialization_alias="marketplaceId")
-    """The marketplace the fulfillment order is placed against."""
+    marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
+    """The marketplace the fulfillment order is placed against.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     feature_constraints: list[FeatureSettings] | None = _Field(default=None, validation_alias="featureConstraints", serialization_alias="featureConstraints")
     """A list of features and their fulfillment policies to apply to the order."""
@@ -1195,14 +1397,25 @@ class FulfillmentPreview(_ResponseModel):
 class FulfillmentShipmentItem(_ResponseModel):
     """Item information for a shipment in a fulfillment order."""
 
-    seller_sku: str = _Field(validation_alias="sellerSku", serialization_alias="sellerSku")
-    """The seller SKU of the item."""
+    seller_sku: str | None = _Field(default=None, validation_alias="sellerSku", serialization_alias="sellerSku")
+    """The seller SKU of the item.
 
-    seller_fulfillment_order_item_id: str = _Field(validation_alias="sellerFulfillmentOrderItemId", serialization_alias="sellerFulfillmentOrderItemId")
-    """The fulfillment order item identifier that the seller created and submitted with a call to the `createFulfillmentOrder` operation."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    quantity: int
-    """The item quantity."""
+    seller_fulfillment_order_item_id: str | None = _Field(
+        default=None, validation_alias="sellerFulfillmentOrderItemId", serialization_alias="sellerFulfillmentOrderItemId"
+    )
+    """The fulfillment order item identifier that the seller created and submitted with a call to the `createFulfillmentOrder` operation.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    quantity: int | None = None
+    """The item quantity.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     package_number: int | None = _Field(default=None, validation_alias="packageNumber", serialization_alias="packageNumber")
     """An identifier for the package that contains the item quantity."""
@@ -1227,8 +1440,11 @@ class LockerDetails(_ResponseModel):
 class DeliveryDocument(_ResponseModel):
     """A delivery document for a package."""
 
-    document_type: str = _Field(validation_alias="documentType", serialization_alias="documentType")
-    """The delivery document type. The only possible value is `DELIVERY_IMAGE`."""
+    document_type: str | None = _Field(default=None, validation_alias="documentType", serialization_alias="documentType")
+    """The delivery document type. The only possible value is `DELIVERY_IMAGE`.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     url: str | None = None
     """A URL that is valid for one hour to download the document. In case of URL expiry, call the API again to get a new url. The URL will have a
@@ -1251,11 +1467,17 @@ class DeliveryInformation(_ResponseModel):
 class FulfillmentShipmentPackage(_ResponseModel):
     """Package information for a shipment in a fulfillment order."""
 
-    package_number: int = _Field(validation_alias="packageNumber", serialization_alias="packageNumber")
-    """Identifies a package in a shipment."""
+    package_number: int | None = _Field(default=None, validation_alias="packageNumber", serialization_alias="packageNumber")
+    """Identifies a package in a shipment.
 
-    carrier_code: str = _Field(validation_alias="carrierCode", serialization_alias="carrierCode")
-    """Identifies the carrier who will deliver the shipment to the recipient."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    carrier_code: str | None = _Field(default=None, validation_alias="carrierCode", serialization_alias="carrierCode")
+    """Identifies the carrier who will deliver the shipment to the recipient.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     tracking_number: str | None = _Field(default=None, validation_alias="trackingNumber", serialization_alias="trackingNumber")
     """The tracking number, if provided, can be used to obtain tracking and delivery information."""
@@ -1278,16 +1500,25 @@ class FulfillmentShipmentPackage(_ResponseModel):
 class FulfillmentShipment(_ResponseModel):
     """Delivery and item information for a shipment in a fulfillment order."""
 
-    amazon_shipment_id: str = _Field(validation_alias="amazonShipmentId", serialization_alias="amazonShipmentId")
-    """A shipment identifier assigned by Amazon."""
+    amazon_shipment_id: str | None = _Field(default=None, validation_alias="amazonShipmentId", serialization_alias="amazonShipmentId")
+    """A shipment identifier assigned by Amazon.
 
-    fulfillment_center_id: str = _Field(validation_alias="fulfillmentCenterId", serialization_alias="fulfillmentCenterId")
-    """An identifier for the fulfillment center from which the shipment is sent."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    fulfillment_shipment_status: _OpenEnum[FulfillmentShipmentFulfillmentShipmentStatus] = _Field(
-        validation_alias="fulfillmentShipmentStatus", serialization_alias="fulfillmentShipmentStatus"
+    fulfillment_center_id: str | None = _Field(default=None, validation_alias="fulfillmentCenterId", serialization_alias="fulfillmentCenterId")
+    """An identifier for the fulfillment center from which the shipment is sent.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    fulfillment_shipment_status: _OpenEnum[FulfillmentShipmentFulfillmentShipmentStatus] | None = _Field(
+        default=None, validation_alias="fulfillmentShipmentStatus", serialization_alias="fulfillmentShipmentStatus"
     )
-    """The current status of the shipment."""
+    """The current status of the shipment.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     shipping_date: _dt.datetime | None = _Field(default=None, validation_alias="shippingDate", serialization_alias="shippingDate")
     """The meaning of the `shippingDate` value depends on the current status of the shipment. If the current value of FulfillmentShipmentStatus is:
@@ -1310,8 +1541,13 @@ class FulfillmentShipment(_ResponseModel):
     shipping_notes: list[str] | None = _Field(default=None, validation_alias="shippingNotes", serialization_alias="shippingNotes")
     """Provides additional insight into shipment timeline. Primarily used to communicate that actual delivery dates aren't available."""
 
-    fulfillment_shipment_item: list[FulfillmentShipmentItem] = _Field(validation_alias="fulfillmentShipmentItem", serialization_alias="fulfillmentShipmentItem")
-    """An array of fulfillment shipment item information."""
+    fulfillment_shipment_item: list[FulfillmentShipmentItem] | None = _Field(
+        default=None, validation_alias="fulfillmentShipmentItem", serialization_alias="fulfillmentShipmentItem"
+    )
+    """An array of fulfillment shipment item information.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     fulfillment_shipment_package: list[FulfillmentShipmentPackage] | None = _Field(
         default=None, validation_alias="fulfillmentShipmentPackage", serialization_alias="fulfillmentShipmentPackage"
@@ -1322,22 +1558,38 @@ class FulfillmentShipment(_ResponseModel):
 class GetFulfillmentOrderResult(_ResponseModel):
     """The request for the `getFulfillmentOrder` operation."""
 
-    fulfillment_order: FulfillmentOrder = _Field(validation_alias="fulfillmentOrder", serialization_alias="fulfillmentOrder")
-    """General information about a fulfillment order, including its status."""
+    fulfillment_order: FulfillmentOrder | None = _Field(default=None, validation_alias="fulfillmentOrder", serialization_alias="fulfillmentOrder")
+    """General information about a fulfillment order, including its status.
 
-    fulfillment_order_items: list[FulfillmentOrderItem] = _Field(validation_alias="fulfillmentOrderItems", serialization_alias="fulfillmentOrderItems")
-    """An array of fulfillment order item information."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    fulfillment_order_items: list[FulfillmentOrderItem] | None = _Field(
+        default=None, validation_alias="fulfillmentOrderItems", serialization_alias="fulfillmentOrderItems"
+    )
+    """An array of fulfillment order item information.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     fulfillment_shipments: list[FulfillmentShipment] | None = _Field(
         default=None, validation_alias="fulfillmentShipments", serialization_alias="fulfillmentShipments"
     )
     """An array of fulfillment shipment information."""
 
-    return_items: list[ReturnItem] = _Field(validation_alias="returnItems", serialization_alias="returnItems")
-    """An array of items that Amazon accepted for return. Returns empty if no items were accepted for return."""
+    return_items: list[ReturnItem] | None = _Field(default=None, validation_alias="returnItems", serialization_alias="returnItems")
+    """An array of items that Amazon accepted for return. Returns empty if no items were accepted for return.
 
-    return_authorizations: list[ReturnAuthorization] = _Field(validation_alias="returnAuthorizations", serialization_alias="returnAuthorizations")
-    """An array of return authorization information."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    return_authorizations: list[ReturnAuthorization] | None = _Field(
+        default=None, validation_alias="returnAuthorizations", serialization_alias="returnAuthorizations"
+    )
+    """An array of return authorization information.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     payment_information: list[PaymentInformation] | None = _Field(default=None, validation_alias="paymentInformation", serialization_alias="paymentInformation")
     """An array of various payment attributes related to this fulfillment order."""
@@ -1533,11 +1785,17 @@ class GetDeliveryOffersRequest(_RequestModel):
 class DateRange(_ResponseModel):
     """The time range within which something (for example, a delivery) will occur."""
 
-    earliest: _dt.datetime
-    """The earliest point in a date range."""
+    earliest: _dt.datetime | None = None
+    """The earliest point in a date range.
 
-    latest: _dt.datetime
-    """The latest point in a date range."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    latest: _dt.datetime | None = None
+    """The latest point in a date range.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class DeliveryMessage(_ResponseModel):
@@ -1610,11 +1868,17 @@ class ListAllFulfillmentOrdersResponse(_ResponseModel):
 class ReasonCodeDetails(_ResponseModel):
     """A return reason code, a description, and an optional description translation."""
 
-    return_reason_code: str = _Field(validation_alias="returnReasonCode", serialization_alias="returnReasonCode")
-    """A code that indicates a valid return reason."""
+    return_reason_code: str | None = _Field(default=None, validation_alias="returnReasonCode", serialization_alias="returnReasonCode")
+    """A code that indicates a valid return reason.
 
-    description: str
-    """A human readable description of the return reason code."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    description: str | None = None
+    """A human readable description of the return reason code.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     translated_description: str | None = _Field(default=None, validation_alias="translatedDescription", serialization_alias="translatedDescription")
     """A translation of the description. The translation is in the language specified in the `language` request parameter."""
@@ -1640,37 +1904,61 @@ class ListReturnReasonCodesResponse(_ResponseModel):
 class TrackingAddress(_ResponseModel):
     """Address information for tracking the package."""
 
-    city: str
-    """The city."""
+    city: str | None = None
+    """The city.
 
-    state: str
-    """The state."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    country: str
-    """The country."""
+    state: str | None = None
+    """The state.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    country: str | None = None
+    """The country.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class TrackingEvent(_ResponseModel):
     """Information for tracking package deliveries."""
 
-    event_date: _dt.datetime = _Field(validation_alias="eventDate", serialization_alias="eventDate")
-    """The date and time that the delivery event took place, in ISO 8601 date time format."""
+    event_date: _dt.datetime | None = _Field(default=None, validation_alias="eventDate", serialization_alias="eventDate")
+    """The date and time that the delivery event took place, in ISO 8601 date time format.
 
-    event_address: TrackingAddress = _Field(validation_alias="eventAddress", serialization_alias="eventAddress")
-    """The city where the delivery event took place."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    event_code: _OpenEnum[EventCode] = _Field(validation_alias="eventCode", serialization_alias="eventCode")
-    """The event code for the delivery event."""
+    event_address: TrackingAddress | None = _Field(default=None, validation_alias="eventAddress", serialization_alias="eventAddress")
+    """The city where the delivery event took place.
 
-    event_description: str = _Field(validation_alias="eventDescription", serialization_alias="eventDescription")
-    """A description for the corresponding event code."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    event_code: _OpenEnum[EventCode] | None = _Field(default=None, validation_alias="eventCode", serialization_alias="eventCode")
+    """The event code for the delivery event.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    event_description: str | None = _Field(default=None, validation_alias="eventDescription", serialization_alias="eventDescription")
+    """A description for the corresponding event code.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class PackageTrackingDetails(_ResponseModel):
     """Tracking details of package"""
 
-    package_number: int = _Field(validation_alias="packageNumber", serialization_alias="packageNumber")
-    """The package identifier."""
+    package_number: int | None = _Field(default=None, validation_alias="packageNumber", serialization_alias="packageNumber")
+    """The package identifier.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     tracking_number: str | None = _Field(default=None, validation_alias="trackingNumber", serialization_alias="trackingNumber")
     """The tracking number for the package."""
@@ -1859,11 +2147,17 @@ class FeatureSku(_ResponseModel):
 class GetFeatureInventoryResult(_ResponseModel):
     """The payload for the `getEligibleInventory` operation."""
 
-    marketplace_id: str = _Field(validation_alias="marketplaceId", serialization_alias="marketplaceId")
-    """The requested marketplace."""
+    marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
+    """The requested marketplace.
 
-    feature_name: str = _Field(validation_alias="featureName", serialization_alias="featureName")
-    """The name of the feature."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    feature_name: str | None = _Field(default=None, validation_alias="featureName", serialization_alias="featureName")
+    """The name of the feature.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     next_token: str | None = _Field(default=None, validation_alias="nextToken", serialization_alias="nextToken")
     """When present and not empty, pass this string token in the next request to return the next response page."""
@@ -1885,11 +2179,17 @@ class GetFeatureInventoryResponse(_ResponseModel):
 class Feature(_ResponseModel):
     """A Multi-Channel Fulfillment feature."""
 
-    feature_name: str = _Field(validation_alias="featureName", serialization_alias="featureName")
-    """The feature name."""
+    feature_name: str | None = _Field(default=None, validation_alias="featureName", serialization_alias="featureName")
+    """The feature name.
 
-    feature_description: str = _Field(validation_alias="featureDescription", serialization_alias="featureDescription")
-    """The feature description."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    feature_description: str | None = _Field(default=None, validation_alias="featureDescription", serialization_alias="featureDescription")
+    """The feature description.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     seller_eligible: bool | None = _Field(default=None, validation_alias="sellerEligible", serialization_alias="sellerEligible")
     """When true, indicates that the seller is eligible to use the feature."""
@@ -1898,8 +2198,11 @@ class Feature(_ResponseModel):
 class GetFeaturesResult(_ResponseModel):
     """The payload for the `getFeatures` operation."""
 
-    features: list[Feature]
-    """An array of features."""
+    features: list[Feature] | None = None
+    """An array of features.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class GetFeaturesResponse(_ResponseModel):
@@ -1915,14 +2218,23 @@ class GetFeaturesResponse(_ResponseModel):
 class GetFeatureSkuResult(_ResponseModel):
     """The payload for the `getFeatureSKU` operation."""
 
-    marketplace_id: str = _Field(validation_alias="marketplaceId", serialization_alias="marketplaceId")
-    """The requested marketplace."""
+    marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
+    """The requested marketplace.
 
-    feature_name: str = _Field(validation_alias="featureName", serialization_alias="featureName")
-    """The name of the feature."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    is_eligible: bool = _Field(validation_alias="isEligible", serialization_alias="isEligible")
-    """When true, the seller SKU is eligible for the requested feature."""
+    feature_name: str | None = _Field(default=None, validation_alias="featureName", serialization_alias="featureName")
+    """The name of the feature.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    is_eligible: bool | None = _Field(default=None, validation_alias="isEligible", serialization_alias="isEligible")
+    """When true, the seller SKU is eligible for the requested feature.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     ineligible_reasons: list[str] | None = _Field(default=None, validation_alias="ineligibleReasons", serialization_alias="ineligibleReasons")
     """A list of one or more reasons that the seller SKU is ineligible for the feature.

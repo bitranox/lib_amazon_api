@@ -31,8 +31,11 @@ __all__ = [
 class LinkObject(_ResponseModel):
     """A Link object."""
 
-    href: str
-    """A URI for this object."""
+    href: str | None = None
+    """A URI for this object.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     name: str | None = None
     """An identifier for this object."""
@@ -41,44 +44,66 @@ class LinkObject(_ResponseModel):
 class SolicitationsAction(_ResponseModel):
     """A simple object containing the name of the template."""
 
-    name: str
+    name: str | None = None
+    """Required in the model; None when an answer leaves it out."""
 
 
 class GetSolicitationActionsForOrderResponseLinks(_ResponseModel):
     """The GetSolicitationActionsForOrderResponseLinks object."""
 
-    self_: LinkObject = _Field(validation_alias="self", serialization_alias="self")
-    """A Link object."""
+    self_: LinkObject | None = _Field(default=None, validation_alias="self", serialization_alias="self")
+    """A Link object.
 
-    actions: list[LinkObject]
-    """Eligible actions for the specified amazonOrderId."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    actions: list[LinkObject] | None = None
+    """Eligible actions for the specified amazonOrderId.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class GetSolicitationActionResponseLinks(_ResponseModel):
     """The GetSolicitationActionResponseLinks object."""
 
-    self_: LinkObject = _Field(validation_alias="self", serialization_alias="self")
-    """A Link object."""
+    self_: LinkObject | None = _Field(default=None, validation_alias="self", serialization_alias="self")
+    """A Link object.
 
-    schema_: LinkObject = _Field(validation_alias="schema", serialization_alias="schema")
-    """A Link object."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    schema_: LinkObject | None = _Field(default=None, validation_alias="schema", serialization_alias="schema")
+    """A Link object.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class GetSchemaResponseLinks(_ResponseModel):
     """The GetSchemaResponseLinks object."""
 
-    self_: LinkObject = _Field(validation_alias="self", serialization_alias="self")
-    """A Link object."""
+    self_: LinkObject | None = _Field(default=None, validation_alias="self", serialization_alias="self")
+    """A Link object.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
-    code: str
-    """An error code that identifies the type of error that occurred."""
+    code: str | None = None
+    """An error code that identifies the type of error that occurred.
 
-    message: str
-    """A message that describes the error condition."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    message: str | None = None
+    """A message that describes the error condition.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     details: str | None = None
     """Additional details that can help the caller understand or fix the issue."""
@@ -123,7 +148,8 @@ class GetSolicitationActionResponse(_ResponseModel):
 class GetSolicitationActionsForOrderResponseEmbedded(_ResponseModel):
     """The GetSolicitationActionsForOrderResponseEmbedded object."""
 
-    actions: list[GetSolicitationActionResponse]
+    actions: list[GetSolicitationActionResponse] | None = None
+    """Required in the model; None when an answer leaves it out."""
 
 
 class GetSolicitationActionsForOrderResponse(_ResponseModel):

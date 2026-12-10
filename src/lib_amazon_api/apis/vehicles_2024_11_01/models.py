@@ -81,11 +81,17 @@ class Pagination(_ResponseModel):
 class EngineOutput(_ResponseModel):
     """Engine power output of vehicle."""
 
-    value: float
-    """Engine power value in specified unit."""
+    value: float | None = None
+    """Engine power value in specified unit.
 
-    unit: _OpenEnum[EngineOutputUnit]
-    """Unit for measuring engine power."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    unit: _OpenEnum[EngineOutputUnit] | None = None
+    """Unit for measuring engine power.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class MonthAndYear(_ResponseModel):
@@ -101,21 +107,33 @@ class MonthAndYear(_ResponseModel):
 class VehicleIdentifiers(_ResponseModel):
     """Combination of vehicle standard and id that can uniquely identify a vehicle from Amazon's catalog."""
 
-    standard: _OpenEnum[VehicleStandard]
-    """Vehicle standard used to uniquely identify a vehicle."""
+    standard: _OpenEnum[VehicleStandard] | None = None
+    """Vehicle standard used to uniquely identify a vehicle.
 
-    value: str
-    """Id that can uniquely identify a vehicle based the vehicle identification standard."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    value: str | None = None
+    """Id that can uniquely identify a vehicle based the vehicle identification standard.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Vehicle(_ResponseModel):
     """Combinations of attributes and unique identifier that represents a vehicle in vehicle list."""
 
-    make: str
-    """Vehicle Brand."""
+    make: str | None = None
+    """Vehicle Brand.
 
-    model: str
-    """Specific model of a vehicle."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    model: str | None = None
+    """Specific model of a vehicle.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     variant_name: str | None = _Field(default=None, validation_alias="variantName", serialization_alias="variantName")
     """Name of the vehicle variant."""
@@ -146,8 +164,11 @@ class Vehicle(_ResponseModel):
     status: _OpenEnum[VehicleStatusInCatalog] | None = None
     """Denotes if the vehicle is active or deleted from Amazon's catalog."""
 
-    identifiers: list[VehicleIdentifiers]
-    """Identifiers that can be used to identify the vehicle uniquely"""
+    identifiers: list[VehicleIdentifiers] | None = None
+    """Identifiers that can be used to identify the vehicle uniquely
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class VehiclesResponse(_ResponseModel):
@@ -156,18 +177,27 @@ class VehiclesResponse(_ResponseModel):
     pagination: Pagination | None = None
     """If available, the `nextToken` and/or `previousToken` values required to return paginated results."""
 
-    vehicles: list[Vehicle]
-    """List of vehicles from Amazon's catalog."""
+    vehicles: list[Vehicle] | None = None
+    """List of vehicles from Amazon's catalog.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
-    code: str
-    """An error code that identifies the type of error that occurred."""
+    code: str | None = None
+    """An error code that identifies the type of error that occurred.
 
-    message: str
-    """A message that describes the error condition."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    message: str | None = None
+    """A message that describes the error condition.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     details: str | None = None
     """Additional details that can help the caller understand or fix the issue."""
@@ -176,8 +206,11 @@ class Error(_ResponseModel):
 class ErrorList(_ResponseModel):
     """A list of error responses returned when a request is unsuccessful."""
 
-    errors: list[Error]
-    """array of errors"""
+    errors: list[Error] | None = None
+    """array of errors
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 Year: _TypeAlias = float

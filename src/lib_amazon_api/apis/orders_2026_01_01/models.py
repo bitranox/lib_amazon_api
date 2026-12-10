@@ -324,13 +324,18 @@ class GetOrderIncludedData(str, _Enum):
 class Alias(_ResponseModel):
     """An alternative identifier that provides a different way to reference the same order."""
 
-    alias_id: str = _Field(validation_alias="aliasId", serialization_alias="aliasId")
-    """The alternative identifier value that can be used to reference this order."""
+    alias_id: str | None = _Field(default=None, validation_alias="aliasId", serialization_alias="aliasId")
+    """The alternative identifier value that can be used to reference this order.
 
-    alias_type: str = _Field(validation_alias="aliasType", serialization_alias="aliasType")
+    Required in the model; None when an answer leaves it out.
+    """
+
+    alias_type: str | None = _Field(default=None, validation_alias="aliasType", serialization_alias="aliasType")
     """The kind of alternative identifier this represents.
 
     **Possible values**: `SELLER_ORDER_ID`
+
+    Required in the model; None when an answer leaves it out.
     """
 
 
@@ -350,10 +355,12 @@ class AssociatedOrder(_ResponseModel):
 class SalesChannel(_ResponseModel):
     """Information about where the customer placed this order."""
 
-    channel_name: str = _Field(validation_alias="channelName", serialization_alias="channelName")
+    channel_name: str | None = _Field(default=None, validation_alias="channelName", serialization_alias="channelName")
     """The name of the sales platform or channel where the customer placed this order.
 
     **Possible values**: `AMAZON`, `NON_AMAZON`
+
+    Required in the model; None when an answer leaves it out.
     """
 
     marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
@@ -542,21 +549,29 @@ class Recipient(_ResponseModel):
 class Money(_ResponseModel):
     """An amount of money, including units in the form of currency."""
 
-    amount: str
-    """A decimal number with no loss of precision. Follows RFC 7159 for number representation."""
+    amount: str | None = None
+    """A decimal number with no loss of precision. Follows RFC 7159 for number representation.
 
-    currency_code: str = _Field(validation_alias="currencyCode", serialization_alias="currencyCode")
-    """The three-letter currency code that identifies the currency type, following ISO 4217 international standards."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    currency_code: str | None = _Field(default=None, validation_alias="currencyCode", serialization_alias="currencyCode")
+    """The three-letter currency code that identifies the currency type, following ISO 4217 international standards.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class OrderProceedsBreakdown(_ResponseModel):
     """An entry detailing proceeds information."""
 
-    type_: str = _Field(validation_alias="type", serialization_alias="type")
+    type_: str | None = _Field(default=None, validation_alias="type", serialization_alias="type")
     """The proceeds category.
 
     **Possible values**: `ITEM`, `SHIPPING`, `GIFT_WRAP`, `COD_FEE`, `TAX`, `DISCOUNT`, `DELIVERY_TIP`, `OTHER`. **Note:** `DELIVERY_TIP` is charged
     separately and not attributed to a specific item. The remaining categories are aggregated across all order items.
+
+    Required in the model; None when an answer leaves it out.
     """
 
     status: str | None = None
@@ -565,8 +580,11 @@ class OrderProceedsBreakdown(_ResponseModel):
     **Possible values**: `PENDING`, `FINALIZED`.
     """
 
-    subtotal: Money
-    """The monetary amount for the proceeds category."""
+    subtotal: Money | None = None
+    """The monetary amount for the proceeds category.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class OrderProceeds(_ResponseModel):
@@ -746,8 +764,13 @@ class PromiseCalculationInputs(_ResponseModel):
 class OrderFulfillment(_ResponseModel):
     """Information about how the order is being processed, packed, and shipped to the customer."""
 
-    fulfillment_status: _OpenEnum[FulfillmentStatus] = _Field(validation_alias="fulfillmentStatus", serialization_alias="fulfillmentStatus")
-    """The current status of the order in the fulfillment process, from pending to handover to carrier."""
+    fulfillment_status: _OpenEnum[FulfillmentStatus] | None = _Field(
+        default=None, validation_alias="fulfillmentStatus", serialization_alias="fulfillmentStatus"
+    )
+    """The current status of the order in the fulfillment process, from pending to handover to carrier.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     fulfilled_by: str | None = _Field(default=None, validation_alias="fulfilledBy", serialization_alias="fulfilledBy")
     """Specifies whether Amazon or the merchant is responsible for fulfilling this order.
@@ -783,11 +806,17 @@ class OrderFulfillment(_ResponseModel):
 class Measurement(_ResponseModel):
     """Specifies the unit of measure and quantity for items that are sold by weight, volume, length, or other measurements rather than simple count."""
 
-    unit: _OpenEnum[MeasurementUnit]
-    """The specific unit of measurement used to quantify this item."""
+    unit: _OpenEnum[MeasurementUnit] | None = None
+    """The specific unit of measurement used to quantify this item.
 
-    value: float
-    """The numerical quantity or amount being measured in the specified unit."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    value: float | None = None
+    """The numerical quantity or amount being measured in the specified unit.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class AssociatedOrderItem(_ResponseModel):
@@ -898,14 +927,19 @@ class ItemProceedsDetailedBreakdown(_ResponseModel):
 class ItemProceedsBreakdown(_ResponseModel):
     """Detailed proceeds breakdown for a specific order item."""
 
-    type_: str = _Field(validation_alias="type", serialization_alias="type")
+    type_: str | None = _Field(default=None, validation_alias="type", serialization_alias="type")
     """Category classification of the proceeds breakdown.
 
     **Possible values**: `ITEM`, `SHIPPING`, `GIFT_WRAP`, `COD_FEE`, `OTHER`, `TAX`, `DISCOUNT`
+
+    Required in the model; None when an answer leaves it out.
     """
 
-    subtotal: Money
-    """Monetary amount for the proceeds breakdown."""
+    subtotal: Money | None = None
+    """Monetary amount for the proceeds breakdown.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     detailed_breakdowns: list[ItemProceedsDetailedBreakdown] | None = _Field(
         default=None, validation_alias="detailedBreakdowns", serialization_alias="detailedBreakdowns"
@@ -1023,10 +1057,13 @@ class ItemSubstitutionOption(_ResponseModel):
 class ItemSubstitutionPreference(_ResponseModel):
     """Substitution preference for an order item when it becomes unavailable during fulfillment."""
 
-    substitution_type: _OpenEnum[ItemSubstitutionPreferenceSubstitutionType] = _Field(
-        validation_alias="substitutionType", serialization_alias="substitutionType"
+    substitution_type: _OpenEnum[ItemSubstitutionPreferenceSubstitutionType] | None = _Field(
+        default=None, validation_alias="substitutionType", serialization_alias="substitutionType"
     )
-    """Source and nature of the substitution preferences for this item."""
+    """Source and nature of the substitution preferences for this item.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     substitution_options: list[ItemSubstitutionOption] | None = _Field(
         default=None, validation_alias="substitutionOptions", serialization_alias="substitutionOptions"
@@ -1188,11 +1225,17 @@ class ItemTax(_ResponseModel):
 class OrderItem(_ResponseModel):
     """Information about a single product within an order."""
 
-    order_item_id: str = _Field(validation_alias="orderItemId", serialization_alias="orderItemId")
-    """A unique identifier for this specific item within the order."""
+    order_item_id: str | None = _Field(default=None, validation_alias="orderItemId", serialization_alias="orderItemId")
+    """A unique identifier for this specific item within the order.
 
-    quantity_ordered: int = _Field(validation_alias="quantityOrdered", serialization_alias="quantityOrdered")
-    """The number of units of this item that the customer ordered."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    quantity_ordered: int | None = _Field(default=None, validation_alias="quantityOrdered", serialization_alias="quantityOrdered")
+    """The number of units of this item that the customer ordered.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     measurement: Measurement | None = None
     """The unit of measure and value for items sold by weight, volume, or other measurements rather than simple count."""
@@ -1210,8 +1253,11 @@ class OrderItem(_ResponseModel):
     **Possible values**: `TRANSPARENCY`, `SUBSCRIBE_AND_SAVE`
     """
 
-    product: ItemProduct
-    """Information about the product being ordered."""
+    product: ItemProduct | None = None
+    """Information about the product being ordered.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     proceeds: ItemProceeds | None = None
     """The money that the seller receives from the sale of this specific item."""
@@ -1235,8 +1281,11 @@ class OrderItem(_ResponseModel):
 class PackageStatus(_ResponseModel):
     """Current status and detailed tracking information for a shipping package throughout the delivery process."""
 
-    status: _OpenEnum[PackageStatusStatus]
-    """Primary status classification of the package in the shipping workflow."""
+    status: _OpenEnum[PackageStatusStatus] | None = None
+    """Primary status classification of the package in the shipping workflow.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     detailed_status: str | None = _Field(default=None, validation_alias="detailedStatus", serialization_alias="detailedStatus")
     """Granular status information providing specific details about the package's current location and handling stage.
@@ -1299,11 +1348,17 @@ class MerchantAddress(_ResponseModel):
 class PackageItem(_ResponseModel):
     """Individual order item contained within a shipping package."""
 
-    order_item_id: str = _Field(validation_alias="orderItemId", serialization_alias="orderItemId")
-    """Unique identifier of the order item included in this package."""
+    order_item_id: str | None = _Field(default=None, validation_alias="orderItemId", serialization_alias="orderItemId")
+    """Unique identifier of the order item included in this package.
 
-    quantity: int
-    """Number of units of this item included in the package shipment."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    quantity: int | None = None
+    """Number of units of this item included in the package shipment.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     transparency_codes: list[str] | None = _Field(default=None, validation_alias="transparencyCodes", serialization_alias="transparencyCodes")
     """The transparency codes associated with this item for product authentication."""
@@ -1312,8 +1367,11 @@ class PackageItem(_ResponseModel):
 class OrderPackage(_ResponseModel):
     """Information about a physical shipping package, including tracking details. **Note:** Only available for merchant-fulfilled (FBM) orders."""
 
-    package_reference_id: str = _Field(validation_alias="packageReferenceId", serialization_alias="packageReferenceId")
-    """A unique identifier for this package within the context of the order."""
+    package_reference_id: str | None = _Field(default=None, validation_alias="packageReferenceId", serialization_alias="packageReferenceId")
+    """A unique identifier for this package within the context of the order.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     created_time: _dt.datetime | None = _Field(default=None, validation_alias="createdTime", serialization_alias="createdTime")
     """The exact time when this shipping package was created and prepared for shipment. In [ISO
@@ -1349,27 +1407,37 @@ class FulfillmentOrder(_ResponseModel):
     the order. **Note:** Only available for Easy Ship and Seller Flex.
     """
 
-    fulfillment_order_id: str = _Field(validation_alias="fulfillmentOrderId", serialization_alias="fulfillmentOrderId")
+    fulfillment_order_id: str | None = _Field(default=None, validation_alias="fulfillmentOrderId", serialization_alias="fulfillmentOrderId")
     """The Fulfillment Order ID assigned by Amazon after fulfillment planning. This identifier is identical to the Shipment ID required by External
     Fulfillment APIs.
+
+    Required in the model; None when an answer leaves it out.
     """
 
 
 class Order(_ResponseModel):
     """Comprehensive information about a customer order."""
 
-    order_id: str = _Field(validation_alias="orderId", serialization_alias="orderId")
-    """An Amazon-defined order identifier."""
+    order_id: str | None = _Field(default=None, validation_alias="orderId", serialization_alias="orderId")
+    """An Amazon-defined order identifier.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     order_aliases: list[Alias] | None = _Field(default=None, validation_alias="orderAliases", serialization_alias="orderAliases")
     """Alternative identifiers that can be used to reference this order, such as seller-defined order numbers."""
 
-    created_time: _dt.datetime = _Field(validation_alias="createdTime", serialization_alias="createdTime")
-    """The time when the customer placed the order. In [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) format."""
+    created_time: _dt.datetime | None = _Field(default=None, validation_alias="createdTime", serialization_alias="createdTime")
+    """The time when the customer placed the order. In [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) format.
 
-    last_updated_time: _dt.datetime = _Field(validation_alias="lastUpdatedTime", serialization_alias="lastUpdatedTime")
+    Required in the model; None when an answer leaves it out.
+    """
+
+    last_updated_time: _dt.datetime | None = _Field(default=None, validation_alias="lastUpdatedTime", serialization_alias="lastUpdatedTime")
     """The most recent time when any aspect of this order was modified by Amazon or the seller. In [ISO
     8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) format.
+
+    Required in the model; None when an answer leaves it out.
     """
 
     programs: list[str] | None = None
@@ -1382,8 +1450,11 @@ class Order(_ResponseModel):
     associated_orders: list[AssociatedOrder] | None = _Field(default=None, validation_alias="associatedOrders", serialization_alias="associatedOrders")
     """Other orders that have a direct relationship to this order, such as replacement or exchange orders."""
 
-    sales_channel: SalesChannel = _Field(validation_alias="salesChannel", serialization_alias="salesChannel")
-    """Information about where this order was placed."""
+    sales_channel: SalesChannel | None = _Field(default=None, validation_alias="salesChannel", serialization_alias="salesChannel")
+    """Information about where this order was placed.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     buyer: Buyer | None = None
     """Information about the customer who purchased this order."""
@@ -1403,8 +1474,11 @@ class Order(_ResponseModel):
     fulfillment: OrderFulfillment | None = None
     """Information about how this order is being processed and shipped."""
 
-    order_items: list[OrderItem] = _Field(validation_alias="orderItems", serialization_alias="orderItems")
-    """The list of all order items included in this order."""
+    order_items: list[OrderItem] | None = _Field(default=None, validation_alias="orderItems", serialization_alias="orderItems")
+    """The list of all order items included in this order.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     packages: list[OrderPackage] | None = None
     """Shipping packages created for this order, including tracking information. **Note:** Only available for merchant-fulfilled (FBM) orders."""
@@ -1430,8 +1504,11 @@ class Pagination(_ResponseModel):
 class SearchOrdersResponse(_ResponseModel):
     """A list of orders."""
 
-    orders: list[Order]
-    """An array containing all orders that match the search criteria."""
+    orders: list[Order] | None = None
+    """An array containing all orders that match the search criteria.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     pagination: Pagination | None = None
     """Pagination occurs when a request has results that exceed the response limit. This means the results are divided into individual pages. To retrieve a
@@ -1455,18 +1532,27 @@ class SearchOrdersResponse(_ResponseModel):
 class GetOrderResponse(_ResponseModel):
     """Order details."""
 
-    order: Order
-    """All available information about the requested order."""
+    order: Order | None = None
+    """All available information about the requested order.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
-    code: str
-    """An error code that identifies the type of error that occurred."""
+    code: str | None = None
+    """An error code that identifies the type of error that occurred.
 
-    message: str
-    """A message that describes the error condition."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    message: str | None = None
+    """A message that describes the error condition.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     details: str | None = None
     """Additional details that can help the caller understand or fix the issue."""
@@ -1475,8 +1561,11 @@ class Error(_ResponseModel):
 class ErrorList(_ResponseModel):
     """A list of error responses returned when a request is unsuccessful."""
 
-    errors: list[Error]
-    """A list of errors."""
+    errors: list[Error] | None = None
+    """A list of errors.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 PreferredDeliveryCapability: _TypeAlias = str

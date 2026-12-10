@@ -62,11 +62,17 @@ class AccountSellingPlan(str, _Enum):
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
-    code: str
-    """An error code that identifies the type of error that occurred."""
+    code: str | None = None
+    """An error code that identifies the type of error that occurred.
 
-    message: str
-    """A message that describes the error condition in a human-readable form."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    message: str | None = None
+    """A message that describes the error condition in a human-readable form.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     details: str | None = None
     """Additional details that can help you understand or fix the issue."""
@@ -75,46 +81,79 @@ class Error(_ResponseModel):
 class Marketplace(_ResponseModel):
     """Information about an Amazon marketplace where a seller can list items and customers can view and purchase items."""
 
-    id_: str = _Field(validation_alias="id", serialization_alias="id")
-    """The encrypted marketplace value."""
+    id_: str | None = _Field(default=None, validation_alias="id", serialization_alias="id")
+    """The encrypted marketplace value.
 
-    name: str
-    """The marketplace name."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    country_code: str = _Field(validation_alias="countryCode", serialization_alias="countryCode")
-    """The ISO 3166-1 alpha-2 format country code of the marketplace."""
+    name: str | None = None
+    """The marketplace name.
 
-    default_currency_code: str = _Field(validation_alias="defaultCurrencyCode", serialization_alias="defaultCurrencyCode")
-    """The ISO 4217 format currency code of the marketplace."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    default_language_code: str = _Field(validation_alias="defaultLanguageCode", serialization_alias="defaultLanguageCode")
-    """The ISO 639-1 format language code of the marketplace."""
+    country_code: str | None = _Field(default=None, validation_alias="countryCode", serialization_alias="countryCode")
+    """The ISO 3166-1 alpha-2 format country code of the marketplace.
 
-    domain_name: str = _Field(validation_alias="domainName", serialization_alias="domainName")
-    """The domain name of the marketplace."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    default_currency_code: str | None = _Field(default=None, validation_alias="defaultCurrencyCode", serialization_alias="defaultCurrencyCode")
+    """The ISO 4217 format currency code of the marketplace.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    default_language_code: str | None = _Field(default=None, validation_alias="defaultLanguageCode", serialization_alias="defaultLanguageCode")
+    """The ISO 639-1 format language code of the marketplace.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    domain_name: str | None = _Field(default=None, validation_alias="domainName", serialization_alias="domainName")
+    """The domain name of the marketplace.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Participation(_ResponseModel):
     """Information that is specific to a seller in a marketplace."""
 
-    is_participating: bool = _Field(validation_alias="isParticipating", serialization_alias="isParticipating")
-    """If `true`, the seller participates in the marketplace. Otherwise `false`."""
+    is_participating: bool | None = _Field(default=None, validation_alias="isParticipating", serialization_alias="isParticipating")
+    """If `true`, the seller participates in the marketplace. Otherwise `false`.
 
-    has_suspended_listings: bool = _Field(validation_alias="hasSuspendedListings", serialization_alias="hasSuspendedListings")
-    """Specifies if the seller has suspended listings. `true` if the seller Listing Status is set to Inactive, otherwise `false`."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    has_suspended_listings: bool | None = _Field(default=None, validation_alias="hasSuspendedListings", serialization_alias="hasSuspendedListings")
+    """Specifies if the seller has suspended listings. `true` if the seller Listing Status is set to Inactive, otherwise `false`.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class MarketplaceParticipation(_ResponseModel):
     """The MarketplaceParticipation object."""
 
-    marketplace: Marketplace
-    """Information about an Amazon marketplace where a seller can list items and customers can view and purchase items."""
+    marketplace: Marketplace | None = None
+    """Information about an Amazon marketplace where a seller can list items and customers can view and purchase items.
 
-    participation: Participation
-    """Information that is specific to a seller in a marketplace."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    store_name: str = _Field(validation_alias="storeName", serialization_alias="storeName")
-    """The name of the seller's store as displayed in the marketplace."""
+    participation: Participation | None = None
+    """Information that is specific to a seller in a marketplace.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    store_name: str | None = _Field(default=None, validation_alias="storeName", serialization_alias="storeName")
+    """The name of the seller's store as displayed in the marketplace.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class GetMarketplaceParticipationsResponse(_ResponseModel):
@@ -130,14 +169,20 @@ class GetMarketplaceParticipationsResponse(_ResponseModel):
 class Address(_ResponseModel):
     """Represents an address"""
 
-    address_line1: str = _Field(validation_alias="addressLine1", serialization_alias="addressLine1")
-    """Street address information."""
+    address_line1: str | None = _Field(default=None, validation_alias="addressLine1", serialization_alias="addressLine1")
+    """Street address information.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     address_line2: str | None = _Field(default=None, validation_alias="addressLine2", serialization_alias="addressLine2")
     """Additional street address information."""
 
-    country_code: str = _Field(validation_alias="countryCode", serialization_alias="countryCode")
-    """The country code in two-character ISO 3166-1 alpha-2 format."""
+    country_code: str | None = _Field(default=None, validation_alias="countryCode", serialization_alias="countryCode")
+    """The country code in two-character ISO 3166-1 alpha-2 format.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     state_or_province_code: str | None = _Field(default=None, validation_alias="stateOrProvinceCode", serialization_alias="stateOrProvinceCode")
     """The state or province code."""
@@ -152,11 +197,19 @@ class Address(_ResponseModel):
 class Business(_ResponseModel):
     """Information about the seller's business. Certain fields may be omitted depending on the seller's `businessType`."""
 
-    name: str
-    """The registered business name."""
+    name: str | None = None
+    """The registered business name.
 
-    registered_business_address: Address = _Field(validation_alias="registeredBusinessAddress", serialization_alias="registeredBusinessAddress")
-    """The registered business address."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    registered_business_address: Address | None = _Field(
+        default=None, validation_alias="registeredBusinessAddress", serialization_alias="registeredBusinessAddress"
+    )
+    """The registered business address.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     company_registration_number: str | None = _Field(
         default=None, validation_alias="companyRegistrationNumber", serialization_alias="companyRegistrationNumber"
@@ -177,11 +230,17 @@ class Business(_ResponseModel):
 class PrimaryContact(_ResponseModel):
     """Information about the seller's primary contact."""
 
-    name: str
-    """The full name of the seller's primary contact."""
+    name: str | None = None
+    """The full name of the seller's primary contact.
 
-    address: Address
-    """The primary contact's residential address."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    address: Address | None = None
+    """The primary contact's residential address.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     non_latin_name: str | None = _Field(default=None, validation_alias="nonLatinName", serialization_alias="nonLatinName")
     """The non-Latin script version of the primary contact's name, if applicable."""
@@ -190,16 +249,25 @@ class PrimaryContact(_ResponseModel):
 class Account(_ResponseModel):
     """The response schema for the `getAccount` operation."""
 
-    marketplace_participation_list: list[MarketplaceParticipation] = _Field(
-        validation_alias="marketplaceParticipationList", serialization_alias="marketplaceParticipationList"
+    marketplace_participation_list: list[MarketplaceParticipation] | None = _Field(
+        default=None, validation_alias="marketplaceParticipationList", serialization_alias="marketplaceParticipationList"
     )
-    """List of marketplace participations."""
+    """List of marketplace participations.
 
-    business_type: _OpenEnum[AccountBusinessType] = _Field(validation_alias="businessType", serialization_alias="businessType")
-    """The type of business registered for the seller account."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    selling_plan: _OpenEnum[AccountSellingPlan] = _Field(validation_alias="sellingPlan", serialization_alias="sellingPlan")
-    """The selling plan details."""
+    business_type: _OpenEnum[AccountBusinessType] | None = _Field(default=None, validation_alias="businessType", serialization_alias="businessType")
+    """The type of business registered for the seller account.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    selling_plan: _OpenEnum[AccountSellingPlan] | None = _Field(default=None, validation_alias="sellingPlan", serialization_alias="sellingPlan")
+    """The selling plan details.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     business: Business | None = None
     """Information about the seller's business. Certain fields may be omitted depending on the seller's `businessType`."""

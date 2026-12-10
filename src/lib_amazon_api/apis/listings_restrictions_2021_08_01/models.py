@@ -109,11 +109,17 @@ class GetListingsRestrictionsConditionType(str, _Enum):
 class Link(_ResponseModel):
     """A link to resources related to a listing restriction."""
 
-    resource: str
-    """The URI of the related resource."""
+    resource: str | None = None
+    """The URI of the related resource.
 
-    verb: _OpenEnum[LinkVerb]
-    """The HTTP verb used to interact with the related resource."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    verb: _OpenEnum[LinkVerb] | None = None
+    """The HTTP verb used to interact with the related resource.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     title: str | None = None
     """The title of the related resource."""
@@ -125,8 +131,11 @@ class Link(_ResponseModel):
 class Reason(_ResponseModel):
     """A reason for the restriction, including path forward links that may allow Selling Partners to remove the restriction, if available."""
 
-    message: str
-    """A message describing the reason for the restriction."""
+    message: str | None = None
+    """A message describing the reason for the restriction.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     reason_code: _OpenEnum[ReasonReasonCode] | None = _Field(default=None, validation_alias="reasonCode", serialization_alias="reasonCode")
     """A code indicating why the listing is restricted."""
@@ -138,8 +147,11 @@ class Reason(_ResponseModel):
 class Restriction(_ResponseModel):
     """A listing restriction, optionally qualified by a condition, with a list of reasons for the restriction."""
 
-    marketplace_id: str = _Field(validation_alias="marketplaceId", serialization_alias="marketplaceId")
-    """A marketplace identifier. Identifies the Amazon marketplace where the restriction is enforced."""
+    marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
+    """A marketplace identifier. Identifies the Amazon marketplace where the restriction is enforced.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     condition_type: _OpenEnum[RestrictionConditionType] | None = _Field(default=None, validation_alias="conditionType", serialization_alias="conditionType")
     """The condition that applies to the restriction."""
@@ -151,18 +163,27 @@ class Restriction(_ResponseModel):
 class RestrictionList(_ResponseModel):
     """A list of restrictions for the specified Amazon catalog item."""
 
-    restrictions: list[Restriction]
-    """A list of restrictions."""
+    restrictions: list[Restriction] | None = None
+    """A list of restrictions.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
-    code: str
-    """An error code that identifies the type of error that occurred."""
+    code: str | None = None
+    """An error code that identifies the type of error that occurred.
 
-    message: str
-    """A message that describes the error condition."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    message: str | None = None
+    """A message that describes the error condition.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     details: str | None = None
     """Additional details that can help the caller understand or fix the issue."""

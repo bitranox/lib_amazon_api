@@ -62,11 +62,17 @@ class GetQueriesProcessingStatuses(str, _Enum):
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
-    code: str
-    """An error code that identifies the type of error that occurred."""
+    code: str | None = None
+    """An error code that identifies the type of error that occurred.
 
-    message: str
-    """A message that describes the error condition."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    message: str | None = None
+    """A message that describes the error condition.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     details: str | None = None
     """Additional details that can help the caller understand or fix the issue."""
@@ -75,8 +81,11 @@ class Error(_ResponseModel):
 class ErrorList(_ResponseModel):
     """A list of error responses returned when a request is unsuccessful."""
 
-    errors: list[Error]
-    """Error response returned when the request is unsuccessful."""
+    errors: list[Error] | None = None
+    """Error response returned when the request is unsuccessful.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class QueryPagination(_ResponseModel):
@@ -92,17 +101,31 @@ class QueryPagination(_ResponseModel):
 class Query(_ResponseModel):
     """Detailed information about the query."""
 
-    query_id: str = _Field(validation_alias="queryId", serialization_alias="queryId")
-    """The query identifier. This identifier is unique only in combination with a selling partner account ID."""
+    query_id: str | None = _Field(default=None, validation_alias="queryId", serialization_alias="queryId")
+    """The query identifier. This identifier is unique only in combination with a selling partner account ID.
 
-    query: str
-    """The submitted query."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    created_time: _dt.datetime = _Field(validation_alias="createdTime", serialization_alias="createdTime")
-    """The date and time when the query was created, in ISO 8601 date time format."""
+    query: str | None = None
+    """The submitted query.
 
-    processing_status: _OpenEnum[QueryProcessingStatus] = _Field(validation_alias="processingStatus", serialization_alias="processingStatus")
-    """The processing status of the query."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    created_time: _dt.datetime | None = _Field(default=None, validation_alias="createdTime", serialization_alias="createdTime")
+    """The date and time when the query was created, in ISO 8601 date time format.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    processing_status: _OpenEnum[QueryProcessingStatus] | None = _Field(
+        default=None, validation_alias="processingStatus", serialization_alias="processingStatus"
+    )
+    """The processing status of the query.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     processing_start_time: _dt.datetime | None = _Field(default=None, validation_alias="processingStartTime", serialization_alias="processingStartTime")
     """The date and time when the query processing started, in ISO 8601 date time format."""
@@ -146,8 +169,11 @@ class CreateQuerySpecification(_RequestModel):
 class CreateQueryResponse(_ResponseModel):
     """The response for the `createQuery` operation."""
 
-    query_id: str = _Field(validation_alias="queryId", serialization_alias="queryId")
-    """The identifier for the query. This identifier is unique only in combination with a selling partner account ID."""
+    query_id: str | None = _Field(default=None, validation_alias="queryId", serialization_alias="queryId")
+    """The identifier for the query. This identifier is unique only in combination with a selling partner account ID.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class GetQueriesResponsePagination(_ResponseModel):
@@ -164,8 +190,11 @@ class GetQueriesResponsePagination(_ResponseModel):
 class GetQueriesResponse(_ResponseModel):
     """The response for the `getQueries` operation."""
 
-    queries: list[Query]
-    """The Data Kiosk queries."""
+    queries: list[Query] | None = None
+    """The Data Kiosk queries.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     pagination: GetQueriesResponsePagination | None = None
     """When a request has results that are not included in this response, pagination occurs. This means the results are divided into pages. To retrieve the
@@ -178,14 +207,19 @@ class GetQueriesResponse(_ResponseModel):
 class GetDocumentResponse(_ResponseModel):
     """The response for the `getDocument` operation."""
 
-    document_id: str = _Field(validation_alias="documentId", serialization_alias="documentId")
-    """The identifier for the Data Kiosk document. This identifier is unique only in combination with a selling partner account ID."""
+    document_id: str | None = _Field(default=None, validation_alias="documentId", serialization_alias="documentId")
+    """The identifier for the Data Kiosk document. This identifier is unique only in combination with a selling partner account ID.
 
-    document_url: str = _Field(validation_alias="documentUrl", serialization_alias="documentUrl")
+    Required in the model; None when an answer leaves it out.
+    """
+
+    document_url: str | None = _Field(default=None, validation_alias="documentUrl", serialization_alias="documentUrl")
     """A presigned URL that can be used to retrieve the Data Kiosk document. This URL expires after 5 minutes. If the Data Kiosk document is compressed,
     the `Content-Encoding` header will indicate the compression algorithm.
 
     **Note:** Most HTTP clients are capable of automatically decompressing downloaded files based on the `Content-Encoding` header.
+
+    Required in the model; None when an answer leaves it out.
     """
 
 

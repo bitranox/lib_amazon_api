@@ -196,8 +196,11 @@ class Breakdown(_ResponseModel):
 class Context(_ResponseModel):
     """Additional information about the item."""
 
-    context_type: str = _Field(validation_alias="contextType", serialization_alias="contextType")
-    """The type of context."""
+    context_type: str | None = _Field(default=None, validation_alias="contextType", serialization_alias="contextType")
+    """The type of context.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     store_name: str | None = _Field(default=None, validation_alias="storeName", serialization_alias="storeName")
     """The name of the store that is related to the transaction."""
@@ -507,11 +510,17 @@ class SummaryResponse(_ResponseModel):
 class Error(_ResponseModel):
     """An error response returned when the request is unsuccessful."""
 
-    code: str
-    """An error code that identifies the type of error that occurred."""
+    code: str | None = None
+    """An error code that identifies the type of error that occurred.
 
-    message: str
-    """A message that describes the error condition."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    message: str | None = None
+    """A message that describes the error condition.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     details: str | None = None
     """Additional details that can help the caller understand or fix the issue."""
@@ -520,8 +529,11 @@ class Error(_ResponseModel):
 class ErrorList(_ResponseModel):
     """A list of error responses returned when a request is unsuccessful."""
 
-    errors: list[Error]
-    """The error responses that are returned when the request is unsuccessful."""
+    errors: list[Error] | None = None
+    """The error responses that are returned when the request is unsuccessful.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 RelatedIdentifiers: _TypeAlias = list[RelatedIdentifier]

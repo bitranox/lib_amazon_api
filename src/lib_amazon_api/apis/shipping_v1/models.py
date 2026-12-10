@@ -143,11 +143,17 @@ class LabelSpecificationLabelStockSize(str, _Enum):
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
-    code: str
-    """An error code that identifies the type of error that occurred."""
+    code: str | None = None
+    """An error code that identifies the type of error that occurred.
 
-    message: str
-    """A message that describes the error condition."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    message: str | None = None
+    """A message that describes the error condition.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     details: str | None = None
     """Additional details that can help the caller understand or fix the issue."""
@@ -172,11 +178,17 @@ class Location(_ResponseModel):
 class Event(_ResponseModel):
     """An event of a shipment"""
 
-    event_code: str = _Field(validation_alias="eventCode", serialization_alias="eventCode")
-    """The event code of a shipment, such as Departed, Received, and ReadyForReceive."""
+    event_code: str | None = _Field(default=None, validation_alias="eventCode", serialization_alias="eventCode")
+    """The event code of a shipment, such as Departed, Received, and ReadyForReceive.
 
-    event_time: _dt.datetime = _Field(validation_alias="eventTime", serialization_alias="eventTime")
-    """The date and time of an event for a shipment."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    event_time: _dt.datetime | None = _Field(default=None, validation_alias="eventTime", serialization_alias="eventTime")
+    """The date and time of an event for a shipment.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     location: Location | None = None
     """The location where the person, business or institution is located."""
@@ -192,11 +204,17 @@ class TrackingSummary(_ResponseModel):
 class Address(_ResponseModel):
     """The address."""
 
-    name: str
-    """The name of the person, business or institution at that address."""
+    name: str | None = None
+    """The name of the person, business or institution at that address.
 
-    address_line1: str = _Field(validation_alias="addressLine1", serialization_alias="addressLine1")
-    """First line of that address."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    address_line1: str | None = _Field(default=None, validation_alias="addressLine1", serialization_alias="addressLine1")
+    """First line of that address.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     address_line2: str | None = _Field(default=None, validation_alias="addressLine2", serialization_alias="addressLine2")
     """Additional address information, if required."""
@@ -204,17 +222,29 @@ class Address(_ResponseModel):
     address_line3: str | None = _Field(default=None, validation_alias="addressLine3", serialization_alias="addressLine3")
     """Additional address information, if required."""
 
-    state_or_region: str = _Field(validation_alias="stateOrRegion", serialization_alias="stateOrRegion")
-    """The state or region where the person, business or institution is located."""
+    state_or_region: str | None = _Field(default=None, validation_alias="stateOrRegion", serialization_alias="stateOrRegion")
+    """The state or region where the person, business or institution is located.
 
-    city: str
-    """The city where the person, business or institution is located."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    country_code: str = _Field(validation_alias="countryCode", serialization_alias="countryCode")
-    """The two digit country code. In ISO 3166-1 alpha-2 format."""
+    city: str | None = None
+    """The city where the person, business or institution is located.
 
-    postal_code: str = _Field(validation_alias="postalCode", serialization_alias="postalCode")
-    """The postal code of that address. It contains a series of letters or digits or both, sometimes including spaces or punctuation."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    country_code: str | None = _Field(default=None, validation_alias="countryCode", serialization_alias="countryCode")
+    """The two digit country code. In ISO 3166-1 alpha-2 format.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    postal_code: str | None = _Field(default=None, validation_alias="postalCode", serialization_alias="postalCode")
+    """The postal code of that address. It contains a series of letters or digits or both, sometimes including spaces or punctuation.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     email: str | None = None
     """The email address of the contact associated with the address."""
@@ -249,21 +279,33 @@ class ShippingPromiseSet(_ResponseModel):
 class Currency(_ResponseModel):
     """The total value of all items in the container."""
 
-    value: float
-    """The amount of currency."""
+    value: float | None = None
+    """The amount of currency.
 
-    unit: str
-    """A 3-character currency code."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    unit: str | None = None
+    """A 3-character currency code.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Weight(_ResponseModel):
     """The weight."""
 
-    unit: _OpenEnum[WeightUnit]
-    """The unit of measurement."""
+    unit: _OpenEnum[WeightUnit] | None = None
+    """The unit of measurement.
 
-    value: float
-    """The measurement value."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    value: float | None = None
+    """The measurement value.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Rate(_ResponseModel):
@@ -307,17 +349,29 @@ class AcceptedRate(_ResponseModel):
 class ServiceRate(_ResponseModel):
     """The specific rate for a shipping service, or null if no service available."""
 
-    total_charge: Currency = _Field(validation_alias="totalCharge", serialization_alias="totalCharge")
-    """The total charge that will be billed for the rate."""
+    total_charge: Currency | None = _Field(default=None, validation_alias="totalCharge", serialization_alias="totalCharge")
+    """The total charge that will be billed for the rate.
 
-    billable_weight: Weight = _Field(validation_alias="billableWeight", serialization_alias="billableWeight")
-    """The weight that was used to calculate the totalCharge."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    service_type: _OpenEnum[ServiceType] = _Field(validation_alias="serviceType", serialization_alias="serviceType")
-    """The type of shipping service that will be used for the service offering."""
+    billable_weight: Weight | None = _Field(default=None, validation_alias="billableWeight", serialization_alias="billableWeight")
+    """The weight that was used to calculate the totalCharge.
 
-    promise: ShippingPromiseSet
-    """The promised delivery time and pickup time."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    service_type: _OpenEnum[ServiceType] | None = _Field(default=None, validation_alias="serviceType", serialization_alias="serviceType")
+    """The type of shipping service that will be used for the service offering.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    promise: ShippingPromiseSet | None = None
+    """The promised delivery time and pickup time.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Party(_ResponseModel):
@@ -330,33 +384,57 @@ class Party(_ResponseModel):
 class Dimensions(_ResponseModel):
     """A set of measurements for a three-dimensional object."""
 
-    length: float
-    """The length of the container."""
+    length: float | None = None
+    """The length of the container.
 
-    width: float
-    """The width of the container."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    height: float
-    """The height of the container."""
+    width: float | None = None
+    """The width of the container.
 
-    unit: _OpenEnum[DimensionsUnit]
-    """The unit of these measurements."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    height: float | None = None
+    """The height of the container.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    unit: _OpenEnum[DimensionsUnit] | None = None
+    """The unit of these measurements.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ContainerItem(_ResponseModel):
     """Item in the container."""
 
-    quantity: float
-    """The quantity of the items of this type in the container."""
+    quantity: float | None = None
+    """The quantity of the items of this type in the container.
 
-    unit_price: Currency = _Field(validation_alias="unitPrice", serialization_alias="unitPrice")
-    """The unit price of an item of this type (the total value of this item type in the container is unitPrice x quantity)."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    unit_weight: Weight = _Field(validation_alias="unitWeight", serialization_alias="unitWeight")
-    """The unit weight of an item of this type (the total weight of this item type in the container is unitWeight x quantity)."""
+    unit_price: Currency | None = _Field(default=None, validation_alias="unitPrice", serialization_alias="unitPrice")
+    """The unit price of an item of this type (the total value of this item type in the container is unitPrice x quantity).
 
-    title: str
-    """A descriptive title of the item."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    unit_weight: Weight | None = _Field(default=None, validation_alias="unitWeight", serialization_alias="unitWeight")
+    """The unit weight of an item of this type (the total weight of this item type in the container is unitWeight x quantity).
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    title: str | None = None
+    """A descriptive title of the item.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Container(_ResponseModel):
@@ -365,20 +443,35 @@ class Container(_ResponseModel):
     container_type: _OpenEnum[ContainerContainerType] | None = _Field(default=None, validation_alias="containerType", serialization_alias="containerType")
     """The type of physical container being used. (always 'PACKAGE')"""
 
-    container_reference_id: str = _Field(validation_alias="containerReferenceId", serialization_alias="containerReferenceId")
-    """An identifier for the container. This must be unique within all the containers in the same shipment."""
+    container_reference_id: str | None = _Field(default=None, validation_alias="containerReferenceId", serialization_alias="containerReferenceId")
+    """An identifier for the container. This must be unique within all the containers in the same shipment.
 
-    value: Currency
-    """The total value of all items in the container."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    dimensions: Dimensions
-    """The length, width, height, and weight of the container."""
+    value: Currency | None = None
+    """The total value of all items in the container.
 
-    items: list[ContainerItem]
-    """A list of the items in the container."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    weight: Weight
-    """The weight of the container."""
+    dimensions: Dimensions | None = None
+    """The length, width, height, and weight of the container.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    items: list[ContainerItem] | None = None
+    """A list of the items in the container.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    weight: Weight | None = None
+    """The weight of the container.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ContainerSpecification(_RequestModel):
@@ -394,11 +487,19 @@ class ContainerSpecification(_RequestModel):
 class LabelSpecification(_ResponseModel):
     """The label specification info."""
 
-    label_format: _OpenEnum[LabelSpecificationLabelFormat] = _Field(validation_alias="labelFormat", serialization_alias="labelFormat")
-    """The format of the label. Enum of PNG only for now."""
+    label_format: _OpenEnum[LabelSpecificationLabelFormat] | None = _Field(default=None, validation_alias="labelFormat", serialization_alias="labelFormat")
+    """The format of the label. Enum of PNG only for now.
 
-    label_stock_size: _OpenEnum[LabelSpecificationLabelStockSize] = _Field(validation_alias="labelStockSize", serialization_alias="labelStockSize")
-    """The label stock size specification in length and height. Enum of 4x6 only for now."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    label_stock_size: _OpenEnum[LabelSpecificationLabelStockSize] | None = _Field(
+        default=None, validation_alias="labelStockSize", serialization_alias="labelStockSize"
+    )
+    """The label stock size specification in length and height. Enum of 4x6 only for now.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Label(_ResponseModel):
@@ -504,27 +605,45 @@ class PurchaseShipmentRequest(_RequestModel):
 class CreateShipmentResult(_ResponseModel):
     """The payload schema for the createShipment operation."""
 
-    shipment_id: str = _Field(validation_alias="shipmentId", serialization_alias="shipmentId")
-    """The unique shipment identifier."""
+    shipment_id: str | None = _Field(default=None, validation_alias="shipmentId", serialization_alias="shipmentId")
+    """The unique shipment identifier.
 
-    eligible_rates: list[Rate] = _Field(validation_alias="eligibleRates", serialization_alias="eligibleRates")
-    """A list of all the available rates that can be used to send the shipment."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    eligible_rates: list[Rate] | None = _Field(default=None, validation_alias="eligibleRates", serialization_alias="eligibleRates")
+    """A list of all the available rates that can be used to send the shipment.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Shipment(_ResponseModel):
     """The shipment related data."""
 
-    shipment_id: str = _Field(validation_alias="shipmentId", serialization_alias="shipmentId")
-    """The unique shipment identifier."""
+    shipment_id: str | None = _Field(default=None, validation_alias="shipmentId", serialization_alias="shipmentId")
+    """The unique shipment identifier.
 
-    client_reference_id: str = _Field(validation_alias="clientReferenceId", serialization_alias="clientReferenceId")
-    """Client reference id."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    ship_from: Address = _Field(validation_alias="shipFrom", serialization_alias="shipFrom")
-    """The address."""
+    client_reference_id: str | None = _Field(default=None, validation_alias="clientReferenceId", serialization_alias="clientReferenceId")
+    """Client reference id.
 
-    ship_to: Address = _Field(validation_alias="shipTo", serialization_alias="shipTo")
-    """The address."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    ship_from: Address | None = _Field(default=None, validation_alias="shipFrom", serialization_alias="shipFrom")
+    """The address.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    ship_to: Address | None = _Field(default=None, validation_alias="shipTo", serialization_alias="shipTo")
+    """The address.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     accepted_rate: AcceptedRate | None = _Field(default=None, validation_alias="acceptedRate", serialization_alias="acceptedRate")
     """The specific rate purchased for the shipment, or null if unpurchased."""
@@ -532,77 +651,122 @@ class Shipment(_ResponseModel):
     shipper: Party | None = None
     """The account related with the shipment."""
 
-    containers: list[Container]
-    """A list of container."""
+    containers: list[Container] | None = None
+    """A list of container.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class PurchaseLabelsResult(_ResponseModel):
     """The payload schema for the purchaseLabels operation."""
 
-    shipment_id: str = _Field(validation_alias="shipmentId", serialization_alias="shipmentId")
-    """The unique shipment identifier."""
+    shipment_id: str | None = _Field(default=None, validation_alias="shipmentId", serialization_alias="shipmentId")
+    """The unique shipment identifier.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     client_reference_id: str | None = _Field(default=None, validation_alias="clientReferenceId", serialization_alias="clientReferenceId")
     """Client reference id."""
 
-    accepted_rate: AcceptedRate = _Field(validation_alias="acceptedRate", serialization_alias="acceptedRate")
-    """The specific rate purchased for the shipment, or null if unpurchased."""
+    accepted_rate: AcceptedRate | None = _Field(default=None, validation_alias="acceptedRate", serialization_alias="acceptedRate")
+    """The specific rate purchased for the shipment, or null if unpurchased.
 
-    label_results: list[LabelResult] = _Field(validation_alias="labelResults", serialization_alias="labelResults")
-    """A list of label results"""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    label_results: list[LabelResult] | None = _Field(default=None, validation_alias="labelResults", serialization_alias="labelResults")
+    """A list of label results
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class RetrieveShippingLabelResult(_ResponseModel):
     """The payload schema for the retrieveShippingLabel operation."""
 
-    label_stream: str = _Field(validation_alias="labelStream", serialization_alias="labelStream")
-    """Contains binary image data encoded as a base-64 string."""
+    label_stream: str | None = _Field(default=None, validation_alias="labelStream", serialization_alias="labelStream")
+    """Contains binary image data encoded as a base-64 string.
 
-    label_specification: LabelSpecification = _Field(validation_alias="labelSpecification", serialization_alias="labelSpecification")
-    """The label specification info."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    label_specification: LabelSpecification | None = _Field(default=None, validation_alias="labelSpecification", serialization_alias="labelSpecification")
+    """The label specification info.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Account(_ResponseModel):
     """The account related data."""
 
-    account_id: str = _Field(validation_alias="accountId", serialization_alias="accountId")
-    """This is the Amazon Shipping account id generated during the Amazon Shipping onboarding process."""
+    account_id: str | None = _Field(default=None, validation_alias="accountId", serialization_alias="accountId")
+    """This is the Amazon Shipping account id generated during the Amazon Shipping onboarding process.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class GetRatesResult(_ResponseModel):
     """The payload schema for the getRates operation."""
 
-    service_rates: list[ServiceRate] = _Field(validation_alias="serviceRates", serialization_alias="serviceRates")
-    """A list of service rates."""
+    service_rates: list[ServiceRate] | None = _Field(default=None, validation_alias="serviceRates", serialization_alias="serviceRates")
+    """A list of service rates.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class PurchaseShipmentResult(_ResponseModel):
     """The payload schema for the purchaseShipment operation."""
 
-    shipment_id: str = _Field(validation_alias="shipmentId", serialization_alias="shipmentId")
-    """The unique shipment identifier."""
+    shipment_id: str | None = _Field(default=None, validation_alias="shipmentId", serialization_alias="shipmentId")
+    """The unique shipment identifier.
 
-    service_rate: ServiceRate = _Field(validation_alias="serviceRate", serialization_alias="serviceRate")
-    """The specific rate for a shipping service, or null if no service available."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    label_results: list[LabelResult] = _Field(validation_alias="labelResults", serialization_alias="labelResults")
-    """A list of label results"""
+    service_rate: ServiceRate | None = _Field(default=None, validation_alias="serviceRate", serialization_alias="serviceRate")
+    """The specific rate for a shipping service, or null if no service available.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    label_results: list[LabelResult] | None = _Field(default=None, validation_alias="labelResults", serialization_alias="labelResults")
+    """A list of label results
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class TrackingInformation(_ResponseModel):
     """The payload schema for the getTrackingInformation operation."""
 
-    tracking_id: str = _Field(validation_alias="trackingId", serialization_alias="trackingId")
-    """The tracking id generated to each shipment. It contains a series of letters or digits or both."""
+    tracking_id: str | None = _Field(default=None, validation_alias="trackingId", serialization_alias="trackingId")
+    """The tracking id generated to each shipment. It contains a series of letters or digits or both.
 
-    summary: TrackingSummary
-    """The tracking summary."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    promised_delivery_date: _dt.datetime = _Field(validation_alias="promisedDeliveryDate", serialization_alias="promisedDeliveryDate")
-    """The promised delivery date and time of a shipment."""
+    summary: TrackingSummary | None = None
+    """The tracking summary.
 
-    event_history: list[Event] = _Field(validation_alias="eventHistory", serialization_alias="eventHistory")
-    """A list of events of a shipment."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    promised_delivery_date: _dt.datetime | None = _Field(default=None, validation_alias="promisedDeliveryDate", serialization_alias="promisedDeliveryDate")
+    """The promised delivery date and time of a shipment.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    event_history: list[Event] | None = _Field(default=None, validation_alias="eventHistory", serialization_alias="eventHistory")
+    """A list of events of a shipment.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class CreateShipmentResponse(_ResponseModel):

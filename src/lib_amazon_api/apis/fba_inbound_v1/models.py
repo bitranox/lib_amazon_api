@@ -171,17 +171,26 @@ class ItemEligibilityPreview(_ResponseModel):
     ineligibility reason codes.
     """
 
-    asin: str
-    """The ASIN for which eligibility was determined."""
+    asin: str | None = None
+    """The ASIN for which eligibility was determined.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
     """The marketplace for which eligibility was determined."""
 
-    program: _OpenEnum[ItemEligibilityPreviewProgram]
-    """The program for which eligibility was determined."""
+    program: _OpenEnum[ItemEligibilityPreviewProgram] | None = None
+    """The program for which eligibility was determined.
 
-    is_eligible_for_program: bool = _Field(validation_alias="isEligibleForProgram", serialization_alias="isEligibleForProgram")
-    """Indicates if the item is eligible for the program."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    is_eligible_for_program: bool | None = _Field(default=None, validation_alias="isEligibleForProgram", serialization_alias="isEligibleForProgram")
+    """Indicates if the item is eligible for the program.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     ineligibility_reason_list: list[_OpenEnum[ItemEligibilityPreviewIneligibilityReasonList]] | None = _Field(
         default=None, validation_alias="ineligibilityReasonList", serialization_alias="ineligibilityReasonList"
@@ -192,8 +201,11 @@ class ItemEligibilityPreview(_ResponseModel):
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
-    code: str
-    """An error code that identifies the type of error that occurred."""
+    code: str | None = None
+    """An error code that identifies the type of error that occurred.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     message: str | None = None
     """A message that describes the error condition in a human-readable form."""

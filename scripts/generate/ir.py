@@ -218,12 +218,13 @@ class PaginationDecl:
     Attributes:
         request_param: The parameter that takes the token (its ``py_name``).
         token_wire_path: The wire names from the response root down to the next-page token.
-        token_steps: For each step, the field's ``py_name`` and whether it may be None.
+        token_steps: The fields' ``py_name`` along that path. Every step may be None: the path
+            runs through response models, whose fields are all optional.
     """
 
     request_param: str
     token_wire_path: tuple[str, ...]
-    token_steps: tuple[tuple[str, bool], ...]
+    token_steps: tuple[str, ...]
 
 
 @dataclass(frozen=True, slots=True)

@@ -248,4 +248,6 @@ class CatalogItemsClient:
 def _next_token_search_catalog_items(page: ItemSearchResults) -> str | None:
     """Return ``pagination.nextToken`` of a page, or None."""
     step_1 = page.pagination
+    if step_1 is None:
+        return None
     return step_1.next_token

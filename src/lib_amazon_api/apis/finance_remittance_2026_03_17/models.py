@@ -60,11 +60,17 @@ class RelatedItemIdentifierRelatedIdentifierName(str, _Enum):
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
-    code: str
-    """An error code that identifies the type of error that occurred."""
+    code: str | None = None
+    """An error code that identifies the type of error that occurred.
 
-    message: str
-    """A message that describes the error condition."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    message: str | None = None
+    """A message that describes the error condition.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     details: str | None = None
     """Additional details that can help the caller understand or fix the issue."""
@@ -73,48 +79,69 @@ class Error(_ResponseModel):
 class ErrorList(_ResponseModel):
     """A list of error responses returned when a request is unsuccessful."""
 
-    errors: list[Error]
-    """A list of errors."""
+    errors: list[Error] | None = None
+    """A list of errors.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class RelatedIdentifier(_ResponseModel):
     """A related business identifier for the transaction."""
 
-    related_identifier_name: _OpenEnum[RelatedIdentifierRelatedIdentifierName] = _Field(
-        validation_alias="relatedIdentifierName", serialization_alias="relatedIdentifierName"
+    related_identifier_name: _OpenEnum[RelatedIdentifierRelatedIdentifierName] | None = _Field(
+        default=None, validation_alias="relatedIdentifierName", serialization_alias="relatedIdentifierName"
     )
-    """An enumerated set of related business identifier names."""
+    """An enumerated set of related business identifier names.
 
-    related_identifier_value: list[str] = _Field(validation_alias="relatedIdentifierValue", serialization_alias="relatedIdentifierValue")
-    """The corresponding values for `relatedIdentifierName`."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    related_identifier_value: list[str] | None = _Field(default=None, validation_alias="relatedIdentifierValue", serialization_alias="relatedIdentifierValue")
+    """The corresponding values for `relatedIdentifierName`.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class RelatedItemIdentifier(_ResponseModel):
     """A related business identifier for a remittance line item."""
 
-    related_identifier_name: _OpenEnum[RelatedItemIdentifierRelatedIdentifierName] = _Field(
-        validation_alias="relatedIdentifierName", serialization_alias="relatedIdentifierName"
+    related_identifier_name: _OpenEnum[RelatedItemIdentifierRelatedIdentifierName] | None = _Field(
+        default=None, validation_alias="relatedIdentifierName", serialization_alias="relatedIdentifierName"
     )
-    """An enumerated set of related business identifier names for a line item."""
+    """An enumerated set of related business identifier names for a line item.
 
-    related_identifier_value: list[str] = _Field(validation_alias="relatedIdentifierValue", serialization_alias="relatedIdentifierValue")
-    """The corresponding values for `relatedIdentifierName`."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    related_identifier_value: list[str] | None = _Field(default=None, validation_alias="relatedIdentifierValue", serialization_alias="relatedIdentifierValue")
+    """The corresponding values for `relatedIdentifierName`.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Currency(_ResponseModel):
     """A currency amount with the associated currency code."""
 
-    currency_code: str = _Field(validation_alias="currencyCode", serialization_alias="currencyCode")
-    """The three-digit currency code in ISO 4217 format."""
+    currency_code: str | None = _Field(default=None, validation_alias="currencyCode", serialization_alias="currencyCode")
+    """The three-digit currency code in ISO 4217 format.
 
-    currency_amount: float = _Field(validation_alias="currencyAmount", serialization_alias="currencyAmount")
-    """The monetary value."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    currency_amount: float | None = _Field(default=None, validation_alias="currencyAmount", serialization_alias="currencyAmount")
+    """The monetary value.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Breakdown(_ResponseModel):
     """A sub-component of a monetary amount."""
 
-    breakdown_type: str = _Field(validation_alias="breakdownType", serialization_alias="breakdownType")
+    breakdown_type: str | None = _Field(default=None, validation_alias="breakdownType", serialization_alias="breakdownType")
     """The type of sub-component.
 
     **Possible values for `totalAmountBreakdown`:**
@@ -126,29 +153,43 @@ class Breakdown(_ResponseModel):
 
     * `AmountPaid`: The amount paid for the line item in the remittance.
     * `TermsDiscountTaken`: The discount applied based on vendor payment terms.
+
+    Required in the model; None when an answer leaves it out.
     """
 
-    breakdown_amount: Currency = _Field(validation_alias="breakdownAmount", serialization_alias="breakdownAmount")
-    """The monetary amount of the sub-component."""
+    breakdown_amount: Currency | None = _Field(default=None, validation_alias="breakdownAmount", serialization_alias="breakdownAmount")
+    """The monetary amount of the sub-component.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class RemittanceHeader(_ResponseModel):
     """Summary information for a remittance payment."""
 
-    payment_date: _dt.datetime = _Field(validation_alias="paymentDate", serialization_alias="paymentDate")
-    """The date of the payment in ISO 8601 date-time format."""
+    payment_date: _dt.datetime | None = _Field(default=None, validation_alias="paymentDate", serialization_alias="paymentDate")
+    """The date of the payment in ISO 8601 date-time format.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     payment_number: str | None = _Field(default=None, validation_alias="paymentNumber", serialization_alias="paymentNumber")
     """The external payment reference number associated with the remittance. Vendors can use this identifier to search for payment information."""
 
-    unique_payment_id: str = _Field(validation_alias="uniquePaymentId", serialization_alias="uniquePaymentId")
-    """The unique internal identifier for the payment record in the remittance system."""
+    unique_payment_id: str | None = _Field(default=None, validation_alias="uniquePaymentId", serialization_alias="uniquePaymentId")
+    """The unique internal identifier for the payment record in the remittance system.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     exchange_rate: float | None = _Field(default=None, validation_alias="exchangeRate", serialization_alias="exchangeRate")
     """The exchange rate applied to the payment."""
 
-    payment_amount: Currency = _Field(validation_alias="paymentAmount", serialization_alias="paymentAmount")
-    """The payment amount."""
+    payment_amount: Currency | None = _Field(default=None, validation_alias="paymentAmount", serialization_alias="paymentAmount")
+    """The payment amount.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     payment_amount_in_invoice_currency: Currency | None = _Field(
         default=None, validation_alias="paymentAmountInInvoiceCurrency", serialization_alias="paymentAmountInInvoiceCurrency"
@@ -158,8 +199,11 @@ class RemittanceHeader(_ResponseModel):
     payment_method: str | None = _Field(default=None, validation_alias="paymentMethod", serialization_alias="paymentMethod")
     """The method used for the payment."""
 
-    remittance_status: _OpenEnum[RemittanceStatus] = _Field(validation_alias="remittanceStatus", serialization_alias="remittanceStatus")
-    """The status of the remittance."""
+    remittance_status: _OpenEnum[RemittanceStatus] | None = _Field(default=None, validation_alias="remittanceStatus", serialization_alias="remittanceStatus")
+    """The status of the remittance.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     line_item_count: int | None = _Field(default=None, validation_alias="lineItemCount", serialization_alias="lineItemCount")
     """The number of line items in the remittance."""

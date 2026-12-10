@@ -158,17 +158,23 @@ class VarianceReasonVarianceType(str, _Enum):
 class Currency(_ResponseModel):
     """A monetary amount with a currency code."""
 
-    currency_code: str = _Field(validation_alias="currencyCode", serialization_alias="currencyCode")
-    """The three-digit currency code in ISO 4217 format."""
+    currency_code: str | None = _Field(default=None, validation_alias="currencyCode", serialization_alias="currencyCode")
+    """The three-digit currency code in ISO 4217 format.
 
-    currency_amount: float = _Field(validation_alias="currencyAmount", serialization_alias="currencyAmount")
-    """The monetary value."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    currency_amount: float | None = _Field(default=None, validation_alias="currencyAmount", serialization_alias="currencyAmount")
+    """The monetary value.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Breakdown(_ResponseModel):
     """Details about the movement of money. Breakdowns are further categorized into breakdown types, breakdown amounts, and sub-breakdowns."""
 
-    breakdown_type: str = _Field(validation_alias="breakdownType", serialization_alias="breakdownType")
+    breakdown_type: str | None = _Field(default=None, validation_alias="breakdownType", serialization_alias="breakdownType")
     """The type of charge.
 
     **Possible values for `invoiceAmountBreakdowns`:**
@@ -193,10 +199,15 @@ class Breakdown(_ResponseModel):
     * `ItemCostWithoutTax`: Line item cost excluding tax.
     * `ItemTaxAmount`: Tax amount on the line item.
     * `Other`: Other line item breakdown type.
+
+    Required in the model; None when an answer leaves it out.
     """
 
-    breakdown_amount: Currency = _Field(validation_alias="breakdownAmount", serialization_alias="breakdownAmount")
-    """The monetary amount of the charge."""
+    breakdown_amount: Currency | None = _Field(default=None, validation_alias="breakdownAmount", serialization_alias="breakdownAmount")
+    """The monetary amount of the charge.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     breakdowns: "list[Breakdown] | None" = None
     """A list of breakdowns that detail how the total amount is calculated."""
@@ -205,21 +216,33 @@ class Breakdown(_ResponseModel):
 class BillingPeriod(_ResponseModel):
     """The billing period for an invoice."""
 
-    start_date: _dt.datetime = _Field(validation_alias="startDate", serialization_alias="startDate")
-    """The start of the billing period of an invoice. In ISO 8601 format."""
+    start_date: _dt.datetime | None = _Field(default=None, validation_alias="startDate", serialization_alias="startDate")
+    """The start of the billing period of an invoice. In ISO 8601 format.
 
-    end_date: _dt.datetime = _Field(validation_alias="endDate", serialization_alias="endDate")
-    """The end of the billing period of an invoice. In ISO 8601 format."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    end_date: _dt.datetime | None = _Field(default=None, validation_alias="endDate", serialization_alias="endDate")
+    """The end of the billing period of an invoice. In ISO 8601 format.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
-    code: str
-    """An error code that identifies the type of error that occurred."""
+    code: str | None = None
+    """An error code that identifies the type of error that occurred.
 
-    message: str
-    """A message that describes the error condition."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    message: str | None = None
+    """A message that describes the error condition.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     details: str | None = None
     """Additional details that can help the caller understand or fix the issue."""
@@ -228,18 +251,27 @@ class Error(_ResponseModel):
 class ErrorList(_ResponseModel):
     """A list of error responses returned when a request is unsuccessful."""
 
-    errors: list[Error]
-    """Error response returned when the request is unsuccessful."""
+    errors: list[Error] | None = None
+    """Error response returned when the request is unsuccessful.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class PartnerMetadata(_ResponseModel):
     """Metadata about a partner (payer or payee) associated with the invoice."""
 
-    partner_id: str = _Field(validation_alias="partnerId", serialization_alias="partnerId")
-    """The unique identifier for the partner. If the partner is a vendor, then this value is the `vendorGroupID`."""
+    partner_id: str | None = _Field(default=None, validation_alias="partnerId", serialization_alias="partnerId")
+    """The unique identifier for the partner. If the partner is a vendor, then this value is the `vendorGroupID`.
 
-    partner_type: _OpenEnum[PartnerMetadataPartnerType] = _Field(validation_alias="partnerType", serialization_alias="partnerType")
-    """The type of partner."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    partner_type: _OpenEnum[PartnerMetadataPartnerType] | None = _Field(default=None, validation_alias="partnerType", serialization_alias="partnerType")
+    """The type of partner.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     partner_entities: list[str] | None = _Field(default=None, validation_alias="partnerEntities", serialization_alias="partnerEntities")
     """The list of entities associated with a partner."""
@@ -257,13 +289,19 @@ class PartnerMetadata(_ResponseModel):
 class RelatedIdentifier(_ResponseModel):
     """Related business identifier of the transaction."""
 
-    related_identifier_name: _OpenEnum[RelatedIdentifierRelatedIdentifierName] = _Field(
-        validation_alias="relatedIdentifierName", serialization_alias="relatedIdentifierName"
+    related_identifier_name: _OpenEnum[RelatedIdentifierRelatedIdentifierName] | None = _Field(
+        default=None, validation_alias="relatedIdentifierName", serialization_alias="relatedIdentifierName"
     )
-    """The name of the related identifier."""
+    """The name of the related identifier.
 
-    related_identifier_value: list[str] = _Field(validation_alias="relatedIdentifierValue", serialization_alias="relatedIdentifierValue")
-    """The corresponding related identifier values."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    related_identifier_value: list[str] | None = _Field(default=None, validation_alias="relatedIdentifierValue", serialization_alias="relatedIdentifierValue")
+    """The corresponding related identifier values.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class InvoiceHeader(_ResponseModel):
@@ -271,31 +309,51 @@ class InvoiceHeader(_ResponseModel):
     business identifiers.
     """
 
-    invoice_number: str = _Field(validation_alias="invoiceNumber", serialization_alias="invoiceNumber")
-    """The invoice number provided when the invoice was created."""
+    invoice_number: str | None = _Field(default=None, validation_alias="invoiceNumber", serialization_alias="invoiceNumber")
+    """The invoice number provided when the invoice was created.
 
-    invoice_status: _OpenEnum[InvoiceHeaderInvoiceStatus] = _Field(validation_alias="invoiceStatus", serialization_alias="invoiceStatus")
-    """The current state of the invoice."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    invoice_type: _OpenEnum[InvoiceHeaderInvoiceType] = _Field(validation_alias="invoiceType", serialization_alias="invoiceType")
-    """The type of invoice."""
+    invoice_status: _OpenEnum[InvoiceHeaderInvoiceStatus] | None = _Field(default=None, validation_alias="invoiceStatus", serialization_alias="invoiceStatus")
+    """The current state of the invoice.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    invoice_type: _OpenEnum[InvoiceHeaderInvoiceType] | None = _Field(default=None, validation_alias="invoiceType", serialization_alias="invoiceType")
+    """The type of invoice.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     billing_period: BillingPeriod | None = _Field(default=None, validation_alias="billingPeriod", serialization_alias="billingPeriod")
     """The billing period for an invoice."""
 
-    payer: PartnerMetadata
-    """The payer-related information."""
+    payer: PartnerMetadata | None = None
+    """The payer-related information.
 
-    payee: PartnerMetadata
-    """The payee-related information."""
-
-    invoice_identifier: str = _Field(validation_alias="invoiceIdentifier", serialization_alias="invoiceIdentifier")
-    """The unique identifier for an invoice. For AP-Inventory invoices, this is formatted as `InvoiceNumber~PayeeCode`. This field can be used as an input
-    to the `getInvoice` operation to fetch invoice details.
+    Required in the model; None when an answer leaves it out.
     """
 
-    issue_date: _dt.datetime = _Field(validation_alias="issueDate", serialization_alias="issueDate")
-    """When the invoice was issued. In ISO 8601 format."""
+    payee: PartnerMetadata | None = None
+    """The payee-related information.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    invoice_identifier: str | None = _Field(default=None, validation_alias="invoiceIdentifier", serialization_alias="invoiceIdentifier")
+    """The unique identifier for an invoice. For AP-Inventory invoices, this is formatted as `InvoiceNumber~PayeeCode`. This field can be used as an input
+    to the `getInvoice` operation to fetch invoice details.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    issue_date: _dt.datetime | None = _Field(default=None, validation_alias="issueDate", serialization_alias="issueDate")
+    """When the invoice was issued. In ISO 8601 format.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     due_date: _dt.datetime | None = _Field(default=None, validation_alias="dueDate", serialization_alias="dueDate")
     """The due date of the invoice. In ISO 8601 format."""
@@ -303,8 +361,11 @@ class InvoiceHeader(_ResponseModel):
     payment_terms: str | None = _Field(default=None, validation_alias="paymentTerms", serialization_alias="paymentTerms")
     """Payment terms associated with the invoice."""
 
-    invoice_amount: Currency = _Field(validation_alias="invoiceAmount", serialization_alias="invoiceAmount")
-    """The total monetary amount of the invoice."""
+    invoice_amount: Currency | None = _Field(default=None, validation_alias="invoiceAmount", serialization_alias="invoiceAmount")
+    """The total monetary amount of the invoice.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     invoice_amount_breakdowns: list[Breakdown] | None = _Field(
         default=None, validation_alias="invoiceAmountBreakdowns", serialization_alias="invoiceAmountBreakdowns"
@@ -338,38 +399,61 @@ class InvoiceHeader(_ResponseModel):
     related_identifiers: list[RelatedIdentifier] | None = _Field(default=None, validation_alias="relatedIdentifiers", serialization_alias="relatedIdentifiers")
     """A list of related business identifiers associated with the invoice."""
 
-    creation_date: _dt.datetime = _Field(validation_alias="creationDate", serialization_alias="creationDate")
-    """When the invoice was created. In ISO 8601 format."""
+    creation_date: _dt.datetime | None = _Field(default=None, validation_alias="creationDate", serialization_alias="creationDate")
+    """When the invoice was created. In ISO 8601 format.
 
-    last_updated_date: _dt.datetime = _Field(validation_alias="lastUpdatedDate", serialization_alias="lastUpdatedDate")
-    """When the invoice was last updated. In ISO 8601 format."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    last_updated_date: _dt.datetime | None = _Field(default=None, validation_alias="lastUpdatedDate", serialization_alias="lastUpdatedDate")
+    """When the invoice was last updated. In ISO 8601 format.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ItemIdentifier(_ResponseModel):
     """Identifier for an item in the invoice line item."""
 
-    item_identifier_name: _OpenEnum[ItemIdentifierItemIdentifierName] = _Field(validation_alias="itemIdentifierName", serialization_alias="itemIdentifierName")
-    """The type of item identifier."""
+    item_identifier_name: _OpenEnum[ItemIdentifierItemIdentifierName] | None = _Field(
+        default=None, validation_alias="itemIdentifierName", serialization_alias="itemIdentifierName"
+    )
+    """The type of item identifier.
 
-    item_identifier_value: str = _Field(validation_alias="itemIdentifierValue", serialization_alias="itemIdentifierValue")
-    """The value of the item identifier."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    item_identifier_value: str | None = _Field(default=None, validation_alias="itemIdentifierValue", serialization_alias="itemIdentifierValue")
+    """The value of the item identifier.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ServiceChargePeriod(_ResponseModel):
     """The time period for a service charge."""
 
-    start_date: _dt.datetime = _Field(validation_alias="startDate", serialization_alias="startDate")
-    """When the service charge period starts. In ISO 8601 format."""
+    start_date: _dt.datetime | None = _Field(default=None, validation_alias="startDate", serialization_alias="startDate")
+    """When the service charge period starts. In ISO 8601 format.
 
-    end_date: _dt.datetime = _Field(validation_alias="endDate", serialization_alias="endDate")
-    """When the service charge period ends. In ISO 8601 format."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    end_date: _dt.datetime | None = _Field(default=None, validation_alias="endDate", serialization_alias="endDate")
+    """When the service charge period ends. In ISO 8601 format.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class VarianceReason(_ResponseModel):
     """The type and underlying defect classifications explaining discrepancies between expected and actual invoice values."""
 
-    variance_type: _OpenEnum[VarianceReasonVarianceType] = _Field(validation_alias="varianceType", serialization_alias="varianceType")
-    """The type of variance."""
+    variance_type: _OpenEnum[VarianceReasonVarianceType] | None = _Field(default=None, validation_alias="varianceType", serialization_alias="varianceType")
+    """The type of variance.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     defect_types: list[str] | None = _Field(default=None, validation_alias="defectTypes", serialization_alias="defectTypes")
     """List of defect types associated with the variance. These represent root cause classifications for the variance.
@@ -411,11 +495,17 @@ class VarianceReason(_ResponseModel):
 class MatchingContext(_ResponseModel):
     """How an invoice line item's quantity and price were matched against expected values, including any variances and their underlying reasons."""
 
-    matched_quantity: int = _Field(validation_alias="matchedQuantity", serialization_alias="matchedQuantity")
-    """The quantity that was matched."""
+    matched_quantity: int | None = _Field(default=None, validation_alias="matchedQuantity", serialization_alias="matchedQuantity")
+    """The quantity that was matched.
 
-    matched_amount: Currency = _Field(validation_alias="matchedAmount", serialization_alias="matchedAmount")
-    """The monetary amount that was matched."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    matched_amount: Currency | None = _Field(default=None, validation_alias="matchedAmount", serialization_alias="matchedAmount")
+    """The monetary amount that was matched.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     quantity_variance: int | None = _Field(default=None, validation_alias="quantityVariance", serialization_alias="quantityVariance")
     """The difference between expected and actual quantity."""
@@ -436,8 +526,11 @@ class MatchingContext(_ResponseModel):
 class LineItemContext(_ResponseModel):
     """Contextual information about an invoice line item."""
 
-    line_item_type: _OpenEnum[LineItemContextLineItemType] = _Field(validation_alias="lineItemType", serialization_alias="lineItemType")
-    """The type of line item."""
+    line_item_type: _OpenEnum[LineItemContextLineItemType] | None = _Field(default=None, validation_alias="lineItemType", serialization_alias="lineItemType")
+    """The type of line item.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     item_identifiers: list[ItemIdentifier] | None = _Field(default=None, validation_alias="itemIdentifiers", serialization_alias="itemIdentifiers")
     """A list of identifiers for the item."""
@@ -460,8 +553,11 @@ class LineItemContext(_ResponseModel):
 class InvoiceItem(_ResponseModel):
     """A line item within an invoice, including unit costs, quantities, tax information, and contextual details about the goods or services being invoiced."""
 
-    line_item_id: str = _Field(validation_alias="lineItemId", serialization_alias="lineItemId")
-    """The unique identifier for the line item."""
+    line_item_id: str | None = _Field(default=None, validation_alias="lineItemId", serialization_alias="lineItemId")
+    """The unique identifier for the line item.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     unit_cost: Currency | None = _Field(default=None, validation_alias="unitCost", serialization_alias="unitCost")
     """The cost per unit of the line item."""
@@ -472,8 +568,11 @@ class InvoiceItem(_ResponseModel):
     tax_rate_codes: list[str] | None = _Field(default=None, validation_alias="taxRateCodes", serialization_alias="taxRateCodes")
     """A list of country code and tax rate combinations applied to the line item. Example: `DE 19`"""
 
-    total_amount: Currency = _Field(validation_alias="totalAmount", serialization_alias="totalAmount")
-    """The total monetary amount for the line item, including tax."""
+    total_amount: Currency | None = _Field(default=None, validation_alias="totalAmount", serialization_alias="totalAmount")
+    """The total monetary amount for the line item, including tax.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     total_amount_breakdown: list[Breakdown] | None = _Field(default=None, validation_alias="totalAmountBreakdown", serialization_alias="totalAmountBreakdown")
     """The breakdown of the total amount into sub-components.
@@ -485,8 +584,11 @@ class InvoiceItem(_ResponseModel):
     * `Other`: Other line item breakdown type.
     """
 
-    line_item_context: LineItemContext = _Field(validation_alias="lineItemContext", serialization_alias="lineItemContext")
-    """Contextual information about the line item."""
+    line_item_context: LineItemContext | None = _Field(default=None, validation_alias="lineItemContext", serialization_alias="lineItemContext")
+    """Contextual information about the line item.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     related_item_identifiers: list[RelatedIdentifier] | None = _Field(
         default=None, validation_alias="relatedItemIdentifiers", serialization_alias="relatedItemIdentifiers"

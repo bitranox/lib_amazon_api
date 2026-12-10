@@ -108,11 +108,17 @@ class GetInvoiceStatusProgramType(str, _Enum):
 class Error(_ResponseModel):
     """An error response returned when the request is unsuccessful."""
 
-    code: str
-    """An error code that identifies the type of error that occurred."""
+    code: str | None = None
+    """An error code that identifies the type of error that occurred.
 
-    message: str
-    """A message that describes the error condition."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    message: str | None = None
+    """A message that describes the error condition.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     details: str | None = None
     """Additional details that can help the caller understand or fix the issue."""
@@ -149,11 +155,17 @@ class SubmitInvoiceResponse(_ResponseModel):
 class InvoiceStatus(_ResponseModel):
     """Individual invoice status entry."""
 
-    id_: str = _Field(validation_alias="id", serialization_alias="id")
-    """The unique invoice identifier (NF-e access key for Brazilian invoices)."""
+    id_: str | None = _Field(default=None, validation_alias="id", serialization_alias="id")
+    """The unique invoice identifier (NF-e access key for Brazilian invoices).
 
-    status: _OpenEnum[InvoiceStatusStatus]
-    """The current status of this invoice."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    status: _OpenEnum[InvoiceStatusStatus] | None = None
+    """The current status of this invoice.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class GetInvoiceStatusResponse(_ResponseModel):

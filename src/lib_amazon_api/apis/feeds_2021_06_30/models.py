@@ -74,11 +74,17 @@ class GetFeedsProcessingStatuses(str, _Enum):
 class Error(_ResponseModel):
     """An error response returned when the request is unsuccessful."""
 
-    code: str
-    """An error code that identifies the type of error that occurred."""
+    code: str | None = None
+    """An error code that identifies the type of error that occurred.
 
-    message: str
-    """A message that describes the error condition."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    message: str | None = None
+    """A message that describes the error condition.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     details: str | None = None
     """Additional details that can help the caller understand or fix the issue."""
@@ -87,34 +93,54 @@ class Error(_ResponseModel):
 class ErrorList(_ResponseModel):
     """A list of error responses returned when a request is unsuccessful."""
 
-    errors: list[Error]
-    """An error response returned when the request is unsuccessful."""
+    errors: list[Error] | None = None
+    """An error response returned when the request is unsuccessful.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class CreateFeedResponse(_ResponseModel):
     """Response schema."""
 
-    feed_id: str = _Field(validation_alias="feedId", serialization_alias="feedId")
-    """The identifier for the feed. This identifier is unique only in combination with a seller ID."""
+    feed_id: str | None = _Field(default=None, validation_alias="feedId", serialization_alias="feedId")
+    """The identifier for the feed. This identifier is unique only in combination with a seller ID.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Feed(_ResponseModel):
     """Detailed information about the feed."""
 
-    feed_id: str = _Field(validation_alias="feedId", serialization_alias="feedId")
-    """The identifier for the feed. This identifier is unique only in combination with a seller ID."""
+    feed_id: str | None = _Field(default=None, validation_alias="feedId", serialization_alias="feedId")
+    """The identifier for the feed. This identifier is unique only in combination with a seller ID.
 
-    feed_type: str = _Field(validation_alias="feedType", serialization_alias="feedType")
-    """The feed type."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    feed_type: str | None = _Field(default=None, validation_alias="feedType", serialization_alias="feedType")
+    """The feed type.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     marketplace_ids: list[str] | None = _Field(default=None, validation_alias="marketplaceIds", serialization_alias="marketplaceIds")
     """A list of identifiers for the marketplaces that the feed is applied to."""
 
-    created_time: _dt.datetime = _Field(validation_alias="createdTime", serialization_alias="createdTime")
-    """The date and time when the feed was created, in ISO 8601 date time format."""
+    created_time: _dt.datetime | None = _Field(default=None, validation_alias="createdTime", serialization_alias="createdTime")
+    """The date and time when the feed was created, in ISO 8601 date time format.
 
-    processing_status: _OpenEnum[FeedProcessingStatus] = _Field(validation_alias="processingStatus", serialization_alias="processingStatus")
-    """The processing status of the feed."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    processing_status: _OpenEnum[FeedProcessingStatus] | None = _Field(
+        default=None, validation_alias="processingStatus", serialization_alias="processingStatus"
+    )
+    """The processing status of the feed.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     processing_start_time: _dt.datetime | None = _Field(default=None, validation_alias="processingStartTime", serialization_alias="processingStartTime")
     """The date and time when feed processing started, in ISO 8601 date time format."""
@@ -129,8 +155,11 @@ class Feed(_ResponseModel):
 class GetFeedsResponse(_ResponseModel):
     """Response schema."""
 
-    feeds: list[Feed]
-    """The feeds."""
+    feeds: list[Feed] | None = None
+    """The feeds.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     next_token: str | None = _Field(default=None, validation_alias="nextToken", serialization_alias="nextToken")
     """Returned when the number of results exceeds pageSize. To get the next page of results, call the getFeeds operation with this token as the only
@@ -141,12 +170,17 @@ class GetFeedsResponse(_ResponseModel):
 class FeedDocument(_ResponseModel):
     """Information required for the feed document."""
 
-    feed_document_id: str = _Field(validation_alias="feedDocumentId", serialization_alias="feedDocumentId")
-    """The identifier for the feed document. This identifier is unique only in combination with a seller ID."""
+    feed_document_id: str | None = _Field(default=None, validation_alias="feedDocumentId", serialization_alias="feedDocumentId")
+    """The identifier for the feed document. This identifier is unique only in combination with a seller ID.
 
-    url: str
+    Required in the model; None when an answer leaves it out.
+    """
+
+    url: str | None = None
     """A presigned URL for the feed document. If `compressionAlgorithm` is not returned, you can download the feed directly from this URL. This URL expires
     after 5 minutes.
+
+    Required in the model; None when an answer leaves it out.
     """
 
     compression_algorithm: _OpenEnum[FeedDocumentCompressionAlgorithm] | None = _Field(
@@ -184,11 +218,17 @@ class CreateFeedDocumentSpecification(_RequestModel):
 class CreateFeedDocumentResponse(_ResponseModel):
     """Information required to upload a feed document's contents."""
 
-    feed_document_id: str = _Field(validation_alias="feedDocumentId", serialization_alias="feedDocumentId")
-    """The identifier of the feed document."""
+    feed_document_id: str | None = _Field(default=None, validation_alias="feedDocumentId", serialization_alias="feedDocumentId")
+    """The identifier of the feed document.
 
-    url: str
-    """The presigned URL for uploading the feed contents. This URL expires after 5 minutes."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    url: str | None = None
+    """The presigned URL for uploading the feed contents. This URL expires after 5 minutes.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 FeedList: _TypeAlias = list[Feed]

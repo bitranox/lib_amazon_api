@@ -6,9 +6,12 @@ import rules of the linter satisfied). Models are written in dependency order; a
 names a model not yet defined (a self-reference, a cycle) gets a quoted annotation, which
 pydantic resolves once the module is complete.
 
-Direction decides the base class: a model any answer can carry is a ``ResponseModel`` (unknown
-fields kept, enum fields open to values added later); a model only requests carry is a
-``RequestModel`` (unknown fields refused, enum fields strict).
+Direction decides the base class and how strict the fields are. A model any answer can carry is
+a ``ResponseModel``: unknown fields are kept, enum fields stay open to values added later, and
+every field is optional (None when the answer leaves it out), because Amazon's answers do not
+always carry the fields the model marks required; the field's docstring still says when the
+model requires it. A model only requests carry is a ``RequestModel``: unknown fields are
+refused, enum fields are strict, and a required field must be given.
 """
 
 from __future__ import annotations
@@ -29,6 +32,8 @@ __all__ = [
 _LINE = 160
 # The name pattern bandit B105 and ruff S105 (its flake8-bandit port) match as a hardcoded password.
 _SECRET_LIKE = re.compile(r"(^|_)(pas+wo?r?d|pass(phrase)?|pwd|token|secrete?)($|_)", re.IGNORECASE)
+#: Ends the docstring of a field a response model makes optional although the model requires it.
+_REQUIRED_NOTE = "Required in the model; None when an answer leaves it out."
 _IMPORT_LINES = {
     "datetime": "import datetime as _dt",
     "enum": "from enum import Enum as _Enum",
@@ -133,22 +138,31 @@ def _render_enum(decl: EnumDecl, needs: set[str]) -> list[str]:
     return lines
 
 
-def _field_lines(decl: FieldDecl, *, open_enums: bool, defined: set[str], needs: set[str]) -> list[str]:
-    annotation = render_type(decl.type, open_enums=open_enums, needs=needs)
-    if not decl.required:
+def _field_doc(decl: FieldDecl, *, lenient: bool) -> str:
+    """The field's description; on a lenient model it also says that the model requires the field."""
+    if not (lenient and decl.required):
+        return decl.doc
+    return f"{decl.doc.rstrip()}\n\n{_REQUIRED_NOTE}" if decl.doc.strip() else _REQUIRED_NOTE
+
+
+def _field_lines(decl: FieldDecl, *, lenient: bool, defined: set[str], needs: set[str]) -> list[str]:
+    """Render one field; ``lenient`` (a response model) makes every field optional and its enums open."""
+    must_be_given = decl.required and not lenient
+    annotation = render_type(decl.type, open_enums=lenient, needs=needs)
+    if not must_be_given:
         annotation = f"{annotation} | None"
     if not model_refs(decl.type) <= defined:
         annotation = f'"{annotation}"'
-    arguments: list[str] = [] if decl.required else ["default=None"]
+    arguments: list[str] = [] if must_be_given else ["default=None"]
     if decl.py_name != decl.json_name:
         arguments += [f"validation_alias={decl.json_name!r}", f"serialization_alias={decl.json_name!r}"]
     if any(argument.startswith("validation_alias") for argument in arguments):
         needs.add("field")
         value = f" = _Field({', '.join(arguments)})"
     else:
-        value = "" if decl.required else " = None"
+        value = "" if must_be_given else " = None"
     lines = [f"    {decl.py_name}: {annotation}{value}"]
-    _docstring(lines, decl.doc, indent="    ")
+    _docstring(lines, _field_doc(decl, lenient=lenient), indent="    ")
     return lines
 
 
@@ -160,7 +174,7 @@ def _render_model(decl: ModelDecl, *, request_only: bool, defined: set[str], nee
     _docstring(lines, decl.doc or f"The {decl.name} object.", indent="    ")
     for item in decl.fields:
         lines.append("")
-        lines.extend(_field_lines(item, open_enums=not request_only, defined=defined, needs=needs))
+        lines.extend(_field_lines(item, lenient=not request_only, defined=defined, needs=needs))
     return lines
 
 

@@ -362,11 +362,17 @@ class SearchListingsItemsSortOrder(str, _Enum):
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
-    code: str
-    """An error code that identifies the type of error that occurred."""
+    code: str | None = None
+    """An error code that identifies the type of error that occurred.
 
-    message: str
-    """A message that describes the error condition."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    message: str | None = None
+    """A message that describes the error condition.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     details: str | None = None
     """Additional details that can help the caller understand or fix the issue."""
@@ -375,8 +381,11 @@ class Error(_ResponseModel):
 class ErrorList(_ResponseModel):
     """A list of error responses returned when a request is unsuccessful."""
 
-    errors: list[Error]
-    """A list of error responses."""
+    errors: list[Error] | None = None
+    """A list of error responses.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Pagination(_ResponseModel):
@@ -395,35 +404,53 @@ class Pagination(_ResponseModel):
 class ItemImage(_ResponseModel):
     """The listings item's image."""
 
-    link: str
-    """The image's link or URL."""
+    link: str | None = None
+    """The image's link or URL.
 
-    height: int
-    """The image's height, in pixels."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    width: int
-    """The image's width, in pixels."""
+    height: int | None = None
+    """The image's height, in pixels.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    width: int | None = None
+    """The image's width, in pixels.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ItemSummaryByMarketplace(_ResponseModel):
     """Summary details for a listings item for an Amazon store."""
 
-    marketplace_id: str = _Field(validation_alias="marketplaceId", serialization_alias="marketplaceId")
-    """An Amazon store identifier. Identifies the listings item's Amazon store."""
+    marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
+    """An Amazon store identifier. Identifies the listings item's Amazon store.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     asin: str | None = None
     """The ASIN of the listings item."""
 
-    product_type: str = _Field(validation_alias="productType", serialization_alias="productType")
-    """The listings item's Amazon product type."""
+    product_type: str | None = _Field(default=None, validation_alias="productType", serialization_alias="productType")
+    """The listings item's Amazon product type.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     condition_type: _OpenEnum[ItemSummaryByMarketplaceConditionType] | None = _Field(
         default=None, validation_alias="conditionType", serialization_alias="conditionType"
     )
     """Identifies the condition of the listings item."""
 
-    status: list[_OpenEnum[ItemSummaryByMarketplaceStatus]]
-    """Statuses that apply to the listings item."""
+    status: list[_OpenEnum[ItemSummaryByMarketplaceStatus]] | None = None
+    """Statuses that apply to the listings item.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     fn_sku: str | None = _Field(default=None, validation_alias="fnSku", serialization_alias="fnSku")
     """Fulfillment network stock keeping unit is an identifier used by Amazon fulfillment centers to identify each unique item."""
@@ -431,11 +458,17 @@ class ItemSummaryByMarketplace(_ResponseModel):
     item_name: str | None = _Field(default=None, validation_alias="itemName", serialization_alias="itemName")
     """Name, or title, associated with an Amazon catalog item."""
 
-    created_date: _dt.datetime = _Field(validation_alias="createdDate", serialization_alias="createdDate")
-    """Date the listings item was created, in ISO 8601 format."""
+    created_date: _dt.datetime | None = _Field(default=None, validation_alias="createdDate", serialization_alias="createdDate")
+    """Date the listings item was created, in ISO 8601 format.
 
-    last_updated_date: _dt.datetime = _Field(validation_alias="lastUpdatedDate", serialization_alias="lastUpdatedDate")
-    """Date the listings item was last updated, in ISO 8601 format."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    last_updated_date: _dt.datetime | None = _Field(default=None, validation_alias="lastUpdatedDate", serialization_alias="lastUpdatedDate")
+    """Date the listings item was last updated, in ISO 8601 format.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     main_image: ItemImage | None = _Field(default=None, validation_alias="mainImage", serialization_alias="mainImage")
     """The listings item's main image."""
@@ -444,7 +477,7 @@ class ItemSummaryByMarketplace(_ResponseModel):
 class IssueEnforcementAction(_ResponseModel):
     """An enforcement action that Amazon takes that affects the publishing or status of a listing."""
 
-    action: str
+    action: str | None = None
     """The enforcement action name.
 
     Possible values:
@@ -456,16 +489,20 @@ class IssueEnforcementAction(_ResponseModel):
     * `CATALOG_ITEM_REMOVED` - This catalog item is inactive on Amazon, and all offers against it in the applicable Amazon store are non-buyable.
 
     * `SEARCH_SUPPRESSED` - This value indicates that the catalog item is hidden from search results.
+
+    Required in the model; None when an answer leaves it out.
     """
 
 
 class IssueExemption(_ResponseModel):
     """The status of the listed enforcement actions. If applicable, includes information about the exemption expiry date."""
 
-    status: _OpenEnum[IssueExemptionStatus]
+    status: _OpenEnum[IssueExemptionStatus] | None = None
     """Indicates the current exemption status for the listed enforcement actions. It can take values such as `EXEMPT`, signifying permanent exemption,
     `EXEMPT_UNTIL_EXPIRY_DATE` indicating temporary exemption until a specified date, or `NOT_EXEMPT` signifying no exemptions, and enforcement actions
     were already applied.
+
+    Required in the model; None when an answer leaves it out.
     """
 
     expiry_date: _dt.datetime | None = _Field(default=None, validation_alias="expiryDate", serialization_alias="expiryDate")
@@ -477,30 +514,48 @@ class IssueEnforcements(_ResponseModel):
     any associated exemptions.
     """
 
-    actions: list[IssueEnforcementAction]
-    """List of enforcement actions taken by Amazon that affect the publishing or status of a listing."""
+    actions: list[IssueEnforcementAction] | None = None
+    """List of enforcement actions taken by Amazon that affect the publishing or status of a listing.
 
-    exemption: IssueExemption
-    """The `exemption` field serves to convey the status of enforcement actions by Amazon."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    exemption: IssueExemption | None = None
+    """The `exemption` field serves to convey the status of enforcement actions by Amazon.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Issue(_ResponseModel):
     """An issue with a listings item."""
 
-    code: str
-    """An issue code that identifies the type of issue."""
+    code: str | None = None
+    """An issue code that identifies the type of issue.
 
-    message: str
-    """A message that describes the issue."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    severity: _OpenEnum[IssueSeverity]
-    """The severity of the issue."""
+    message: str | None = None
+    """A message that describes the issue.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    severity: _OpenEnum[IssueSeverity] | None = None
+    """The severity of the issue.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     attribute_names: list[str] | None = _Field(default=None, validation_alias="attributeNames", serialization_alias="attributeNames")
     """Names of the attributes that are associated with the issue, if applicable."""
 
-    categories: list[str]
-    """List of issue categories."""
+    categories: list[str] | None = None
+    """List of issue categories.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     enforcements: IssueEnforcements | None = None
     """Information about enforcement actions by Amazon that affect the publishing or status of a listing, including any associated exemptions."""
@@ -512,11 +567,17 @@ class Issue(_ResponseModel):
 class Money(_ResponseModel):
     """The currency type and the amount."""
 
-    currency_code: str = _Field(validation_alias="currencyCode", serialization_alias="currencyCode")
-    """Three-digit currency code. In ISO 4217 format."""
+    currency_code: str | None = _Field(default=None, validation_alias="currencyCode", serialization_alias="currencyCode")
+    """Three-digit currency code. In ISO 4217 format.
 
-    amount: str
-    """The currency amount."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    amount: str | None = None
+    """The currency amount.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Points(_ResponseModel):
@@ -524,8 +585,11 @@ class Points(_ResponseModel):
     (JP).
     """
 
-    points_number: int = _Field(validation_alias="pointsNumber", serialization_alias="pointsNumber")
-    """The number of Amazon Points offered with the purchase of an item, and their monetary value."""
+    points_number: int | None = _Field(default=None, validation_alias="pointsNumber", serialization_alias="pointsNumber")
+    """The number of Amazon Points offered with the purchase of an item, and their monetary value.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Audience(_ResponseModel):
@@ -548,23 +612,29 @@ class Audience(_ResponseModel):
 class ReplenishmentDiscount(_ResponseModel):
     """A replenishment discount set by the selling partner on the offer for Subscribe & Save subscriptions."""
 
-    discount_percentage: int = _Field(validation_alias="discountPercentage", serialization_alias="discountPercentage")
+    discount_percentage: int | None = _Field(default=None, validation_alias="discountPercentage", serialization_alias="discountPercentage")
     """The seller-funded Subscribe & Save discount on the offer, as a percentage (0-100). For example, `5` means 5% off; `0` means the selling partner
     funds no discount.
+
+    Required in the model; None when an answer leaves it out.
     """
 
 
 class QuantityDiscountLevel(_ResponseModel):
     """A quantity discount level, defining the discount applied when the purchase quantity meets a given threshold."""
 
-    lower_bound: int = _Field(validation_alias="lowerBound", serialization_alias="lowerBound")
+    lower_bound: int | None = _Field(default=None, validation_alias="lowerBound", serialization_alias="lowerBound")
     """The quantity threshold, which is the minimum purchase quantity necessary to receive the discount. The discount applies to all units when the
     quantity threshold is met.
+
+    Required in the model; None when an answer leaves it out.
     """
 
-    value: str
+    value: str | None = None
     """The quantity price for this quantity threshold. When `discountType` is `PERCENT`, this is the discount percentage offered on the price (for example,
     `5.0` means 5% off). When `discountType` is `FIXED`, this is the fixed price set in the local currency.
+
+    Required in the model; None when an answer leaves it out.
     """
 
 
@@ -573,26 +643,42 @@ class QuantityDiscountPlan(_ResponseModel):
     are two types of discounts: fixed prices based on the order quantity, and percentage discounts on the price based on the order quantity.
     """
 
-    discount_type: _OpenEnum[QuantityDiscountPlanDiscountType] = _Field(validation_alias="discountType", serialization_alias="discountType")
+    discount_type: _OpenEnum[QuantityDiscountPlanDiscountType] | None = _Field(
+        default=None, validation_alias="discountType", serialization_alias="discountType"
+    )
     """The quantity price type, indicating whether the quantity discount is a fixed price set in the local currency for each quantity threshold, or a
     percentage discount on the price.
+
+    Required in the model; None when an answer leaves it out.
     """
 
-    levels: list[QuantityDiscountLevel]
-    """The quantity discount levels that define the discount at each quantity threshold."""
+    levels: list[QuantityDiscountLevel] | None = None
+    """The quantity discount levels that define the discount at each quantity threshold.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ItemOfferByMarketplace(_ResponseModel):
     """Offer details for a listings item for the specified Amazon store."""
 
-    marketplace_id: str = _Field(validation_alias="marketplaceId", serialization_alias="marketplaceId")
-    """Amazon store identifier."""
+    marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
+    """Amazon store identifier.
 
-    offer_type: _OpenEnum[ItemOfferByMarketplaceOfferType] = _Field(validation_alias="offerType", serialization_alias="offerType")
-    """The listings item's offer type."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    price: Money
-    """The purchase price of the listings item."""
+    offer_type: _OpenEnum[ItemOfferByMarketplaceOfferType] | None = _Field(default=None, validation_alias="offerType", serialization_alias="offerType")
+    """The listings item's offer type.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    price: Money | None = None
+    """The purchase price of the listings item.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     points: Points | None = None
     """The number of Amazon Points offered with the purchase of an item, and their monetary value. Note that the `Points` element is only returned in Japan
@@ -620,8 +706,11 @@ class ItemOfferByMarketplace(_ResponseModel):
 class FulfillmentAvailability(_ResponseModel):
     """The listings item's fulfillment availability details."""
 
-    fulfillment_channel_code: str = _Field(validation_alias="fulfillmentChannelCode", serialization_alias="fulfillmentChannelCode")
-    """Designates which fulfillment network is used."""
+    fulfillment_channel_code: str | None = _Field(default=None, validation_alias="fulfillmentChannelCode", serialization_alias="fulfillmentChannelCode")
+    """Designates which fulfillment network is used.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     quantity: int | None = None
     """The item quantity that you're making available for sale."""
@@ -630,18 +719,27 @@ class FulfillmentAvailability(_ResponseModel):
 class ItemProcurement(_ResponseModel):
     """The listings item's vendor procurement information."""
 
-    cost_price: Money = _Field(validation_alias="costPrice", serialization_alias="costPrice")
-    """The price (numeric value) that you want Amazon to pay you for this product."""
+    cost_price: Money | None = _Field(default=None, validation_alias="costPrice", serialization_alias="costPrice")
+    """The price (numeric value) that you want Amazon to pay you for this product.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ItemVariationTheme(_ResponseModel):
     """A variation theme that indicates the combination of listing item attributes that define the variation family."""
 
-    attributes: list[str]
-    """The names of the listing item attributes that are associated with the variation theme."""
+    attributes: list[str] | None = None
+    """The names of the listing item attributes that are associated with the variation theme.
 
-    theme: str
-    """The variation theme that indicates the combination of listing item attributes that define the variation family."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    theme: str | None = None
+    """The variation theme that indicates the combination of listing item attributes that define the variation family.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ItemRelationship(_ResponseModel):
@@ -656,35 +754,53 @@ class ItemRelationship(_ResponseModel):
     variation_theme: ItemVariationTheme | None = _Field(default=None, validation_alias="variationTheme", serialization_alias="variationTheme")
     """For `VARIATION` relationships, the variation theme is the combination of listing item attributes that define the variation family."""
 
-    type_: _OpenEnum[ItemRelationshipType] = _Field(validation_alias="type", serialization_alias="type")
-    """The type of relationship."""
+    type_: _OpenEnum[ItemRelationshipType] | None = _Field(default=None, validation_alias="type", serialization_alias="type")
+    """The type of relationship.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ItemRelationshipsByMarketplace(_ResponseModel):
     """Relationship details for the listing item in the specified Amazon store."""
 
-    marketplace_id: str = _Field(validation_alias="marketplaceId", serialization_alias="marketplaceId")
-    """Amazon store identifier."""
+    marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
+    """Amazon store identifier.
 
-    relationships: list[ItemRelationship]
-    """Relationships for the listing item."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    relationships: list[ItemRelationship] | None = None
+    """Relationships for the listing item.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ItemProductTypeByMarketplace(_ResponseModel):
     """Product types that are associated with the listing item for the specified Amazon store."""
 
-    marketplace_id: str = _Field(validation_alias="marketplaceId", serialization_alias="marketplaceId")
-    """Amazon store identifier."""
+    marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
+    """Amazon store identifier.
 
-    product_type: str = _Field(validation_alias="productType", serialization_alias="productType")
-    """The name of the product type that is submitted by the Selling Partner."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    product_type: str | None = _Field(default=None, validation_alias="productType", serialization_alias="productType")
+    """The name of the product type that is submitted by the Selling Partner.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Item(_ResponseModel):
     """A listings item."""
 
-    sku: str
-    """A selling partner-provided identifier for an Amazon listing."""
+    sku: str | None = None
+    """A selling partner-provided identifier for an Amazon listing.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     summaries: list[ItemSummaryByMarketplace] | None = None
     """Summary details for a listings item."""
@@ -716,18 +832,23 @@ class Item(_ResponseModel):
 class ItemSearchResults(_ResponseModel):
     """Selling partner listings items and search related metadata."""
 
-    number_of_results: int = _Field(validation_alias="numberOfResults", serialization_alias="numberOfResults")
+    number_of_results: int | None = _Field(default=None, validation_alias="numberOfResults", serialization_alias="numberOfResults")
     """The total number of selling partner listings items found for the search criteria (the response returns only results up to the page count limit per
     request regardless of the number found).
 
     Note: The maximum number of items (SKUs) that can be returned and paged through is 1000.
+
+    Required in the model; None when an answer leaves it out.
     """
 
     pagination: Pagination | None = None
     """If available, the `nextToken` and/or `previousToken` values required to return paginated results."""
 
-    items: list[Item]
-    """A list of listings items."""
+    items: list[Item] | None = None
+    """A list of listings items.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class PatchOperation(_RequestModel):
@@ -783,14 +904,23 @@ class ItemIdentifiersByMarketplace(_ResponseModel):
 class ListingsItemSubmissionResponse(_ResponseModel):
     """Response containing the results of a submission to the Selling Partner API for Listings Items."""
 
-    sku: str
-    """A selling partner-provided identifier for an Amazon listing."""
+    sku: str | None = None
+    """A selling partner-provided identifier for an Amazon listing.
 
-    status: _OpenEnum[ListingsItemSubmissionResponseStatus]
-    """The status of the listings item submission."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    submission_id: str = _Field(validation_alias="submissionId", serialization_alias="submissionId")
-    """The unique identifier of the listings item submission."""
+    status: _OpenEnum[ListingsItemSubmissionResponseStatus] | None = None
+    """The status of the listings item submission.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    submission_id: str | None = _Field(default=None, validation_alias="submissionId", serialization_alias="submissionId")
+    """The unique identifier of the listings item submission.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     issues: list[Issue] | None = None
     """Listings item issues related to the listings item submission."""

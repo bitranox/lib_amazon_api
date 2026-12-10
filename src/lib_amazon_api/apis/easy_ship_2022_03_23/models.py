@@ -169,8 +169,11 @@ class Item(_ResponseModel):
 class TimeSlot(_ResponseModel):
     """A time window to hand over an Easy Ship package to Amazon Logistics."""
 
-    slot_id: str = _Field(validation_alias="slotId", serialization_alias="slotId")
-    """An Amazon-defined identifier for a time slot."""
+    slot_id: str | None = _Field(default=None, validation_alias="slotId", serialization_alias="slotId")
+    """An Amazon-defined identifier for a time slot.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     start_time: _dt.datetime | None = _Field(default=None, validation_alias="startTime", serialization_alias="startTime")
     """The start date and time of the time slot."""
@@ -253,18 +256,27 @@ class ListHandoverSlotsRequest(_RequestModel):
 class ListHandoverSlotsResponse(_ResponseModel):
     """The response schema for the `listHandoverSlots` operation."""
 
-    amazon_order_id: str = _Field(validation_alias="amazonOrderId", serialization_alias="amazonOrderId")
-    """An Amazon-defined order identifier. Identifies the order that the seller wants to deliver using Amazon Easy Ship."""
+    amazon_order_id: str | None = _Field(default=None, validation_alias="amazonOrderId", serialization_alias="amazonOrderId")
+    """An Amazon-defined order identifier. Identifies the order that the seller wants to deliver using Amazon Easy Ship.
 
-    time_slots: list[TimeSlot] = _Field(validation_alias="timeSlots", serialization_alias="timeSlots")
-    """A list of time slots."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    time_slots: list[TimeSlot] | None = _Field(default=None, validation_alias="timeSlots", serialization_alias="timeSlots")
+    """A list of time slots.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class InvoiceData(_ResponseModel):
     """Invoice number and date."""
 
-    invoice_number: str = _Field(validation_alias="invoiceNumber", serialization_alias="invoiceNumber")
-    """The invoice number."""
+    invoice_number: str | None = _Field(default=None, validation_alias="invoiceNumber", serialization_alias="invoiceNumber")
+    """The invoice number.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     invoice_date: _dt.datetime | None = _Field(default=None, validation_alias="invoiceDate", serialization_alias="invoiceDate")
     """The date that the invoice was generated."""
@@ -273,8 +285,11 @@ class InvoiceData(_ResponseModel):
 class ScheduledPackageId(_ResponseModel):
     """Identifies the scheduled package to be updated."""
 
-    amazon_order_id: str = _Field(validation_alias="amazonOrderId", serialization_alias="amazonOrderId")
-    """An Amazon-defined order identifier. Identifies the order that the seller wants to deliver using Amazon Easy Ship."""
+    amazon_order_id: str | None = _Field(default=None, validation_alias="amazonOrderId", serialization_alias="amazonOrderId")
+    """An Amazon-defined order identifier. Identifies the order that the seller wants to deliver using Amazon Easy Ship.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     package_id: str | None = _Field(default=None, validation_alias="packageId", serialization_alias="packageId")
     """An Amazon-defined identifier for the scheduled package."""
@@ -283,20 +298,32 @@ class ScheduledPackageId(_ResponseModel):
 class Package(_ResponseModel):
     """This object contains all the details of the scheduled Easy Ship package."""
 
-    scheduled_package_id: ScheduledPackageId = _Field(validation_alias="scheduledPackageId", serialization_alias="scheduledPackageId")
-    """Identifies the scheduled package to be updated."""
+    scheduled_package_id: ScheduledPackageId | None = _Field(default=None, validation_alias="scheduledPackageId", serialization_alias="scheduledPackageId")
+    """Identifies the scheduled package to be updated.
 
-    package_dimensions: Dimensions = _Field(validation_alias="packageDimensions", serialization_alias="packageDimensions")
-    """The dimensions of the scheduled package."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    package_weight: Weight = _Field(validation_alias="packageWeight", serialization_alias="packageWeight")
-    """The weight of the scheduled package"""
+    package_dimensions: Dimensions | None = _Field(default=None, validation_alias="packageDimensions", serialization_alias="packageDimensions")
+    """The dimensions of the scheduled package.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    package_weight: Weight | None = _Field(default=None, validation_alias="packageWeight", serialization_alias="packageWeight")
+    """The weight of the scheduled package
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     package_items: list[Item] | None = _Field(default=None, validation_alias="packageItems", serialization_alias="packageItems")
     """A list of items contained in the package."""
 
-    package_time_slot: TimeSlot = _Field(validation_alias="packageTimeSlot", serialization_alias="packageTimeSlot")
-    """A time window to hand over an Easy Ship package to Amazon Logistics."""
+    package_time_slot: TimeSlot | None = _Field(default=None, validation_alias="packageTimeSlot", serialization_alias="packageTimeSlot")
+    """A time window to hand over an Easy Ship package to Amazon Logistics.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     package_identifier: str | None = _Field(default=None, validation_alias="packageIdentifier", serialization_alias="packageIdentifier")
     """Optional seller-created identifier that is printed on the shipping label to help the seller identify the package."""
@@ -314,18 +341,27 @@ class Package(_ResponseModel):
 class Packages(_ResponseModel):
     """A list of packages."""
 
-    packages: list[Package]
-    """A list of packages."""
+    packages: list[Package] | None = None
+    """A list of packages.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
-    code: str
-    """An error code that identifies the type of error that occurred."""
+    code: str | None = None
+    """An error code that identifies the type of error that occurred.
 
-    message: str
-    """A message that describes the error condition."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    message: str | None = None
+    """A message that describes the error condition.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     details: str | None = None
     """Additional details that can help the caller understand or fix the issue."""
@@ -334,8 +370,11 @@ class Error(_ResponseModel):
 class RejectedOrder(_ResponseModel):
     """A order which we couldn't schedule on your behalf. It contains its id, and information on the error."""
 
-    amazon_order_id: str = _Field(validation_alias="amazonOrderId", serialization_alias="amazonOrderId")
-    """An Amazon-defined order identifier. Identifies the order that the seller wants to deliver using Amazon Easy Ship."""
+    amazon_order_id: str | None = _Field(default=None, validation_alias="amazonOrderId", serialization_alias="amazonOrderId")
+    """An Amazon-defined order identifier. Identifies the order that the seller wants to deliver using Amazon Easy Ship.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     error: Error | None = None
     """Error response returned when the request is unsuccessful."""
@@ -410,8 +449,11 @@ class CreateScheduledPackagesResponse(_ResponseModel):
 class ErrorList(_ResponseModel):
     """A list of error responses returned when a request is unsuccessful."""
 
-    errors: list[Error]
-    """A list of error responses returned when a request is unsuccessful."""
+    errors: list[Error] | None = None
+    """A list of error responses returned when a request is unsuccessful.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 PackageIdentifier: _TypeAlias = str

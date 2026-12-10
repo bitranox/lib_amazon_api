@@ -307,11 +307,17 @@ class GetShipmentItemsQueryType(str, _Enum):
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
-    code: str
-    """An error code that identifies the type of error that occured."""
+    code: str | None = None
+    """An error code that identifies the type of error that occured.
 
-    message: str
-    """A message that describes the error condition in a human-readable form."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    message: str | None = None
+    """A message that describes the error condition in a human-readable form.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     details: str | None = None
     """Additional details that can help the caller understand or fix the issue."""
@@ -340,11 +346,17 @@ class ASINPrepInstructions(_ResponseModel):
 class Address(_ResponseModel):
     """Specific details to identify a place."""
 
-    name: str = _Field(validation_alias="Name", serialization_alias="Name")
-    """Name of the individual or business."""
+    name: str | None = _Field(default=None, validation_alias="Name", serialization_alias="Name")
+    """Name of the individual or business.
 
-    address_line1: str = _Field(validation_alias="AddressLine1", serialization_alias="AddressLine1")
-    """The street address information."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    address_line1: str | None = _Field(default=None, validation_alias="AddressLine1", serialization_alias="AddressLine1")
+    """The street address information.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     address_line2: str | None = _Field(default=None, validation_alias="AddressLine2", serialization_alias="AddressLine2")
     """Additional street address information, if required."""
@@ -352,35 +364,51 @@ class Address(_ResponseModel):
     district_or_county: str | None = _Field(default=None, validation_alias="DistrictOrCounty", serialization_alias="DistrictOrCounty")
     """The district or county."""
 
-    city: str = _Field(validation_alias="City", serialization_alias="City")
-    """The city."""
+    city: str | None = _Field(default=None, validation_alias="City", serialization_alias="City")
+    """The city.
 
-    state_or_province_code: str = _Field(validation_alias="StateOrProvinceCode", serialization_alias="StateOrProvinceCode")
+    Required in the model; None when an answer leaves it out.
+    """
+
+    state_or_province_code: str | None = _Field(default=None, validation_alias="StateOrProvinceCode", serialization_alias="StateOrProvinceCode")
     """The state or province code.
 
     If state or province codes are used in your marketplace, it is recommended that you include one with your request. This helps Amazon to select the
     most appropriate Amazon fulfillment center for your inbound shipment plan.
+
+    Required in the model; None when an answer leaves it out.
     """
 
-    country_code: str = _Field(validation_alias="CountryCode", serialization_alias="CountryCode")
-    """The country code in two-character ISO 3166-1 alpha-2 format."""
+    country_code: str | None = _Field(default=None, validation_alias="CountryCode", serialization_alias="CountryCode")
+    """The country code in two-character ISO 3166-1 alpha-2 format.
 
-    postal_code: str = _Field(validation_alias="PostalCode", serialization_alias="PostalCode")
+    Required in the model; None when an answer leaves it out.
+    """
+
+    postal_code: str | None = _Field(default=None, validation_alias="PostalCode", serialization_alias="PostalCode")
     """The postal code.
 
     If postal codes are used in your marketplace, we recommended that you include one with your request. This helps Amazon select the most appropriate
     Amazon fulfillment center for the inbound shipment plan.
+
+    Required in the model; None when an answer leaves it out.
     """
 
 
 class Amount(_ResponseModel):
     """The monetary value."""
 
-    currency_code: _OpenEnum[CurrencyCode] = _Field(validation_alias="CurrencyCode", serialization_alias="CurrencyCode")
-    """The currency code."""
+    currency_code: _OpenEnum[CurrencyCode] | None = _Field(default=None, validation_alias="CurrencyCode", serialization_alias="CurrencyCode")
+    """The currency code.
 
-    value: float = _Field(validation_alias="Value", serialization_alias="Value")
-    """The amount."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    value: float | None = _Field(default=None, validation_alias="Value", serialization_alias="Value")
+    """The amount.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class AmazonPrepFeesDetails(_ResponseModel):
@@ -529,8 +557,11 @@ class InboundShipmentInfo(_ResponseModel):
     shipment_name: str | None = _Field(default=None, validation_alias="ShipmentName", serialization_alias="ShipmentName")
     """The name for the inbound shipment."""
 
-    ship_from_address: Address = _Field(validation_alias="ShipFromAddress", serialization_alias="ShipFromAddress")
-    """The return address."""
+    ship_from_address: Address | None = _Field(default=None, validation_alias="ShipFromAddress", serialization_alias="ShipFromAddress")
+    """The return address.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     destination_fulfillment_center_id: str | None = _Field(
         default=None, validation_alias="DestinationFulfillmentCenterId", serialization_alias="DestinationFulfillmentCenterId"
@@ -545,9 +576,11 @@ class InboundShipmentInfo(_ResponseModel):
     label_prep_type: _OpenEnum[LabelPrepType] | None = _Field(default=None, validation_alias="LabelPrepType", serialization_alias="LabelPrepType")
     """The type of label preparation that is required for the inbound shipment."""
 
-    are_cases_required: bool = _Field(validation_alias="AreCasesRequired", serialization_alias="AreCasesRequired")
+    are_cases_required: bool | None = _Field(default=None, validation_alias="AreCasesRequired", serialization_alias="AreCasesRequired")
     """Indicates whether or not an inbound shipment contains case-packed boxes. When AreCasesRequired = true for an inbound shipment, all items in the
     inbound shipment must be case packed.
+
+    Required in the model; None when an answer leaves it out.
     """
 
     confirmed_need_by_date: _dt.date | None = _Field(default=None, validation_alias="ConfirmedNeedByDate", serialization_alias="ConfirmedNeedByDate")
@@ -569,13 +602,18 @@ class InboundShipmentInfo(_ResponseModel):
 class PrepDetails(_ResponseModel):
     """Preparation instructions and who is responsible for the preparation."""
 
-    prep_instruction: _OpenEnum[PrepInstruction] = _Field(validation_alias="PrepInstruction", serialization_alias="PrepInstruction")
+    prep_instruction: _OpenEnum[PrepInstruction] | None = _Field(default=None, validation_alias="PrepInstruction", serialization_alias="PrepInstruction")
     """Preparation instructions for shipping an item to Amazon's fulfillment network. For more information about preparing items for shipment to Amazon's
     fulfillment network, see the Seller Central Help for your marketplace.
+
+    Required in the model; None when an answer leaves it out.
     """
 
-    prep_owner: _OpenEnum[PrepOwner] = _Field(validation_alias="PrepOwner", serialization_alias="PrepOwner")
-    """Indicates who will prepare the item."""
+    prep_owner: _OpenEnum[PrepOwner] | None = _Field(default=None, validation_alias="PrepOwner", serialization_alias="PrepOwner")
+    """Indicates who will prepare the item.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class InboundShipmentItem(_ResponseModel):
@@ -584,14 +622,20 @@ class InboundShipmentItem(_ResponseModel):
     shipment_id: str | None = _Field(default=None, validation_alias="ShipmentId", serialization_alias="ShipmentId")
     """A shipment identifier originally returned by the createInboundShipmentPlan operation."""
 
-    seller_sku: str = _Field(validation_alias="SellerSKU", serialization_alias="SellerSKU")
-    """The seller SKU of the item."""
+    seller_sku: str | None = _Field(default=None, validation_alias="SellerSKU", serialization_alias="SellerSKU")
+    """The seller SKU of the item.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     fulfillment_network_sku: str | None = _Field(default=None, validation_alias="FulfillmentNetworkSKU", serialization_alias="FulfillmentNetworkSKU")
     """Amazon's fulfillment network SKU of the item."""
 
-    quantity_shipped: int = _Field(validation_alias="QuantityShipped", serialization_alias="QuantityShipped")
-    """The item quantity that you are shipping."""
+    quantity_shipped: int | None = _Field(default=None, validation_alias="QuantityShipped", serialization_alias="QuantityShipped")
+    """The item quantity that you are shipping.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     quantity_received: int | None = _Field(default=None, validation_alias="QuantityReceived", serialization_alias="QuantityReceived")
     """The item quantity that has been received at an Amazon fulfillment center."""

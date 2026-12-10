@@ -556,11 +556,17 @@ class UpdateVerificationStatusRequest(_RequestModel):
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
-    code: str
-    """An error code that identifies the type of error that occurred."""
+    code: str | None = None
+    """An error code that identifies the type of error that occurred.
 
-    message: str
-    """A message that describes the error condition."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    message: str | None = None
+    """A message that describes the error condition.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     details: str | None = None
     """Additional details that can help the caller understand or fix the issue."""
@@ -593,10 +599,13 @@ class Money(_ResponseModel):
 class PaymentExecutionDetailItem(_ResponseModel):
     """Information about a sub-payment method used to pay for a COD order."""
 
-    payment: Money = _Field(validation_alias="Payment", serialization_alias="Payment")
-    """The monetary value of the order."""
+    payment: Money | None = _Field(default=None, validation_alias="Payment", serialization_alias="Payment")
+    """The monetary value of the order.
 
-    payment_method: str = _Field(validation_alias="PaymentMethod", serialization_alias="PaymentMethod")
+    Required in the model; None when an answer leaves it out.
+    """
+
+    payment_method: str | None = _Field(default=None, validation_alias="PaymentMethod", serialization_alias="PaymentMethod")
     """The sub-payment method for an order.
 
     **Possible values**:
@@ -607,6 +616,8 @@ class PaymentExecutionDetailItem(_ResponseModel):
     * `CreditCard`: Credit card
     * `Pix`: Pix
     * `Other`: Other.
+
+    Required in the model; None when an answer leaves it out.
     """
 
     acquirer_id: str | None = _Field(default=None, validation_alias="AcquirerId", serialization_alias="AcquirerId")
@@ -825,23 +836,34 @@ class AutomatedShippingSettings(_ResponseModel):
 class Order(_ResponseModel):
     """Order information."""
 
-    amazon_order_id: str = _Field(validation_alias="AmazonOrderId", serialization_alias="AmazonOrderId")
-    """An Amazon-defined order identifier, in 3-7-7 format."""
+    amazon_order_id: str | None = _Field(default=None, validation_alias="AmazonOrderId", serialization_alias="AmazonOrderId")
+    """An Amazon-defined order identifier, in 3-7-7 format.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     seller_order_id: str | None = _Field(default=None, validation_alias="SellerOrderId", serialization_alias="SellerOrderId")
     """A seller-defined order identifier."""
 
-    purchase_date: str = _Field(validation_alias="PurchaseDate", serialization_alias="PurchaseDate")
-    """The date when the order was created."""
+    purchase_date: str | None = _Field(default=None, validation_alias="PurchaseDate", serialization_alias="PurchaseDate")
+    """The date when the order was created.
 
-    last_update_date: str = _Field(validation_alias="LastUpdateDate", serialization_alias="LastUpdateDate")
+    Required in the model; None when an answer leaves it out.
+    """
+
+    last_update_date: str | None = _Field(default=None, validation_alias="LastUpdateDate", serialization_alias="LastUpdateDate")
     """The date when the order was last updated.
 
     __Note__: `LastUpdateDate` is returned with an incorrect date for orders that were last updated before 2009-04-01.
+
+    Required in the model; None when an answer leaves it out.
     """
 
-    order_status: _OpenEnum[OrderOrderStatus] = _Field(validation_alias="OrderStatus", serialization_alias="OrderStatus")
-    """The current order status."""
+    order_status: _OpenEnum[OrderOrderStatus] | None = _Field(default=None, validation_alias="OrderStatus", serialization_alias="OrderStatus")
+    """The current order status.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     fulfillment_channel: _OpenEnum[OrderFulfillmentChannel] | None = _Field(
         default=None, validation_alias="FulfillmentChannel", serialization_alias="FulfillmentChannel"
@@ -1048,8 +1070,11 @@ class Order(_ResponseModel):
 class OrdersList(_ResponseModel):
     """A list of orders along with additional information to make subsequent API calls."""
 
-    orders: list[Order] = _Field(validation_alias="Orders", serialization_alias="Orders")
-    """A list of orders."""
+    orders: list[Order] | None = _Field(default=None, validation_alias="Orders", serialization_alias="Orders")
+    """A list of orders.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     next_token: str | None = _Field(default=None, validation_alias="NextToken", serialization_alias="NextToken")
     """When present and not empty, pass this string token in the next request to return the next response page."""
@@ -1089,8 +1114,11 @@ class GetOrderResponse(_ResponseModel):
 class OrderBuyerInfo(_ResponseModel):
     """Buyer information for an order."""
 
-    amazon_order_id: str = _Field(validation_alias="AmazonOrderId", serialization_alias="AmazonOrderId")
-    """An Amazon-defined order identifier, in 3-7-7 format."""
+    amazon_order_id: str | None = _Field(default=None, validation_alias="AmazonOrderId", serialization_alias="AmazonOrderId")
+    """An Amazon-defined order identifier, in 3-7-7 format.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     buyer_email: str | None = _Field(default=None, validation_alias="BuyerEmail", serialization_alias="BuyerEmail")
     """The anonymized email address of the buyer."""
@@ -1127,36 +1155,58 @@ class GetOrderBuyerInfoResponse(_ResponseModel):
 class RegulatedInformationField(_ResponseModel):
     """A field collected from the regulatory form."""
 
-    field_id: str = _Field(validation_alias="FieldId", serialization_alias="FieldId")
-    """The unique identifier of the field."""
+    field_id: str | None = _Field(default=None, validation_alias="FieldId", serialization_alias="FieldId")
+    """The unique identifier of the field.
 
-    field_label: str = _Field(validation_alias="FieldLabel", serialization_alias="FieldLabel")
-    """The name of the field."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    field_type: _OpenEnum[RegulatedInformationFieldFieldType] = _Field(validation_alias="FieldType", serialization_alias="FieldType")
-    """The type of field."""
+    field_label: str | None = _Field(default=None, validation_alias="FieldLabel", serialization_alias="FieldLabel")
+    """The name of the field.
 
-    field_value: str = _Field(validation_alias="FieldValue", serialization_alias="FieldValue")
+    Required in the model; None when an answer leaves it out.
+    """
+
+    field_type: _OpenEnum[RegulatedInformationFieldFieldType] | None = _Field(default=None, validation_alias="FieldType", serialization_alias="FieldType")
+    """The type of field.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    field_value: str | None = _Field(default=None, validation_alias="FieldValue", serialization_alias="FieldValue")
     """The content of the field as collected in regulatory form. Note that `FileAttachment` type fields contain a URL where you can download the
     attachment.
+
+    Required in the model; None when an answer leaves it out.
     """
 
 
 class RegulatedInformation(_ResponseModel):
     """The regulated information collected during purchase and used to verify the order."""
 
-    fields: list[RegulatedInformationField] = _Field(validation_alias="Fields", serialization_alias="Fields")
-    """A list of regulated information fields as collected from the regulatory form."""
+    fields: list[RegulatedInformationField] | None = _Field(default=None, validation_alias="Fields", serialization_alias="Fields")
+    """A list of regulated information fields as collected from the regulatory form.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class RejectionReason(_ResponseModel):
     """The reason for rejecting the order's regulated information. This is only present if the order is rejected."""
 
-    rejection_reason_id: str = _Field(validation_alias="RejectionReasonId", serialization_alias="RejectionReasonId")
-    """The unique identifier for the rejection reason."""
+    rejection_reason_id: str | None = _Field(default=None, validation_alias="RejectionReasonId", serialization_alias="RejectionReasonId")
+    """The unique identifier for the rejection reason.
 
-    rejection_reason_description: str = _Field(validation_alias="RejectionReasonDescription", serialization_alias="RejectionReasonDescription")
-    """The description of this rejection reason."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    rejection_reason_description: str | None = _Field(
+        default=None, validation_alias="RejectionReasonDescription", serialization_alias="RejectionReasonDescription"
+    )
+    """The description of this rejection reason.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ValidVerificationDetail(_ResponseModel):
@@ -1164,17 +1214,21 @@ class ValidVerificationDetail(_ResponseModel):
     provided. The types of verification details allowed depend on the type of regulated product and will not change order to order.
     """
 
-    verification_detail_type: str = _Field(validation_alias="VerificationDetailType", serialization_alias="VerificationDetailType")
+    verification_detail_type: str | None = _Field(default=None, validation_alias="VerificationDetailType", serialization_alias="VerificationDetailType")
     """A supported type of verification detail. The type indicates which verification detail could be shared while updating the regulated order. Valid
     values: `prescriptionDetail`, `approvedAlternativeDetails`, `interimStatusDetail`.
+
+    Required in the model; None when an answer leaves it out.
     """
 
-    valid_verification_statuses: list[_OpenEnum[VerificationStatus]] = _Field(
-        validation_alias="ValidVerificationStatuses", serialization_alias="ValidVerificationStatuses"
+    valid_verification_statuses: list[_OpenEnum[VerificationStatus]] | None = _Field(
+        default=None, validation_alias="ValidVerificationStatuses", serialization_alias="ValidVerificationStatuses"
     )
     """A list of valid verification statuses where the associated verification detail type may be provided. For example, if the value of this field is
     ["Approved"], calls to provide the associated verification detail will fail for orders with a `VerificationStatus` of `Pending`, `Rejected`,
     `Expired`, or `Cancelled`.
+
+    Required in the model; None when an answer leaves it out.
     """
 
 
@@ -1183,24 +1237,41 @@ class ValidInterimStatusCode(_ResponseModel):
     can populate the `InterimStatusDetail` field.
     """
 
-    status_code: str = _Field(validation_alias="StatusCode", serialization_alias="StatusCode")
-    """The identifier for the interim status type."""
+    status_code: str | None = _Field(default=None, validation_alias="StatusCode", serialization_alias="StatusCode")
+    """The identifier for the interim status type.
 
-    status_description: str = _Field(validation_alias="StatusDescription", serialization_alias="StatusDescription")
-    """A customer-facing description of the interim status."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    status_description: str | None = _Field(default=None, validation_alias="StatusDescription", serialization_alias="StatusDescription")
+    """A customer-facing description of the interim status.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class RegulatedOrderVerificationStatus(_ResponseModel):
     """The verification status of the order, along with associated approval or rejection metadata."""
 
-    status: _OpenEnum[VerificationStatus] = _Field(validation_alias="Status", serialization_alias="Status")
-    """The verification status of the order."""
+    status: _OpenEnum[VerificationStatus] | None = _Field(default=None, validation_alias="Status", serialization_alias="Status")
+    """The verification status of the order.
 
-    requires_merchant_action: bool = _Field(validation_alias="RequiresMerchantAction", serialization_alias="RequiresMerchantAction")
-    """When true, the regulated information provided in the order requires a review by the merchant."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    valid_rejection_reasons: list[RejectionReason] = _Field(validation_alias="ValidRejectionReasons", serialization_alias="ValidRejectionReasons")
-    """A list of valid rejection reasons that may be used to reject the order's regulated information."""
+    requires_merchant_action: bool | None = _Field(default=None, validation_alias="RequiresMerchantAction", serialization_alias="RequiresMerchantAction")
+    """When true, the regulated information provided in the order requires a review by the merchant.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    valid_rejection_reasons: list[RejectionReason] | None = _Field(
+        default=None, validation_alias="ValidRejectionReasons", serialization_alias="ValidRejectionReasons"
+    )
+    """A list of valid rejection reasons that may be used to reject the order's regulated information.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     rejection_reason: RejectionReason | None = _Field(default=None, validation_alias="RejectionReason", serialization_alias="RejectionReason")
     """The reason for rejecting the order's regulated information. Not present if the order isn't rejected."""
@@ -1227,19 +1298,33 @@ class RegulatedOrderVerificationStatus(_ResponseModel):
 class OrderRegulatedInfo(_ResponseModel):
     """The order's regulated information along with its verification status."""
 
-    amazon_order_id: str = _Field(validation_alias="AmazonOrderId", serialization_alias="AmazonOrderId")
-    """An Amazon-defined order identifier, in 3-7-7 format."""
+    amazon_order_id: str | None = _Field(default=None, validation_alias="AmazonOrderId", serialization_alias="AmazonOrderId")
+    """An Amazon-defined order identifier, in 3-7-7 format.
 
-    regulated_information: RegulatedInformation = _Field(validation_alias="RegulatedInformation", serialization_alias="RegulatedInformation")
-    """The regulated information collected during purchase and used to verify the order."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    requires_dosage_label: bool = _Field(validation_alias="RequiresDosageLabel", serialization_alias="RequiresDosageLabel")
-    """When true, the order requires attaching a dosage information label when shipped."""
-
-    regulated_order_verification_status: RegulatedOrderVerificationStatus = _Field(
-        validation_alias="RegulatedOrderVerificationStatus", serialization_alias="RegulatedOrderVerificationStatus"
+    regulated_information: RegulatedInformation | None = _Field(
+        default=None, validation_alias="RegulatedInformation", serialization_alias="RegulatedInformation"
     )
-    """The order's verification status."""
+    """The regulated information collected during purchase and used to verify the order.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    requires_dosage_label: bool | None = _Field(default=None, validation_alias="RequiresDosageLabel", serialization_alias="RequiresDosageLabel")
+    """When true, the order requires attaching a dosage information label when shipped.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    regulated_order_verification_status: RegulatedOrderVerificationStatus | None = _Field(
+        default=None, validation_alias="RegulatedOrderVerificationStatus", serialization_alias="RegulatedOrderVerificationStatus"
+    )
+    """The order's verification status.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class GetOrderRegulatedInfoResponse(_ResponseModel):
@@ -1328,8 +1413,11 @@ class DeliveryPreferences(_ResponseModel):
 class OrderAddress(_ResponseModel):
     """The shipping address for the order."""
 
-    amazon_order_id: str = _Field(validation_alias="AmazonOrderId", serialization_alias="AmazonOrderId")
-    """An Amazon-defined order identifier, in 3-7-7 format."""
+    amazon_order_id: str | None = _Field(default=None, validation_alias="AmazonOrderId", serialization_alias="AmazonOrderId")
+    """An Amazon-defined order identifier, in 3-7-7 format.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     buyer_company_name: str | None = _Field(default=None, validation_alias="BuyerCompanyName", serialization_alias="BuyerCompanyName")
     """The company name of the contact buyer. For IBA orders, the buyer company must be Amazon entities."""
@@ -1447,11 +1535,17 @@ class BuyerRequestedCancel(_ResponseModel):
 class Measurement(_ResponseModel):
     """Measurement information for an order item."""
 
-    unit: _OpenEnum[MeasurementUnit] = _Field(validation_alias="Unit", serialization_alias="Unit")
-    """The unit of measure."""
+    unit: _OpenEnum[MeasurementUnit] | None = _Field(default=None, validation_alias="Unit", serialization_alias="Unit")
+    """The unit of measure.
 
-    value: float = _Field(validation_alias="Value", serialization_alias="Value")
-    """The measurement value."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    value: float | None = _Field(default=None, validation_alias="Value", serialization_alias="Value")
+    """The measurement value.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class SubstitutionOption(_ResponseModel):
@@ -1476,8 +1570,13 @@ class SubstitutionOption(_ResponseModel):
 class SubstitutionPreferences(_ResponseModel):
     """Substitution preferences for an order item."""
 
-    substitution_type: _OpenEnum[SubstitutionPreferencesSubstitutionType] = _Field(validation_alias="SubstitutionType", serialization_alias="SubstitutionType")
-    """The type of substitution that these preferences represent."""
+    substitution_type: _OpenEnum[SubstitutionPreferencesSubstitutionType] | None = _Field(
+        default=None, validation_alias="SubstitutionType", serialization_alias="SubstitutionType"
+    )
+    """The type of substitution that these preferences represent.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     substitution_options: list[SubstitutionOption] | None = _Field(
         default=None, validation_alias="SubstitutionOptions", serialization_alias="SubstitutionOptions"
@@ -1516,24 +1615,32 @@ class AmazonPrograms(_ResponseModel):
        customers. You also receive protection from late deliveries, a discount on expedited shipping rates, and cash back when you ship.
     """
 
-    programs: list[str] = _Field(validation_alias="Programs", serialization_alias="Programs")
+    programs: list[str] | None = _Field(default=None, validation_alias="Programs", serialization_alias="Programs")
     """A list of the programs that Amazon associates with the order item.
 
     **Possible values**: `SUBSCRIBE_AND_SAVE`, `FBM_SHIP_PLUS`
+
+    Required in the model; None when an answer leaves it out.
     """
 
 
 class OrderItem(_ResponseModel):
     """A single order item."""
 
-    asin: str = _Field(validation_alias="ASIN", serialization_alias="ASIN")
-    """The item's Amazon Standard Identification Number (ASIN)."""
+    asin: str | None = _Field(default=None, validation_alias="ASIN", serialization_alias="ASIN")
+    """The item's Amazon Standard Identification Number (ASIN).
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     seller_sku: str | None = _Field(default=None, validation_alias="SellerSKU", serialization_alias="SellerSKU")
     """The item's seller stock keeping unit (SKU)."""
 
-    order_item_id: str = _Field(validation_alias="OrderItemId", serialization_alias="OrderItemId")
-    """An Amazon-defined order item identifier."""
+    order_item_id: str | None = _Field(default=None, validation_alias="OrderItemId", serialization_alias="OrderItemId")
+    """An Amazon-defined order item identifier.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     associated_items: list[AssociatedItem] | None = _Field(default=None, validation_alias="AssociatedItems", serialization_alias="AssociatedItems")
     """A list of associated items that a customer has purchased with a product. For example, a tire installation service purchased with tires."""
@@ -1541,8 +1648,11 @@ class OrderItem(_ResponseModel):
     title: str | None = _Field(default=None, validation_alias="Title", serialization_alias="Title")
     """The item's name."""
 
-    quantity_ordered: int = _Field(validation_alias="QuantityOrdered", serialization_alias="QuantityOrdered")
-    """The number of items in the order."""
+    quantity_ordered: int | None = _Field(default=None, validation_alias="QuantityOrdered", serialization_alias="QuantityOrdered")
+    """The number of items in the order.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     quantity_shipped: int | None = _Field(default=None, validation_alias="QuantityShipped", serialization_alias="QuantityShipped")
     """The number of items shipped."""
@@ -1698,14 +1808,20 @@ class OrderItem(_ResponseModel):
 class OrderItemsList(_ResponseModel):
     """The order items list along with the order ID."""
 
-    order_items: list[OrderItem] = _Field(validation_alias="OrderItems", serialization_alias="OrderItems")
-    """A list of order items."""
+    order_items: list[OrderItem] | None = _Field(default=None, validation_alias="OrderItems", serialization_alias="OrderItems")
+    """A list of order items.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     next_token: str | None = _Field(default=None, validation_alias="NextToken", serialization_alias="NextToken")
     """When present and not empty, pass this string token in the next request to return the next response page."""
 
-    amazon_order_id: str = _Field(validation_alias="AmazonOrderId", serialization_alias="AmazonOrderId")
-    """An Amazon-defined order identifier, in 3-7-7 format."""
+    amazon_order_id: str | None = _Field(default=None, validation_alias="AmazonOrderId", serialization_alias="AmazonOrderId")
+    """An Amazon-defined order identifier, in 3-7-7 format.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class GetOrderItemsResponse(_ResponseModel):
@@ -1721,8 +1837,11 @@ class GetOrderItemsResponse(_ResponseModel):
 class OrderItemBuyerInfo(_ResponseModel):
     """A single order item's buyer information."""
 
-    order_item_id: str = _Field(validation_alias="OrderItemId", serialization_alias="OrderItemId")
-    """An Amazon-defined order item identifier."""
+    order_item_id: str | None = _Field(default=None, validation_alias="OrderItemId", serialization_alias="OrderItemId")
+    """An Amazon-defined order item identifier.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     buyer_customized_info: BuyerCustomizedInfoDetail | None = _Field(
         default=None, validation_alias="BuyerCustomizedInfo", serialization_alias="BuyerCustomizedInfo"
@@ -1751,14 +1870,20 @@ class OrderItemBuyerInfo(_ResponseModel):
 class OrderItemsBuyerInfoList(_ResponseModel):
     """A single order item's buyer information list with the order ID."""
 
-    order_items: list[OrderItemBuyerInfo] = _Field(validation_alias="OrderItems", serialization_alias="OrderItems")
-    """A single order item's buyer information list."""
+    order_items: list[OrderItemBuyerInfo] | None = _Field(default=None, validation_alias="OrderItems", serialization_alias="OrderItems")
+    """A single order item's buyer information list.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     next_token: str | None = _Field(default=None, validation_alias="NextToken", serialization_alias="NextToken")
     """When present and not empty, pass this string token in the next request to return the next response page."""
 
-    amazon_order_id: str = _Field(validation_alias="AmazonOrderId", serialization_alias="AmazonOrderId")
-    """An Amazon-defined order identifier, in 3-7-7 format."""
+    amazon_order_id: str | None = _Field(default=None, validation_alias="AmazonOrderId", serialization_alias="AmazonOrderId")
+    """An Amazon-defined order identifier, in 3-7-7 format.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class GetOrderItemsBuyerInfoResponse(_ResponseModel):

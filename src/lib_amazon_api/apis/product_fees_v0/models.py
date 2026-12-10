@@ -91,8 +91,11 @@ class Points(_ResponseModel):
 class PriceToEstimateFees(_ResponseModel):
     """Price information for an item, used to estimate fees."""
 
-    listing_price: MoneyType = _Field(validation_alias="ListingPrice", serialization_alias="ListingPrice")
-    """The price of the item."""
+    listing_price: MoneyType | None = _Field(default=None, validation_alias="ListingPrice", serialization_alias="ListingPrice")
+    """The price of the item.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     shipping: MoneyType | None = _Field(default=None, validation_alias="Shipping", serialization_alias="Shipping")
     """The shipping cost."""
@@ -175,11 +178,17 @@ class FeesEstimateIdentifier(_ResponseModel):
 class IncludedFeeDetail(_ResponseModel):
     """The type of fee, fee amount, and other details."""
 
-    fee_type: str = _Field(validation_alias="FeeType", serialization_alias="FeeType")
-    """The type of fee charged to a seller."""
+    fee_type: str | None = _Field(default=None, validation_alias="FeeType", serialization_alias="FeeType")
+    """The type of fee charged to a seller.
 
-    fee_amount: MoneyType = _Field(validation_alias="FeeAmount", serialization_alias="FeeAmount")
-    """The amount charged for a given fee."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    fee_amount: MoneyType | None = _Field(default=None, validation_alias="FeeAmount", serialization_alias="FeeAmount")
+    """The amount charged for a given fee.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     fee_promotion: MoneyType | None = _Field(default=None, validation_alias="FeePromotion", serialization_alias="FeePromotion")
     """The promotion amount for a given fee."""
@@ -187,18 +196,27 @@ class IncludedFeeDetail(_ResponseModel):
     tax_amount: MoneyType | None = _Field(default=None, validation_alias="TaxAmount", serialization_alias="TaxAmount")
     """The tax amount for a given fee."""
 
-    final_fee: MoneyType = _Field(validation_alias="FinalFee", serialization_alias="FinalFee")
-    """The final fee amount for a given fee."""
+    final_fee: MoneyType | None = _Field(default=None, validation_alias="FinalFee", serialization_alias="FinalFee")
+    """The final fee amount for a given fee.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class FeeDetail(_ResponseModel):
     """The type of fee, fee amount, and other details."""
 
-    fee_type: str = _Field(validation_alias="FeeType", serialization_alias="FeeType")
-    """The type of fee charged to a seller."""
+    fee_type: str | None = _Field(default=None, validation_alias="FeeType", serialization_alias="FeeType")
+    """The type of fee charged to a seller.
 
-    fee_amount: MoneyType = _Field(validation_alias="FeeAmount", serialization_alias="FeeAmount")
-    """The amount charged for a given fee."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    fee_amount: MoneyType | None = _Field(default=None, validation_alias="FeeAmount", serialization_alias="FeeAmount")
+    """The amount charged for a given fee.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     fee_promotion: MoneyType | None = _Field(default=None, validation_alias="FeePromotion", serialization_alias="FeePromotion")
     """The promotion amount for a given fee."""
@@ -206,8 +224,11 @@ class FeeDetail(_ResponseModel):
     tax_amount: MoneyType | None = _Field(default=None, validation_alias="TaxAmount", serialization_alias="TaxAmount")
     """The tax amount for a given fee."""
 
-    final_fee: MoneyType = _Field(validation_alias="FinalFee", serialization_alias="FinalFee")
-    """The final fee amount for a given fee."""
+    final_fee: MoneyType | None = _Field(default=None, validation_alias="FinalFee", serialization_alias="FinalFee")
+    """The final fee amount for a given fee.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     included_fee_detail_list: list[IncludedFeeDetail] | None = _Field(
         default=None, validation_alias="IncludedFeeDetailList", serialization_alias="IncludedFeeDetailList"
@@ -218,8 +239,11 @@ class FeeDetail(_ResponseModel):
 class FeesEstimate(_ResponseModel):
     """The total estimated fees for an item and a list of details."""
 
-    time_of_fees_estimation: _dt.datetime = _Field(validation_alias="TimeOfFeesEstimation", serialization_alias="TimeOfFeesEstimation")
-    """The time at which the fees were estimated. This defaults to the time the request is made."""
+    time_of_fees_estimation: _dt.datetime | None = _Field(default=None, validation_alias="TimeOfFeesEstimation", serialization_alias="TimeOfFeesEstimation")
+    """The time at which the fees were estimated. This defaults to the time the request is made.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     total_fees_estimate: MoneyType | None = _Field(default=None, validation_alias="TotalFeesEstimate", serialization_alias="TotalFeesEstimate")
     """Total estimated fees for a given item, price, and fulfillment channel."""
@@ -231,17 +255,29 @@ class FeesEstimate(_ResponseModel):
 class FeesEstimateError(_ResponseModel):
     """An unexpected error occurred during this operation."""
 
-    type_: str = _Field(validation_alias="Type", serialization_alias="Type")
-    """An error type, identifying either the receiver or the sender as the originator of the error."""
+    type_: str | None = _Field(default=None, validation_alias="Type", serialization_alias="Type")
+    """An error type, identifying either the receiver or the sender as the originator of the error.
 
-    code: str = _Field(validation_alias="Code", serialization_alias="Code")
-    """An error code that identifies the type of error that occurred."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    message: str = _Field(validation_alias="Message", serialization_alias="Message")
-    """A message that describes the error condition."""
+    code: str | None = _Field(default=None, validation_alias="Code", serialization_alias="Code")
+    """An error code that identifies the type of error that occurred.
 
-    detail: list[dict[str, _JsonValue]] = _Field(validation_alias="Detail", serialization_alias="Detail")
-    """Additional information that can help the caller understand or fix the issue."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    message: str | None = _Field(default=None, validation_alias="Message", serialization_alias="Message")
+    """A message that describes the error condition.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    detail: list[dict[str, _JsonValue]] | None = _Field(default=None, validation_alias="Detail", serialization_alias="Detail")
+    """Additional information that can help the caller understand or fix the issue.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class FeesEstimateResult(_ResponseModel):
@@ -272,11 +308,17 @@ class GetMyFeesEstimateResult(_ResponseModel):
 class Error(_ResponseModel):
     """An object representing an error that occurred during the API operation."""
 
-    code: str
-    """An error code that identifies the type of error that occurred."""
+    code: str | None = None
+    """An error code that identifies the type of error that occurred.
 
-    message: str
-    """A message that describes the error condition."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    message: str | None = None
+    """A message that describes the error condition.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     details: str | None = None
     """Additional details that can help the caller understand or fix the issue."""
@@ -295,8 +337,11 @@ class GetMyFeesEstimateResponse(_ResponseModel):
 class GetMyFeesEstimatesErrorList(_ResponseModel):
     """A list of error responses returned when a request is unsuccessful."""
 
-    errors: list[Error]
-    """A list of error responses returned when a request is unsuccessful."""
+    errors: list[Error] | None = None
+    """A list of error responses returned when a request is unsuccessful.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 GetMyFeesEstimatesRequest: _TypeAlias = list[FeesEstimateByIdRequest]

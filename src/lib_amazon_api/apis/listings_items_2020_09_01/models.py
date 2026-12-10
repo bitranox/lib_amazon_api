@@ -72,11 +72,17 @@ class ListingsItemSubmissionResponseStatus(str, _Enum):
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
-    code: str
-    """An error code that identifies the type of error that occurred."""
+    code: str | None = None
+    """An error code that identifies the type of error that occurred.
 
-    message: str
-    """A message that describes the error condition."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    message: str | None = None
+    """A message that describes the error condition.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     details: str | None = None
     """Additional details that can help the caller understand or fix the issue."""
@@ -85,20 +91,30 @@ class Error(_ResponseModel):
 class ErrorList(_ResponseModel):
     """A list of error responses returned when a request is unsuccessful."""
 
-    errors: list[Error]
+    errors: list[Error] | None = None
+    """Required in the model; None when an answer leaves it out."""
 
 
 class Issue(_ResponseModel):
     """An issue with a listings item."""
 
-    code: str
-    """An issue code that identifies the type of issue."""
+    code: str | None = None
+    """An issue code that identifies the type of issue.
 
-    message: str
-    """A message that describes the issue."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    severity: _OpenEnum[IssueSeverity]
-    """The severity of the issue."""
+    message: str | None = None
+    """A message that describes the issue.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    severity: _OpenEnum[IssueSeverity] | None = None
+    """The severity of the issue.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     attribute_name: str | None = _Field(default=None, validation_alias="attributeName", serialization_alias="attributeName")
     """Name of the attribute associated with the issue, if applicable."""
@@ -143,14 +159,23 @@ class ListingsItemPutRequest(_RequestModel):
 class ListingsItemSubmissionResponse(_ResponseModel):
     """Response containing the results of a submission to the Selling Partner API for Listings Items."""
 
-    sku: str
-    """A selling partner provided identifier for an Amazon listing."""
+    sku: str | None = None
+    """A selling partner provided identifier for an Amazon listing.
 
-    status: _OpenEnum[ListingsItemSubmissionResponseStatus]
-    """The status of the listings item submission."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    submission_id: str = _Field(validation_alias="submissionId", serialization_alias="submissionId")
-    """The unique identifier of the listings item submission."""
+    status: _OpenEnum[ListingsItemSubmissionResponseStatus] | None = None
+    """The status of the listings item submission.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    submission_id: str | None = _Field(default=None, validation_alias="submissionId", serialization_alias="submissionId")
+    """The unique identifier of the listings item submission.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     issues: list[Issue] | None = None
     """Listings item issues related to the listings item submission."""

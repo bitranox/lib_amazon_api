@@ -93,8 +93,11 @@ class AddInventoryRequest(_RequestModel):
 class Error(_ResponseModel):
     """An error response returned when the request is unsuccessful."""
 
-    code: str
-    """An error code that identifies the type of error that occurred."""
+    code: str | None = None
+    """An error code that identifies the type of error that occurred.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     message: str | None = None
     """A message that describes the error condition in a human-readable form."""
@@ -161,11 +164,17 @@ class ReservedQuantity(_ResponseModel):
 class ResearchingQuantityEntry(_ResponseModel):
     """The misplaced or warehouse damaged inventory that is actively being confirmed at our fulfillment centers."""
 
-    name: _OpenEnum[ResearchingQuantityEntryName]
-    """The duration of the research."""
+    name: _OpenEnum[ResearchingQuantityEntryName] | None = None
+    """The duration of the research.
 
-    quantity: int
-    """The number of units."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    quantity: int | None = None
+    """The number of units.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ResearchingQuantity(_ResponseModel):
@@ -283,13 +292,18 @@ class Pagination(_ResponseModel):
 class GetInventorySummariesResult(_ResponseModel):
     """The payload schema for the getInventorySummaries operation."""
 
-    granularity: Granularity
+    granularity: Granularity | None = None
     """Describes a granularity at which inventory data can be aggregated. For example, if you use Marketplace granularity, the fulfillable quantity will
     reflect inventory that could be fulfilled in the given marketplace.
+
+    Required in the model; None when an answer leaves it out.
     """
 
-    inventory_summaries: list[InventorySummary] = _Field(validation_alias="inventorySummaries", serialization_alias="inventorySummaries")
-    """A list of inventory summaries."""
+    inventory_summaries: list[InventorySummary] | None = _Field(default=None, validation_alias="inventorySummaries", serialization_alias="inventorySummaries")
+    """A list of inventory summaries.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class GetInventorySummariesResponse(_ResponseModel):

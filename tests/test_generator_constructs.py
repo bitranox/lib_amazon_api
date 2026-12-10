@@ -147,6 +147,25 @@ def test_a_response_model_keeps_unknown_fields_and_unknown_enum_values(generated
 
 
 @pytest.mark.os_agnostic
+def test_a_response_model_decodes_an_answer_without_its_required_field(generated: ModuleType) -> None:
+    models = _models(generated)
+
+    thing = models.Thing.model_validate({"type": "SMALL"})
+
+    assert thing.id_ is None
+    assert "Required in the model" in (models.Thing.model_fields["id_"].description or "")
+
+
+@pytest.mark.os_agnostic
+def test_a_request_model_still_needs_its_required_field(generated: ModuleType) -> None:
+    models = _models(generated)
+
+    with pytest.raises(ValidationError, match="name"):
+        models.CreateThingRequest(color=models.Color.RED)
+    assert "Required in the model" not in (models.CreateThingRequest.model_fields["name"].description or "")
+
+
+@pytest.mark.os_agnostic
 def test_a_known_enum_value_decodes_to_the_member(generated: ModuleType) -> None:
     models = _models(generated)
 

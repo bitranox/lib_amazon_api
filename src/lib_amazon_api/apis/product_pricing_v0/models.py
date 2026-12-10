@@ -370,11 +370,17 @@ class GetListingOffersBatchRequest(_RequestModel):
 class BatchOffersRequestParams(_ResponseModel):
     """Common request parameters that can be accepted by `ItemOffersRequest` and `ListingOffersRequest`"""
 
-    marketplace_id: str = _Field(validation_alias="MarketplaceId", serialization_alias="MarketplaceId")
-    """A marketplace identifier. Specifies the marketplace for which prices are returned."""
+    marketplace_id: str | None = _Field(default=None, validation_alias="MarketplaceId", serialization_alias="MarketplaceId")
+    """A marketplace identifier. Specifies the marketplace for which prices are returned.
 
-    item_condition: _OpenEnum[ItemCondition] = _Field(validation_alias="ItemCondition", serialization_alias="ItemCondition")
-    """Filters the offer listings to be considered based on item condition. Possible values: New, Used, Collectible, Refurbished, Club."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    item_condition: _OpenEnum[ItemCondition] | None = _Field(default=None, validation_alias="ItemCondition", serialization_alias="ItemCondition")
+    """Filters the offer listings to be considered based on item condition. Possible values: New, Used, Collectible, Refurbished, Club.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     customer_type: _OpenEnum[CustomerType] | None = _Field(default=None, validation_alias="CustomerType", serialization_alias="CustomerType")
     """Indicates whether to request Consumer or Business offers. Default is Consumer."""
@@ -407,8 +413,11 @@ class GetOffersHttpStatusLine(_ResponseModel):
 class ItemIdentifier(_ResponseModel):
     """Information that identifies an item."""
 
-    marketplace_id: str = _Field(validation_alias="MarketplaceId", serialization_alias="MarketplaceId")
-    """A marketplace identifier. Specifies the marketplace from which prices are returned."""
+    marketplace_id: str | None = _Field(default=None, validation_alias="MarketplaceId", serialization_alias="MarketplaceId")
+    """A marketplace identifier. Specifies the marketplace from which prices are returned.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     asin: str | None = _Field(default=None, validation_alias="ASIN", serialization_alias="ASIN")
     """The Amazon Standard Identification Number (ASIN) of the item."""
@@ -416,8 +425,11 @@ class ItemIdentifier(_ResponseModel):
     seller_sku: str | None = _Field(default=None, validation_alias="SellerSKU", serialization_alias="SellerSKU")
     """The seller stock keeping unit (SKU) of the item."""
 
-    item_condition: _OpenEnum[ConditionType] = _Field(validation_alias="ItemCondition", serialization_alias="ItemCondition")
-    """The condition of the item."""
+    item_condition: _OpenEnum[ConditionType] | None = _Field(default=None, validation_alias="ItemCondition", serialization_alias="ItemCondition")
+    """The condition of the item.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class OfferCountType(_ResponseModel):
@@ -458,11 +470,17 @@ class Points(_ResponseModel):
 class LowestPriceType(_ResponseModel):
     """Schema for an individual lowest price."""
 
-    condition: str
-    """Indicates the condition of the item. For example: New, Used, Collectible, Refurbished, or Club."""
+    condition: str | None = None
+    """Indicates the condition of the item. For example: New, Used, Collectible, Refurbished, or Club.
 
-    fulfillment_channel: str = _Field(validation_alias="fulfillmentChannel", serialization_alias="fulfillmentChannel")
-    """Indicates whether the item is fulfilled by Amazon or by the seller."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    fulfillment_channel: str | None = _Field(default=None, validation_alias="fulfillmentChannel", serialization_alias="fulfillmentChannel")
+    """Indicates whether the item is fulfilled by Amazon or by the seller.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     offer_type: _OpenEnum[OfferCustomerType] | None = _Field(default=None, validation_alias="offerType", serialization_alias="offerType")
     """Indicates the type of customer that the offer is valid for."""
@@ -478,8 +496,11 @@ class LowestPriceType(_ResponseModel):
     landed_price: MoneyType | None = _Field(default=None, validation_alias="LandedPrice", serialization_alias="LandedPrice")
     """The value calculated by adding ListingPrice + Shipping - Points."""
 
-    listing_price: MoneyType = _Field(validation_alias="ListingPrice", serialization_alias="ListingPrice")
-    """The price of the item."""
+    listing_price: MoneyType | None = _Field(default=None, validation_alias="ListingPrice", serialization_alias="ListingPrice")
+    """The price of the item.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     shipping: MoneyType | None = _Field(default=None, validation_alias="Shipping", serialization_alias="Shipping")
     """The shipping cost."""
@@ -491,8 +512,11 @@ class LowestPriceType(_ResponseModel):
 class BuyBoxPriceType(_ResponseModel):
     """Schema for an individual buybox price."""
 
-    condition: str
-    """Indicates the condition of the item. For example: New, Used, Collectible, Refurbished, or Club."""
+    condition: str | None = None
+    """Indicates the condition of the item. For example: New, Used, Collectible, Refurbished, or Club.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     offer_type: _OpenEnum[OfferCustomerType] | None = _Field(default=None, validation_alias="offerType", serialization_alias="offerType")
     """Indicates the type of customer that the offer is valid for.<br><br>When the offer type is B2C in a quantity discount, the seller is winning the Buy
@@ -507,14 +531,23 @@ class BuyBoxPriceType(_ResponseModel):
     )
     """Indicates the type of quantity discount this price applies to."""
 
-    landed_price: MoneyType = _Field(validation_alias="LandedPrice", serialization_alias="LandedPrice")
-    """The value calculated by adding ListingPrice + Shipping - Points."""
+    landed_price: MoneyType | None = _Field(default=None, validation_alias="LandedPrice", serialization_alias="LandedPrice")
+    """The value calculated by adding ListingPrice + Shipping - Points.
 
-    listing_price: MoneyType = _Field(validation_alias="ListingPrice", serialization_alias="ListingPrice")
-    """The price of the item."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    shipping: MoneyType = _Field(validation_alias="Shipping", serialization_alias="Shipping")
-    """The shipping cost."""
+    listing_price: MoneyType | None = _Field(default=None, validation_alias="ListingPrice", serialization_alias="ListingPrice")
+    """The price of the item.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    shipping: MoneyType | None = _Field(default=None, validation_alias="Shipping", serialization_alias="Shipping")
+    """The shipping cost.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     points: Points | None = _Field(default=None, validation_alias="Points", serialization_alias="Points")
     """The number of Amazon Points offered with the purchase of an item."""
@@ -526,11 +559,17 @@ class BuyBoxPriceType(_ResponseModel):
 class SalesRankType(_ResponseModel):
     """Sales rank information for the item, by category"""
 
-    product_category_id: str = _Field(validation_alias="ProductCategoryId", serialization_alias="ProductCategoryId")
-    """Identifies the item category from which the sales rank is taken."""
+    product_category_id: str | None = _Field(default=None, validation_alias="ProductCategoryId", serialization_alias="ProductCategoryId")
+    """Identifies the item category from which the sales rank is taken.
 
-    rank: int = _Field(validation_alias="Rank", serialization_alias="Rank")
-    """The sales rank of the item within the item category."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    rank: int | None = _Field(default=None, validation_alias="Rank", serialization_alias="Rank")
+    """The sales rank of the item within the item category.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Summary(_ResponseModel):
@@ -538,8 +577,11 @@ class Summary(_ResponseModel):
     NumberOfOffers and NumberOfBuyBoxEligibleOffers.
     """
 
-    total_offer_count: int = _Field(validation_alias="TotalOfferCount", serialization_alias="TotalOfferCount")
-    """The number of unique offers contained in NumberOfOffers."""
+    total_offer_count: int | None = _Field(default=None, validation_alias="TotalOfferCount", serialization_alias="TotalOfferCount")
+    """The number of unique offers contained in NumberOfOffers.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     number_of_offers: list[OfferCountType] | None = _Field(default=None, validation_alias="NumberOfOffers", serialization_alias="NumberOfOffers")
     """A list that contains the total number of offers for the item for the given conditions and fulfillment channels."""
@@ -587,8 +629,11 @@ class SellerFeedbackType(_ResponseModel):
     )
     """The percentage of positive feedback for the seller in the past 365 days."""
 
-    feedback_count: int = _Field(validation_alias="FeedbackCount", serialization_alias="FeedbackCount")
-    """The number of ratings received about the seller."""
+    feedback_count: int | None = _Field(default=None, validation_alias="FeedbackCount", serialization_alias="FeedbackCount")
+    """The number of ratings received about the seller.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class DetailedShippingTimeType(_ResponseModel):
@@ -614,14 +659,25 @@ class DetailedShippingTimeType(_ResponseModel):
 class QuantityDiscountPriceType(_ResponseModel):
     """Contains pricing information that includes special pricing when buying in bulk."""
 
-    quantity_tier: int = _Field(validation_alias="quantityTier", serialization_alias="quantityTier")
-    """Indicates at what quantity this price becomes active."""
+    quantity_tier: int | None = _Field(default=None, validation_alias="quantityTier", serialization_alias="quantityTier")
+    """Indicates at what quantity this price becomes active.
 
-    quantity_discount_type: _OpenEnum[QuantityDiscountType] = _Field(validation_alias="quantityDiscountType", serialization_alias="quantityDiscountType")
-    """Indicates the type of quantity discount this price applies to."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    listing_price: MoneyType = _Field(validation_alias="listingPrice", serialization_alias="listingPrice")
-    """The price at this quantity tier."""
+    quantity_discount_type: _OpenEnum[QuantityDiscountType] | None = _Field(
+        default=None, validation_alias="quantityDiscountType", serialization_alias="quantityDiscountType"
+    )
+    """Indicates the type of quantity discount this price applies to.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    listing_price: MoneyType | None = _Field(default=None, validation_alias="listingPrice", serialization_alias="listingPrice")
+    """The price at this quantity tier.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ShipsFromType(_ResponseModel):
@@ -637,11 +693,17 @@ class ShipsFromType(_ResponseModel):
 class PrimeInformationType(_ResponseModel):
     """Amazon Prime information."""
 
-    is_prime: bool = _Field(validation_alias="IsPrime", serialization_alias="IsPrime")
-    """Indicates whether the offer is an Amazon Prime offer."""
+    is_prime: bool | None = _Field(default=None, validation_alias="IsPrime", serialization_alias="IsPrime")
+    """Indicates whether the offer is an Amazon Prime offer.
 
-    is_national_prime: bool = _Field(validation_alias="IsNationalPrime", serialization_alias="IsNationalPrime")
-    """Indicates whether the offer is an Amazon Prime offer throughout the entire marketplace where it is listed."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    is_national_prime: bool | None = _Field(default=None, validation_alias="IsNationalPrime", serialization_alias="IsNationalPrime")
+    """Indicates whether the offer is an Amazon Prime offer throughout the entire marketplace where it is listed.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class OfferDetail(_ResponseModel):
@@ -653,9 +715,11 @@ class OfferDetail(_ResponseModel):
     offer_type: _OpenEnum[OfferCustomerType] | None = _Field(default=None, validation_alias="offerType", serialization_alias="offerType")
     """Indicates the type of customer that the offer is valid for."""
 
-    sub_condition: str = _Field(validation_alias="SubCondition", serialization_alias="SubCondition")
+    sub_condition: str | None = _Field(default=None, validation_alias="SubCondition", serialization_alias="SubCondition")
     """The subcondition of the item. Subcondition values: New, Mint, Very Good, Good, Acceptable, Poor, Club, OEM, Warranty, Refurbished Warranty,
     Refurbished, Open Box, or Other.
+
+    Required in the model; None when an answer leaves it out.
     """
 
     seller_id: str | None = _Field(default=None, validation_alias="SellerId", serialization_alias="SellerId")
@@ -669,11 +733,17 @@ class OfferDetail(_ResponseModel):
     )
     """Information about the seller's feedback, including the percentage of positive feedback, and the total number of ratings received."""
 
-    shipping_time: DetailedShippingTimeType = _Field(validation_alias="ShippingTime", serialization_alias="ShippingTime")
-    """The maximum time within which the item will likely be shipped once an order has been placed."""
+    shipping_time: DetailedShippingTimeType | None = _Field(default=None, validation_alias="ShippingTime", serialization_alias="ShippingTime")
+    """The maximum time within which the item will likely be shipped once an order has been placed.
 
-    listing_price: MoneyType = _Field(validation_alias="ListingPrice", serialization_alias="ListingPrice")
-    """The price of the item."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    listing_price: MoneyType | None = _Field(default=None, validation_alias="ListingPrice", serialization_alias="ListingPrice")
+    """The price of the item.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     quantity_discount_prices: list[QuantityDiscountPriceType] | None = _Field(
         default=None, validation_alias="quantityDiscountPrices", serialization_alias="quantityDiscountPrices"
@@ -683,14 +753,20 @@ class OfferDetail(_ResponseModel):
     points: Points | None = _Field(default=None, validation_alias="Points", serialization_alias="Points")
     """The number of Amazon Points offered with the purchase of an item."""
 
-    shipping: MoneyType = _Field(validation_alias="Shipping", serialization_alias="Shipping")
-    """The shipping cost."""
+    shipping: MoneyType | None = _Field(default=None, validation_alias="Shipping", serialization_alias="Shipping")
+    """The shipping cost.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     ships_from: ShipsFromType | None = _Field(default=None, validation_alias="ShipsFrom", serialization_alias="ShipsFrom")
     """The state and country from where the item is shipped."""
 
-    is_fulfilled_by_amazon: bool = _Field(validation_alias="IsFulfilledByAmazon", serialization_alias="IsFulfilledByAmazon")
-    """When true, the offer is fulfilled by Amazon."""
+    is_fulfilled_by_amazon: bool | None = _Field(default=None, validation_alias="IsFulfilledByAmazon", serialization_alias="IsFulfilledByAmazon")
+    """When true, the offer is fulfilled by Amazon.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     prime_information: PrimeInformationType | None = _Field(default=None, validation_alias="PrimeInformation", serialization_alias="PrimeInformation")
     """Amazon Prime information."""
@@ -707,8 +783,11 @@ class OfferDetail(_ResponseModel):
 class GetOffersResult(_ResponseModel):
     """The payload for the getListingOffers and getItemOffers operations."""
 
-    marketplace_id: str = _Field(validation_alias="marketplaceId", serialization_alias="marketplaceId")
-    """A marketplace identifier."""
+    marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
+    """A marketplace identifier.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     asin: str | None = _Field(default=None, validation_alias="ASIN", serialization_alias="ASIN")
     """The Amazon Standard Identification Number (ASIN) of the item."""
@@ -716,30 +795,51 @@ class GetOffersResult(_ResponseModel):
     sku: str | None = _Field(default=None, validation_alias="SKU", serialization_alias="SKU")
     """The stock keeping unit (SKU) of the item."""
 
-    item_condition: _OpenEnum[ConditionType] = _Field(validation_alias="ItemCondition", serialization_alias="ItemCondition")
-    """The condition of the item."""
+    item_condition: _OpenEnum[ConditionType] | None = _Field(default=None, validation_alias="ItemCondition", serialization_alias="ItemCondition")
+    """The condition of the item.
 
-    status: str
-    """The status of the operation."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    identifier: ItemIdentifier = _Field(validation_alias="Identifier", serialization_alias="Identifier")
-    """Metadata that identifies the item."""
+    status: str | None = None
+    """The status of the operation.
 
-    summary: Summary = _Field(validation_alias="Summary", serialization_alias="Summary")
-    """Pricing information about the item."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    offers: list[OfferDetail] = _Field(validation_alias="Offers", serialization_alias="Offers")
-    """A list of offer details. The list is the same length as the TotalOfferCount in the Summary or 20, whichever is less."""
+    identifier: ItemIdentifier | None = _Field(default=None, validation_alias="Identifier", serialization_alias="Identifier")
+    """Metadata that identifies the item.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    summary: Summary | None = _Field(default=None, validation_alias="Summary", serialization_alias="Summary")
+    """Pricing information about the item.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    offers: list[OfferDetail] | None = _Field(default=None, validation_alias="Offers", serialization_alias="Offers")
+    """A list of offer details. The list is the same length as the TotalOfferCount in the Summary or 20, whichever is less.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
-    code: str
-    """An error code that identifies the type of error that occurred."""
+    code: str | None = None
+    """An error code that identifies the type of error that occurred.
 
-    message: str
-    """A message that describes the error condition."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    message: str | None = None
+    """A message that describes the error condition.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     details: str | None = None
     """Additional details that can help the caller understand or fix the issue."""
@@ -758,11 +858,17 @@ class GetOffersResponse(_ResponseModel):
 class ItemOffersRequestParams(_ResponseModel):
     """List of request parameters that can be accepted by `ItemOffersRequest`"""
 
-    marketplace_id: str = _Field(validation_alias="MarketplaceId", serialization_alias="MarketplaceId")
-    """A marketplace identifier. Specifies the marketplace for which prices are returned."""
+    marketplace_id: str | None = _Field(default=None, validation_alias="MarketplaceId", serialization_alias="MarketplaceId")
+    """A marketplace identifier. Specifies the marketplace for which prices are returned.
 
-    item_condition: _OpenEnum[ItemCondition] = _Field(validation_alias="ItemCondition", serialization_alias="ItemCondition")
-    """Filters the offer listings to be considered based on item condition. Possible values: New, Used, Collectible, Refurbished, Club."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    item_condition: _OpenEnum[ItemCondition] | None = _Field(default=None, validation_alias="ItemCondition", serialization_alias="ItemCondition")
+    """Filters the offer listings to be considered based on item condition. Possible values: New, Used, Collectible, Refurbished, Club.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     customer_type: _OpenEnum[CustomerType] | None = _Field(default=None, validation_alias="CustomerType", serialization_alias="CustomerType")
     """Indicates whether to request Consumer or Business offers. Default is Consumer."""
@@ -782,11 +888,17 @@ class ItemOffersResponse(_ResponseModel):
     2616](https://www.w3.org/Protocols/rfc2616/rfc2616-sec6.html).
     """
 
-    body: GetOffersResponse
-    """The response schema for the `getListingOffers` and `getItemOffers` operations."""
+    body: GetOffersResponse | None = None
+    """The response schema for the `getListingOffers` and `getItemOffers` operations.
 
-    request: ItemOffersRequestParams
-    """List of request parameters that can be accepted by `ItemOffersRequest`"""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    request: ItemOffersRequestParams | None = None
+    """List of request parameters that can be accepted by `ItemOffersRequest`
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class GetItemOffersBatchResponse(_ResponseModel):
@@ -799,17 +911,26 @@ class GetItemOffersBatchResponse(_ResponseModel):
 class ListingOffersRequestParams(_ResponseModel):
     """List of request parameters that can be accepted by `ListingOffersRequest`"""
 
-    marketplace_id: str = _Field(validation_alias="MarketplaceId", serialization_alias="MarketplaceId")
-    """A marketplace identifier. Specifies the marketplace for which prices are returned."""
+    marketplace_id: str | None = _Field(default=None, validation_alias="MarketplaceId", serialization_alias="MarketplaceId")
+    """A marketplace identifier. Specifies the marketplace for which prices are returned.
 
-    item_condition: _OpenEnum[ItemCondition] = _Field(validation_alias="ItemCondition", serialization_alias="ItemCondition")
-    """Filters the offer listings to be considered based on item condition. Possible values: New, Used, Collectible, Refurbished, Club."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    item_condition: _OpenEnum[ItemCondition] | None = _Field(default=None, validation_alias="ItemCondition", serialization_alias="ItemCondition")
+    """Filters the offer listings to be considered based on item condition. Possible values: New, Used, Collectible, Refurbished, Club.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     customer_type: _OpenEnum[CustomerType] | None = _Field(default=None, validation_alias="CustomerType", serialization_alias="CustomerType")
     """Indicates whether to request Consumer or Business offers. Default is Consumer."""
 
-    seller_sku: str = _Field(validation_alias="SellerSKU", serialization_alias="SellerSKU")
-    """The seller stock keeping unit (SKU) of the item. This is the same SKU passed as a path parameter."""
+    seller_sku: str | None = _Field(default=None, validation_alias="SellerSKU", serialization_alias="SellerSKU")
+    """The seller stock keeping unit (SKU) of the item. This is the same SKU passed as a path parameter.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ListingOffersResponse(_ResponseModel):
@@ -823,8 +944,11 @@ class ListingOffersResponse(_ResponseModel):
     2616](https://www.w3.org/Protocols/rfc2616/rfc2616-sec6.html).
     """
 
-    body: GetOffersResponse
-    """The response schema for the `getListingOffers` and `getItemOffers` operations."""
+    body: GetOffersResponse | None = None
+    """The response schema for the `getListingOffers` and `getItemOffers` operations.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     request: ListingOffersRequestParams | None = None
     """List of request parameters that can be accepted by `ListingOffersRequest`"""
@@ -848,45 +972,69 @@ class BatchOffersResponse(_ResponseModel):
     2616](https://www.w3.org/Protocols/rfc2616/rfc2616-sec6.html).
     """
 
-    body: GetOffersResponse
-    """The response schema for the `getListingOffers` and `getItemOffers` operations."""
+    body: GetOffersResponse | None = None
+    """The response schema for the `getListingOffers` and `getItemOffers` operations.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Errors(_ResponseModel):
     """A list of error responses returned when a request is unsuccessful."""
 
-    errors: list[Error]
-    """One or more unexpected errors occurred during the operation."""
+    errors: list[Error] | None = None
+    """One or more unexpected errors occurred during the operation.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ASINIdentifier(_ResponseModel):
     """Schema to identify an item by MarketPlaceId and ASIN."""
 
-    marketplace_id: str = _Field(validation_alias="MarketplaceId", serialization_alias="MarketplaceId")
-    """A marketplace identifier."""
+    marketplace_id: str | None = _Field(default=None, validation_alias="MarketplaceId", serialization_alias="MarketplaceId")
+    """A marketplace identifier.
 
-    asin: str = _Field(validation_alias="ASIN", serialization_alias="ASIN")
-    """The Amazon Standard Identification Number (ASIN) of the item."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    asin: str | None = _Field(default=None, validation_alias="ASIN", serialization_alias="ASIN")
+    """The Amazon Standard Identification Number (ASIN) of the item.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class SellerSKUIdentifier(_ResponseModel):
     """Schema to identify an item by MarketPlaceId, SellerId, and SellerSKU."""
 
-    marketplace_id: str = _Field(validation_alias="MarketplaceId", serialization_alias="MarketplaceId")
-    """A marketplace identifier."""
+    marketplace_id: str | None = _Field(default=None, validation_alias="MarketplaceId", serialization_alias="MarketplaceId")
+    """A marketplace identifier.
 
-    seller_id: str = _Field(validation_alias="SellerId", serialization_alias="SellerId")
-    """The seller identifier submitted for the operation."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    seller_sku: str = _Field(validation_alias="SellerSKU", serialization_alias="SellerSKU")
-    """The seller stock keeping unit (SKU) of the item."""
+    seller_id: str | None = _Field(default=None, validation_alias="SellerId", serialization_alias="SellerId")
+    """The seller identifier submitted for the operation.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    seller_sku: str | None = _Field(default=None, validation_alias="SellerSKU", serialization_alias="SellerSKU")
+    """The seller stock keeping unit (SKU) of the item.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class IdentifierType(_ResponseModel):
     """Specifies the identifiers used to uniquely identify an item."""
 
-    marketplace_asin: ASINIdentifier = _Field(validation_alias="MarketplaceASIN", serialization_alias="MarketplaceASIN")
-    """Indicates the item is identified by MarketPlaceId and ASIN."""
+    marketplace_asin: ASINIdentifier | None = _Field(default=None, validation_alias="MarketplaceASIN", serialization_alias="MarketplaceASIN")
+    """Indicates the item is identified by MarketPlaceId and ASIN.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     sku_identifier: SellerSKUIdentifier | None = _Field(default=None, validation_alias="SKUIdentifier", serialization_alias="SKUIdentifier")
     """Indicates the item is identified by MarketPlaceId, SellerId, and SellerSKU."""
@@ -900,8 +1048,11 @@ class PriceType(_ResponseModel):
     product with the lowest landed price.
     """
 
-    listing_price: MoneyType = _Field(validation_alias="ListingPrice", serialization_alias="ListingPrice")
-    """The listing price of the item including any promotions that apply."""
+    listing_price: MoneyType | None = _Field(default=None, validation_alias="ListingPrice", serialization_alias="ListingPrice")
+    """The listing price of the item including any promotions that apply.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     shipping: MoneyType | None = _Field(default=None, validation_alias="Shipping", serialization_alias="Shipping")
     """The shipping cost of the product. Note that the shipping cost is not always available."""
@@ -913,17 +1064,22 @@ class PriceType(_ResponseModel):
 class CompetitivePriceType(_ResponseModel):
     """Schema for competitive pricing information"""
 
-    competitive_price_id: str = _Field(validation_alias="CompetitivePriceId", serialization_alias="CompetitivePriceId")
+    competitive_price_id: str | None = _Field(default=None, validation_alias="CompetitivePriceId", serialization_alias="CompetitivePriceId")
     """The pricing model for each price that is returned.
 
     Possible values:
 
     * 1 - New Buy Box Price.
     * 2 - Used Buy Box Price.
+
+    Required in the model; None when an answer leaves it out.
     """
 
-    price: PriceType = _Field(validation_alias="Price", serialization_alias="Price")
-    """Pricing information for a given CompetitivePriceId value."""
+    price: PriceType | None = _Field(default=None, validation_alias="Price", serialization_alias="Price")
+    """Pricing information for a given CompetitivePriceId value.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     condition: str | None = None
     """Indicates the condition of the item whose pricing information is returned. Possible values are: New, Used, Collectible, Refurbished, or Club."""
@@ -958,22 +1114,35 @@ class CompetitivePriceType(_ResponseModel):
 class OfferListingCountType(_ResponseModel):
     """The number of offer listings with the specified condition."""
 
-    count: int = _Field(validation_alias="Count", serialization_alias="Count")
-    """The number of offer listings."""
+    count: int | None = _Field(default=None, validation_alias="Count", serialization_alias="Count")
+    """The number of offer listings.
 
-    condition: str
-    """The condition of the item."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    condition: str | None = None
+    """The condition of the item.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class CompetitivePricingType(_ResponseModel):
     """Competitive pricing information for the item."""
 
-    competitive_prices: list[CompetitivePriceType] = _Field(validation_alias="CompetitivePrices", serialization_alias="CompetitivePrices")
-    """A list of competitive pricing information."""
+    competitive_prices: list[CompetitivePriceType] | None = _Field(default=None, validation_alias="CompetitivePrices", serialization_alias="CompetitivePrices")
+    """A list of competitive pricing information.
 
-    number_of_offer_listings: list[OfferListingCountType] = _Field(validation_alias="NumberOfOfferListings", serialization_alias="NumberOfOfferListings")
+    Required in the model; None when an answer leaves it out.
+    """
+
+    number_of_offer_listings: list[OfferListingCountType] | None = _Field(
+        default=None, validation_alias="NumberOfOfferListings", serialization_alias="NumberOfOfferListings"
+    )
     """The number of active offer listings for the item that was submitted. The listing count is returned by condition, one for each listing condition
     value that is returned.
+
+    Required in the model; None when an answer leaves it out.
     """
 
     trade_in_value: MoneyType | None = _Field(default=None, validation_alias="TradeInValue", serialization_alias="TradeInValue")
@@ -986,11 +1155,17 @@ class OfferType(_ResponseModel):
     offer_type: _OpenEnum[OfferCustomerType] | None = _Field(default=None, validation_alias="offerType", serialization_alias="offerType")
     """Indicates the type of customer that the offer is valid for."""
 
-    buying_price: PriceType = _Field(validation_alias="BuyingPrice", serialization_alias="BuyingPrice")
-    """Contains pricing information that includes promotions and contains the shipping cost."""
+    buying_price: PriceType | None = _Field(default=None, validation_alias="BuyingPrice", serialization_alias="BuyingPrice")
+    """Contains pricing information that includes promotions and contains the shipping cost.
 
-    regular_price: MoneyType = _Field(validation_alias="RegularPrice", serialization_alias="RegularPrice")
-    """The current price excluding any promotions that apply to the product. Excludes the shipping cost."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    regular_price: MoneyType | None = _Field(default=None, validation_alias="RegularPrice", serialization_alias="RegularPrice")
+    """The current price excluding any promotions that apply to the product. Excludes the shipping cost.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     business_price: MoneyType | None = _Field(default=None, validation_alias="businessPrice", serialization_alias="businessPrice")
     """The current listing price for Business buyers."""
@@ -1000,30 +1175,43 @@ class OfferType(_ResponseModel):
     )
     """List of `QuantityDiscountPrice` that contains item's pricing information when buy in bulk."""
 
-    fulfillment_channel: str = _Field(validation_alias="FulfillmentChannel", serialization_alias="FulfillmentChannel")
+    fulfillment_channel: str | None = _Field(default=None, validation_alias="FulfillmentChannel", serialization_alias="FulfillmentChannel")
     """The fulfillment channel for the offer listing. Possible values:
 
     * Amazon - Fulfilled by Amazon.
     * Merchant - Fulfilled by the seller.
+
+    Required in the model; None when an answer leaves it out.
     """
 
-    item_condition: str = _Field(validation_alias="ItemCondition", serialization_alias="ItemCondition")
-    """The item condition for the offer listing. Possible values: New, Used, Collectible, Refurbished, or Club."""
+    item_condition: str | None = _Field(default=None, validation_alias="ItemCondition", serialization_alias="ItemCondition")
+    """The item condition for the offer listing. Possible values: New, Used, Collectible, Refurbished, or Club.
 
-    item_sub_condition: str = _Field(validation_alias="ItemSubCondition", serialization_alias="ItemSubCondition")
+    Required in the model; None when an answer leaves it out.
+    """
+
+    item_sub_condition: str | None = _Field(default=None, validation_alias="ItemSubCondition", serialization_alias="ItemSubCondition")
     """The item subcondition for the offer listing. Possible values: New, Mint, Very Good, Good, Acceptable, Poor, Club, OEM, Warranty, Refurbished
     Warranty, Refurbished, Open Box, or Other.
+
+    Required in the model; None when an answer leaves it out.
     """
 
-    seller_sku: str = _Field(validation_alias="SellerSKU", serialization_alias="SellerSKU")
-    """The seller stock keeping unit (SKU) of the item."""
+    seller_sku: str | None = _Field(default=None, validation_alias="SellerSKU", serialization_alias="SellerSKU")
+    """The seller stock keeping unit (SKU) of the item.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Product(_ResponseModel):
     """An item."""
 
-    identifiers: IdentifierType = _Field(validation_alias="Identifiers", serialization_alias="Identifiers")
-    """Specifies the identifiers used to uniquely identify an item."""
+    identifiers: IdentifierType | None = _Field(default=None, validation_alias="Identifiers", serialization_alias="Identifiers")
+    """Specifies the identifiers used to uniquely identify an item.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     attribute_sets: list[dict[str, _JsonValue]] | None = _Field(default=None, validation_alias="AttributeSets", serialization_alias="AttributeSets")
     """A list of product attributes if they are applicable to the product that is returned."""
@@ -1044,8 +1232,11 @@ class Product(_ResponseModel):
 class Price(_ResponseModel):
     """Schema for price info in `getPricing` response"""
 
-    status: str
-    """The status of the operation."""
+    status: str | None = None
+    """The status of the operation.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     seller_sku: str | None = _Field(default=None, validation_alias="SellerSKU", serialization_alias="SellerSKU")
     """The seller stock keeping unit (SKU) of the item."""
@@ -1070,7 +1261,7 @@ class GetPricingResponse(_ResponseModel):
 class BatchRequest(_ResponseModel):
     """Common properties of batch requests against individual APIs."""
 
-    uri: str
+    uri: str | None = None
     """The resource path of the operation you are calling in batch without any query parameters.
 
     If you are calling `getItemOffersBatch`, supply the path of `getItemOffers`.
@@ -1080,10 +1271,15 @@ class BatchRequest(_ResponseModel):
     If you are calling `getListingOffersBatch`, supply the path of `getListingOffers`.
 
     **Example:** `/products/pricing/v0/listings/B000P6Q7MY/offers`
+
+    Required in the model; None when an answer leaves it out.
     """
 
-    method: _OpenEnum[HttpMethod]
-    """The HTTP method associated with the individual APIs being called as part of the batch request."""
+    method: _OpenEnum[HttpMethod] | None = None
+    """The HTTP method associated with the individual APIs being called as part of the batch request.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     headers: dict[str, str] | None = None
     """A mapping of additional HTTP headers to send/receive for the individual batch request."""

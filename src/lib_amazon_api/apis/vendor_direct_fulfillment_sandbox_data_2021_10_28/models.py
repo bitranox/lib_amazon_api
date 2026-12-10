@@ -82,18 +82,27 @@ class TransactionReference(_ResponseModel):
 class TestOrder(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
-    order_id: str = _Field(validation_alias="orderId", serialization_alias="orderId")
-    """An error code that identifies the type of error that occurred."""
+    order_id: str | None = _Field(default=None, validation_alias="orderId", serialization_alias="orderId")
+    """An error code that identifies the type of error that occurred.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Scenario(_ResponseModel):
     """A scenario test case response returned when the request is successful."""
 
-    scenario_id: str = _Field(validation_alias="scenarioId", serialization_alias="scenarioId")
-    """An identifier that identifies the type of scenario that user can use for testing."""
+    scenario_id: str | None = _Field(default=None, validation_alias="scenarioId", serialization_alias="scenarioId")
+    """An identifier that identifies the type of scenario that user can use for testing.
 
-    orders: list[TestOrder]
-    """A list of orders that can be used by the caller to test each life cycle or scenario."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    orders: list[TestOrder] | None = None
+    """A list of orders that can be used by the caller to test each life cycle or scenario.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class TestCaseData(_ResponseModel):
@@ -106,11 +115,17 @@ class TestCaseData(_ResponseModel):
 class Transaction(_ResponseModel):
     """The transaction details including the status. If the transaction was successful, also includes the requested test order data."""
 
-    transaction_id: str = _Field(validation_alias="transactionId", serialization_alias="transactionId")
-    """The unique identifier returned in the response to the generateOrderScenarios request."""
+    transaction_id: str | None = _Field(default=None, validation_alias="transactionId", serialization_alias="transactionId")
+    """The unique identifier returned in the response to the generateOrderScenarios request.
 
-    status: _OpenEnum[TransactionStatusInline]
-    """The current processing status of the transaction."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    status: _OpenEnum[TransactionStatusInline] | None = None
+    """The current processing status of the transaction.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     test_case_data: TestCaseData | None = _Field(default=None, validation_alias="testCaseData", serialization_alias="testCaseData")
     """Test case data for the transaction. Only available when the transaction status is SUCCESS."""
@@ -126,11 +141,17 @@ class TransactionStatus(_ResponseModel):
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
-    code: str
-    """An error code that identifies the type of error that occurred."""
+    code: str | None = None
+    """An error code that identifies the type of error that occurred.
 
-    message: str
-    """A message that describes the error condition."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    message: str | None = None
+    """A message that describes the error condition.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     details: str | None = None
     """Additional details that can help the caller understand or fix the issue."""
@@ -139,5 +160,8 @@ class Error(_ResponseModel):
 class ErrorList(_ResponseModel):
     """A list of error responses returned when a request is unsuccessful."""
 
-    errors: list[Error]
-    """An array of individual error objects containing error details."""
+    errors: list[Error] | None = None
+    """An array of individual error objects containing error details.
+
+    Required in the model; None when an answer leaves it out.
+    """

@@ -61,13 +61,13 @@ def _token_params(params: tuple[ParamDecl, ...]) -> list[ParamDecl]:
     return found
 
 
-def _token_paths(model: ModelDecl, models: dict[str, ModelDecl], seen: frozenset[str]) -> list[tuple[tuple[str, ...], tuple[tuple[str, bool], ...]]]:
-    """Return (wire path, attribute steps) of every token property below ``model``."""
-    paths: list[tuple[tuple[str, ...], tuple[tuple[str, bool], ...]]] = []
+def _token_paths(model: ModelDecl, models: dict[str, ModelDecl], seen: frozenset[str]) -> list[tuple[tuple[str, ...], tuple[str, ...]]]:
+    """Return (wire path, attribute names) of every token property below ``model``."""
+    paths: list[tuple[tuple[str, ...], tuple[str, ...]]] = []
     if len(seen) > _MAX_DEPTH:
         return paths
     for field in model.fields:
-        step = (field.py_name, not field.required)
+        step = field.py_name
         if field.json_name in TOKEN_RESPONSE_NAMES and isinstance(field.type, Prim) and field.type.text == "str":
             paths.append(((field.json_name,), (step,)))
         elif isinstance(field.type, Named) and field.type.kind is NamedKind.MODEL and field.type.name not in seen:
@@ -96,7 +96,7 @@ def derive_pagination(
         UnhandledConstructError: More than one candidate on either side.
     """
     request = _token_params(params)
-    response: list[tuple[tuple[str, ...], tuple[tuple[str, bool], ...]]] = []
+    response: list[tuple[tuple[str, ...], tuple[str, ...]]] = []
     if isinstance(return_type, Named) and return_type.kind is NamedKind.MODEL:
         response = _token_paths(models[return_type.name], models, frozenset({return_type.name}))
     if len(request) > 1 or len(response) > 1:

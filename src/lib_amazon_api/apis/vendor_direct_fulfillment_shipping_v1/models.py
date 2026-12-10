@@ -157,11 +157,17 @@ class GetPackingSlipsSortOrder(str, _Enum):
 class PackingSlip(_ResponseModel):
     """Packing slip information."""
 
-    purchase_order_number: str = _Field(validation_alias="purchaseOrderNumber", serialization_alias="purchaseOrderNumber")
-    """Purchase order number of the shipment that corresponds to the packing slip."""
+    purchase_order_number: str | None = _Field(default=None, validation_alias="purchaseOrderNumber", serialization_alias="purchaseOrderNumber")
+    """Purchase order number of the shipment that corresponds to the packing slip.
 
-    content: str
-    """A Base64encoded string of the packing slip PDF."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    content: str | None = None
+    """A Base64encoded string of the packing slip PDF.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     content_type: _OpenEnum[PackingSlipContentType] | None = _Field(default=None, validation_alias="contentType", serialization_alias="contentType")
     """The format of the file such as PDF, JPEG etc."""
@@ -189,11 +195,17 @@ class PackingSlipList(_ResponseModel):
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
-    code: str
-    """An error code that identifies the type of error that occurred."""
+    code: str | None = None
+    """An error code that identifies the type of error that occurred.
 
-    message: str
-    """A message that describes the error condition."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    message: str | None = None
+    """A message that describes the error condition.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     details: str | None = None
     """Additional details that can help the caller understand or fix the issue."""
@@ -222,11 +234,17 @@ class GetPackingSlipResponse(_ResponseModel):
 class Address(_ResponseModel):
     """Address of the party."""
 
-    name: str
-    """The name of the person, business or institution at that address."""
+    name: str | None = None
+    """The name of the person, business or institution at that address.
 
-    address_line1: str = _Field(validation_alias="addressLine1", serialization_alias="addressLine1")
-    """First line of the address."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    address_line1: str | None = _Field(default=None, validation_alias="addressLine1", serialization_alias="addressLine1")
+    """First line of the address.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     address_line2: str | None = _Field(default=None, validation_alias="addressLine2", serialization_alias="addressLine2")
     """Additional street address information, if required."""
@@ -249,8 +267,11 @@ class Address(_ResponseModel):
     postal_code: str | None = _Field(default=None, validation_alias="postalCode", serialization_alias="postalCode")
     """The postal code of that address. It contains a series of letters or digits or both, sometimes including spaces or punctuation."""
 
-    country_code: str = _Field(validation_alias="countryCode", serialization_alias="countryCode")
-    """The two digit country code in ISO 3166-1 alpha-2 format."""
+    country_code: str | None = _Field(default=None, validation_alias="countryCode", serialization_alias="countryCode")
+    """The two digit country code in ISO 3166-1 alpha-2 format.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     phone: str | None = None
     """The phone number of the person, business or institution located at that address."""
@@ -264,8 +285,11 @@ class TaxRegistrationDetails(_ResponseModel):
     )
     """Tax registration type for the entity."""
 
-    tax_registration_number: str = _Field(validation_alias="taxRegistrationNumber", serialization_alias="taxRegistrationNumber")
-    """Tax registration number for the party. For example, VAT ID."""
+    tax_registration_number: str | None = _Field(default=None, validation_alias="taxRegistrationNumber", serialization_alias="taxRegistrationNumber")
+    """Tax registration number for the party. For example, VAT ID.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     tax_registration_address: Address | None = _Field(default=None, validation_alias="taxRegistrationAddress", serialization_alias="taxRegistrationAddress")
     """Address associated with the tax registration number."""
@@ -277,8 +301,11 @@ class TaxRegistrationDetails(_ResponseModel):
 class PartyIdentification(_ResponseModel):
     """Name, address and tax details of a party."""
 
-    party_id: str = _Field(validation_alias="partyId", serialization_alias="partyId")
-    """Assigned Identification for the party."""
+    party_id: str | None = _Field(default=None, validation_alias="partyId", serialization_alias="partyId")
+    """Assigned Identification for the party.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     address: Address | None = None
     """Identification of the party by address."""
@@ -557,27 +584,45 @@ class LabelData(_ResponseModel):
     ship_method_name: str | None = _Field(default=None, validation_alias="shipMethodName", serialization_alias="shipMethodName")
     """Shipping method name for internal reference."""
 
-    content: str
-    """This field will contain the Base64encoded string of the shipment label content."""
+    content: str | None = None
+    """This field will contain the Base64encoded string of the shipment label content.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ShippingLabel(_ResponseModel):
     """Shipping label information for an order, including the purchase order number, selling party, ship from party, label format, and package details."""
 
-    purchase_order_number: str = _Field(validation_alias="purchaseOrderNumber", serialization_alias="purchaseOrderNumber")
-    """This field will contain the Purchase Order Number for this order."""
+    purchase_order_number: str | None = _Field(default=None, validation_alias="purchaseOrderNumber", serialization_alias="purchaseOrderNumber")
+    """This field will contain the Purchase Order Number for this order.
 
-    selling_party: PartyIdentification = _Field(validation_alias="sellingParty", serialization_alias="sellingParty")
-    """ID of the selling party or vendor."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    ship_from_party: PartyIdentification = _Field(validation_alias="shipFromParty", serialization_alias="shipFromParty")
-    """Warehouse code of vendor."""
+    selling_party: PartyIdentification | None = _Field(default=None, validation_alias="sellingParty", serialization_alias="sellingParty")
+    """ID of the selling party or vendor.
 
-    label_format: _OpenEnum[ShippingLabelLabelFormat] = _Field(validation_alias="labelFormat", serialization_alias="labelFormat")
-    """Format of the label."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    label_data: list[LabelData] = _Field(validation_alias="labelData", serialization_alias="labelData")
-    """Provides the details of the packages in this shipment."""
+    ship_from_party: PartyIdentification | None = _Field(default=None, validation_alias="shipFromParty", serialization_alias="shipFromParty")
+    """Warehouse code of vendor.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    label_format: _OpenEnum[ShippingLabelLabelFormat] | None = _Field(default=None, validation_alias="labelFormat", serialization_alias="labelFormat")
+    """Format of the label.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    label_data: list[LabelData] | None = _Field(default=None, validation_alias="labelData", serialization_alias="labelData")
+    """Provides the details of the packages in this shipment.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class ShippingLabelList(_ResponseModel):
@@ -683,11 +728,17 @@ class SubmitShipmentStatusUpdatesRequest(_RequestModel):
 class CustomerInvoice(_ResponseModel):
     """Represents a customer invoice associated with a purchase order."""
 
-    purchase_order_number: str = _Field(validation_alias="purchaseOrderNumber", serialization_alias="purchaseOrderNumber")
-    """The purchase order number for this order."""
+    purchase_order_number: str | None = _Field(default=None, validation_alias="purchaseOrderNumber", serialization_alias="purchaseOrderNumber")
+    """The purchase order number for this order.
 
-    content: str
-    """The Base64encoded customer invoice."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    content: str | None = None
+    """The Base64encoded customer invoice.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class CustomerInvoiceList(_ResponseModel):

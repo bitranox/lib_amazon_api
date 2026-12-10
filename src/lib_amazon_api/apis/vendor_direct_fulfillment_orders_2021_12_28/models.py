@@ -132,8 +132,11 @@ class Pagination(_ResponseModel):
 class ShipmentDates(_ResponseModel):
     """Shipment dates."""
 
-    required_ship_date: _dt.datetime = _Field(validation_alias="requiredShipDate", serialization_alias="requiredShipDate")
-    """Time by which the vendor is required to ship the order."""
+    required_ship_date: _dt.datetime | None = _Field(default=None, validation_alias="requiredShipDate", serialization_alias="requiredShipDate")
+    """Time by which the vendor is required to ship the order.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     promised_delivery_date: _dt.datetime | None = _Field(default=None, validation_alias="promisedDeliveryDate", serialization_alias="promisedDeliveryDate")
     """Delivery date promised to the Amazon customer."""
@@ -142,30 +145,44 @@ class ShipmentDates(_ResponseModel):
 class ShipmentDetails(_ResponseModel):
     """Shipment details required for the shipment."""
 
-    is_priority_shipment: bool = _Field(validation_alias="isPriorityShipment", serialization_alias="isPriorityShipment")
-    """When true, this is a priority shipment."""
+    is_priority_shipment: bool | None = _Field(default=None, validation_alias="isPriorityShipment", serialization_alias="isPriorityShipment")
+    """When true, this is a priority shipment.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     is_scheduled_delivery_shipment: bool | None = _Field(
         default=None, validation_alias="isScheduledDeliveryShipment", serialization_alias="isScheduledDeliveryShipment"
     )
     """When true, this order is part of a scheduled delivery program."""
 
-    is_pslip_required: bool = _Field(validation_alias="isPslipRequired", serialization_alias="isPslipRequired")
-    """When true, a packing slip is required to be sent to the customer."""
+    is_pslip_required: bool | None = _Field(default=None, validation_alias="isPslipRequired", serialization_alias="isPslipRequired")
+    """When true, a packing slip is required to be sent to the customer.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     is_gift: bool | None = _Field(default=None, validation_alias="isGift", serialization_alias="isGift")
     """When true, the order contain a gift. Include the gift message and gift wrap information."""
 
-    ship_method: str = _Field(validation_alias="shipMethod", serialization_alias="shipMethod")
+    ship_method: str | None = _Field(default=None, validation_alias="shipMethod", serialization_alias="shipMethod")
     """Ship method to be used for shipping the order. Amazon defines ship method codes indicating the shipping carrier and shipment service level. To see
     the full list of ship methods in use, including both the code and the friendly name, search the 'Help' section on Vendor Central for 'ship methods'.
+
+    Required in the model; None when an answer leaves it out.
     """
 
-    shipment_dates: ShipmentDates = _Field(validation_alias="shipmentDates", serialization_alias="shipmentDates")
-    """Shipment dates."""
+    shipment_dates: ShipmentDates | None = _Field(default=None, validation_alias="shipmentDates", serialization_alias="shipmentDates")
+    """Shipment dates.
 
-    message_to_customer: str = _Field(validation_alias="messageToCustomer", serialization_alias="messageToCustomer")
-    """Message to customer for order status."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    message_to_customer: str | None = _Field(default=None, validation_alias="messageToCustomer", serialization_alias="messageToCustomer")
+    """Message to customer for order status.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Money(_ResponseModel):
@@ -190,8 +207,11 @@ class TaxDetails(_ResponseModel):
     representation.
     """
 
-    tax_amount: Money = _Field(validation_alias="taxAmount", serialization_alias="taxAmount")
-    """An amount of money, including units in the form of currency."""
+    tax_amount: Money | None = _Field(default=None, validation_alias="taxAmount", serialization_alias="taxAmount")
+    """An amount of money, including units in the form of currency.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     taxable_amount: Money | None = _Field(default=None, validation_alias="taxableAmount", serialization_alias="taxableAmount")
     """An amount of money, including units in the form of currency."""
@@ -210,9 +230,11 @@ class TaxItemDetails(_ResponseModel):
 class Address(_ResponseModel):
     """Address of the party."""
 
-    name: str
+    name: str | None = None
     """The name of the person, business or institution at that address. For Amazon label only vendors, this field will have the value `xxxxx` within the
     object `shipToParty`.
+
+    Required in the model; None when an answer leaves it out.
     """
 
     attention: str | None = None
@@ -220,8 +242,11 @@ class Address(_ResponseModel):
     `shipToParty`.
     """
 
-    address_line1: str = _Field(validation_alias="addressLine1", serialization_alias="addressLine1")
-    """First line of the address. For Amazon label only vendors, this field will have the value `xxxxx` within the object `shipToParty`."""
+    address_line1: str | None = _Field(default=None, validation_alias="addressLine1", serialization_alias="addressLine1")
+    """First line of the address. For Amazon label only vendors, this field will have the value `xxxxx` within the object `shipToParty`.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     address_line2: str | None = _Field(default=None, validation_alias="addressLine2", serialization_alias="addressLine2")
     """Additional address information, if required. For Amazon label only vendors, this field will have the value `xxxxx` within the object `shipToParty`."""
@@ -244,14 +269,20 @@ class Address(_ResponseModel):
     object `shipToParty`.
     """
 
-    state_or_region: str = _Field(validation_alias="stateOrRegion", serialization_alias="stateOrRegion")
-    """The state or region where person, business or institution is located."""
+    state_or_region: str | None = _Field(default=None, validation_alias="stateOrRegion", serialization_alias="stateOrRegion")
+    """The state or region where person, business or institution is located.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     postal_code: str | None = _Field(default=None, validation_alias="postalCode", serialization_alias="postalCode")
     """The postal code of that address. It conatins a series of letters or digits or both, sometimes including spaces or punctuation."""
 
-    country_code: str = _Field(validation_alias="countryCode", serialization_alias="countryCode")
-    """The two digit country code. In ISO 3166-1 alpha-2 format."""
+    country_code: str | None = _Field(default=None, validation_alias="countryCode", serialization_alias="countryCode")
+    """The two digit country code. In ISO 3166-1 alpha-2 format.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     phone: str | None = None
     """The phone number of the person, business or institution located at that address. For Amazon label only vendors, this field will have the value
@@ -267,8 +298,11 @@ class TaxRegistrationDetails(_ResponseModel):
     )
     """Tax registration type for the entity."""
 
-    tax_registration_number: str = _Field(validation_alias="taxRegistrationNumber", serialization_alias="taxRegistrationNumber")
-    """Tax registration number for the party. For example, VAT ID."""
+    tax_registration_number: str | None = _Field(default=None, validation_alias="taxRegistrationNumber", serialization_alias="taxRegistrationNumber")
+    """Tax registration number for the party. For example, VAT ID.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     tax_registration_address: Address | None = _Field(default=None, validation_alias="taxRegistrationAddress", serialization_alias="taxRegistrationAddress")
     """Address associated with the tax registration number."""
@@ -280,8 +314,11 @@ class TaxRegistrationDetails(_ResponseModel):
 class PartyIdentification(_ResponseModel):
     """Name, address and tax details of a party."""
 
-    party_id: str = _Field(validation_alias="partyId", serialization_alias="partyId")
-    """Assigned identification for the party. For example, warehouse code or vendor code. Please refer to specific party for more details."""
+    party_id: str | None = _Field(default=None, validation_alias="partyId", serialization_alias="partyId")
+    """Assigned identification for the party. For example, warehouse code or vendor code. Please refer to specific party for more details.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     address: Address | None = None
     """Address details of the party."""
@@ -342,8 +379,11 @@ class BuyerCustomizedInfoDetail(_ResponseModel):
 class OrderItem(_ResponseModel):
     """An item within an order"""
 
-    item_sequence_number: str = _Field(validation_alias="itemSequenceNumber", serialization_alias="itemSequenceNumber")
-    """Numbering of the item on the purchase order. The first item will be 1, the second 2, and so on."""
+    item_sequence_number: str | None = _Field(default=None, validation_alias="itemSequenceNumber", serialization_alias="itemSequenceNumber")
+    """Numbering of the item on the purchase order. The first item will be 1, the second 2, and so on.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     buyer_product_identifier: str | None = _Field(default=None, validation_alias="buyerProductIdentifier", serialization_alias="buyerProductIdentifier")
     """Buyer's standard identification number (ASIN) of an item."""
@@ -354,8 +394,11 @@ class OrderItem(_ResponseModel):
     title: str | None = None
     """Title for the item."""
 
-    ordered_quantity: ItemQuantity = _Field(validation_alias="orderedQuantity", serialization_alias="orderedQuantity")
-    """Item quantity ordered."""
+    ordered_quantity: ItemQuantity | None = _Field(default=None, validation_alias="orderedQuantity", serialization_alias="orderedQuantity")
+    """Item quantity ordered.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     scheduled_delivery_shipment: ScheduledDeliveryShipment | None = _Field(
         default=None, validation_alias="scheduledDeliveryShipment", serialization_alias="scheduledDeliveryShipment"
@@ -365,8 +408,11 @@ class OrderItem(_ResponseModel):
     gift_details: GiftDetails | None = _Field(default=None, validation_alias="giftDetails", serialization_alias="giftDetails")
     """Gift message and wrapId details."""
 
-    net_price: Money = _Field(validation_alias="netPrice", serialization_alias="netPrice")
-    """Net price (before tax) to vendor with currency details."""
+    net_price: Money | None = _Field(default=None, validation_alias="netPrice", serialization_alias="netPrice")
+    """Net price (before tax) to vendor with currency details.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     tax_details: TaxItemDetails | None = _Field(default=None, validation_alias="taxDetails", serialization_alias="taxDetails")
     """Total tax details for the line item."""
@@ -386,47 +432,73 @@ class OrderItem(_ResponseModel):
 class OrderDetails(_ResponseModel):
     """Details of an order."""
 
-    customer_order_number: str = _Field(validation_alias="customerOrderNumber", serialization_alias="customerOrderNumber")
-    """The customer order number."""
+    customer_order_number: str | None = _Field(default=None, validation_alias="customerOrderNumber", serialization_alias="customerOrderNumber")
+    """The customer order number.
 
-    order_date: _dt.datetime = _Field(validation_alias="orderDate", serialization_alias="orderDate")
+    Required in the model; None when an answer leaves it out.
+    """
+
+    order_date: _dt.datetime | None = _Field(default=None, validation_alias="orderDate", serialization_alias="orderDate")
     """The date the order was placed. This  field is expected to be in ISO-8601 date/time format, for example:2018-07-16T23:00:00Z/
     2018-07-16T23:00:00-05:00 /2018-07-16T23:00:00-08:00. If no time zone is specified, UTC should be assumed.
+
+    Required in the model; None when an answer leaves it out.
     """
 
     order_status: _OpenEnum[OrderDetailsOrderStatus] | None = _Field(default=None, validation_alias="orderStatus", serialization_alias="orderStatus")
     """Current status of the order."""
 
-    shipment_details: ShipmentDetails = _Field(validation_alias="shipmentDetails", serialization_alias="shipmentDetails")
-    """Shipment details required for the shipment."""
+    shipment_details: ShipmentDetails | None = _Field(default=None, validation_alias="shipmentDetails", serialization_alias="shipmentDetails")
+    """Shipment details required for the shipment.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     tax_total: TaxItemDetails | None = _Field(default=None, validation_alias="taxTotal", serialization_alias="taxTotal")
     """Total tax details for the line item."""
 
-    selling_party: PartyIdentification = _Field(validation_alias="sellingParty", serialization_alias="sellingParty")
-    """PartyID of vendor code."""
+    selling_party: PartyIdentification | None = _Field(default=None, validation_alias="sellingParty", serialization_alias="sellingParty")
+    """PartyID of vendor code.
 
-    ship_from_party: PartyIdentification = _Field(validation_alias="shipFromParty", serialization_alias="shipFromParty")
-    """PartyID of vendor's warehouse."""
+    Required in the model; None when an answer leaves it out.
+    """
 
-    ship_to_party: Address = _Field(validation_alias="shipToParty", serialization_alias="shipToParty")
-    """Name/Address and tax details of the ship to party."""
+    ship_from_party: PartyIdentification | None = _Field(default=None, validation_alias="shipFromParty", serialization_alias="shipFromParty")
+    """PartyID of vendor's warehouse.
 
-    bill_to_party: PartyIdentification = _Field(validation_alias="billToParty", serialization_alias="billToParty")
-    """Name/Address and tax details of the bill to party."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    ship_to_party: Address | None = _Field(default=None, validation_alias="shipToParty", serialization_alias="shipToParty")
+    """Name/Address and tax details of the ship to party.
+
+    Required in the model; None when an answer leaves it out.
+    """
+
+    bill_to_party: PartyIdentification | None = _Field(default=None, validation_alias="billToParty", serialization_alias="billToParty")
+    """Name/Address and tax details of the bill to party.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     has_customizable_items: bool | None = _Field(default=None, validation_alias="hasCustomizableItems", serialization_alias="hasCustomizableItems")
     """When `true`, the order contains customizable items."""
 
-    items: list[OrderItem]
-    """A list of items in this purchase order."""
+    items: list[OrderItem] | None = None
+    """A list of items in this purchase order.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class Order(_ResponseModel):
     """Represents a purchase order."""
 
-    purchase_order_number: str = _Field(validation_alias="purchaseOrderNumber", serialization_alias="purchaseOrderNumber")
-    """The purchase order number for this order. Formatting Notes: alpha-numeric code."""
+    purchase_order_number: str | None = _Field(default=None, validation_alias="purchaseOrderNumber", serialization_alias="purchaseOrderNumber")
+    """The purchase order number for this order. Formatting Notes: alpha-numeric code.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     order_details: OrderDetails | None = _Field(default=None, validation_alias="orderDetails", serialization_alias="orderDetails")
     """Purchase order details."""
@@ -454,11 +526,17 @@ class TransactionId(_ResponseModel):
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
-    code: str
-    """An error code that identifies the type of error that occurred."""
+    code: str | None = None
+    """An error code that identifies the type of error that occurred.
 
-    message: str
-    """A message that describes the error condition."""
+    Required in the model; None when an answer leaves it out.
+    """
+
+    message: str | None = None
+    """A message that describes the error condition.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
     details: str | None = None
     """Additional details that can help the caller understand or fix the issue."""
@@ -467,8 +545,11 @@ class Error(_ResponseModel):
 class ErrorList(_ResponseModel):
     """A list of error responses returned when a request is unsuccessful."""
 
-    errors: list[Error]
-    """An array of Error objects representing individual errors encountered during the request."""
+    errors: list[Error] | None = None
+    """An array of Error objects representing individual errors encountered during the request.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class SubmitAcknowledgementResponse(_ResponseModel):
