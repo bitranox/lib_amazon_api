@@ -292,7 +292,7 @@ class GetShipmentsQueryType(str, _Enum):
     #: Returns shipments based on the date range information provided by the LastUpdatedAfter and LastUpdatedBefore parameters.
     DATE_RANGE = "DATE_RANGE"
     #: Returns shipments by using NextToken to continue returning items specified in a previous request.
-    NEXT_TOKEN = "NEXT_TOKEN"  # noqa: S105 - an enum wire value, not a secret
+    NEXT_TOKEN = "NEXT_TOKEN"  # nosec B105  # noqa: S105 - an enum wire value, not a secret
 
 
 class GetShipmentItemsQueryType(str, _Enum):
@@ -301,7 +301,7 @@ class GetShipmentItemsQueryType(str, _Enum):
     #: Returns items based on the date range information provided by the LastUpdatedAfter and LastUpdatedBefore parameters.
     DATE_RANGE = "DATE_RANGE"
     #: Returns items by using NextToken to continue returning items specified in a previous request.
-    NEXT_TOKEN = "NEXT_TOKEN"  # noqa: S105 - an enum wire value, not a secret
+    NEXT_TOKEN = "NEXT_TOKEN"  # nosec B105  # noqa: S105 - an enum wire value, not a secret
 
 
 class Error(_ResponseModel):

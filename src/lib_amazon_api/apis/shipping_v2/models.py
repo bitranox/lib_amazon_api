@@ -737,7 +737,7 @@ class InputType(str, _Enum):
     #: Input Type is Textbox.
     TEXTBOX = "TEXTBOX"
     #: Input Type is Password.
-    PASSWORD = "PASSWORD"  # noqa: S105 - an enum wire value, not a secret
+    PASSWORD = "PASSWORD"  # nosec B105  # noqa: S105 - an enum wire value, not a secret
 
 
 class AccountStatus(str, _Enum):

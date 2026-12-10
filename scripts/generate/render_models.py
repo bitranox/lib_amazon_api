@@ -27,7 +27,7 @@ __all__ = [
 ]
 
 _LINE = 160
-# The name pattern ruff's flake8-bandit S105 matches (hardcoded-password-string).
+# The name pattern bandit B105 and ruff S105 (its flake8-bandit port) match as a hardcoded password.
 _SECRET_LIKE = re.compile(r"(^|_)(pas+wo?r?d|pass(phrase)?|pwd|token|secrete?)($|_)", re.IGNORECASE)
 _IMPORT_LINES = {
     "datetime": "import datetime as _dt",
@@ -128,7 +128,7 @@ def _render_enum(decl: EnumDecl, needs: set[str]) -> list[str]:
         lines.extend(f"    #: {doc_line}".rstrip() for doc_line in docstring_lines(member.doc, width=_LINE - 8))
         # bandit reads a string assigned to a name like NEXT_TOKEN or PASSWORD as a hard-coded
         # secret; here it is the wire value of an enum member (ordersV0 QueryType, shippingV2).
-        marker = "  # noqa: S105 - an enum wire value, not a secret" if _SECRET_LIKE.search(member.name) else ""
+        marker = "  # nosec B105  # noqa: S105 - an enum wire value, not a secret" if _SECRET_LIKE.search(member.name) else ""
         lines.append(f"    {member.name} = {member.value!r}{marker}")
     return lines
 
