@@ -1,0 +1,266 @@
+"""The ``[amazon]`` configuration: loaded with lib_layered_config, checked once at the boundary.
+
+:func:`get_config` reads every layer (bundled defaults in ``defaultconfig.toml`` and
+``defaultconfig.d/``, then app, host, user, ``.env`` and environment). :func:`load_settings`
+turns its ``[amazon]`` section into an :class:`AmazonSettings` model; everything after that
+reads typed fields only.
+
+The base URLs of the SP-API and of Login with Amazon are not configuration keys on purpose:
+the ``.env`` layer is searched upward from the working directory, so a writable directory above
+it could otherwise send the credentials to another host. Tests pass those URLs to
+:func:`lib_amazon_api.composition.create_transport` directly.
+"""
+
+from __future__ import annotations
+
+import os
+import sys
+from functools import lru_cache
+from pathlib import Path
+from typing import Annotated
+
+from lib_layered_config import Config, read_config
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, SecretStr, ValidationError, field_validator
+
+from . import __init__conf__
+from .domain.credentials import GrantlessScope, LwaCredentials
+from .domain.marketplaces import Marketplace, Region, resolve_marketplace
+
+__all__ = [
+    "AmazonSettings",
+    "ConfigurationError",
+    "HttpSettings",
+    "TokenCacheSettings",
+    "default_token_cache_path",
+    "get_config",
+    "get_default_config_path",
+    "load_settings",
+    "settings_from_section",
+]
+
+_CACHE_DIR_NAME = "lib_amazon_api"
+_CACHE_FILE_NAME = "lwa_tokens.json"
+_MAX_RETRIES_CEILING = 20
+
+
+class ConfigurationError(ValueError):
+    """The ``[amazon]`` configuration is missing a value or holds one that is not valid."""
+
+
+def _split_list(value: object) -> object:
+    # An environment variable or .env line arrives as one string: "DE, FR" means two stores.
+    if isinstance(value, str):
+        return [part.strip() for part in value.split(",") if part.strip()]
+    return value
+
+
+def _blank_to_none(value: object) -> object:
+    # The bundled defaults spell "not set" as an empty string, as .env.example does.
+    return None if isinstance(value, str) and not value.strip() else value
+
+
+class _Section(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+
+class TokenCacheSettings(_Section):
+    """``[amazon.token_cache]``: where access tokens are shared between processes.
+
+    Attributes:
+        enabled: Share tokens through a file; off keeps them in the process.
+        path: The cache file; empty means :func:`default_token_cache_path`.
+        refresh_margin: Seconds before expiry from which a token is replaced.
+        lock_timeout: Seconds to wait for the file lock.
+    """
+
+    enabled: bool = True
+    path: Annotated[Path | None, BeforeValidator(_blank_to_none)] = None
+    refresh_margin: float = Field(default=60.0, ge=0, le=3000)
+    lock_timeout: float = Field(default=10.0, gt=0, le=3600)
+
+
+class HttpSettings(_Section):
+    """``[amazon.http]``: deadlines and retries.
+
+    Attributes:
+        request_timeout: Hard deadline of one SP-API exchange, in seconds.
+        lwa_timeout: Hard deadline of one Login with Amazon exchange, in seconds.
+        max_retries: Retries after a 429 (and after a 5xx for idempotent calls).
+        backoff_base: First backoff step, in seconds.
+        backoff_cap: Longest backoff step, in seconds.
+    """
+
+    request_timeout: float = Field(default=30.0, gt=0, le=2147483)
+    lwa_timeout: float = Field(default=15.0, gt=0, le=2147483)
+    max_retries: int = Field(default=4, ge=0, le=_MAX_RETRIES_CEILING)
+    backoff_base: float = Field(default=1.0, gt=0, le=3600)
+    backoff_cap: float = Field(default=30.0, gt=0, le=3600)
+
+
+class AmazonSettings(_Section):
+    """``[amazon]``: credentials, region, stores and the two subsections.
+
+    Attributes:
+        client_id: The LWA client id of the application.
+        client_secret: The LWA client secret.
+        refresh_token: The selling partner's refresh token; empty for grantless calls only.
+        region: NA, EU or FE.
+        marketplace_ids: Stores by code (``DE``) or marketplace id; empty means none chosen.
+        seller_id: The selling partner id (used by some operations, and to key rate limits).
+        sandbox: Call the sandbox hosts.
+        application: ``Name/Version`` of the application, put in front of the user agent.
+        token_cache: ``[amazon.token_cache]``.
+        http: ``[amazon.http]``.
+    """
+
+    client_id: str = ""
+    client_secret: SecretStr = SecretStr("")
+    refresh_token: Annotated[SecretStr | None, BeforeValidator(_blank_to_none)] = None
+    region: Annotated[Region | None, BeforeValidator(_blank_to_none)] = None
+    marketplace_ids: Annotated[tuple[str, ...], BeforeValidator(_split_list)] = ()
+    seller_id: str = ""
+    sandbox: bool = False
+    application: str = Field(default="", max_length=200)
+    token_cache: TokenCacheSettings = TokenCacheSettings()
+    http: HttpSettings = HttpSettings()
+
+    @field_validator("region", mode="before")
+    @classmethod
+    def _upper_region(cls, value: object) -> object:
+        return value.strip().upper() if isinstance(value, str) else value
+
+    @field_validator("marketplace_ids")
+    @classmethod
+    def _known_marketplaces(cls, value: tuple[str, ...]) -> tuple[str, ...]:
+        for item in value:
+            resolve_marketplace(item)
+        return value
+
+    def credentials(self) -> LwaCredentials:
+        """Return the LWA credentials.
+
+        Raises:
+            ConfigurationError: client_id or client_secret is not set.
+        """
+        secret = self.client_secret.get_secret_value()
+        if not self.client_id or not secret:
+            raise ConfigurationError("[amazon] client_id and client_secret must be set")
+        refresh = self.refresh_token.get_secret_value() if self.refresh_token is not None else None
+        return LwaCredentials(client_id=self.client_id, client_secret=secret, refresh_token=refresh)
+
+    def required_region(self) -> Region:
+        """Return the region.
+
+        Raises:
+            ConfigurationError: region is not set.
+        """
+        if self.region is None:
+            raise ConfigurationError("[amazon] region must be set to NA, EU or FE")
+        return self.region
+
+    def marketplaces(self) -> tuple[Marketplace, ...]:
+        """Return the configured stores, resolved."""
+        return tuple(resolve_marketplace(item) for item in self.marketplace_ids)
+
+    def partner(self, scope: GrantlessScope | None) -> str:
+        """Return the rate-limit partner key: the grantless scope, the seller id, or the token's hash."""
+        if scope is not None:
+            return scope.value
+        return self.seller_id or self.credentials().cache_identity(None)
+
+
+def get_default_config_path() -> Path:
+    """Return the bundled ``defaultconfig.toml`` (its ``defaultconfig.d/`` is read with it).
+
+    Examples:
+        >>> get_default_config_path().name
+        'defaultconfig.toml'
+    """
+    return Path(__file__).parent / "defaultconfig.toml"
+
+
+@lru_cache(maxsize=4)
+def get_config(*, profile: str | None = None, start_dir: str | None = None) -> Config:
+    """Read every configuration layer (cached per profile and start directory).
+
+    Args:
+        profile: Optional profile name, a ``profile/<name>/`` subdirectory in every layer.
+        start_dir: Where the ``.env`` search starts; the working directory when None.
+
+    Returns:
+        The merged configuration.
+    """
+    return read_config(
+        vendor=__init__conf__.LAYEREDCONF_VENDOR,
+        app=__init__conf__.LAYEREDCONF_APP,
+        slug=__init__conf__.LAYEREDCONF_SLUG,
+        profile=profile,
+        default_file=get_default_config_path(),
+        start_dir=start_dir,
+    )
+
+
+def _problem_lines(error: ValidationError) -> str:
+    lines: list[str] = []
+    for item in error.errors(include_input=False, include_url=False):
+        location = ".".join(str(part) for part in item["loc"])
+        lines.append(f"amazon.{location}: {item['msg']}" if location else f"amazon: {item['msg']}")
+    return "; ".join(lines)
+
+
+def load_settings(config: Config | None = None) -> AmazonSettings:
+    """Return the ``[amazon]`` section as settings.
+
+    Args:
+        config: The merged configuration; :func:`get_config` when None.
+
+    Returns:
+        The settings.
+
+    Raises:
+        ConfigurationError: A value is not valid; the message names each key and reason, never a value.
+    """
+    section: object = (config if config is not None else get_config()).get("amazon", default={})
+    return settings_from_section(section)
+
+
+def settings_from_section(section: object) -> AmazonSettings:
+    """Validate an ``[amazon]`` section already read from somewhere.
+
+    Args:
+        section: The section's mapping (nested tables as nested mappings).
+
+    Returns:
+        The settings.
+
+    Raises:
+        ConfigurationError: A value is not valid; the message names each key and reason, never a value.
+
+    Examples:
+        >>> settings_from_section({"region": "eu"}).region
+        <Region.EU: 'EU'>
+        >>> settings_from_section({"region": "XX"})
+        Traceback (most recent call last):
+        ...
+        lib_amazon_api.config.ConfigurationError: invalid [amazon] configuration: amazon.region: Input should be 'NA', 'EU' or 'FE'
+    """
+    try:
+        return AmazonSettings.model_validate(section)
+    except ValidationError as exc:
+        problems = _problem_lines(exc)
+    raise ConfigurationError(f"invalid [amazon] configuration: {problems}")
+
+
+def default_token_cache_path() -> Path:
+    """Return the per-user cache file for access tokens.
+
+    Linux and other POSIX systems use ``$XDG_CACHE_HOME`` (else ``~/.cache``), macOS
+    ``~/Library/Caches`` and Windows ``%LOCALAPPDATA%``, each with a ``lib_amazon_api`` folder.
+    """
+    if sys.platform == "win32":
+        base = Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local")
+    elif sys.platform == "darwin":
+        base = Path.home() / "Library" / "Caches"
+    else:
+        base = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache")
+    return base / _CACHE_DIR_NAME / _CACHE_FILE_NAME

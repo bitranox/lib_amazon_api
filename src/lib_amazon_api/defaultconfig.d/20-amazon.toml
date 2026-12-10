@@ -1,0 +1,101 @@
+# ==============================================================================
+# Selling Partner API
+# ==============================================================================
+#
+# Every key can be set in a later layer. Each key names its .env and environment spelling.
+# Keep the secrets (client_secret, refresh_token) out of files others can read: a .env file
+# beside the program or the environment of the service is the usual place.
+#
+# The SP-API and Login with Amazon URLs are deliberately not settings: the .env file is
+# searched upward from the working directory, and a URL read from it could send the
+# credentials to another host.
+
+[amazon]
+# The Login with Amazon client id of your SP-API application.
+# .env:   AMAZON__CLIENT_ID
+# Shell:  LIB_AMAZON_API___AMAZON__CLIENT_ID
+client_id = ""
+
+# The Login with Amazon client secret of your SP-API application.
+# .env:   AMAZON__CLIENT_SECRET
+# Shell:  LIB_AMAZON_API___AMAZON__CLIENT_SECRET
+client_secret = ""
+
+# The refresh token the selling partner's authorization gave you. Empty for grantless
+# operations only.
+# .env:   AMAZON__REFRESH_TOKEN
+# Shell:  LIB_AMAZON_API___AMAZON__REFRESH_TOKEN
+refresh_token = ""
+
+# The selling region: NA, EU or FE. It decides the SP-API host.
+# .env:   AMAZON__REGION
+# Shell:  LIB_AMAZON_API___AMAZON__REGION
+region = ""
+
+# Stores, by code or marketplace id, for example ["DE", "FR"] or ["A1PA6795UKMFR9"].
+# In .env or the environment write them comma-separated: DE,FR
+# .env:   AMAZON__MARKETPLACE_IDS
+# Shell:  LIB_AMAZON_API___AMAZON__MARKETPLACE_IDS
+marketplace_ids = []
+
+# The selling partner id (merchant token). Some operations need it.
+# .env:   AMAZON__SELLER_ID
+# Shell:  LIB_AMAZON_API___AMAZON__SELLER_ID
+seller_id = ""
+
+# Call the SP-API sandbox hosts instead of production.
+# .env:   AMAZON__SANDBOX
+# Shell:  LIB_AMAZON_API___AMAZON__SANDBOX
+sandbox = false
+
+# Name/Version of your application, sent in front of the library's own user agent.
+# .env:   AMAZON__APPLICATION
+# Shell:  LIB_AMAZON_API___AMAZON__APPLICATION
+application = ""
+
+[amazon.token_cache]
+# Share access tokens between processes through a file (owner-only permissions).
+# .env:   AMAZON__TOKEN_CACHE__ENABLED
+# Shell:  LIB_AMAZON_API___AMAZON__TOKEN_CACHE__ENABLED
+enabled = true
+
+# The cache file. Empty means the per-user cache folder:
+#   Linux:   $XDG_CACHE_HOME/lib_amazon_api/lwa_tokens.json (else ~/.cache/...)
+#   macOS:   ~/Library/Caches/lib_amazon_api/lwa_tokens.json
+#   Windows: %LOCALAPPDATA%\lib_amazon_api\lwa_tokens.json
+# .env:   AMAZON__TOKEN_CACHE__PATH
+# Shell:  LIB_AMAZON_API___AMAZON__TOKEN_CACHE__PATH
+path = ""
+
+# Seconds before expiry from which a token is replaced (tokens live 3600 seconds).
+# .env:   AMAZON__TOKEN_CACHE__REFRESH_MARGIN
+# Shell:  LIB_AMAZON_API___AMAZON__TOKEN_CACHE__REFRESH_MARGIN
+refresh_margin = 60.0
+
+# Seconds to wait for the cache file's lock; increase it on a slow network share.
+# .env:   AMAZON__TOKEN_CACHE__LOCK_TIMEOUT
+# Shell:  LIB_AMAZON_API___AMAZON__TOKEN_CACHE__LOCK_TIMEOUT
+lock_timeout = 10.0
+
+[amazon.http]
+# Hard deadline of one SP-API exchange, in seconds. A timeout is not retried.
+# .env:   AMAZON__HTTP__REQUEST_TIMEOUT
+# Shell:  LIB_AMAZON_API___AMAZON__HTTP__REQUEST_TIMEOUT
+request_timeout = 30.0
+
+# Hard deadline of one Login with Amazon token request, in seconds.
+# .env:   AMAZON__HTTP__LWA_TIMEOUT
+# Shell:  LIB_AMAZON_API___AMAZON__HTTP__LWA_TIMEOUT
+lwa_timeout = 15.0
+
+# Retries after a 429 (throttled) answer, and after a 5xx answer for GET, PUT and DELETE.
+# .env:   AMAZON__HTTP__MAX_RETRIES
+# Shell:  LIB_AMAZON_API___AMAZON__HTTP__MAX_RETRIES
+max_retries = 4
+
+# Backoff before retry n: half of min(backoff_cap, backoff_base * 2**(n-1)) plus a random
+# share of the other half, in seconds.
+# .env:   AMAZON__HTTP__BACKOFF_BASE and AMAZON__HTTP__BACKOFF_CAP
+# Shell:  LIB_AMAZON_API___AMAZON__HTTP__BACKOFF_BASE and LIB_AMAZON_API___AMAZON__HTTP__BACKOFF_CAP
+backoff_base = 1.0
+backoff_cap = 30.0
