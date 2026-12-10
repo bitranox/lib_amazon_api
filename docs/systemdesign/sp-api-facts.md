@@ -197,29 +197,34 @@ READ IN A MODEL FILE (script over all 394 operations; the rate table sits in the
   second, application-wide limit (catalog-items-api-rate-limits.md: getCatalogItem 250 per
   application, searchCatalogItems 500 per application and "Keyword-based searches: 50 requests per
   application per second").
-- Cross-check of models against those pages (script, matched by operationId and API version):
+- Cross-check of models against those pages (script, matched by operationId and API version). The
+  13, 44 and 41 below are recounted by a script over `scripts/generate/rates.py` (its override
+  table) and the models; the 80 and 216 are the page comparison of milestone 1 (the pages are not
+  kept in the repository) and add up with the rest to 394:
   - 80 operations: model and page agree.
-  - 11 operations disagree; the page gives a higher rate or a different burst:
+  - 13 operations disagree; the page gives a higher rate or a different burst:
     catalogItemsV0 listCatalogCategories (model 1/2, page 1/1); fulfillmentInboundV0 getLabels
     (2/30 vs 5/30); fulfillmentInbound_2024-03-20 getShipment, listShipmentBoxes,
     listDeliveryWindowOptions, listTransportationOptions, getInboundOperationStatus (model rate 2,
     page 5) and updateItemComplianceDetails (2/6 vs 2/2); fulfillmentOutbound_2020-07-01
     deliveryOffers (5/30 vs 10/30); listingsItems_2021-08-01 getListingsItem and putListingsItem
-    (model 5/10, page 5/5 plus 100 per application).
-  - 46 operations have no numeric rate in the model but one on a page (all 7 Customer Feedback, 11
-    External Fulfillment Inventory/Returns/Shipments, the 5 `n | n` Fulfillment Inbound ones, both
-    Product Type Definitions at 5/5, 12 Seller Wallet, 6 Supply Sources, Vehicles getVehicles
-    20/5); fulfillmentOutbound_2020-07-01 submitFulfillmentOrderStatusUpdate is listed with `-`.
+    (model 5/10, page 5/5 plus 100 per application); both Product Type Definitions operations
+    (the model's `Default` row 5/10, page 5/5 plus 100 per application).
+  - 44 operations have no numeric rate in the model but one on a page: all 7 Customer Feedback,
+    13 External Fulfillment (Inventory 1, Returns 2, Shipments 10, generateShipLabels at 1/5
+    among them), the 5 `n | n` Fulfillment Inbound ones, 12 Seller Wallet, 6 Supply Sources and
+    Vehicles getVehicles (20/5).
   - 41 operations have no rate anywhere that was read: actionItems (3), actionPlans (3), AWD
-    replenishment orders (4), externalFulfillment sandbox-only and generateShipLabels (4),
-    fbaInventory sandbox-only (3), financeRemittance (2), financesInvoices (2),
-    fulfillmentOutbound_2026-07-04 updateOrderStatus and updatePackage, InvoicesApiModel (10),
-    messaging sendInvoice, messaging_2026-04-20 (4), tracking getShipmentTracking,
-    vendorDirectFulfillmentSandboxData (2).
+    replenishment orders (4), the 3 externalFulfillment sandbox-only operations
+    (createSandboxLocation, createSandboxShipment, updateSandboxShipment), fbaInventory
+    sandbox-only (3), financeRemittance (2), financesInvoices (2), fulfillmentOutbound_2020-07-01
+    submitFulfillmentOrderStatusUpdate (the page lists it with `-`), fulfillmentOutbound_2026-07-04
+    updateOrderStatus and updatePackage, InvoicesApiModel (10), messaging sendInvoice,
+    messaging_2026-04-20 (4), tracking getShipmentTracking, vendorDirectFulfillmentSandboxData (2).
   - The other 216 operations have a model rate and no page entry.
 - INFERRED: the model table is the documented default for the account-application bucket only;
   the pages can be newer than the models and add application-wide limits. A generator that reads
-  rates only from the models gets a wrong or missing default for 98 of 394 operations (11 + 46 +
+  rates only from the models gets a wrong or missing default for 98 of 394 operations (13 + 44 +
   41).
 
 ## 5. Endpoints and marketplace ids
@@ -472,8 +477,9 @@ All counts READ IN A MODEL FILE, produced by scripts over the clone at
 
 READ IN A MODEL FILE: for each operation, the query parameter that takes a token (name ending in
 `token`, idempotency and `requestToken` excluded) and the path in the 2xx response schema
-(following `$ref` and `allOf`) of a property named like a next-page token. 102 operations carry one
-or both.
+(following `$ref` and `allOf`) of a property named like a next-page token. 85 operations carry one
+or both (the rows below; recounted by a script over the generator's own reading). The generator
+writes a pager for the 81 that carry both; the last four rows have no token parameter to follow.
 
 | Request parameter | Response property | Operations | Files |
 |---|---|---|---|
@@ -492,7 +498,11 @@ or both.
 | body `nextToken` | `nextToken` | 1 | support listCases (token in the POST body) |
 | none | `pagination.nextToken` | 1 | dataKiosk getQuery |
 | none | `payload.NextToken` | 1 | fulfillmentInboundV0 getShipmentItemsByShipmentId |
-| none | nested `...selection.selectionDetails.pagination.nextToken` (3 places) | 1 | promotions getPromotion |
+| none | nested `...selection.selectionDetails.pagination.nextToken` (4 places: `selection`, `purchaseRequirements.selection`, `latestRevision.selection`, `latestRevision.purchaseRequirements.selection`) | 1 | promotions getPromotion |
+
+The response paths above stop at arrays: searchPromotions also carries the four nested tokens of
+getPromotion inside each item of its `promotions` array, which page that promotion's selection,
+not the search.
 
 INFERRED: no single convention exists; the generator needs a per-operation (request parameter,
 response path) pair, derived from the schema and checked by a test, not one hard-coded name.

@@ -26,8 +26,8 @@ plan and it disagree. The ones that shaped the design below:
 - Nothing in the models marks an operation as grantless or restricted: the grantless list (3 scopes) and
   the RDT list are hand-kept data, each citing the docs page and its updatedAt stamp.
 - Rate and burst sit in a Markdown table inside each operation's description (307 numeric, 5 `n | n`
-  placeholders, 2 three-column tables, 80 none); the per-API rate-limit pages disagree with 11 models,
-  fill 46 gaps and add application-wide limits; 41 operations have no rate anywhere.
+  placeholders, 2 three-column tables, 80 none); the per-API rate-limit pages disagree with the models on 13 operations,
+  fill 44 gaps and add application-wide limits; 41 operations have no rate anywhere.
   `x-amzn-RateLimit-Limit` comes only with 20x/400/404, never with a 429, and there is no Retry-After.
 - Pagination has about 16 (request parameter, response path) conventions; no single name works.
 
