@@ -103,9 +103,11 @@ of them is `<Api><Version>Client` (`OrdersV0Client`, `Orders20260101Client`).
 
 * `create_transport(settings, *, scope=None, overrides=None) -> SpApiTransport` - the transport for a
   refresh token or a grantless `scope`; with Restricted Data Tokens enabled it wraps a
-  `RestrictedDataTokenProvider` fed by the Tokens API (`TokensApiIssuer`). `TransportOverrides`
-  replaces endpoints, clock, jitter or rate limiter (tests use it; an http URL is accepted only for
-  a loopback host).
+  `RestrictedDataTokenProvider` fed by the Tokens API (`TokensApiIssuer`); with `sandbox = true` the
+  token is requested from the region's production host (same access token), while the call itself
+  goes to the sandbox. `TransportOverrides` replaces endpoints (`production_endpoint` is that
+  production host), clock, jitter or rate limiter (tests use it; an http URL is accepted only for a
+  loopback host).
 * `create_document_transfer(settings) -> HttpxDocumentTransfer` - moves document content.
 * `shared_rate_limiter(*, sandbox)` - the process-wide limiter.
 

@@ -190,7 +190,9 @@ a grantless scope: `create_transport(settings, scope=GrantlessScope.NOTIFICATION
 Operations that return personal data (Orders v0 `getOrder`, `getOrderAddress`, the direct
 fulfillment shipping labels and the others Amazon lists) need a Restricted Data Token instead of the
 access token. The transport asks the Tokens API for one per operation path, sends the call with it,
-and keeps it until shortly before it expires. For Orders v0 `getOrders`, `getOrder` and
+and keeps it until shortly before it expires. With `sandbox = true` the token is requested from the
+production host of the region (Amazon's sandbox needs a production token), and the call itself goes
+to the sandbox. For Orders v0 `getOrders`, `getOrder` and
 `getOrderItems` it asks for the data elements in `[amazon.restricted_data] data_elements`; an
 application without the matching roles sets `enabled = false` (or empties `data_elements`), and
 Amazon then leaves the personal data out or refuses the call. `getReportDocument` is always sent with

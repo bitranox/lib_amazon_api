@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import random
 import threading
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import timedelta
 from typing import TYPE_CHECKING
 
@@ -67,6 +67,9 @@ class TransportOverrides:
 
     Attributes:
         endpoint: The SP-API base URL instead of the region's host.
+        production_endpoint: The production SP-API base URL instead of the region's production
+            host; used only with ``sandbox = true``, where Restricted Data Tokens are requested
+            from production.
         lwa_url: The Login with Amazon token URL instead of Amazon's.
         clock: The clock instead of the system clock.
         jitter: The backoff jitter source instead of :func:`random.random`.
@@ -74,6 +77,7 @@ class TransportOverrides:
     """
 
     endpoint: str | None = None
+    production_endpoint: str | None = None
     lwa_url: str | None = None
     clock: Clock | None = None
     jitter: Callable[[], float] | None = None
@@ -179,6 +183,7 @@ def create_transport(
     clock = chosen.clock or SystemClock()
     endpoint = _check_url(chosen.endpoint, name="endpoint") if chosen.endpoint else region.endpoint(sandbox=settings.sandbox)
     lwa_url = _check_url(chosen.lwa_url, name="lwa_url") if chosen.lwa_url else LWA_AUTH_URL
+    production = _check_url(chosen.production_endpoint, name="production_endpoint") if chosen.production_endpoint else region.endpoint(sandbox=False)
     http = settings.http
     if http.backoff_base > http.backoff_cap:
         raise ConfigurationError("[amazon.http] backoff_base must not exceed backoff_cap")
@@ -197,8 +202,15 @@ def create_transport(
     # A grantless scope has no selling partner whose personal data an RDT could unlock.
     if scope is not None or not settings.restricted_data.enabled:
         return plain
+    # A sandbox call to a restricted operation needs an RDT from production (sp-api-facts.md,
+    # section 3): the sandbox Tokens API answers only its static examples. Same LWA token.
+    issuing = plain
+    if settings.sandbox:
+        production_target = replace(target, endpoint=production, sandbox=False)
+        production_limiter = chosen.limiter or shared_rate_limiter(sandbox=False)
+        issuing = SpApiTransport(target=production_target, sender=sender, tokens=TokenSources(access=tokens), limiter=production_limiter, clock=clock)
     restricted = RestrictedDataTokenProvider(
-        issuer=TokensApiIssuer(client=TokensClient(plain), clock=clock),
+        issuer=TokensApiIssuer(client=TokensClient(issuing), clock=clock),
         clock=clock,
         data_elements=settings.restricted_data.data_elements,
         refresh_margin=settings.token_cache.refresh_margin,

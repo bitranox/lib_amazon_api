@@ -21,7 +21,7 @@ from lib_amazon_api.apis.orders_v0 import OrdersV0Client
 from lib_amazon_api.apis.reports_2021_06_30 import ReportsClient
 from lib_amazon_api.application.operations import OperationSpec
 from lib_amazon_api.composition import TransportOverrides, create_transport
-from lib_amazon_api.config import AmazonSettings
+from lib_amazon_api.config import AmazonSettings, ConfigurationError
 from lib_amazon_api.domain import AuthenticationError, GrantlessScope
 from lib_amazon_api.domain.restricted import RESTRICTED_OPERATIONS
 
@@ -227,6 +227,45 @@ def test_an_answer_without_a_token_is_an_authentication_error(lwa: FakeServer, c
         with pytest.raises(AuthenticationError, match="without a restrictedDataToken"):
             OrdersV0Client(_transport(sp, lwa, clock)).get_order(order_id="123-1234567-1234567")
         assert len(sp.requests) == 1
+
+
+@pytest.mark.os_agnostic
+def test_in_the_sandbox_the_token_comes_from_production_and_the_call_goes_to_the_sandbox(lwa: FakeServer, clock: FakeClock) -> None:
+    with running_server(SpApi()) as production, running_server(SpApi()) as sandbox:
+        settings = AmazonSettings.model_validate(
+            {
+                "client_id": "amzn1.application-oa2-client.test",
+                "client_secret": "client-secret-for-tests",
+                "refresh_token": "Atzr|refresh-token-for-tests",
+                "region": "EU",
+                "sandbox": True,
+                "token_cache": {"enabled": False},
+                "http": {"request_timeout": 5.0, "lwa_timeout": 5.0, "max_retries": 0},
+            }
+        )
+        overrides = TransportOverrides(
+            endpoint=sandbox.url,
+            production_endpoint=production.url,
+            lwa_url=lwa.url + "/auth/o2/token",
+            clock=clock,
+            jitter=lambda: 0.0,
+            limiter=RateLimiter(clock=clock, sandbox=True),
+        )
+
+        OrdersV0Client(create_transport(settings, overrides=overrides)).get_order(order_id="TEST_CASE_200")
+
+        sent_to_production = [(request.path, request.headers["x-amz-access-token"]) for request in production.requests]
+        sent_to_sandbox = [(request.path, request.headers["x-amz-access-token"]) for request in sandbox.requests]
+    assert sent_to_production == [(TOKENS_PATH, LWA_TOKEN)]
+    assert sent_to_sandbox == [("/orders/v0/orders/TEST_CASE_200", "Atz.sprdt|rdt-1")]
+
+
+@pytest.mark.os_agnostic
+def test_a_production_endpoint_override_must_be_https_or_loopback(lwa: FakeServer, clock: FakeClock) -> None:
+    settings = AmazonSettings.model_validate({"client_id": "app", "client_secret": "secret", "refresh_token": "refresh", "region": "EU", "sandbox": True})
+
+    with pytest.raises(ConfigurationError, match=r"^production_endpoint must be an https URL"):
+        create_transport(settings, overrides=TransportOverrides(production_endpoint="http://198.51.100.7/", lwa_url=lwa.url, clock=clock))
 
 
 def _operation_specs(api: str) -> dict[str, OperationSpec]:
