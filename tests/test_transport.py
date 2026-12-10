@@ -272,6 +272,17 @@ def test_a_throttled_call_backs_off_and_retries(lwa: FakeServer, clock: FakeCloc
 
 
 @pytest.mark.os_agnostic
+def test_a_throttled_answer_empties_the_bucket(lwa: FakeServer, clock: FakeClock) -> None:
+    settings = _settings(http={"request_timeout": DEADLINE, "max_retries": 1, "backoff_base": 0.1, "backoff_cap": 0.1})
+    with running_server([Reply(status=429), _ok()]) as sp:
+        _catalog(sp, lwa, clock, settings=settings).get_catalog_item(asin="A", marketplace_ids=["X"])
+
+    # The first call left one of two tokens. The 429 empties the bucket, so after the 0.05 s
+    # backoff (0.1 tokens at 2 per second) the retry still waits 0.45 s for a whole token.
+    assert clock.sleeps == pytest.approx([0.05, 0.45])
+
+
+@pytest.mark.os_agnostic
 def test_throttling_beyond_the_retry_budget_raises(lwa: FakeServer, clock: FakeClock) -> None:
     throttled = Reply(status=429, body=b'{"errors":[{"code":"QuotaExceeded","message":"You exceeded your quota."}]}')
     with running_server([throttled] * 5) as sp:
@@ -353,6 +364,40 @@ def test_the_limiter_reports_the_rate_a_header_set(clock: FakeClock) -> None:
     limiter.observe_rate(identity, SPEC_POST, "2.5")
 
     assert limiter.rate_of(identity, SPEC_POST) == 2.5
+
+
+SPEC_APP_WIDE = OperationSpec(
+    api="test_api",
+    operation_id="listThings",
+    method="GET",
+    path="/things",
+    rate_limit=RateLimitSpec(rate=10.0, burst=10, source=RateSource.MODEL, application_rate=1.0),
+)
+
+
+@pytest.mark.os_agnostic
+def test_an_application_wide_rate_is_shared_by_every_seller(clock: FakeClock) -> None:
+    limiter = RateLimiter(clock=clock)
+    seller_a = CallerIdentity(application="app", partner="A", region="EU")
+    seller_b = CallerIdentity(application="app", partner="B", region="EU")
+
+    waits = [limiter.acquire(seller_a, SPEC_APP_WIDE), limiter.acquire(seller_b, SPEC_APP_WIDE)]
+
+    # Each seller's own bucket (burst 10) is full; the shared one (1 per second, burst 1) is not.
+    assert waits == [0.0, 1.0]
+
+
+@pytest.mark.os_agnostic
+def test_the_sandbox_uses_its_own_rate_and_ignores_rate_headers(clock: FakeClock) -> None:
+    limiter = RateLimiter(clock=clock, sandbox=True)
+    identity = CallerIdentity(application="app", partner="A", region="EU")
+
+    waits = [limiter.acquire(identity, SPEC_APP_WIDE) for _ in range(16)]
+    limiter.observe_rate(identity, SPEC_APP_WIDE, "0.1")
+
+    # Burst 15, then one token at 5 per second.
+    assert waits == [0.0] * 15 + [0.2]
+    assert limiter.rate_of(identity, SPEC_APP_WIDE) == 5.0
 
 
 @pytest.mark.os_agnostic
