@@ -35,7 +35,9 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
   `close()` (or a `with` block) releases its connections.
 - Restricted Data Tokens: an operation that returns personal data is sent with a token from the
   Tokens API, asked for once per operation path and kept until shortly before it expires.
-  `[amazon.restricted_data]` switches this off or names the data elements to ask for. With
+  `[amazon.restricted_data]` switches this off or names the data elements to ask for;
+  `report_documents = true` sends Reports `getReportDocument` with a token too, for reports that
+  hold personal data. With
   `sandbox = true` the token comes from the production Tokens API, as a sandbox call needs.
 - Feed and report documents (`lib_amazon_api.documents`): `FeedDocuments` uploads a file, bytes or an
   iterable of bytes to the presigned URL and reads the processing report; `ReportDocuments` downloads a

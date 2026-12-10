@@ -214,6 +214,7 @@ def create_transport(
         clock=clock,
         data_elements=settings.restricted_data.data_elements,
         refresh_margin=settings.token_cache.refresh_margin,
+        report_documents=settings.restricted_data.report_documents,
     )
     return SpApiTransport(target=target, sender=sender, tokens=TokenSources(access=tokens, restricted=restricted), limiter=limiter, clock=clock)
 

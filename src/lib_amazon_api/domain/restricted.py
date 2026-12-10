@@ -45,7 +45,7 @@ class RestrictedOperation:
             getOrders, getOrder and getOrderItems).
         automatic: The transport fetches an RDT for every call. False for Reports
             getReportDocument, which needs one only for a restricted report type, a fact the
-            path does not show.
+            path does not show; ``[amazon.restricted_data] report_documents`` switches it on.
         source: The docs page the row was read from.
     """
 

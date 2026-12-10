@@ -137,6 +137,7 @@ backoff_cap = 30.0
 [amazon.restricted_data]
 enabled = true
 data_elements = ["buyerInfo", "shippingAddress"]
+report_documents = false             # true: getReportDocument with a Restricted Data Token too
 ```
 
 An invalid value stops `load_settings()` with a `ConfigurationError` that names the key and the
@@ -195,9 +196,11 @@ production host of the region (Amazon's sandbox needs a production token), and t
 to the sandbox. For Orders v0 `getOrders`, `getOrder` and
 `getOrderItems` it asks for the data elements in `[amazon.restricted_data] data_elements`; an
 application without the matching roles sets `enabled = false` (or empties `data_elements`), and
-Amazon then leaves the personal data out or refuses the call. `getReportDocument` is always sent with
-the access token: only a report that holds personal data needs a Restricted Data Token, and the
-operation alone does not tell which report that is.
+Amazon then leaves the personal data out or refuses the call. `getReportDocument` goes with the access
+token by default: only a report that holds personal data (order reports with buyer data) needs a
+Restricted Data Token, and the operation alone does not tell which report that is. To download such
+reports set `report_documents = true`; every `getReportDocument` call then goes with a token
+requested for its path (no data elements), which the application's role must allow.
 
 ## Feed and report documents
 

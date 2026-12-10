@@ -41,6 +41,7 @@ class RestrictedDataTokenProvider:
         clock: Clock,
         data_elements: Iterable[DataElement] = (DataElement.BUYER_INFO, DataElement.SHIPPING_ADDRESS),
         refresh_margin: float = 60.0,
+        report_documents: bool = False,
     ) -> None:
         """Create the provider.
 
@@ -50,6 +51,9 @@ class RestrictedDataTokenProvider:
             data_elements: The personal data requested for Orders v0 getOrders, getOrder and
                 getOrderItems; empty sends those three with the LWA token (no personal data).
             refresh_margin: Seconds before expiry from which a token counts as expired.
+            report_documents: Fetch a token for the operations that need one only for some
+                resources (Reports getReportDocument, for a report that holds personal data)
+                too; off sends them with the LWA token.
 
         Raises:
             ValueError: ``refresh_margin`` is negative.
@@ -60,6 +64,7 @@ class RestrictedDataTokenProvider:
         self._clock = clock
         self._elements = tuple(dict.fromkeys(data_elements))
         self._margin = timedelta(seconds=refresh_margin)
+        self._report_documents = report_documents
         self._tokens: dict[RestrictedResource, AccessToken] = {}
         self._lock = threading.Lock()
 
@@ -71,11 +76,12 @@ class RestrictedDataTokenProvider:
 
         Returns:
             The resource, or None for an operation that is not restricted, one whose RDT
-            depends on more than its path (Reports getReportDocument), or an Orders v0
-            operation while no personal data is requested.
+            depends on more than its path (Reports getReportDocument) unless
+            ``report_documents`` is on, or an Orders v0 operation while no personal data is
+            requested.
         """
         row = restricted_operation(spec.api, spec.operation_id)
-        if row is None or not row.automatic:
+        if row is None or not (row.automatic or self._report_documents):
             return None
         if row.takes_data_elements and not self._elements:
             return None

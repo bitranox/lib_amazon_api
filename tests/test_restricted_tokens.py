@@ -197,6 +197,18 @@ def test_a_report_document_goes_with_the_access_token(sp: FakeServer, lwa: FakeS
 
 
 @pytest.mark.os_agnostic
+def test_report_documents_switched_on_go_with_a_token_for_the_document_path(sp: FakeServer, lwa: FakeServer, clock: FakeClock) -> None:
+    transport = _transport(sp, lwa, clock, restricted_data={"report_documents": True})
+
+    ReportsClient(transport).get_report_document(report_document_id="DOC-1")
+
+    assert [json.loads(request.body) for request in _token_requests(sp)] == [
+        {"restrictedResources": [{"method": "GET", "path": "/reports/2021-06-30/documents/{reportDocumentId}"}]}
+    ]
+    assert _calls(sp)[0].headers["x-amz-access-token"] == "Atz.sprdt|rdt-1"
+
+
+@pytest.mark.os_agnostic
 def test_switched_off_every_call_goes_with_the_access_token(sp: FakeServer, lwa: FakeServer, clock: FakeClock) -> None:
     OrdersV0Client(_transport(sp, lwa, clock, restricted_data={"enabled": False})).get_order(order_id="123-1234567-1234567")
 

@@ -108,10 +108,14 @@ class RestrictedDataSettings(_Section):
             the personal data out, or refuses).
         data_elements: The personal data requested for Orders v0 getOrders, getOrder and
             getOrderItems; empty sends those three with the access token.
+        report_documents: Send Reports getReportDocument with a Restricted Data Token too
+            (requested for its path, no data elements). Needed to download a report that
+            holds personal data; off sends it with the access token.
     """
 
     enabled: bool = True
     data_elements: Annotated[tuple[DataElement, ...], BeforeValidator(_split_list)] = (DataElement.BUYER_INFO, DataElement.SHIPPING_ADDRESS)
+    report_documents: bool = False
 
 
 class AmazonSettings(_Section):

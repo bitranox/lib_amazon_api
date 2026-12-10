@@ -105,7 +105,7 @@ backoff_cap = 30.0
 # getShipment and the rest of Amazon's list of restricted operations) with a Restricted Data
 # Token, requested from the Tokens API when needed. Off sends them with the access token;
 # Amazon then leaves the personal data out, or refuses. Your application needs the matching
-# roles. Reports getReportDocument never gets one automatically.
+# roles. Reports getReportDocument gets one only with report_documents below.
 # .env:   AMAZON__RESTRICTED_DATA__ENABLED
 # Shell:  LIB_AMAZON_API___AMAZON__RESTRICTED_DATA__ENABLED
 enabled = true
@@ -116,3 +116,10 @@ enabled = true
 # .env:   AMAZON__RESTRICTED_DATA__DATA_ELEMENTS
 # Shell:  LIB_AMAZON_API___AMAZON__RESTRICTED_DATA__DATA_ELEMENTS
 data_elements = ["buyerInfo", "shippingAddress"]
+
+# Send Reports getReportDocument with a Restricted Data Token too (requested for its path, no
+# data elements). Needed to download a report that holds personal data (order reports with
+# buyer data); the application needs the matching role. Off sends it with the access token.
+# .env:   AMAZON__RESTRICTED_DATA__REPORT_DOCUMENTS
+# Shell:  LIB_AMAZON_API___AMAZON__RESTRICTED_DATA__REPORT_DOCUMENTS
+report_documents = false

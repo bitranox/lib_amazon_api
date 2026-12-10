@@ -56,6 +56,7 @@ def test_the_bundled_defaults_load_as_settings_with_nothing_set(tmp_path: Path, 
     assert settings.http.max_retries == 4
     assert settings.restricted_data == RestrictedDataSettings()
     assert settings.restricted_data.data_elements == (DataElement.BUYER_INFO, DataElement.SHIPPING_ADDRESS)
+    assert settings.restricted_data.report_documents is False
 
 
 @pytest.mark.os_agnostic

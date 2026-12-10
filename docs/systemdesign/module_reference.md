@@ -189,7 +189,9 @@ is silent (sp-api-facts.md section 4). The sandbox uses 5 requests per second, b
 other half. A timeout is never retried.
 
 **Restricted Data Tokens:** asked for per method and path template (`/orders/v0/orders/{orderId}`),
-so one token serves every order; `getReportDocument` is never sent with one automatically.
+so one token serves every order; `getReportDocument` is sent with one only when
+`[amazon.restricted_data] report_documents` is true (a token for its path, no data elements). In the
+sandbox the token is requested from the region's production host.
 
 **Documents:** a document whose `compressionAlgorithm` is GZIP is decompressed on the fly; `save`
 writes to a file beside the target with a random name (`.<name>.<random>.part`, created exclusively,
