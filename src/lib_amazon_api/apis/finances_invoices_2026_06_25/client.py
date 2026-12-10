@@ -30,6 +30,7 @@ __all__ = [
     "FinancesInvoicesClient",
     "GetInvoiceHeadersPageParams",
     "GetInvoiceHeadersParams",
+    "GetInvoicePageParams",
     "GetInvoiceParams",
 ]
 
@@ -93,7 +94,7 @@ class GetInvoiceHeadersParams(GetInvoiceHeadersPageParams):
     """
 
 
-class GetInvoiceParams(TypedDict):
+class GetInvoicePageParams(TypedDict):
     """Keyword arguments of get_invoice() (getInvoice)."""
 
     marketplace_id: str
@@ -105,6 +106,10 @@ class GetInvoiceParams(TypedDict):
     """The unique identifier for an invoice. This field is also returned as part of the `InvoiceHeader` element in the response. For AP-Inventory invoices
     the identifier is formatted as `InvoiceNumber~PayeeCode`.
     """
+
+
+class GetInvoiceParams(GetInvoicePageParams):
+    """Keyword arguments of get_invoice() (getInvoice)."""
 
     next_token_for_line_items: NotRequired[str]
     """The response includes `nextTokenForLineItems` when the number of line items exceeds the default page size (600). To get the next page of line items,
@@ -221,7 +226,35 @@ class FinancesInvoicesClient:
         response = self._transport.call(builder.build())
         return decode_model(GetInvoiceResponse, response, operation="getInvoice")
 
+    def iter_get_invoice_pages(self, **params: Unpack[GetInvoicePageParams]) -> Iterator[GetInvoiceResponse]:
+        """Yield every page of get_invoice(), following ``nextTokenForLineItems`` into ``nextTokenForLineItems``.
+
+        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token (or repeats the one just sent).
+
+        Args:
+            **params: The parameters of the first call, without the page token.
+
+        Yields:
+            One decoded answer per page.
+
+        Raises:
+            lib_amazon_api.domain.errors.AmazonApiError: A call failed.
+        """
+        token: str | None = None
+        while True:
+            page = self.get_invoice(**params) if token is None else self.get_invoice(**params, next_token_for_line_items=token)
+            yield page
+            next_token = _next_token_get_invoice(page)
+            if not next_token or next_token == token:
+                return
+            token = next_token
+
 
 def _next_token_get_invoice_headers(page: GetInvoicesResponse) -> str | None:
     """Return ``nextToken`` of a page, or None."""
     return page.next_token
+
+
+def _next_token_get_invoice(page: GetInvoiceResponse) -> str | None:
+    """Return ``nextTokenForLineItems`` of a page, or None."""
+    return page.next_token_for_line_items

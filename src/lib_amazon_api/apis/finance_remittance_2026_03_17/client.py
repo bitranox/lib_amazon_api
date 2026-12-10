@@ -30,6 +30,7 @@ __all__ = [
     "FinanceRemittanceClient",
     "GetRemittanceHeadersPageParams",
     "GetRemittanceHeadersParams",
+    "GetRemittancePageParams",
     "GetRemittanceParams",
 ]
 
@@ -84,7 +85,7 @@ class GetRemittanceHeadersParams(GetRemittanceHeadersPageParams):
     """A token to fetch the next page of results. Use the value returned in the previous response."""
 
 
-class GetRemittanceParams(TypedDict):
+class GetRemittancePageParams(TypedDict):
     """Keyword arguments of get_remittance() (getRemittance)."""
 
     unique_payment_id: str
@@ -94,6 +95,10 @@ class GetRemittanceParams(TypedDict):
     """The `marketplaceId` is a globally unique identifier used to specify which Amazon store a request is targeting. For more information, refer to [Store
     Identifiers](https://developer-docs.amazon/sp-api/docs/store-identifiers).
     """
+
+
+class GetRemittanceParams(GetRemittancePageParams):
+    """Keyword arguments of get_remittance() (getRemittance)."""
 
     next_token_for_line_items: NotRequired[str]
     """A token to fetch the next page of results. Use the value returned in the previous response."""
@@ -197,7 +202,35 @@ class FinanceRemittanceClient:
         response = self._transport.call(builder.build())
         return decode_model(GetRemittanceResponse, response, operation="getRemittance")
 
+    def iter_get_remittance_pages(self, **params: Unpack[GetRemittancePageParams]) -> Iterator[GetRemittanceResponse]:
+        """Yield every page of get_remittance(), following ``nextTokenForLineItems`` into ``nextTokenForLineItems``.
+
+        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token (or repeats the one just sent).
+
+        Args:
+            **params: The parameters of the first call, without the page token.
+
+        Yields:
+            One decoded answer per page.
+
+        Raises:
+            lib_amazon_api.domain.errors.AmazonApiError: A call failed.
+        """
+        token: str | None = None
+        while True:
+            page = self.get_remittance(**params) if token is None else self.get_remittance(**params, next_token_for_line_items=token)
+            yield page
+            next_token = _next_token_get_remittance(page)
+            if not next_token or next_token == token:
+                return
+            token = next_token
+
 
 def _next_token_get_remittance_headers(page: GetRemittancesResponse) -> str | None:
     """Return ``nextToken`` of a page, or None."""
     return page.next_token
+
+
+def _next_token_get_remittance(page: GetRemittanceResponse) -> str | None:
+    """Return ``nextTokenForLineItems`` of a page, or None."""
+    return page.next_token_for_line_items

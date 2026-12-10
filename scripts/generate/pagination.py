@@ -3,14 +3,21 @@
 The models follow about 16 conventions (docs/systemdesign/sp-api-facts.md, section 8), so no
 single name works. The pair is derived per operation from the schema:
 
-- request side: the one query parameter whose name ends in ``token`` (idempotency tokens and
-  ``requestToken`` excluded);
-- response side: the one string property named ``nextToken``, ``NextToken`` or ``nextPageToken``
-  reachable from the 2xx model through nested objects (not arrays), at most four levels deep.
+- request side: the one query parameter whose name ends in ``token`` or is one of the response
+  names below (idempotency tokens and ``requestToken`` excluded);
+- response side: the one string property named ``nextToken``, ``NextToken``, ``nextPageToken`` or
+  ``nextTokenForLineItems`` reachable from the 2xx model through nested objects (not arrays), at
+  most four levels deep.
 
-Both found once: the operation pages. Either side found more than once: refused (milestone 3
-adds a table for those). Only one side found: the operation does not page, and the generator's
-report names it.
+Both found once: the operation pages. Either side found more than once: refused. Only one side
+found: the operation gets no pager, and the generator's report names it. Across the 73 models
+that leaves four operations without one, each for a reason a pager cannot cover: support
+listCases takes its token in the POST body; Data Kiosk getQuery, fulfillmentInboundV0
+getShipmentItemsByShipmentId and promotions getPromotion answer with a token that another
+operation takes (createQuery's body, getShipmentItems with ``QueryType=NEXT_TOKEN``,
+getSelection's ``paginationToken``). ``nextTokenForLineItems`` pages through the line items of
+one record (financeRemittance getRemittance, financesInvoices getInvoice): each page is the same
+record with the next line items.
 """
 
 from __future__ import annotations
@@ -27,7 +34,7 @@ __all__ = [
 ]
 
 #: Property names that carry the next page's token in an answer.
-TOKEN_RESPONSE_NAMES = frozenset({"nextToken", "NextToken", "nextPageToken"})
+TOKEN_RESPONSE_NAMES = frozenset({"nextToken", "NextToken", "nextPageToken", "nextTokenForLineItems"})
 _MAX_DEPTH = 4
 
 
@@ -48,7 +55,8 @@ def _token_params(params: tuple[ParamDecl, ...]) -> list[ParamDecl]:
     found: list[ParamDecl] = []
     for param in params:
         lowered = param.wire_name.lower()
-        if param.location is ParamLocation.QUERY and lowered.endswith("token") and "idempotency" not in lowered and lowered != "requesttoken":
+        named = lowered.endswith("token") or param.wire_name in TOKEN_RESPONSE_NAMES
+        if param.location is ParamLocation.QUERY and named and "idempotency" not in lowered and lowered != "requesttoken":
             found.append(param)
     return found
 
