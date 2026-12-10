@@ -16,6 +16,7 @@ if TYPE_CHECKING:
     from datetime import datetime
 
 __all__ = [
+    "MAX_TOKEN_LIFETIME",
     "AccessToken",
     "GrantlessScope",
     "LwaCredentials",
@@ -23,6 +24,11 @@ __all__ = [
 ]
 
 _REDACTED = "'***'"
+
+#: The longest lifetime in seconds an access token or a Restricted Data Token answer may claim.
+#: Amazon documents one hour for both; a day leaves room and keeps the expiry inside what a
+#: ``timedelta`` can hold, so an absurd answer is refused instead of crashing or caching forever.
+MAX_TOKEN_LIFETIME = 86400
 
 
 class GrantlessScope(str, Enum):

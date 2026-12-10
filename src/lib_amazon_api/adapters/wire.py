@@ -10,6 +10,8 @@ from typing import TypeVar
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, JsonValue, StrictFloat, StrictInt, TypeAdapter, ValidationError
 
+from ..domain.credentials import MAX_TOKEN_LIFETIME
+
 __all__ = [
     "CachedToken",
     "LwaAnswer",
@@ -31,7 +33,7 @@ class LwaAnswer(_Tolerant):
     """A Login with Amazon token answer, success or refusal."""
 
     access_token: str | None = None
-    expires_in: StrictInt | StrictFloat | None = Field(default=None, gt=0)
+    expires_in: StrictInt | StrictFloat | None = Field(default=None, gt=0, le=MAX_TOKEN_LIFETIME)
     error: str | None = None
     error_description: str | None = None
 

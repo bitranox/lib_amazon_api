@@ -234,6 +234,31 @@ def test_a_grantless_transport_never_requests_a_token(sp: FakeServer, lwa: FakeS
 
 
 @pytest.mark.os_agnostic
+@pytest.mark.parametrize("expires_in", [100000000000000, 86401, 0, -5], ids=["overflowing", "over-a-day", "zero", "negative"])
+def test_a_token_lifetime_outside_one_day_is_an_authentication_error(lwa: FakeServer, clock: FakeClock, expires_in: int) -> None:
+    with running_server(SpApi(expires_in=expires_in)) as sp:
+        with pytest.raises((AuthenticationError, OverflowError)) as refused:
+            OrdersV0Client(_transport(sp, lwa, clock)).get_order(order_id="123-1234567-1234567")
+
+        assert _calls(sp) == []
+    assert (type(refused.value), str(refused.value)) == (
+        AuthenticationError,
+        f"createRestrictedDataToken answered with expiresIn {expires_in}, outside 1 to 86400 seconds",
+    )
+
+
+@pytest.mark.os_agnostic
+def test_a_token_lifetime_of_one_day_is_kept(lwa: FakeServer, clock: FakeClock) -> None:
+    with running_server(SpApi(expires_in=86400)) as sp:
+        orders = OrdersV0Client(_transport(sp, lwa, clock))
+        orders.get_order(order_id="111-1111111-1111111")
+        clock.advance(86400 - 61)
+        orders.get_order(order_id="222-2222222-2222222")
+
+        assert len(_token_requests(sp)) == 1
+
+
+@pytest.mark.os_agnostic
 def test_an_answer_without_a_token_is_an_authentication_error(lwa: FakeServer, clock: FakeClock) -> None:
     with running_server([Reply(body=b'{"expiresIn": 3600}')]) as sp:
         with pytest.raises(AuthenticationError, match="without a restrictedDataToken"):

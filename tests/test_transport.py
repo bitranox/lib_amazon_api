@@ -205,6 +205,18 @@ def test_the_token_file_is_readable_by_its_owner_only(lwa: FakeServer, clock: Fa
 
 
 @pytest.mark.os_agnostic
+@pytest.mark.parametrize("expires_in", [100000000000000, 86401], ids=["overflowing", "over-a-day"])
+def test_an_access_token_lifetime_over_one_day_is_an_authentication_error(lwa: FakeServer, issuer: TokenIssuer, clock: FakeClock, expires_in: int) -> None:
+    issuer.expires_in = expires_in
+    with running_server([]) as sp:
+        with pytest.raises((AuthenticationError, OverflowError)) as refused:
+            _catalog(sp, lwa, clock).get_catalog_item(asin="A", marketplace_ids=["X"])
+
+        assert sp.requests == []
+    assert (type(refused.value), str(refused.value)) == (AuthenticationError, "Login with Amazon answered without a usable access_token and expires_in")
+
+
+@pytest.mark.os_agnostic
 def test_a_refused_token_request_names_lwa_s_reason_and_no_secret(lwa: FakeServer, issuer: TokenIssuer, clock: FakeClock) -> None:
     issuer.refusal = Reply(status=400, body=b'{"error":"invalid_grant","error_description":"The request has an invalid grant parameter"}')
     with running_server([]) as sp:

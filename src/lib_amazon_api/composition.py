@@ -32,7 +32,7 @@ from .adapters.urls import is_https_or_loopback
 from .apis.tokens_2021_03_01 import TokensClient
 from .apis.tokens_2021_03_01.models import CreateRestrictedDataTokenRequest, RestrictedResource, RestrictedResourceMethod
 from .config import AmazonSettings, ConfigurationError, default_token_cache_path
-from .domain.credentials import AccessToken, LwaGrant
+from .domain.credentials import MAX_TOKEN_LIFETIME, AccessToken, LwaGrant
 from .domain.errors import AuthenticationError
 
 if TYPE_CHECKING:
@@ -126,7 +126,8 @@ class TokensApiIssuer:
             The token; it expires ``expiresIn`` seconds after the request was sent.
 
         Raises:
-            AuthenticationError: The answer carries no token.
+            AuthenticationError: The answer carries no token, or an ``expiresIn`` outside 1 to
+                :data:`~lib_amazon_api.domain.credentials.MAX_TOKEN_LIFETIME` seconds.
             lib_amazon_api.domain.errors.AmazonApiError: The request failed.
         """
         # Counted from before the request, so a slow answer shortens the token's life, never extends it.
@@ -140,6 +141,12 @@ class TokensApiIssuer:
         if not answer.restricted_data_token:
             raise AuthenticationError("createRestrictedDataToken answered without a restrictedDataToken", status=_HTTP_OK)
         lifetime = answer.expires_in if answer.expires_in is not None else _RDT_DOCUMENTED_LIFETIME
+        # Zero or less would cache a token already expired (a new request per call against a
+        # one-per-second limit); a huge value overflows the expiry or keeps the token forever.
+        if not 0 < lifetime <= MAX_TOKEN_LIFETIME:
+            raise AuthenticationError(
+                f"createRestrictedDataToken answered with expiresIn {lifetime}, outside 1 to {MAX_TOKEN_LIFETIME} seconds", status=_HTTP_OK
+            )
         return AccessToken(value=answer.restricted_data_token, expires_at=sent_at + timedelta(seconds=lifetime))
 
 
