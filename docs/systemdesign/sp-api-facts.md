@@ -356,85 +356,85 @@ All counts READ IN A MODEL FILE, produced by scripts over the clone at
 
 ### Per file
 
-| Directory | File | info.title | info.version | swagger | paths | operations | definitions |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| action-items-api-model | actionItems_2026-06-01.json | The Selling Partner API for Action Items | 2026-06-01 | 2.0 | 3 | 3 | 32 |
-| action-plans-api-model | actionPlans_2026-06-01.json | The Selling Partner API for Action Plans | 2026-06-01 | 2.0 | 2 | 3 | 36 |
-| amazon-warehousing-and-distribution-model | awd_2024-05-09.json | The Selling Partner API for Amazon Warehousing and Distribution | 2024-05-09 | 2.0 | 17 | 21 | 78 |
-| aplus-content-api-model | aplusContent_2020-11-01.json | Selling Partner API for A+ Content Management | 2020-11-01 | 2.0 | 9 | 13 | 153 |
-| application-integrations-api-model | appIntegrations-2024-04-01.json | The Selling Partner API for third party application integrations. | 2024-04-01 | 2.0 | 3 | 3 | 7 |
-| application-management-api-model | application_2023-11-30.json | Selling Partner API for Application Management | 2023-11-30 | 2.0 | 1 | 1 | 2 |
-| authorization-api-model | authorization.md | (stub: "This API has been removed.") | - | - | 0 | 0 | 0 |
-| catalog-items-api-model | catalogItemsV0.json | Selling Partner API for Catalog Items | v0 | 2.0 | 1 | 1 | 5 |
-| catalog-items-api-model | catalogItems_2020-12-01.json | Selling Partner API for Catalog Items | 2020-12-01 | 2.0 | 2 | 2 | 27 |
-| catalog-items-api-model | catalogItems_2022-04-01.json | Selling Partner API for Catalog Items | 2022-04-01 | 2.0 | 2 | 2 | 40 |
-| customer-feedback-api-model | customerFeedback_2024-06-01.json | The Selling Partner API for CustomerFeedback | 2024-06-01 | 2.0 | 7 | 7 | 39 |
-| data-kiosk-api-model | dataKiosk_2023-11-15.json | Selling Partner API for Data Kiosk | 2023-11-15 | 2.0 | 3 | 5 | 8 |
-| delivery-by-amazon | deliveryShipmentInvoiceV2022-07-01.json | Selling Partner API for Delivery Shipment Invoicing | 2022-07-01 | 2.0 | 2 | 2 | 10 |
-| easy-ship-model | easyShip_2022-03-23.json | Selling Partner API for Easy Ship | 2022-03-23 | 2.0 | 3 | 5 | 41 |
-| external-fulfillment | externalFulfillmentInventory_2024-09-11.json | The Selling Partner API for External Fulfillment Inventory Management | 2024-09-11 | 2.0 | 1 | 1 | 15 |
-| external-fulfillment | externalFulfillmentLocation_2026-07-30.json | The Selling Partner API for Amazon External Fulfillment Location Management | 2026-07-30 | 2.0 | 1 | 1 | 6 |
-| external-fulfillment | externalFulfillmentReturns_2024-09-11.json | The Selling Partner API for Amazon External Fulfillment Return Item Processing | 2024-09-11 | 2.0 | 2 | 2 | 13 |
-| external-fulfillment | externalFulfillmentShipments_2024-09-11.json | The Selling Partner API for Amazon External Fulfillment Shipments Processing | 2024-09-11 | 2.0 | 7 | 12 | 80 |
-| fba-inbound-eligibility-api-model | fbaInbound.json | Selling Partner API for FBA Inbound Eligibilty | v1 | 2.0 | 1 | 1 | 4 |
-| fba-inventory-api-model | fbaInventory.json | Selling Partner API for FBA Inventory | v1 | 2.0 | 4 | 4 | 20 |
-| fba-small-and-light-api-model | fbaSmallandLight.md | (stub: "This API has been removed.") | - | - | 0 | 0 | 0 |
-| feeds-api-model | feeds_2020-09-04.md | (stub: "This API has been removed.") | - | - | 0 | 0 | 0 |
-| feeds-api-model | feeds_2021-06-30.json | Selling Partner API for Feeds | 2021-06-30 | 2.0 | 4 | 6 | 11 |
-| finance-remittance-api-model | financeRemittance-2026-03-17.json | The Selling Partner API for Finance Remittance | 2026-03-17 | 2.0 | 2 | 2 | 12 |
-| finances-api-model | financesInvoices_2026-06-25.json | The Selling Partner API for Invoices | 2026-06-25 | 2.0 | 2 | 2 | 17 |
-| finances-api-model | financesV0.json | Selling Partner API for Finances | v0 | 2.0 | 4 | 4 | 97 |
-| finances-api-model | finances_2024-06-19.json | The Selling Partner API for Finances | 2024-06-19 | 2.0 | 3 | 3 | 33 |
-| finances-api-model | transfers_2024-06-01.json | The Selling Partner API for Transfers. | 2024-06-01 | 2.0 | 3 | 4 | 29 |
-| fulfillment-inbound-api-model | fulfillmentInboundV0.json | Selling Partner API for Fulfillment Inbound | v0 | 2.0 | 6 | 6 | 44 |
-| fulfillment-inbound-api-model | fulfillmentInbound_2024-03-20.json | The Selling Partner API for FBA inbound operations. | 2024-03-20 | 2.0 | 36 | 45 | 140 |
-| fulfillment-outbound-api-model | fulfillmentOutbound_2020-07-01.json | Selling Partner APIs for Fulfillment Outbound | 2020-07-01 | 2.0 | 13 | 14 | 119 |
-| fulfillment-outbound-api-model | fulfillmentOutbound_2026-07-04.json | The Selling Partner API for Fulfillment Outbound | 2026-07-04 | 2.0 | 9 | 9 | 94 |
-| invoices-api-model | InvoicesApiModel_2024-06-19.json | The Selling Partner API for Invoices. | 2024-06-19 | 2.0 | 8 | 10 | 25 |
-| listings-items-api-model | listingsItems_2020-09-01.json | Selling Partner API for Listings Items | 2020-09-01 | 2.0 | 1 | 3 | 7 |
-| listings-items-api-model | listingsItems_2021-08-01.json | Selling Partner API for Listings Items | 2021-08-01 | 2.0 | 2 | 5 | 37 |
-| listings-restrictions-api-model | listingsRestrictions_2021-08-01.json | Selling Partner API for Listings Restrictions | 2021-08-01 | 2.0 | 1 | 1 | 6 |
-| merchant-fulfillment-api-model | merchantFulfillmentV0.json | Selling Partner API for Merchant Fulfillment | v0 | 2.0 | 4 | 5 | 105 |
-| messaging-api-model | messaging.json | Selling Partner API for Messaging | v1 | 2.0 | 11 | 11 | 28 |
-| messaging-api-model | messaging_2026-04-20.json | The Selling Partner API for Messaging Automations | 2026-04-20 | 2.0 | 2 | 4 | 13 |
-| notifications-api-model | notifications.json | Selling Partner API for Notifications | v1 | 2.0 | 6 | 10 | 38 |
-| orders-api-model | ordersV0.json | Selling Partner API for Orders | v0 | 2.0 | 9 | 10 | 88 |
-| orders-api-model | orders_2026-01-01.json | The Selling Partner API for Orders | 2026-01-01 | 2.0 | 2 | 2 | 75 |
-| product-fees-api-model | productFeesV0.json | Selling Partner API for Product Fees | v0 | 2.0 | 3 | 3 | 24 |
-| product-pricing-api-model | productPricingV0.json | Selling Partner API for Pricing | v0 | 2.0 | 6 | 6 | 72 |
-| product-pricing-api-model | productPricing_2022-05-01.json | Selling Partner API for Pricing | 2022-05-01 | 2.0 | 2 | 2 | 64 |
-| product-type-definitions-api-model | definitionsProductTypes_2020-09-01.json | Selling Partner API for Product Type Definitions | 2020-09-01 | 2.0 | 2 | 2 | 8 |
-| promotions-api-model | promotions_2025-12-01.json | The Selling Partner API for Promotions | 2025-12-01 | 2.0 | 3 | 3 | 41 |
-| replenishment-api-model | replenishment-2022-11-07.json | Selling Partner API for Replenishment | 2022-11-07 | 2.0 | 3 | 3 | 42 |
-| reports-api-model | reports_2020-09-04.md | (stub: "This API has been removed.") | - | - | 0 | 0 | 0 |
-| reports-api-model | reports_2021-06-30.json | Selling Partner API for Reports | 2021-06-30 | 2.0 | 5 | 9 | 13 |
-| sales-api-model | sales.json | Selling Partner API for Sales | v1 | 2.0 | 1 | 1 | 7 |
-| seller-wallet-api-model | sellerWallet_2024-03-01.json | The Selling Partner API for Amazon Seller Wallet Open Banking API | 2024-03-01 | 2.0 | 8 | 12 | 41 |
-| sellers-api-model | sellers.json | The Selling Partner API for Sellers | v1 | 2.0 | 2 | 2 | 12 |
-| services-api-model | services.json | Selling Partner API for Services | v1 | 2.0 | 16 | 17 | 75 |
-| shipment-invoicing-api-model | shipmentInvoicingV0.json | Selling Partner API for Shipment Invoicing | v0 | 2.0 | 3 | 3 | 25 |
-| shipping-api-model | shipping.json | Selling Partner API for Shipping | v1 | 2.0 | 9 | 9 | 64 |
-| shipping-api-model | shippingV2.json | Amazon Shipping API | v2 | 2.0 | 19 | 20 | 188 |
-| solicitations-api-model | solicitations.json | Selling Partner API for Solicitations | v1 | 2.0 | 2 | 2 | 9 |
-| supply-sources-api-model | supplySources_2020-07-01.json | Selling Partner API for Supply Sources | 2020-07-01 | 2.0 | 3 | 6 | 42 |
-| support-api-model | support_2025-02-01.json | The Selling Partner API for Support | 2025-02-01 | 2.0 | 3 | 3 | 16 |
-| tokens-api-model | tokens_2021-03-01.json | Selling Partner API for Tokens | 2021-03-01 | 2.0 | 1 | 1 | 5 |
-| tracking-api-model | tracking_2026-01-30.json | The Selling Partner API for tracking services provided by Amazon. | 2026-01-30 | 2.0 | 1 | 1 | 13 |
-| uploads-api-model | uploads_2020-11-01.json | Selling Partner API for Uploads | 2020-11-01 | 2.0 | 1 | 1 | 4 |
-| vehicles-api-model | vehicles_2024-11-01.json | The Selling Partner API for Automotive. | 2024-11-01 | 2.0 | 1 | 1 | 13 |
-| vendor-direct-fulfillment-inventory-api-model | vendorDirectFulfillmentInventoryV1.json | Selling Partner API for Direct Fulfillment Inventory Updates | v1 | 2.0 | 1 | 1 | 9 |
-| vendor-direct-fulfillment-orders-api-model | vendorDirectFulfillmentOrdersV1.json | Selling Partner API for Direct Fulfillment Orders | v1 | 2.0 | 3 | 3 | 27 |
-| vendor-direct-fulfillment-orders-api-model | vendorDirectFulfillmentOrders_2021-12-28.json | Selling Partner API for Direct Fulfillment Orders | 2021-12-28 | 2.0 | 3 | 3 | 27 |
-| vendor-direct-fulfillment-payments-api-model | vendorDirectFulfillmentPaymentsV1.json | Selling Partner API for Direct Fulfillment Payments | v1 | 2.0 | 1 | 1 | 18 |
-| vendor-direct-fulfillment-sandbox-test-data-api-model | vendorDirectFulfillmentSandboxData_2021-10-28.json | Selling Partner API for Vendor Direct Fulfillment Sandbox Test Data | 2021-10-28 | 2.0 | 2 | 2 | 12 |
-| vendor-direct-fulfillment-shipping-api-model | vendorDirectFulfillmentShippingV1.json | Selling Partner API for Direct Fulfillment Shipping | v1 | 2.0 | 8 | 9 | 38 |
-| vendor-direct-fulfillment-shipping-api-model | vendorDirectFulfillmentShipping_2021-12-28.json | Selling Partner API for Direct Fulfillment Shipping | 2021-12-28 | 2.0 | 9 | 11 | 39 |
-| vendor-direct-fulfillment-transactions-api-model | vendorDirectFulfillmentTransactionsV1.json | Selling Partner API for Direct Fulfillment Transaction Status | v1 | 2.0 | 1 | 1 | 5 |
-| vendor-direct-fulfillment-transactions-api-model | vendorDirectFulfillmentTransactions_2021-12-28.json | Selling Partner API for Direct Fulfillment Transaction Status | 2021-12-28 | 2.0 | 1 | 1 | 4 |
-| vendor-invoices-api-model | vendorInvoices.json | Selling Partner API for Retail Procurement Payments | v1 | 2.0 | 1 | 1 | 23 |
-| vendor-orders-api-model | vendorOrders.json | Selling Partner API for Retail Procurement Orders | v1 | 2.0 | 4 | 4 | 30 |
-| vendor-shipments-api-model | vendorShipments.json | Selling Partner API for Retail Procurement Shipments | v1 | 2.0 | 3 | 4 | 55 |
-| vendor-transaction-status-api-model | vendorTransactionStatus.json | Selling Partner API for Retail Procurement Transaction Status | v1 | 2.0 | 1 | 1 | 5 |
+| Directory                                             | File                                                | info.title                                                                     | info.version | swagger | paths | operations | definitions |
+|-------------------------------------------------------|-----------------------------------------------------|--------------------------------------------------------------------------------|--------------|---------|-------|------------|-------------|
+| action-items-api-model                                | actionItems_2026-06-01.json                         | The Selling Partner API for Action Items                                       | 2026-06-01   | 2.0     | 3     | 3          | 32          |
+| action-plans-api-model                                | actionPlans_2026-06-01.json                         | The Selling Partner API for Action Plans                                       | 2026-06-01   | 2.0     | 2     | 3          | 36          |
+| amazon-warehousing-and-distribution-model             | awd_2024-05-09.json                                 | The Selling Partner API for Amazon Warehousing and Distribution                | 2024-05-09   | 2.0     | 17    | 21         | 78          |
+| aplus-content-api-model                               | aplusContent_2020-11-01.json                        | Selling Partner API for A+ Content Management                                  | 2020-11-01   | 2.0     | 9     | 13         | 153         |
+| application-integrations-api-model                    | appIntegrations-2024-04-01.json                     | The Selling Partner API for third party application integrations.              | 2024-04-01   | 2.0     | 3     | 3          | 7           |
+| application-management-api-model                      | application_2023-11-30.json                         | Selling Partner API for Application Management                                 | 2023-11-30   | 2.0     | 1     | 1          | 2           |
+| authorization-api-model                               | authorization.md                                    | (stub: "This API has been removed.")                                           | -            | -       | 0     | 0          | 0           |
+| catalog-items-api-model                               | catalogItemsV0.json                                 | Selling Partner API for Catalog Items                                          | v0           | 2.0     | 1     | 1          | 5           |
+| catalog-items-api-model                               | catalogItems_2020-12-01.json                        | Selling Partner API for Catalog Items                                          | 2020-12-01   | 2.0     | 2     | 2          | 27          |
+| catalog-items-api-model                               | catalogItems_2022-04-01.json                        | Selling Partner API for Catalog Items                                          | 2022-04-01   | 2.0     | 2     | 2          | 40          |
+| customer-feedback-api-model                           | customerFeedback_2024-06-01.json                    | The Selling Partner API for CustomerFeedback                                   | 2024-06-01   | 2.0     | 7     | 7          | 39          |
+| data-kiosk-api-model                                  | dataKiosk_2023-11-15.json                           | Selling Partner API for Data Kiosk                                             | 2023-11-15   | 2.0     | 3     | 5          | 8           |
+| delivery-by-amazon                                    | deliveryShipmentInvoiceV2022-07-01.json             | Selling Partner API for Delivery Shipment Invoicing                            | 2022-07-01   | 2.0     | 2     | 2          | 10          |
+| easy-ship-model                                       | easyShip_2022-03-23.json                            | Selling Partner API for Easy Ship                                              | 2022-03-23   | 2.0     | 3     | 5          | 41          |
+| external-fulfillment                                  | externalFulfillmentInventory_2024-09-11.json        | The Selling Partner API for External Fulfillment Inventory Management          | 2024-09-11   | 2.0     | 1     | 1          | 15          |
+| external-fulfillment                                  | externalFulfillmentLocation_2026-07-30.json         | The Selling Partner API for Amazon External Fulfillment Location Management    | 2026-07-30   | 2.0     | 1     | 1          | 6           |
+| external-fulfillment                                  | externalFulfillmentReturns_2024-09-11.json          | The Selling Partner API for Amazon External Fulfillment Return Item Processing | 2024-09-11   | 2.0     | 2     | 2          | 13          |
+| external-fulfillment                                  | externalFulfillmentShipments_2024-09-11.json        | The Selling Partner API for Amazon External Fulfillment Shipments Processing   | 2024-09-11   | 2.0     | 7     | 12         | 80          |
+| fba-inbound-eligibility-api-model                     | fbaInbound.json                                     | Selling Partner API for FBA Inbound Eligibilty                                 | v1           | 2.0     | 1     | 1          | 4           |
+| fba-inventory-api-model                               | fbaInventory.json                                   | Selling Partner API for FBA Inventory                                          | v1           | 2.0     | 4     | 4          | 20          |
+| fba-small-and-light-api-model                         | fbaSmallandLight.md                                 | (stub: "This API has been removed.")                                           | -            | -       | 0     | 0          | 0           |
+| feeds-api-model                                       | feeds_2020-09-04.md                                 | (stub: "This API has been removed.")                                           | -            | -       | 0     | 0          | 0           |
+| feeds-api-model                                       | feeds_2021-06-30.json                               | Selling Partner API for Feeds                                                  | 2021-06-30   | 2.0     | 4     | 6          | 11          |
+| finance-remittance-api-model                          | financeRemittance-2026-03-17.json                   | The Selling Partner API for Finance Remittance                                 | 2026-03-17   | 2.0     | 2     | 2          | 12          |
+| finances-api-model                                    | financesInvoices_2026-06-25.json                    | The Selling Partner API for Invoices                                           | 2026-06-25   | 2.0     | 2     | 2          | 17          |
+| finances-api-model                                    | financesV0.json                                     | Selling Partner API for Finances                                               | v0           | 2.0     | 4     | 4          | 97          |
+| finances-api-model                                    | finances_2024-06-19.json                            | The Selling Partner API for Finances                                           | 2024-06-19   | 2.0     | 3     | 3          | 33          |
+| finances-api-model                                    | transfers_2024-06-01.json                           | The Selling Partner API for Transfers.                                         | 2024-06-01   | 2.0     | 3     | 4          | 29          |
+| fulfillment-inbound-api-model                         | fulfillmentInboundV0.json                           | Selling Partner API for Fulfillment Inbound                                    | v0           | 2.0     | 6     | 6          | 44          |
+| fulfillment-inbound-api-model                         | fulfillmentInbound_2024-03-20.json                  | The Selling Partner API for FBA inbound operations.                            | 2024-03-20   | 2.0     | 36    | 45         | 140         |
+| fulfillment-outbound-api-model                        | fulfillmentOutbound_2020-07-01.json                 | Selling Partner APIs for Fulfillment Outbound                                  | 2020-07-01   | 2.0     | 13    | 14         | 119         |
+| fulfillment-outbound-api-model                        | fulfillmentOutbound_2026-07-04.json                 | The Selling Partner API for Fulfillment Outbound                               | 2026-07-04   | 2.0     | 9     | 9          | 94          |
+| invoices-api-model                                    | InvoicesApiModel_2024-06-19.json                    | The Selling Partner API for Invoices.                                          | 2024-06-19   | 2.0     | 8     | 10         | 25          |
+| listings-items-api-model                              | listingsItems_2020-09-01.json                       | Selling Partner API for Listings Items                                         | 2020-09-01   | 2.0     | 1     | 3          | 7           |
+| listings-items-api-model                              | listingsItems_2021-08-01.json                       | Selling Partner API for Listings Items                                         | 2021-08-01   | 2.0     | 2     | 5          | 37          |
+| listings-restrictions-api-model                       | listingsRestrictions_2021-08-01.json                | Selling Partner API for Listings Restrictions                                  | 2021-08-01   | 2.0     | 1     | 1          | 6           |
+| merchant-fulfillment-api-model                        | merchantFulfillmentV0.json                          | Selling Partner API for Merchant Fulfillment                                   | v0           | 2.0     | 4     | 5          | 105         |
+| messaging-api-model                                   | messaging.json                                      | Selling Partner API for Messaging                                              | v1           | 2.0     | 11    | 11         | 28          |
+| messaging-api-model                                   | messaging_2026-04-20.json                           | The Selling Partner API for Messaging Automations                              | 2026-04-20   | 2.0     | 2     | 4          | 13          |
+| notifications-api-model                               | notifications.json                                  | Selling Partner API for Notifications                                          | v1           | 2.0     | 6     | 10         | 38          |
+| orders-api-model                                      | ordersV0.json                                       | Selling Partner API for Orders                                                 | v0           | 2.0     | 9     | 10         | 88          |
+| orders-api-model                                      | orders_2026-01-01.json                              | The Selling Partner API for Orders                                             | 2026-01-01   | 2.0     | 2     | 2          | 75          |
+| product-fees-api-model                                | productFeesV0.json                                  | Selling Partner API for Product Fees                                           | v0           | 2.0     | 3     | 3          | 24          |
+| product-pricing-api-model                             | productPricingV0.json                               | Selling Partner API for Pricing                                                | v0           | 2.0     | 6     | 6          | 72          |
+| product-pricing-api-model                             | productPricing_2022-05-01.json                      | Selling Partner API for Pricing                                                | 2022-05-01   | 2.0     | 2     | 2          | 64          |
+| product-type-definitions-api-model                    | definitionsProductTypes_2020-09-01.json             | Selling Partner API for Product Type Definitions                               | 2020-09-01   | 2.0     | 2     | 2          | 8           |
+| promotions-api-model                                  | promotions_2025-12-01.json                          | The Selling Partner API for Promotions                                         | 2025-12-01   | 2.0     | 3     | 3          | 41          |
+| replenishment-api-model                               | replenishment-2022-11-07.json                       | Selling Partner API for Replenishment                                          | 2022-11-07   | 2.0     | 3     | 3          | 42          |
+| reports-api-model                                     | reports_2020-09-04.md                               | (stub: "This API has been removed.")                                           | -            | -       | 0     | 0          | 0           |
+| reports-api-model                                     | reports_2021-06-30.json                             | Selling Partner API for Reports                                                | 2021-06-30   | 2.0     | 5     | 9          | 13          |
+| sales-api-model                                       | sales.json                                          | Selling Partner API for Sales                                                  | v1           | 2.0     | 1     | 1          | 7           |
+| seller-wallet-api-model                               | sellerWallet_2024-03-01.json                        | The Selling Partner API for Amazon Seller Wallet Open Banking API              | 2024-03-01   | 2.0     | 8     | 12         | 41          |
+| sellers-api-model                                     | sellers.json                                        | The Selling Partner API for Sellers                                            | v1           | 2.0     | 2     | 2          | 12          |
+| services-api-model                                    | services.json                                       | Selling Partner API for Services                                               | v1           | 2.0     | 16    | 17         | 75          |
+| shipment-invoicing-api-model                          | shipmentInvoicingV0.json                            | Selling Partner API for Shipment Invoicing                                     | v0           | 2.0     | 3     | 3          | 25          |
+| shipping-api-model                                    | shipping.json                                       | Selling Partner API for Shipping                                               | v1           | 2.0     | 9     | 9          | 64          |
+| shipping-api-model                                    | shippingV2.json                                     | Amazon Shipping API                                                            | v2           | 2.0     | 19    | 20         | 188         |
+| solicitations-api-model                               | solicitations.json                                  | Selling Partner API for Solicitations                                          | v1           | 2.0     | 2     | 2          | 9           |
+| supply-sources-api-model                              | supplySources_2020-07-01.json                       | Selling Partner API for Supply Sources                                         | 2020-07-01   | 2.0     | 3     | 6          | 42          |
+| support-api-model                                     | support_2025-02-01.json                             | The Selling Partner API for Support                                            | 2025-02-01   | 2.0     | 3     | 3          | 16          |
+| tokens-api-model                                      | tokens_2021-03-01.json                              | Selling Partner API for Tokens                                                 | 2021-03-01   | 2.0     | 1     | 1          | 5           |
+| tracking-api-model                                    | tracking_2026-01-30.json                            | The Selling Partner API for tracking services provided by Amazon.              | 2026-01-30   | 2.0     | 1     | 1          | 13          |
+| uploads-api-model                                     | uploads_2020-11-01.json                             | Selling Partner API for Uploads                                                | 2020-11-01   | 2.0     | 1     | 1          | 4           |
+| vehicles-api-model                                    | vehicles_2024-11-01.json                            | The Selling Partner API for Automotive.                                        | 2024-11-01   | 2.0     | 1     | 1          | 13          |
+| vendor-direct-fulfillment-inventory-api-model         | vendorDirectFulfillmentInventoryV1.json             | Selling Partner API for Direct Fulfillment Inventory Updates                   | v1           | 2.0     | 1     | 1          | 9           |
+| vendor-direct-fulfillment-orders-api-model            | vendorDirectFulfillmentOrdersV1.json                | Selling Partner API for Direct Fulfillment Orders                              | v1           | 2.0     | 3     | 3          | 27          |
+| vendor-direct-fulfillment-orders-api-model            | vendorDirectFulfillmentOrders_2021-12-28.json       | Selling Partner API for Direct Fulfillment Orders                              | 2021-12-28   | 2.0     | 3     | 3          | 27          |
+| vendor-direct-fulfillment-payments-api-model          | vendorDirectFulfillmentPaymentsV1.json              | Selling Partner API for Direct Fulfillment Payments                            | v1           | 2.0     | 1     | 1          | 18          |
+| vendor-direct-fulfillment-sandbox-test-data-api-model | vendorDirectFulfillmentSandboxData_2021-10-28.json  | Selling Partner API for Vendor Direct Fulfillment Sandbox Test Data            | 2021-10-28   | 2.0     | 2     | 2          | 12          |
+| vendor-direct-fulfillment-shipping-api-model          | vendorDirectFulfillmentShippingV1.json              | Selling Partner API for Direct Fulfillment Shipping                            | v1           | 2.0     | 8     | 9          | 38          |
+| vendor-direct-fulfillment-shipping-api-model          | vendorDirectFulfillmentShipping_2021-12-28.json     | Selling Partner API for Direct Fulfillment Shipping                            | 2021-12-28   | 2.0     | 9     | 11         | 39          |
+| vendor-direct-fulfillment-transactions-api-model      | vendorDirectFulfillmentTransactionsV1.json          | Selling Partner API for Direct Fulfillment Transaction Status                  | v1           | 2.0     | 1     | 1          | 5           |
+| vendor-direct-fulfillment-transactions-api-model      | vendorDirectFulfillmentTransactions_2021-12-28.json | Selling Partner API for Direct Fulfillment Transaction Status                  | 2021-12-28   | 2.0     | 1     | 1          | 4           |
+| vendor-invoices-api-model                             | vendorInvoices.json                                 | Selling Partner API for Retail Procurement Payments                            | v1           | 2.0     | 1     | 1          | 23          |
+| vendor-orders-api-model                               | vendorOrders.json                                   | Selling Partner API for Retail Procurement Orders                              | v1           | 2.0     | 4     | 4          | 30          |
+| vendor-shipments-api-model                            | vendorShipments.json                                | Selling Partner API for Retail Procurement Shipments                           | v1           | 2.0     | 3     | 4          | 55          |
+| vendor-transaction-status-api-model                   | vendorTransactionStatus.json                        | Selling Partner API for Retail Procurement Transaction Status                  | v1           | 2.0     | 1     | 1          | 5           |
 
 ### `schemas/`
 
