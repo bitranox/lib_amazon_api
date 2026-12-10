@@ -452,6 +452,8 @@ class TransportationDetailsForShipmentConfirmation(_RequestModel):
 class Address(_ResponseModel):
     """Address of the party."""
 
+    required_in_requests__ = frozenset({"address_line1", "country_code", "name"})
+
     name: str | None = None
     """The name of the person, business or institution at that address.
 
@@ -498,6 +500,8 @@ class Address(_ResponseModel):
 class TaxRegistrationDetails(_ResponseModel):
     """Tax registration details of the entity."""
 
+    required_in_requests__ = frozenset({"tax_registration_number", "tax_registration_type"})
+
     tax_registration_type: _OpenEnum[TaxRegistrationDetailsTaxRegistrationType] | None = _Field(
         default=None, validation_alias="taxRegistrationType", serialization_alias="taxRegistrationType"
     )
@@ -515,6 +519,8 @@ class TaxRegistrationDetails(_ResponseModel):
 
 class PartyIdentification(_ResponseModel):
     """Name/Address and tax details of the party."""
+
+    required_in_requests__ = frozenset({"party_id"})
 
     address: Address | None = None
     """Identification of the party by address."""
@@ -534,6 +540,8 @@ class PartyIdentification(_ResponseModel):
 class Weight(_ResponseModel):
     """The weight of the shipment."""
 
+    required_in_requests__ = frozenset({"unit_of_measure", "value"})
+
     unit_of_measure: _OpenEnum[WeightUnitOfMeasure] | None = _Field(default=None, validation_alias="unitOfMeasure", serialization_alias="unitOfMeasure")
     """The unit of measurement.
 
@@ -549,6 +557,8 @@ class Weight(_ResponseModel):
 
 class Volume(_ResponseModel):
     """The volume of the shipment."""
+
+    required_in_requests__ = frozenset({"unit_of_measure", "value"})
 
     unit_of_measure: _OpenEnum[VolumeUnitOfMeasure] | None = _Field(default=None, validation_alias="unitOfMeasure", serialization_alias="unitOfMeasure")
     """The unit of measurement.
@@ -595,6 +605,8 @@ class Location(_ResponseModel):
 class Stop(_ResponseModel):
     """Contractual or operational port or point relevant to the movement of the cargo."""
 
+    required_in_requests__ = frozenset({"function_code"})
+
     function_code: _OpenEnum[StopFunctionCode] | None = _Field(default=None, validation_alias="functionCode", serialization_alias="functionCode")
     """Provide the function code.
 
@@ -613,6 +625,8 @@ class Stop(_ResponseModel):
 
 class Route(_ResponseModel):
     """This is used only for direct import shipment confirmations."""
+
+    required_in_requests__ = frozenset({"stops"})
 
     stops: list[Stop] | None = None
     """The port or location involved in transporting the cargo, as specified in transportation contracts or operational plans.
@@ -653,6 +667,8 @@ class ImportDetails(_ResponseModel):
 class TotalWeight(_ResponseModel):
     """The total weight of units that are sold by weight in a shipment."""
 
+    required_in_requests__ = frozenset({"amount", "unit_of_measure"})
+
     unit_of_measure: _OpenEnum[TotalWeightUnitOfMeasure] | None = _Field(default=None, validation_alias="unitOfMeasure", serialization_alias="unitOfMeasure")
     """The unit of measure for the weight of items that are ordered by cases and support pricing by weight.
 
@@ -669,6 +685,8 @@ class TotalWeight(_ResponseModel):
 
 class ItemQuantity(_ResponseModel):
     """Details of item quantity."""
+
+    required_in_requests__ = frozenset({"amount", "unit_of_measure"})
 
     amount: int | None = None
     """Amount of units shipped for a specific item at a shipment level. If the item is present only in certain cartons or pallets within the shipment,
@@ -715,6 +733,8 @@ class RegulationReferences(_RequestModel):
 class Duration(_ResponseModel):
     """Duration after manufacturing date during which the product is valid for consumption."""
 
+    required_in_requests__ = frozenset({"duration_unit", "duration_value"})
+
     duration_unit: _OpenEnum[DurationDurationUnit] | None = _Field(default=None, validation_alias="durationUnit", serialization_alias="durationUnit")
     """Unit for duration.
 
@@ -745,6 +765,8 @@ class Expiry(_ResponseModel):
 
 class Money(_ResponseModel):
     """An amount of money, including units in the form of currency."""
+
+    required_in_requests__ = frozenset({"amount", "currency_code"})
 
     currency_code: str | None = _Field(default=None, validation_alias="currencyCode", serialization_alias="currencyCode")
     """Three digit currency code in ISO 4217 format.
@@ -829,6 +851,8 @@ class Item(_RequestModel):
 class ContainerIdentification(_ResponseModel):
     """A list of carton identifiers."""
 
+    required_in_requests__ = frozenset({"container_identification_number", "container_identification_type"})
+
     container_identification_type: _OpenEnum[ContainerIdentificationContainerIdentificationType] | None = _Field(
         default=None, validation_alias="containerIdentificationType", serialization_alias="containerIdentificationType"
     )
@@ -848,6 +872,8 @@ class ContainerIdentification(_ResponseModel):
 
 class Dimensions(_ResponseModel):
     """Physical dimensional measurements of a container."""
+
+    required_in_requests__ = frozenset({"height", "length", "unit_of_measure", "width"})
 
     length: str | None = None
     """The length of the container.
@@ -1083,6 +1109,8 @@ class CollectFreightPickupDetails(_ResponseModel):
 class PurchaseOrderItems(_ResponseModel):
     """Details of the item being shipped."""
 
+    required_in_requests__ = frozenset({"item_sequence_number", "shipped_quantity"})
+
     item_sequence_number: str | None = _Field(default=None, validation_alias="itemSequenceNumber", serialization_alias="itemSequenceNumber")
     """Item sequence number for the item. The first item will be 001, the second 002, and so on. This number is used as a reference to refer to this item
     from the carton or pallet level.
@@ -1185,6 +1213,8 @@ class Containers(_ResponseModel):
     a pallet level, provide them at the corresponding carton or pallet level.
     """
 
+    required_in_requests__ = frozenset({"container_identifiers", "container_type"})
+
     container_type: _OpenEnum[ContainersContainerType] | None = _Field(default=None, validation_alias="containerType", serialization_alias="containerType")
     """The type of container.
 
@@ -1282,6 +1312,10 @@ class TransportationDetails(_ResponseModel):
 
 class Shipment(_ResponseModel):
     """A list of one or more shipments with respective details."""
+
+    required_in_requests__ = frozenset(
+        {"selling_party", "ship_from_party", "ship_to_party", "transaction_date", "transaction_type", "vendor_shipment_identifier"}
+    )
 
     vendor_shipment_identifier: str | None = _Field(default=None, validation_alias="vendorShipmentIdentifier", serialization_alias="vendorShipmentIdentifier")
     """Unique Transportation ID created by Vendor (Should not be used over the last 365 days).
@@ -1425,6 +1459,8 @@ class ShipmentDetails(_ResponseModel):
 
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
+
+    required_in_requests__ = frozenset({"code", "message"})
 
     code: str | None = None
     """An error code that identifies the type of error that occurred.

@@ -1278,6 +1278,8 @@ class CreateClaimXAmznShippingBusinessId(str, _Enum):
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
+    required_in_requests__ = frozenset({"code", "message"})
+
     code: str | None = None
     """An error code that identifies the type of error that occurred.
 
@@ -1297,6 +1299,8 @@ class Error(_ResponseModel):
 class ErrorList(_ResponseModel):
     """A list of error responses returned when a request is unsuccessful."""
 
+    required_in_requests__ = frozenset({"errors"})
+
     errors: list[Error] | None = None
     """Array of Errors
 
@@ -1306,6 +1310,8 @@ class ErrorList(_ResponseModel):
 
 class Weight(_ResponseModel):
     """The weight in the units indicated."""
+
+    required_in_requests__ = frozenset({"unit", "value"})
 
     unit: _OpenEnum[WeightUnit] | None = None
     """The unit of measurement.
@@ -1342,6 +1348,8 @@ class InvoiceDetails(_RequestModel):
 
 class Currency(_ResponseModel):
     """The monetary value in the currency indicated, in ISO 4217 standard format."""
+
+    required_in_requests__ = frozenset({"unit", "value"})
 
     value: float | None = None
     """The monetary value.
@@ -1385,6 +1393,8 @@ class Dimensions(_RequestModel):
 class TrackingDetailCodes(_ResponseModel):
     """Contains detail codes that provide additional details related to the forward and return leg of the shipment."""
 
+    required_in_requests__ = frozenset({"forward", "returns"})
+
     forward: list[_OpenEnum[DetailCodes]] | None = None
     """Contains detail codes that provide additional details related to the forward leg of the shipment.
 
@@ -1417,6 +1427,8 @@ class Geocode(_ResponseModel):
 
 class Address(_ResponseModel):
     """The address."""
+
+    required_in_requests__ = frozenset({"address_line1", "city", "country_code", "name", "postal_code", "state_or_region"})
 
     name: str | None = None
     """The name of the person, business or institution at the address.
@@ -1499,6 +1511,8 @@ class RequestedLabelCustomization(_RequestModel):
 class PackageDocument(_ResponseModel):
     """A document related to a package."""
 
+    required_in_requests__ = frozenset({"contents", "format_", "type_"})
+
     type_: _OpenEnum[DocumentType] | None = _Field(default=None, validation_alias="type", serialization_alias="type")
     """The type of shipping document.
 
@@ -1521,6 +1535,8 @@ class PackageDocument(_ResponseModel):
 class SupportedDocumentDetail(_ResponseModel):
     """The supported document types for a service offering."""
 
+    required_in_requests__ = frozenset({"is_mandatory", "name"})
+
     name: _OpenEnum[DocumentType] | None = None
     """The type of shipping document.
 
@@ -1536,6 +1552,8 @@ class SupportedDocumentDetail(_ResponseModel):
 
 class PrintOption(_ResponseModel):
     """The format options available for a label."""
+
+    required_in_requests__ = frozenset({"supported_document_details", "supported_file_joining_options", "supported_page_layouts"})
 
     supported_dp_is: list[int] | None = _Field(default=None, validation_alias="supportedDPIs", serialization_alias="supportedDPIs")
     """A list of the supported DPI options for a document."""
@@ -1565,6 +1583,8 @@ class PrintOption(_ResponseModel):
 
 class DocumentSize(_ResponseModel):
     """The size dimensions of the label."""
+
+    required_in_requests__ = frozenset({"length", "unit", "width"})
 
     width: float | None = None
     """The width of the document measured in the units specified.
@@ -1616,6 +1636,8 @@ class RequestedDocumentSpecification(_RequestModel):
 
 class SupportedDocumentSpecification(_ResponseModel):
     """Document specification that is supported for a service offering."""
+
+    required_in_requests__ = frozenset({"format_", "print_options", "size"})
 
     format_: _OpenEnum[DocumentFormat] | None = _Field(default=None, validation_alias="format", serialization_alias="format")
     """The file format of the document.
@@ -1751,6 +1773,8 @@ class Package(_RequestModel):
 class PackageDocumentDetail(_ResponseModel):
     """The post-purchase details of a package that will be shipped using a shipping service."""
 
+    required_in_requests__ = frozenset({"package_client_reference_id", "package_documents"})
+
     package_client_reference_id: str | None = _Field(default=None, validation_alias="packageClientReferenceId", serialization_alias="packageClientReferenceId")
     """A client provided unique identifier for a package being shipped. This value should be saved by the client to pass as a parameter to the
     getShipmentDocuments operation.
@@ -1798,6 +1822,8 @@ class RequestedValueAddedService(_RequestModel):
 class ValueAddedService(_ResponseModel):
     """A value-added service available for purchase with a shipment service offering."""
 
+    required_in_requests__ = frozenset({"cost", "id_", "name"})
+
     id_: str | None = _Field(default=None, validation_alias="id", serialization_alias="id")
     """The identifier for the value-added service.
 
@@ -1819,6 +1845,8 @@ class ValueAddedService(_ResponseModel):
 
 class AvailableValueAddedServiceGroup(_ResponseModel):
     """The value-added services available for purchase with a shipping service offering."""
+
+    required_in_requests__ = frozenset({"group_description", "group_id", "is_required"})
 
     group_id: str | None = _Field(default=None, validation_alias="groupId", serialization_alias="groupId")
     """The type of the value-added service group.
@@ -1875,6 +1903,8 @@ class GoodsOwner(_RequestModel):
 
 class Event(_ResponseModel):
     """A tracking event."""
+
+    required_in_requests__ = frozenset({"event_code", "event_time"})
 
     event_code: _OpenEnum[EventCode] | None = _Field(default=None, validation_alias="eventCode", serialization_alias="eventCode")
     """The tracking event type.
@@ -1953,6 +1983,8 @@ class RateItem(_ResponseModel):
 class ExcludedBenefit(_ResponseModel):
     """Object representing a benefit that is excluded for a shipping offer or rate."""
 
+    required_in_requests__ = frozenset({"benefit"})
+
     benefit: str | None = None
     """benefit
 
@@ -1967,6 +1999,8 @@ class Benefits(_ResponseModel):
     """Benefits that are included and excluded for each shipping offer. Benefits represents services provided by Amazon (eg. CLAIMS_PROTECTED, etc.) when
     sellers purchase shipping through Amazon. Benefit details will be made available for any shipment placed on or after January 1st 2024 00:00 UTC.
     """
+
+    required_in_requests__ = frozenset({"excluded_benefits", "included_benefits"})
 
     included_benefits: list[str] | None = _Field(default=None, validation_alias="includedBenefits", serialization_alias="includedBenefits")
     """A list of included benefits.
@@ -1983,6 +2017,20 @@ class Benefits(_ResponseModel):
 
 class Rate(_ResponseModel):
     """The details of a shipping service offering."""
+
+    required_in_requests__ = frozenset(
+        {
+            "carrier_id",
+            "carrier_name",
+            "promise",
+            "rate_id",
+            "requires_additional_inputs",
+            "service_id",
+            "service_name",
+            "supported_document_specifications",
+            "total_charge",
+        }
+    )
 
     rate_id: str | None = _Field(default=None, validation_alias="rateId", serialization_alias="rateId")
     """An identifier for the rate (shipment offering) provided by a shipping service provider.
@@ -2064,6 +2112,8 @@ class Rate(_ResponseModel):
 class IneligibilityReason(_ResponseModel):
     """The reason why a shipping service offering is ineligible."""
 
+    required_in_requests__ = frozenset({"code", "message"})
+
     code: _OpenEnum[IneligibilityReasonCode] | None = None
     """Reasons that make a shipment service offering ineligible.
 
@@ -2079,6 +2129,8 @@ class IneligibilityReason(_ResponseModel):
 
 class IneligibleRate(_ResponseModel):
     """Detailed information for an ineligible shipping service offering."""
+
+    required_in_requests__ = frozenset({"carrier_id", "carrier_name", "ineligibility_reasons", "service_id", "service_name"})
 
     service_id: str | None = _Field(default=None, validation_alias="serviceId", serialization_alias="serviceId")
     """An identifier for the shipping service.
@@ -2211,6 +2263,8 @@ class NdrRequestData(_RequestModel):
 class GetRatesResult(_ResponseModel):
     """The payload for the getRates operation."""
 
+    required_in_requests__ = frozenset({"rates", "request_token"})
+
     request_token: str | None = _Field(default=None, validation_alias="requestToken", serialization_alias="requestToken")
     """A unique token generated to identify a getRates operation.
 
@@ -2265,6 +2319,8 @@ class DirectPurchaseRequest(_RequestModel):
 class DirectPurchaseResult(_ResponseModel):
     """The payload for the directPurchaseShipment operation."""
 
+    required_in_requests__ = frozenset({"shipment_id"})
+
     shipment_id: str | None = _Field(default=None, validation_alias="shipmentId", serialization_alias="shipmentId")
     """The unique shipment identifier provided by a shipping service.
 
@@ -2286,6 +2342,8 @@ class DirectPurchaseResponse(_ResponseModel):
 
 class GetShipmentDocumentsResult(_ResponseModel):
     """The payload for the getShipmentDocuments operation."""
+
+    required_in_requests__ = frozenset({"package_document_detail", "shipment_id"})
 
     shipment_id: str | None = _Field(default=None, validation_alias="shipmentId", serialization_alias="shipmentId")
     """The unique shipment identifier provided by a shipping service.
@@ -2316,6 +2374,8 @@ class GetShipmentDocumentsResponse(_ResponseModel):
 
 class GetTrackingResult(_ResponseModel):
     """The payload for the getTracking operation."""
+
+    required_in_requests__ = frozenset({"alternate_leg_tracking_id", "event_history", "promised_delivery_date", "summary", "tracking_id"})
 
     tracking_id: str | None = _Field(default=None, validation_alias="trackingId", serialization_alias="trackingId")
     """The carrier generated identifier for a package in a purchased shipment.
@@ -2431,6 +2491,8 @@ class PurchaseShipmentRequest(_RequestModel):
 class PurchaseShipmentResult(_ResponseModel):
     """The payload for the purchaseShipment operation."""
 
+    required_in_requests__ = frozenset({"package_document_details", "promise", "shipment_id"})
+
     shipment_id: str | None = _Field(default=None, validation_alias="shipmentId", serialization_alias="shipmentId")
     """The unique shipment identifier provided by a shipping service.
 
@@ -2535,6 +2597,8 @@ class OneClickShipmentRequest(_RequestModel):
 class Carrier(_ResponseModel):
     """Carrier Related Info"""
 
+    required_in_requests__ = frozenset({"id_", "name"})
+
     id_: str | None = _Field(default=None, validation_alias="id", serialization_alias="id")
     """The carrier identifier for the offering, provided by the carrier.
 
@@ -2551,6 +2615,8 @@ class Carrier(_ResponseModel):
 class Service(_ResponseModel):
     """Service Related Info"""
 
+    required_in_requests__ = frozenset({"id_", "name"})
+
     id_: str | None = _Field(default=None, validation_alias="id", serialization_alias="id")
     """An identifier for the shipping service.
 
@@ -2566,6 +2632,8 @@ class Service(_ResponseModel):
 
 class OneClickShipmentResult(_ResponseModel):
     """The payload for the OneClickShipment API."""
+
+    required_in_requests__ = frozenset({"carrier", "package_document_details", "promise", "service", "shipment_id", "total_charge"})
 
     shipment_id: str | None = _Field(default=None, validation_alias="shipmentId", serialization_alias="shipmentId")
     """The unique shipment identifier provided by a shipping service.
@@ -2711,6 +2779,8 @@ class AccessPoint(_ResponseModel):
 
 class GetAccessPointsResult(_ResponseModel):
     """The payload for the GetAccessPoints API."""
+
+    required_in_requests__ = frozenset({"access_points_map"})
 
     access_points_map: dict[str, list[AccessPoint]] | None = _Field(default=None, validation_alias="accessPointsMap", serialization_alias="accessPointsMap")
     """Map of type of access point to list of access points
@@ -2922,6 +2992,8 @@ class ActiveAccount(_ResponseModel):
 
 class GetCarrierAccountsResponse(_ResponseModel):
     """The Response  for the GetCarrierAccountsResponse operation."""
+
+    required_in_requests__ = frozenset({"active_accounts"})
 
     active_accounts: list[ActiveAccount] | None = _Field(default=None, validation_alias="activeAccounts", serialization_alias="activeAccounts")
     """A list of ActiveAccount

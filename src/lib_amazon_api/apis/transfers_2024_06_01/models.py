@@ -148,6 +148,8 @@ class InitiatePayoutRequest(_RequestModel):
 class InitiatePayoutResponse(_ResponseModel):
     """The response schema for the `initiatePayout` operation."""
 
+    required_in_requests__ = frozenset({"payout_reference_id"})
+
     payout_reference_id: str | None = _Field(default=None, validation_alias="payoutReferenceId", serialization_alias="payoutReferenceId")
     """The financial event group ID for a successfully initiated payout. You can use this ID to track payout information.
 
@@ -157,6 +159,8 @@ class InitiatePayoutResponse(_ResponseModel):
 
 class PartnerMetadata(_ResponseModel):
     """Metadata that describes the selling partner."""
+
+    required_in_requests__ = frozenset({"account_type", "marketplace_id", "partner_id"})
 
     partner_id: str | None = _Field(default=None, validation_alias="partnerId", serialization_alias="partnerId")
     """A unique selling partner identifier.
@@ -180,6 +184,8 @@ class PartnerMetadata(_ResponseModel):
 
 class PayoutStatusEntry(_ResponseModel):
     """A record of a payout's status at a specific point in time."""
+
+    required_in_requests__ = frozenset({"last_updated_date", "status"})
 
     status: _OpenEnum[PayoutStatusName] | None = None
     """The payout status when this entry was recorded.
@@ -210,6 +216,8 @@ class Currency(_ResponseModel):
 class Period(_ResponseModel):
     """The time interval for calculating the payout amount."""
 
+    required_in_requests__ = frozenset({"start_date"})
+
     start_date: _dt.datetime | None = _Field(default=None, validation_alias="startDate", serialization_alias="startDate")
     """The starting date for a time interval.
 
@@ -222,6 +230,8 @@ class Period(_ResponseModel):
 
 class RelatedIdentifier(_ResponseModel):
     """Related business identifier of the payout."""
+
+    required_in_requests__ = frozenset({"related_identifier_name", "related_identifier_value"})
 
     related_identifier_name: _OpenEnum[RelatedIdentifierName] | None = _Field(
         default=None, validation_alias="relatedIdentifierName", serialization_alias="relatedIdentifierName"
@@ -240,6 +250,8 @@ class RelatedIdentifier(_ResponseModel):
 
 class Payout(_ResponseModel):
     """All the information related to a payout."""
+
+    required_in_requests__ = frozenset({"current_status", "id_", "partner_metadata", "status_history"})
 
     id_: str | None = _Field(default=None, validation_alias="id", serialization_alias="id")
     """The unique identifier of the payout.
@@ -308,6 +320,8 @@ class ListPayoutsResponse(_ResponseModel):
 
 class ExpectedPayout(_ResponseModel):
     """All the information related to an expected payout."""
+
+    required_in_requests__ = frozenset({"partner_metadata", "status"})
 
     partner_metadata: PartnerMetadata | None = _Field(default=None, validation_alias="partnerMetadata", serialization_alias="partnerMetadata")
     """Metadata that describes the selling partner.
@@ -402,6 +416,8 @@ class GetPaymentMethodsResponse(_ResponseModel):
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
+    required_in_requests__ = frozenset({"code", "message"})
+
     code: str | None = None
     """An error code that identifies the type of error that occurred.
 
@@ -420,6 +436,8 @@ class Error(_ResponseModel):
 
 class ErrorList(_ResponseModel):
     """A list of error responses returned when a request is unsuccessful."""
+
+    required_in_requests__ = frozenset({"errors"})
 
     errors: list[Error] | None = None
     """array of errors

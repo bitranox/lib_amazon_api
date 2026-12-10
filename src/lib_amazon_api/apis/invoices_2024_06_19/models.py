@@ -147,6 +147,8 @@ class CarrierDetailsContext(_RequestModel):
 class Error(_ResponseModel):
     """The error response that is returned when the request is unsuccessful."""
 
+    required_in_requests__ = frozenset({"code", "message"})
+
     code: str | None = None
     """An error code that identifies the type of error that occurred.
 
@@ -445,6 +447,8 @@ class GovtInvoiceDocumentResponse(_ResponseModel):
 
 class ErrorList(_ResponseModel):
     """A list of error responses that are returned when a request is unsuccessful."""
+
+    required_in_requests__ = frozenset({"errors"})
 
     errors: list[Error] | None = None
     """List of errors.

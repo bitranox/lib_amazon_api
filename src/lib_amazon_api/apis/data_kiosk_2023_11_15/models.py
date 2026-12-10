@@ -62,6 +62,8 @@ class GetQueriesProcessingStatuses(str, _Enum):
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
+    required_in_requests__ = frozenset({"code", "message"})
+
     code: str | None = None
     """An error code that identifies the type of error that occurred.
 
@@ -80,6 +82,8 @@ class Error(_ResponseModel):
 
 class ErrorList(_ResponseModel):
     """A list of error responses returned when a request is unsuccessful."""
+
+    required_in_requests__ = frozenset({"errors"})
 
     errors: list[Error] | None = None
     """Error response returned when the request is unsuccessful.
@@ -100,6 +104,8 @@ class QueryPagination(_ResponseModel):
 
 class Query(_ResponseModel):
     """Detailed information about the query."""
+
+    required_in_requests__ = frozenset({"created_time", "processing_status", "query", "query_id"})
 
     query_id: str | None = _Field(default=None, validation_alias="queryId", serialization_alias="queryId")
     """The query identifier. This identifier is unique only in combination with a selling partner account ID.
@@ -169,6 +175,8 @@ class CreateQuerySpecification(_RequestModel):
 class CreateQueryResponse(_ResponseModel):
     """The response for the `createQuery` operation."""
 
+    required_in_requests__ = frozenset({"query_id"})
+
     query_id: str | None = _Field(default=None, validation_alias="queryId", serialization_alias="queryId")
     """The identifier for the query. This identifier is unique only in combination with a selling partner account ID.
 
@@ -190,6 +198,8 @@ class GetQueriesResponsePagination(_ResponseModel):
 class GetQueriesResponse(_ResponseModel):
     """The response for the `getQueries` operation."""
 
+    required_in_requests__ = frozenset({"queries"})
+
     queries: list[Query] | None = None
     """The Data Kiosk queries.
 
@@ -206,6 +216,8 @@ class GetQueriesResponse(_ResponseModel):
 
 class GetDocumentResponse(_ResponseModel):
     """The response for the `getDocument` operation."""
+
+    required_in_requests__ = frozenset({"document_id", "document_url"})
 
     document_id: str | None = _Field(default=None, validation_alias="documentId", serialization_alias="documentId")
     """The identifier for the Data Kiosk document. This identifier is unique only in combination with a selling partner account ID.

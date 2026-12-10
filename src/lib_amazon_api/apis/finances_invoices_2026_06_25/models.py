@@ -158,6 +158,8 @@ class VarianceReasonVarianceType(str, _Enum):
 class Currency(_ResponseModel):
     """A monetary amount with a currency code."""
 
+    required_in_requests__ = frozenset({"currency_amount", "currency_code"})
+
     currency_code: str | None = _Field(default=None, validation_alias="currencyCode", serialization_alias="currencyCode")
     """The three-digit currency code in ISO 4217 format.
 
@@ -173,6 +175,8 @@ class Currency(_ResponseModel):
 
 class Breakdown(_ResponseModel):
     """Details about the movement of money. Breakdowns are further categorized into breakdown types, breakdown amounts, and sub-breakdowns."""
+
+    required_in_requests__ = frozenset({"breakdown_amount", "breakdown_type"})
 
     breakdown_type: str | None = _Field(default=None, validation_alias="breakdownType", serialization_alias="breakdownType")
     """The type of charge.
@@ -216,6 +220,8 @@ class Breakdown(_ResponseModel):
 class BillingPeriod(_ResponseModel):
     """The billing period for an invoice."""
 
+    required_in_requests__ = frozenset({"end_date", "start_date"})
+
     start_date: _dt.datetime | None = _Field(default=None, validation_alias="startDate", serialization_alias="startDate")
     """The start of the billing period of an invoice. In ISO 8601 format.
 
@@ -231,6 +237,8 @@ class BillingPeriod(_ResponseModel):
 
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
+
+    required_in_requests__ = frozenset({"code", "message"})
 
     code: str | None = None
     """An error code that identifies the type of error that occurred.
@@ -251,6 +259,8 @@ class Error(_ResponseModel):
 class ErrorList(_ResponseModel):
     """A list of error responses returned when a request is unsuccessful."""
 
+    required_in_requests__ = frozenset({"errors"})
+
     errors: list[Error] | None = None
     """Error response returned when the request is unsuccessful.
 
@@ -260,6 +270,8 @@ class ErrorList(_ResponseModel):
 
 class PartnerMetadata(_ResponseModel):
     """Metadata about a partner (payer or payee) associated with the invoice."""
+
+    required_in_requests__ = frozenset({"partner_id", "partner_type"})
 
     partner_id: str | None = _Field(default=None, validation_alias="partnerId", serialization_alias="partnerId")
     """The unique identifier for the partner. If the partner is a vendor, then this value is the `vendorGroupID`.
@@ -289,6 +301,8 @@ class PartnerMetadata(_ResponseModel):
 class RelatedIdentifier(_ResponseModel):
     """Related business identifier of the transaction."""
 
+    required_in_requests__ = frozenset({"related_identifier_name", "related_identifier_value"})
+
     related_identifier_name: _OpenEnum[RelatedIdentifierRelatedIdentifierName] | None = _Field(
         default=None, validation_alias="relatedIdentifierName", serialization_alias="relatedIdentifierName"
     )
@@ -308,6 +322,21 @@ class InvoiceHeader(_ResponseModel):
     """Represents the header-level information for an invoice, including parties involved (payer/payee), financial amounts, status, dates, and related
     business identifiers.
     """
+
+    required_in_requests__ = frozenset(
+        {
+            "creation_date",
+            "invoice_amount",
+            "invoice_identifier",
+            "invoice_number",
+            "invoice_status",
+            "invoice_type",
+            "issue_date",
+            "last_updated_date",
+            "payee",
+            "payer",
+        }
+    )
 
     invoice_number: str | None = _Field(default=None, validation_alias="invoiceNumber", serialization_alias="invoiceNumber")
     """The invoice number provided when the invoice was created.
@@ -415,6 +444,8 @@ class InvoiceHeader(_ResponseModel):
 class ItemIdentifier(_ResponseModel):
     """Identifier for an item in the invoice line item."""
 
+    required_in_requests__ = frozenset({"item_identifier_name", "item_identifier_value"})
+
     item_identifier_name: _OpenEnum[ItemIdentifierItemIdentifierName] | None = _Field(
         default=None, validation_alias="itemIdentifierName", serialization_alias="itemIdentifierName"
     )
@@ -433,6 +464,8 @@ class ItemIdentifier(_ResponseModel):
 class ServiceChargePeriod(_ResponseModel):
     """The time period for a service charge."""
 
+    required_in_requests__ = frozenset({"end_date", "start_date"})
+
     start_date: _dt.datetime | None = _Field(default=None, validation_alias="startDate", serialization_alias="startDate")
     """When the service charge period starts. In ISO 8601 format.
 
@@ -448,6 +481,8 @@ class ServiceChargePeriod(_ResponseModel):
 
 class VarianceReason(_ResponseModel):
     """The type and underlying defect classifications explaining discrepancies between expected and actual invoice values."""
+
+    required_in_requests__ = frozenset({"variance_type"})
 
     variance_type: _OpenEnum[VarianceReasonVarianceType] | None = _Field(default=None, validation_alias="varianceType", serialization_alias="varianceType")
     """The type of variance.
@@ -495,6 +530,8 @@ class VarianceReason(_ResponseModel):
 class MatchingContext(_ResponseModel):
     """How an invoice line item's quantity and price were matched against expected values, including any variances and their underlying reasons."""
 
+    required_in_requests__ = frozenset({"matched_amount", "matched_quantity"})
+
     matched_quantity: int | None = _Field(default=None, validation_alias="matchedQuantity", serialization_alias="matchedQuantity")
     """The quantity that was matched.
 
@@ -526,6 +563,8 @@ class MatchingContext(_ResponseModel):
 class LineItemContext(_ResponseModel):
     """Contextual information about an invoice line item."""
 
+    required_in_requests__ = frozenset({"line_item_type"})
+
     line_item_type: _OpenEnum[LineItemContextLineItemType] | None = _Field(default=None, validation_alias="lineItemType", serialization_alias="lineItemType")
     """The type of line item.
 
@@ -552,6 +591,8 @@ class LineItemContext(_ResponseModel):
 
 class InvoiceItem(_ResponseModel):
     """A line item within an invoice, including unit costs, quantities, tax information, and contextual details about the goods or services being invoiced."""
+
+    required_in_requests__ = frozenset({"line_item_context", "line_item_id", "total_amount"})
 
     line_item_id: str | None = _Field(default=None, validation_alias="lineItemId", serialization_alias="lineItemId")
     """The unique identifier for the line item.

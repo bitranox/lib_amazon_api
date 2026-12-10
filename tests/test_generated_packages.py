@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib
 import re
 import subprocess
 import sys
@@ -10,6 +11,7 @@ from pathlib import Path
 import pytest
 from generate import GENERATED_FILES, main
 
+from lib_amazon_api.apis._runtime import ResponseModel
 from lib_amazon_api.apis.data_kiosk_2023_11_15.models import CreateQuerySpecification
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -36,6 +38,20 @@ def test_every_client_class_name_is_unique_and_names_its_version_when_the_api_ha
         "sellers_v1": "SellersClient",
         "invoices_2024_06_19": "InvoicesClient",
     }
+
+
+@pytest.mark.os_agnostic
+def test_every_required_field_list_names_fields_of_its_model_and_is_no_field_itself() -> None:
+    checked = 0
+    for package in sorted(_client_classes()):
+        models = importlib.import_module(f"lib_amazon_api.apis.{package}.models")
+        for value in vars(models).values():
+            if isinstance(value, type) and issubclass(value, ResponseModel) and value is not ResponseModel:
+                assert "required_in_requests__" not in value.model_fields, value.__name__
+                assert value.required_in_requests__ <= set(value.model_fields), value.__name__
+                checked += len(value.required_in_requests__)
+
+    assert checked > 0
 
 
 _SOURCE_LINE = "# Read from spec/models/"

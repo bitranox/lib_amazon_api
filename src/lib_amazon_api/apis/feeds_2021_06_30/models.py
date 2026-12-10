@@ -74,6 +74,8 @@ class GetFeedsProcessingStatuses(str, _Enum):
 class Error(_ResponseModel):
     """An error response returned when the request is unsuccessful."""
 
+    required_in_requests__ = frozenset({"code", "message"})
+
     code: str | None = None
     """An error code that identifies the type of error that occurred.
 
@@ -93,6 +95,8 @@ class Error(_ResponseModel):
 class ErrorList(_ResponseModel):
     """A list of error responses returned when a request is unsuccessful."""
 
+    required_in_requests__ = frozenset({"errors"})
+
     errors: list[Error] | None = None
     """An error response returned when the request is unsuccessful.
 
@@ -103,6 +107,8 @@ class ErrorList(_ResponseModel):
 class CreateFeedResponse(_ResponseModel):
     """Response schema."""
 
+    required_in_requests__ = frozenset({"feed_id"})
+
     feed_id: str | None = _Field(default=None, validation_alias="feedId", serialization_alias="feedId")
     """The identifier for the feed. This identifier is unique only in combination with a seller ID.
 
@@ -112,6 +118,8 @@ class CreateFeedResponse(_ResponseModel):
 
 class Feed(_ResponseModel):
     """Detailed information about the feed."""
+
+    required_in_requests__ = frozenset({"created_time", "feed_id", "feed_type", "processing_status"})
 
     feed_id: str | None = _Field(default=None, validation_alias="feedId", serialization_alias="feedId")
     """The identifier for the feed. This identifier is unique only in combination with a seller ID.
@@ -155,6 +163,8 @@ class Feed(_ResponseModel):
 class GetFeedsResponse(_ResponseModel):
     """Response schema."""
 
+    required_in_requests__ = frozenset({"feeds"})
+
     feeds: list[Feed] | None = None
     """The feeds.
 
@@ -169,6 +179,8 @@ class GetFeedsResponse(_ResponseModel):
 
 class FeedDocument(_ResponseModel):
     """Information required for the feed document."""
+
+    required_in_requests__ = frozenset({"feed_document_id", "url"})
 
     feed_document_id: str | None = _Field(default=None, validation_alias="feedDocumentId", serialization_alias="feedDocumentId")
     """The identifier for the feed document. This identifier is unique only in combination with a seller ID.
@@ -217,6 +229,8 @@ class CreateFeedDocumentSpecification(_RequestModel):
 
 class CreateFeedDocumentResponse(_ResponseModel):
     """Information required to upload a feed document's contents."""
+
+    required_in_requests__ = frozenset({"feed_document_id", "url"})
 
     feed_document_id: str | None = _Field(default=None, validation_alias="feedDocumentId", serialization_alias="feedDocumentId")
     """The identifier of the feed document.

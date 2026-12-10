@@ -90,6 +90,18 @@ FIXTURE: dict[str, Any] = {
                 "responses": {"200": {"description": "found", "schema": {"$ref": "#/definitions/Blob"}}, **_ERRORS},
             },
         },
+        f"{_ROOT}/addresses": {
+            "post": {
+                "operationId": "setAddress",
+                "parameters": [{"name": "body", "in": "body", "required": True, "schema": {"$ref": "#/definitions/SetAddressRequest"}}],
+                "responses": {"200": {"description": "stored", "schema": {"$ref": "#/definitions/Address"}}, **_ERRORS},
+            },
+            "put": {
+                "operationId": "replaceAddresses",
+                "parameters": [{"name": "body", "in": "body", "required": True, "schema": {"type": "array", "items": {"$ref": "#/definitions/Address"}}}],
+                "responses": {"204": {"description": "replaced"}, **_ERRORS},
+            },
+        },
         f"{_ROOT}/contexts": {
             "get": {
                 "operationId": "getContext",
@@ -146,6 +158,12 @@ FIXTURE: dict[str, Any] = {
             ],
         },
         "ErrorList": {"type": "object", "properties": {"errors": {"type": "array", "items": {"type": "string"}}}},
+        "Address": {
+            "type": "object",
+            "required": ["name", "addressLine1"],
+            "properties": {"name": {"type": "string"}, "addressLine1": {"type": "string"}, "city": {"type": "string"}},
+        },
+        "SetAddressRequest": {"type": "object", "required": ["address"], "properties": {"address": {"$ref": "#/definitions/Address"}}},
     },
 }
 
@@ -344,6 +362,40 @@ def test_an_all_of_typing_one_property_as_text_and_as_enum_takes_any_text(genera
 def test_a_request_body_model_is_still_strict(generated: ModuleType) -> None:
     with pytest.raises(ValidationError):
         _models(generated).CreateOrderRequest(sku="s", colour="red")
+
+
+@pytest.mark.os_agnostic
+def test_a_model_requests_and_answers_share_still_decodes_an_answer_without_its_required_fields(generated: ModuleType) -> None:
+    transport = RecordingTransport([answer(200, {"city": "Berlin"})])
+    models = _models(generated)
+
+    stored = _client(generated, transport).set_address(body=models.SetAddressRequest(address=models.Address(name="A", address_line1="Street 1")))
+
+    assert (stored.name, stored.address_line1, stored.city) == (None, None, "Berlin")
+
+
+@pytest.mark.os_agnostic
+def test_a_shared_model_in_a_request_body_must_carry_its_required_fields(generated: ModuleType) -> None:
+    transport = RecordingTransport([answer(200, {})])
+    models = _models(generated)
+    body = models.SetAddressRequest(address=models.Address(name="A", city="Berlin"))
+
+    with pytest.raises(TypeError, match=r"^Address\.address_line1 is required in a request body$"):
+        _client(generated, transport).set_address(body=body)
+
+    assert transport.requests == []
+
+
+@pytest.mark.os_agnostic
+def test_a_shared_model_in_a_list_body_is_checked_item_by_item(generated: ModuleType) -> None:
+    transport = RecordingTransport([answer(204)])
+    models = _models(generated)
+    complete = models.Address(name="A", address_line1="Street 1")
+
+    with pytest.raises(TypeError, match=r"^Address\.name is required in a request body$"):
+        _client(generated, transport).replace_addresses(body=[complete, models.Address(address_line1="Street 2")])
+
+    assert transport.requests == []
 
 
 def _variant(path: list[str | int], value: object) -> dict[str, Any]:

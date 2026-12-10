@@ -420,6 +420,8 @@ class ListInboundPlansSortOrder(str, _Enum):
 class Address(_ResponseModel):
     """Specific details to identify a place."""
 
+    required_in_requests__ = frozenset({"address_line1", "city", "country_code", "name", "postal_code"})
+
     address_line1: str | None = _Field(default=None, validation_alias="addressLine1", serialization_alias="addressLine1")
     """Street address information.
 
@@ -509,6 +511,8 @@ class AddressInput(_RequestModel):
 class AppointmentSlotTime(_ResponseModel):
     """An appointment slot time with start and end."""
 
+    required_in_requests__ = frozenset({"end_time", "start_time"})
+
     end_time: _dt.datetime | None = _Field(default=None, validation_alias="endTime", serialization_alias="endTime")
     """The end timestamp of the appointment in UTC.
 
@@ -524,6 +528,8 @@ class AppointmentSlotTime(_ResponseModel):
 
 class AppointmentSlot(_ResponseModel):
     """The fulfillment center appointment slot for the transportation option."""
+
+    required_in_requests__ = frozenset({"slot_id", "slot_time"})
 
     slot_id: str | None = _Field(default=None, validation_alias="slotId", serialization_alias="slotId")
     """An identifier to a self-ship appointment slot.
@@ -554,6 +560,8 @@ class Region(_ResponseModel):
 class Dimensions(_ResponseModel):
     """Measurement of a package's dimensions."""
 
+    required_in_requests__ = frozenset({"height", "length", "unit_of_measurement", "width"})
+
     height: float | None = None
     """The height of a package.
 
@@ -583,6 +591,8 @@ class Dimensions(_ResponseModel):
 
 class Currency(_ResponseModel):
     """The type and amount of currency."""
+
+    required_in_requests__ = frozenset({"amount", "code"})
 
     amount: float | None = None
     """Decimal value of the currency.
@@ -619,6 +629,8 @@ class PrepInstruction(_ResponseModel):
 
 class Item(_ResponseModel):
     """Information associated with a single SKU in the seller's catalog."""
+
+    required_in_requests__ = frozenset({"asin", "fnsku", "label_owner", "msku", "prep_instructions", "quantity"})
 
     asin: str | None = None
     """The Amazon Standard Identification Number (ASIN) of the item.
@@ -668,6 +680,8 @@ class Item(_ResponseModel):
 class Weight(_ResponseModel):
     """The weight of a package."""
 
+    required_in_requests__ = frozenset({"unit", "value"})
+
     unit: _OpenEnum[UnitOfWeight] | None = None
     """Unit of the weight being measured.
 
@@ -683,6 +697,8 @@ class Weight(_ResponseModel):
 
 class Box(_ResponseModel):
     """Contains information about a box that is used in the inbound plan. The box is a container that holds multiple items."""
+
+    required_in_requests__ = frozenset({"package_id"})
 
     box_id: str | None = _Field(default=None, validation_alias="boxId", serialization_alias="boxId")
     """The ID provided by Amazon that identifies a given box. This ID is comprised of the external shipment ID (which is generated after transportation has
@@ -731,6 +747,8 @@ class Box(_ResponseModel):
 
 class ItemInput(_ResponseModel):
     """Defines an item's input parameters."""
+
+    required_in_requests__ = frozenset({"label_owner", "msku", "prep_owner", "quantity"})
 
     expiration: str | None = None
     """The expiration date of the MSKU. In [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) datetime format with pattern `YYYY-MM-DD`.
@@ -789,6 +807,8 @@ class BoxInput(_RequestModel):
 class WeightRange(_ResponseModel):
     """The range of weights that are allowed for a package."""
 
+    required_in_requests__ = frozenset({"maximum", "minimum", "unit"})
+
     maximum: float | None = None
     """Maximum allowed weight.
 
@@ -811,6 +831,8 @@ class WeightRange(_ResponseModel):
 class BoxRequirements(_ResponseModel):
     """The requirements for a box in the packing option."""
 
+    required_in_requests__ = frozenset({"weight"})
+
     weight: WeightRange | None = None
     """The range of weights that are allowed for a package.
 
@@ -820,6 +842,8 @@ class BoxRequirements(_ResponseModel):
 
 class BoxUpdateInput(_ResponseModel):
     """Input information for updating a box"""
+
+    required_in_requests__ = frozenset({"content_information_source", "dimensions", "quantity", "weight"})
 
     content_information_source: _OpenEnum[BoxContentInformationSource] | None = _Field(
         default=None, validation_alias="contentInformationSource", serialization_alias="contentInformationSource"
@@ -859,6 +883,8 @@ class BoxUpdateInput(_ResponseModel):
 class CancelInboundPlanResponse(_ResponseModel):
     """The `cancelInboundPlan` response."""
 
+    required_in_requests__ = frozenset({"operation_id"})
+
     operation_id: str | None = _Field(default=None, validation_alias="operationId", serialization_alias="operationId")
     """UUID for the given operation.
 
@@ -875,6 +901,8 @@ class CancelSelfShipAppointmentRequest(_RequestModel):
 
 class CancelSelfShipAppointmentResponse(_ResponseModel):
     """The `CancelSelfShipAppointment` response."""
+
+    required_in_requests__ = frozenset({"operation_id"})
 
     operation_id: str | None = _Field(default=None, validation_alias="operationId", serialization_alias="operationId")
     """UUID for the given operation.
@@ -897,6 +925,8 @@ class CarrierAppointment(_ResponseModel):
     """Contains details for a transportation carrier appointment. This appointment is vended out by Amazon and is an indicator for when a transportation
     carrier is accepting shipments to be picked up.
     """
+
+    required_in_requests__ = frozenset({"end_time", "start_time"})
 
     end_time: _dt.datetime | None = _Field(default=None, validation_alias="endTime", serialization_alias="endTime")
     """The end timestamp of the appointment in UTC.
@@ -956,6 +986,8 @@ class ComplianceDetail(_ResponseModel):
 class ConfirmDeliveryWindowOptionsResponse(_ResponseModel):
     """The `confirmDeliveryWindowOptions` response."""
 
+    required_in_requests__ = frozenset({"operation_id"})
+
     operation_id: str | None = _Field(default=None, validation_alias="operationId", serialization_alias="operationId")
     """UUID for the given operation.
 
@@ -965,6 +997,8 @@ class ConfirmDeliveryWindowOptionsResponse(_ResponseModel):
 
 class ConfirmPackingOptionResponse(_ResponseModel):
     """The `confirmPackingOption` response."""
+
+    required_in_requests__ = frozenset({"operation_id"})
 
     operation_id: str | None = _Field(default=None, validation_alias="operationId", serialization_alias="operationId")
     """UUID for the given operation.
@@ -976,6 +1010,8 @@ class ConfirmPackingOptionResponse(_ResponseModel):
 class ConfirmPlacementOptionResponse(_ResponseModel):
     """The `confirmPlacementOption` response."""
 
+    required_in_requests__ = frozenset({"operation_id"})
+
     operation_id: str | None = _Field(default=None, validation_alias="operationId", serialization_alias="operationId")
     """UUID for the given operation.
 
@@ -986,6 +1022,8 @@ class ConfirmPlacementOptionResponse(_ResponseModel):
 class ConfirmShipmentContentUpdatePreviewResponse(_ResponseModel):
     """The `confirmShipmentContentUpdatePreview` response."""
 
+    required_in_requests__ = frozenset({"operation_id"})
+
     operation_id: str | None = _Field(default=None, validation_alias="operationId", serialization_alias="operationId")
     """UUID for the given operation.
 
@@ -995,6 +1033,8 @@ class ConfirmShipmentContentUpdatePreviewResponse(_ResponseModel):
 
 class ContactInformation(_ResponseModel):
     """The seller's contact information."""
+
+    required_in_requests__ = frozenset({"name", "phone_number"})
 
     email: str | None = None
     """The email address."""
@@ -1037,6 +1077,8 @@ class ConfirmTransportationOptionsRequest(_RequestModel):
 class ConfirmTransportationOptionsResponse(_ResponseModel):
     """The `confirmTransportationOptions` response."""
 
+    required_in_requests__ = frozenset({"operation_id"})
+
     operation_id: str | None = _Field(default=None, validation_alias="operationId", serialization_alias="operationId")
     """UUID for the given operation.
 
@@ -1057,6 +1099,8 @@ class RequestedUpdates(_ResponseModel):
 class Quote(_ResponseModel):
     """The estimated shipping cost associated with the transportation option."""
 
+    required_in_requests__ = frozenset({"cost"})
+
     cost: Currency | None = None
     """The type and amount of currency.
 
@@ -1074,6 +1118,8 @@ class Quote(_ResponseModel):
 
 class TransportationOption(_ResponseModel):
     """Contains information pertaining to a transportation option and the related carrier."""
+
+    required_in_requests__ = frozenset({"carrier", "preconditions", "shipment_id", "shipping_mode", "shipping_solution", "transportation_option_id"})
 
     carrier: Carrier | None = None
     """The carrier for the inbound shipment.
@@ -1126,6 +1172,8 @@ class TransportationOption(_ResponseModel):
 class ContentUpdatePreview(_ResponseModel):
     """Preview of the changes that will be applied to the shipment."""
 
+    required_in_requests__ = frozenset({"content_update_preview_id", "expiration", "requested_updates", "transportation_option"})
+
     content_update_preview_id: str | None = _Field(default=None, validation_alias="contentUpdatePreviewId", serialization_alias="contentUpdatePreviewId")
     """Identifier of a content update preview.
 
@@ -1172,6 +1220,8 @@ class CreateInboundPlanRequest(_RequestModel):
 
 class CreateInboundPlanResponse(_ResponseModel):
     """The `createInboundPlan` response."""
+
+    required_in_requests__ = frozenset({"inbound_plan_id", "operation_id"})
 
     inbound_plan_id: str | None = _Field(default=None, validation_alias="inboundPlanId", serialization_alias="inboundPlanId")
     """Identifier of an inbound plan.
@@ -1226,6 +1276,8 @@ class CreateMarketplaceItemLabelsRequest(_RequestModel):
 class DocumentDownload(_ResponseModel):
     """Resource to download the requested document."""
 
+    required_in_requests__ = frozenset({"download_type", "uri"})
+
     download_type: str | None = _Field(default=None, validation_alias="downloadType", serialization_alias="downloadType")
     """The type of download. Possible values: `URL`.
 
@@ -1247,6 +1299,8 @@ class DocumentDownload(_ResponseModel):
 class CreateMarketplaceItemLabelsResponse(_ResponseModel):
     """The `createMarketplaceItemLabels` response."""
 
+    required_in_requests__ = frozenset({"document_downloads"})
+
     document_downloads: list[DocumentDownload] | None = _Field(default=None, validation_alias="documentDownloads", serialization_alias="documentDownloads")
     """Resources to download the requested document.
 
@@ -1266,6 +1320,8 @@ class CustomPlacementInput(_RequestModel):
 
 class Window(_ResponseModel):
     """Contains a start and end DateTime representing a time range."""
+
+    required_in_requests__ = frozenset({"end", "start"})
 
     editable_until: _dt.datetime | None = _Field(default=None, validation_alias="editableUntil", serialization_alias="editableUntil")
     """The timestamp at which this Window can no longer be edited."""
@@ -1292,6 +1348,8 @@ class Dates(_ResponseModel):
 
 class Incentive(_ResponseModel):
     """Contains details about cost related modifications to the placement cost."""
+
+    required_in_requests__ = frozenset({"description", "target", "type_", "value"})
 
     description: str | None = None
     """Description of the incentive.
@@ -1320,6 +1378,8 @@ class Incentive(_ResponseModel):
 
 class DeliveryWindowOption(_ResponseModel):
     """Contains information pertaining to a delivery window option."""
+
+    required_in_requests__ = frozenset({"availability_type", "delivery_window_option_id", "end_date", "start_date", "valid_until"})
 
     availability_type: str | None = _Field(default=None, validation_alias="availabilityType", serialization_alias="availabilityType")
     """The type of delivery window availability. Values: `AVAILABLE`, `BLOCKED`, `CONGESTED`, `DISCOUNTED`
@@ -1361,6 +1421,8 @@ class DeliveryWindowOption(_ResponseModel):
 class Error(_ResponseModel):
     """Error object containing information about what went wrong."""
 
+    required_in_requests__ = frozenset({"code", "message"})
+
     code: str | None = None
     """An error code that identifies the type of error that occurred.
 
@@ -1379,6 +1441,8 @@ class Error(_ResponseModel):
 
 class ErrorList(_ResponseModel):
     """A list of error responses returned when a request is unsuccessful."""
+
+    required_in_requests__ = frozenset({"errors"})
 
     errors: list[Error] | None = None
     """List of errors.
@@ -1406,6 +1470,8 @@ class FreightInformation(_ResponseModel):
 class GenerateDeliveryWindowOptionsResponse(_ResponseModel):
     """The `generateDeliveryWindowOptions` response."""
 
+    required_in_requests__ = frozenset({"operation_id"})
+
     operation_id: str | None = _Field(default=None, validation_alias="operationId", serialization_alias="operationId")
     """UUID for the given operation.
 
@@ -1415,6 +1481,8 @@ class GenerateDeliveryWindowOptionsResponse(_ResponseModel):
 
 class GeneratePackingOptionsResponse(_ResponseModel):
     """The `generatePackingOptions` response."""
+
+    required_in_requests__ = frozenset({"operation_id"})
 
     operation_id: str | None = _Field(default=None, validation_alias="operationId", serialization_alias="operationId")
     """UUID for the given operation.
@@ -1432,6 +1500,8 @@ class GeneratePlacementOptionsRequest(_RequestModel):
 
 class GeneratePlacementOptionsResponse(_ResponseModel):
     """The `generatePlacementOptions` response."""
+
+    required_in_requests__ = frozenset({"operation_id"})
 
     operation_id: str | None = _Field(default=None, validation_alias="operationId", serialization_alias="operationId")
     """UUID for the given operation.
@@ -1453,6 +1523,8 @@ class GenerateSelfShipAppointmentSlotsRequest(_RequestModel):
 class GenerateSelfShipAppointmentSlotsResponse(_ResponseModel):
     """The `generateSelfShipAppointmentSlots` response."""
 
+    required_in_requests__ = frozenset({"operation_id"})
+
     operation_id: str | None = _Field(default=None, validation_alias="operationId", serialization_alias="operationId")
     """UUID for the given operation.
 
@@ -1472,6 +1544,8 @@ class GenerateShipmentContentUpdatePreviewsRequest(_RequestModel):
 
 class GenerateShipmentContentUpdatePreviewsResponse(_ResponseModel):
     """The `GenerateShipmentContentUpdatePreviews` response."""
+
+    required_in_requests__ = frozenset({"operation_id"})
 
     operation_id: str | None = _Field(default=None, validation_alias="operationId", serialization_alias="operationId")
     """UUID for the given operation.
@@ -1544,6 +1618,8 @@ class GenerateTransportationOptionsRequest(_RequestModel):
 class GenerateTransportationOptionsResponse(_ResponseModel):
     """The `generateTransportationOptions` response."""
 
+    required_in_requests__ = frozenset({"operation_id"})
+
     operation_id: str | None = _Field(default=None, validation_alias="operationId", serialization_alias="operationId")
     """UUID for the given operation.
 
@@ -1553,6 +1629,8 @@ class GenerateTransportationOptionsResponse(_ResponseModel):
 
 class GetDeliveryChallanDocumentResponse(_ResponseModel):
     """The `getDeliveryChallanDocumentResponse` response."""
+
+    required_in_requests__ = frozenset({"document_download"})
 
     document_download: DocumentDownload | None = _Field(default=None, validation_alias="documentDownload", serialization_alias="documentDownload")
     """Resource to download the requested document.
@@ -1581,6 +1659,8 @@ class SelfShipAppointmentSlotsAvailability(_ResponseModel):
 class GetSelfShipAppointmentSlotsResponse(_ResponseModel):
     """The `getSelfShipAppointmentSlots` response."""
 
+    required_in_requests__ = frozenset({"self_ship_appointment_slots_availability"})
+
     pagination: Pagination | None = None
     """Contains tokens to fetch from a certain page."""
 
@@ -1595,6 +1675,8 @@ class GetSelfShipAppointmentSlotsResponse(_ResponseModel):
 
 class OperationProblem(_ResponseModel):
     """A problem with additional properties persisted to an operation."""
+
+    required_in_requests__ = frozenset({"code", "message", "severity"})
 
     code: str | None = None
     """An error code that identifies the type of error that occurred.
@@ -1620,6 +1702,8 @@ class OperationProblem(_ResponseModel):
 
 class InboundOperationStatus(_ResponseModel):
     """GetInboundOperationStatus response."""
+
+    required_in_requests__ = frozenset({"operation", "operation_id", "operation_problems", "operation_status"})
 
     operation: str | None = None
     """The name of the operation in the asynchronous API call.
@@ -1649,6 +1733,8 @@ class InboundOperationStatus(_ResponseModel):
 class PackingOptionSummary(_ResponseModel):
     """Summary information about a packing option."""
 
+    required_in_requests__ = frozenset({"packing_option_id", "status"})
+
     packing_option_id: str | None = _Field(default=None, validation_alias="packingOptionId", serialization_alias="packingOptionId")
     """Identifier of a packing option.
 
@@ -1665,6 +1751,8 @@ class PackingOptionSummary(_ResponseModel):
 class PlacementOptionSummary(_ResponseModel):
     """Summary information about a placement option."""
 
+    required_in_requests__ = frozenset({"placement_option_id", "status"})
+
     placement_option_id: str | None = _Field(default=None, validation_alias="placementOptionId", serialization_alias="placementOptionId")
     """The identifier of a placement option. A placement option represents the shipment splits and destinations of SKUs.
 
@@ -1680,6 +1768,8 @@ class PlacementOptionSummary(_ResponseModel):
 
 class ShipmentSummary(_ResponseModel):
     """Summary information about a shipment."""
+
+    required_in_requests__ = frozenset({"shipment_id", "status"})
 
     shipment_id: str | None = _Field(default=None, validation_alias="shipmentId", serialization_alias="shipmentId")
     """Identifier of a shipment. A shipment contains the boxes and units being inbounded.
@@ -1700,6 +1790,8 @@ class ShipmentSummary(_ResponseModel):
 
 class InboundPlan(_ResponseModel):
     """Inbound plan containing details of the inbound workflow."""
+
+    required_in_requests__ = frozenset({"created_at", "inbound_plan_id", "last_updated_at", "marketplace_ids", "name", "source_address", "status"})
 
     created_at: _dt.datetime | None = _Field(default=None, validation_alias="createdAt", serialization_alias="createdAt")
     """The time at which the inbound plan was created. In [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) datetime with pattern
@@ -1765,6 +1857,8 @@ class InboundPlan(_ResponseModel):
 class InboundPlanSummary(_ResponseModel):
     """A light-weight inbound plan."""
 
+    required_in_requests__ = frozenset({"created_at", "inbound_plan_id", "last_updated_at", "marketplace_ids", "name", "source_address", "status"})
+
     created_at: _dt.datetime | None = _Field(default=None, validation_alias="createdAt", serialization_alias="createdAt")
     """The time at which the inbound plan was created. In [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) datetime format with pattern
     `yyyy-MM-ddTHH:mm:ssZ`.
@@ -1813,6 +1907,8 @@ class InboundPlanSummary(_ResponseModel):
 class ListDeliveryWindowOptionsResponse(_ResponseModel):
     """The `listDeliveryWindowOptions` response."""
 
+    required_in_requests__ = frozenset({"delivery_window_options"})
+
     delivery_window_options: list[DeliveryWindowOption] | None = _Field(
         default=None, validation_alias="deliveryWindowOptions", serialization_alias="deliveryWindowOptions"
     )
@@ -1828,6 +1924,8 @@ class ListDeliveryWindowOptionsResponse(_ResponseModel):
 class ListInboundPlanBoxesResponse(_ResponseModel):
     """The `listInboundPlanBoxes` response."""
 
+    required_in_requests__ = frozenset({"boxes"})
+
     boxes: list[Box] | None = None
     """A list of boxes in an inbound plan.
 
@@ -1841,6 +1939,8 @@ class ListInboundPlanBoxesResponse(_ResponseModel):
 class ListInboundPlanItemsResponse(_ResponseModel):
     """The `listInboundPlanItems` response."""
 
+    required_in_requests__ = frozenset({"items"})
+
     items: list[Item] | None = None
     """The items in an inbound plan.
 
@@ -1853,6 +1953,8 @@ class ListInboundPlanItemsResponse(_ResponseModel):
 
 class Pallet(_ResponseModel):
     """Contains information about a pallet that is used in the inbound plan. The pallet is a container that holds multiple items or boxes."""
+
+    required_in_requests__ = frozenset({"package_id"})
 
     dimensions: Dimensions | None = None
     """Measurement of a package's dimensions."""
@@ -1875,6 +1977,8 @@ class Pallet(_ResponseModel):
 
 class ListInboundPlanPalletsResponse(_ResponseModel):
     """The `listInboundPlanPallets` response."""
+
+    required_in_requests__ = frozenset({"pallets"})
 
     pagination: Pagination | None = None
     """Contains tokens to fetch from a certain page."""
@@ -1906,6 +2010,8 @@ class ListItemComplianceDetailsResponse(_ResponseModel):
 class ListPackingGroupBoxesResponse(_ResponseModel):
     """The `listPackingGroupBoxes` response."""
 
+    required_in_requests__ = frozenset({"boxes"})
+
     boxes: list[Box] | None = None
     """Provides the information about the list of boxes in the packing group.
 
@@ -1918,6 +2024,8 @@ class ListPackingGroupBoxesResponse(_ResponseModel):
 
 class ListPackingGroupItemsResponse(_ResponseModel):
     """The `listPackingGroupItems` response."""
+
+    required_in_requests__ = frozenset({"items"})
 
     items: list[Item] | None = None
     """Provides the information about the list of items in the packing group.
@@ -1934,6 +2042,8 @@ class ShippingRequirements(_ResponseModel):
     Use Your Own Carrier. Available modes are ground small parcel, freight less-than-truckload (LTL), freight full-truckload (FTL) palletized, freight
     FTL non-palletized, ocean less-than-container-load (LCL), ocean full-container load (FCL), air small parcel, and air small parcel express.
     """
+
+    required_in_requests__ = frozenset({"modes", "solution"})
 
     modes: list[str] | None = None
     """Available shipment modes for this shipping program.
@@ -1986,6 +2096,10 @@ class ShippingConfiguration(_ResponseModel):
 
 class PackingOption(_ResponseModel):
     """A packing option contains a set of pack groups plus additional information about the packing option, such as any discounts or fees if it's selected."""
+
+    required_in_requests__ = frozenset(
+        {"discounts", "fees", "packing_groups", "packing_option_id", "status", "supported_configurations", "supported_shipping_configurations"}
+    )
 
     discounts: list[Incentive] | None = None
     """Discount for the offered option.
@@ -2042,6 +2156,8 @@ class PackingOption(_ResponseModel):
 class ListPackingOptionsResponse(_ResponseModel):
     """The `listPlacementOptions` response."""
 
+    required_in_requests__ = frozenset({"packing_options"})
+
     packing_options: list[PackingOption] | None = _Field(default=None, validation_alias="packingOptions", serialization_alias="packingOptions")
     """List of packing options.
 
@@ -2054,6 +2170,8 @@ class ListPackingOptionsResponse(_ResponseModel):
 
 class PlacementOption(_ResponseModel):
     """Contains information pertaining to the placement of the contents of an inbound plan and the related costs."""
+
+    required_in_requests__ = frozenset({"discounts", "fees", "placement_option_id", "shipment_ids", "status"})
 
     discounts: list[Incentive] | None = None
     """Discount for the offered option.
@@ -2094,6 +2212,8 @@ class PlacementOption(_ResponseModel):
 class ListPlacementOptionsResponse(_ResponseModel):
     """The `listPlacementOptions` response."""
 
+    required_in_requests__ = frozenset({"placement_options"})
+
     pagination: Pagination | None = None
     """Contains tokens to fetch from a certain page."""
 
@@ -2106,6 +2226,8 @@ class ListPlacementOptionsResponse(_ResponseModel):
 
 class MskuPrepDetail(_ResponseModel):
     """An MSKU and its related prep details."""
+
+    required_in_requests__ = frozenset({"msku", "prep_category", "prep_types"})
 
     all_owners_constraint: _OpenEnum[AllOwnersConstraint] | None = _Field(
         default=None, validation_alias="allOwnersConstraint", serialization_alias="allOwnersConstraint"
@@ -2144,6 +2266,8 @@ class MskuPrepDetail(_ResponseModel):
 class ListPrepDetailsResponse(_ResponseModel):
     """The response to the `listPrepDetails` operation."""
 
+    required_in_requests__ = frozenset({"msku_prep_details"})
+
     msku_prep_details: list[MskuPrepDetail] | None = _Field(default=None, validation_alias="mskuPrepDetails", serialization_alias="mskuPrepDetails")
     """A list of MSKUs and related prep details.
 
@@ -2153,6 +2277,8 @@ class ListPrepDetailsResponse(_ResponseModel):
 
 class ListShipmentBoxesResponse(_ResponseModel):
     """The `listShipmentBoxes` response."""
+
+    required_in_requests__ = frozenset({"boxes"})
 
     boxes: list[Box] | None = None
     """A list of boxes in a shipment.
@@ -2166,6 +2292,8 @@ class ListShipmentBoxesResponse(_ResponseModel):
 
 class ListShipmentContentUpdatePreviewsResponse(_ResponseModel):
     """The `ListShipmentContentUpdatePreviews` response."""
+
+    required_in_requests__ = frozenset({"content_update_previews"})
 
     content_update_previews: list[ContentUpdatePreview] | None = _Field(
         default=None, validation_alias="contentUpdatePreviews", serialization_alias="contentUpdatePreviews"
@@ -2182,6 +2310,8 @@ class ListShipmentContentUpdatePreviewsResponse(_ResponseModel):
 class ListShipmentItemsResponse(_ResponseModel):
     """The `listShipmentItems` response."""
 
+    required_in_requests__ = frozenset({"items"})
+
     items: list[Item] | None = None
     """The items in a shipment.
 
@@ -2195,6 +2325,8 @@ class ListShipmentItemsResponse(_ResponseModel):
 class ListShipmentPalletsResponse(_ResponseModel):
     """The `listShipmentPallets` response."""
 
+    required_in_requests__ = frozenset({"pallets"})
+
     pagination: Pagination | None = None
     """Contains tokens to fetch from a certain page."""
 
@@ -2207,6 +2339,8 @@ class ListShipmentPalletsResponse(_ResponseModel):
 
 class ListTransportationOptionsResponse(_ResponseModel):
     """The `listTransportationOptions` response."""
+
+    required_in_requests__ = frozenset({"transportation_options"})
 
     pagination: Pagination | None = None
     """Contains tokens to fetch from a certain page."""
@@ -2293,6 +2427,8 @@ class SelfShipAppointmentDetails(_ResponseModel):
 class ScheduleSelfShipAppointmentResponse(_ResponseModel):
     """The `scheduleSelfShipAppointment` response."""
 
+    required_in_requests__ = frozenset({"self_ship_appointment_details"})
+
     self_ship_appointment_details: SelfShipAppointmentDetails | None = _Field(
         default=None, validation_alias="selfShipAppointmentDetails", serialization_alias="selfShipAppointmentDetails"
     )
@@ -2304,6 +2440,8 @@ class ScheduleSelfShipAppointmentResponse(_ResponseModel):
 
 class SelectedDeliveryWindow(_ResponseModel):
     """Selected delivery window attributes."""
+
+    required_in_requests__ = frozenset({"availability_type", "delivery_window_option_id", "end_date", "start_date"})
 
     availability_type: str | None = _Field(default=None, validation_alias="availabilityType", serialization_alias="availabilityType")
     """The type of delivery window availability. Values: `AVAILABLE`, `BLOCKED`, `CONGESTED`, `DISCOUNTED`
@@ -2343,6 +2481,8 @@ class SetPackingInformationRequest(_RequestModel):
 class SetPackingInformationResponse(_ResponseModel):
     """The `setPackingInformation` response."""
 
+    required_in_requests__ = frozenset({"operation_id"})
+
     operation_id: str | None = _Field(default=None, validation_alias="operationId", serialization_alias="operationId")
     """UUID for the given operation.
 
@@ -2363,6 +2503,8 @@ class SetPrepDetailsRequest(_RequestModel):
 class SetPrepDetailsResponse(_ResponseModel):
     """The `setPrepDetails` response."""
 
+    required_in_requests__ = frozenset({"operation_id"})
+
     operation_id: str | None = _Field(default=None, validation_alias="operationId", serialization_alias="operationId")
     """UUID for the given operation.
 
@@ -2372,6 +2514,8 @@ class SetPrepDetailsResponse(_ResponseModel):
 
 class ShipmentDestination(_ResponseModel):
     """The Amazon fulfillment center address and warehouse ID."""
+
+    required_in_requests__ = frozenset({"destination_type"})
 
     address: Address | None = None
     """The address the shipment should be sent to. This can be empty if the destination type is `AMAZON_OPTIMIZED`."""
@@ -2388,6 +2532,8 @@ class ShipmentDestination(_ResponseModel):
 
 class ShipmentSource(_ResponseModel):
     """Specifies the 'ship from' address for the shipment."""
+
+    required_in_requests__ = frozenset({"source_type"})
 
     address: Address | None = None
     """Specific details to identify a place."""
@@ -2439,6 +2585,8 @@ class TrackingDetails(_ResponseModel):
 
 class Shipment(_ResponseModel):
     """Contains information pertaining to a shipment in an inbound plan."""
+
+    required_in_requests__ = frozenset({"destination", "placement_option_id", "shipment_id", "source"})
 
     amazon_reference_id: str | None = _Field(default=None, validation_alias="amazonReferenceId", serialization_alias="amazonReferenceId")
     """A unique identifier created by Amazon that identifies this Amazon-partnered, Less Than Truckload/Full Truckload (LTL/FTL) shipment."""
@@ -2560,6 +2708,8 @@ class UpdateItemComplianceDetailsRequest(_RequestModel):
 class UpdateItemComplianceDetailsResponse(_ResponseModel):
     """The `updateItemComplianceDetails` response."""
 
+    required_in_requests__ = frozenset({"operation_id"})
+
     operation_id: str | None = _Field(default=None, validation_alias="operationId", serialization_alias="operationId")
     """UUID for the given operation.
 
@@ -2584,6 +2734,8 @@ class UpdateShipmentSourceAddressRequest(_RequestModel):
 class UpdateShipmentSourceAddressResponse(_ResponseModel):
     """The `UpdateShipmentSourceAddress` response."""
 
+    required_in_requests__ = frozenset({"operation_id"})
+
     operation_id: str | None = _Field(default=None, validation_alias="operationId", serialization_alias="operationId")
     """UUID for the given operation.
 
@@ -2600,6 +2752,8 @@ class UpdateShipmentTrackingDetailsRequest(_RequestModel):
 
 class UpdateShipmentTrackingDetailsResponse(_ResponseModel):
     """The `updateShipmentTrackingDetails` response."""
+
+    required_in_requests__ = frozenset({"operation_id"})
 
     operation_id: str | None = _Field(default=None, validation_alias="operationId", serialization_alias="operationId")
     """UUID for the given operation.

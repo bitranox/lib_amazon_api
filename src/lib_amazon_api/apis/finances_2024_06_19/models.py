@@ -196,6 +196,8 @@ class Breakdown(_ResponseModel):
 class Context(_ResponseModel):
     """Additional information about the item."""
 
+    required_in_requests__ = frozenset({"context_type"})
+
     context_type: str | None = _Field(default=None, validation_alias="contextType", serialization_alias="contextType")
     """The type of context.
 
@@ -510,6 +512,8 @@ class SummaryResponse(_ResponseModel):
 class Error(_ResponseModel):
     """An error response returned when the request is unsuccessful."""
 
+    required_in_requests__ = frozenset({"code", "message"})
+
     code: str | None = None
     """An error code that identifies the type of error that occurred.
 
@@ -528,6 +532,8 @@ class Error(_ResponseModel):
 
 class ErrorList(_ResponseModel):
     """A list of error responses returned when a request is unsuccessful."""
+
+    required_in_requests__ = frozenset({"errors"})
 
     errors: list[Error] | None = None
     """The error responses that are returned when the request is unsuccessful.

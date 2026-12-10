@@ -556,6 +556,8 @@ class UpdateVerificationStatusRequest(_RequestModel):
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
+    required_in_requests__ = frozenset({"code", "message"})
+
     code: str | None = None
     """An error code that identifies the type of error that occurred.
 
@@ -598,6 +600,8 @@ class Money(_ResponseModel):
 
 class PaymentExecutionDetailItem(_ResponseModel):
     """Information about a sub-payment method used to pay for a COD order."""
+
+    required_in_requests__ = frozenset({"payment", "payment_method"})
 
     payment: Money | None = _Field(default=None, validation_alias="Payment", serialization_alias="Payment")
     """The monetary value of the order.
@@ -836,6 +840,8 @@ class AutomatedShippingSettings(_ResponseModel):
 class Order(_ResponseModel):
     """Order information."""
 
+    required_in_requests__ = frozenset({"amazon_order_id", "last_update_date", "order_status", "purchase_date"})
+
     amazon_order_id: str | None = _Field(default=None, validation_alias="AmazonOrderId", serialization_alias="AmazonOrderId")
     """An Amazon-defined order identifier, in 3-7-7 format.
 
@@ -1070,6 +1076,8 @@ class Order(_ResponseModel):
 class OrdersList(_ResponseModel):
     """A list of orders along with additional information to make subsequent API calls."""
 
+    required_in_requests__ = frozenset({"orders"})
+
     orders: list[Order] | None = _Field(default=None, validation_alias="Orders", serialization_alias="Orders")
     """A list of orders.
 
@@ -1114,6 +1122,8 @@ class GetOrderResponse(_ResponseModel):
 class OrderBuyerInfo(_ResponseModel):
     """Buyer information for an order."""
 
+    required_in_requests__ = frozenset({"amazon_order_id"})
+
     amazon_order_id: str | None = _Field(default=None, validation_alias="AmazonOrderId", serialization_alias="AmazonOrderId")
     """An Amazon-defined order identifier, in 3-7-7 format.
 
@@ -1155,6 +1165,8 @@ class GetOrderBuyerInfoResponse(_ResponseModel):
 class RegulatedInformationField(_ResponseModel):
     """A field collected from the regulatory form."""
 
+    required_in_requests__ = frozenset({"field_id", "field_label", "field_type", "field_value"})
+
     field_id: str | None = _Field(default=None, validation_alias="FieldId", serialization_alias="FieldId")
     """The unique identifier of the field.
 
@@ -1184,6 +1196,8 @@ class RegulatedInformationField(_ResponseModel):
 class RegulatedInformation(_ResponseModel):
     """The regulated information collected during purchase and used to verify the order."""
 
+    required_in_requests__ = frozenset({"fields"})
+
     fields: list[RegulatedInformationField] | None = _Field(default=None, validation_alias="Fields", serialization_alias="Fields")
     """A list of regulated information fields as collected from the regulatory form.
 
@@ -1193,6 +1207,8 @@ class RegulatedInformation(_ResponseModel):
 
 class RejectionReason(_ResponseModel):
     """The reason for rejecting the order's regulated information. This is only present if the order is rejected."""
+
+    required_in_requests__ = frozenset({"rejection_reason_description", "rejection_reason_id"})
 
     rejection_reason_id: str | None = _Field(default=None, validation_alias="RejectionReasonId", serialization_alias="RejectionReasonId")
     """The unique identifier for the rejection reason.
@@ -1213,6 +1229,8 @@ class ValidVerificationDetail(_ResponseModel):
     """The types of verification details that may be provided for the order and the criteria required for when the type of verification detail can be
     provided. The types of verification details allowed depend on the type of regulated product and will not change order to order.
     """
+
+    required_in_requests__ = frozenset({"valid_verification_statuses", "verification_detail_type"})
 
     verification_detail_type: str | None = _Field(default=None, validation_alias="VerificationDetailType", serialization_alias="VerificationDetailType")
     """A supported type of verification detail. The type indicates which verification detail could be shared while updating the regulated order. Valid
@@ -1237,6 +1255,8 @@ class ValidInterimStatusCode(_ResponseModel):
     can populate the `InterimStatusDetail` field.
     """
 
+    required_in_requests__ = frozenset({"status_code", "status_description"})
+
     status_code: str | None = _Field(default=None, validation_alias="StatusCode", serialization_alias="StatusCode")
     """The identifier for the interim status type.
 
@@ -1252,6 +1272,8 @@ class ValidInterimStatusCode(_ResponseModel):
 
 class RegulatedOrderVerificationStatus(_ResponseModel):
     """The verification status of the order, along with associated approval or rejection metadata."""
+
+    required_in_requests__ = frozenset({"requires_merchant_action", "status", "valid_rejection_reasons"})
 
     status: _OpenEnum[VerificationStatus] | None = _Field(default=None, validation_alias="Status", serialization_alias="Status")
     """The verification status of the order.
@@ -1297,6 +1319,8 @@ class RegulatedOrderVerificationStatus(_ResponseModel):
 
 class OrderRegulatedInfo(_ResponseModel):
     """The order's regulated information along with its verification status."""
+
+    required_in_requests__ = frozenset({"amazon_order_id", "regulated_information", "regulated_order_verification_status", "requires_dosage_label"})
 
     amazon_order_id: str | None = _Field(default=None, validation_alias="AmazonOrderId", serialization_alias="AmazonOrderId")
     """An Amazon-defined order identifier, in 3-7-7 format.
@@ -1412,6 +1436,8 @@ class DeliveryPreferences(_ResponseModel):
 
 class OrderAddress(_ResponseModel):
     """The shipping address for the order."""
+
+    required_in_requests__ = frozenset({"amazon_order_id"})
 
     amazon_order_id: str | None = _Field(default=None, validation_alias="AmazonOrderId", serialization_alias="AmazonOrderId")
     """An Amazon-defined order identifier, in 3-7-7 format.
@@ -1535,6 +1561,8 @@ class BuyerRequestedCancel(_ResponseModel):
 class Measurement(_ResponseModel):
     """Measurement information for an order item."""
 
+    required_in_requests__ = frozenset({"unit", "value"})
+
     unit: _OpenEnum[MeasurementUnit] | None = _Field(default=None, validation_alias="Unit", serialization_alias="Unit")
     """The unit of measure.
 
@@ -1569,6 +1597,8 @@ class SubstitutionOption(_ResponseModel):
 
 class SubstitutionPreferences(_ResponseModel):
     """Substitution preferences for an order item."""
+
+    required_in_requests__ = frozenset({"substitution_type"})
 
     substitution_type: _OpenEnum[SubstitutionPreferencesSubstitutionType] | None = _Field(
         default=None, validation_alias="SubstitutionType", serialization_alias="SubstitutionType"
@@ -1615,6 +1645,8 @@ class AmazonPrograms(_ResponseModel):
        customers. You also receive protection from late deliveries, a discount on expedited shipping rates, and cash back when you ship.
     """
 
+    required_in_requests__ = frozenset({"programs"})
+
     programs: list[str] | None = _Field(default=None, validation_alias="Programs", serialization_alias="Programs")
     """A list of the programs that Amazon associates with the order item.
 
@@ -1626,6 +1658,8 @@ class AmazonPrograms(_ResponseModel):
 
 class OrderItem(_ResponseModel):
     """A single order item."""
+
+    required_in_requests__ = frozenset({"asin", "order_item_id", "quantity_ordered"})
 
     asin: str | None = _Field(default=None, validation_alias="ASIN", serialization_alias="ASIN")
     """The item's Amazon Standard Identification Number (ASIN).
@@ -1808,6 +1842,8 @@ class OrderItem(_ResponseModel):
 class OrderItemsList(_ResponseModel):
     """The order items list along with the order ID."""
 
+    required_in_requests__ = frozenset({"amazon_order_id", "order_items"})
+
     order_items: list[OrderItem] | None = _Field(default=None, validation_alias="OrderItems", serialization_alias="OrderItems")
     """A list of order items.
 
@@ -1836,6 +1872,8 @@ class GetOrderItemsResponse(_ResponseModel):
 
 class OrderItemBuyerInfo(_ResponseModel):
     """A single order item's buyer information."""
+
+    required_in_requests__ = frozenset({"order_item_id"})
 
     order_item_id: str | None = _Field(default=None, validation_alias="OrderItemId", serialization_alias="OrderItemId")
     """An Amazon-defined order item identifier.
@@ -1869,6 +1907,8 @@ class OrderItemBuyerInfo(_ResponseModel):
 
 class OrderItemsBuyerInfoList(_ResponseModel):
     """A single order item's buyer information list with the order ID."""
+
+    required_in_requests__ = frozenset({"amazon_order_id", "order_items"})
 
     order_items: list[OrderItemBuyerInfo] | None = _Field(default=None, validation_alias="OrderItems", serialization_alias="OrderItems")
     """A single order item's buyer information list.

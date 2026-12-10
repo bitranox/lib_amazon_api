@@ -533,6 +533,8 @@ class ListReplenishmentOrdersSortOrder(str, _Enum):
 class Address(_ResponseModel):
     """Shipping address that represents the origin or destination location."""
 
+    required_in_requests__ = frozenset({"address_line1", "country_code", "name", "state_or_region"})
+
     address_line1: str | None = _Field(default=None, validation_alias="addressLine1", serialization_alias="addressLine1")
     """First line of the address text.
 
@@ -609,6 +611,8 @@ class DestinationDetails(_ResponseModel):
 class DistributionIneligibleReason(_ResponseModel):
     """Execution errors associated with the replenishment order. This field will be populated if the order failed validation."""
 
+    required_in_requests__ = frozenset({"failure_code", "failure_reasons"})
+
     failure_code: str | None = _Field(default=None, validation_alias="failureCode", serialization_alias="failureCode")
     """Failure code details of the error.
 
@@ -627,6 +631,8 @@ class DistributionIneligibleReason(_ResponseModel):
 
 class DistributionPackageQuantity(_ResponseModel):
     """Represents a distribution package with its respective quantity."""
+
+    required_in_requests__ = frozenset({"count", "distribution_package"})
 
     count: int | None = None
     """Number of cases or pallets with the same package configuration.
@@ -686,6 +692,8 @@ class PrepDetails(_ResponseModel):
 class ProductQuantity(_ResponseModel):
     """Represents a product with the SKU details and the corresponding quantity."""
 
+    required_in_requests__ = frozenset({"quantity", "sku"})
+
     attributes: list[ProductAttribute] | None = None
     """Contains attributes for this instance of the product. For example, item color, or other attributes that distinguish the product beyond the SKU. This
     is metadata for the product and Amazon does not process this data.
@@ -726,6 +734,8 @@ class DistributionPackageContents(_ResponseModel):
 class PackageDimensions(_ResponseModel):
     """Dimensions of the package."""
 
+    required_in_requests__ = frozenset({"height", "length", "unit_of_measurement", "width"})
+
     height: float | None = None
     """Height of the package.
 
@@ -756,6 +766,8 @@ class PackageDimensions(_ResponseModel):
 class PackageVolume(_ResponseModel):
     """Represents the volume of the package with a unit of measurement."""
 
+    required_in_requests__ = frozenset({"unit_of_measurement", "volume"})
+
     unit_of_measurement: _OpenEnum[VolumeUnitOfMeasurement] | None = _Field(
         default=None, validation_alias="unitOfMeasurement", serialization_alias="unitOfMeasurement"
     )
@@ -773,6 +785,8 @@ class PackageVolume(_ResponseModel):
 
 class PackageWeight(_ResponseModel):
     """Represents the weight of the package with a unit of measurement."""
+
+    required_in_requests__ = frozenset({"unit_of_measurement", "weight"})
 
     unit_of_measurement: _OpenEnum[WeightUnitOfMeasurement] | None = _Field(
         default=None, validation_alias="unitOfMeasurement", serialization_alias="unitOfMeasurement"
@@ -792,6 +806,8 @@ class PackageWeight(_ResponseModel):
 class MeasurementData(_ResponseModel):
     """Package weight and dimension."""
 
+    required_in_requests__ = frozenset({"weight"})
+
     dimensions: PackageDimensions | None = None
     """Dimensions of the package. Dimensions are required when creating an inbound or outbound order."""
 
@@ -807,6 +823,8 @@ class MeasurementData(_ResponseModel):
 
 class DistributionPackage(_ResponseModel):
     """Represents an AWD distribution package."""
+
+    required_in_requests__ = frozenset({"contents", "measurements", "type_"})
 
     contents: DistributionPackageContents | None = None
     """The contents appropriate for the type.
@@ -830,6 +848,8 @@ class DistributionPackage(_ResponseModel):
 class DistributionProduct(_ResponseModel):
     """Represents a product with sku details and corresponding quantity"""
 
+    required_in_requests__ = frozenset({"quantity", "sku"})
+
     attributes: list[ProductAttribute] | None = None
     """Attributes for this instance of the product, i.e. already-prepped, or other
     attributes that distinguish the product beyond the SKU.
@@ -851,6 +871,8 @@ class DistributionProduct(_ResponseModel):
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
+    required_in_requests__ = frozenset({"code", "message"})
+
     code: str | None = None
     """An error code that identifies the type of error that occurred.
 
@@ -870,6 +892,8 @@ class Error(_ResponseModel):
 class ErrorList(_ResponseModel):
     """This exception is thrown when client inputs are invalid."""
 
+    required_in_requests__ = frozenset({"errors"})
+
     errors: list[Error] | None = None
     """A list of errors describing the failures.
 
@@ -879,6 +903,8 @@ class ErrorList(_ResponseModel):
 
 class OrderIneligibilityReason(_ResponseModel):
     """Represents one ineligibility reason for the order (there can be multiple reasons)."""
+
+    required_in_requests__ = frozenset({"code", "description"})
 
     code: str | None = None
     """Code for the order ineligibility.
@@ -896,6 +922,8 @@ class OrderIneligibilityReason(_ResponseModel):
 class SkuIneligibilityReason(_ResponseModel):
     """Represents the ineligibility reason for one SKU."""
 
+    required_in_requests__ = frozenset({"code", "description"})
+
     code: str | None = None
     """Code for the SKU ineligibility.
 
@@ -911,6 +939,8 @@ class SkuIneligibilityReason(_ResponseModel):
 
 class SkuEligibility(_ResponseModel):
     """Represents eligibility of one SKU."""
+
+    required_in_requests__ = frozenset({"package_quantity", "status"})
 
     ineligibility_reasons: list[SkuIneligibilityReason] | None = _Field(
         default=None, validation_alias="ineligibilityReasons", serialization_alias="ineligibilityReasons"
@@ -932,6 +962,8 @@ class SkuEligibility(_ResponseModel):
 
 class InboundEligibility(_ResponseModel):
     """Represents the eligibility status of the inbound packages."""
+
+    required_in_requests__ = frozenset({"packages_to_inbound", "previewed_at", "status"})
 
     ineligibility_reasons: list[OrderIneligibilityReason] | None = _Field(
         default=None, validation_alias="ineligibilityReasons", serialization_alias="ineligibilityReasons"
@@ -969,6 +1001,8 @@ class InboundPreferences(_ResponseModel):
 
 class InboundOrder(_ResponseModel):
     """Represents an AWD inbound order."""
+
+    required_in_requests__ = frozenset({"created_at", "order_id", "order_status", "origin_address", "packages_to_inbound"})
 
     created_at: _dt.datetime | None = _Field(default=None, validation_alias="createdAt", serialization_alias="createdAt")
     """Date when this order was created.
@@ -1034,6 +1068,8 @@ class InboundOrderCreationData(_RequestModel):
 class InboundOrderReference(_ResponseModel):
     """A response that contains the reference identifiers for the newly created or updated inbound order. Consists of an order ID and version."""
 
+    required_in_requests__ = frozenset({"order_id"})
+
     order_id: str | None = _Field(default=None, validation_alias="orderId", serialization_alias="orderId")
     """Order ID of the inbound order.
 
@@ -1050,6 +1086,8 @@ class InboundPackages(_RequestModel):
 
 class InventoryQuantity(_ResponseModel):
     """Quantity of inventory with an associated measurement unit context."""
+
+    required_in_requests__ = frozenset({"quantity", "unit_of_measurement"})
 
     quantity: float | None = None
     """Quantity of the respective inventory.
@@ -1069,6 +1107,8 @@ class InventoryQuantity(_ResponseModel):
 class SkuQuantity(_ResponseModel):
     """Quantity details for a SKU as part of a shipment"""
 
+    required_in_requests__ = frozenset({"expected_quantity", "sku"})
+
     expected_quantity: InventoryQuantity | None = _Field(default=None, validation_alias="expectedQuantity", serialization_alias="expectedQuantity")
     """Quantity of inventory with an associated measurement unit context.
 
@@ -1087,6 +1127,8 @@ class SkuQuantity(_ResponseModel):
 
 class InboundShipment(_ResponseModel):
     """Represents an AWD inbound shipment."""
+
+    required_in_requests__ = frozenset({"destination_address", "order_id", "origin_address", "shipment_container_quantities", "shipment_id", "shipment_status"})
 
     carrier_code: CarrierCode | None = _Field(default=None, validation_alias="carrierCode", serialization_alias="carrierCode")
     """The shipment carrier code."""
@@ -1170,6 +1212,8 @@ class InboundShipment(_ResponseModel):
 class InboundShipmentSummary(_ResponseModel):
     """Summary for an AWD inbound shipment containing the shipment ID, which can be used to retrieve the actual shipment."""
 
+    required_in_requests__ = frozenset({"order_id", "shipment_id", "shipment_status"})
+
     created_at: _dt.datetime | None = _Field(default=None, validation_alias="createdAt", serialization_alias="createdAt")
     """Timestamp when the shipment was created."""
 
@@ -1230,6 +1274,8 @@ class InventoryDetails(_ResponseModel):
 class InventorySummary(_ResponseModel):
     """Summary of inventory per SKU."""
 
+    required_in_requests__ = frozenset({"sku"})
+
     expiration_details: list[ExpirationDetails] | None = _Field(default=None, validation_alias="expirationDetails", serialization_alias="expirationDetails")
     """The expiration details of the inventory. This object will only appear if the `details` parameter in the request is set to `SHOW`."""
 
@@ -1252,6 +1298,8 @@ class InventorySummary(_ResponseModel):
 class InventoryListing(_ResponseModel):
     """AWD inventory payload."""
 
+    required_in_requests__ = frozenset({"inventory"})
+
     inventory: list[InventorySummary] | None = None
     """List of inventory summaries.
 
@@ -1267,6 +1315,8 @@ class InventoryListing(_ResponseModel):
 
 class OrderAttribute(_ResponseModel):
     """Consists of the order preference and corresponding preference value."""
+
+    required_in_requests__ = frozenset({"order_preference", "order_preference_value"})
 
     order_preference: _OpenEnum[OrderPreference] | None = _Field(default=None, validation_alias="orderPreference", serialization_alias="orderPreference")
     """Preference for the distribution order.
@@ -1286,6 +1336,8 @@ class OrderAttribute(_ResponseModel):
 class OutboundExecutionError(_ResponseModel):
     """Execution errors associated with the outbound order. This field will be populated if the order failed validation."""
 
+    required_in_requests__ = frozenset({"failure_code", "failure_reasons"})
+
     failure_code: str | None = _Field(default=None, validation_alias="failureCode", serialization_alias="failureCode")
     """Failure code details for the error.
 
@@ -1304,6 +1356,8 @@ class OutboundExecutionError(_ResponseModel):
 
 class OutboundShipment(_ResponseModel):
     """Represents an AWD outbound shipment."""
+
+    required_in_requests__ = frozenset({"destination_address", "order_id", "origin_address", "shipment_id", "shipment_status"})
 
     created_at: _dt.datetime | None = _Field(default=None, validation_alias="createdAt", serialization_alias="createdAt")
     """Timestamp when the shipment was created."""
@@ -1354,6 +1408,8 @@ class OutboundShipment(_ResponseModel):
 
 class OutboundOrder(_ResponseModel):
     """Represents an AWD outbound order."""
+
+    required_in_requests__ = frozenset({"order_id", "order_status", "outbound_shipments"})
 
     confirmed_on: _dt.datetime | None = _Field(default=None, validation_alias="confirmedOn", serialization_alias="confirmedOn")
     """Date on which this outbound order was confirmed."""
@@ -1448,6 +1504,8 @@ class OutboundOrderCreationData(_RequestModel):
 class OutboundOrderReference(_ResponseModel):
     """A response that contains the reference identifier for the newly created or updated outbound order. This includes an order ID."""
 
+    required_in_requests__ = frozenset({"order_id"})
+
     order_id: str | None = _Field(default=None, validation_alias="orderId", serialization_alias="orderId")
     """outbound order ID.
 
@@ -1459,6 +1517,8 @@ class OutboundShipmentSummary(_ResponseModel):
     """Summary of an AWD inbound shipment containing the shipment ID which can be used to
     fetch the actual shipment
     """
+
+    required_in_requests__ = frozenset({"order_id", "shipment_id", "shipment_status"})
 
     created_at: _dt.datetime | None = _Field(default=None, validation_alias="createdAt", serialization_alias="createdAt")
     """Timestamp denoting when the shipment was created"""
@@ -1487,6 +1547,8 @@ class OutboundShipmentSummary(_ResponseModel):
 
 class ReplenishmentOrder(_ResponseModel):
     """Represents an AWD replenishment order."""
+
+    required_in_requests__ = frozenset({"order_id", "outbound_shipments", "status"})
 
     confirmed_on: _dt.datetime | None = _Field(default=None, validation_alias="confirmedOn", serialization_alias="confirmedOn")
     """Date on which this replenishment order was confirmed."""
@@ -1569,6 +1631,8 @@ class ReplenishmentOrderListing(_ResponseModel):
 class ReplenishmentOrderReference(_ResponseModel):
     """Response containing the reference identifier for the newly created/updated replenishment order consisting of the order ID."""
 
+    required_in_requests__ = frozenset({"order_id"})
+
     order_id: str | None = _Field(default=None, validation_alias="orderId", serialization_alias="orderId")
     """Order ID of the Replenishment order.
 
@@ -1578,6 +1642,8 @@ class ReplenishmentOrderReference(_ResponseModel):
 
 class ShipmentLabelPageTypes(_ResponseModel):
     """Shipment label page types."""
+
+    required_in_requests__ = frozenset({"label_status"})
 
     label_status: _OpenEnum[LabelStatus] | None = _Field(default=None, validation_alias="labelStatus", serialization_alias="labelStatus")
     """Status of label page types.
@@ -1591,6 +1657,8 @@ class ShipmentLabelPageTypes(_ResponseModel):
 
 class ShipmentLabels(_ResponseModel):
     """Shipment labels."""
+
+    required_in_requests__ = frozenset({"label_status"})
 
     label_download_url: str | None = _Field(default=None, validation_alias="labelDownloadURL", serialization_alias="labelDownloadURL")
     """The URL to download shipment labels. The URL is active for 600 seconds from generation."""

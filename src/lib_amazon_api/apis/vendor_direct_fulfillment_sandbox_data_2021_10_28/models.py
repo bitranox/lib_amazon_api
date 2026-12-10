@@ -82,6 +82,8 @@ class TransactionReference(_ResponseModel):
 class TestOrder(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
+    required_in_requests__ = frozenset({"order_id"})
+
     order_id: str | None = _Field(default=None, validation_alias="orderId", serialization_alias="orderId")
     """An error code that identifies the type of error that occurred.
 
@@ -91,6 +93,8 @@ class TestOrder(_ResponseModel):
 
 class Scenario(_ResponseModel):
     """A scenario test case response returned when the request is successful."""
+
+    required_in_requests__ = frozenset({"orders", "scenario_id"})
 
     scenario_id: str | None = _Field(default=None, validation_alias="scenarioId", serialization_alias="scenarioId")
     """An identifier that identifies the type of scenario that user can use for testing.
@@ -114,6 +118,8 @@ class TestCaseData(_ResponseModel):
 
 class Transaction(_ResponseModel):
     """The transaction details including the status. If the transaction was successful, also includes the requested test order data."""
+
+    required_in_requests__ = frozenset({"status", "transaction_id"})
 
     transaction_id: str | None = _Field(default=None, validation_alias="transactionId", serialization_alias="transactionId")
     """The unique identifier returned in the response to the generateOrderScenarios request.
@@ -141,6 +147,8 @@ class TransactionStatus(_ResponseModel):
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
+    required_in_requests__ = frozenset({"code", "message"})
+
     code: str | None = None
     """An error code that identifies the type of error that occurred.
 
@@ -159,6 +167,8 @@ class Error(_ResponseModel):
 
 class ErrorList(_ResponseModel):
     """A list of error responses returned when a request is unsuccessful."""
+
+    required_in_requests__ = frozenset({"errors"})
 
     errors: list[Error] | None = None
     """An array of individual error objects containing error details.

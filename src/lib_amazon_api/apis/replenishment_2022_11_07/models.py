@@ -267,6 +267,8 @@ class TimeInterval(_ResponseModel):
     * For the `getSellingPartnerMetrics` operation with DAY aggregation frequency, the time interval cannot exceed 31 days.
     """
 
+    required_in_requests__ = frozenset({"end_date", "start_date"})
+
     start_date: _dt.datetime | None = _Field(default=None, validation_alias="startDate", serialization_alias="startDate")
     """When this object is used as a request parameter, the specified `startDate` is adjusted based on the aggregation frequency.
 
@@ -1000,6 +1002,8 @@ class ListOffersResponse(_ResponseModel):
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
+    required_in_requests__ = frozenset({"code", "message"})
+
     code: str | None = None
     """An error code that identifies the type of error that occurred.
 
@@ -1018,6 +1022,8 @@ class Error(_ResponseModel):
 
 class ErrorList(_ResponseModel):
     """A list of error responses returned when a request is unsuccessful."""
+
+    required_in_requests__ = frozenset({"errors"})
 
     errors: list[Error] | None = None
     """A list of error responses returned when a request is unsuccessful.

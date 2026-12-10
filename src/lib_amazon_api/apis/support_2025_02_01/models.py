@@ -147,6 +147,8 @@ class ListCasesRequest(_RequestModel):
 class PhoneNumber(_ResponseModel):
     """The selling partner's phone number."""
 
+    required_in_requests__ = frozenset({"country_code", "number"})
+
     country_code: str | None = _Field(default=None, validation_alias="countryCode", serialization_alias="countryCode")
     """The ISO 3166-1 two-digit country code for the calling country.
 
@@ -166,6 +168,8 @@ class PhoneNumber(_ResponseModel):
 class CallbackTiming(_ResponseModel):
     """The time window for an appointment callback"""
 
+    required_in_requests__ = frozenset({"earliest_callback_time", "latest_callback_time"})
+
     earliest_callback_time: _dt.datetime | None = _Field(default=None, validation_alias="earliestCallbackTime", serialization_alias="earliestCallbackTime")
     """The earliest time at which to call the selling partner.
 
@@ -181,6 +185,8 @@ class CallbackTiming(_ResponseModel):
 
 class Appointment(_ResponseModel):
     """An appointment for a contact at a future date."""
+
+    required_in_requests__ = frozenset({"appointment_id", "callback_timing", "phone_number", "status"})
 
     appointment_id: str | None = _Field(default=None, validation_alias="appointmentId", serialization_alias="appointmentId")
     """The unique identifier for the scheduled appointment.
@@ -212,6 +218,8 @@ class Appointment(_ResponseModel):
 
 class Case(_ResponseModel):
     """The support case."""
+
+    required_in_requests__ = frozenset({"case_id", "cc_emails", "created_date", "last_updated_date", "primary_email", "status", "subject"})
 
     case_id: str | None = _Field(default=None, validation_alias="caseId", serialization_alias="caseId")
     """A globally unique identifier for the case
@@ -266,6 +274,8 @@ class Case(_ResponseModel):
 class ListCasesResult(_ResponseModel):
     """A list of support cases."""
 
+    required_in_requests__ = frozenset({"cases"})
+
     next_token: str | None = _Field(default=None, validation_alias="nextToken", serialization_alias="nextToken")
     """A token to retrieve the next page of results. The response includes `nextToken` when the number of results exceeds the specified `maxResults` value.
     To get the next page of results, call the operation with this token and include the same arguments as the call that produced the token. To get a
@@ -281,6 +291,8 @@ class ListCasesResult(_ResponseModel):
 
 class Participant(_ResponseModel):
     """A participant for a single-directional communication between a selling partner and Amazon support."""
+
+    required_in_requests__ = frozenset({"display_name", "role"})
 
     display_name: str | None = _Field(default=None, validation_alias="displayName", serialization_alias="displayName")
     """The human-readable name of the participant.
@@ -298,6 +310,8 @@ class Participant(_ResponseModel):
 class Attachment(_ResponseModel):
     """A file attachment."""
 
+    required_in_requests__ = frozenset({"name"})
+
     name: str | None = None
     """The name of the attachment.
 
@@ -312,6 +326,8 @@ class Attachment(_ResponseModel):
 
 class EmailContent(_ResponseModel):
     """The content of an email contact."""
+
+    required_in_requests__ = frozenset({"message", "sender"})
 
     sender: Participant | None = None
     """The entity who sent the contact.
@@ -339,6 +355,8 @@ class PhoneContent(_ResponseModel):
 class ChatEvent(_ResponseModel):
     """A single event from a chat contact."""
 
+    required_in_requests__ = frozenset({"timestamp", "type_"})
+
     timestamp: _dt.datetime | None = None
     """The time at which the event occurred.
 
@@ -364,6 +382,8 @@ class ChatEvent(_ResponseModel):
 class ChatContent(_ResponseModel):
     """The content for a chat contact."""
 
+    required_in_requests__ = frozenset({"events", "transcript"})
+
     events: list[ChatEvent] | None = None
     """A list of events that make up the chat contact. Not all chat contacts are broken into chat events, and it is recommended to fallback on the
     `transcript` when `events` is empty.
@@ -380,6 +400,8 @@ class ChatContent(_ResponseModel):
 
 class Contact(_ResponseModel):
     """A contact."""
+
+    required_in_requests__ = frozenset({"channel", "contact_id", "created_date"})
 
     contact_id: str | None = _Field(default=None, validation_alias="contactId", serialization_alias="contactId")
     """A unique identifier for the contact
@@ -412,6 +434,8 @@ class Contact(_ResponseModel):
 class ListContactsResult(_ResponseModel):
     """A list of contacts."""
 
+    required_in_requests__ = frozenset({"contacts"})
+
     next_token: str | None = _Field(default=None, validation_alias="nextToken", serialization_alias="nextToken")
     """A token to retrieve the next page of results. The response includes `nextToken` when the number of results exceeds the specified `pageSize` value.
     To get the next page of results, call the operation with this token and include the same arguments as the call that produced the token. To get a
@@ -427,6 +451,8 @@ class ListContactsResult(_ResponseModel):
 
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
+
+    required_in_requests__ = frozenset({"code", "message"})
 
     code: str | None = None
     """An error code that identifies the type of error that occurred.
@@ -446,6 +472,8 @@ class Error(_ResponseModel):
 
 class ErrorList(_ResponseModel):
     """A list of error responses returned when a request is unsuccessful."""
+
+    required_in_requests__ = frozenset({"errors"})
 
     errors: list[Error] | None = None
     """array of errors

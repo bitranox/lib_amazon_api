@@ -55,6 +55,8 @@ __all__ = [
 class BrowseNodeResponse(_ResponseModel):
     """The response for the `getItemBrowseNode` operation."""
 
+    required_in_requests__ = frozenset({"browse_node_id", "display_name"})
+
     browse_node_id: str | None = _Field(default=None, validation_alias="browseNodeId", serialization_alias="browseNodeId")
     """A browse node id is the unique identifier of a given browse node. A browse node is a location in a browse tree that is used for navigation, product
     classification, and website content.
@@ -71,6 +73,8 @@ class BrowseNodeResponse(_ResponseModel):
 
 class DateRange(_ResponseModel):
     """A date range."""
+
+    required_in_requests__ = frozenset({"end_date", "start_date"})
 
     start_date: _dt.datetime | None = _Field(default=None, validation_alias="startDate", serialization_alias="startDate")
     """The start date of the date range in ISO-8601 date/time format.
@@ -103,6 +107,8 @@ class ItemReviewTopicMetrics(_ResponseModel):
 class BrowseNodeOccurrence(_ResponseModel):
     """The browse node review trend occurrence metrics."""
 
+    required_in_requests__ = frozenset({"all_products"})
+
     all_products: float | None = _Field(default=None, validation_alias="allProducts", serialization_alias="allProducts")
     """The percentage of reviews of products in the browse node that mention a topic.
 
@@ -112,6 +118,8 @@ class BrowseNodeOccurrence(_ResponseModel):
 
 class BrowseNodeStarRatingImpact(_ResponseModel):
     """The effects of a topic on a browse node's star rating."""
+
+    required_in_requests__ = frozenset({"all_products"})
 
     all_products: float | None = _Field(default=None, validation_alias="allProducts", serialization_alias="allProducts")
     """The effect of the topic on the star rating for all products in this browse node. This value can be positive or negative.
@@ -136,6 +144,8 @@ class ItemReviewBrowseNodeMetrics(_ResponseModel):
 
 class ChildAsinMentionMetrics(_ResponseModel):
     """The child ASIN review topic mention metrics."""
+
+    required_in_requests__ = frozenset({"asin", "number_of_mentions"})
 
     asin: str | None = None
     """The child ASIN of the requested item.
@@ -167,6 +177,8 @@ class ChildAsinMetrics(_ResponseModel):
 class ItemReviewSubtopicMetrics(_ResponseModel):
     """The item review subtopic metrics."""
 
+    required_in_requests__ = frozenset({"number_of_mentions", "occurrence_percentage"})
+
     number_of_mentions: int | None = _Field(default=None, validation_alias="numberOfMentions", serialization_alias="numberOfMentions")
     """The number of times that reviews mention the subtopic.
 
@@ -182,6 +194,8 @@ class ItemReviewSubtopicMetrics(_ResponseModel):
 
 class ItemReviewSubtopic(_ResponseModel):
     """Details of the subtopic for an item review topic."""
+
+    required_in_requests__ = frozenset({"metrics", "subtopic"})
 
     subtopic: str | None = None
     """The name of the subtopic.
@@ -201,6 +215,8 @@ class ItemReviewSubtopic(_ResponseModel):
 
 class ItemReviewTopic(_ResponseModel):
     """Details of item review topic."""
+
+    required_in_requests__ = frozenset({"asin_metrics", "topic"})
 
     topic: str | None = None
     """The name of the item review topic.
@@ -257,6 +273,8 @@ class ItemReviewTopics(_ResponseModel):
 class ItemReviewTopicsResponse(_ResponseModel):
     """The response for the `getItemReviewTopics` operation."""
 
+    required_in_requests__ = frozenset({"asin", "country_code", "date_range", "item_name", "marketplace_id", "topics"})
+
     asin: str | None = None
     """The requested ASIN. The Amazon Standard Identification Number (ASIN) is the unique identifier of a product within a marketplace.
 
@@ -297,6 +315,8 @@ class ItemReviewTopicsResponse(_ResponseModel):
 class BrowseNodeReviewSubtopicMetrics(_ResponseModel):
     """The browse node review subtopic metrics."""
 
+    required_in_requests__ = frozenset({"occurrence_percentage"})
+
     occurrence_percentage: float | None = _Field(default=None, validation_alias="occurrencePercentage", serialization_alias="occurrencePercentage")
     """The percentage of reviews that mention the subtopic.
 
@@ -306,6 +326,8 @@ class BrowseNodeReviewSubtopicMetrics(_ResponseModel):
 
 class BrowseNodeAllOccurrence(_ResponseModel):
     """The browse node review occurrence metrics."""
+
+    required_in_requests__ = frozenset({"all_products", "top_twenty_five_percent_products"})
 
     top_twenty_five_percent_products: float | None = _Field(
         default=None, validation_alias="topTwentyFivePercentProducts", serialization_alias="topTwentyFivePercentProducts"
@@ -324,6 +346,8 @@ class BrowseNodeAllOccurrence(_ResponseModel):
 
 class BrowseNodeAllStarRatingImpact(_ResponseModel):
     """The effects of a topic on the star ratings in a browse node."""
+
+    required_in_requests__ = frozenset({"all_products", "top_twenty_five_percent_products"})
 
     top_twenty_five_percent_products: float | None = _Field(
         default=None, validation_alias="topTwentyFivePercentProducts", serialization_alias="topTwentyFivePercentProducts"
@@ -355,6 +379,8 @@ class BrowseNodeReviewTopicMetrics(_ResponseModel):
 class BrowseNodeSubtopic(_ResponseModel):
     """The browse node review subtopic."""
 
+    required_in_requests__ = frozenset({"metrics", "subtopic"})
+
     subtopic: str | None = None
     """The name of the browse node review subtopic.
 
@@ -373,6 +399,8 @@ class BrowseNodeSubtopic(_ResponseModel):
 
 class BrowseNodeReviewTopic(_ResponseModel):
     """The browse node review topic."""
+
+    required_in_requests__ = frozenset({"browse_node_metrics", "topic"})
 
     topic: str | None = None
     """The name browse node review topic.
@@ -420,6 +448,8 @@ class BrowseNodeReviewTopics(_ResponseModel):
 class BrowseNodeReviewTopicsResponse(_ResponseModel):
     """The response for the `getBrowseNodeReviewTopics` operation."""
 
+    required_in_requests__ = frozenset({"browse_node_id", "country_code", "date_range", "display_name", "marketplace_id", "topics"})
+
     browse_node_id: str | None = _Field(default=None, validation_alias="browseNodeId", serialization_alias="browseNodeId")
     """The requested browse node id. A browse node id is the unique identifier of a given browse node.
 
@@ -460,6 +490,8 @@ class BrowseNodeReviewTopicsResponse(_ResponseModel):
 class ReviewTrendMetrics(_ResponseModel):
     """The item review trend metrics."""
 
+    required_in_requests__ = frozenset({"occurrence_percentage"})
+
     occurrence_percentage: float | None = _Field(default=None, validation_alias="occurrencePercentage", serialization_alias="occurrencePercentage")
     """The percentage of reviews that mention the topic.
 
@@ -469,6 +501,8 @@ class ReviewTrendMetrics(_ResponseModel):
 
 class BrowseNodeTrendMetrics(_ResponseModel):
     """A single browse node review or return trend metric."""
+
+    required_in_requests__ = frozenset({"occurrence_percentage"})
 
     occurrence_percentage: BrowseNodeOccurrence | None = _Field(
         default=None, validation_alias="occurrencePercentage", serialization_alias="occurrencePercentage"
@@ -481,6 +515,8 @@ class BrowseNodeTrendMetrics(_ResponseModel):
 
 class ItemReviewTrendPoint(_ResponseModel):
     """The review metrics for a certain month."""
+
+    required_in_requests__ = frozenset({"asin_metrics", "date_range"})
 
     date_range: DateRange | None = _Field(default=None, validation_alias="dateRange", serialization_alias="dateRange")
     """The date range of the item review trend metric.
@@ -503,6 +539,8 @@ class ItemReviewTrendPoint(_ResponseModel):
 
 class ItemReviewTrend(_ResponseModel):
     """The trend of review topic metrics for the requested item."""
+
+    required_in_requests__ = frozenset({"topic", "trend_metrics"})
 
     topic: str | None = None
     """The name of the item review topic.
@@ -537,6 +575,8 @@ class ItemReviewTrends(_ResponseModel):
 
 class ItemReviewTrendsResponse(_ResponseModel):
     """The response for the `getItemReviewTrends` operation."""
+
+    required_in_requests__ = frozenset({"asin", "country_code", "date_range", "item_name", "marketplace_id", "review_trends"})
 
     asin: str | None = None
     """The requested ASIN. The Amazon Standard Identification Number (ASIN) is the unique identifier of a product within a marketplace.
@@ -578,6 +618,8 @@ class ItemReviewTrendsResponse(_ResponseModel):
 class BrowseNodeReviewTrendMetrics(_ResponseModel):
     """The browse node review topic metrics."""
 
+    required_in_requests__ = frozenset({"occurrence_percentage"})
+
     occurrence_percentage: BrowseNodeAllOccurrence | None = _Field(
         default=None, validation_alias="occurrencePercentage", serialization_alias="occurrencePercentage"
     )
@@ -589,6 +631,8 @@ class BrowseNodeReviewTrendMetrics(_ResponseModel):
 
 class BrowseNodeReviewTrendPoint(_ResponseModel):
     """The browse node's review metrics for a certain month."""
+
+    required_in_requests__ = frozenset({"browse_node_metrics", "date_range"})
 
     date_range: DateRange | None = _Field(default=None, validation_alias="dateRange", serialization_alias="dateRange")
     """The date range of the browse node review trend metric.
@@ -607,6 +651,8 @@ class BrowseNodeReviewTrendPoint(_ResponseModel):
 
 class BrowseNodeReviewTrend(_ResponseModel):
     """The trend of review topic metrics for all items in the requested browse node."""
+
+    required_in_requests__ = frozenset({"topic", "trend_metrics"})
 
     topic: str | None = None
     """The name of the topic.
@@ -641,6 +687,8 @@ class BrowseNodeReviewTrends(_ResponseModel):
 
 class BrowseNodeReviewTrendsResponse(_ResponseModel):
     """The response for the `getBrowseNodeReviewTrends` operation."""
+
+    required_in_requests__ = frozenset({"browse_node_id", "country_code", "date_range", "display_name", "marketplace_id", "review_trends"})
 
     browse_node_id: str | None = _Field(default=None, validation_alias="browseNodeId", serialization_alias="browseNodeId")
     """The requested browse node id. A browse node id is the unique identifier of a given browse node.
@@ -682,6 +730,8 @@ class BrowseNodeReviewTrendsResponse(_ResponseModel):
 class BrowseNodeReturnTopics(_ResponseModel):
     """Topics from returns for all items in a browse node."""
 
+    required_in_requests__ = frozenset({"browse_node_metrics", "topic"})
+
     topic: str | None = None
     """The name of the return feedback topic .
 
@@ -697,6 +747,8 @@ class BrowseNodeReturnTopics(_ResponseModel):
 
 class BrowseNodeReturnTopicsResponse(_ResponseModel):
     """The response for the `getBrowseNodeReturnTopics` operation."""
+
+    required_in_requests__ = frozenset({"browse_node_id", "country_code", "date_range", "display_name", "marketplace_id", "topics"})
 
     browse_node_id: str | None = _Field(default=None, validation_alias="browseNodeId", serialization_alias="browseNodeId")
     """The requested browse node id. A browse node id is the unique identifier of a given browse node.
@@ -738,6 +790,8 @@ class BrowseNodeReturnTopicsResponse(_ResponseModel):
 class BrowseNodeReturnTrendPoint(_ResponseModel):
     """The return metrics for a certain month."""
 
+    required_in_requests__ = frozenset({"browse_node_metrics", "date_range"})
+
     date_range: DateRange | None = _Field(default=None, validation_alias="dateRange", serialization_alias="dateRange")
     """The range of dates during which the returns were made.
 
@@ -754,6 +808,8 @@ class BrowseNodeReturnTrendPoint(_ResponseModel):
 class BrowseNodeReturnTrend(_ResponseModel):
     """The trend of return topic metrics for all items in the requested browse node."""
 
+    required_in_requests__ = frozenset({"topic", "trend_metrics"})
+
     topic: str | None = None
     """The name of the topic.
 
@@ -769,6 +825,8 @@ class BrowseNodeReturnTrend(_ResponseModel):
 
 class BrowseNodeReturnTrendsResponse(_ResponseModel):
     """The response for the `getBrowseNodeReturnTrends` operation."""
+
+    required_in_requests__ = frozenset({"browse_node_id", "country_code", "date_range", "display_name", "marketplace_id", "return_trends"})
 
     browse_node_id: str | None = _Field(default=None, validation_alias="browseNodeId", serialization_alias="browseNodeId")
     """The requested browse node id. A browse node id is the unique identifier of a given browse node.
@@ -810,6 +868,8 @@ class BrowseNodeReturnTrendsResponse(_ResponseModel):
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
+    required_in_requests__ = frozenset({"code", "message"})
+
     code: str | None = None
     """An error code that identifies the type of error that occurred.
 
@@ -828,6 +888,8 @@ class Error(_ResponseModel):
 
 class ErrorList(_ResponseModel):
     """A list of error responses returned when a request is unsuccessful."""
+
+    required_in_requests__ = frozenset({"errors"})
 
     errors: list[Error] | None = None
     """List of errors.

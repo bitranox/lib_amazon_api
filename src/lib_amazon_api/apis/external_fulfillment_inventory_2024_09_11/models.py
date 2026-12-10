@@ -55,6 +55,8 @@ class HttpMethod(str, _Enum):
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
+    required_in_requests__ = frozenset({"code", "message"})
+
     code: str | None = None
     """An error code that identifies the type of error that occurred.
 
@@ -73,6 +75,8 @@ class Error(_ResponseModel):
 
 class ErrorList(_ResponseModel):
     """An object containing a list of error responses returned when a request is unsuccessful."""
+
+    required_in_requests__ = frozenset({"errors"})
 
     errors: list[Error] | None = None
     """A list of error responses returned when a request is unsuccessful.
@@ -181,6 +185,8 @@ class InventoryResponseBody(_ResponseModel):
 
 class InventoryResponse(_ResponseModel):
     """A response to an individual inventory request."""
+
+    required_in_requests__ = frozenset({"body", "status"})
 
     status: HttpStatusLine | None = None
     """The HTTP status code associated with the response.

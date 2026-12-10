@@ -33,6 +33,8 @@ class TransactionStatusInline(str, _Enum):
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
+    required_in_requests__ = frozenset({"code", "message"})
+
     code: str | None = None
     """An error code that identifies the type of error that occurred.
 
@@ -52,6 +54,8 @@ class Error(_ResponseModel):
 class ErrorList(_ResponseModel):
     """A list of error responses returned when a request is unsuccessful."""
 
+    required_in_requests__ = frozenset({"errors"})
+
     errors: list[Error] | None = None
     """An array of individual error objects containing error details.
 
@@ -61,6 +65,8 @@ class ErrorList(_ResponseModel):
 
 class Transaction(_ResponseModel):
     """The transaction status details."""
+
+    required_in_requests__ = frozenset({"status", "transaction_id"})
 
     transaction_id: str | None = _Field(default=None, validation_alias="transactionId", serialization_alias="transactionId")
     """The unique identifier sent in the 'transactionId' field in response to the post request of a specific transaction.

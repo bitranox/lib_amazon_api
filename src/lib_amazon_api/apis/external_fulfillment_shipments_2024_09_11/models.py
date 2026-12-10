@@ -658,6 +658,8 @@ class GenerateShipLabelsOperation(str, _Enum):
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
+    required_in_requests__ = frozenset({"code", "message"})
+
     code: str | None = None
     """An error code that identifies the type of error that occurred.
 
@@ -677,6 +679,8 @@ class Error(_ResponseModel):
 class ErrorList(_ResponseModel):
     """An object containing a list of error responses returned when a request is unsuccessful."""
 
+    required_in_requests__ = frozenset({"errors"})
+
     errors: list[Error] | None = None
     """A list of error responses returned when a request is unsuccessful.
 
@@ -686,6 +690,8 @@ class ErrorList(_ResponseModel):
 
 class Geocodes(_ResponseModel):
     """Geographic coordinates."""
+
+    required_in_requests__ = frozenset({"latitude", "longitude"})
 
     latitude: float | None = None
     """The latitude coordinate.
@@ -705,6 +711,8 @@ class Geocodes(_ResponseModel):
 
 class Address(_ResponseModel):
     """The address."""
+
+    required_in_requests__ = frozenset({"postal_code"})
 
     name: str | None = None
     """The name of the person, business or institution at that address."""
@@ -758,6 +766,8 @@ class Address(_ResponseModel):
 class Distance(_ResponseModel):
     """A distance measurement."""
 
+    required_in_requests__ = frozenset({"distance_unit", "value"})
+
     value: float | None = None
     """The numerical value of the distance.
 
@@ -787,6 +797,8 @@ class HandoverLocation(_ResponseModel):
 class Amount(_ResponseModel):
     """An amount of money, including units in the form of currency."""
 
+    required_in_requests__ = frozenset({"currency_code", "value"})
+
     value: float | None = None
     """The amount of money.
 
@@ -802,6 +814,8 @@ class Amount(_ResponseModel):
 
 class Dimension(_ResponseModel):
     """A dimension of a package."""
+
+    required_in_requests__ = frozenset({"dimension_unit", "value"})
 
     value: float | None = None
     """The numerical value of the dimension. Must be a positive value.
@@ -819,6 +833,8 @@ class Dimension(_ResponseModel):
 class Weight(_ResponseModel):
     """The weight of a package."""
 
+    required_in_requests__ = frozenset({"value", "weight_unit"})
+
     value: float | None = None
     """The numerical value of the weight. Must be a positive value.
 
@@ -834,6 +850,8 @@ class Weight(_ResponseModel):
 
 class ChargeBreakup(_ResponseModel):
     """The composition of the charge."""
+
+    required_in_requests__ = frozenset({"base_amount", "discount_amount", "net_amount"})
 
     base_amount: Amount | None = _Field(default=None, validation_alias="baseAmount", serialization_alias="baseAmount")
     """The base amount charged.
@@ -857,6 +875,8 @@ class ChargeBreakup(_ResponseModel):
 class Tax(_ResponseModel):
     """Information about taxes."""
 
+    required_in_requests__ = frozenset({"charge"})
+
     type_: _OpenEnum[TaxType] | None = _Field(default=None, validation_alias="type", serialization_alias="type")
     """The type of tax."""
 
@@ -872,6 +892,8 @@ class Tax(_ResponseModel):
 
 class Charge(_ResponseModel):
     """A shipment's charge with relevant tax information."""
+
+    required_in_requests__ = frozenset({"base_charge", "charge_type", "total_charge", "total_tax"})
 
     base_charge: ChargeBreakup | None = _Field(default=None, validation_alias="baseCharge", serialization_alias="baseCharge")
     """The charge value before taxes.
@@ -904,6 +926,8 @@ class Charge(_ResponseModel):
 class MarketplaceAttributes(_ResponseModel):
     """The marketplace attributes associated with the location."""
 
+    required_in_requests__ = frozenset({"channel_name", "marketplace_id"})
+
     marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
     """The marketplace ID associated with the location. To find the ID for your marketplace, refer to [Marketplace
     IDs](https://developer-docs.amazon.com/sp-api/docs/marketplace-ids).
@@ -929,6 +953,8 @@ class MarketplaceAttributes(_ResponseModel):
 class PackageDimensions(_ResponseModel):
     """The dimensions of a package."""
 
+    required_in_requests__ = frozenset({"height", "length", "width"})
+
     length: Dimension | None = None
     """The length of the package.
 
@@ -951,6 +977,8 @@ class PackageDimensions(_ResponseModel):
 class TrackingDetails(_ResponseModel):
     """The carrier and tracking details of a package."""
 
+    required_in_requests__ = frozenset({"carrier"})
+
     tracking_id: str | None = _Field(default=None, validation_alias="trackingId", serialization_alias="trackingId")
     """The carrier-provided tracking number that customers can use to monitor the package's delivery progress."""
 
@@ -966,6 +994,8 @@ class TrackingDetails(_ResponseModel):
 
 class PackageLineItem(_ResponseModel):
     """A line item in a package."""
+
+    required_in_requests__ = frozenset({"package_line_item_id", "quantity"})
 
     package_line_item_id: str | None = _Field(default=None, validation_alias="packageLineItemId", serialization_alias="packageLineItemId")
     """The line item ID.
@@ -998,6 +1028,8 @@ class PackageLineItem(_ResponseModel):
 
 class Package(_ResponseModel):
     """A package that is created to ship one or more of a shipment's line items."""
+
+    required_in_requests__ = frozenset({"dimensions", "id_", "package_line_items", "weight"})
 
     id_: str | None = _Field(default=None, validation_alias="id", serialization_alias="id")
     """The ID of the package whose information you want to update.
@@ -1043,6 +1075,8 @@ class RecommendedPackageLineItem(_ResponseModel):
     line-item distribution within the package recommendations.
     """
 
+    required_in_requests__ = frozenset({"line_item_id"})
+
     line_item_id: str | None = _Field(default=None, validation_alias="lineItemId", serialization_alias="lineItemId")
     """An ID for a line item in an order. The line item should be present in the recommended package. This identifier has the same value as the ID of the
     line item present in the order.
@@ -1053,6 +1087,8 @@ class RecommendedPackageLineItem(_ResponseModel):
 
 class RecommendedPackage(_ResponseModel):
     """Recommendations for a package"""
+
+    required_in_requests__ = frozenset({"dimensions", "weight"})
 
     dimensions: PackageDimensions | None = None
     """The dimensions of a package.
@@ -1085,6 +1121,8 @@ class Document(_ResponseModel):
 class GiftAttributes(_ResponseModel):
     """Information about any gift wrapping that is needed for this line item."""
 
+    required_in_requests__ = frozenset({"gift_message_presence", "gift_wrap_requirement"})
+
     gift_wrap_requirement: _OpenEnum[RequirementLevel] | None = _Field(
         default=None, validation_alias="giftWrapRequirement", serialization_alias="giftWrapRequirement"
     )
@@ -1110,6 +1148,8 @@ class GiftAttributes(_ResponseModel):
 
 class Cancellation(_ResponseModel):
     """A shipment item's cancellation details."""
+
+    required_in_requests__ = frozenset({"cancellation_type", "cancelled_quantity", "cancelled_timestamp"})
 
     cancelled_quantity: int | None = _Field(default=None, validation_alias="cancelledQuantity", serialization_alias="cancelledQuantity")
     """The number of items of this particular item which have been cancelled.
@@ -1137,6 +1177,8 @@ class Cancellation(_ResponseModel):
 
 class ComplianceAttributes(_ResponseModel):
     """All necessary compliance attributes specific to the line item."""
+
+    required_in_requests__ = frozenset({"hazmat_labels_requirement", "serial_number_requirement"})
 
     hazmat_labels_requirement: _OpenEnum[RequirementLevel] | None = _Field(
         default=None, validation_alias="hazmatLabelsRequirement", serialization_alias="hazmatLabelsRequirement"
@@ -1185,6 +1227,8 @@ class CustomAttribute(_ResponseModel):
 
 class ShipmentLineItem(_ResponseModel):
     """Information about a line item in a shipment."""
+
+    required_in_requests__ = frozenset({"charges", "compliance_attributes", "merchant_sku", "number_of_units", "shipment_line_item_id"})
 
     shipment_line_item_id: str | None = _Field(default=None, validation_alias="shipmentLineItemId", serialization_alias="shipmentLineItemId")
     """An identifier for a shipment's line item. This identifier is guaranteed to be unique within the scope of its containing shipment.
@@ -1261,6 +1305,8 @@ class ShipmentLineItem(_ResponseModel):
 class OriginalLineItem(_ResponseModel):
     """A line item from the original shipment that corresponds to this shipment."""
 
+    required_in_requests__ = frozenset({"charges", "original_sku", "replacing_sku"})
+
     replacing_sku: str | None = _Field(default=None, validation_alias="replacingSku", serialization_alias="replacingSku")
     """The SKU ID for this shipment
 
@@ -1282,6 +1328,8 @@ class OriginalLineItem(_ResponseModel):
 
 class ReplacedShipmentInfo(_ResponseModel):
     """Details of the original shipment if `shipmentType` is either `REPLACEMENT` or `EXCHANGE`."""
+
+    required_in_requests__ = frozenset({"id_", "location_id", "marketplace_attributes"})
 
     id_: str | None = _Field(default=None, validation_alias="id", serialization_alias="id")
     """The original shipment's ID.
@@ -1309,6 +1357,8 @@ class ReplacedShipmentInfo(_ResponseModel):
 
 class ShipmentInfo(_ResponseModel):
     """High-level details of the shipment."""
+
+    required_in_requests__ = frozenset({"buyer_order_id", "number_of_units", "priority", "shipment_type"})
 
     shipment_type: _OpenEnum[ShipmentInfoShipmentType] | None = _Field(default=None, validation_alias="shipmentType", serialization_alias="shipmentType")
     """The type of shipment.
@@ -1387,6 +1437,8 @@ class TaxRegistrationInfo(_ResponseModel):
 class PartyIdentificationInfo(_ResponseModel):
     """Party identification details for the shipment, applicable only to direct fulfillment shipments."""
 
+    required_in_requests__ = frozenset({"party_id", "party_type"})
+
     party_id: str | None = _Field(default=None, validation_alias="partyId", serialization_alias="partyId")
     """Assigned identification for the party. For example, a warehouse code or vendor code.
 
@@ -1429,6 +1481,8 @@ class InvoiceRequirement(_ResponseModel):
 class ShipmentRequirements(_ResponseModel):
     """Whether specific capabilities are enabled or required for the shipment."""
 
+    required_in_requests__ = frozenset({"invoice", "p_slip"})
+
     p_slip: PackingSlipRequirement | None = _Field(default=None, validation_alias="pSlip", serialization_alias="pSlip")
     """Whether the packing slip must be attached to the shipment.
 
@@ -1444,6 +1498,8 @@ class ShipmentRequirements(_ResponseModel):
 
 class ShippingInfo(_ResponseModel):
     """Shipping information for the packages in a shipment."""
+
+    required_in_requests__ = frozenset({"expected_shipping_date_time_in_utc"})
 
     recommended_ship_method: str | None = _Field(default=None, validation_alias="recommendedShipMethod", serialization_alias="recommendedShipMethod")
     """The ship method recommended by the Amazon Fulfillment Network for the packages in this shipment."""
@@ -1475,6 +1531,22 @@ class ShippingInfo(_ResponseModel):
 
 class Shipment(_ResponseModel):
     """Information about a shipment."""
+
+    required_in_requests__ = frozenset(
+        {
+            "charges",
+            "creation_date_time",
+            "id_",
+            "last_updated_date_time",
+            "line_items",
+            "location_id",
+            "marketplace_attributes",
+            "shipment_info",
+            "shipment_requirements",
+            "shipping_info",
+            "status",
+        }
+    )
 
     id_: str | None = _Field(default=None, validation_alias="id", serialization_alias="id")
     """The shipment's ID.
@@ -1603,6 +1675,8 @@ class PackageDeliveryStatus(_RequestModel):
 class TimeWindow(_ResponseModel):
     """Time duration used to specify the interval of an event, such as pick up and delivery."""
 
+    required_in_requests__ = frozenset({"end_time", "start_time"})
+
     start_time: int | None = _Field(default=None, validation_alias="startTime", serialization_alias="startTime")
     """The start time of the window.
 
@@ -1621,6 +1695,8 @@ class TimeWindow(_ResponseModel):
 
 class ShippingOptions(_ResponseModel):
     """Shipping options for a single package."""
+
+    required_in_requests__ = frozenset({"ship_by", "shipping_option_id"})
 
     shipping_option_id: str | None = _Field(default=None, validation_alias="shippingOptionId", serialization_alias="shippingOptionId")
     """An identifier for the shipping option.
@@ -1691,6 +1767,8 @@ class ShipLabelsInput(_RequestModel):
 class InvoiceResponse(_ResponseModel):
     """The response of the `generateInvoice` operation."""
 
+    required_in_requests__ = frozenset({"document"})
+
     document: Document | None = None
     """The invoice.
 
@@ -1700,6 +1778,8 @@ class InvoiceResponse(_ResponseModel):
 
 class ShipLabelMetadata(_ResponseModel):
     """Metadata for a ship label document."""
+
+    required_in_requests__ = frozenset({"carrier_name", "tracking_id"})
 
     shipping_option_id: str | None = _Field(default=None, validation_alias="shippingOptionId", serialization_alias="shippingOptionId")
     """The selected slot for the ship label."""
@@ -1728,6 +1808,8 @@ class ShipLabelMetadata(_ResponseModel):
 
 class DocumentV2(_ResponseModel):
     """An [S3-Presigned URL](https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html) you can use to retrieve file contents."""
+
+    required_in_requests__ = frozenset({"url"})
 
     url: str | None = None
     """A presigned URL to fetch the ship label file using an HTTP GET request. To determine file type, use the `contentType` header of the file response.
@@ -1765,6 +1847,8 @@ class PackageShipLabel(_ResponseModel):
 
 class ShipLabelsResponse(_ResponseModel):
     """The response to the `generateShipLabels` operation."""
+
+    required_in_requests__ = frozenset({"package_ship_label_list"})
 
     package_ship_label_list: list[PackageShipLabel] | None = _Field(
         default=None, validation_alias="packageShipLabelList", serialization_alias="packageShipLabelList"

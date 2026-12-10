@@ -93,6 +93,8 @@ class AddInventoryRequest(_RequestModel):
 class Error(_ResponseModel):
     """An error response returned when the request is unsuccessful."""
 
+    required_in_requests__ = frozenset({"code"})
+
     code: str | None = None
     """An error code that identifies the type of error that occurred.
 
@@ -163,6 +165,8 @@ class ReservedQuantity(_ResponseModel):
 
 class ResearchingQuantityEntry(_ResponseModel):
     """The misplaced or warehouse damaged inventory that is actively being confirmed at our fulfillment centers."""
+
+    required_in_requests__ = frozenset({"name", "quantity"})
 
     name: _OpenEnum[ResearchingQuantityEntryName] | None = None
     """The duration of the research.
@@ -291,6 +295,8 @@ class Pagination(_ResponseModel):
 
 class GetInventorySummariesResult(_ResponseModel):
     """The payload schema for the getInventorySummaries operation."""
+
+    required_in_requests__ = frozenset({"granularity", "inventory_summaries"})
 
     granularity: Granularity | None = None
     """Describes a granularity at which inventory data can be aggregated. For example, if you use Marketplace granularity, the fulfillable quantity will

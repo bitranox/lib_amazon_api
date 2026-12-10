@@ -343,6 +343,8 @@ class ItemIdentifier(_ResponseModel):
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
+    required_in_requests__ = frozenset({"code", "message"})
+
     code: str | None = None
     """An error code that identifies the type of error that occurred.
 
@@ -365,6 +367,8 @@ class Error(_ResponseModel):
 class ErrorList(_ResponseModel):
     """A list of error responses returned when a request is unsuccessful."""
 
+    required_in_requests__ = frozenset({"errors"})
+
     errors: list[Error] | None = None
     """List of errors.
 
@@ -374,6 +378,8 @@ class ErrorList(_ResponseModel):
 
 class Currency(_ResponseModel):
     """Currency amount with ISO 4217 currency code."""
+
+    required_in_requests__ = frozenset({"amount", "currency_code"})
 
     amount: float | None = None
     """Amount value.
@@ -390,6 +396,8 @@ class Currency(_ResponseModel):
 
 class Issue(_ResponseModel):
     """Issue information with code, message, and severity."""
+
+    required_in_requests__ = frozenset({"code", "message", "severity"})
 
     code: str | None = None
     """Issue code identifier.
@@ -413,6 +421,8 @@ class Issue(_ResponseModel):
 class PromotionIssue(_ResponseModel):
     """A promotion-level validation issue."""
 
+    required_in_requests__ = frozenset({"code", "message", "severity"})
+
     code: str | None = None
     """Issue code identifier.
 
@@ -434,6 +444,8 @@ class PromotionIssue(_ResponseModel):
 
 class ItemIssue(_ResponseModel):
     """An item-level validation issue."""
+
+    required_in_requests__ = frozenset({"code", "identifier", "message", "severity"})
 
     code: str | None = None
     """Issue code identifier.
@@ -463,6 +475,8 @@ class ItemIssue(_ResponseModel):
 class Discount(_ResponseModel):
     """The discount configuration shared across benefit types."""
 
+    required_in_requests__ = frozenset({"type_"})
+
     type_: _OpenEnum[DiscountType] | None = _Field(default=None, validation_alias="type", serialization_alias="type")
     """The method used to calculate the discount amount.
 
@@ -484,6 +498,8 @@ class ItemBenefit(_ResponseModel):
     distinct benefit. For `COUPON` and `BASKET_BUILDING` promotion types, benefits are configured at the promotion level.
     """
 
+    required_in_requests__ = frozenset({"type_"})
+
     type_: _OpenEnum[ItemBenefitType] | None = _Field(default=None, validation_alias="type", serialization_alias="type")
     """The benefit type for item-level pricing.
 
@@ -504,6 +520,8 @@ class Budget(_ResponseModel):
     """Budget configuration for spending limits. For `COUPON` and `BASKET_BUILDING` promotion types, the budget is set at the promotion level and applies
     to the entire promotion. For `DEAL` and `PRICE_DISCOUNT` promotion types, the budget is set at the item level within each item in the selection.
     """
+
+    required_in_requests__ = frozenset({"type_", "value"})
 
     type_: _OpenEnum[BudgetType] | None = _Field(default=None, validation_alias="type", serialization_alias="type")
     """The budget type, either monetary or unit-based.
@@ -573,6 +591,8 @@ class SelectionDetails(_ResponseModel):
 class Selection(_ResponseModel):
     """Defines which products qualify for a benefit, allowing either specific items to be selected by ASIN or the entire catalog with optional exclusions."""
 
+    required_in_requests__ = frozenset({"type_"})
+
     selection_id: str | None = _Field(default=None, validation_alias="selectionId", serialization_alias="selectionId")
     """The unique identifier for this selection configuration. **Note:** This field is absent when `type` is `CATALOG`."""
 
@@ -610,6 +630,8 @@ class Schedule(_ResponseModel):
 class BrandSegmentDetails(_ResponseModel):
     """Additional details specific to the `BRAND` segments type."""
 
+    required_in_requests__ = frozenset({"brand_id"})
+
     brand_id: str | None = _Field(default=None, validation_alias="brandId", serialization_alias="brandId")
     """Brand identifier.
 
@@ -628,6 +650,8 @@ class CustomerSegment(_ResponseModel):
     """The customer segment. When `segmentType` is `BRAND`, `segmentId` contains the segment / audience ID and `segmentDetails.brandSegmentDetails` must be
     provided. When `segmentType` is `PROGRAM`, `segmentId` contains the program name (for example, `PRIME_EXCLUSIVE`, `MOM`, `STUDENT`).
     """
+
+    required_in_requests__ = frozenset({"segment_id", "segment_type"})
 
     segment_type: _OpenEnum[CustomerSegmentType] | None = _Field(default=None, validation_alias="segmentType", serialization_alias="segmentType")
     """Top-level segment type.
@@ -649,6 +673,8 @@ class CustomerSegment(_ResponseModel):
 class QuantityThreshold(_ResponseModel):
     """Quantity-based purchase conditions for basket building promotions."""
 
+    required_in_requests__ = frozenset({"quantity", "type_"})
+
     type_: _OpenEnum[QuantityThresholdType] | None = _Field(default=None, validation_alias="type", serialization_alias="type")
     """How the quantity requirement is evaluated.
 
@@ -664,6 +690,8 @@ class QuantityThreshold(_ResponseModel):
 
 class AmountThreshold(_ResponseModel):
     """Amount-based purchase conditions for basket building promotions. Customers must spend a minimum dollar amount."""
+
+    required_in_requests__ = frozenset({"currency", "type_"})
 
     type_: _OpenEnum[AmountThresholdType] | None = _Field(default=None, validation_alias="type", serialization_alias="type")
     """The type of amount requirement. Only `AT_LEAST` is supported for spend-based conditions.
@@ -693,6 +721,8 @@ class PurchaseCondition(_ResponseModel):
 class ClaimCode(_ResponseModel):
     """Claim code configuration for accessing the promotion."""
 
+    required_in_requests__ = frozenset({"type_"})
+
     type_: _OpenEnum[ClaimCodeType] | None = _Field(default=None, validation_alias="type", serialization_alias="type")
     """The type of claim code.
 
@@ -707,6 +737,8 @@ class PurchaseRequirements(_ResponseModel):
     """Purchase requirements that customers must meet to qualify for a basket building promotion. Contains eligibility selection (what to buy), purchase
     condition (how much to buy), and an optional claim code. This is the 'Buy X' portion of 'Buy X Get Y' promotions.
     """
+
+    required_in_requests__ = frozenset({"condition", "selection"})
 
     selection: Selection | None = None
     """Which items customers must purchase to qualify for the promotion. References the eligibility product set. This selection only contains
@@ -733,6 +765,8 @@ class BenefitTier(_ResponseModel):
     """Defines a progressive (multi-tier) benefit tier that applies when customers exceed a higher purchase quantity for basket building promotions. Each
     tier specifies a purchase condition and corresponding enhanced discount.
     """
+
+    required_in_requests__ = frozenset({"discount", "purchase_condition"})
 
     purchase_condition: PurchaseCondition | None = _Field(default=None, validation_alias="purchaseCondition", serialization_alias="purchaseCondition")
     """The purchase condition that must be met to receive this tier's enhanced discount.
@@ -788,6 +822,8 @@ class PromotionBenefit(_ResponseModel):
 class UpfrontFee(_ResponseModel):
     """Upfront fee (or a flat fee) for each promotion submitted."""
 
+    required_in_requests__ = frozenset({"frequency", "rate"})
+
     rate: Currency | None = None
     """Currency amount with ISO 4217 currency code.
 
@@ -803,6 +839,8 @@ class UpfrontFee(_ResponseModel):
 
 class VariableFee(_ResponseModel):
     """Performance based fee, usually represented as a percentage of promotion sales with a cap amount."""
+
+    required_in_requests__ = frozenset({"sales_percentage"})
 
     sales_percentage: float | None = _Field(default=None, validation_alias="salesPercentage", serialization_alias="salesPercentage")
     """Sales Percentage
@@ -838,6 +876,21 @@ class LatestRevision(_ResponseModel):
     """The latest revision data, when it diverges from the published revision. Present only when an edit is still processing or was rejected. Mirrors the
     top-level promotion object structure.
     """
+
+    required_in_requests__ = frozenset(
+        {
+            "created_date",
+            "last_updated_date",
+            "marketplace_id",
+            "promotion_id",
+            "promotion_title",
+            "promotion_type",
+            "revision_status",
+            "schedule",
+            "selection",
+            "tracking_id",
+        }
+    )
 
     issues: list[PromotionIssue] | None = None
     """Promotion-level validation issues found during processing."""
@@ -940,6 +993,21 @@ class LatestRevision(_ResponseModel):
 
 class PromotionSummary(_ResponseModel):
     """Summary information for a promotion in search results."""
+
+    required_in_requests__ = frozenset(
+        {
+            "created_date",
+            "last_updated_date",
+            "marketplace_id",
+            "promotion_id",
+            "promotion_title",
+            "promotion_type",
+            "schedule",
+            "selection",
+            "status",
+            "tracking_id",
+        }
+    )
 
     issues: list[PromotionIssue] | None = None
     """Promotion-level validation issues found during processing."""
@@ -1048,6 +1116,8 @@ class SearchPromotionsResponse(_ResponseModel):
     promotion summaries.
     """
 
+    required_in_requests__ = frozenset({"promotions", "total_results"})
+
     total_results: int | None = _Field(default=None, validation_alias="totalResults", serialization_alias="totalResults")
     """The total number of promotions matching the search criteria, across all pages. This count remains consistent across paginated requests. **Note:** In
     rare cases, individual records cannot be returned and are omitted from the response. When this happens, a page may contain fewer items than
@@ -1068,6 +1138,21 @@ class SearchPromotionsResponse(_ResponseModel):
 
 class GetPromotionResponse(_ResponseModel):
     """The response schema for `getPromotion`. **Note:** `selectionDetails` are included when `SELECTION` is in the `includedData` request parameter."""
+
+    required_in_requests__ = frozenset(
+        {
+            "created_date",
+            "last_updated_date",
+            "marketplace_id",
+            "promotion_id",
+            "promotion_title",
+            "promotion_type",
+            "schedule",
+            "selection",
+            "status",
+            "tracking_id",
+        }
+    )
 
     issues: list[PromotionIssue] | None = None
     """Promotion-level validation issues found during processing."""
@@ -1174,6 +1259,8 @@ class GetPromotionResponse(_ResponseModel):
 class GetSelectionResponse(_ResponseModel):
     """The response schema for `getSelection`. The `selectionDetails` field is always present when `type` is `ITEMS`."""
 
+    required_in_requests__ = frozenset({"selection"})
+
     selection: Selection | None = None
     """Defines which products qualify for a benefit, allowing either specific items to be selected by ASIN or the entire catalog with optional exclusions.
 
@@ -1183,6 +1270,10 @@ class GetSelectionResponse(_ResponseModel):
 
 class PromotionRevisionAttributes(_ResponseModel):
     """Common promotion fields shared between the published promotion and the latest revision. Contains all promotion attributes except lifecycle status."""
+
+    required_in_requests__ = frozenset(
+        {"created_date", "last_updated_date", "marketplace_id", "promotion_id", "promotion_title", "promotion_type", "schedule", "selection", "tracking_id"}
+    )
 
     issues: list[PromotionIssue] | None = None
     """Promotion-level validation issues found during processing."""

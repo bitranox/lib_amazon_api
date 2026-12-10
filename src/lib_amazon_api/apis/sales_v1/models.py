@@ -72,6 +72,8 @@ class GetOrderMetricsAmazonProgram(str, _Enum):
 class Money(_ResponseModel):
     """The currency type and the amount."""
 
+    required_in_requests__ = frozenset({"amount", "currency_code"})
+
     currency_code: str | None = _Field(default=None, validation_alias="currencyCode", serialization_alias="currencyCode")
     """Three-digit currency code. In ISO 4217 format.
 
@@ -87,6 +89,8 @@ class Money(_ResponseModel):
 
 class OrderMetricsInterval(_ResponseModel):
     """Contains order metrics."""
+
+    required_in_requests__ = frozenset({"average_unit_price", "interval", "order_count", "order_item_count", "total_sales", "unit_count"})
 
     interval: str | None = None
     """The interval of time based on requested granularity (ex. Hour, Day, etc.) If this is the first or the last interval from the list, it might contain
@@ -129,6 +133,8 @@ class OrderMetricsInterval(_ResponseModel):
 
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
+
+    required_in_requests__ = frozenset({"code", "message"})
 
     code: str | None = None
     """An error code that identifies the type of error that occured.

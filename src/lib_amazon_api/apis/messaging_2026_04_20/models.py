@@ -118,6 +118,8 @@ class ListAutomationConfigurationsIncludeMarketplaceAutomations(str, _Enum):
 class AutomationDetails(_ResponseModel):
     """The details of the automated action."""
 
+    required_in_requests__ = frozenset({"auto_response_text"})
+
     auto_response_text: str | None = _Field(default=None, validation_alias="autoResponseText", serialization_alias="autoResponseText")
     """The auto-response message text sent to the buyer. Required for `AUTO_RESPONSE` automation configurations.
 
@@ -137,6 +139,8 @@ class TriggerConditions(_ResponseModel):
     Trigger conditions cannot overlap with another active automation configuration in the same store; if any combination of ASIN, buyer contact topic,
     and buyer contact type is already covered by another active configuration, the request is rejected with a `409` error.
     """
+
+    required_in_requests__ = frozenset({"asin_list", "buyer_contact_topics", "buyer_contact_type"})
 
     asin_list: list[str] | None = _Field(default=None, validation_alias="asinList", serialization_alias="asinList")
     """The ASINs this automation configuration applies to. The configuration only triggers for buyer inquiries about these ASINs. ASINs are validated for
@@ -168,6 +172,8 @@ class MarketplaceAutomation(_ResponseModel):
     the trigger conditions (for example, specific buyer contact topics or ASINs) for that specific store.
     """
 
+    required_in_requests__ = frozenset({"automation_details", "marketplace_id", "trigger_conditions"})
+
     marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
     """The [Amazon store identifier](https://developer-docs.amazon/sp-api/docs/marketplace-ids).
 
@@ -197,6 +203,8 @@ class AutomationConfiguration(_ResponseModel):
     `AUTO_RESPONSE`), a status (`ACTIVE` or `DEACTIVATED`), and one or more store-specific entries that contain the actual response content and trigger
     conditions.
     """
+
+    required_in_requests__ = frozenset({"automation_display_name", "automation_id", "automation_status", "automation_type"})
 
     automation_id: str | None = _Field(default=None, validation_alias="automationId", serialization_alias="automationId")
     """The unique identifier of the automation configuration.
@@ -263,6 +271,8 @@ class Pagination(_ResponseModel):
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
+    required_in_requests__ = frozenset({"code", "message"})
+
     code: str | None = None
     """An error code that identifies the type of error that occurred.
 
@@ -281,6 +291,8 @@ class Error(_ResponseModel):
 
 class ErrorList(_ResponseModel):
     """A list of error responses returned when a request is unsuccessful."""
+
+    required_in_requests__ = frozenset({"errors"})
 
     errors: list[Error] | None = None
     """A list of error responses returned when a request is unsuccessful.
@@ -329,6 +341,8 @@ class UpdateAutomationConfigRequest(_RequestModel):
 
 class ListAutomationConfigsResponse(_ResponseModel):
     """The response for the `listAutomationConfigurations` operation."""
+
+    required_in_requests__ = frozenset({"automation_configurations"})
 
     automation_configurations: list[AutomationConfiguration] | None = _Field(
         default=None, validation_alias="automationConfigurations", serialization_alias="automationConfigurations"

@@ -69,6 +69,8 @@ class Attachment(_RequestModel):
 class LinkObject(_ResponseModel):
     """A Link object."""
 
+    required_in_requests__ = frozenset({"href"})
+
     href: str | None = None
     """A URI for this object.
 
@@ -82,6 +84,8 @@ class LinkObject(_ResponseModel):
 class MessagingAction(_ResponseModel):
     """A simple object containing the name of the template."""
 
+    required_in_requests__ = frozenset({"name"})
+
     name: str | None = None
     """The name of the template.
 
@@ -91,6 +95,8 @@ class MessagingAction(_ResponseModel):
 
 class GetMessagingActionsForOrderResponseLinks(_ResponseModel):
     """The links response that is associated with the specified `amazonOrderId`."""
+
+    required_in_requests__ = frozenset({"actions", "self_"})
 
     self_: LinkObject | None = _Field(default=None, validation_alias="self", serialization_alias="self")
     """A Link object.
@@ -108,6 +114,8 @@ class GetMessagingActionsForOrderResponseLinks(_ResponseModel):
 class GetMessagingActionResponseLinks(_ResponseModel):
     """The links response that is associated with the messaging action."""
 
+    required_in_requests__ = frozenset({"schema_", "self_"})
+
     self_: LinkObject | None = _Field(default=None, validation_alias="self", serialization_alias="self")
     """A Link object.
 
@@ -124,6 +132,8 @@ class GetMessagingActionResponseLinks(_ResponseModel):
 class GetSchemaResponseLinks(_ResponseModel):
     """The links response that is associated with the object."""
 
+    required_in_requests__ = frozenset({"self_"})
+
     self_: LinkObject | None = _Field(default=None, validation_alias="self", serialization_alias="self")
     """A Link object.
 
@@ -133,6 +143,8 @@ class GetSchemaResponseLinks(_ResponseModel):
 
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
+
+    required_in_requests__ = frozenset({"code", "message"})
 
     code: str | None = None
     """An error code that identifies the type of error that occurred.
@@ -192,6 +204,8 @@ class GetMessagingActionResponse(_ResponseModel):
 
 class GetMessagingActionsForOrderResponseEmbedded(_ResponseModel):
     """The messaging actions response that is associated with the specified `amazonOrderId`."""
+
+    required_in_requests__ = frozenset({"actions"})
 
     actions: list[GetMessagingActionResponse] | None = None
     """Required in the model; None when an answer leaves it out."""

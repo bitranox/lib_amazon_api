@@ -275,6 +275,8 @@ class ShipmentDetail(_ResponseModel):
 class Error(_ResponseModel):
     """An error response returned when the request is unsuccessful."""
 
+    required_in_requests__ = frozenset({"code", "message"})
+
     code: str | None = None
     """An error code that identifies the type of error that occurred.
 

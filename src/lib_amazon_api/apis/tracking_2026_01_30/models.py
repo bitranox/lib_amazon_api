@@ -434,6 +434,8 @@ class TrackingMilestoneStatusSubCode(str, _Enum):
 class CarrierTracking(_ResponseModel):
     """The carrier information."""
 
+    required_in_requests__ = frozenset({"tracking_number"})
+
     tracking_number: str | None = _Field(default=None, validation_alias="trackingNumber", serialization_alias="trackingNumber")
     """The tracking number assigned by the carrier.
 
@@ -472,6 +474,8 @@ class TrackingIdentifier(_ResponseModel):
 class BoundedInterval(_ResponseModel):
     """A time interval defined by a start time and end time."""
 
+    required_in_requests__ = frozenset({"end_time", "start_time"})
+
     start_time: str | None = _Field(default=None, validation_alias="startTime", serialization_alias="startTime")
     """The inclusive start of the interval, in UTC RFC 3339 date-time format.
 
@@ -487,6 +491,8 @@ class BoundedInterval(_ResponseModel):
 
 class TrackingEstimate(_ResponseModel):
     """A time-based estimate for the shipment, such as estimated delivery date."""
+
+    required_in_requests__ = frozenset({"estimated_interval", "last_updated_time", "type_"})
 
     type_: str | None = _Field(default=None, validation_alias="type", serialization_alias="type")
     """The type of estimate. For example, `ESTIMATED_DELIVERY_DATE` or `ESTIMATED_TIME_OF_DEPARTURE`.
@@ -509,6 +515,8 @@ class TrackingEstimate(_ResponseModel):
 
 class TrackingMilestoneStatus(_ResponseModel):
     """The status codes and description of the milestone event."""
+
+    required_in_requests__ = frozenset({"code", "description"})
 
     code: _OpenEnum[TrackingMilestoneStatusCode] | None = None
     """A status code that identifies the milestone event (for example, `DELIVERED`, `CUSTOMS_CLEARED`, `DEPARTED`).
@@ -551,6 +559,8 @@ class TrackingMilestoneLocation(_ResponseModel):
 class TrackingMilestone(_ResponseModel):
     """A single milestone event in a shipment's journey."""
 
+    required_in_requests__ = frozenset({"occurred_at", "status"})
+
     status: TrackingMilestoneStatus | None = None
     """The milestone's status details.
 
@@ -569,6 +579,8 @@ class TrackingMilestone(_ResponseModel):
 
 class TrackingDetail(_ResponseModel):
     """Tracking information for the shipment identifier."""
+
+    required_in_requests__ = frozenset({"identifier", "milestone_history"})
 
     identifier: TrackingIdentifier | None = None
     """The tracking identifier used to look up this shipment (for example, `id`, `acsin`, or `containerNumber`).
@@ -595,6 +607,8 @@ class TrackingDetail(_ResponseModel):
 class GetShipmentTrackingResponse(_ResponseModel):
     """Contains tracking details for a requested shipment."""
 
+    required_in_requests__ = frozenset({"tracking_detail"})
+
     tracking_detail: TrackingDetail | None = _Field(default=None, validation_alias="trackingDetail", serialization_alias="trackingDetail")
     """Current and historical tracking information for a shipment.
 
@@ -604,6 +618,8 @@ class GetShipmentTrackingResponse(_ResponseModel):
 
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
+
+    required_in_requests__ = frozenset({"code", "message"})
 
     code: str | None = None
     """An error code that identifies the type of error that occurred.
@@ -623,6 +639,8 @@ class Error(_ResponseModel):
 
 class ErrorList(_ResponseModel):
     """A list of errors for an unsuccessful request."""
+
+    required_in_requests__ = frozenset({"errors"})
 
     errors: list[Error] | None = None
     """An array of error details.

@@ -143,6 +143,8 @@ class LabelSpecificationLabelStockSize(str, _Enum):
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
+    required_in_requests__ = frozenset({"code", "message"})
+
     code: str | None = None
     """An error code that identifies the type of error that occurred.
 
@@ -178,6 +180,8 @@ class Location(_ResponseModel):
 class Event(_ResponseModel):
     """An event of a shipment"""
 
+    required_in_requests__ = frozenset({"event_code", "event_time"})
+
     event_code: str | None = _Field(default=None, validation_alias="eventCode", serialization_alias="eventCode")
     """The event code of a shipment, such as Departed, Received, and ReadyForReceive.
 
@@ -203,6 +207,8 @@ class TrackingSummary(_ResponseModel):
 
 class Address(_ResponseModel):
     """The address."""
+
+    required_in_requests__ = frozenset({"address_line1", "city", "country_code", "name", "postal_code", "state_or_region"})
 
     name: str | None = None
     """The name of the person, business or institution at that address.
@@ -279,6 +285,8 @@ class ShippingPromiseSet(_ResponseModel):
 class Currency(_ResponseModel):
     """The total value of all items in the container."""
 
+    required_in_requests__ = frozenset({"unit", "value"})
+
     value: float | None = None
     """The amount of currency.
 
@@ -294,6 +302,8 @@ class Currency(_ResponseModel):
 
 class Weight(_ResponseModel):
     """The weight."""
+
+    required_in_requests__ = frozenset({"unit", "value"})
 
     unit: _OpenEnum[WeightUnit] | None = None
     """The unit of measurement.
@@ -349,6 +359,8 @@ class AcceptedRate(_ResponseModel):
 class ServiceRate(_ResponseModel):
     """The specific rate for a shipping service, or null if no service available."""
 
+    required_in_requests__ = frozenset({"billable_weight", "promise", "service_type", "total_charge"})
+
     total_charge: Currency | None = _Field(default=None, validation_alias="totalCharge", serialization_alias="totalCharge")
     """The total charge that will be billed for the rate.
 
@@ -384,6 +396,8 @@ class Party(_ResponseModel):
 class Dimensions(_ResponseModel):
     """A set of measurements for a three-dimensional object."""
 
+    required_in_requests__ = frozenset({"height", "length", "unit", "width"})
+
     length: float | None = None
     """The length of the container.
 
@@ -412,6 +426,8 @@ class Dimensions(_ResponseModel):
 class ContainerItem(_ResponseModel):
     """Item in the container."""
 
+    required_in_requests__ = frozenset({"quantity", "title", "unit_price", "unit_weight"})
+
     quantity: float | None = None
     """The quantity of the items of this type in the container.
 
@@ -439,6 +455,8 @@ class ContainerItem(_ResponseModel):
 
 class Container(_ResponseModel):
     """Container in the shipment."""
+
+    required_in_requests__ = frozenset({"container_reference_id", "dimensions", "items", "value", "weight"})
 
     container_type: _OpenEnum[ContainerContainerType] | None = _Field(default=None, validation_alias="containerType", serialization_alias="containerType")
     """The type of physical container being used. (always 'PACKAGE')"""
@@ -486,6 +504,8 @@ class ContainerSpecification(_RequestModel):
 
 class LabelSpecification(_ResponseModel):
     """The label specification info."""
+
+    required_in_requests__ = frozenset({"label_format", "label_stock_size"})
 
     label_format: _OpenEnum[LabelSpecificationLabelFormat] | None = _Field(default=None, validation_alias="labelFormat", serialization_alias="labelFormat")
     """The format of the label. Enum of PNG only for now.
@@ -605,6 +625,8 @@ class PurchaseShipmentRequest(_RequestModel):
 class CreateShipmentResult(_ResponseModel):
     """The payload schema for the createShipment operation."""
 
+    required_in_requests__ = frozenset({"eligible_rates", "shipment_id"})
+
     shipment_id: str | None = _Field(default=None, validation_alias="shipmentId", serialization_alias="shipmentId")
     """The unique shipment identifier.
 
@@ -620,6 +642,8 @@ class CreateShipmentResult(_ResponseModel):
 
 class Shipment(_ResponseModel):
     """The shipment related data."""
+
+    required_in_requests__ = frozenset({"client_reference_id", "containers", "ship_from", "ship_to", "shipment_id"})
 
     shipment_id: str | None = _Field(default=None, validation_alias="shipmentId", serialization_alias="shipmentId")
     """The unique shipment identifier.
@@ -661,6 +685,8 @@ class Shipment(_ResponseModel):
 class PurchaseLabelsResult(_ResponseModel):
     """The payload schema for the purchaseLabels operation."""
 
+    required_in_requests__ = frozenset({"accepted_rate", "label_results", "shipment_id"})
+
     shipment_id: str | None = _Field(default=None, validation_alias="shipmentId", serialization_alias="shipmentId")
     """The unique shipment identifier.
 
@@ -686,6 +712,8 @@ class PurchaseLabelsResult(_ResponseModel):
 class RetrieveShippingLabelResult(_ResponseModel):
     """The payload schema for the retrieveShippingLabel operation."""
 
+    required_in_requests__ = frozenset({"label_specification", "label_stream"})
+
     label_stream: str | None = _Field(default=None, validation_alias="labelStream", serialization_alias="labelStream")
     """Contains binary image data encoded as a base-64 string.
 
@@ -702,6 +730,8 @@ class RetrieveShippingLabelResult(_ResponseModel):
 class Account(_ResponseModel):
     """The account related data."""
 
+    required_in_requests__ = frozenset({"account_id"})
+
     account_id: str | None = _Field(default=None, validation_alias="accountId", serialization_alias="accountId")
     """This is the Amazon Shipping account id generated during the Amazon Shipping onboarding process.
 
@@ -712,6 +742,8 @@ class Account(_ResponseModel):
 class GetRatesResult(_ResponseModel):
     """The payload schema for the getRates operation."""
 
+    required_in_requests__ = frozenset({"service_rates"})
+
     service_rates: list[ServiceRate] | None = _Field(default=None, validation_alias="serviceRates", serialization_alias="serviceRates")
     """A list of service rates.
 
@@ -721,6 +753,8 @@ class GetRatesResult(_ResponseModel):
 
 class PurchaseShipmentResult(_ResponseModel):
     """The payload schema for the purchaseShipment operation."""
+
+    required_in_requests__ = frozenset({"label_results", "service_rate", "shipment_id"})
 
     shipment_id: str | None = _Field(default=None, validation_alias="shipmentId", serialization_alias="shipmentId")
     """The unique shipment identifier.
@@ -743,6 +777,8 @@ class PurchaseShipmentResult(_ResponseModel):
 
 class TrackingInformation(_ResponseModel):
     """The payload schema for the getTrackingInformation operation."""
+
+    required_in_requests__ = frozenset({"event_history", "promised_delivery_date", "summary", "tracking_id"})
 
     tracking_id: str | None = _Field(default=None, validation_alias="trackingId", serialization_alias="trackingId")
     """The tracking id generated to each shipment. It contains a series of letters or digits or both.

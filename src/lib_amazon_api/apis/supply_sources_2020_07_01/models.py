@@ -106,6 +106,8 @@ class SupplySourceStatusReadOnly(str, _Enum):
 class Error(_ResponseModel):
     """An error response returned when the request is unsuccessful."""
 
+    required_in_requests__ = frozenset({"code", "message"})
+
     code: str | None = None
     """An error code that identifies the type of error that occurred.
 
@@ -125,6 +127,8 @@ class Error(_ResponseModel):
 class ErrorList(_ResponseModel):
     """A list of error responses returned when a request is unsuccessful."""
 
+    required_in_requests__ = frozenset({"errors"})
+
     errors: list[Error] | None = None
     """A list of error responses returned when a request is unsuccessful.
 
@@ -134,6 +138,8 @@ class ErrorList(_ResponseModel):
 
 class Address(_ResponseModel):
     """A physical address."""
+
+    required_in_requests__ = frozenset({"address_line1", "country_code", "name", "state_or_region"})
 
     name: str | None = None
     """The name of the person, business or institution at that address.
@@ -230,6 +236,8 @@ class CreateSupplySourceRequest(_RequestModel):
 class CreateSupplySourceResponse(_ResponseModel):
     """The result of creating a new supply source."""
 
+    required_in_requests__ = frozenset({"supply_source_code", "supply_source_id"})
+
     supply_source_id: str | None = _Field(default=None, validation_alias="supplySourceId", serialization_alias="supplySourceId")
     """An Amazon generated unique supply source ID.
 
@@ -271,6 +279,8 @@ class ThroughputCap(_ResponseModel):
 
 class ThroughputConfig(_ResponseModel):
     """The throughput configuration."""
+
+    required_in_requests__ = frozenset({"throughput_unit"})
 
     throughput_cap: ThroughputCap | None = _Field(default=None, validation_alias="throughputCap", serialization_alias="throughputCap")
     """The throughput capacity"""

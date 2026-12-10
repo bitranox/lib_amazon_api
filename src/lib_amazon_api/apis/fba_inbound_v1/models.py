@@ -171,6 +171,8 @@ class ItemEligibilityPreview(_ResponseModel):
     ineligibility reason codes.
     """
 
+    required_in_requests__ = frozenset({"asin", "is_eligible_for_program", "program"})
+
     asin: str | None = None
     """The ASIN for which eligibility was determined.
 
@@ -200,6 +202,8 @@ class ItemEligibilityPreview(_ResponseModel):
 
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
+
+    required_in_requests__ = frozenset({"code"})
 
     code: str | None = None
     """An error code that identifies the type of error that occurred.

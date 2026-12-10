@@ -72,6 +72,8 @@ class ListingsItemSubmissionResponseStatus(str, _Enum):
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
+    required_in_requests__ = frozenset({"code", "message"})
+
     code: str | None = None
     """An error code that identifies the type of error that occurred.
 
@@ -91,12 +93,16 @@ class Error(_ResponseModel):
 class ErrorList(_ResponseModel):
     """A list of error responses returned when a request is unsuccessful."""
 
+    required_in_requests__ = frozenset({"errors"})
+
     errors: list[Error] | None = None
     """Required in the model; None when an answer leaves it out."""
 
 
 class Issue(_ResponseModel):
     """An issue with a listings item."""
+
+    required_in_requests__ = frozenset({"code", "message", "severity"})
 
     code: str | None = None
     """An issue code that identifies the type of issue.
@@ -158,6 +164,8 @@ class ListingsItemPutRequest(_RequestModel):
 
 class ListingsItemSubmissionResponse(_ResponseModel):
     """Response containing the results of a submission to the Selling Partner API for Listings Items."""
+
+    required_in_requests__ = frozenset({"sku", "status", "submission_id"})
 
     sku: str | None = None
     """A selling partner provided identifier for an Amazon listing.

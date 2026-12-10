@@ -10,8 +10,10 @@ Direction decides the base class and how strict the fields are. A model any answ
 a ``ResponseModel``: unknown fields are kept, enum fields stay open to values added later, and
 every field is optional (None when the answer leaves it out), because Amazon's answers do not
 always carry the fields the model marks required; the field's docstring still says when the
-model requires it. A model only requests carry is a ``RequestModel``: unknown fields are
-refused, enum fields are strict, and a required field must be given.
+model requires it, and the class names its required fields in ``required_in_requests__``, so a
+request body that carries the model (a model requests and answers share) is refused when it
+leaves one out. A model only requests carry is a ``RequestModel``: unknown fields are refused,
+enum fields are strict, and a required field must be given.
 """
 
 from __future__ import annotations
@@ -172,6 +174,10 @@ def _render_model(decl: ModelDecl, *, request_only: bool, defined: set[str], nee
     keyword = ', extra="allow"' if request_only and decl.extra_allowed else ""
     lines = [f"class {decl.name}({base}{keyword}):"]
     _docstring(lines, decl.doc or f"The {decl.name} object.", indent="    ")
+    required = sorted(item.py_name for item in decl.fields if item.required)
+    if not request_only and required:
+        # Read by RequestBuilder.json_body; a ClassVar on the base, so pydantic takes no field from it.
+        lines += ["", f"    required_in_requests__ = frozenset({{{', '.join(repr(name) for name in required)}}})"]
     for item in decl.fields:
         lines.append("")
         lines.extend(_field_lines(item, lenient=not request_only, defined=defined, needs=needs))

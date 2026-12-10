@@ -174,7 +174,8 @@ with create_transport(settings) as transport:
 
 Answers are read leniently: a field Amazon's model marks as required but an answer leaves out comes
 back as `None`, so check before you use it. Requests are strict: an unknown or missing parameter is a
-`TypeError` before anything is sent.
+`TypeError` before anything is sent, and so is a request body in which a model leaves out a field
+Amazon's model requires (also a model that answers carry too, such as an `Address`).
 
 Every failure is an `AmazonApiError` (in `lib_amazon_api.domain.errors`): `AuthenticationError` for a
 refused token, `ApiError` with Amazon's `errors` list for any other refusal, `ThrottledError` when

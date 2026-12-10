@@ -109,6 +109,8 @@ class GetListingsRestrictionsConditionType(str, _Enum):
 class Link(_ResponseModel):
     """A link to resources related to a listing restriction."""
 
+    required_in_requests__ = frozenset({"resource", "verb"})
+
     resource: str | None = None
     """The URI of the related resource.
 
@@ -131,6 +133,8 @@ class Link(_ResponseModel):
 class Reason(_ResponseModel):
     """A reason for the restriction, including path forward links that may allow Selling Partners to remove the restriction, if available."""
 
+    required_in_requests__ = frozenset({"message"})
+
     message: str | None = None
     """A message describing the reason for the restriction.
 
@@ -146,6 +150,8 @@ class Reason(_ResponseModel):
 
 class Restriction(_ResponseModel):
     """A listing restriction, optionally qualified by a condition, with a list of reasons for the restriction."""
+
+    required_in_requests__ = frozenset({"marketplace_id"})
 
     marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
     """A marketplace identifier. Identifies the Amazon marketplace where the restriction is enforced.
@@ -163,6 +169,8 @@ class Restriction(_ResponseModel):
 class RestrictionList(_ResponseModel):
     """A list of restrictions for the specified Amazon catalog item."""
 
+    required_in_requests__ = frozenset({"restrictions"})
+
     restrictions: list[Restriction] | None = None
     """A list of restrictions.
 
@@ -172,6 +180,8 @@ class RestrictionList(_ResponseModel):
 
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
+
+    required_in_requests__ = frozenset({"code", "message"})
 
     code: str | None = None
     """An error code that identifies the type of error that occurred.

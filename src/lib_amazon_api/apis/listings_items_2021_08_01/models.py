@@ -362,6 +362,8 @@ class SearchListingsItemsSortOrder(str, _Enum):
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
+    required_in_requests__ = frozenset({"code", "message"})
+
     code: str | None = None
     """An error code that identifies the type of error that occurred.
 
@@ -380,6 +382,8 @@ class Error(_ResponseModel):
 
 class ErrorList(_ResponseModel):
     """A list of error responses returned when a request is unsuccessful."""
+
+    required_in_requests__ = frozenset({"errors"})
 
     errors: list[Error] | None = None
     """A list of error responses.
@@ -404,6 +408,8 @@ class Pagination(_ResponseModel):
 class ItemImage(_ResponseModel):
     """The listings item's image."""
 
+    required_in_requests__ = frozenset({"height", "link", "width"})
+
     link: str | None = None
     """The image's link or URL.
 
@@ -425,6 +431,8 @@ class ItemImage(_ResponseModel):
 
 class ItemSummaryByMarketplace(_ResponseModel):
     """Summary details for a listings item for an Amazon store."""
+
+    required_in_requests__ = frozenset({"created_date", "last_updated_date", "marketplace_id", "product_type", "status"})
 
     marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
     """An Amazon store identifier. Identifies the listings item's Amazon store.
@@ -477,6 +485,8 @@ class ItemSummaryByMarketplace(_ResponseModel):
 class IssueEnforcementAction(_ResponseModel):
     """An enforcement action that Amazon takes that affects the publishing or status of a listing."""
 
+    required_in_requests__ = frozenset({"action"})
+
     action: str | None = None
     """The enforcement action name.
 
@@ -497,6 +507,8 @@ class IssueEnforcementAction(_ResponseModel):
 class IssueExemption(_ResponseModel):
     """The status of the listed enforcement actions. If applicable, includes information about the exemption expiry date."""
 
+    required_in_requests__ = frozenset({"status"})
+
     status: _OpenEnum[IssueExemptionStatus] | None = None
     """Indicates the current exemption status for the listed enforcement actions. It can take values such as `EXEMPT`, signifying permanent exemption,
     `EXEMPT_UNTIL_EXPIRY_DATE` indicating temporary exemption until a specified date, or `NOT_EXEMPT` signifying no exemptions, and enforcement actions
@@ -514,6 +526,8 @@ class IssueEnforcements(_ResponseModel):
     any associated exemptions.
     """
 
+    required_in_requests__ = frozenset({"actions", "exemption"})
+
     actions: list[IssueEnforcementAction] | None = None
     """List of enforcement actions taken by Amazon that affect the publishing or status of a listing.
 
@@ -529,6 +543,8 @@ class IssueEnforcements(_ResponseModel):
 
 class Issue(_ResponseModel):
     """An issue with a listings item."""
+
+    required_in_requests__ = frozenset({"categories", "code", "message", "severity"})
 
     code: str | None = None
     """An issue code that identifies the type of issue.
@@ -567,6 +583,8 @@ class Issue(_ResponseModel):
 class Money(_ResponseModel):
     """The currency type and the amount."""
 
+    required_in_requests__ = frozenset({"amount", "currency_code"})
+
     currency_code: str | None = _Field(default=None, validation_alias="currencyCode", serialization_alias="currencyCode")
     """Three-digit currency code. In ISO 4217 format.
 
@@ -584,6 +602,8 @@ class Points(_ResponseModel):
     """The number of Amazon Points offered with the purchase of an item, and their monetary value. Note that the `Points` element is only returned in Japan
     (JP).
     """
+
+    required_in_requests__ = frozenset({"points_number"})
 
     points_number: int | None = _Field(default=None, validation_alias="pointsNumber", serialization_alias="pointsNumber")
     """The number of Amazon Points offered with the purchase of an item, and their monetary value.
@@ -612,6 +632,8 @@ class Audience(_ResponseModel):
 class ReplenishmentDiscount(_ResponseModel):
     """A replenishment discount set by the selling partner on the offer for Subscribe & Save subscriptions."""
 
+    required_in_requests__ = frozenset({"discount_percentage"})
+
     discount_percentage: int | None = _Field(default=None, validation_alias="discountPercentage", serialization_alias="discountPercentage")
     """The seller-funded Subscribe & Save discount on the offer, as a percentage (0-100). For example, `5` means 5% off; `0` means the selling partner
     funds no discount.
@@ -622,6 +644,8 @@ class ReplenishmentDiscount(_ResponseModel):
 
 class QuantityDiscountLevel(_ResponseModel):
     """A quantity discount level, defining the discount applied when the purchase quantity meets a given threshold."""
+
+    required_in_requests__ = frozenset({"lower_bound", "value"})
 
     lower_bound: int | None = _Field(default=None, validation_alias="lowerBound", serialization_alias="lowerBound")
     """The quantity threshold, which is the minimum purchase quantity necessary to receive the discount. The discount applies to all units when the
@@ -643,6 +667,8 @@ class QuantityDiscountPlan(_ResponseModel):
     are two types of discounts: fixed prices based on the order quantity, and percentage discounts on the price based on the order quantity.
     """
 
+    required_in_requests__ = frozenset({"discount_type", "levels"})
+
     discount_type: _OpenEnum[QuantityDiscountPlanDiscountType] | None = _Field(
         default=None, validation_alias="discountType", serialization_alias="discountType"
     )
@@ -661,6 +687,8 @@ class QuantityDiscountPlan(_ResponseModel):
 
 class ItemOfferByMarketplace(_ResponseModel):
     """Offer details for a listings item for the specified Amazon store."""
+
+    required_in_requests__ = frozenset({"marketplace_id", "offer_type", "price"})
 
     marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
     """Amazon store identifier.
@@ -706,6 +734,8 @@ class ItemOfferByMarketplace(_ResponseModel):
 class FulfillmentAvailability(_ResponseModel):
     """The listings item's fulfillment availability details."""
 
+    required_in_requests__ = frozenset({"fulfillment_channel_code"})
+
     fulfillment_channel_code: str | None = _Field(default=None, validation_alias="fulfillmentChannelCode", serialization_alias="fulfillmentChannelCode")
     """Designates which fulfillment network is used.
 
@@ -719,6 +749,8 @@ class FulfillmentAvailability(_ResponseModel):
 class ItemProcurement(_ResponseModel):
     """The listings item's vendor procurement information."""
 
+    required_in_requests__ = frozenset({"cost_price"})
+
     cost_price: Money | None = _Field(default=None, validation_alias="costPrice", serialization_alias="costPrice")
     """The price (numeric value) that you want Amazon to pay you for this product.
 
@@ -728,6 +760,8 @@ class ItemProcurement(_ResponseModel):
 
 class ItemVariationTheme(_ResponseModel):
     """A variation theme that indicates the combination of listing item attributes that define the variation family."""
+
+    required_in_requests__ = frozenset({"attributes", "theme"})
 
     attributes: list[str] | None = None
     """The names of the listing item attributes that are associated with the variation theme.
@@ -744,6 +778,8 @@ class ItemVariationTheme(_ResponseModel):
 
 class ItemRelationship(_ResponseModel):
     """The relationship details for a listing item."""
+
+    required_in_requests__ = frozenset({"type_"})
 
     child_skus: list[str] | None = _Field(default=None, validation_alias="childSkus", serialization_alias="childSkus")
     """Identifiers (SKUs) of the related items that are children of this listing item."""
@@ -764,6 +800,8 @@ class ItemRelationship(_ResponseModel):
 class ItemRelationshipsByMarketplace(_ResponseModel):
     """Relationship details for the listing item in the specified Amazon store."""
 
+    required_in_requests__ = frozenset({"marketplace_id", "relationships"})
+
     marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
     """Amazon store identifier.
 
@@ -780,6 +818,8 @@ class ItemRelationshipsByMarketplace(_ResponseModel):
 class ItemProductTypeByMarketplace(_ResponseModel):
     """Product types that are associated with the listing item for the specified Amazon store."""
 
+    required_in_requests__ = frozenset({"marketplace_id", "product_type"})
+
     marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
     """Amazon store identifier.
 
@@ -795,6 +835,8 @@ class ItemProductTypeByMarketplace(_ResponseModel):
 
 class Item(_ResponseModel):
     """A listings item."""
+
+    required_in_requests__ = frozenset({"sku"})
 
     sku: str | None = None
     """A selling partner-provided identifier for an Amazon listing.
@@ -831,6 +873,8 @@ class Item(_ResponseModel):
 
 class ItemSearchResults(_ResponseModel):
     """Selling partner listings items and search related metadata."""
+
+    required_in_requests__ = frozenset({"items", "number_of_results"})
 
     number_of_results: int | None = _Field(default=None, validation_alias="numberOfResults", serialization_alias="numberOfResults")
     """The total number of selling partner listings items found for the search criteria (the response returns only results up to the page count limit per
@@ -903,6 +947,8 @@ class ItemIdentifiersByMarketplace(_ResponseModel):
 
 class ListingsItemSubmissionResponse(_ResponseModel):
     """Response containing the results of a submission to the Selling Partner API for Listings Items."""
+
+    required_in_requests__ = frozenset({"sku", "status", "submission_id"})
 
     sku: str | None = None
     """A selling partner-provided identifier for an Amazon listing.

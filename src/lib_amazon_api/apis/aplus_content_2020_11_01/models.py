@@ -422,6 +422,8 @@ class ListContentDocumentAsinRelationsIncludedDataSet(str, _Enum):
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
+    required_in_requests__ = frozenset({"code", "message"})
+
     code: str | None = None
     """An error code that identifies the type of error that occurred.
 
@@ -464,6 +466,8 @@ class AplusPaginatedResponse(_ResponseModel):
 class ErrorList(_ResponseModel):
     """The error response for when a request is unsuccessful."""
 
+    required_in_requests__ = frozenset({"errors"})
+
     errors: list[Error] | None = None
     """A list of error responses returned when a request is unsuccessful.
 
@@ -473,6 +477,8 @@ class ErrorList(_ResponseModel):
 
 class ContentMetadata(_ResponseModel):
     """The metadata of an A+ Content document."""
+
+    required_in_requests__ = frozenset({"badge_set", "marketplace_id", "name", "status", "update_time"})
 
     name: str | None = None
     """The A+ Content document name.
@@ -508,6 +514,8 @@ class ContentMetadata(_ResponseModel):
 class ContentMetadataRecord(_ResponseModel):
     """The metadata for an A+ Content document, with additional information for content management."""
 
+    required_in_requests__ = frozenset({"content_metadata", "content_reference_key"})
+
     content_reference_key: str | None = _Field(default=None, validation_alias="contentReferenceKey", serialization_alias="contentReferenceKey")
     """A unique reference key for the A+ Content document. A content reference key cannot form a permalink and may change in the future. A content
     reference key is not guaranteed to match any A+ Content identifier.
@@ -526,6 +534,8 @@ class AsinMetadata(_ResponseModel):
     """The A+ Content ASIN with additional metadata for content management. If you don't include the `includedDataSet` parameter in a call to the
     `listContentDocumentAsinRelations` operation, the related ASINs are returned without metadata.
     """
+
+    required_in_requests__ = frozenset({"asin"})
 
     asin: str | None = None
     """The Amazon Standard Identification Number (ASIN).
@@ -551,6 +561,8 @@ class AsinMetadata(_ResponseModel):
 
 class PublishRecord(_ResponseModel):
     """The full context for an A+ Content publishing event."""
+
+    required_in_requests__ = frozenset({"asin", "content_reference_key", "content_type", "locale", "marketplace_id"})
 
     marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
     """The identifier for the Amazon store where the A+ Content is published.
@@ -594,6 +606,8 @@ class PublishRecord(_ResponseModel):
 class IntegerWithUnits(_ResponseModel):
     """A whole number dimension and its unit of measurement. For example, this can represent 100 pixels."""
 
+    required_in_requests__ = frozenset({"units", "value"})
+
     value: int | None = None
     """The dimension value.
 
@@ -612,6 +626,8 @@ class ImageDimensions(_ResponseModel):
     `pixels` is allowed as the units value for ImageDimensions.
     """
 
+    required_in_requests__ = frozenset({"height", "width"})
+
     width: IntegerWithUnits | None = None
     """A whole number dimension and its unit of measurement. For example, this can represent 100 pixels.
 
@@ -627,6 +643,8 @@ class ImageDimensions(_ResponseModel):
 
 class ImageOffsets(_ResponseModel):
     """The top left corner of the cropped image, specified in the original image's coordinate space."""
+
+    required_in_requests__ = frozenset({"x", "y"})
 
     x: IntegerWithUnits | None = None
     """A whole number dimension and its unit of measurement. For example, this can represent 100 pixels.
@@ -647,6 +665,8 @@ class ImageCropSpecification(_ResponseModel):
     to (0,0).
     """
 
+    required_in_requests__ = frozenset({"size"})
+
     size: ImageDimensions | None = None
     """The dimensions extending from the top left corner of the cropped image, or the top left corner of the original image if there is no cropping. Only
     `pixels` is allowed as the units value for ImageDimensions.
@@ -660,6 +680,8 @@ class ImageCropSpecification(_ResponseModel):
 
 class ImageComponent(_ResponseModel):
     """A reference to an image, hosted in the A+ Content media library."""
+
+    required_in_requests__ = frozenset({"alt_text", "image_crop_specification", "upload_destination_id"})
 
     upload_destination_id: str | None = _Field(default=None, validation_alias="uploadDestinationId", serialization_alias="uploadDestinationId")
     """This identifier is provided by the Selling Partner API for Uploads.
@@ -687,6 +709,8 @@ class ImageComponent(_ResponseModel):
 class StandardCompanyLogoModule(_ResponseModel):
     """The standard company logo image."""
 
+    required_in_requests__ = frozenset({"company_logo"})
+
     company_logo: ImageComponent | None = _Field(default=None, validation_alias="companyLogo", serialization_alias="companyLogo")
     """A reference to an image, hosted in the A+ Content media library.
 
@@ -696,6 +720,8 @@ class StandardCompanyLogoModule(_ResponseModel):
 
 class PlainTextItem(_ResponseModel):
     """Plain positional text, used in collections of brief labels and descriptors."""
+
+    required_in_requests__ = frozenset({"position", "value"})
 
     position: int | None = None
     """The rank or index of this text item within the collection. Different items cannot occupy the same position within a single collection.
@@ -712,6 +738,8 @@ class PlainTextItem(_ResponseModel):
 
 class StandardComparisonProductBlock(_ResponseModel):
     """The A+ Content standard comparison product block."""
+
+    required_in_requests__ = frozenset({"position"})
 
     position: int | None = None
     """The rank or index of this comparison product block within the module. Different blocks cannot occupy the same position within a single module.
@@ -762,6 +790,8 @@ class Decorator(_ResponseModel):
 class TextComponent(_ResponseModel):
     """Rich text content."""
 
+    required_in_requests__ = frozenset({"value"})
+
     value: str | None = None
     """The actual plain text.
 
@@ -774,6 +804,8 @@ class TextComponent(_ResponseModel):
 
 class ParagraphComponent(_ResponseModel):
     """A list of rich text content, usually presented in a text box."""
+
+    required_in_requests__ = frozenset({"text_list"})
 
     text_list: list[TextComponent] | None = _Field(default=None, validation_alias="textList", serialization_alias="textList")
     """Required in the model; None when an answer leaves it out."""
@@ -813,6 +845,8 @@ class StandardFourImageTextModule(_ResponseModel):
 
 class StandardFourImageTextQuadrantModule(_ResponseModel):
     """Four standard images with text, presented on a grid of four quadrants."""
+
+    required_in_requests__ = frozenset({"block1", "block2", "block3", "block4"})
 
     block1: StandardImageTextBlock | None = None
     """The A+ Content standard image and text box block.
@@ -872,6 +906,8 @@ class StandardTextBlock(_ResponseModel):
 class TextItem(_ResponseModel):
     """Rich positional text, usually presented as a collection of bullet points."""
 
+    required_in_requests__ = frozenset({"position", "text"})
+
     position: int | None = None
     """The rank or index of this text item within the collection. Different items cannot occupy the same position within a single collection.
 
@@ -887,6 +923,8 @@ class TextItem(_ResponseModel):
 
 class StandardTextListBlock(_ResponseModel):
     """The A+ Content standard fixed length list of text, usually presented as bullet points."""
+
+    required_in_requests__ = frozenset({"text_list"})
 
     text_list: list[TextItem] | None = _Field(default=None, validation_alias="textList", serialization_alias="textList")
     """Required in the model; None when an answer leaves it out."""
@@ -921,6 +959,8 @@ class StandardImageSidebarModule(_ResponseModel):
 class StandardImageTextOverlayModule(_ResponseModel):
     """A standard background image with a floating text box."""
 
+    required_in_requests__ = frozenset({"overlay_color_type"})
+
     overlay_color_type: _OpenEnum[ColorType] | None = _Field(default=None, validation_alias="overlayColorType", serialization_alias="overlayColorType")
     """The relative color scheme of content.
 
@@ -949,6 +989,8 @@ class StandardMultipleImageTextModule(_ResponseModel):
 
 class StandardProductDescriptionModule(_ResponseModel):
     """Standard product description text."""
+
+    required_in_requests__ = frozenset({"body"})
 
     body: ParagraphComponent | None = None
     """A list of rich text content, usually presented in a text box.
@@ -1026,6 +1068,8 @@ class StandardSingleImageSpecsDetailModule(_ResponseModel):
 class StandardSingleSideImageModule(_ResponseModel):
     """A standard headline and body text with an image on the side."""
 
+    required_in_requests__ = frozenset({"image_position_type"})
+
     image_position_type: _OpenEnum[PositionType] | None = _Field(default=None, validation_alias="imagePositionType", serialization_alias="imagePositionType")
     """The relative positioning of content.
 
@@ -1049,6 +1093,8 @@ class StandardTextPairBlock(_ResponseModel):
 class StandardTechSpecsModule(_ResponseModel):
     """The standard table of technical feature names and definitions."""
 
+    required_in_requests__ = frozenset({"specification_list"})
+
     headline: TextComponent | None = None
     """Rich text content."""
 
@@ -1064,6 +1110,8 @@ class StandardTechSpecsModule(_ResponseModel):
 
 class StandardTextModule(_ResponseModel):
     """A standard headline and body text."""
+
+    required_in_requests__ = frozenset({"body"})
 
     headline: TextComponent | None = None
     """Rich text content."""
@@ -1093,6 +1141,8 @@ class StandardThreeImageTextModule(_ResponseModel):
 
 class PremiumImageTextModule(_ResponseModel):
     """A single image paired with text, positioned side by side. The image can appear on the left or right of the text block."""
+
+    required_in_requests__ = frozenset({"headline", "image", "position_type"})
 
     position_type: _OpenEnum[PositionType] | None = _Field(default=None, validation_alias="positionType", serialization_alias="positionType")
     """The relative positioning of content.
@@ -1124,6 +1174,8 @@ class PremiumTextModule(_ResponseModel):
     your product.
     """
 
+    required_in_requests__ = frozenset({"description"})
+
     description: ParagraphComponent | None = None
     """A list of rich text content, usually presented in a text box.
 
@@ -1138,6 +1190,8 @@ class PremiumFullBackgroundTextModule(_ResponseModel):
     """A full-width background image with a text overlay box containing subheadline, headline, and body text. The text box can be positioned to the left or
     right, and styled light or dark.
     """
+
+    required_in_requests__ = frozenset({"color_type", "desktop_image", "mobile_image", "position_type"})
 
     position_type: _OpenEnum[PositionType] | None = _Field(default=None, validation_alias="positionType", serialization_alias="positionType")
     """The relative positioning of content.
@@ -1176,6 +1230,8 @@ class PremiumFullBackgroundTextModule(_ResponseModel):
 class PremiumFullBackgroundImageModule(_ResponseModel):
     """A full-width background image that spans the entire module width, with optional headline and body text below."""
 
+    required_in_requests__ = frozenset({"desktop_image", "mobile_image"})
+
     headline: TextComponent | None = None
     """Rich text content."""
 
@@ -1197,6 +1253,8 @@ class PremiumFullBackgroundImageModule(_ResponseModel):
 
 class ImageColumn(_ResponseModel):
     """A single column within a multi-column premium image module, containing an image, an optional headline, and an optional description."""
+
+    required_in_requests__ = frozenset({"image", "position"})
 
     position: int | None = None
     """Location of the column within the module.
@@ -1220,6 +1278,8 @@ class ImageColumn(_ResponseModel):
 class ImageColumns(_ResponseModel):
     """Wrapper for a repeated image column entry in a multi-column premium image module."""
 
+    required_in_requests__ = frozenset({"image_column"})
+
     image_column: ImageColumn | None = _Field(default=None, validation_alias="imageColumn", serialization_alias="imageColumn")
     """A single column within a multi-column premium image module, containing an image, an optional headline, and an optional description.
 
@@ -1229,6 +1289,8 @@ class ImageColumns(_ResponseModel):
 
 class PremiumFourColumnImagesModule(_ResponseModel):
     """Four images displayed in a row with a single headline above. Each image has its own subheadline and body text."""
+
+    required_in_requests__ = frozenset({"columns"})
 
     headline: TextComponent | None = None
     """Rich text content."""
@@ -1243,6 +1305,8 @@ class PremiumFourColumnImagesModule(_ResponseModel):
 class PremiumDualImageTextModule(_ResponseModel):
     """Two images displayed side by side with a single headline above. Each image has its own subheadline and body text."""
 
+    required_in_requests__ = frozenset({"columns"})
+
     headline: TextComponent | None = None
     """Rich text content."""
 
@@ -1255,6 +1319,8 @@ class PremiumDualImageTextModule(_ResponseModel):
 
 class ImageCarouselPanel(_ResponseModel):
     """A single panel within the image carousel that features rich text elements, a direct link to a product ASIN, and an image."""
+
+    required_in_requests__ = frozenset({"desktop_image", "mobile_image", "position"})
 
     position: int | None = None
     """The position of the panel within the carousel. Must be a value between 1 and 6.
@@ -1290,6 +1356,8 @@ class ImageCarouselPanel(_ResponseModel):
 class ImageCarouselPanels(_ResponseModel):
     """A wrapper object for a single image carousel panel."""
 
+    required_in_requests__ = frozenset({"image_panel"})
+
     image_panel: ImageCarouselPanel | None = _Field(default=None, validation_alias="imagePanel", serialization_alias="imagePanel")
     """A single panel within the image carousel that features rich text elements, a direct link to a product ASIN, and an image.
 
@@ -1299,6 +1367,8 @@ class ImageCarouselPanels(_ResponseModel):
 
 class PremiumImageCarouselModule(_ResponseModel):
     """A carousel of full-width image panels, each with its own headline and body text. Users swipe or click through panels."""
+
+    required_in_requests__ = frozenset({"carousel_cards"})
 
     headline: TextComponent | None = None
     """Rich text content."""
@@ -1315,6 +1385,8 @@ class PremiumImageCarouselModule(_ResponseModel):
 
 class NavigationCarouselPanel(_ResponseModel):
     """A single panel within the navigation carousel that features rich text elements and an image."""
+
+    required_in_requests__ = frozenset({"desktop_image", "mobile_image", "nav_text", "position"})
 
     position: int | None = None
     """The position of this panel within the carousel. Must be a value between 1 and 5.
@@ -1353,6 +1425,8 @@ class NavigationCarouselPanel(_ResponseModel):
 class NavigationCarouselPanels(_ResponseModel):
     """A wrapper object for a single navigation carousel panel."""
 
+    required_in_requests__ = frozenset({"navigation_panel"})
+
     navigation_panel: NavigationCarouselPanel | None = _Field(default=None, validation_alias="navigationPanel", serialization_alias="navigationPanel")
     """A single panel within the navigation carousel that features rich text elements and an image.
 
@@ -1363,6 +1437,8 @@ class NavigationCarouselPanels(_ResponseModel):
 class PremiumNavigationCarouselModule(_ResponseModel):
     """A carousel of full-width image panels with clickable navigation tabs. Each panel has its own navigation text, subheadline, headline, and body text."""
 
+    required_in_requests__ = frozenset({"carousel_cards"})
+
     carousel_cards: list[NavigationCarouselPanels] | None = _Field(default=None, validation_alias="carouselCards", serialization_alias="carouselCards")
     """The collection of navigation panels, which must contain between 2 and 5 panels.
 
@@ -1372,6 +1448,8 @@ class PremiumNavigationCarouselModule(_ResponseModel):
 
 class RegimenCarouselPanel(_ResponseModel):
     """A single panel within the regimen carousel that features rich text elements and an image."""
+
+    required_in_requests__ = frozenset({"desktop_image", "mobile_image", "nav_text", "position"})
 
     position: int | None = None
     """The position of the panel within the carousel. Must be a value between 1 and 5.
@@ -1407,6 +1485,8 @@ class RegimenCarouselPanel(_ResponseModel):
 class RegimenCarouselPanels(_ResponseModel):
     """A wrapper object for a single regimen carousel panel."""
 
+    required_in_requests__ = frozenset({"regimen_panel"})
+
     regimen_panel: RegimenCarouselPanel | None = _Field(default=None, validation_alias="regimenPanel", serialization_alias="regimenPanel")
     """A single panel within the regimen carousel that features rich text elements and an image.
 
@@ -1418,6 +1498,8 @@ class PremiumRegimenCarouselModule(_ResponseModel):
     """A carousel with a module headline, full-width image panels, and navigation tabs. Each panel has its own inset headline, inset body text, and
     navigation text.
     """
+
+    required_in_requests__ = frozenset({"carousel_cards"})
 
     headline: TextComponent | None = None
     """Rich text content."""
@@ -1468,6 +1550,8 @@ class ThreeColumnComparisonRow(_ResponseModel):
 class PremiumThreeColumnComparisonModule(_ResponseModel):
     """A comparison table displaying products side by side with features, tooltips, and detail rows."""
 
+    required_in_requests__ = frozenset({"comparison_products", "comparison_rows", "headline"})
+
     headline: TextComponent | None = None
     """Rich text content.
 
@@ -1511,6 +1595,8 @@ class ComparisonProduct(_ResponseModel):
 class ComparisonProducts(_ResponseModel):
     """A wrapper object for a single comparison product."""
 
+    required_in_requests__ = frozenset({"comparison_product"})
+
     comparison_product: ComparisonProduct | None = _Field(default=None, validation_alias="comparisonProduct", serialization_alias="comparisonProduct")
     """A product in the comparison table carousel modules.
 
@@ -1520,6 +1606,8 @@ class ComparisonProducts(_ResponseModel):
 
 class ComparisonFields(_ResponseModel):
     """A wrapper object for a single comparison field."""
+
+    required_in_requests__ = frozenset({"comparison_field"})
 
     comparison_field: PlainTextItem | None = _Field(default=None, validation_alias="comparisonField", serialization_alias="comparisonField")
     """Plain positional text, used in collections of brief labels and descriptors.
@@ -1550,6 +1638,8 @@ class ComparisonRow(_ResponseModel):
 class ComparisonMetrics(_ResponseModel):
     """A wrapper object for a single comparison row."""
 
+    required_in_requests__ = frozenset({"comparison_row"})
+
     comparison_row: ComparisonRow | None = _Field(default=None, validation_alias="comparisonRow", serialization_alias="comparisonRow")
     """Comparison row for table-based comparison modules.
 
@@ -1559,6 +1649,8 @@ class ComparisonMetrics(_ResponseModel):
 
 class PremiumComparisonCarouselModule(_ResponseModel):
     """A comparison table with product images, headline per product, and feature rows with text."""
+
+    required_in_requests__ = frozenset({"comparison_metrics", "comparison_products", "headline"})
 
     headline: TextComponent | None = None
     """Rich text content.
@@ -1581,6 +1673,8 @@ class PremiumComparisonCarouselModule(_ResponseModel):
 
 class PremiumComparisonScrollerModule(_ResponseModel):
     """A scrollable comparison view with full-height product images, chart headline, and feature rows with text per product."""
+
+    required_in_requests__ = frozenset({"comparison_products", "comparison_rows", "headline"})
 
     headline: TextComponent | None = None
     """Rich text content.
@@ -1613,6 +1707,8 @@ class PremiumComparisonScrollerModule(_ResponseModel):
 class ImageHotSpot(_ResponseModel):
     """A hotspot with mobile image, title, description, and coordinates."""
 
+    required_in_requests__ = frozenset({"mobile_image", "title", "x_coordinate", "y_coordinate"})
+
     mobile_image: ImageComponent | None = _Field(default=None, validation_alias="mobileImage", serialization_alias="mobileImage")
     """A reference to an image, hosted in the A+ Content media library.
 
@@ -1644,6 +1740,8 @@ class ImageHotSpot(_ResponseModel):
 class ImageHotSpots(_ResponseModel):
     """A wrapper object for a single ImageHotSpot."""
 
+    required_in_requests__ = frozenset({"image_hot_spot"})
+
     image_hot_spot: ImageHotSpot | None = _Field(default=None, validation_alias="imageHotSpot", serialization_alias="imageHotSpot")
     """A hotspot with mobile image, title, description, and coordinates.
 
@@ -1653,6 +1751,8 @@ class ImageHotSpots(_ResponseModel):
 
 class PremiumHotspotImageModule(_ResponseModel):
     """A full-width image with clickable hotspot markers that reveal headline and descriptive text for each point of interest."""
+
+    required_in_requests__ = frozenset({"desktop_image", "hot_spots"})
 
     desktop_image: ImageComponent | None = _Field(default=None, validation_alias="desktopImage", serialization_alias="desktopImage")
     """A reference to an image, hosted in the A+ Content media library.
@@ -1669,6 +1769,8 @@ class PremiumHotspotImageModule(_ResponseModel):
 
 class ImageTextHotSpot(_ResponseModel):
     """A hotspot with mobile image, title, and coordinates."""
+
+    required_in_requests__ = frozenset({"mobile_image", "title", "x_coordinate", "y_coordinate"})
 
     mobile_image: ImageComponent | None = _Field(default=None, validation_alias="mobileImage", serialization_alias="mobileImage")
     """A reference to an image, hosted in the A+ Content media library.
@@ -1698,6 +1800,8 @@ class ImageTextHotSpot(_ResponseModel):
 class ImageTextHotSpots(_ResponseModel):
     """A wrapper object for a single ImageTextHotSpot."""
 
+    required_in_requests__ = frozenset({"image_text_hot_spot"})
+
     image_text_hot_spot: ImageTextHotSpot | None = _Field(default=None, validation_alias="imageTextHotSpot", serialization_alias="imageTextHotSpot")
     """A hotspot with mobile image, title, and coordinates.
 
@@ -1707,6 +1811,8 @@ class ImageTextHotSpots(_ResponseModel):
 
 class PremiumHotspotImageTextModule(_ResponseModel):
     """A full-width image with clickable hotspot markers, plus a module headline and body text above the image."""
+
+    required_in_requests__ = frozenset({"desktop_image", "headline", "hot_spots"})
 
     headline: TextComponent | None = None
     """Rich text content.
@@ -1733,6 +1839,8 @@ class PremiumHotspotImageTextModule(_ResponseModel):
 class Faq(_ResponseModel):
     """A single frequently asked question with its corresponding answer."""
 
+    required_in_requests__ = frozenset({"answer", "question"})
+
     question: ParagraphComponent | None = None
     """A list of rich text content, usually presented in a text box.
 
@@ -1749,6 +1857,8 @@ class Faq(_ResponseModel):
 class Faqs(_ResponseModel):
     """A wrapper object for a single FAQ entry."""
 
+    required_in_requests__ = frozenset({"faq"})
+
     faq: Faq | None = None
     """A single frequently asked question with its corresponding answer.
 
@@ -1758,6 +1868,8 @@ class Faqs(_ResponseModel):
 
 class PremiumFaqModule(_ResponseModel):
     """A list of question-and-answer pairs with a configurable background color scheme of light or dark."""
+
+    required_in_requests__ = frozenset({"faqs"})
 
     color_type: _OpenEnum[ColorType] | None = _Field(default=None, validation_alias="colorType", serialization_alias="colorType")
     """The relative color scheme of content."""
@@ -1771,6 +1883,8 @@ class PremiumFaqModule(_ResponseModel):
 
 class TechSpec(_ResponseModel):
     """A single technical specification with a key-value pair."""
+
+    required_in_requests__ = frozenset({"spec_key", "spec_value"})
 
     spec_key: TextComponent | None = _Field(default=None, validation_alias="specKey", serialization_alias="specKey")
     """Rich text content.
@@ -1788,6 +1902,8 @@ class TechSpec(_ResponseModel):
 class TechSpecs(_ResponseModel):
     """A wrapper object for a single technical specification."""
 
+    required_in_requests__ = frozenset({"tech_spec"})
+
     tech_spec: TechSpec | None = _Field(default=None, validation_alias="techSpec", serialization_alias="techSpec")
     """A single technical specification with a key-value pair.
 
@@ -1797,6 +1913,8 @@ class TechSpecs(_ResponseModel):
 
 class PremiumTechSpecsModule(_ResponseModel):
     """A structured list of specification-definition pairs with a headline, for presenting key technical details of your product."""
+
+    required_in_requests__ = frozenset({"headline", "tech_specs"})
 
     headline: TextComponent | None = None
     """Rich text content.
@@ -1816,6 +1934,8 @@ class PremiumTechSpecsModule(_ResponseModel):
 
 class VideoComponent(_ResponseModel):
     """A reference to a video asset hosted within A+, including metadata and a preview thumbnail image."""
+
+    required_in_requests__ = frozenset({"image_crop_specification", "image_media_id", "video_media_id"})
 
     video_media_id: str | None = _Field(default=None, validation_alias="videoMediaId", serialization_alias="videoMediaId")
     """This identifier is provided by the create media response, used to locate an uploaded video file.
@@ -1842,6 +1962,8 @@ class VideoComponent(_ResponseModel):
 
 class PremiumVideoTextModule(_ResponseModel):
     """A video paired with text containing subheadline, headline, and body text. The video can appear on the left or right of the text block."""
+
+    required_in_requests__ = frozenset({"headline", "position_type", "video"})
 
     position_type: _OpenEnum[PositionType] | None = _Field(default=None, validation_alias="positionType", serialization_alias="positionType")
     """The relative positioning of content.
@@ -1871,6 +1993,8 @@ class PremiumVideoTextModule(_ResponseModel):
 class PremiumHeroVideoModule(_ResponseModel):
     """A full-width video with optional headline and body text below."""
 
+    required_in_requests__ = frozenset({"hero_video"})
+
     headline: TextComponent | None = None
     """Rich text content."""
 
@@ -1886,6 +2010,8 @@ class PremiumHeroVideoModule(_ResponseModel):
 
 class VideoImageCarouselPanel(_ResponseModel):
     """A single panel within the video/image carousel containing a video or image with optional text."""
+
+    required_in_requests__ = frozenset({"position"})
 
     position: int | None = None
     """The position of the panel within the carousel. Must be a value between 1 and 6.
@@ -1918,6 +2044,8 @@ class VideoImageCarouselPanel(_ResponseModel):
 class VideoImageCarouselPanels(_ResponseModel):
     """A wrapper object for a single video/image carousel panel."""
 
+    required_in_requests__ = frozenset({"video_carousel_panel"})
+
     video_carousel_panel: VideoImageCarouselPanel | None = _Field(default=None, validation_alias="videoCarouselPanel", serialization_alias="videoCarouselPanel")
     """A single panel within the video/image carousel containing a video or image with optional text.
 
@@ -1929,6 +2057,8 @@ class PremiumVideoImageCarouselModule(_ResponseModel):
     """A carousel of panels, each containing a video or image with its own panel headline, subheadline, and body text. A module headline appears above the
     carousel.
     """
+
+    required_in_requests__ = frozenset({"carousel_cards"})
 
     headline: TextComponent | None = None
     """Rich text content."""
@@ -1944,6 +2074,8 @@ class BrandStoryImageWithLogoModule(_ResponseModel):
     """The required background card for all Brand Story Content. Provides a full-width background image with a Brand logo overlay, headline, and body text.
     All other Brand Story modules appear within this carousel.
     """
+
+    required_in_requests__ = frozenset({"desktop_image", "mobile_image"})
 
     title: TextComponent | None = None
     """Rich text content."""
@@ -1967,6 +2099,8 @@ class BrandStoryImageWithLogoModule(_ResponseModel):
 class AsinImage(_ResponseModel):
     """A single ASIN product with its associated image."""
 
+    required_in_requests__ = frozenset({"product_asin", "product_image"})
+
     product_asin: TextComponent | None = _Field(default=None, validation_alias="productAsin", serialization_alias="productAsin")
     """Rich text content.
 
@@ -1983,6 +2117,8 @@ class AsinImage(_ResponseModel):
 class AsinImages(_ResponseModel):
     """Wrapper for a single ASIN image entry."""
 
+    required_in_requests__ = frozenset({"asin_image"})
+
     asin_image: AsinImage | None = _Field(default=None, validation_alias="asinImage", serialization_alias="asinImage")
     """A single ASIN product with its associated image.
 
@@ -1992,6 +2128,8 @@ class AsinImages(_ResponseModel):
 
 class BrandStoryFourAsinModule(_ResponseModel):
     """A Brand Story card displaying up to four product ASINs with images, enabling cross-selling to other products in your catalog."""
+
+    required_in_requests__ = frozenset({"asin_images", "title"})
 
     title: TextComponent | None = None
     """Rich text content.
@@ -2012,6 +2150,8 @@ class BrandStoryFourAsinModule(_ResponseModel):
 class BrandStoryMediaAssetModule(_ResponseModel):
     """A Brand Story card featuring a single image as the primary visual element."""
 
+    required_in_requests__ = frozenset({"image"})
+
     title: TextComponent | None = None
     """Rich text content."""
 
@@ -2027,6 +2167,8 @@ class BrandStoryMediaAssetModule(_ResponseModel):
 
 class BrandStoryAboutModule(_ResponseModel):
     """A Brand Story card with text-focused content for telling your Brand's story, mission, or values."""
+
+    required_in_requests__ = frozenset({"logo_image"})
 
     logo_image: ImageComponent | None = _Field(default=None, validation_alias="logoImage", serialization_alias="logoImage")
     """A reference to an image, hosted in the A+ Content media library.
@@ -2044,6 +2186,8 @@ class BrandStoryAboutModule(_ResponseModel):
 class QuestionAnswerPair(_ResponseModel):
     """A single question and answer pair."""
 
+    required_in_requests__ = frozenset({"answer", "question"})
+
     question: TextComponent | None = None
     """Rich text content.
 
@@ -2060,6 +2204,8 @@ class QuestionAnswerPair(_ResponseModel):
 class QuestionAnswerPairs(_ResponseModel):
     """Wrapper for a single question-answer pair."""
 
+    required_in_requests__ = frozenset({"question_answer_pair"})
+
     question_answer_pair: QuestionAnswerPair | None = _Field(default=None, validation_alias="questionAnswerPair", serialization_alias="questionAnswerPair")
     """A single question and answer pair.
 
@@ -2069,6 +2215,8 @@ class QuestionAnswerPairs(_ResponseModel):
 
 class BrandStoryQuestionsModule(_ResponseModel):
     """A Brand Story card with question-and-answer pairs about your Brand."""
+
+    required_in_requests__ = frozenset({"question_answer_pairs"})
 
     question_answer_pairs: list[QuestionAnswerPairs] | None = _Field(
         default=None, validation_alias="questionAnswerPairs", serialization_alias="questionAnswerPairs"
@@ -2083,6 +2231,8 @@ class ContentModule(_ResponseModel):
     """An A+ Content module. An A+ Content document is composed of content modules. The contentModuleType property selects which content module types to
     use.
     """
+
+    required_in_requests__ = frozenset({"content_module_type"})
 
     content_module_type: _OpenEnum[ContentModuleType] | None = _Field(
         default=None, validation_alias="contentModuleType", serialization_alias="contentModuleType"
@@ -2283,6 +2433,8 @@ class ContentModule(_ResponseModel):
 class ContentDocument(_ResponseModel):
     """The A+ Content document. This is the enhanced content that is published to product detail pages."""
 
+    required_in_requests__ = frozenset({"content_module_list", "content_type", "locale", "name"})
+
     name: str | None = None
     """The A+ Content document name.
 
@@ -2318,6 +2470,8 @@ class ContentDocument(_ResponseModel):
 class ContentRecord(_ResponseModel):
     """A content document with additional information for content management."""
 
+    required_in_requests__ = frozenset({"content_reference_key"})
+
     content_reference_key: str | None = _Field(default=None, validation_alias="contentReferenceKey", serialization_alias="contentReferenceKey")
     """A unique reference key for the A+ Content document. A content reference key cannot form a permalink and may change in the future. A content
     reference key is not guaranteed to match any A+ Content identifier.
@@ -2334,6 +2488,8 @@ class ContentRecord(_ResponseModel):
 
 class SearchContentDocumentsResponse(_ResponseModel):
     """The SearchContentDocumentsResponse object."""
+
+    required_in_requests__ = frozenset({"content_metadata_records"})
 
     warnings: list[Error] | None = None
     """A set of messages to the user, such as warnings or comments."""
@@ -2355,6 +2511,8 @@ class SearchContentDocumentsResponse(_ResponseModel):
 class GetContentDocumentResponse(_ResponseModel):
     """The GetContentDocumentResponse object."""
 
+    required_in_requests__ = frozenset({"content_record"})
+
     warnings: list[Error] | None = None
     """A set of messages to the user, such as warnings or comments."""
 
@@ -2375,6 +2533,8 @@ class PostContentDocumentRequest(_RequestModel):
 class PostContentDocumentResponse(_ResponseModel):
     """The PostContentDocumentResponse object."""
 
+    required_in_requests__ = frozenset({"content_reference_key"})
+
     warnings: list[Error] | None = None
     """A set of messages to the user, such as warnings or comments."""
 
@@ -2388,6 +2548,8 @@ class PostContentDocumentResponse(_ResponseModel):
 
 class ListContentDocumentAsinRelationsResponse(_ResponseModel):
     """The ListContentDocumentAsinRelationsResponse object."""
+
+    required_in_requests__ = frozenset({"asin_metadata_set"})
 
     warnings: list[Error] | None = None
     """A set of messages to the user, such as warnings or comments."""
@@ -2421,6 +2583,8 @@ class PostContentDocumentAsinRelationsResponse(_ResponseModel):
 class ValidateContentDocumentAsinRelationsResponse(_ResponseModel):
     """The ValidateContentDocumentAsinRelationsResponse object."""
 
+    required_in_requests__ = frozenset({"errors"})
+
     warnings: list[Error] | None = None
     """A set of messages to the user, such as warnings or comments."""
 
@@ -2433,6 +2597,8 @@ class ValidateContentDocumentAsinRelationsResponse(_ResponseModel):
 
 class SearchContentPublishRecordsResponse(_ResponseModel):
     """The SearchContentPublishRecordsResponse object."""
+
+    required_in_requests__ = frozenset({"publish_record_list"})
 
     warnings: list[Error] | None = None
     """A set of messages to the user, such as warnings or comments."""
@@ -2465,6 +2631,8 @@ class PostContentDocumentSuspendSubmissionResponse(_ResponseModel):
 
 class Issue(_ResponseModel):
     """An issue associated with a media asset or pairing."""
+
+    required_in_requests__ = frozenset({"categories", "code", "message", "severity"})
 
     code: str | None = None
     """An issue code that identifies the type of issue.
@@ -2505,6 +2673,8 @@ class Issue(_ResponseModel):
 class Description(_ResponseModel):
     """An accessibility description for a specific locale."""
 
+    required_in_requests__ = frozenset({"locale", "value"})
+
     locale: str | None = None
     """A locale identifier (for example, `en-US`, `de-DE`).
 
@@ -2520,6 +2690,8 @@ class Description(_ResponseModel):
 
 class MediaInfo(_ResponseModel):
     """The core media entity attributes without associations."""
+
+    required_in_requests__ = frozenset({"media_id", "media_type", "status", "title"})
 
     media_id: str | None = _Field(default=None, validation_alias="mediaId", serialization_alias="mediaId")
     """The unique identifier for the media asset.
@@ -2560,6 +2732,8 @@ class MediaInfo(_ResponseModel):
 class RelatedMedia(_ResponseModel):
     """A relationship between media assets, representing a pairing with its own title, status, and lifecycle."""
 
+    required_in_requests__ = frozenset({"association_type", "media", "status", "title"})
+
     association_type: _OpenEnum[AssociationType] | None = _Field(default=None, validation_alias="associationType", serialization_alias="associationType")
     """The type of relationship.
 
@@ -2590,6 +2764,8 @@ class RelatedMedia(_ResponseModel):
 
 class Media(_ResponseModel):
     """A media entity with its related media associations. This is the unified shape used across all media operations."""
+
+    required_in_requests__ = frozenset({"media_id", "media_type", "status", "title"})
 
     media_id: str | None = _Field(default=None, validation_alias="mediaId", serialization_alias="mediaId")
     """The unique identifier for the media asset.
@@ -2702,6 +2878,8 @@ class UpdateMediaRequest(_RequestModel):
 class CreateMediaResponse(_ResponseModel):
     """The response for the `createMedia` operation. Returns the full unified Media shape."""
 
+    required_in_requests__ = frozenset({"media_id", "media_type", "status", "title"})
+
     warnings: list[Error] | None = None
     """A set of messages to the user, such as warnings or comments."""
 
@@ -2747,6 +2925,8 @@ class CreateMediaResponse(_ResponseModel):
 class GetMediaResponse(_ResponseModel):
     """The response for the `getMedia` operation. Returns the full unified Media shape."""
 
+    required_in_requests__ = frozenset({"media_id", "media_type", "status", "title"})
+
     warnings: list[Error] | None = None
     """A set of messages to the user, such as warnings or comments."""
 
@@ -2791,6 +2971,8 @@ class GetMediaResponse(_ResponseModel):
 
 class UpdateMediaResponse(_ResponseModel):
     """The response for the updateMedia operation. Returns the full unified Media shape."""
+
+    required_in_requests__ = frozenset({"media_id", "media_type", "status", "title"})
 
     warnings: list[Error] | None = None
     """A set of messages to the user, such as warnings or comments."""

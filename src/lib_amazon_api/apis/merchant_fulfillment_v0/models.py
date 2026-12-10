@@ -446,6 +446,8 @@ class HazmatType(str, _Enum):
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
+    required_in_requests__ = frozenset({"code", "message"})
+
     code: str | None = None
     """An error code that identifies the type of error.
 
@@ -486,6 +488,8 @@ class LabelFormatOption(_ResponseModel):
 class CurrencyAmount(_ResponseModel):
     """Currency type and amount."""
 
+    required_in_requests__ = frozenset({"amount", "currency_code"})
+
     currency_code: str | None = _Field(default=None, validation_alias="CurrencyCode", serialization_alias="CurrencyCode")
     """Three-digit currency code in ISO 4217 format.
 
@@ -501,6 +505,8 @@ class CurrencyAmount(_ResponseModel):
 
 class AvailableCarrierWillPickUpOption(_ResponseModel):
     """Indicates whether the carrier will pick up the package, and what fee is charged, if any."""
+
+    required_in_requests__ = frozenset({"carrier_will_pick_up_option", "charge"})
 
     carrier_will_pick_up_option: _OpenEnum[CarrierWillPickUpOption] | None = _Field(
         default=None, validation_alias="CarrierWillPickUpOption", serialization_alias="CarrierWillPickUpOption"
@@ -520,6 +526,8 @@ class AvailableCarrierWillPickUpOption(_ResponseModel):
 class AvailableDeliveryExperienceOption(_ResponseModel):
     """The available delivery confirmation options, and the fee charged, if any."""
 
+    required_in_requests__ = frozenset({"charge", "delivery_experience_option"})
+
     delivery_experience_option: _OpenEnum[DeliveryExperienceOption] | None = _Field(
         default=None, validation_alias="DeliveryExperienceOption", serialization_alias="DeliveryExperienceOption"
     )
@@ -537,6 +545,8 @@ class AvailableDeliveryExperienceOption(_ResponseModel):
 
 class AvailableShippingServiceOptions(_ResponseModel):
     """The available shipping service options."""
+
+    required_in_requests__ = frozenset({"available_carrier_will_pick_up_options", "available_delivery_experience_options"})
 
     available_carrier_will_pick_up_options: list[AvailableCarrierWillPickUpOption] | None = _Field(
         default=None, validation_alias="AvailableCarrierWillPickUpOptions", serialization_alias="AvailableCarrierWillPickUpOptions"
@@ -558,6 +568,8 @@ class AvailableShippingServiceOptions(_ResponseModel):
 class Constraint(_ResponseModel):
     """A validation constraint."""
 
+    required_in_requests__ = frozenset({"validation_string"})
+
     validation_reg_ex: str | None = _Field(default=None, validation_alias="ValidationRegEx", serialization_alias="ValidationRegEx")
     """A regular expression."""
 
@@ -570,6 +582,8 @@ class Constraint(_ResponseModel):
 
 class Address(_ResponseModel):
     """The postal address information."""
+
+    required_in_requests__ = frozenset({"address_line1", "city", "country_code", "email", "name", "phone", "postal_code"})
 
     name: str | None = _Field(default=None, validation_alias="Name", serialization_alias="Name")
     """The name of the addressee, or business name.
@@ -629,6 +643,8 @@ class Address(_ResponseModel):
 class Weight(_ResponseModel):
     """The weight."""
 
+    required_in_requests__ = frozenset({"unit", "value"})
+
     value: float | None = _Field(default=None, validation_alias="Value", serialization_alias="Value")
     """The weight value.
 
@@ -686,6 +702,8 @@ class AdditionalSellerInput(_ResponseModel):
 class SellerInputDefinition(_ResponseModel):
     """Specifies characteristics that apply to a seller input."""
 
+    required_in_requests__ = frozenset({"constraints", "data_type", "input_display_text", "is_required", "stored_value"})
+
     is_required: bool | None = _Field(default=None, validation_alias="IsRequired", serialization_alias="IsRequired")
     """When `true`, the additional input field is required.
 
@@ -738,6 +756,8 @@ class AdditionalInputs(_ResponseModel):
 class AdditionalSellerInputs(_ResponseModel):
     """An additional set of seller inputs required to purchase shipping."""
 
+    required_in_requests__ = frozenset({"additional_input_field_name", "additional_seller_input"})
+
     additional_input_field_name: str | None = _Field(default=None, validation_alias="AdditionalInputFieldName", serialization_alias="AdditionalInputFieldName")
     """The name of the additional input field.
 
@@ -778,6 +798,8 @@ class Benefits(_ResponseModel):
 class LiquidVolume(_ResponseModel):
     """Liquid volume."""
 
+    required_in_requests__ = frozenset({"unit", "value"})
+
     unit: _OpenEnum[LiquidVolumeUnit] | None = _Field(default=None, validation_alias="Unit", serialization_alias="Unit")
     """The unit of measurement.
 
@@ -817,6 +839,8 @@ class DangerousGoodsDetails(_ResponseModel):
 
 class Item(_ResponseModel):
     """An Amazon order item identifier and a quantity."""
+
+    required_in_requests__ = frozenset({"order_item_id", "quantity"})
 
     order_item_id: str | None = _Field(default=None, validation_alias="OrderItemId", serialization_alias="OrderItemId")
     """An Amazon-defined identifier for an individual item in an order.
@@ -885,6 +909,8 @@ class PackageDimensions(_ResponseModel):
 class RateItem(_ResponseModel):
     """Rate item for shipping costs and adjustments."""
 
+    required_in_requests__ = frozenset({"rate_item_id"})
+
     rate_item_id: _OpenEnum[RateItemID] | None = _Field(default=None, validation_alias="RateItemID", serialization_alias="RateItemID")
     """Unique identifier for the RateItem.
 
@@ -903,6 +929,8 @@ class RateItem(_ResponseModel):
 
 class ShippingServiceOptions(_ResponseModel):
     """Extra services provided by a carrier."""
+
+    required_in_requests__ = frozenset({"carrier_will_pick_up", "delivery_experience"})
 
     delivery_experience: _OpenEnum[DeliveryExperienceType] | None = _Field(
         default=None, validation_alias="DeliveryExperience", serialization_alias="DeliveryExperience"
@@ -936,6 +964,20 @@ class ShippingServiceOptions(_ResponseModel):
 
 class ShippingService(_ResponseModel):
     """A shipping service offer made by a carrier."""
+
+    required_in_requests__ = frozenset(
+        {
+            "carrier_name",
+            "rate",
+            "rate_with_adjustments",
+            "requires_additional_seller_inputs",
+            "ship_date",
+            "shipping_service_id",
+            "shipping_service_name",
+            "shipping_service_offer_id",
+            "shipping_service_options",
+        }
+    )
 
     shipping_service_name: str | None = _Field(default=None, validation_alias="ShippingServiceName", serialization_alias="ShippingServiceName")
     """The carrier's shipping service name, such as "UPS Ground" or "FedEx Standard Overnight".
@@ -1032,6 +1074,8 @@ class ShippingService(_ResponseModel):
 class LabelDimensions(_ResponseModel):
     """Dimensions for printing a shipping label."""
 
+    required_in_requests__ = frozenset({"length", "unit", "width"})
+
     length: float | None = _Field(default=None, validation_alias="Length", serialization_alias="Length")
     """The length dimension.
 
@@ -1054,6 +1098,8 @@ class LabelDimensions(_ResponseModel):
 class FileContents(_ResponseModel):
     """The document data and checksum."""
 
+    required_in_requests__ = frozenset({"checksum", "contents", "file_type"})
+
     contents: str | None = _Field(default=None, validation_alias="Contents", serialization_alias="Contents")
     """Data for printing labels encoded into a Base64, GZip-compressed string.
 
@@ -1075,6 +1121,8 @@ class FileContents(_ResponseModel):
 
 class Label(_ResponseModel):
     """Data for creating a shipping label and dimensions for printing the label."""
+
+    required_in_requests__ = frozenset({"dimensions", "file_contents"})
 
     custom_text_for_label: str | None = _Field(default=None, validation_alias="CustomTextForLabel", serialization_alias="CustomTextForLabel")
     """Custom text to print on the label. Note: Custom text is only included on labels that are in ZPL format (ZPL203). FedEx does not support
@@ -1104,6 +1152,23 @@ class Label(_ResponseModel):
 
 class Shipment(_ResponseModel):
     """The details of a shipment. Includes the shipment status."""
+
+    required_in_requests__ = frozenset(
+        {
+            "amazon_order_id",
+            "created_date",
+            "insurance",
+            "item_list",
+            "label",
+            "package_dimensions",
+            "ship_from_address",
+            "ship_to_address",
+            "shipment_id",
+            "shipping_service",
+            "status",
+            "weight",
+        }
+    )
 
     shipment_id: str | None = _Field(default=None, validation_alias="ShipmentId", serialization_alias="ShipmentId")
     """An Amazon-defined shipment identifier.
@@ -1286,6 +1351,8 @@ class CreateShipmentResponse(_ResponseModel):
 class ItemLevelFields(_ResponseModel):
     """A list of item level fields."""
 
+    required_in_requests__ = frozenset({"additional_inputs", "asin"})
+
     asin: str | None = _Field(default=None, validation_alias="Asin", serialization_alias="Asin")
     """The Amazon Standard Identification Number (ASIN) of the item.
 
@@ -1371,6 +1438,8 @@ class GetEligibleShipmentServicesRequest(_RequestModel):
 class RejectedShippingService(_ResponseModel):
     """Information about a rejected shipping service."""
 
+    required_in_requests__ = frozenset({"carrier_name", "rejection_reason_code", "shipping_service_id", "shipping_service_name"})
+
     carrier_name: str | None = _Field(default=None, validation_alias="CarrierName", serialization_alias="CarrierName")
     """The rejected shipping carrier name. For example, USPS.
 
@@ -1402,6 +1471,8 @@ class RejectedShippingService(_ResponseModel):
 class TemporarilyUnavailableCarrier(_ResponseModel):
     """A carrier who is temporarily unavailable, most likely due to a service outage experienced by the carrier."""
 
+    required_in_requests__ = frozenset({"carrier_name"})
+
     carrier_name: str | None = _Field(default=None, validation_alias="CarrierName", serialization_alias="CarrierName")
     """The name of the carrier.
 
@@ -1412,6 +1483,8 @@ class TemporarilyUnavailableCarrier(_ResponseModel):
 class TermsAndConditionsNotAcceptedCarrier(_ResponseModel):
     """A carrier whose terms and conditions have not been accepted by the seller."""
 
+    required_in_requests__ = frozenset({"carrier_name"})
+
     carrier_name: str | None = _Field(default=None, validation_alias="CarrierName", serialization_alias="CarrierName")
     """The name of the carrier.
 
@@ -1421,6 +1494,8 @@ class TermsAndConditionsNotAcceptedCarrier(_ResponseModel):
 
 class GetEligibleShipmentServicesResult(_ResponseModel):
     """The payload for the `getEligibleShipmentServices` operation."""
+
+    required_in_requests__ = frozenset({"shipping_service_list"})
 
     shipping_service_list: list[ShippingService] | None = _Field(
         default=None, validation_alias="ShippingServiceList", serialization_alias="ShippingServiceList"

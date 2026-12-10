@@ -108,6 +108,8 @@ class GetInvoiceStatusProgramType(str, _Enum):
 class Error(_ResponseModel):
     """An error response returned when the request is unsuccessful."""
 
+    required_in_requests__ = frozenset({"code", "message"})
+
     code: str | None = None
     """An error code that identifies the type of error that occurred.
 
@@ -154,6 +156,8 @@ class SubmitInvoiceResponse(_ResponseModel):
 
 class InvoiceStatus(_ResponseModel):
     """Individual invoice status entry."""
+
+    required_in_requests__ = frozenset({"id_", "status"})
 
     id_: str | None = _Field(default=None, validation_alias="id", serialization_alias="id")
     """The unique invoice identifier (NF-e access key for Brazilian invoices).

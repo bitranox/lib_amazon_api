@@ -366,6 +366,8 @@ class ImportDetails(_ResponseModel):
 class Address(_ResponseModel):
     """Address of the party."""
 
+    required_in_requests__ = frozenset({"address_line1", "country_code", "name"})
+
     name: str | None = None
     """The name of the person, business or institution at that address.
 
@@ -412,6 +414,8 @@ class Address(_ResponseModel):
 class TaxRegistrationDetails(_ResponseModel):
     """Tax registration details of the entity."""
 
+    required_in_requests__ = frozenset({"tax_registration_number", "tax_registration_type"})
+
     tax_registration_type: _OpenEnum[TaxRegistrationDetailsTaxRegistrationType] | None = _Field(
         default=None, validation_alias="taxRegistrationType", serialization_alias="taxRegistrationType"
     )
@@ -429,6 +433,8 @@ class TaxRegistrationDetails(_ResponseModel):
 
 class PartyIdentification(_ResponseModel):
     """Name, address and tax details of a party."""
+
+    required_in_requests__ = frozenset({"party_id"})
 
     party_id: str | None = _Field(default=None, validation_alias="partyId", serialization_alias="partyId")
     """Assigned identification for the party. For example, warehouse code or vendor code. Please refer to specific party for more details.
@@ -474,6 +480,8 @@ class Money(_ResponseModel):
 class OrderItem(_ResponseModel):
     """Represents an individual item in an order, including item details, quantities, pricing, and backorder information."""
 
+    required_in_requests__ = frozenset({"is_back_order_allowed", "item_sequence_number", "ordered_quantity"})
+
     item_sequence_number: str | None = _Field(default=None, validation_alias="itemSequenceNumber", serialization_alias="itemSequenceNumber")
     """Numbering of the item on the purchase order. The first item will be 1, the second 2, and so on.
 
@@ -507,6 +515,8 @@ class OrderItem(_ResponseModel):
 
 class OrderDetails(_ResponseModel):
     """Details of an order."""
+
+    required_in_requests__ = frozenset({"items", "purchase_order_date", "purchase_order_state_changed_date"})
 
     purchase_order_date: _dt.datetime | None = _Field(default=None, validation_alias="purchaseOrderDate", serialization_alias="purchaseOrderDate")
     """The date the purchase order was placed. Must be in ISO-8601 date/time format.
@@ -581,6 +591,8 @@ class OrderDetails(_ResponseModel):
 class Order(_ResponseModel):
     """Represents an order placed by Amazon, including the purchase order number, current state, and order details."""
 
+    required_in_requests__ = frozenset({"purchase_order_number", "purchase_order_state"})
+
     purchase_order_number: str | None = _Field(default=None, validation_alias="purchaseOrderNumber", serialization_alias="purchaseOrderNumber")
     """The purchase order number for this order. Formatting Notes: 8-character alpha-numeric code.
 
@@ -611,6 +623,8 @@ class OrderList(_ResponseModel):
 
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
+
+    required_in_requests__ = frozenset({"code", "message"})
 
     code: str | None = None
     """An error code that identifies the type of error that occurred.
@@ -825,6 +839,8 @@ class OrderItemStatusReceivingStatus(_ResponseModel):
 class OrderItemStatus(_ResponseModel):
     """Represents the current status of an order item, including acknowledgement and receiving details."""
 
+    required_in_requests__ = frozenset({"item_sequence_number"})
+
     item_sequence_number: str | None = _Field(default=None, validation_alias="itemSequenceNumber", serialization_alias="itemSequenceNumber")
     """Numbering of the item on the purchase order. The first item will be 1, the second 2, and so on.
 
@@ -857,6 +873,10 @@ class OrderItemStatus(_ResponseModel):
 
 class OrderStatus(_ResponseModel):
     """Current status of a purchase order."""
+
+    required_in_requests__ = frozenset(
+        {"item_status", "purchase_order_date", "purchase_order_number", "purchase_order_status", "selling_party", "ship_to_party"}
+    )
 
     purchase_order_number: str | None = _Field(default=None, validation_alias="purchaseOrderNumber", serialization_alias="purchaseOrderNumber")
     """The buyer's purchase order number for this order. Formatting Notes: 8-character alpha-numeric code.

@@ -216,6 +216,8 @@ class EBTRefundReimbursementOnlyEvent(_ResponseModel):
 class AffordabilityExpenseEvent(_ResponseModel):
     """An expense related to an affordability promotion."""
 
+    required_in_requests__ = frozenset({"tax_type_cgst", "tax_type_igst", "tax_type_sgst"})
+
     amazon_order_id: str | None = _Field(default=None, validation_alias="AmazonOrderId", serialization_alias="AmazonOrderId")
     """An Amazon-defined identifier for an order."""
 
@@ -1660,6 +1662,8 @@ class ListFinancialEventGroupsPayload(_ResponseModel):
 
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
+
+    required_in_requests__ = frozenset({"code", "message"})
 
     code: str | None = None
     """An error code that identifies the type of error that occurred.

@@ -157,6 +157,8 @@ class GetPackingSlipsSortOrder(str, _Enum):
 class PackingSlip(_ResponseModel):
     """Packing slip information."""
 
+    required_in_requests__ = frozenset({"content", "purchase_order_number"})
+
     purchase_order_number: str | None = _Field(default=None, validation_alias="purchaseOrderNumber", serialization_alias="purchaseOrderNumber")
     """Purchase order number of the shipment that corresponds to the packing slip.
 
@@ -194,6 +196,8 @@ class PackingSlipList(_ResponseModel):
 
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
+
+    required_in_requests__ = frozenset({"code", "message"})
 
     code: str | None = None
     """An error code that identifies the type of error that occurred.
@@ -233,6 +237,8 @@ class GetPackingSlipResponse(_ResponseModel):
 
 class Address(_ResponseModel):
     """Address of the party."""
+
+    required_in_requests__ = frozenset({"address_line1", "country_code", "name"})
 
     name: str | None = None
     """The name of the person, business or institution at that address.
@@ -280,6 +286,8 @@ class Address(_ResponseModel):
 class TaxRegistrationDetails(_ResponseModel):
     """Tax registration details of the entity."""
 
+    required_in_requests__ = frozenset({"tax_registration_number"})
+
     tax_registration_type: _OpenEnum[TaxRegistrationDetailsTaxRegistrationType] | None = _Field(
         default=None, validation_alias="taxRegistrationType", serialization_alias="taxRegistrationType"
     )
@@ -300,6 +308,8 @@ class TaxRegistrationDetails(_ResponseModel):
 
 class PartyIdentification(_ResponseModel):
     """Name, address and tax details of a party."""
+
+    required_in_requests__ = frozenset({"party_id"})
 
     party_id: str | None = _Field(default=None, validation_alias="partyId", serialization_alias="partyId")
     """Assigned Identification for the party.
@@ -567,6 +577,8 @@ class SubmitShipmentStatusUpdatesResponse(_ResponseModel):
 class LabelData(_ResponseModel):
     """Details of the shipment label."""
 
+    required_in_requests__ = frozenset({"content"})
+
     package_identifier: str | None = _Field(default=None, validation_alias="packageIdentifier", serialization_alias="packageIdentifier")
     """Identifier for the package. The first package will be 001, the second 002, and so on. This number is used as a reference to refer to this package
     from the pallet level.
@@ -593,6 +605,8 @@ class LabelData(_ResponseModel):
 
 class ShippingLabel(_ResponseModel):
     """Shipping label information for an order, including the purchase order number, selling party, ship from party, label format, and package details."""
+
+    required_in_requests__ = frozenset({"label_data", "label_format", "purchase_order_number", "selling_party", "ship_from_party"})
 
     purchase_order_number: str | None = _Field(default=None, validation_alias="purchaseOrderNumber", serialization_alias="purchaseOrderNumber")
     """This field will contain the Purchase Order Number for this order.
@@ -727,6 +741,8 @@ class SubmitShipmentStatusUpdatesRequest(_RequestModel):
 
 class CustomerInvoice(_ResponseModel):
     """Represents a customer invoice associated with a purchase order."""
+
+    required_in_requests__ = frozenset({"content", "purchase_order_number"})
 
     purchase_order_number: str | None = _Field(default=None, validation_alias="purchaseOrderNumber", serialization_alias="purchaseOrderNumber")
     """The purchase order number for this order.

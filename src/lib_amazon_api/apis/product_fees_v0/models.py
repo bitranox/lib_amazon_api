@@ -91,6 +91,8 @@ class Points(_ResponseModel):
 class PriceToEstimateFees(_ResponseModel):
     """Price information for an item, used to estimate fees."""
 
+    required_in_requests__ = frozenset({"listing_price"})
+
     listing_price: MoneyType | None = _Field(default=None, validation_alias="ListingPrice", serialization_alias="ListingPrice")
     """The price of the item.
 
@@ -178,6 +180,8 @@ class FeesEstimateIdentifier(_ResponseModel):
 class IncludedFeeDetail(_ResponseModel):
     """The type of fee, fee amount, and other details."""
 
+    required_in_requests__ = frozenset({"fee_amount", "fee_type", "final_fee"})
+
     fee_type: str | None = _Field(default=None, validation_alias="FeeType", serialization_alias="FeeType")
     """The type of fee charged to a seller.
 
@@ -205,6 +209,8 @@ class IncludedFeeDetail(_ResponseModel):
 
 class FeeDetail(_ResponseModel):
     """The type of fee, fee amount, and other details."""
+
+    required_in_requests__ = frozenset({"fee_amount", "fee_type", "final_fee"})
 
     fee_type: str | None = _Field(default=None, validation_alias="FeeType", serialization_alias="FeeType")
     """The type of fee charged to a seller.
@@ -239,6 +245,8 @@ class FeeDetail(_ResponseModel):
 class FeesEstimate(_ResponseModel):
     """The total estimated fees for an item and a list of details."""
 
+    required_in_requests__ = frozenset({"time_of_fees_estimation"})
+
     time_of_fees_estimation: _dt.datetime | None = _Field(default=None, validation_alias="TimeOfFeesEstimation", serialization_alias="TimeOfFeesEstimation")
     """The time at which the fees were estimated. This defaults to the time the request is made.
 
@@ -254,6 +262,8 @@ class FeesEstimate(_ResponseModel):
 
 class FeesEstimateError(_ResponseModel):
     """An unexpected error occurred during this operation."""
+
+    required_in_requests__ = frozenset({"code", "detail", "message", "type_"})
 
     type_: str | None = _Field(default=None, validation_alias="Type", serialization_alias="Type")
     """An error type, identifying either the receiver or the sender as the originator of the error.
@@ -308,6 +318,8 @@ class GetMyFeesEstimateResult(_ResponseModel):
 class Error(_ResponseModel):
     """An object representing an error that occurred during the API operation."""
 
+    required_in_requests__ = frozenset({"code", "message"})
+
     code: str | None = None
     """An error code that identifies the type of error that occurred.
 
@@ -336,6 +348,8 @@ class GetMyFeesEstimateResponse(_ResponseModel):
 
 class GetMyFeesEstimatesErrorList(_ResponseModel):
     """A list of error responses returned when a request is unsuccessful."""
+
+    required_in_requests__ = frozenset({"errors"})
 
     errors: list[Error] | None = None
     """A list of error responses returned when a request is unsuccessful.

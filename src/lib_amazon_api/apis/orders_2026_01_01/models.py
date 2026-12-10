@@ -324,6 +324,8 @@ class GetOrderIncludedData(str, _Enum):
 class Alias(_ResponseModel):
     """An alternative identifier that provides a different way to reference the same order."""
 
+    required_in_requests__ = frozenset({"alias_id", "alias_type"})
+
     alias_id: str | None = _Field(default=None, validation_alias="aliasId", serialization_alias="aliasId")
     """The alternative identifier value that can be used to reference this order.
 
@@ -354,6 +356,8 @@ class AssociatedOrder(_ResponseModel):
 
 class SalesChannel(_ResponseModel):
     """Information about where the customer placed this order."""
+
+    required_in_requests__ = frozenset({"channel_name"})
 
     channel_name: str | None = _Field(default=None, validation_alias="channelName", serialization_alias="channelName")
     """The name of the sales platform or channel where the customer placed this order.
@@ -549,6 +553,8 @@ class Recipient(_ResponseModel):
 class Money(_ResponseModel):
     """An amount of money, including units in the form of currency."""
 
+    required_in_requests__ = frozenset({"amount", "currency_code"})
+
     amount: str | None = None
     """A decimal number with no loss of precision. Follows RFC 7159 for number representation.
 
@@ -564,6 +570,8 @@ class Money(_ResponseModel):
 
 class OrderProceedsBreakdown(_ResponseModel):
     """An entry detailing proceeds information."""
+
+    required_in_requests__ = frozenset({"subtotal", "type_"})
 
     type_: str | None = _Field(default=None, validation_alias="type", serialization_alias="type")
     """The proceeds category.
@@ -764,6 +772,8 @@ class PromiseCalculationInputs(_ResponseModel):
 class OrderFulfillment(_ResponseModel):
     """Information about how the order is being processed, packed, and shipped to the customer."""
 
+    required_in_requests__ = frozenset({"fulfillment_status"})
+
     fulfillment_status: _OpenEnum[FulfillmentStatus] | None = _Field(
         default=None, validation_alias="fulfillmentStatus", serialization_alias="fulfillmentStatus"
     )
@@ -805,6 +815,8 @@ class OrderFulfillment(_ResponseModel):
 
 class Measurement(_ResponseModel):
     """Specifies the unit of measure and quantity for items that are sold by weight, volume, length, or other measurements rather than simple count."""
+
+    required_in_requests__ = frozenset({"unit", "value"})
 
     unit: _OpenEnum[MeasurementUnit] | None = None
     """The specific unit of measurement used to quantify this item.
@@ -926,6 +938,8 @@ class ItemProceedsDetailedBreakdown(_ResponseModel):
 
 class ItemProceedsBreakdown(_ResponseModel):
     """Detailed proceeds breakdown for a specific order item."""
+
+    required_in_requests__ = frozenset({"subtotal", "type_"})
 
     type_: str | None = _Field(default=None, validation_alias="type", serialization_alias="type")
     """Category classification of the proceeds breakdown.
@@ -1056,6 +1070,8 @@ class ItemSubstitutionOption(_ResponseModel):
 
 class ItemSubstitutionPreference(_ResponseModel):
     """Substitution preference for an order item when it becomes unavailable during fulfillment."""
+
+    required_in_requests__ = frozenset({"substitution_type"})
 
     substitution_type: _OpenEnum[ItemSubstitutionPreferenceSubstitutionType] | None = _Field(
         default=None, validation_alias="substitutionType", serialization_alias="substitutionType"
@@ -1225,6 +1241,8 @@ class ItemTax(_ResponseModel):
 class OrderItem(_ResponseModel):
     """Information about a single product within an order."""
 
+    required_in_requests__ = frozenset({"order_item_id", "product", "quantity_ordered"})
+
     order_item_id: str | None = _Field(default=None, validation_alias="orderItemId", serialization_alias="orderItemId")
     """A unique identifier for this specific item within the order.
 
@@ -1280,6 +1298,8 @@ class OrderItem(_ResponseModel):
 
 class PackageStatus(_ResponseModel):
     """Current status and detailed tracking information for a shipping package throughout the delivery process."""
+
+    required_in_requests__ = frozenset({"status"})
 
     status: _OpenEnum[PackageStatusStatus] | None = None
     """Primary status classification of the package in the shipping workflow.
@@ -1348,6 +1368,8 @@ class MerchantAddress(_ResponseModel):
 class PackageItem(_ResponseModel):
     """Individual order item contained within a shipping package."""
 
+    required_in_requests__ = frozenset({"order_item_id", "quantity"})
+
     order_item_id: str | None = _Field(default=None, validation_alias="orderItemId", serialization_alias="orderItemId")
     """Unique identifier of the order item included in this package.
 
@@ -1366,6 +1388,8 @@ class PackageItem(_ResponseModel):
 
 class OrderPackage(_ResponseModel):
     """Information about a physical shipping package, including tracking details. **Note:** Only available for merchant-fulfilled (FBM) orders."""
+
+    required_in_requests__ = frozenset({"package_reference_id"})
 
     package_reference_id: str | None = _Field(default=None, validation_alias="packageReferenceId", serialization_alias="packageReferenceId")
     """A unique identifier for this package within the context of the order.
@@ -1407,6 +1431,8 @@ class FulfillmentOrder(_ResponseModel):
     the order. **Note:** Only available for Easy Ship and Seller Flex.
     """
 
+    required_in_requests__ = frozenset({"fulfillment_order_id"})
+
     fulfillment_order_id: str | None = _Field(default=None, validation_alias="fulfillmentOrderId", serialization_alias="fulfillmentOrderId")
     """The Fulfillment Order ID assigned by Amazon after fulfillment planning. This identifier is identical to the Shipment ID required by External
     Fulfillment APIs.
@@ -1417,6 +1443,8 @@ class FulfillmentOrder(_ResponseModel):
 
 class Order(_ResponseModel):
     """Comprehensive information about a customer order."""
+
+    required_in_requests__ = frozenset({"created_time", "last_updated_time", "order_id", "order_items", "sales_channel"})
 
     order_id: str | None = _Field(default=None, validation_alias="orderId", serialization_alias="orderId")
     """An Amazon-defined order identifier.
@@ -1504,6 +1532,8 @@ class Pagination(_ResponseModel):
 class SearchOrdersResponse(_ResponseModel):
     """A list of orders."""
 
+    required_in_requests__ = frozenset({"orders"})
+
     orders: list[Order] | None = None
     """An array containing all orders that match the search criteria.
 
@@ -1532,6 +1562,8 @@ class SearchOrdersResponse(_ResponseModel):
 class GetOrderResponse(_ResponseModel):
     """Order details."""
 
+    required_in_requests__ = frozenset({"order"})
+
     order: Order | None = None
     """All available information about the requested order.
 
@@ -1541,6 +1573,8 @@ class GetOrderResponse(_ResponseModel):
 
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
+
+    required_in_requests__ = frozenset({"code", "message"})
 
     code: str | None = None
     """An error code that identifies the type of error that occurred.
@@ -1560,6 +1594,8 @@ class Error(_ResponseModel):
 
 class ErrorList(_ResponseModel):
     """A list of error responses returned when a request is unsuccessful."""
+
+    required_in_requests__ = frozenset({"errors"})
 
     errors: list[Error] | None = None
     """A list of errors.

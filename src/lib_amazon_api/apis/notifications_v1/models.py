@@ -92,6 +92,8 @@ class EventFilterEventFilterType(str, _Enum):
 class AggregationSettings(_ResponseModel):
     """A container that holds all of the necessary properties to configure the aggregation of notifications."""
 
+    required_in_requests__ = frozenset({"aggregation_time_period"})
+
     aggregation_time_period: _OpenEnum[AggregationTimePeriod] | None = _Field(
         default=None, validation_alias="aggregationTimePeriod", serialization_alias="aggregationTimePeriod"
     )
@@ -103,6 +105,8 @@ class AggregationSettings(_ResponseModel):
 
 class TrackingIdentifierCarrierTracking(_ResponseModel):
     """Carrier-provided tracking identifier."""
+
+    required_in_requests__ = frozenset({"tracking_number"})
 
     tracking_number: str | None = _Field(default=None, validation_alias="trackingNumber", serialization_alias="trackingNumber")
     """Carrier tracking number
@@ -145,6 +149,8 @@ class EventFilter(_ResponseModel):
     """A `notificationType` filter. This object contains all of the available filters and properties that you can use to define a `notificationType`
     specific filter.
     """
+
+    required_in_requests__ = frozenset({"event_filter_type"})
 
     aggregation_settings: AggregationSettings | None = _Field(default=None, validation_alias="aggregationSettings", serialization_alias="aggregationSettings")
     """A container that holds all of the necessary properties to configure the aggregation of notifications."""
@@ -240,6 +246,8 @@ class OrderChangeTypeFilter(_ResponseModel):
 class Subscription(_ResponseModel):
     """Information about the subscription."""
 
+    required_in_requests__ = frozenset({"destination_id", "payload_version", "subscription_id"})
+
     subscription_id: str | None = _Field(default=None, validation_alias="subscriptionId", serialization_alias="subscriptionId")
     """The subscription identifier generated when the subscription is created.
 
@@ -268,6 +276,8 @@ class Subscription(_ResponseModel):
 
 class Error(_ResponseModel):
     """An error response returned when the request is unsuccessful."""
+
+    required_in_requests__ = frozenset({"code", "message"})
 
     code: str | None = None
     """An error code that identifies the type of error that occurred.
@@ -396,6 +406,8 @@ class SendTestNotificationResponse(_ResponseModel):
 class SqsResource(_ResponseModel):
     """The information required to create an Amazon Simple Queue Service (Amazon SQS) queue destination."""
 
+    required_in_requests__ = frozenset({"arn"})
+
     arn: str | None = None
     """The Amazon Resource Name (ARN) associated with the SQS queue.
 
@@ -405,6 +417,8 @@ class SqsResource(_ResponseModel):
 
 class EventBridgeResource(_ResponseModel):
     """The Amazon EventBridge destination."""
+
+    required_in_requests__ = frozenset({"account_id", "name", "region"})
 
     name: str | None = None
     """The name of the partner event source associated with the destination.
@@ -438,6 +452,8 @@ class DestinationResource(_ResponseModel):
 
 class Destination(_ResponseModel):
     """Information about the destination you create when you call the `createDestination` operation."""
+
+    required_in_requests__ = frozenset({"destination_id", "name", "resource"})
 
     name: str | None = None
     """The developer-defined name for this destination.

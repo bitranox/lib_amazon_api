@@ -60,6 +60,8 @@ class RelatedItemIdentifierRelatedIdentifierName(str, _Enum):
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
+    required_in_requests__ = frozenset({"code", "message"})
+
     code: str | None = None
     """An error code that identifies the type of error that occurred.
 
@@ -79,6 +81,8 @@ class Error(_ResponseModel):
 class ErrorList(_ResponseModel):
     """A list of error responses returned when a request is unsuccessful."""
 
+    required_in_requests__ = frozenset({"errors"})
+
     errors: list[Error] | None = None
     """A list of errors.
 
@@ -88,6 +92,8 @@ class ErrorList(_ResponseModel):
 
 class RelatedIdentifier(_ResponseModel):
     """A related business identifier for the transaction."""
+
+    required_in_requests__ = frozenset({"related_identifier_name", "related_identifier_value"})
 
     related_identifier_name: _OpenEnum[RelatedIdentifierRelatedIdentifierName] | None = _Field(
         default=None, validation_alias="relatedIdentifierName", serialization_alias="relatedIdentifierName"
@@ -107,6 +113,8 @@ class RelatedIdentifier(_ResponseModel):
 class RelatedItemIdentifier(_ResponseModel):
     """A related business identifier for a remittance line item."""
 
+    required_in_requests__ = frozenset({"related_identifier_name", "related_identifier_value"})
+
     related_identifier_name: _OpenEnum[RelatedItemIdentifierRelatedIdentifierName] | None = _Field(
         default=None, validation_alias="relatedIdentifierName", serialization_alias="relatedIdentifierName"
     )
@@ -125,6 +133,8 @@ class RelatedItemIdentifier(_ResponseModel):
 class Currency(_ResponseModel):
     """A currency amount with the associated currency code."""
 
+    required_in_requests__ = frozenset({"currency_amount", "currency_code"})
+
     currency_code: str | None = _Field(default=None, validation_alias="currencyCode", serialization_alias="currencyCode")
     """The three-digit currency code in ISO 4217 format.
 
@@ -140,6 +150,8 @@ class Currency(_ResponseModel):
 
 class Breakdown(_ResponseModel):
     """A sub-component of a monetary amount."""
+
+    required_in_requests__ = frozenset({"breakdown_amount", "breakdown_type"})
 
     breakdown_type: str | None = _Field(default=None, validation_alias="breakdownType", serialization_alias="breakdownType")
     """The type of sub-component.
@@ -166,6 +178,8 @@ class Breakdown(_ResponseModel):
 
 class RemittanceHeader(_ResponseModel):
     """Summary information for a remittance payment."""
+
+    required_in_requests__ = frozenset({"payment_amount", "payment_date", "remittance_status", "unique_payment_id"})
 
     payment_date: _dt.datetime | None = _Field(default=None, validation_alias="paymentDate", serialization_alias="paymentDate")
     """The date of the payment in ISO 8601 date-time format.

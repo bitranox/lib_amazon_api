@@ -517,6 +517,8 @@ class EventCode(str, _Enum):
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
+    required_in_requests__ = frozenset({"code", "message"})
+
     code: str | None = None
     """An error code that identifies the type of error that occurred.
 
@@ -535,6 +537,8 @@ class Error(_ResponseModel):
 
 class Address(_ResponseModel):
     """A physical address."""
+
+    required_in_requests__ = frozenset({"address_line1", "country_code", "name", "postal_code"})
 
     name: str | None = None
     """The name of the person, business or institution at the address.
@@ -584,6 +588,8 @@ class Address(_ResponseModel):
 class Money(_ResponseModel):
     """An amount of money, including units in the form of currency."""
 
+    required_in_requests__ = frozenset({"currency_code", "value"})
+
     currency_code: str | None = _Field(default=None, validation_alias="currencyCode", serialization_alias="currencyCode")
     """Three digit currency code in ISO 4217 format.
 
@@ -600,6 +606,8 @@ class Money(_ResponseModel):
 
 class CODSettings(_ResponseModel):
     """The COD (Cash On Delivery) charges that you associate with a COD fulfillment order."""
+
+    required_in_requests__ = frozenset({"is_cod_required"})
 
     is_cod_required: bool | None = _Field(default=None, validation_alias="isCodRequired", serialization_alias="isCodRequired")
     """When true, this fulfillment order requires a COD (Cash On Delivery) payment.
@@ -657,6 +665,8 @@ class CreateFulfillmentOrderItem(_RequestModel):
 class DeliveryWindow(_ResponseModel):
     """The time range within which a Scheduled Delivery fulfillment order should be delivered. This is only available in the JP marketplace."""
 
+    required_in_requests__ = frozenset({"end_date", "start_date"})
+
     start_date: _dt.datetime | None = _Field(default=None, validation_alias="startDate", serialization_alias="startDate")
     """The date and time of the start of the Scheduled Delivery window, in ISO 8601 date time format.
 
@@ -672,6 +682,8 @@ class DeliveryWindow(_ResponseModel):
 
 class DropOffLocation(_ResponseModel):
     """The drop-off location at the destination address."""
+
+    required_in_requests__ = frozenset({"type_"})
 
     type_: _OpenEnum[DropOffLocationType] | None = _Field(default=None, validation_alias="type", serialization_alias="type")
     """The drop-off location type at the destination address.
@@ -739,6 +751,8 @@ class FeatureSettings(_ResponseModel):
 
 class PaymentInformation(_ResponseModel):
     """The attributes related to the payment made from customer to seller for this order."""
+
+    required_in_requests__ = frozenset({"payment_date", "payment_mode", "payment_transaction_id"})
 
     payment_transaction_id: str | None = _Field(default=None, validation_alias="paymentTransactionId", serialization_alias="paymentTransactionId")
     """The transaction identifier of this payment.
@@ -867,6 +881,10 @@ class CreateFulfillmentReturnRequest(_RequestModel):
 class ReturnItem(_ResponseModel):
     """An item that Amazon accepted for return."""
 
+    required_in_requests__ = frozenset(
+        {"amazon_shipment_id", "seller_fulfillment_order_item_id", "seller_return_item_id", "seller_return_reason_code", "status", "status_changed_date"}
+    )
+
     seller_return_item_id: str | None = _Field(default=None, validation_alias="sellerReturnItemId", serialization_alias="sellerReturnItemId")
     """An identifier the seller assigns to the return item.
 
@@ -926,6 +944,8 @@ class ReturnItem(_ResponseModel):
 class InvalidItemReason(_ResponseModel):
     """The reason that the item is invalid for return."""
 
+    required_in_requests__ = frozenset({"description", "invalid_item_reason_code"})
+
     invalid_item_reason_code: _OpenEnum[InvalidItemReasonCode] | None = _Field(
         default=None, validation_alias="invalidItemReasonCode", serialization_alias="invalidItemReasonCode"
     )
@@ -943,6 +963,8 @@ class InvalidItemReason(_ResponseModel):
 
 class InvalidReturnItem(_ResponseModel):
     """An item that is invalid for return."""
+
+    required_in_requests__ = frozenset({"invalid_item_reason", "seller_fulfillment_order_item_id", "seller_return_item_id"})
 
     seller_return_item_id: str | None = _Field(default=None, validation_alias="sellerReturnItemId", serialization_alias="sellerReturnItemId")
     """An identifier the seller assigns to the return item.
@@ -967,6 +989,8 @@ class InvalidReturnItem(_ResponseModel):
 
 class ReturnAuthorization(_ResponseModel):
     """Return authorization information for items accepted for return."""
+
+    required_in_requests__ = frozenset({"amazon_rma_id", "fulfillment_center_id", "return_authorization_id", "return_to_address", "rma_page_url"})
 
     return_authorization_id: str | None = _Field(default=None, validation_alias="returnAuthorizationId", serialization_alias="returnAuthorizationId")
     """An identifier for the return authorization. This identifier associates return items with the return authorization used to return them.
@@ -1027,6 +1051,8 @@ class CreateFulfillmentReturnResponse(_ResponseModel):
 class Fee(_ResponseModel):
     """Fee type and cost."""
 
+    required_in_requests__ = frozenset({"amount", "name"})
+
     name: _OpenEnum[FeeName] | None = None
     """The type of fee.
 
@@ -1042,6 +1068,21 @@ class Fee(_ResponseModel):
 
 class FulfillmentOrder(_ResponseModel):
     """General information about a fulfillment order, including its status."""
+
+    required_in_requests__ = frozenset(
+        {
+            "destination_address",
+            "displayable_order_comment",
+            "displayable_order_date",
+            "displayable_order_id",
+            "fulfillment_order_status",
+            "marketplace_id",
+            "received_date",
+            "seller_fulfillment_order_id",
+            "shipping_speed_category",
+            "status_updated_date",
+        }
+    )
 
     seller_fulfillment_order_id: str | None = _Field(default=None, validation_alias="sellerFulfillmentOrderId", serialization_alias="sellerFulfillmentOrderId")
     """The fulfillment order identifier submitted with the `createFulfillmentOrder` operation.
@@ -1141,6 +1182,8 @@ class FulfillmentOrder(_ResponseModel):
 class FulfillmentOrderItem(_ResponseModel):
     """Item information for a fulfillment order."""
 
+    required_in_requests__ = frozenset({"cancelled_quantity", "quantity", "seller_fulfillment_order_item_id", "seller_sku", "unfulfillable_quantity"})
+
     seller_sku: str | None = _Field(default=None, validation_alias="sellerSku", serialization_alias="sellerSku")
     """The seller SKU of the item.
 
@@ -1208,6 +1251,8 @@ class FulfillmentOrderItem(_ResponseModel):
 class ScheduledDeliveryInfo(_ResponseModel):
     """Delivery information for a scheduled delivery. This is only available in the JP marketplace."""
 
+    required_in_requests__ = frozenset({"delivery_time_zone", "delivery_windows"})
+
     delivery_time_zone: str | None = _Field(default=None, validation_alias="deliveryTimeZone", serialization_alias="deliveryTimeZone")
     """The time zone of the destination address for the fulfillment order preview. Must be an IANA time zone name. Example: Asia/Tokyo.
 
@@ -1224,6 +1269,8 @@ class ScheduledDeliveryInfo(_ResponseModel):
 class Weight(_ResponseModel):
     """The weight."""
 
+    required_in_requests__ = frozenset({"unit", "value"})
+
     unit: _OpenEnum[WeightUnit] | None = None
     """The unit of weight.
 
@@ -1239,6 +1286,8 @@ class Weight(_ResponseModel):
 
 class FulfillmentPreviewItem(_ResponseModel):
     """Item information for a shipment in a fulfillment order preview."""
+
+    required_in_requests__ = frozenset({"quantity", "seller_fulfillment_order_item_id", "seller_sku"})
 
     seller_sku: str | None = _Field(default=None, validation_alias="sellerSku", serialization_alias="sellerSku")
     """The seller SKU of the item.
@@ -1272,6 +1321,8 @@ class FulfillmentPreviewItem(_ResponseModel):
 class FulfillmentPreviewShipment(_ResponseModel):
     """Delivery and item information for a shipment in a fulfillment order preview."""
 
+    required_in_requests__ = frozenset({"fulfillment_preview_items"})
+
     earliest_ship_date: _dt.datetime | None = _Field(default=None, validation_alias="earliestShipDate", serialization_alias="earliestShipDate")
     """The earliest date that the shipment is expected to be sent from the fulfillment center, in ISO 8601 date time format."""
 
@@ -1298,6 +1349,8 @@ class FulfillmentPreviewShipment(_ResponseModel):
 
 class UnfulfillablePreviewItem(_ResponseModel):
     """Information about unfulfillable items in a fulfillment order preview."""
+
+    required_in_requests__ = frozenset({"quantity", "seller_fulfillment_order_item_id", "seller_sku"})
 
     seller_sku: str | None = _Field(default=None, validation_alias="sellerSku", serialization_alias="sellerSku")
     """The seller SKU of the item.
@@ -1327,6 +1380,8 @@ class UnfulfillablePreviewItem(_ResponseModel):
 
 class FulfillmentPreview(_ResponseModel):
     """Information about a fulfillment order preview, including delivery and fee information based on shipping method."""
+
+    required_in_requests__ = frozenset({"is_cod_capable", "is_fulfillable", "marketplace_id", "shipping_speed_category"})
 
     shipping_speed_category: _OpenEnum[ShippingSpeedCategory] | None = _Field(
         default=None, validation_alias="shippingSpeedCategory", serialization_alias="shippingSpeedCategory"
@@ -1397,6 +1452,8 @@ class FulfillmentPreview(_ResponseModel):
 class FulfillmentShipmentItem(_ResponseModel):
     """Item information for a shipment in a fulfillment order."""
 
+    required_in_requests__ = frozenset({"quantity", "seller_fulfillment_order_item_id", "seller_sku"})
+
     seller_sku: str | None = _Field(default=None, validation_alias="sellerSku", serialization_alias="sellerSku")
     """The seller SKU of the item.
 
@@ -1440,6 +1497,8 @@ class LockerDetails(_ResponseModel):
 class DeliveryDocument(_ResponseModel):
     """A delivery document for a package."""
 
+    required_in_requests__ = frozenset({"document_type"})
+
     document_type: str | None = _Field(default=None, validation_alias="documentType", serialization_alias="documentType")
     """The delivery document type. The only possible value is `DELIVERY_IMAGE`.
 
@@ -1466,6 +1525,8 @@ class DeliveryInformation(_ResponseModel):
 
 class FulfillmentShipmentPackage(_ResponseModel):
     """Package information for a shipment in a fulfillment order."""
+
+    required_in_requests__ = frozenset({"carrier_code", "package_number"})
 
     package_number: int | None = _Field(default=None, validation_alias="packageNumber", serialization_alias="packageNumber")
     """Identifies a package in a shipment.
@@ -1499,6 +1560,8 @@ class FulfillmentShipmentPackage(_ResponseModel):
 
 class FulfillmentShipment(_ResponseModel):
     """Delivery and item information for a shipment in a fulfillment order."""
+
+    required_in_requests__ = frozenset({"amazon_shipment_id", "fulfillment_center_id", "fulfillment_shipment_item", "fulfillment_shipment_status"})
 
     amazon_shipment_id: str | None = _Field(default=None, validation_alias="amazonShipmentId", serialization_alias="amazonShipmentId")
     """A shipment identifier assigned by Amazon.
@@ -1557,6 +1620,8 @@ class FulfillmentShipment(_ResponseModel):
 
 class GetFulfillmentOrderResult(_ResponseModel):
     """The request for the `getFulfillmentOrder` operation."""
+
+    required_in_requests__ = frozenset({"fulfillment_order", "fulfillment_order_items", "return_authorizations", "return_items"})
 
     fulfillment_order: FulfillmentOrder | None = _Field(default=None, validation_alias="fulfillmentOrder", serialization_alias="fulfillmentOrder")
     """General information about a fulfillment order, including its status.
@@ -1785,6 +1850,8 @@ class GetDeliveryOffersRequest(_RequestModel):
 class DateRange(_ResponseModel):
     """The time range within which something (for example, a delivery) will occur."""
 
+    required_in_requests__ = frozenset({"earliest", "latest"})
+
     earliest: _dt.datetime | None = None
     """The earliest point in a date range.
 
@@ -1868,6 +1935,8 @@ class ListAllFulfillmentOrdersResponse(_ResponseModel):
 class ReasonCodeDetails(_ResponseModel):
     """A return reason code, a description, and an optional description translation."""
 
+    required_in_requests__ = frozenset({"description", "return_reason_code"})
+
     return_reason_code: str | None = _Field(default=None, validation_alias="returnReasonCode", serialization_alias="returnReasonCode")
     """A code that indicates a valid return reason.
 
@@ -1904,6 +1973,8 @@ class ListReturnReasonCodesResponse(_ResponseModel):
 class TrackingAddress(_ResponseModel):
     """Address information for tracking the package."""
 
+    required_in_requests__ = frozenset({"city", "country", "state"})
+
     city: str | None = None
     """The city.
 
@@ -1925,6 +1996,8 @@ class TrackingAddress(_ResponseModel):
 
 class TrackingEvent(_ResponseModel):
     """Information for tracking package deliveries."""
+
+    required_in_requests__ = frozenset({"event_address", "event_code", "event_date", "event_description"})
 
     event_date: _dt.datetime | None = _Field(default=None, validation_alias="eventDate", serialization_alias="eventDate")
     """The date and time that the delivery event took place, in ISO 8601 date time format.
@@ -1953,6 +2026,8 @@ class TrackingEvent(_ResponseModel):
 
 class PackageTrackingDetails(_ResponseModel):
     """Tracking details of package"""
+
+    required_in_requests__ = frozenset({"package_number"})
 
     package_number: int | None = _Field(default=None, validation_alias="packageNumber", serialization_alias="packageNumber")
     """The package identifier.
@@ -2147,6 +2222,8 @@ class FeatureSku(_ResponseModel):
 class GetFeatureInventoryResult(_ResponseModel):
     """The payload for the `getEligibleInventory` operation."""
 
+    required_in_requests__ = frozenset({"feature_name", "marketplace_id"})
+
     marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
     """The requested marketplace.
 
@@ -2179,6 +2256,8 @@ class GetFeatureInventoryResponse(_ResponseModel):
 class Feature(_ResponseModel):
     """A Multi-Channel Fulfillment feature."""
 
+    required_in_requests__ = frozenset({"feature_description", "feature_name"})
+
     feature_name: str | None = _Field(default=None, validation_alias="featureName", serialization_alias="featureName")
     """The feature name.
 
@@ -2197,6 +2276,8 @@ class Feature(_ResponseModel):
 
 class GetFeaturesResult(_ResponseModel):
     """The payload for the `getFeatures` operation."""
+
+    required_in_requests__ = frozenset({"features"})
 
     features: list[Feature] | None = None
     """An array of features.
@@ -2217,6 +2298,8 @@ class GetFeaturesResponse(_ResponseModel):
 
 class GetFeatureSkuResult(_ResponseModel):
     """The payload for the `getFeatureSKU` operation."""
+
+    required_in_requests__ = frozenset({"feature_name", "is_eligible", "marketplace_id"})
 
     marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
     """The requested marketplace.

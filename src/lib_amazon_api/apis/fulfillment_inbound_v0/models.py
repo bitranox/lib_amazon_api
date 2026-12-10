@@ -307,6 +307,8 @@ class GetShipmentItemsQueryType(str, _Enum):
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
+    required_in_requests__ = frozenset({"code", "message"})
+
     code: str | None = None
     """An error code that identifies the type of error that occured.
 
@@ -345,6 +347,8 @@ class ASINPrepInstructions(_ResponseModel):
 
 class Address(_ResponseModel):
     """Specific details to identify a place."""
+
+    required_in_requests__ = frozenset({"address_line1", "city", "country_code", "name", "postal_code", "state_or_province_code"})
 
     name: str | None = _Field(default=None, validation_alias="Name", serialization_alias="Name")
     """Name of the individual or business.
@@ -397,6 +401,8 @@ class Address(_ResponseModel):
 
 class Amount(_ResponseModel):
     """The monetary value."""
+
+    required_in_requests__ = frozenset({"currency_code", "value"})
 
     currency_code: _OpenEnum[CurrencyCode] | None = _Field(default=None, validation_alias="CurrencyCode", serialization_alias="CurrencyCode")
     """The currency code.
@@ -551,6 +557,8 @@ class GetPrepInstructionsResponse(_ResponseModel):
 class InboundShipmentInfo(_ResponseModel):
     """Information about the seller's inbound shipments. Returned by the listInboundShipments operation."""
 
+    required_in_requests__ = frozenset({"are_cases_required", "ship_from_address"})
+
     shipment_id: str | None = _Field(default=None, validation_alias="ShipmentId", serialization_alias="ShipmentId")
     """The shipment identifier submitted in the request."""
 
@@ -602,6 +610,8 @@ class InboundShipmentInfo(_ResponseModel):
 class PrepDetails(_ResponseModel):
     """Preparation instructions and who is responsible for the preparation."""
 
+    required_in_requests__ = frozenset({"prep_instruction", "prep_owner"})
+
     prep_instruction: _OpenEnum[PrepInstruction] | None = _Field(default=None, validation_alias="PrepInstruction", serialization_alias="PrepInstruction")
     """Preparation instructions for shipping an item to Amazon's fulfillment network. For more information about preparing items for shipment to Amazon's
     fulfillment network, see the Seller Central Help for your marketplace.
@@ -618,6 +628,8 @@ class PrepDetails(_ResponseModel):
 
 class InboundShipmentItem(_ResponseModel):
     """Item information for an inbound shipment. Submitted with a call to the createInboundShipment or updateInboundShipment operation."""
+
+    required_in_requests__ = frozenset({"quantity_shipped", "seller_sku"})
 
     shipment_id: str | None = _Field(default=None, validation_alias="ShipmentId", serialization_alias="ShipmentId")
     """A shipment identifier originally returned by the createInboundShipmentPlan operation."""

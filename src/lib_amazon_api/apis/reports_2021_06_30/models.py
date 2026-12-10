@@ -123,6 +123,8 @@ class GetReportsProcessingStatuses(str, _Enum):
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
+    required_in_requests__ = frozenset({"code", "message"})
+
     code: str | None = None
     """An error code that identifies the type of error that occurred.
 
@@ -142,6 +144,8 @@ class Error(_ResponseModel):
 class ErrorList(_ResponseModel):
     """A list of error responses returned when a request is unsuccessful."""
 
+    required_in_requests__ = frozenset({"errors"})
+
     errors: list[Error] | None = None
     """Error response returned when the request is unsuccessful.
 
@@ -151,6 +155,8 @@ class ErrorList(_ResponseModel):
 
 class Report(_ResponseModel):
     """Detailed information about the report."""
+
+    required_in_requests__ = frozenset({"created_time", "processing_status", "report_id", "report_type"})
 
     marketplace_ids: list[str] | None = _Field(default=None, validation_alias="marketplaceIds", serialization_alias="marketplaceIds")
     """A list of marketplace identifiers for the report."""
@@ -261,6 +267,8 @@ class CreateReportSpecification(_RequestModel):
 class ReportSchedule(_ResponseModel):
     """Detailed information about a report schedule."""
 
+    required_in_requests__ = frozenset({"period", "report_schedule_id", "report_type"})
+
     report_schedule_id: str | None = _Field(default=None, validation_alias="reportScheduleId", serialization_alias="reportScheduleId")
     """The identifier for the report schedule. This identifier is unique only in combination with a seller ID.
 
@@ -298,6 +306,8 @@ class ReportSchedule(_ResponseModel):
 class ReportScheduleList(_ResponseModel):
     """A list of report schedules."""
 
+    required_in_requests__ = frozenset({"report_schedules"})
+
     report_schedules: list[ReportSchedule] | None = _Field(default=None, validation_alias="reportSchedules", serialization_alias="reportSchedules")
     """Detailed information about a report schedule.
 
@@ -308,6 +318,8 @@ class ReportScheduleList(_ResponseModel):
 class CreateReportResponse(_ResponseModel):
     """The response schema."""
 
+    required_in_requests__ = frozenset({"report_id"})
+
     report_id: str | None = _Field(default=None, validation_alias="reportId", serialization_alias="reportId")
     """The identifier for the report. This identifier is unique only in combination with a seller ID.
 
@@ -317,6 +329,8 @@ class CreateReportResponse(_ResponseModel):
 
 class GetReportsResponse(_ResponseModel):
     """The response for the `getReports` operation."""
+
+    required_in_requests__ = frozenset({"reports"})
 
     reports: list[Report] | None = None
     """The reports.
@@ -331,6 +345,8 @@ class GetReportsResponse(_ResponseModel):
 class CreateReportScheduleResponse(_ResponseModel):
     """Response schema."""
 
+    required_in_requests__ = frozenset({"report_schedule_id"})
+
     report_schedule_id: str | None = _Field(default=None, validation_alias="reportScheduleId", serialization_alias="reportScheduleId")
     """The identifier for the report schedule. This identifier is unique only in combination with a seller ID.
 
@@ -340,6 +356,8 @@ class CreateReportScheduleResponse(_ResponseModel):
 
 class ReportDocument(_ResponseModel):
     """Information required for the report document."""
+
+    required_in_requests__ = frozenset({"report_document_id", "url"})
 
     report_document_id: str | None = _Field(default=None, validation_alias="reportDocumentId", serialization_alias="reportDocumentId")
     """The identifier for the report document. This identifier is unique only in combination with a seller ID.

@@ -31,6 +31,8 @@ __all__ = [
 class LinkObject(_ResponseModel):
     """A Link object."""
 
+    required_in_requests__ = frozenset({"href"})
+
     href: str | None = None
     """A URI for this object.
 
@@ -44,12 +46,16 @@ class LinkObject(_ResponseModel):
 class SolicitationsAction(_ResponseModel):
     """A simple object containing the name of the template."""
 
+    required_in_requests__ = frozenset({"name"})
+
     name: str | None = None
     """Required in the model; None when an answer leaves it out."""
 
 
 class GetSolicitationActionsForOrderResponseLinks(_ResponseModel):
     """The GetSolicitationActionsForOrderResponseLinks object."""
+
+    required_in_requests__ = frozenset({"actions", "self_"})
 
     self_: LinkObject | None = _Field(default=None, validation_alias="self", serialization_alias="self")
     """A Link object.
@@ -67,6 +73,8 @@ class GetSolicitationActionsForOrderResponseLinks(_ResponseModel):
 class GetSolicitationActionResponseLinks(_ResponseModel):
     """The GetSolicitationActionResponseLinks object."""
 
+    required_in_requests__ = frozenset({"schema_", "self_"})
+
     self_: LinkObject | None = _Field(default=None, validation_alias="self", serialization_alias="self")
     """A Link object.
 
@@ -83,6 +91,8 @@ class GetSolicitationActionResponseLinks(_ResponseModel):
 class GetSchemaResponseLinks(_ResponseModel):
     """The GetSchemaResponseLinks object."""
 
+    required_in_requests__ = frozenset({"self_"})
+
     self_: LinkObject | None = _Field(default=None, validation_alias="self", serialization_alias="self")
     """A Link object.
 
@@ -92,6 +102,8 @@ class GetSchemaResponseLinks(_ResponseModel):
 
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
+
+    required_in_requests__ = frozenset({"code", "message"})
 
     code: str | None = None
     """An error code that identifies the type of error that occurred.
@@ -147,6 +159,8 @@ class GetSolicitationActionResponse(_ResponseModel):
 
 class GetSolicitationActionsForOrderResponseEmbedded(_ResponseModel):
     """The GetSolicitationActionsForOrderResponseEmbedded object."""
+
+    required_in_requests__ = frozenset({"actions"})
 
     actions: list[GetSolicitationActionResponse] | None = None
     """Required in the model; None when an answer leaves it out."""

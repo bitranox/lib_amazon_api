@@ -134,6 +134,8 @@ class ListOrdersShipments(str, _Enum):
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
+    required_in_requests__ = frozenset({"code", "message"})
+
     code: str | None = None
     """An error code that identifies the type of error that occurred.
 
@@ -153,6 +155,8 @@ class Error(_ResponseModel):
 class ErrorList(_ResponseModel):
     """A list of error responses returned when a request is unsuccessful."""
 
+    required_in_requests__ = frozenset({"errors"})
+
     errors: list[Error] | None = None
     """array of errors
 
@@ -162,6 +166,8 @@ class ErrorList(_ResponseModel):
 
 class Money(_ResponseModel):
     """An amount of money, including units in the form of currency."""
+
+    required_in_requests__ = frozenset({"amount", "currency_code"})
 
     currency_code: str | None = _Field(default=None, validation_alias="currencyCode", serialization_alias="currencyCode")
     """Three-digit currency code in ISO 4217 format.
@@ -180,6 +186,8 @@ class Money(_ResponseModel):
 class RollupPrice(_ResponseModel):
     """A component of the total price."""
 
+    required_in_requests__ = frozenset({"type_", "value"})
+
     type_: str | None = _Field(default=None, validation_alias="type", serialization_alias="type")
     """The type of price.
 
@@ -195,6 +203,8 @@ class RollupPrice(_ResponseModel):
 
 class EstimatedPrice(_ResponseModel):
     """The estimated price information for the fulfillment order."""
+
+    required_in_requests__ = frozenset({"rollup_prices", "total_price"})
 
     rollup_prices: list[RollupPrice] | None = _Field(default=None, validation_alias="rollupPrices", serialization_alias="rollupPrices")
     """A breakdown of the price associated with the delivery preview.
@@ -253,6 +263,8 @@ class OfferDestination(_RequestModel):
 
 class Address(_ResponseModel):
     """A physical address."""
+
+    required_in_requests__ = frozenset({"address_line1", "country_code", "name", "postal_code"})
 
     name: str | None = None
     """The name of the person, business or institution at the address.
@@ -351,6 +363,8 @@ class PreviewFulfillmentConfiguration(_RequestModel):
 class OrderOrigin(_ResponseModel):
     """The origin of the fulfillment."""
 
+    required_in_requests__ = frozenset({"country_code"})
+
     country_code: str | None = _Field(default=None, validation_alias="countryCode", serialization_alias="countryCode")
     """The two-digit country code (in ISO 3166-1 alpha-2 format) for the country where the items ship from.
 
@@ -360,6 +374,8 @@ class OrderOrigin(_ResponseModel):
 
 class ProductIdentifier(_ResponseModel):
     """The identifier of a product."""
+
+    required_in_requests__ = frozenset({"amazon_sku"})
 
     amazon_sku: str | None = _Field(default=None, validation_alias="amazonSku", serialization_alias="amazonSku")
     """The Amazon SKU of the item.
@@ -380,6 +396,8 @@ class PreviewProduct(_RequestModel):
 
 class Amount(_ResponseModel):
     """A quantity based on the specified unit of measurement."""
+
+    required_in_requests__ = frozenset({"value"})
 
     unit: str | None = None
     """The unit of measure for the amount. Possible values: `EACHES`."""
@@ -435,6 +453,8 @@ class GetOrderPreviewRequest(_RequestModel):
 class TimeInterval(_ResponseModel):
     """The time range within which an event (for example, a delivery) will occur."""
 
+    required_in_requests__ = frozenset({"end_time", "start_time"})
+
     start_time: _dt.datetime | None = _Field(default=None, validation_alias="startTime", serialization_alias="startTime")
     """The earliest point in a date range in ISO 8601 date-time format.
 
@@ -468,6 +488,8 @@ class ServiceLevel(_ResponseModel):
 class PreviewPlannedShipmentItem(_ResponseModel):
     """Item information for a fulfillment preview."""
 
+    required_in_requests__ = frozenset({"amount", "product_identifier"})
+
     product_identifier: ProductIdentifier | None = _Field(default=None, validation_alias="productIdentifier", serialization_alias="productIdentifier")
     """The identifier of a product.
 
@@ -483,6 +505,8 @@ class PreviewPlannedShipmentItem(_ResponseModel):
 
 class OrderProduct(_ResponseModel):
     """Product information for the line item."""
+
+    required_in_requests__ = frozenset({"product_identifier"})
 
     product_identifier: ProductIdentifier | None = _Field(default=None, validation_alias="productIdentifier", serialization_alias="productIdentifier")
     """The identifier of a product.
@@ -566,6 +590,8 @@ class PaymentInformation(_ResponseModel):
 class Weight(_ResponseModel):
     """The weight."""
 
+    required_in_requests__ = frozenset({"unit", "value"})
+
     unit: str | None = None
     """The unit of weight. Possible values: `KG`, `KILOGRAMS`, `LB`, `POUNDS`.
 
@@ -619,6 +645,8 @@ class PreviewDeliveryOffer(_ResponseModel):
 class PreviewPlannedShipment(_ResponseModel):
     """A group of items to be delivered together."""
 
+    required_in_requests__ = frozenset({"items"})
+
     estimated_shipping_weight: Weight | None = _Field(default=None, validation_alias="estimatedShippingWeight", serialization_alias="estimatedShippingWeight")
     """The estimated shipping weight of the planned shipment."""
 
@@ -635,6 +663,8 @@ class PreviewPlannedShipment(_ResponseModel):
 class ConstraintDetail(_ResponseModel):
     """Additional information about a constraint violation, providing the specific type of detail and its corresponding value that caused the violation."""
 
+    required_in_requests__ = frozenset({"type_", "value"})
+
     type_: str | None = _Field(default=None, validation_alias="type", serialization_alias="type")
     """The type of the constraint detail.
 
@@ -650,6 +680,8 @@ class ConstraintDetail(_ResponseModel):
 
 class Constraint(_ResponseModel):
     """A constraint that may affect a fulfillment order."""
+
+    required_in_requests__ = frozenset({"code", "message", "type_"})
 
     message: str | None = None
     """A human-readable description of the constraint.
@@ -675,6 +707,8 @@ class Constraint(_ResponseModel):
 
 class GetOrderPreviewResponse(_ResponseModel):
     """The response schema for `getOrderPreview`."""
+
+    required_in_requests__ = frozenset({"planned_shipments"})
 
     planned_shipments: list[PreviewPlannedShipment] | None = _Field(default=None, validation_alias="plannedShipments", serialization_alias="plannedShipments")
     """An array of planned shipment information.
@@ -729,6 +763,8 @@ class OrderDropOffLocation(_ResponseModel):
 
 class OrderDestination(_ResponseModel):
     """The destination of the fulfillment order."""
+
+    required_in_requests__ = frozenset({"delivery_address"})
 
     delivery_address: Address | None = _Field(default=None, validation_alias="deliveryAddress", serialization_alias="deliveryAddress")
     """A physical address.
@@ -853,6 +889,8 @@ class OrderResponseFulfillmentConfiguration(_ResponseModel):
 class OrderLineItem(_ResponseModel):
     """Line Item information for a fulfillment order."""
 
+    required_in_requests__ = frozenset({"amount", "line_item_id", "product"})
+
     line_item_id: str | None = _Field(default=None, validation_alias="lineItemId", serialization_alias="lineItemId")
     """The line item identifier for the fulfillment order.
 
@@ -886,6 +924,8 @@ class OrderLineItem(_ResponseModel):
 class AmazonFacility(_ResponseModel):
     """The Amazon facility from which the shipment is sent."""
 
+    required_in_requests__ = frozenset({"facility_id"})
+
     facility_id: str | None = _Field(default=None, validation_alias="facilityId", serialization_alias="facilityId")
     """An identifier for the Amazon facility from which the shipment is sent.
 
@@ -898,6 +938,8 @@ class AmazonFacility(_ResponseModel):
 
 class ShipmentItem(_ResponseModel):
     """Item information for a shipment in a fulfillment order."""
+
+    required_in_requests__ = frozenset({"amount", "line_item_id", "product_identifier"})
 
     product_identifier: ProductIdentifier | None = _Field(default=None, validation_alias="productIdentifier", serialization_alias="productIdentifier")
     """The identifier of a product.
@@ -929,6 +971,8 @@ class ShipmentItem(_ResponseModel):
 
 class CarrierTracking(_ResponseModel):
     """Carrier tracking information for a package."""
+
+    required_in_requests__ = frozenset({"carrier_code"})
 
     tracking_number: str | None = _Field(default=None, validation_alias="trackingNumber", serialization_alias="trackingNumber")
     """The tracking number, if provided, can be used to obtain tracking and delivery information."""
@@ -982,6 +1026,8 @@ class Tracking(_ResponseModel):
 class Package(_ResponseModel):
     """Package information for a shipment in a fulfillment order."""
 
+    required_in_requests__ = frozenset({"package_id"})
+
     package_id: str | None = _Field(default=None, validation_alias="packageId", serialization_alias="packageId")
     """Identifies a package in a shipment.
 
@@ -1014,6 +1060,8 @@ class ShipmentServiceLevel(_ResponseModel):
 
 class Shipment(_ResponseModel):
     """Delivery and item information for a shipment in a fulfillment order."""
+
+    required_in_requests__ = frozenset({"amazon_facility", "amazon_shipment_id", "items", "status"})
 
     amazon_shipment_id: str | None = _Field(default=None, validation_alias="amazonShipmentId", serialization_alias="amazonShipmentId")
     """A shipment identifier assigned by Amazon.
@@ -1068,6 +1116,8 @@ class Shipment(_ResponseModel):
 class FulfillmentOrder(_ResponseModel):
     """General information about a fulfillment order, including its status."""
 
+    required_in_requests__ = frozenset({"line_items", "order_id", "receive_time"})
+
     order_id: str | None = _Field(default=None, validation_alias="orderId", serialization_alias="orderId")
     """The fulfillment order identifier submitted with the `createOrder` operation.
 
@@ -1120,6 +1170,8 @@ class FulfillmentOrder(_ResponseModel):
 class CreateOrderResponse(_ResponseModel):
     """The response schema for the `createOrder` operation."""
 
+    required_in_requests__ = frozenset({"order"})
+
     order: FulfillmentOrder | None = None
     """General information about a fulfillment order, including its status.
 
@@ -1129,6 +1181,8 @@ class CreateOrderResponse(_ResponseModel):
 
 class CreateOrderAcceptedResponse(_ResponseModel):
     """The response schema for the `createOrder` operation when the request is accepted for async processing."""
+
+    required_in_requests__ = frozenset({"order_id", "status"})
 
     order_id: str | None = _Field(default=None, validation_alias="orderId", serialization_alias="orderId")
     """The fulfillment order identifier.
@@ -1245,6 +1299,8 @@ class UpdateOrderRequest(_RequestModel):
 class GetOrderResponse(_ResponseModel):
     """The response schema for `getOrder`."""
 
+    required_in_requests__ = frozenset({"order"})
+
     order: FulfillmentOrder | None = None
     """General information about a fulfillment order, including its status.
 
@@ -1279,6 +1335,8 @@ class Pagination(_ResponseModel):
 
 class ListOrdersResponse(_ResponseModel):
     """The response schema for the `listOrders` operation."""
+
+    required_in_requests__ = frozenset({"orders"})
 
     orders: list[FulfillmentOrder] | None = None
     """A list of fulfillment orders.

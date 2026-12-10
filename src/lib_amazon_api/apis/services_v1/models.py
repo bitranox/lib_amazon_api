@@ -338,6 +338,8 @@ class ServiceJobProvider(_ResponseModel):
 class AppointmentTime(_ResponseModel):
     """The time of the appointment window."""
 
+    required_in_requests__ = frozenset({"duration_in_minutes", "start_time"})
+
     start_time: _dt.datetime | None = _Field(default=None, validation_alias="startTime", serialization_alias="startTime")
     """The date and time of the start of the appointment window in ISO 8601 format.
 
@@ -484,6 +486,8 @@ class AssociatedItem(_ResponseModel):
 class Address(_ResponseModel):
     """The shipping address for the service job."""
 
+    required_in_requests__ = frozenset({"address_line1", "name"})
+
     name: str | None = None
     """The name of the person, business, or institution.
 
@@ -538,6 +542,8 @@ class ServiceLocation(_ResponseModel):
 
 class MoneyAmount(_ResponseModel):
     """The monetary amount and type of currency."""
+
+    required_in_requests__ = frozenset({"currency", "value"})
 
     value: float | None = None
     """The monetary value.
@@ -624,6 +630,8 @@ class ServiceJob(_ResponseModel):
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
+    required_in_requests__ = frozenset({"code", "message"})
+
     code: str | None = None
     """An error code that identifies the type of error that occurred.
 
@@ -699,6 +707,8 @@ class GetServiceJobsResponse(_ResponseModel):
 
 class WarningModel(_ResponseModel):
     """Warning returned when the request is successful, but there are important callouts based on which API clients should take defined actions."""
+
+    required_in_requests__ = frozenset({"code", "message"})
 
     code: str | None = None
     """An warning code that identifies the type of warning that occurred.
@@ -877,6 +887,8 @@ class FixedSlotCapacity(_ResponseModel):
 class Recurrence(_ResponseModel):
     """Repeated occurrence of an event in a time range."""
 
+    required_in_requests__ = frozenset({"end_time"})
+
     end_time: _dt.datetime | None = _Field(default=None, validation_alias="endTime", serialization_alias="endTime")
     """End time of the recurrence.
 
@@ -892,6 +904,8 @@ class Recurrence(_ResponseModel):
 
 class AvailabilityRecord(_ResponseModel):
     """`AvailabilityRecord` to represent the capacity of a resource over a time range."""
+
+    required_in_requests__ = frozenset({"end_time", "start_time"})
 
     start_time: _dt.datetime | None = _Field(default=None, validation_alias="startTime", serialization_alias="startTime")
     """Denotes the time from when the resource is available in a day in ISO-8601 format.
@@ -987,6 +1001,8 @@ class SetAppointmentFulfillmentDataRequest(_RequestModel):
 
 class Reservation(_ResponseModel):
     """Reservation object reduces the capacity of a resource."""
+
+    required_in_requests__ = frozenset({"availability", "type_"})
 
     reservation_id: str | None = _Field(default=None, validation_alias="reservationId", serialization_alias="reservationId")
     """Unique identifier for a reservation. If present, it is treated as an update reservation request and will update the corresponding reservation.
@@ -1184,6 +1200,8 @@ class ServiceUploadDocument(_RequestModel):
 class EncryptionDetails(_ResponseModel):
     """Encryption details for required client-side encryption and decryption of document contents."""
 
+    required_in_requests__ = frozenset({"initialization_vector", "key", "standard"})
+
     standard: _OpenEnum[EncryptionDetailsStandard] | None = None
     """The encryption standard required to encrypt or decrypt the document contents.
 
@@ -1209,6 +1227,8 @@ class ServiceDocumentUploadDestinationHeaders(_ResponseModel):
 
 class ServiceDocumentUploadDestination(_ResponseModel):
     """Information about an upload destination."""
+
+    required_in_requests__ = frozenset({"encryption_details", "upload_destination_id", "url"})
 
     upload_destination_id: str | None = _Field(default=None, validation_alias="uploadDestinationId", serialization_alias="uploadDestinationId")
     """The unique identifier to be used by APIs that reference the upload destination.

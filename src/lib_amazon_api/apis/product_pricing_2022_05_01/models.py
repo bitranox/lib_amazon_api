@@ -326,6 +326,8 @@ class GetFeaturedOfferExpectedPriceBatchRequest(_RequestModel):
 class FeaturedOfferExpectedPriceRequestParams(_ResponseModel):
     """The parameters for an individual request."""
 
+    required_in_requests__ = frozenset({"marketplace_id", "sku"})
+
     marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
     """The `MarketplaceID` is the globally unique identifier of an Amazon store. To find the ID for your Amazon store, refer to [Amazon store
     IDs](https://developer-docs.amazon.com/sp-api/docs/marketplace-ids).
@@ -357,6 +359,8 @@ class HttpStatusLine(_ResponseModel):
 
 class OfferIdentifier(_ResponseModel):
     """Identifies an offer from a particular seller for a specified ASIN."""
+
+    required_in_requests__ = frozenset({"asin", "marketplace_id"})
 
     marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
     """An Amazon store identifier.
@@ -403,6 +407,8 @@ class Points(_ResponseModel):
 class FeaturedOfferExpectedPrice(_ResponseModel):
     """The item price at or below which the target offer may be featured."""
 
+    required_in_requests__ = frozenset({"listing_price"})
+
     listing_price: MoneyType | None = _Field(default=None, validation_alias="listingPrice", serialization_alias="listingPrice")
     """A computed listing price at or below which a seller can expect to become the featured offer (before applicable promotions).
 
@@ -415,6 +421,8 @@ class FeaturedOfferExpectedPrice(_ResponseModel):
 
 class Price(_ResponseModel):
     """The schema for item's price information, including listing price, shipping price, and Amazon Points."""
+
+    required_in_requests__ = frozenset({"listing_price"})
 
     listing_price: MoneyType | None = _Field(default=None, validation_alias="listingPrice", serialization_alias="listingPrice")
     """The listing price for the item, excluding any promotions.
@@ -432,6 +440,8 @@ class Price(_ResponseModel):
 class FeaturedOffer(_ResponseModel):
     """Schema for `currentFeaturedOffer` or `competingFeaturedOffer`."""
 
+    required_in_requests__ = frozenset({"offer_identifier"})
+
     offer_identifier: OfferIdentifier | None = _Field(default=None, validation_alias="offerIdentifier", serialization_alias="offerIdentifier")
     """An offer identifier used to identify the merchant of the featured offer. Since this may not belong to the requester, the SKU field is omitted.
 
@@ -447,6 +457,8 @@ class FeaturedOffer(_ResponseModel):
 
 class FeaturedOfferExpectedPriceResult(_ResponseModel):
     """The FOEP result data for the requested offer."""
+
+    required_in_requests__ = frozenset({"result_status"})
 
     featured_offer_expected_price: FeaturedOfferExpectedPrice | None = _Field(
         default=None, validation_alias="featuredOfferExpectedPrice", serialization_alias="featuredOfferExpectedPrice"
@@ -475,6 +487,8 @@ class FeaturedOfferExpectedPriceResult(_ResponseModel):
 
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
+
+    required_in_requests__ = frozenset({"code", "message"})
 
     code: str | None = None
     """An error code that identifies the type of error that occurred.
@@ -510,6 +524,8 @@ class FeaturedOfferExpectedPriceResponseBody(_ResponseModel):
 class FeaturedOfferExpectedPriceResponse(_ResponseModel):
     """Schema for an individual FOEP response."""
 
+    required_in_requests__ = frozenset({"headers", "request", "status"})
+
     headers: dict[str, str] | None = None
     """A mapping of additional HTTP headers to send or receive for an individual request within a batch.
 
@@ -542,6 +558,8 @@ class GetFeaturedOfferExpectedPriceBatchResponse(_ResponseModel):
 
 class LowestPricedOffersInput(_ResponseModel):
     """The input required for building `LowestPricedOffers` data in the response."""
+
+    required_in_requests__ = frozenset({"item_condition", "offer_type"})
 
     item_condition: _OpenEnum[Condition] | None = _Field(default=None, validation_alias="itemCondition", serialization_alias="itemCondition")
     """The input parameter specifies the `itemCondition` of the offer that is requested for `LowestPricedOffers`. `New` is the default value for
@@ -596,6 +614,8 @@ class CompetitiveSummaryBatchRequest(_RequestModel):
 class ShippingOption(_ResponseModel):
     """The shipping option available for the offer."""
 
+    required_in_requests__ = frozenset({"price", "shipping_option_type"})
+
     shipping_option_type: _OpenEnum[ShippingOptionShippingOptionType] | None = _Field(
         default=None, validation_alias="shippingOptionType", serialization_alias="shippingOptionType"
     )
@@ -613,6 +633,8 @@ class ShippingOption(_ResponseModel):
 
 class PrimeDetails(_ResponseModel):
     """Amazon Prime details."""
+
+    required_in_requests__ = frozenset({"eligibility"})
 
     eligibility: _OpenEnum[PrimeDetailsEligibility] | None = None
     """Indicates whether the offer is an Amazon Prime offer.
@@ -647,6 +669,8 @@ class PromotionSavings(_ResponseModel):
 class QuantityThreshold(_ResponseModel):
     """Quantity-based purchase conditions for basket building promotions."""
 
+    required_in_requests__ = frozenset({"quantity", "type_"})
+
     type_: str | None = _Field(default=None, validation_alias="type", serialization_alias="type")
     """Indicates how the quantity requirement is evaluated. Possible values include:
 
@@ -666,6 +690,8 @@ class QuantityThreshold(_ResponseModel):
 
 class AmountThreshold(_ResponseModel):
     """Amount-based purchase conditions for basket building promotions. Customers must spend a minimum dollar amount."""
+
+    required_in_requests__ = frozenset({"currency", "type_"})
 
     type_: str | None = _Field(default=None, validation_alias="type", serialization_alias="type")
     """Indicates how the amount requirement is evaluated. For spend-based conditions, the supported value is AT_LEAST, meaning the customer must spend at
@@ -705,6 +731,8 @@ class PurchaseRequirements(_ResponseModel):
 class Promotion(_ResponseModel):
     """A promotion applicable to the offer."""
 
+    required_in_requests__ = frozenset({"promotion_savings", "promotion_type"})
+
     promotion_type: str | None = _Field(default=None, validation_alias="promotionType", serialization_alias="promotionType")
     """The type of promotion, categorized by the customer-facing experience.
 
@@ -726,6 +754,8 @@ class Promotion(_ResponseModel):
 class FeaturedOfferSegment(_ResponseModel):
     """Describes the segment in which the offer is featured."""
 
+    required_in_requests__ = frozenset({"customer_membership", "segment_details"})
+
     customer_membership: _OpenEnum[FeaturedOfferSegmentCustomerMembership] | None = _Field(
         default=None, validation_alias="customerMembership", serialization_alias="customerMembership"
     )
@@ -743,6 +773,8 @@ class FeaturedOfferSegment(_ResponseModel):
 
 class SegmentedFeaturedOffer(_ResponseModel):
     """A product offer with segment information indicating where it's featured."""
+
+    required_in_requests__ = frozenset({"condition", "featured_offer_segments", "fulfillment_type", "listing_price", "seller_id"})
 
     seller_id: str | None = _Field(default=None, validation_alias="sellerId", serialization_alias="sellerId")
     """The seller identifier for the offer.
@@ -799,6 +831,8 @@ class SegmentedFeaturedOffer(_ResponseModel):
 class FeaturedBuyingOption(_ResponseModel):
     """Describes a featured buying option, which includes a list of segmented featured offers for a particular item condition."""
 
+    required_in_requests__ = frozenset({"buying_option_type", "segmented_featured_offers"})
+
     buying_option_type: _OpenEnum[FeaturedBuyingOptionBuyingOptionType] | None = _Field(
         default=None, validation_alias="buyingOptionType", serialization_alias="buyingOptionType"
     )
@@ -820,6 +854,8 @@ class FeaturedBuyingOption(_ResponseModel):
 
 class Offer(_ResponseModel):
     """The offer data of a product."""
+
+    required_in_requests__ = frozenset({"condition", "fulfillment_type", "listing_price", "seller_id"})
 
     seller_id: str | None = _Field(default=None, validation_alias="sellerId", serialization_alias="sellerId")
     """The seller identifier for the offer.
@@ -866,6 +902,8 @@ class Offer(_ResponseModel):
 class LowestPricedOffer(_ResponseModel):
     """Describes the lowest priced offers for the specified item condition and offer type."""
 
+    required_in_requests__ = frozenset({"lowest_priced_offers_input", "offers"})
+
     lowest_priced_offers_input: LowestPricedOffersInput | None = _Field(
         default=None, validation_alias="lowestPricedOffersInput", serialization_alias="lowestPricedOffersInput"
     )
@@ -884,6 +922,8 @@ class LowestPricedOffer(_ResponseModel):
 class ReferencePrice(_ResponseModel):
     """The reference price for the specified ASIN `marketplaceId` combination."""
 
+    required_in_requests__ = frozenset({"name", "price"})
+
     name: str | None = None
     """Reference price type (e.g., `CompetitivePriceThreshold`, `WasPrice`, `CompetitivePrice`). For definitions, refer to the [Product Pricing API Use
     Case Guide](https://developer-docs.amazon.com/sp-api/docs/product-pricing-api).
@@ -901,6 +941,8 @@ class ReferencePrice(_ResponseModel):
 class Item(_ResponseModel):
     """A similar item for the specified ASIN `marketplaceId` combination."""
 
+    required_in_requests__ = frozenset({"asin"})
+
     asin: str | None = None
     """The Amazon identifier for the item.
 
@@ -917,6 +959,8 @@ class SimilarItems(_ResponseModel):
 
 class CompetitiveSummaryResponseBody(_ResponseModel):
     """The `competitiveSummaryResponse` body for a requested ASIN and `marketplaceId`."""
+
+    required_in_requests__ = frozenset({"asin", "marketplace_id"})
 
     asin: str | None = None
     """The Amazon identifier for the item.
@@ -951,6 +995,8 @@ class CompetitiveSummaryResponseBody(_ResponseModel):
 class CompetitiveSummaryResponse(_ResponseModel):
     """The response for the individual `competitiveSummary` request in the batch operation."""
 
+    required_in_requests__ = frozenset({"body", "status"})
+
     status: HttpStatusLine | None = None
     """The HTTP status line associated with the response. For more information, refer to [RFC
     2616](https://www.w3.org/Protocols/rfc2616/rfc2616-sec6.html).
@@ -968,6 +1014,8 @@ class CompetitiveSummaryResponse(_ResponseModel):
 class CompetitiveSummaryBatchResponse(_ResponseModel):
     """The response schema for the `competitiveSummaryBatch` operation."""
 
+    required_in_requests__ = frozenset({"responses"})
+
     responses: list[CompetitiveSummaryResponse] | None = None
     """The response list for the `competitiveSummaryBatch` operation.
 
@@ -978,6 +1026,8 @@ class CompetitiveSummaryBatchResponse(_ResponseModel):
 class Errors(_ResponseModel):
     """A list of error responses returned when a request is unsuccessful."""
 
+    required_in_requests__ = frozenset({"errors"})
+
     errors: list[Error] | None = None
     """One or more unexpected errors occurred during the operation.
 
@@ -987,6 +1037,8 @@ class Errors(_ResponseModel):
 
 class BatchRequest(_ResponseModel):
     """The common properties for individual requests within a batch."""
+
+    required_in_requests__ = frozenset({"method", "uri"})
 
     uri: str | None = None
     """The URI associated with an individual request within a batch. For `FeaturedOfferExpectedPrice`, this is
@@ -1010,6 +1062,8 @@ class BatchRequest(_ResponseModel):
 
 class BatchResponse(_ResponseModel):
     """The common properties for responses to individual requests within a batch."""
+
+    required_in_requests__ = frozenset({"headers", "status"})
 
     headers: dict[str, str] | None = None
     """A mapping of additional HTTP headers to send or receive for an individual request within a batch.

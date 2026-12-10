@@ -267,6 +267,8 @@ class PayeeContactInformation(_RequestModel):
 class BankAccount(_ResponseModel):
     """Details of an Amazon Seller Wallet bank account. This account is used to hold the money that a Seller Wallet customer earns by selling items."""
 
+    required_in_requests__ = frozenset({"account_country_code", "account_currency", "bank_account_number_tail", "bank_account_ownership_type"})
+
     account_id: str | None = _Field(default=None, validation_alias="accountId", serialization_alias="accountId")
     """The unique bank account identifier provided by Amazon. To initiate a `SELF` transaction with Seller Wallet, you must choose `BANK_ACCOUNT` as the
     payment method type in the [getPaymentMethod](https://developer-docs.amazon.com/sp-api/reference/getpaymentmethods) request. Your Amazon Seller
@@ -327,6 +329,8 @@ class BankAccount(_ResponseModel):
 class BankAccountListing(_ResponseModel):
     """A list of bank accounts."""
 
+    required_in_requests__ = frozenset({"accounts"})
+
     accounts: list[BankAccount] | None = None
     """A list of bank accounts.
 
@@ -336,6 +340,8 @@ class BankAccountListing(_ResponseModel):
 
 class Balance(_ResponseModel):
     """The balance amount in the Amazon Seller Wallet bank account."""
+
+    required_in_requests__ = frozenset({"account_id", "balance_amount", "balance_currency", "last_update_date"})
 
     account_id: str | None = _Field(default=None, validation_alias="accountId", serialization_alias="accountId")
     """The unique identifier provided by Amazon to identify the account.
@@ -374,6 +380,8 @@ class BalanceListing(_ResponseModel):
 
 class TransactionAccount(_ResponseModel):
     """Details of the bank account involved in the transaction."""
+
+    required_in_requests__ = frozenset({"bank_account_currency", "bank_account_number_format", "bank_name"})
 
     account_id: str | None = _Field(default=None, validation_alias="accountId", serialization_alias="accountId")
     """The unique identifier provided by Amazon to identify the account."""
@@ -423,6 +431,8 @@ class Currency(_ResponseModel):
 class FxRateDetails(_ResponseModel):
     """Foreign exchange rate details."""
 
+    required_in_requests__ = frozenset({"base_rate", "effective_fx_rate", "fx_rate_id", "rate_direction"})
+
     fx_rate_id: str | None = _Field(default=None, validation_alias="fxRateId", serialization_alias="fxRateId")
     """The unique identifier assigned to the fees / foreign exchange rate of a transaction.
 
@@ -450,6 +460,8 @@ class FxRateDetails(_ResponseModel):
 
 class Fee(_ResponseModel):
     """Details of the fee."""
+
+    required_in_requests__ = frozenset({"fee_amount", "fee_id", "fee_rate_value", "fee_type"})
 
     fee_id: str | None = _Field(default=None, validation_alias="feeId", serialization_alias="feeId")
     """The unique identifier assigned to the fee.
@@ -488,6 +500,8 @@ class TransferRatePreview(_ResponseModel):
     In the preceding expressions, **fees** is equal to the sum of all `feeAmount.currencyAmount` values in the `fees` array.
     """
 
+    required_in_requests__ = frozenset({"base_amount", "fees", "fx_rate_details", "transfer_amount"})
+
     base_amount: Currency | None = _Field(default=None, validation_alias="baseAmount", serialization_alias="baseAmount")
     """The base amount of the transaction.
 
@@ -515,6 +529,22 @@ class TransferRatePreview(_ResponseModel):
 
 class Transaction(_ResponseModel):
     """The current transaction status and related historical details."""
+
+    required_in_requests__ = frozenset(
+        {
+            "account_id",
+            "last_update_date",
+            "transaction_description",
+            "transaction_destination_account",
+            "transaction_id",
+            "transaction_request_amount",
+            "transaction_request_date",
+            "transaction_requester_source",
+            "transaction_status",
+            "transaction_type",
+            "transfer_rate_details",
+        }
+    )
 
     account_id: str | None = _Field(default=None, validation_alias="accountId", serialization_alias="accountId")
     """The unique identifier of the Amazon Seller Wallet bank account from which the money is debited.
@@ -620,6 +650,8 @@ class Transaction(_ResponseModel):
 class CreateTransactionResponse(_ResponseModel):
     """The transaction response and historical details related to it."""
 
+    required_in_requests__ = frozenset({"call_back_url", "transaction"})
+
     transaction: Transaction | None = None
     """The transaction response details.
 
@@ -635,6 +667,8 @@ class CreateTransactionResponse(_ResponseModel):
 
 class DeleteTransferSchedule(_ResponseModel):
     """The response returned when the schedule transfer's delete request is successful."""
+
+    required_in_requests__ = frozenset({"code", "message"})
 
     code: str | None = None
     """A success code that specifies that the delete operation was successful. For example, HTTP 200.
@@ -655,6 +689,8 @@ class DeleteTransferSchedule(_ResponseModel):
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
+    required_in_requests__ = frozenset({"code", "message"})
+
     code: str | None = None
     """An error code that identifies the type of error that occurred.
 
@@ -674,6 +710,8 @@ class Error(_ResponseModel):
 class ErrorList(_ResponseModel):
     """A list of error responses returned when a request is unsuccessful."""
 
+    required_in_requests__ = frozenset({"errors"})
+
     errors: list[Error] | None = None
     """List of errors
 
@@ -683,6 +721,8 @@ class ErrorList(_ResponseModel):
 
 class PaymentPreference(_ResponseModel):
     """The type of payment preference in which the transfer is being scheduled."""
+
+    required_in_requests__ = frozenset({"payment_preference_payment_type", "value"})
 
     payment_preference_payment_type: _OpenEnum[PaymentPreferencePaymentType] | None = _Field(
         default=None, validation_alias="paymentPreferencePaymentType", serialization_alias="paymentPreferencePaymentType"
@@ -701,6 +741,8 @@ class PaymentPreference(_ResponseModel):
 
 class ScheduleExpression(_ResponseModel):
     """The configuration of the schedule."""
+
+    required_in_requests__ = frozenset({"schedule_expression_type"})
 
     schedule_expression_type: _OpenEnum[ScheduleExpressionType] | None = _Field(
         default=None, validation_alias="scheduleExpressionType", serialization_alias="scheduleExpressionType"
@@ -795,6 +837,8 @@ class TransactionInitiationRequest(_RequestModel):
 class TransactionListing(_ResponseModel):
     """A list of transactions."""
 
+    required_in_requests__ = frozenset({"transactions"})
+
     next_page_token: str | None = _Field(default=None, validation_alias="nextPageToken", serialization_alias="nextPageToken")
     """A token that you use to retrieve the next page of results. The response includes `nextPageToken` when the number of results exceeds 100. To get the
     next page of results, call the operation with this token and include the same arguments as the call that produced the token. To get a complete list,
@@ -810,6 +854,8 @@ class TransactionListing(_ResponseModel):
 
 class TransferScheduleFailures(_ResponseModel):
     """The time of and reason for the transfer schedule failure."""
+
+    required_in_requests__ = frozenset({"transfer_schedule_failure_date", "transfer_schedule_failure_reason"})
 
     transfer_schedule_failure_date: _dt.datetime | None = _Field(
         default=None, validation_alias="transferScheduleFailureDate", serialization_alias="transferScheduleFailureDate"
@@ -830,6 +876,17 @@ class TransferScheduleFailures(_ResponseModel):
 
 class TransferSchedule(_ResponseModel):
     """Transfer schedule details and related historical details."""
+
+    required_in_requests__ = frozenset(
+        {
+            "transaction_destination_account",
+            "transaction_type",
+            "transfer_schedule_failures",
+            "transfer_schedule_id",
+            "transfer_schedule_information",
+            "transfer_schedule_status",
+        }
+    )
 
     transfer_schedule_id: str | None = _Field(default=None, validation_alias="transferScheduleId", serialization_alias="transferScheduleId")
     """The unique identifier provided by Amazon to the scheduled transfer.
@@ -886,6 +943,8 @@ class TransferSchedule(_ResponseModel):
 
 class TransferScheduleListing(_ResponseModel):
     """A list of transfer schedules."""
+
+    required_in_requests__ = frozenset({"transfer_schedules"})
 
     next_page_token: str | None = _Field(default=None, validation_alias="nextPageToken", serialization_alias="nextPageToken")
     """A token that you use to retrieve the next page of results. The response includes `nextPageToken` when the number of results exceeds 100. To get the

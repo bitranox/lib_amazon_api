@@ -3,7 +3,9 @@
 The generated ``models.py`` files subclass :class:`ResponseModel` (Amazon adds fields, so
 unknown ones are kept, not refused; every field is optional, so an answer that leaves out a
 field the model marks required still decodes) or :class:`RequestModel` (a misspelt field is
-refused, a required one must be given).
+refused, a required one must be given). A ``ResponseModel`` that a request body carries too
+names the fields its model requires in ``required_in_requests__``; :meth:`RequestBuilder.json_body`
+refuses a body that leaves one of them out.
 JSON names reach the Python names through ``validation_alias`` and ``serialization_alias``;
 both bases validate by name too and dump by alias, so ``model_dump()`` without arguments gives
 the wire form. :data:`OpenEnum` types an enum field of a response: a value Amazon added after
@@ -19,7 +21,7 @@ from __future__ import annotations
 import urllib.parse
 from datetime import date, datetime
 from enum import Enum
-from typing import TYPE_CHECKING, Annotated, TypeVar
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypeVar, cast
 
 import pydantic_core
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, ValidationError
@@ -60,7 +62,14 @@ _SHOWN_PROBLEMS = 3
 
 
 class ResponseModel(BaseModel):
-    """Base of every generated model that a response can carry; keeps unknown fields."""
+    """Base of every generated model that a response can carry; keeps unknown fields.
+
+    Attributes:
+        required_in_requests__: The Python names of the fields the model marks required. An
+            answer may leave them out; a request body may not (see :meth:`RequestBuilder.json_body`).
+    """
+
+    required_in_requests__: ClassVar[frozenset[str]] = frozenset()
 
     model_config = ConfigDict(
         extra="allow",
@@ -140,6 +149,23 @@ def _encode_sequence(name: str, values: Sequence[Scalar]) -> list[str]:
     if isinstance(values, (str, bytes)):
         raise TypeError(f"parameter {name!r} takes a sequence of values, not a single string")
     return [encode_scalar(item) for item in values]
+
+
+def _check_required(value: object) -> None:
+    """Refuse a body in which a response model lacks a field its model requires, at any depth."""
+    if isinstance(value, ResponseModel):
+        missing = sorted(name for name in type(value).required_in_requests__ if getattr(value, name) is None)
+        if missing:
+            raise TypeError(f"{type(value).__name__}.{missing[0]} is required in a request body")
+    if isinstance(value, BaseModel):
+        for name in type(value).model_fields:
+            _check_required(getattr(value, name))
+    elif isinstance(value, (list, tuple)):
+        for item in cast("Sequence[object]", value):
+            _check_required(item)
+    elif isinstance(value, dict):
+        for item in cast("Mapping[object, object]", value).values():
+            _check_required(item)
 
 
 class RequestBuilder:
@@ -263,7 +289,12 @@ class RequestBuilder:
 
         Args:
             value: A request model, a list of them, or another JSON-serialisable value.
+
+        Raises:
+            TypeError: A response model in the body (one requests and answers share) leaves out
+                a field its model requires; the message names it as ``<Model>.<field>``.
         """
+        _check_required(value)
         self._body = pydantic_core.to_json(value, by_alias=True, exclude_none=True)
 
     def build(self) -> OperationRequest:

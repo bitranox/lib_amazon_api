@@ -169,6 +169,8 @@ class Item(_ResponseModel):
 class TimeSlot(_ResponseModel):
     """A time window to hand over an Easy Ship package to Amazon Logistics."""
 
+    required_in_requests__ = frozenset({"slot_id"})
+
     slot_id: str | None = _Field(default=None, validation_alias="slotId", serialization_alias="slotId")
     """An Amazon-defined identifier for a time slot.
 
@@ -256,6 +258,8 @@ class ListHandoverSlotsRequest(_RequestModel):
 class ListHandoverSlotsResponse(_ResponseModel):
     """The response schema for the `listHandoverSlots` operation."""
 
+    required_in_requests__ = frozenset({"amazon_order_id", "time_slots"})
+
     amazon_order_id: str | None = _Field(default=None, validation_alias="amazonOrderId", serialization_alias="amazonOrderId")
     """An Amazon-defined order identifier. Identifies the order that the seller wants to deliver using Amazon Easy Ship.
 
@@ -272,6 +276,8 @@ class ListHandoverSlotsResponse(_ResponseModel):
 class InvoiceData(_ResponseModel):
     """Invoice number and date."""
 
+    required_in_requests__ = frozenset({"invoice_number"})
+
     invoice_number: str | None = _Field(default=None, validation_alias="invoiceNumber", serialization_alias="invoiceNumber")
     """The invoice number.
 
@@ -285,6 +291,8 @@ class InvoiceData(_ResponseModel):
 class ScheduledPackageId(_ResponseModel):
     """Identifies the scheduled package to be updated."""
 
+    required_in_requests__ = frozenset({"amazon_order_id"})
+
     amazon_order_id: str | None = _Field(default=None, validation_alias="amazonOrderId", serialization_alias="amazonOrderId")
     """An Amazon-defined order identifier. Identifies the order that the seller wants to deliver using Amazon Easy Ship.
 
@@ -297,6 +305,8 @@ class ScheduledPackageId(_ResponseModel):
 
 class Package(_ResponseModel):
     """This object contains all the details of the scheduled Easy Ship package."""
+
+    required_in_requests__ = frozenset({"package_dimensions", "package_time_slot", "package_weight", "scheduled_package_id"})
 
     scheduled_package_id: ScheduledPackageId | None = _Field(default=None, validation_alias="scheduledPackageId", serialization_alias="scheduledPackageId")
     """Identifies the scheduled package to be updated.
@@ -341,6 +351,8 @@ class Package(_ResponseModel):
 class Packages(_ResponseModel):
     """A list of packages."""
 
+    required_in_requests__ = frozenset({"packages"})
+
     packages: list[Package] | None = None
     """A list of packages.
 
@@ -350,6 +362,8 @@ class Packages(_ResponseModel):
 
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
+
+    required_in_requests__ = frozenset({"code", "message"})
 
     code: str | None = None
     """An error code that identifies the type of error that occurred.
@@ -369,6 +383,8 @@ class Error(_ResponseModel):
 
 class RejectedOrder(_ResponseModel):
     """A order which we couldn't schedule on your behalf. It contains its id, and information on the error."""
+
+    required_in_requests__ = frozenset({"amazon_order_id"})
 
     amazon_order_id: str | None = _Field(default=None, validation_alias="amazonOrderId", serialization_alias="amazonOrderId")
     """An Amazon-defined order identifier. Identifies the order that the seller wants to deliver using Amazon Easy Ship.
@@ -448,6 +464,8 @@ class CreateScheduledPackagesResponse(_ResponseModel):
 
 class ErrorList(_ResponseModel):
     """A list of error responses returned when a request is unsuccessful."""
+
+    required_in_requests__ = frozenset({"errors"})
 
     errors: list[Error] | None = None
     """A list of error responses returned when a request is unsuccessful.

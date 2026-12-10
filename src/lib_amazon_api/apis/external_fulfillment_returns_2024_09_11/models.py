@@ -135,6 +135,8 @@ class ListReturnsStatus(str, _Enum):
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
+    required_in_requests__ = frozenset({"code", "message"})
+
     code: str | None = None
     """An error code that identifies the type of error that occurred.
 
@@ -154,6 +156,8 @@ class Error(_ResponseModel):
 class ErrorList(_ResponseModel):
     """An object containing a list of error responses returned when a request is unsuccessful."""
 
+    required_in_requests__ = frozenset({"errors"})
+
     errors: list[Error] | None = None
     """A list of error responses returned when a request is unsuccessful.
 
@@ -164,6 +168,8 @@ class ErrorList(_ResponseModel):
 class InvoiceInformation(_ResponseModel):
     """Invoice-related information for the return created for Amazon SmartConnect."""
 
+    required_in_requests__ = frozenset({"id_"})
+
     id_: str | None = _Field(default=None, validation_alias="id", serialization_alias="id")
     """The unique ID of the invoice that corresponds to the return.
 
@@ -173,6 +179,8 @@ class InvoiceInformation(_ResponseModel):
 
 class ReturnMetadata(_ResponseModel):
     """Metadata about the return item."""
+
+    required_in_requests__ = frozenset({"return_reason"})
 
     return_reason: str | None = _Field(default=None, validation_alias="returnReason", serialization_alias="returnReason")
     """The reason for the return.
@@ -192,6 +200,8 @@ class ReturnMetadata(_ResponseModel):
 
 class TrackingInfo(_ResponseModel):
     """Information for tracking a return."""
+
+    required_in_requests__ = frozenset({"carrier_name", "tracking_id"})
 
     carrier_name: str | None = _Field(default=None, validation_alias="carrierName", serialization_alias="carrierName")
     """The name of the third party courier service used to ship the return package.
@@ -260,6 +270,8 @@ class MarketplaceChannelDetails(_ResponseModel):
 class OtpDetails(_ResponseModel):
     """One-time password (OTP) details of the return item."""
 
+    required_in_requests__ = frozenset({"otp", "valid_till"})
+
     otp: str | None = None
     """One-time password to validate the return delivered to the seller.
 
@@ -284,6 +296,19 @@ class ReplanningDetails(_ResponseModel):
 
 class Return(_ResponseModel):
     """Information about the return item."""
+
+    required_in_requests__ = frozenset(
+        {
+            "fulfillment_location_id",
+            "id_",
+            "last_updated_date_time",
+            "marketplace_channel_details",
+            "return_metadata",
+            "return_shipping_info",
+            "return_type",
+            "status",
+        }
+    )
 
     id_: str | None = _Field(default=None, validation_alias="id", serialization_alias="id")
     """The return item's ID.

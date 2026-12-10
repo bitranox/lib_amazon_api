@@ -184,6 +184,8 @@ class GetActionItemIncludedData(str, _Enum):
 class LocalizedText(_ResponseModel):
     """A localized text value paired with the locale it is rendered in."""
 
+    required_in_requests__ = frozenset({"locale", "text"})
+
     text: str | None = None
     """The localized text.
 
@@ -200,6 +202,8 @@ class LocalizedText(_ResponseModel):
 class ActionItemTypeDefinition(_ResponseModel):
     """A reference to the versioned action item definition, with a localized display name."""
 
+    required_in_requests__ = frozenset({"type_definition_id"})
+
     type_definition_id: str | None = _Field(default=None, validation_alias="typeDefinitionId", serialization_alias="typeDefinitionId")
     """The semantic identifier of the action item definition. For example, `AFN_CROSS_STORE_EXPANSION`.
 
@@ -212,6 +216,8 @@ class ActionItemTypeDefinition(_ResponseModel):
 
 class ActionItemType(_ResponseModel):
     """The structured classification of an action item and a reference to the definition it instantiates."""
+
+    required_in_requests__ = frozenset({"classifications", "definition"})
 
     classifications: list[_OpenEnum[ActionItemTypeClassification]] | None = None
     """One or more classifications for this action item.
@@ -229,6 +235,8 @@ class ActionItemType(_ResponseModel):
 class ImpactDefinitionRef(_ResponseModel):
     """A reference to an impact type definition with a localized display name."""
 
+    required_in_requests__ = frozenset({"impact_definition_id"})
+
     impact_definition_id: str | None = _Field(default=None, validation_alias="impactDefinitionId", serialization_alias="impactDefinitionId")
     """Machine-readable identifier of the impact type. For example, `REFERRAL_FEE`, `POTENTIAL_SALES_LIFT`.
 
@@ -242,6 +250,8 @@ class ImpactDefinitionRef(_ResponseModel):
 class EstimateDefinitionRef(_ResponseModel):
     """A reference to an estimate type definition with a localized display name."""
 
+    required_in_requests__ = frozenset({"estimate_definition_id"})
+
     estimate_definition_id: str | None = _Field(default=None, validation_alias="estimateDefinitionId", serialization_alias="estimateDefinitionId")
     """Machine-readable identifier of the estimate type. For example, `CATEGORY_REFERRAL_RATE`, `NINETY_DAY_SALES_LIFT`.
 
@@ -254,6 +264,8 @@ class EstimateDefinitionRef(_ResponseModel):
 
 class Estimate(_ResponseModel):
     """A quantified estimate for an impact. If value is present it is a single-point estimate; if minimum and maximum are present it is a range."""
+
+    required_in_requests__ = frozenset({"type_"})
 
     type_: _OpenEnum[EstimateType] | None = _Field(default=None, validation_alias="type", serialization_alias="type")
     """The type of estimate.
@@ -280,6 +292,8 @@ class Estimate(_ResponseModel):
 class Impact(_ResponseModel):
     """A typed impact associated with an action item, classified as a cost, benefit, or enforcement, and optionally quantified with one or more estimates."""
 
+    required_in_requests__ = frozenset({"classifications", "definition"})
+
     classifications: list[_OpenEnum[ImpactClassification]] | None = None
     """One or more impact classifications (`COST`, `BENEFIT`, `ENFORCEMENT`).
 
@@ -302,6 +316,8 @@ class Impact(_ResponseModel):
 class ResolutionDefinitionRef(_ResponseModel):
     """Details of a resolution, drawn from a catalog of resolution definitions that can be shared across action item types."""
 
+    required_in_requests__ = frozenset({"resolution_definition_id"})
+
     resolution_definition_id: str | None = _Field(default=None, validation_alias="resolutionDefinitionId", serialization_alias="resolutionDefinitionId")
     """Machine-readable identifier of the resolution definition (the change this resolution produces).
 
@@ -317,6 +333,8 @@ class ActionPlanReference(_ResponseModel):
     plan instance once one exists; `url` optionally deep-links to the action plan experience for this template; `description` optionally carries
     localized text for this plan, distinguishing it from other action plans offered on the same resolution.
     """
+
+    required_in_requests__ = frozenset({"action_plan_template_id"})
 
     action_plan_template_id: str | None = _Field(default=None, validation_alias="actionPlanTemplateId", serialization_alias="actionPlanTemplateId")
     """The identifier of the plan template.
@@ -341,6 +359,8 @@ class Resolution(_ResponseModel):
     pathways. The optional description carries localized instructions for the resolution as a whole; for text specific to one action plan, refer to
     `ActionPlanReference.description`.
     """
+
+    required_in_requests__ = frozenset({"definition", "type_"})
 
     type_: str | None = _Field(default=None, validation_alias="type", serialization_alias="type")
     """The top-level mechanism for reaching this resolution's end state, expressed as a verb (for example, `EXPAND_CROSS_STORE`). This is an open string:
@@ -374,6 +394,8 @@ class Resolution(_ResponseModel):
 class CatalogReference(_ResponseModel):
     """A reference to a catalog, scoped to one or more Amazon stores."""
 
+    required_in_requests__ = frozenset({"catalog_id"})
+
     catalog_id: str | None = _Field(default=None, validation_alias="catalogId", serialization_alias="catalogId")
     """The catalog identifier.
 
@@ -398,6 +420,8 @@ class ActionItem(_ResponseModel):
     """A specific actionable item surfaced to a selling partner. Can be a recommendation (an opportunity to pursue), an issue (a problem to fix), or a task
     (a mid-execution prompt requiring seller action).
     """
+
+    required_in_requests__ = frozenset({"action_item_id", "description", "last_updated_date", "status", "type_"})
 
     action_item_id: str | None = _Field(default=None, validation_alias="actionItemId", serialization_alias="actionItemId")
     """Uniquely and permanently identifies the action item throughout its lifecycle.
@@ -450,6 +474,8 @@ class ActionItem(_ResponseModel):
 class GetActionItemResponse(_ResponseModel):
     """The response schema for the `getActionItem` operation."""
 
+    required_in_requests__ = frozenset({"action_item"})
+
     action_item: ActionItem | None = _Field(default=None, validation_alias="actionItem", serialization_alias="actionItem")
     """A specific actionable item surfaced to a selling partner. Can be a recommendation (an opportunity to pursue), an issue (a problem to fix), or a task
     (a mid-execution prompt requiring seller action).
@@ -460,6 +486,8 @@ class GetActionItemResponse(_ResponseModel):
 
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
+
+    required_in_requests__ = frozenset({"code", "message"})
 
     code: str | None = None
     """An error code that identifies the type of error that occurred.
@@ -480,6 +508,8 @@ class Error(_ResponseModel):
 class ErrorList(_ResponseModel):
     """A list of error responses returned when a request is unsuccessful."""
 
+    required_in_requests__ = frozenset({"errors"})
+
     errors: list[Error] | None = None
     """A list of error responses.
 
@@ -499,6 +529,8 @@ class Pagination(_ResponseModel):
 
 class SearchRefinementValue(_ResponseModel):
     """A refinement value with its count in the full filtered result set."""
+
+    required_in_requests__ = frozenset({"count", "display_name", "value"})
 
     display_name: str | None = _Field(default=None, validation_alias="displayName", serialization_alias="displayName")
     """Human-readable label for the refinement value.
@@ -521,6 +553,8 @@ class SearchRefinementValue(_ResponseModel):
 
 class ListActionItemsResponse(_ResponseModel):
     """The response schema for the `listActionItems` operation."""
+
+    required_in_requests__ = frozenset({"action_items"})
 
     action_items: list[ActionItem] | None = _Field(default=None, validation_alias="actionItems", serialization_alias="actionItems")
     """The action items matching the query, as full `ActionItem` objects.
@@ -551,6 +585,8 @@ class DismissActionItemRequest(_RequestModel):
 
 class DismissActionItemResponse(_ResponseModel):
     """The response schema for the `dismissActionItem` operation."""
+
+    required_in_requests__ = frozenset({"action_item_id", "status"})
 
     action_item_id: str | None = _Field(default=None, validation_alias="actionItemId", serialization_alias="actionItemId")
     """The identifier of the dismissed action item.

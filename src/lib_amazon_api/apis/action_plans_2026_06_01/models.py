@@ -149,6 +149,8 @@ class CreateActionPlanMode(str, _Enum):
 class LocalizedText(_ResponseModel):
     """A localized text value paired with the locale it is rendered in."""
 
+    required_in_requests__ = frozenset({"locale", "text"})
+
     text: str | None = None
     """The localized text content.
 
@@ -164,6 +166,8 @@ class LocalizedText(_ResponseModel):
 
 class ActionItemTypeDefinition(_ResponseModel):
     """The action item's type and its display name."""
+
+    required_in_requests__ = frozenset({"display_name", "type_definition_id"})
 
     type_definition_id: str | None = _Field(default=None, validation_alias="typeDefinitionId", serialization_alias="typeDefinitionId")
     """The semantic identifier of the action item type definition.
@@ -181,6 +185,8 @@ class ActionItemTypeDefinition(_ResponseModel):
 class ActionItemType(_ResponseModel):
     """Combines one or more classifications with a reference to the action item's type definition."""
 
+    required_in_requests__ = frozenset({"classifications", "definition"})
+
     classifications: list[_OpenEnum[ActionItemTypeClassification]] | None = None
     """One or more classifications for this action item.
 
@@ -196,6 +202,8 @@ class ActionItemType(_ResponseModel):
 
 class ActionItemStepReference(_ResponseModel):
     """A reference from an action item to a specific step and its affected attributes."""
+
+    required_in_requests__ = frozenset({"step_id"})
 
     step_id: str | None = _Field(default=None, validation_alias="stepId", serialization_alias="stepId")
     """The step identifier (UUID) this action item relates to.
@@ -217,6 +225,8 @@ class ActionItemReferences(_ResponseModel):
 class ActionItem(_ResponseModel):
     """An issue or required action on a specific step surfaced during plan creation or execution."""
 
+    required_in_requests__ = frozenset({"description", "type_"})
+
     type_: ActionItemType | None = _Field(default=None, validation_alias="type", serialization_alias="type")
     """The classification of this action item and a reference to its type definition.
 
@@ -236,6 +246,8 @@ class ActionItem(_ResponseModel):
 class ResolutionDefinitionRef(_ResponseModel):
     """The resolution definition on an action item."""
 
+    required_in_requests__ = frozenset({"resolution_definition_id"})
+
     resolution_definition_id: str | None = _Field(default=None, validation_alias="resolutionDefinitionId", serialization_alias="resolutionDefinitionId")
     """The identifier of the resolution definition.
 
@@ -246,6 +258,8 @@ class ResolutionDefinitionRef(_ResponseModel):
 class ActionItemResolutionRef(_ResponseModel):
     """The resolution definition that satisfies an action item."""
 
+    required_in_requests__ = frozenset({"definition"})
+
     definition: ResolutionDefinitionRef | None = None
     """The resolution definition.
 
@@ -255,6 +269,8 @@ class ActionItemResolutionRef(_ResponseModel):
 
 class ActionItemReference(_ResponseModel):
     """A reference from a plan to the action item it resolves."""
+
+    required_in_requests__ = frozenset({"action_item_id"})
 
     action_item_id: str | None = _Field(default=None, validation_alias="actionItemId", serialization_alias="actionItemId")
     """The identifier of the action item this plan resolves.
@@ -279,6 +295,8 @@ class ActionItemResolutionReference(_RequestModel):
 class InputDeclaration(_ResponseModel):
     """A display-name declaration for a named input or output."""
 
+    required_in_requests__ = frozenset({"display_name"})
+
     display_name: LocalizedText | None = _Field(default=None, validation_alias="displayName", serialization_alias="displayName")
     """Localized display name for this input or output.
 
@@ -288,6 +306,8 @@ class InputDeclaration(_ResponseModel):
 
 class PlanDefinitionRef(_ResponseModel):
     """The plan template and its input declarations."""
+
+    required_in_requests__ = frozenset({"display_name", "plan_definition_id"})
 
     display_name: LocalizedText | None = _Field(default=None, validation_alias="displayName", serialization_alias="displayName")
     """Localized display name of the plan template.
@@ -308,6 +328,8 @@ class PlanDefinitionRef(_ResponseModel):
 class ActionPlanType(_ResponseModel):
     """The plan template this plan instantiates."""
 
+    required_in_requests__ = frozenset({"definition"})
+
     definition: PlanDefinitionRef | None = None
     """The plan template.
 
@@ -325,6 +347,8 @@ class PlanReferences(_ResponseModel):
 class InputValue(_ResponseModel):
     """An input or output value carried as an array of strings."""
 
+    required_in_requests__ = frozenset({"value"})
+
     value: list[str] | None = None
     """The value, as an array of strings.
 
@@ -334,6 +358,8 @@ class InputValue(_ResponseModel):
 
 class StepDefinitionRef(_ResponseModel):
     """The step template and its input and output declarations."""
+
+    required_in_requests__ = frozenset({"display_name", "step_definition_id"})
 
     display_name: LocalizedText | None = _Field(default=None, validation_alias="displayName", serialization_alias="displayName")
     """Localized display name of the step definition.
@@ -356,6 +382,8 @@ class StepDefinitionRef(_ResponseModel):
 
 class PlanStep(_ResponseModel):
     """A step instance within a plan."""
+
+    required_in_requests__ = frozenset({"definition", "mode", "step_id"})
 
     step_id: str | None = _Field(default=None, validation_alias="stepId", serialization_alias="stepId")
     """Opaque unique identifier of this step within the plan (UUID).
@@ -402,6 +430,8 @@ class PlanStep(_ResponseModel):
 
 class ActionPlan(_ResponseModel):
     """An action plan instance."""
+
+    required_in_requests__ = frozenset({"action_plan_id", "status"})
 
     action_plan_id: str | None = _Field(default=None, validation_alias="actionPlanId", serialization_alias="actionPlanId")
     """Unique identifier for this action plan (UUID, system-generated).
@@ -465,6 +495,8 @@ class CreateActionPlanRequest(_RequestModel):
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
+    required_in_requests__ = frozenset({"code", "message"})
+
     code: str | None = None
     """An error code that identifies the type of error that occurred.
 
@@ -484,6 +516,8 @@ class Error(_ResponseModel):
 class ErrorList(_ResponseModel):
     """A list of error responses returned when a request is unsuccessful."""
 
+    required_in_requests__ = frozenset({"errors"})
+
     errors: list[Error] | None = None
     """Error list.
 
@@ -494,6 +528,8 @@ class ErrorList(_ResponseModel):
 class GetActionPlanResponse(_ResponseModel):
     """Response for the getActionPlan operation, containing the requested action plan."""
 
+    required_in_requests__ = frozenset({"plan"})
+
     plan: ActionPlan | None = None
     """The action plan.
 
@@ -503,6 +539,8 @@ class GetActionPlanResponse(_ResponseModel):
 
 class SearchRefinementValue(_ResponseModel):
     """A single search refinement value with its display name and result count."""
+
+    required_in_requests__ = frozenset({"count", "display_name", "value"})
 
     display_name: str | None = _Field(default=None, validation_alias="displayName", serialization_alias="displayName")
     """The localized display name for this refinement value.
@@ -535,6 +573,8 @@ class Pagination(_ResponseModel):
 
 class ListActionPlansResponse(_ResponseModel):
     """Response for the `listActionPlans` operation, containing the matching action plans and the total results count."""
+
+    required_in_requests__ = frozenset({"action_plans", "number_of_results"})
 
     action_plans: list[ActionPlan] | None = _Field(default=None, validation_alias="actionPlans", serialization_alias="actionPlans")
     """The action plans matching the query. Steps are omitted by default.

@@ -214,6 +214,8 @@ class GetCatalogItemIncludedData(str, _Enum):
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
+    required_in_requests__ = frozenset({"code", "message"})
+
     code: str | None = None
     """An error code that identifies the type of error that occurred.
 
@@ -233,6 +235,8 @@ class Error(_ResponseModel):
 class ErrorList(_ResponseModel):
     """A list of error responses returned when a request is unsuccessful."""
 
+    required_in_requests__ = frozenset({"errors"})
+
     errors: list[Error] | None = None
     """A list of error responses returned when a request is unsuccessful.
 
@@ -242,6 +246,8 @@ class ErrorList(_ResponseModel):
 
 class ItemBrowseClassification(_ResponseModel):
     """Classification (browse node) for an Amazon catalog item."""
+
+    required_in_requests__ = frozenset({"classification_id", "display_name"})
 
     display_name: str | None = _Field(default=None, validation_alias="displayName", serialization_alias="displayName")
     """Display name for the classification.
@@ -261,6 +267,8 @@ class ItemBrowseClassification(_ResponseModel):
 
 class ItemBrowseClassificationsByMarketplace(_ResponseModel):
     """Classifications (browse nodes) that are associated with the item in the Amazon catalog for the indicated `marketplaceId`."""
+
+    required_in_requests__ = frozenset({"marketplace_id"})
 
     marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
     """Amazon marketplace identifier. To find the ID for your marketplace, refer to [Marketplace
@@ -302,6 +310,8 @@ class Dimensions(_ResponseModel):
 class ItemDimensionsByMarketplace(_ResponseModel):
     """Dimensions that are associated with the item in the Amazon catalog for the indicated `marketplaceId`."""
 
+    required_in_requests__ = frozenset({"marketplace_id"})
+
     marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
     """Amazon marketplace identifier. To find the ID for your marketplace, refer to [Marketplace
     IDs](https://developer-docs.amazon.com/sp-api/docs/marketplace-ids).
@@ -319,6 +329,8 @@ class ItemDimensionsByMarketplace(_ResponseModel):
 class ItemIdentifier(_ResponseModel):
     """The identifier that is associated with the item in the Amazon catalog, such as a UPC or EAN identifier."""
 
+    required_in_requests__ = frozenset({"identifier", "identifier_type"})
+
     identifier_type: str | None = _Field(default=None, validation_alias="identifierType", serialization_alias="identifierType")
     """Type of identifier, such as UPC, EAN, or ISBN.
 
@@ -334,6 +346,8 @@ class ItemIdentifier(_ResponseModel):
 
 class ItemIdentifiersByMarketplace(_ResponseModel):
     """Identifiers that are associated with the item in the Amazon catalog, grouped by `marketplaceId`."""
+
+    required_in_requests__ = frozenset({"identifiers", "marketplace_id"})
 
     marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
     """Amazon marketplace identifier. To find the ID for your marketplace, refer to [Marketplace
@@ -351,6 +365,8 @@ class ItemIdentifiersByMarketplace(_ResponseModel):
 
 class ItemImage(_ResponseModel):
     """Image for an item in the Amazon catalog."""
+
+    required_in_requests__ = frozenset({"height", "link", "variant", "width"})
 
     variant: _OpenEnum[ItemImageVariant] | None = None
     """Variant of the image, such as `MAIN` or `PT01`.
@@ -379,6 +395,8 @@ class ItemImage(_ResponseModel):
 
 class ItemImagesByMarketplace(_ResponseModel):
     """Images for an item in the Amazon catalog, grouped by `marketplaceId`."""
+
+    required_in_requests__ = frozenset({"images", "marketplace_id"})
 
     marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
     """Amazon marketplace identifier. To find the ID for your marketplace, refer to [Marketplace
@@ -419,6 +437,8 @@ class ItemVariationTheme(_ResponseModel):
 class ItemRelationship(_ResponseModel):
     """Relationship details for an Amazon catalog item."""
 
+    required_in_requests__ = frozenset({"type_"})
+
     child_asins: list[str] | None = _Field(default=None, validation_alias="childAsins", serialization_alias="childAsins")
     """ASINs of the related items that are children of this item."""
 
@@ -438,6 +458,8 @@ class ItemRelationship(_ResponseModel):
 class ItemRelationshipsByMarketplace(_ResponseModel):
     """Relationship details for the Amazon catalog item for the specified Amazon `marketplaceId`."""
 
+    required_in_requests__ = frozenset({"marketplace_id", "relationships"})
+
     marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
     """Amazon marketplace identifier. To find the ID for your marketplace, refer to [Marketplace
     IDs](https://developer-docs.amazon.com/sp-api/docs/marketplace-ids).
@@ -454,6 +476,8 @@ class ItemRelationshipsByMarketplace(_ResponseModel):
 
 class ItemClassificationSalesRank(_ResponseModel):
     """Sales rank of an Amazon catalog item."""
+
+    required_in_requests__ = frozenset({"classification_id", "rank", "title"})
 
     classification_id: str | None = _Field(default=None, validation_alias="classificationId", serialization_alias="classificationId")
     """Identifier of the classification that is associated with the sales rank.
@@ -480,6 +504,8 @@ class ItemClassificationSalesRank(_ResponseModel):
 class ItemDisplayGroupSalesRank(_ResponseModel):
     """Sales rank of an Amazon catalog item, grouped by website display group."""
 
+    required_in_requests__ = frozenset({"rank", "title", "website_display_group"})
+
     website_display_group: str | None = _Field(default=None, validation_alias="websiteDisplayGroup", serialization_alias="websiteDisplayGroup")
     """Name of the website display group that is associated with the sales rank
 
@@ -505,6 +531,8 @@ class ItemDisplayGroupSalesRank(_ResponseModel):
 class ItemSalesRanksByMarketplace(_ResponseModel):
     """Sales ranks of an Amazon catalog item, grouped by `marketplaceId`."""
 
+    required_in_requests__ = frozenset({"marketplace_id"})
+
     marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
     """Amazon marketplace identifier. To find the ID for your marketplace, refer to [Marketplace
     IDs](https://developer-docs.amazon.com/sp-api/docs/marketplace-ids).
@@ -526,6 +554,8 @@ class ItemSalesRanksByMarketplace(_ResponseModel):
 class ItemContributorRole(_ResponseModel):
     """Role of an individual contributor in the creation of an item, such as author or actor."""
 
+    required_in_requests__ = frozenset({"value"})
+
     display_name: str | None = _Field(default=None, validation_alias="displayName", serialization_alias="displayName")
     """Display name of the role in the requested locale, such as `Author` or `Actor`."""
 
@@ -538,6 +568,8 @@ class ItemContributorRole(_ResponseModel):
 
 class ItemContributor(_ResponseModel):
     """Individual contributor to the creation of an item, such as an author or actor."""
+
+    required_in_requests__ = frozenset({"role", "value"})
 
     role: ItemContributorRole | None = None
     """Role of an individual contributor in the creation of an item, such as author or actor.
@@ -554,6 +586,8 @@ class ItemContributor(_ResponseModel):
 
 class ItemSummaryByMarketplace(_ResponseModel):
     """Information about an Amazon catalog item for the indicated `marketplaceId`."""
+
+    required_in_requests__ = frozenset({"marketplace_id"})
 
     marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
     """Amazon marketplace identifier. To find the ID for your marketplace, refer to [Marketplace
@@ -637,6 +671,8 @@ class ItemVendorDetailsCategory(_ResponseModel):
 class ItemVendorDetailsByMarketplace(_ResponseModel):
     """The vendor details that are associated with an Amazon catalog item for the specified `marketplaceId`."""
 
+    required_in_requests__ = frozenset({"marketplace_id"})
+
     marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
     """Amazon marketplace identifier. To find the ID for your marketplace, refer to [Marketplace
     IDs](https://developer-docs.amazon.com/sp-api/docs/marketplace-ids).
@@ -672,6 +708,8 @@ class ItemVendorDetailsByMarketplace(_ResponseModel):
 
 class Item(_ResponseModel):
     """An item in the Amazon catalog."""
+
+    required_in_requests__ = frozenset({"asin"})
 
     asin: str | None = None
     """The unique identifier of an item in the Amazon catalog.
@@ -729,6 +767,8 @@ class Pagination(_ResponseModel):
 class BrandRefinement(_ResponseModel):
     """A brand that you can use to refine your search."""
 
+    required_in_requests__ = frozenset({"brand_name", "number_of_results"})
+
     number_of_results: int | None = _Field(default=None, validation_alias="numberOfResults", serialization_alias="numberOfResults")
     """The estimated number of results that would be returned if you refine your search by the specified `brandName`.
 
@@ -744,6 +784,8 @@ class BrandRefinement(_ResponseModel):
 
 class ClassificationRefinement(_ResponseModel):
     """A classification that you can use to refine your search."""
+
+    required_in_requests__ = frozenset({"classification_id", "display_name", "number_of_results"})
 
     number_of_results: int | None = _Field(default=None, validation_alias="numberOfResults", serialization_alias="numberOfResults")
     """The estimated number of results that would be returned if you refine your search by the specified `classificationId`.
@@ -767,6 +809,8 @@ class ClassificationRefinement(_ResponseModel):
 class Refinements(_ResponseModel):
     """Optional fields that you can use to refine your search results."""
 
+    required_in_requests__ = frozenset({"brands", "classifications"})
+
     brands: list[BrandRefinement] | None = None
     """A list of brands you can use to refine your search.
 
@@ -782,6 +826,8 @@ class Refinements(_ResponseModel):
 
 class ItemSearchResults(_ResponseModel):
     """Items in the Amazon catalog and search-related metadata."""
+
+    required_in_requests__ = frozenset({"items", "number_of_results"})
 
     number_of_results: int | None = _Field(default=None, validation_alias="numberOfResults", serialization_alias="numberOfResults")
     """For searches that are based on `identifiers`, `numberOfResults` is the total number of Amazon catalog items found. For searches that are based on

@@ -81,6 +81,8 @@ class Pagination(_ResponseModel):
 class EngineOutput(_ResponseModel):
     """Engine power output of vehicle."""
 
+    required_in_requests__ = frozenset({"unit", "value"})
+
     value: float | None = None
     """Engine power value in specified unit.
 
@@ -107,6 +109,8 @@ class MonthAndYear(_ResponseModel):
 class VehicleIdentifiers(_ResponseModel):
     """Combination of vehicle standard and id that can uniquely identify a vehicle from Amazon's catalog."""
 
+    required_in_requests__ = frozenset({"standard", "value"})
+
     standard: _OpenEnum[VehicleStandard] | None = None
     """Vehicle standard used to uniquely identify a vehicle.
 
@@ -122,6 +126,8 @@ class VehicleIdentifiers(_ResponseModel):
 
 class Vehicle(_ResponseModel):
     """Combinations of attributes and unique identifier that represents a vehicle in vehicle list."""
+
+    required_in_requests__ = frozenset({"identifiers", "make", "model"})
 
     make: str | None = None
     """Vehicle Brand.
@@ -174,6 +180,8 @@ class Vehicle(_ResponseModel):
 class VehiclesResponse(_ResponseModel):
     """Get paginated list of vehicle from Amazon's catalog"""
 
+    required_in_requests__ = frozenset({"vehicles"})
+
     pagination: Pagination | None = None
     """If available, the `nextToken` and/or `previousToken` values required to return paginated results."""
 
@@ -186,6 +194,8 @@ class VehiclesResponse(_ResponseModel):
 
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
+
+    required_in_requests__ = frozenset({"code", "message"})
 
     code: str | None = None
     """An error code that identifies the type of error that occurred.
@@ -205,6 +215,8 @@ class Error(_ResponseModel):
 
 class ErrorList(_ResponseModel):
     """A list of error responses returned when a request is unsuccessful."""
+
+    required_in_requests__ = frozenset({"errors"})
 
     errors: list[Error] | None = None
     """array of errors

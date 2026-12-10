@@ -174,6 +174,8 @@ class GetDefinitionsProductTypeParentageLevel(str, _Enum):
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
+    required_in_requests__ = frozenset({"code", "message"})
+
     code: str | None = None
     """An error code that identifies the type of error that occurred.
 
@@ -193,6 +195,8 @@ class Error(_ResponseModel):
 class ErrorList(_ResponseModel):
     """A list of error responses returned when a request is unsuccessful."""
 
+    required_in_requests__ = frozenset({"errors"})
+
     errors: list[Error] | None = None
     """A list of error responses.
 
@@ -202,6 +206,8 @@ class ErrorList(_ResponseModel):
 
 class SchemaLinkLink(_ResponseModel):
     """Link to retrieve the schema."""
+
+    required_in_requests__ = frozenset({"resource", "verb"})
 
     resource: str | None = None
     """URI resource for the link.
@@ -218,6 +224,8 @@ class SchemaLinkLink(_ResponseModel):
 
 class SchemaLink(_ResponseModel):
     """A link to metadata schema."""
+
+    required_in_requests__ = frozenset({"checksum", "link"})
 
     link: SchemaLinkLink | None = None
     """Link to retrieve the schema.
@@ -248,6 +256,8 @@ class PropertyGroup(_ResponseModel):
 class ProductTypeVersion(_ResponseModel):
     """The version details for an Amazon product type."""
 
+    required_in_requests__ = frozenset({"latest", "version"})
+
     version: str | None = None
     """Version identifier.
 
@@ -269,6 +279,20 @@ class ProductTypeDefinition(_ResponseModel):
     used interchangeably between the Selling Partner API for Listings Items, Selling Partner API for Catalog Items, and JSON-based listings feeds in the
     Selling Partner API for Feeds.
     """
+
+    required_in_requests__ = frozenset(
+        {
+            "display_name",
+            "locale",
+            "marketplace_ids",
+            "product_type",
+            "product_type_version",
+            "property_groups",
+            "requirements",
+            "requirements_enforced",
+            "schema_",
+        }
+    )
 
     meta_schema: SchemaLink | None = _Field(default=None, validation_alias="metaSchema", serialization_alias="metaSchema")
     """Link to meta-schema describing the vocabulary used by the product type schema."""
@@ -335,6 +359,8 @@ class ProductTypeDefinition(_ResponseModel):
 class ProductType(_ResponseModel):
     """An Amazon product type with a definition available."""
 
+    required_in_requests__ = frozenset({"display_name", "marketplace_ids", "name"})
+
     name: str | None = None
     """The name of the Amazon product type.
 
@@ -356,6 +382,8 @@ class ProductType(_ResponseModel):
 
 class ProductTypeList(_ResponseModel):
     """A list of Amazon product types with definitions available."""
+
+    required_in_requests__ = frozenset({"product_type_version", "product_types"})
 
     product_types: list[ProductType] | None = _Field(default=None, validation_alias="productTypes", serialization_alias="productTypes")
     """A list of product types.

@@ -132,6 +132,8 @@ class Pagination(_ResponseModel):
 class ShipmentDates(_ResponseModel):
     """Shipment dates."""
 
+    required_in_requests__ = frozenset({"required_ship_date"})
+
     required_ship_date: _dt.datetime | None = _Field(default=None, validation_alias="requiredShipDate", serialization_alias="requiredShipDate")
     """Time by which the vendor is required to ship the order.
 
@@ -144,6 +146,8 @@ class ShipmentDates(_ResponseModel):
 
 class ShipmentDetails(_ResponseModel):
     """Shipment details required for the shipment."""
+
+    required_in_requests__ = frozenset({"is_priority_shipment", "is_pslip_required", "message_to_customer", "ship_method", "shipment_dates"})
 
     is_priority_shipment: bool | None = _Field(default=None, validation_alias="isPriorityShipment", serialization_alias="isPriorityShipment")
     """When true, this is a priority shipment.
@@ -202,6 +206,8 @@ class TaxDetails(_ResponseModel):
     _Note:_ Amazon calculates tax on the list price (Amazon retail price).
     """
 
+    required_in_requests__ = frozenset({"tax_amount"})
+
     tax_rate: str | None = _Field(default=None, validation_alias="taxRate", serialization_alias="taxRate")
     """A decimal number with no loss of precision. Useful when precision loss is unacceptable, as with currencies. Follows RFC7159 for number
     representation.
@@ -229,6 +235,8 @@ class TaxItemDetails(_ResponseModel):
 
 class Address(_ResponseModel):
     """Address of the party."""
+
+    required_in_requests__ = frozenset({"address_line1", "country_code", "name", "state_or_region"})
 
     name: str | None = None
     """The name of the person, business or institution at that address. For Amazon label only vendors, this field will have the value `xxxxx` within the
@@ -293,6 +301,8 @@ class Address(_ResponseModel):
 class TaxRegistrationDetails(_ResponseModel):
     """Tax registration details of the entity."""
 
+    required_in_requests__ = frozenset({"tax_registration_number"})
+
     tax_registration_type: _OpenEnum[TaxRegistrationDetailsTaxRegistrationType] | None = _Field(
         default=None, validation_alias="taxRegistrationType", serialization_alias="taxRegistrationType"
     )
@@ -313,6 +323,8 @@ class TaxRegistrationDetails(_ResponseModel):
 
 class PartyIdentification(_ResponseModel):
     """Name, address and tax details of a party."""
+
+    required_in_requests__ = frozenset({"party_id"})
 
     party_id: str | None = _Field(default=None, validation_alias="partyId", serialization_alias="partyId")
     """Assigned identification for the party. For example, warehouse code or vendor code. Please refer to specific party for more details.
@@ -379,6 +391,8 @@ class BuyerCustomizedInfoDetail(_ResponseModel):
 class OrderItem(_ResponseModel):
     """An item within an order"""
 
+    required_in_requests__ = frozenset({"item_sequence_number", "net_price", "ordered_quantity"})
+
     item_sequence_number: str | None = _Field(default=None, validation_alias="itemSequenceNumber", serialization_alias="itemSequenceNumber")
     """Numbering of the item on the purchase order. The first item will be 1, the second 2, and so on.
 
@@ -431,6 +445,10 @@ class OrderItem(_ResponseModel):
 
 class OrderDetails(_ResponseModel):
     """Details of an order."""
+
+    required_in_requests__ = frozenset(
+        {"bill_to_party", "customer_order_number", "items", "order_date", "selling_party", "ship_from_party", "ship_to_party", "shipment_details"}
+    )
 
     customer_order_number: str | None = _Field(default=None, validation_alias="customerOrderNumber", serialization_alias="customerOrderNumber")
     """The customer order number.
@@ -494,6 +512,8 @@ class OrderDetails(_ResponseModel):
 class Order(_ResponseModel):
     """Represents a purchase order."""
 
+    required_in_requests__ = frozenset({"purchase_order_number"})
+
     purchase_order_number: str | None = _Field(default=None, validation_alias="purchaseOrderNumber", serialization_alias="purchaseOrderNumber")
     """The purchase order number for this order. Formatting Notes: alpha-numeric code.
 
@@ -526,6 +546,8 @@ class TransactionId(_ResponseModel):
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
+    required_in_requests__ = frozenset({"code", "message"})
+
     code: str | None = None
     """An error code that identifies the type of error that occurred.
 
@@ -544,6 +566,8 @@ class Error(_ResponseModel):
 
 class ErrorList(_ResponseModel):
     """A list of error responses returned when a request is unsuccessful."""
+
+    required_in_requests__ = frozenset({"errors"})
 
     errors: list[Error] | None = None
     """An array of Error objects representing individual errors encountered during the request.

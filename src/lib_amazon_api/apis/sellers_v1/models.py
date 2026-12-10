@@ -62,6 +62,8 @@ class AccountSellingPlan(str, _Enum):
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
+    required_in_requests__ = frozenset({"code", "message"})
+
     code: str | None = None
     """An error code that identifies the type of error that occurred.
 
@@ -80,6 +82,8 @@ class Error(_ResponseModel):
 
 class Marketplace(_ResponseModel):
     """Information about an Amazon marketplace where a seller can list items and customers can view and purchase items."""
+
+    required_in_requests__ = frozenset({"country_code", "default_currency_code", "default_language_code", "domain_name", "id_", "name"})
 
     id_: str | None = _Field(default=None, validation_alias="id", serialization_alias="id")
     """The encrypted marketplace value.
@@ -121,6 +125,8 @@ class Marketplace(_ResponseModel):
 class Participation(_ResponseModel):
     """Information that is specific to a seller in a marketplace."""
 
+    required_in_requests__ = frozenset({"has_suspended_listings", "is_participating"})
+
     is_participating: bool | None = _Field(default=None, validation_alias="isParticipating", serialization_alias="isParticipating")
     """If `true`, the seller participates in the marketplace. Otherwise `false`.
 
@@ -136,6 +142,8 @@ class Participation(_ResponseModel):
 
 class MarketplaceParticipation(_ResponseModel):
     """The MarketplaceParticipation object."""
+
+    required_in_requests__ = frozenset({"marketplace", "participation", "store_name"})
 
     marketplace: Marketplace | None = None
     """Information about an Amazon marketplace where a seller can list items and customers can view and purchase items.
@@ -169,6 +177,8 @@ class GetMarketplaceParticipationsResponse(_ResponseModel):
 class Address(_ResponseModel):
     """Represents an address"""
 
+    required_in_requests__ = frozenset({"address_line1", "country_code"})
+
     address_line1: str | None = _Field(default=None, validation_alias="addressLine1", serialization_alias="addressLine1")
     """Street address information.
 
@@ -196,6 +206,8 @@ class Address(_ResponseModel):
 
 class Business(_ResponseModel):
     """Information about the seller's business. Certain fields may be omitted depending on the seller's `businessType`."""
+
+    required_in_requests__ = frozenset({"name", "registered_business_address"})
 
     name: str | None = None
     """The registered business name.
@@ -230,6 +242,8 @@ class Business(_ResponseModel):
 class PrimaryContact(_ResponseModel):
     """Information about the seller's primary contact."""
 
+    required_in_requests__ = frozenset({"address", "name"})
+
     name: str | None = None
     """The full name of the seller's primary contact.
 
@@ -248,6 +262,8 @@ class PrimaryContact(_ResponseModel):
 
 class Account(_ResponseModel):
     """The response schema for the `getAccount` operation."""
+
+    required_in_requests__ = frozenset({"business_type", "marketplace_participation_list", "selling_plan"})
 
     marketplace_participation_list: list[MarketplaceParticipation] | None = _Field(
         default=None, validation_alias="marketplaceParticipationList", serialization_alias="marketplaceParticipationList"

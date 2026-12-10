@@ -370,6 +370,8 @@ class GetListingOffersBatchRequest(_RequestModel):
 class BatchOffersRequestParams(_ResponseModel):
     """Common request parameters that can be accepted by `ItemOffersRequest` and `ListingOffersRequest`"""
 
+    required_in_requests__ = frozenset({"item_condition", "marketplace_id"})
+
     marketplace_id: str | None = _Field(default=None, validation_alias="MarketplaceId", serialization_alias="MarketplaceId")
     """A marketplace identifier. Specifies the marketplace for which prices are returned.
 
@@ -412,6 +414,8 @@ class GetOffersHttpStatusLine(_ResponseModel):
 
 class ItemIdentifier(_ResponseModel):
     """Information that identifies an item."""
+
+    required_in_requests__ = frozenset({"item_condition", "marketplace_id"})
 
     marketplace_id: str | None = _Field(default=None, validation_alias="MarketplaceId", serialization_alias="MarketplaceId")
     """A marketplace identifier. Specifies the marketplace from which prices are returned.
@@ -470,6 +474,8 @@ class Points(_ResponseModel):
 class LowestPriceType(_ResponseModel):
     """Schema for an individual lowest price."""
 
+    required_in_requests__ = frozenset({"condition", "fulfillment_channel", "listing_price"})
+
     condition: str | None = None
     """Indicates the condition of the item. For example: New, Used, Collectible, Refurbished, or Club.
 
@@ -511,6 +517,8 @@ class LowestPriceType(_ResponseModel):
 
 class BuyBoxPriceType(_ResponseModel):
     """Schema for an individual buybox price."""
+
+    required_in_requests__ = frozenset({"condition", "landed_price", "listing_price", "shipping"})
 
     condition: str | None = None
     """Indicates the condition of the item. For example: New, Used, Collectible, Refurbished, or Club.
@@ -559,6 +567,8 @@ class BuyBoxPriceType(_ResponseModel):
 class SalesRankType(_ResponseModel):
     """Sales rank information for the item, by category"""
 
+    required_in_requests__ = frozenset({"product_category_id", "rank"})
+
     product_category_id: str | None = _Field(default=None, validation_alias="ProductCategoryId", serialization_alias="ProductCategoryId")
     """Identifies the item category from which the sales rank is taken.
 
@@ -576,6 +586,8 @@ class Summary(_ResponseModel):
     """Contains price information about the product, including the LowestPrices and BuyBoxPrices, the ListPrice, the SuggestedLowerPricePlusShipping, and
     NumberOfOffers and NumberOfBuyBoxEligibleOffers.
     """
+
+    required_in_requests__ = frozenset({"total_offer_count"})
 
     total_offer_count: int | None = _Field(default=None, validation_alias="TotalOfferCount", serialization_alias="TotalOfferCount")
     """The number of unique offers contained in NumberOfOffers.
@@ -624,6 +636,8 @@ class Summary(_ResponseModel):
 class SellerFeedbackType(_ResponseModel):
     """Information about the seller's feedback, including the percentage of positive feedback, and the total number of ratings received."""
 
+    required_in_requests__ = frozenset({"feedback_count"})
+
     seller_positive_feedback_rating: float | None = _Field(
         default=None, validation_alias="SellerPositiveFeedbackRating", serialization_alias="SellerPositiveFeedbackRating"
     )
@@ -659,6 +673,8 @@ class DetailedShippingTimeType(_ResponseModel):
 class QuantityDiscountPriceType(_ResponseModel):
     """Contains pricing information that includes special pricing when buying in bulk."""
 
+    required_in_requests__ = frozenset({"listing_price", "quantity_discount_type", "quantity_tier"})
+
     quantity_tier: int | None = _Field(default=None, validation_alias="quantityTier", serialization_alias="quantityTier")
     """Indicates at what quantity this price becomes active.
 
@@ -693,6 +709,8 @@ class ShipsFromType(_ResponseModel):
 class PrimeInformationType(_ResponseModel):
     """Amazon Prime information."""
 
+    required_in_requests__ = frozenset({"is_national_prime", "is_prime"})
+
     is_prime: bool | None = _Field(default=None, validation_alias="IsPrime", serialization_alias="IsPrime")
     """Indicates whether the offer is an Amazon Prime offer.
 
@@ -708,6 +726,8 @@ class PrimeInformationType(_ResponseModel):
 
 class OfferDetail(_ResponseModel):
     """Schema for an individual offer. Object in `OfferDetailList`."""
+
+    required_in_requests__ = frozenset({"is_fulfilled_by_amazon", "listing_price", "shipping", "shipping_time", "sub_condition"})
 
     my_offer: bool | None = _Field(default=None, validation_alias="MyOffer", serialization_alias="MyOffer")
     """When true, this is the seller's offer."""
@@ -783,6 +803,8 @@ class OfferDetail(_ResponseModel):
 class GetOffersResult(_ResponseModel):
     """The payload for the getListingOffers and getItemOffers operations."""
 
+    required_in_requests__ = frozenset({"identifier", "item_condition", "marketplace_id", "offers", "status", "summary"})
+
     marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
     """A marketplace identifier.
 
@@ -829,6 +851,8 @@ class GetOffersResult(_ResponseModel):
 class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
+    required_in_requests__ = frozenset({"code", "message"})
+
     code: str | None = None
     """An error code that identifies the type of error that occurred.
 
@@ -858,6 +882,8 @@ class GetOffersResponse(_ResponseModel):
 class ItemOffersRequestParams(_ResponseModel):
     """List of request parameters that can be accepted by `ItemOffersRequest`"""
 
+    required_in_requests__ = frozenset({"item_condition", "marketplace_id"})
+
     marketplace_id: str | None = _Field(default=None, validation_alias="MarketplaceId", serialization_alias="MarketplaceId")
     """A marketplace identifier. Specifies the marketplace for which prices are returned.
 
@@ -879,6 +905,8 @@ class ItemOffersRequestParams(_ResponseModel):
 
 class ItemOffersResponse(_ResponseModel):
     """Schema for an individual `ItemOffersResponse`"""
+
+    required_in_requests__ = frozenset({"body", "request"})
 
     headers: HttpResponseHeaders | None = None
     """A mapping of additional HTTP headers to send/receive for the individual batch request."""
@@ -911,6 +939,8 @@ class GetItemOffersBatchResponse(_ResponseModel):
 class ListingOffersRequestParams(_ResponseModel):
     """List of request parameters that can be accepted by `ListingOffersRequest`"""
 
+    required_in_requests__ = frozenset({"item_condition", "marketplace_id", "seller_sku"})
+
     marketplace_id: str | None = _Field(default=None, validation_alias="MarketplaceId", serialization_alias="MarketplaceId")
     """A marketplace identifier. Specifies the marketplace for which prices are returned.
 
@@ -935,6 +965,8 @@ class ListingOffersRequestParams(_ResponseModel):
 
 class ListingOffersResponse(_ResponseModel):
     """Schema for an individual `ListingOffersResponse`"""
+
+    required_in_requests__ = frozenset({"body"})
 
     headers: HttpResponseHeaders | None = None
     """A mapping of additional HTTP headers to send/receive for the individual batch request."""
@@ -964,6 +996,8 @@ class GetListingOffersBatchResponse(_ResponseModel):
 class BatchOffersResponse(_ResponseModel):
     """Common schema that present in `ItemOffersResponse` and `ListingOffersResponse`"""
 
+    required_in_requests__ = frozenset({"body"})
+
     headers: HttpResponseHeaders | None = None
     """A mapping of additional HTTP headers to send/receive for the individual batch request."""
 
@@ -982,6 +1016,8 @@ class BatchOffersResponse(_ResponseModel):
 class Errors(_ResponseModel):
     """A list of error responses returned when a request is unsuccessful."""
 
+    required_in_requests__ = frozenset({"errors"})
+
     errors: list[Error] | None = None
     """One or more unexpected errors occurred during the operation.
 
@@ -991,6 +1027,8 @@ class Errors(_ResponseModel):
 
 class ASINIdentifier(_ResponseModel):
     """Schema to identify an item by MarketPlaceId and ASIN."""
+
+    required_in_requests__ = frozenset({"asin", "marketplace_id"})
 
     marketplace_id: str | None = _Field(default=None, validation_alias="MarketplaceId", serialization_alias="MarketplaceId")
     """A marketplace identifier.
@@ -1007,6 +1045,8 @@ class ASINIdentifier(_ResponseModel):
 
 class SellerSKUIdentifier(_ResponseModel):
     """Schema to identify an item by MarketPlaceId, SellerId, and SellerSKU."""
+
+    required_in_requests__ = frozenset({"marketplace_id", "seller_id", "seller_sku"})
 
     marketplace_id: str | None = _Field(default=None, validation_alias="MarketplaceId", serialization_alias="MarketplaceId")
     """A marketplace identifier.
@@ -1030,6 +1070,8 @@ class SellerSKUIdentifier(_ResponseModel):
 class IdentifierType(_ResponseModel):
     """Specifies the identifiers used to uniquely identify an item."""
 
+    required_in_requests__ = frozenset({"marketplace_asin"})
+
     marketplace_asin: ASINIdentifier | None = _Field(default=None, validation_alias="MarketplaceASIN", serialization_alias="MarketplaceASIN")
     """Indicates the item is identified by MarketPlaceId and ASIN.
 
@@ -1042,6 +1084,8 @@ class IdentifierType(_ResponseModel):
 
 class PriceType(_ResponseModel):
     """Schema for item's price information, including listing price, shipping price, and Amazon points."""
+
+    required_in_requests__ = frozenset({"listing_price"})
 
     landed_price: MoneyType | None = _Field(default=None, validation_alias="LandedPrice", serialization_alias="LandedPrice")
     """The value calculated by adding ListingPrice + Shipping - Points. Note that if the landed price is not returned, the listing price represents the
@@ -1063,6 +1107,8 @@ class PriceType(_ResponseModel):
 
 class CompetitivePriceType(_ResponseModel):
     """Schema for competitive pricing information"""
+
+    required_in_requests__ = frozenset({"competitive_price_id", "price"})
 
     competitive_price_id: str | None = _Field(default=None, validation_alias="CompetitivePriceId", serialization_alias="CompetitivePriceId")
     """The pricing model for each price that is returned.
@@ -1114,6 +1160,8 @@ class CompetitivePriceType(_ResponseModel):
 class OfferListingCountType(_ResponseModel):
     """The number of offer listings with the specified condition."""
 
+    required_in_requests__ = frozenset({"condition", "count"})
+
     count: int | None = _Field(default=None, validation_alias="Count", serialization_alias="Count")
     """The number of offer listings.
 
@@ -1129,6 +1177,8 @@ class OfferListingCountType(_ResponseModel):
 
 class CompetitivePricingType(_ResponseModel):
     """Competitive pricing information for the item."""
+
+    required_in_requests__ = frozenset({"competitive_prices", "number_of_offer_listings"})
 
     competitive_prices: list[CompetitivePriceType] | None = _Field(default=None, validation_alias="CompetitivePrices", serialization_alias="CompetitivePrices")
     """A list of competitive pricing information.
@@ -1151,6 +1201,8 @@ class CompetitivePricingType(_ResponseModel):
 
 class OfferType(_ResponseModel):
     """Schema for an individual offer."""
+
+    required_in_requests__ = frozenset({"buying_price", "fulfillment_channel", "item_condition", "item_sub_condition", "regular_price", "seller_sku"})
 
     offer_type: _OpenEnum[OfferCustomerType] | None = _Field(default=None, validation_alias="offerType", serialization_alias="offerType")
     """Indicates the type of customer that the offer is valid for."""
@@ -1207,6 +1259,8 @@ class OfferType(_ResponseModel):
 class Product(_ResponseModel):
     """An item."""
 
+    required_in_requests__ = frozenset({"identifiers"})
+
     identifiers: IdentifierType | None = _Field(default=None, validation_alias="Identifiers", serialization_alias="Identifiers")
     """Specifies the identifiers used to uniquely identify an item.
 
@@ -1231,6 +1285,8 @@ class Product(_ResponseModel):
 
 class Price(_ResponseModel):
     """Schema for price info in `getPricing` response"""
+
+    required_in_requests__ = frozenset({"status"})
 
     status: str | None = None
     """The status of the operation.
@@ -1260,6 +1316,8 @@ class GetPricingResponse(_ResponseModel):
 
 class BatchRequest(_ResponseModel):
     """Common properties of batch requests against individual APIs."""
+
+    required_in_requests__ = frozenset({"method", "uri"})
 
     uri: str | None = None
     """The resource path of the operation you are calling in batch without any query parameters.
