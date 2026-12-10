@@ -24,6 +24,7 @@ __all__ = [
     "ApiError",
     "ApiErrorDetail",
     "AuthenticationError",
+    "DocumentError",
     "NetworkError",
     "RequestTimeoutError",
     "SandboxOnlyOperationError",
@@ -109,6 +110,26 @@ class ApiError(AmazonApiError):
         self.operation = operation
         self.errors = errors
         self.request_id = request_id
+
+
+class DocumentError(AmazonApiError):
+    """A feed or report document could not be moved or decoded.
+
+    Raised when the presigned URL is missing or not allowed, the storage service answers with
+    an error status, the content is compressed in a way the library does not know, or the
+    compressed content is damaged or cut short.
+
+    Attributes:
+        status: The storage service's HTTP status, or None when the failure is not an answer.
+
+    Examples:
+        >>> str(DocumentError("the report document is compressed with ZSTD, which is not supported"))
+        'the report document is compressed with ZSTD, which is not supported'
+    """
+
+    def __init__(self, message: str, *, status: int | None = None) -> None:
+        super().__init__(message)
+        self.status = status
 
 
 class SandboxOnlyOperationError(AmazonApiError):

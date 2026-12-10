@@ -13,22 +13,22 @@ Examples:
 
 from __future__ import annotations
 
-import ipaddress
 import random
 import threading
-import urllib.parse
 from dataclasses import dataclass
 from datetime import timedelta
 from typing import TYPE_CHECKING
 
 from . import __init__conf__
 from .adapters.clock import SystemClock
+from .adapters.documents_http import HttpxDocumentTransfer
 from .adapters.http import HttpxSender
 from .adapters.lwa import LWA_AUTH_URL, LwaTokenClient, LwaTokenProvider
 from .adapters.rate_limiter import CallerIdentity, RateLimiter
 from .adapters.restricted_tokens import RestrictedDataTokenProvider
 from .adapters.sp_api_transport import RetryPolicy, SpApiTransport, TokenSources, TransportTarget, build_user_agent
 from .adapters.token_cache import JsonFileTokenCache
+from .adapters.urls import is_https_or_loopback
 from .apis.tokens_2021_03_01 import TokensClient
 from .apis.tokens_2021_03_01.models import CreateRestrictedDataTokenRequest, RestrictedResource, RestrictedResourceMethod
 from .config import AmazonSettings, ConfigurationError, default_token_cache_path
@@ -45,11 +45,11 @@ if TYPE_CHECKING:
 __all__ = [
     "TokensApiIssuer",
     "TransportOverrides",
+    "create_document_transfer",
     "create_transport",
     "shared_rate_limiter",
 ]
 
-_LOOPBACK_NAMES = frozenset({"localhost"})
 #: Seconds an RDT lives when the answer leaves ``expiresIn`` out: "remains valid for one hour"
 #: (sp-api-facts.md, section 3).
 _RDT_DOCUMENTED_LIFETIME = 3600
@@ -81,20 +81,9 @@ class TransportOverrides:
 
 
 def _check_url(url: str, *, name: str) -> str:
-    parts = urllib.parse.urlsplit(url)
-    host = parts.hostname or ""
-    if parts.scheme == "https" and host:
-        return url
-    if parts.scheme == "http" and (host in _LOOPBACK_NAMES or _is_loopback_address(host)):
+    if is_https_or_loopback(url):
         return url
     raise ConfigurationError(f"{name} must be an https URL (http only for a loopback host)")
-
-
-def _is_loopback_address(host: str) -> bool:
-    try:
-        return ipaddress.ip_address(host).is_loopback
-    except ValueError:
-        return False
 
 
 def shared_rate_limiter(*, sandbox: bool) -> RateLimiter:
@@ -215,3 +204,19 @@ def create_transport(
         refresh_margin=settings.token_cache.refresh_margin,
     )
     return SpApiTransport(target=target, sender=sender, tokens=TokenSources(access=tokens, restricted=restricted), limiter=limiter, clock=clock)
+
+
+def create_document_transfer(settings: AmazonSettings) -> HttpxDocumentTransfer:
+    """Build what moves feed and report document content to and from its presigned URLs.
+
+    Pass it to :class:`lib_amazon_api.documents.FeedDocuments` and
+    :class:`lib_amazon_api.documents.ReportDocuments`.
+
+    Args:
+        settings: The ``[amazon]`` settings; ``[amazon.http] request_timeout`` bounds each
+            socket operation of a transfer.
+
+    Returns:
+        The transfer.
+    """
+    return HttpxDocumentTransfer(timeout=settings.http.request_timeout)

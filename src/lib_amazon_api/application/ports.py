@@ -11,6 +11,7 @@ Protocols:
     - :class:`HttpSender`: one HTTP request under a deadline.
     - :class:`RestrictedTokenSource`: the Restricted Data Token for a restricted operation.
     - :class:`RestrictedTokenIssuer`: request a new Restricted Data Token.
+    - :class:`DocumentTransfer`: move a feed or report document to or from its presigned URL.
 """
 
 from __future__ import annotations
@@ -18,6 +19,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Protocol
 
 if TYPE_CHECKING:
+    from collections.abc import Iterable, Iterator
     from datetime import datetime
 
     from ..domain.credentials import AccessToken
@@ -27,6 +29,7 @@ if TYPE_CHECKING:
 __all__ = [
     "AccessTokenSource",
     "Clock",
+    "DocumentTransfer",
     "HttpSender",
     "OperationTransport",
     "RestrictedTokenIssuer",
@@ -147,5 +150,40 @@ class RestrictedTokenIssuer(Protocol):
 
         Raises:
             lib_amazon_api.domain.errors.AmazonApiError: The request failed.
+        """
+        ...
+
+
+class DocumentTransfer(Protocol):
+    """Moves document content to and from a presigned storage URL, piece by piece.
+
+    A presigned URL carries its own authorization; nothing else (no SP-API token) is sent to it.
+    """
+
+    def upload(self, url: str, *, content_type: str, chunks: Iterable[bytes], size: int) -> None:
+        """PUT ``size`` bytes, read from ``chunks``, to ``url``.
+
+        Args:
+            url: The presigned URL.
+            content_type: The ``content-type`` the URL was created for.
+            chunks: The content, piece by piece; together exactly ``size`` bytes.
+            size: The content length (the storage service refuses a body without one).
+
+        Raises:
+            lib_amazon_api.domain.errors.AmazonApiError: The upload failed.
+        """
+        ...
+
+    def download(self, url: str) -> Iterator[bytes]:
+        """GET ``url`` and yield its content as received, piece by piece.
+
+        Args:
+            url: The presigned URL.
+
+        Yields:
+            The content as stored (still compressed when it was stored compressed).
+
+        Raises:
+            lib_amazon_api.domain.errors.AmazonApiError: The download failed.
         """
         ...
