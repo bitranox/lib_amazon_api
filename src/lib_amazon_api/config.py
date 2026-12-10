@@ -25,11 +25,13 @@ from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, SecretStr, V
 from . import __init__conf__
 from .domain.credentials import GrantlessScope, LwaCredentials
 from .domain.marketplaces import Marketplace, Region, resolve_marketplace
+from .domain.restricted import DataElement
 
 __all__ = [
     "AmazonSettings",
     "ConfigurationError",
     "HttpSettings",
+    "RestrictedDataSettings",
     "TokenCacheSettings",
     "default_token_cache_path",
     "get_config",
@@ -97,8 +99,23 @@ class HttpSettings(_Section):
     backoff_cap: float = Field(default=30.0, gt=0, le=3600)
 
 
+class RestrictedDataSettings(_Section):
+    """``[amazon.restricted_data]``: Restricted Data Tokens for operations that return personal data.
+
+    Attributes:
+        enabled: Send restricted operations with a Restricted Data Token, requested from the
+            Tokens API when needed; off sends them with the access token (Amazon then leaves
+            the personal data out, or refuses).
+        data_elements: The personal data requested for Orders v0 getOrders, getOrder and
+            getOrderItems; empty sends those three with the access token.
+    """
+
+    enabled: bool = True
+    data_elements: Annotated[tuple[DataElement, ...], BeforeValidator(_split_list)] = (DataElement.BUYER_INFO, DataElement.SHIPPING_ADDRESS)
+
+
 class AmazonSettings(_Section):
-    """``[amazon]``: credentials, region, stores and the two subsections.
+    """``[amazon]``: credentials, region, stores and the three subsections.
 
     Attributes:
         client_id: The LWA client id of the application.
@@ -111,6 +128,7 @@ class AmazonSettings(_Section):
         application: ``Name/Version`` of the application, put in front of the user agent.
         token_cache: ``[amazon.token_cache]``.
         http: ``[amazon.http]``.
+        restricted_data: ``[amazon.restricted_data]``.
     """
 
     client_id: str = ""
@@ -123,6 +141,7 @@ class AmazonSettings(_Section):
     application: str = Field(default="", max_length=200)
     token_cache: TokenCacheSettings = TokenCacheSettings()
     http: HttpSettings = HttpSettings()
+    restricted_data: RestrictedDataSettings = RestrictedDataSettings()
 
     @field_validator("region", mode="before")
     @classmethod

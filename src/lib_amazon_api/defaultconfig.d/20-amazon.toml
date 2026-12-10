@@ -99,3 +99,20 @@ max_retries = 4
 # Shell:  LIB_AMAZON_API___AMAZON__HTTP__BACKOFF_BASE and LIB_AMAZON_API___AMAZON__HTTP__BACKOFF_CAP
 backoff_base = 1.0
 backoff_cap = 30.0
+
+[amazon.restricted_data]
+# Send operations that return personal data (Orders v0 getOrder, Merchant Fulfillment
+# getShipment and the rest of Amazon's list of restricted operations) with a Restricted Data
+# Token, requested from the Tokens API when needed. Off sends them with the access token;
+# Amazon then leaves the personal data out, or refuses. Your application needs the matching
+# roles. Reports getReportDocument never gets one automatically.
+# .env:   AMAZON__RESTRICTED_DATA__ENABLED
+# Shell:  LIB_AMAZON_API___AMAZON__RESTRICTED_DATA__ENABLED
+enabled = true
+
+# The personal data requested for Orders v0 getOrders, getOrder and getOrderItems:
+# buyerInfo, shippingAddress, buyerTaxInformation. Empty sends those three without a token.
+# In .env or the environment write them comma-separated: buyerInfo,shippingAddress
+# .env:   AMAZON__RESTRICTED_DATA__DATA_ELEMENTS
+# Shell:  LIB_AMAZON_API___AMAZON__RESTRICTED_DATA__DATA_ELEMENTS
+data_elements = ["buyerInfo", "shippingAddress"]

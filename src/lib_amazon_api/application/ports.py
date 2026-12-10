@@ -9,6 +9,8 @@ Protocols:
     - :class:`AccessTokenSource`: hand out a valid LWA access token.
     - :class:`TokenCache`: key-value store for access tokens across processes.
     - :class:`HttpSender`: one HTTP request under a deadline.
+    - :class:`RestrictedTokenSource`: the Restricted Data Token for a restricted operation.
+    - :class:`RestrictedTokenIssuer`: request a new Restricted Data Token.
 """
 
 from __future__ import annotations
@@ -19,13 +21,16 @@ if TYPE_CHECKING:
     from datetime import datetime
 
     from ..domain.credentials import AccessToken
-    from .operations import HttpRequest, OperationRequest, RawResponse
+    from ..domain.restricted import RestrictedResource
+    from .operations import HttpRequest, OperationRequest, OperationSpec, RawResponse
 
 __all__ = [
     "AccessTokenSource",
     "Clock",
     "HttpSender",
     "OperationTransport",
+    "RestrictedTokenIssuer",
+    "RestrictedTokenSource",
     "TokenCache",
 ]
 
@@ -108,5 +113,39 @@ class HttpSender(Protocol):
         Raises:
             lib_amazon_api.domain.errors.RequestTimeoutError: No complete answer in time.
             lib_amazon_api.domain.errors.NetworkError: The connection failed.
+        """
+        ...
+
+
+class RestrictedTokenSource(Protocol):
+    """Hands out the Restricted Data Token a restricted operation is sent with."""
+
+    def token_for(self, spec: OperationSpec) -> AccessToken | None:
+        """Return the RDT for ``spec``, or None to send the call with the LWA access token.
+
+        Raises:
+            lib_amazon_api.domain.errors.AmazonApiError: Requesting a new RDT failed.
+        """
+        ...
+
+    def invalidate(self, spec: OperationSpec) -> None:
+        """Forget the RDT of ``spec``, so the next call requests a new one."""
+        ...
+
+
+class RestrictedTokenIssuer(Protocol):
+    """Requests one Restricted Data Token from the Tokens API."""
+
+    def issue(self, resource: RestrictedResource) -> AccessToken:
+        """Request an RDT for ``resource``.
+
+        Args:
+            resource: The method, path and personal data the token is for.
+
+        Returns:
+            The token and the moment it expires.
+
+        Raises:
+            lib_amazon_api.domain.errors.AmazonApiError: The request failed.
         """
         ...

@@ -13,6 +13,7 @@ from lib_amazon_api.config import (
     AmazonSettings,
     ConfigurationError,
     HttpSettings,
+    RestrictedDataSettings,
     TokenCacheSettings,
     default_token_cache_path,
     get_default_config_path,
@@ -20,6 +21,7 @@ from lib_amazon_api.config import (
     settings_from_section,
 )
 from lib_amazon_api.domain import GrantlessScope, Region
+from lib_amazon_api.domain.restricted import DataElement
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -52,6 +54,8 @@ def test_the_bundled_defaults_load_as_settings_with_nothing_set(tmp_path: Path, 
     assert (settings.client_id, settings.region, settings.refresh_token, settings.marketplace_ids) == ("", None, None, ())
     assert settings.token_cache.path is None
     assert settings.http.max_retries == 4
+    assert settings.restricted_data == RestrictedDataSettings()
+    assert settings.restricted_data.data_elements == (DataElement.BUYER_INFO, DataElement.SHIPPING_ADDRESS)
 
 
 @pytest.mark.os_agnostic
@@ -62,6 +66,7 @@ def test_every_bundled_key_is_a_settings_field() -> None:
     assert set(amazon) == set(AmazonSettings.model_fields)
     assert set(amazon["token_cache"]) == set(TokenCacheSettings.model_fields)
     assert set(amazon["http"]) == set(HttpSettings.model_fields)
+    assert set(amazon["restricted_data"]) == set(RestrictedDataSettings.model_fields)
 
 
 @pytest.mark.os_agnostic
@@ -70,12 +75,14 @@ def test_environment_values_reach_the_settings(tmp_path: Path, monkeypatch: pyte
     monkeypatch.setenv(ENV_PREFIX + "MARKETPLACE_IDS", "DE, FR")
     monkeypatch.setenv(ENV_PREFIX + "HTTP__MAX_RETRIES", "7")
     monkeypatch.setenv(ENV_PREFIX + "SANDBOX", "true")
+    monkeypatch.setenv(ENV_PREFIX + "RESTRICTED_DATA__DATA_ELEMENTS", "buyerTaxInformation, buyerInfo")
 
     settings = load_settings(_isolated_config(tmp_path, monkeypatch))
 
     assert settings.region is Region.EU
     assert [m.code for m in settings.marketplaces()] == ["DE", "FR"]
     assert (settings.http.max_retries, settings.sandbox) == (7, True)
+    assert settings.restricted_data.data_elements == (DataElement.BUYER_TAX_INFORMATION, DataElement.BUYER_INFO)
 
 
 @pytest.mark.os_agnostic
@@ -95,6 +102,7 @@ def test_a_dotenv_file_in_the_start_directory_is_read(tmp_path: Path, monkeypatc
         ({"marketplace_ids": ["DE", "ZZ"]}, "amazon.marketplace_ids"),
         ({"http": {"max_retries": -1}}, "amazon.http.max_retries"),
         ({"token_cache": {"refresh_margin": 4000}}, "amazon.token_cache.refresh_margin"),
+        ({"restricted_data": {"data_elements": "buyerInfo,emailAddress"}}, "amazon.restricted_data.data_elements"),
         ({"endpoint": "https://elsewhere.example"}, "amazon.endpoint"),
     ],
 )

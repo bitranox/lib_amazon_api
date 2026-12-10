@@ -4,11 +4,12 @@ Implements :class:`~lib_amazon_api.application.ports.OperationTransport`, the on
 generated clients call. One call goes:
 
 1. wait for the rate limiter;
-2. take the access token (the provider refreshes it when needed);
+2. take the access token (the provider refreshes it when needed); for a restricted operation
+   the Restricted Data Token from the restricted-token source instead, when it holds one;
 3. send with ``x-amz-access-token``, ``x-amz-date`` and the required ``user-agent``, under the
    sender's hard deadline (a timeout is never retried: the deadline is the caller's budget);
 4. a 2xx answer is returned; a ``x-amzn-RateLimit-Limit`` header on it adjusts the bucket;
-5. a 401 or 403 drops the token and is tried once more with a new one, then raises
+5. a 401 or 403 drops the token (and the operation's Restricted Data Token) and is tried once more with a new one, then raises
    :class:`~lib_amazon_api.domain.errors.AuthenticationError`;
 6. a 429 empties the bucket and is retried with backoff; a 5xx is retried the same way, but
    only for an idempotent method (Amazon sends neither ``Retry-After`` nor a rate header with a
@@ -34,12 +35,13 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
     from ..application.operations import OperationRequest, RawResponse
-    from ..application.ports import AccessTokenSource, Clock, HttpSender
+    from ..application.ports import AccessTokenSource, Clock, HttpSender, RestrictedTokenSource
     from .rate_limiter import CallerIdentity, RateLimiter
 
 __all__ = [
     "RetryPolicy",
     "SpApiTransport",
+    "TokenSources",
     "TransportTarget",
     "build_user_agent",
 ]
@@ -134,6 +136,20 @@ class TransportTarget:
     sandbox: bool = False
 
 
+@dataclass(frozen=True, slots=True)
+class TokenSources:
+    """The tokens calls are sent with.
+
+    Attributes:
+        access: Hands out the LWA access token.
+        restricted: Hands out Restricted Data Tokens for restricted operations; None sends
+            every call with the access token.
+    """
+
+    access: AccessTokenSource
+    restricted: RestrictedTokenSource | None = None
+
+
 @dataclass(slots=True)
 class _Attempts:
     sent: int = 0
@@ -149,7 +165,7 @@ class SpApiTransport:
         *,
         target: TransportTarget,
         sender: HttpSender,
-        tokens: AccessTokenSource,
+        tokens: TokenSources,
         limiter: RateLimiter,
         clock: Clock,
     ) -> None:
@@ -158,7 +174,7 @@ class SpApiTransport:
         Args:
             target: Endpoint, caller identity, user agent and retry policy.
             sender: Performs one HTTP exchange under the deadline.
-            tokens: Hands out the access token.
+            tokens: Hand out the access token and the Restricted Data Tokens.
             limiter: The process's rate limiter.
             clock: Supplies the date header and sleeps between retries.
         """
@@ -168,7 +184,8 @@ class SpApiTransport:
         self._retry = target.retry
         self._sandbox = target.sandbox
         self._sender = sender
-        self._tokens = tokens
+        self._tokens = tokens.access
+        self._restricted = tokens.restricted
         self._limiter = limiter
         self._clock = clock
 
@@ -202,7 +219,9 @@ class SpApiTransport:
     def _send_once(self, request: OperationRequest) -> RawResponse:
         spec = request.spec
         self._limiter.acquire(self._identity, spec)
-        token = self._tokens.access_token()
+        token = self._restricted.token_for(spec) if self._restricted is not None else None
+        if token is None:
+            token = self._tokens.access_token()
         headers = {
             **request.headers,
             "x-amz-access-token": token.value,
@@ -224,6 +243,8 @@ class SpApiTransport:
         request_id = response.header("x-amzn-requestid")
         if response.status in _AUTH_STATUSES:
             self._tokens.invalidate()
+            if self._restricted is not None:
+                self._restricted.invalidate(spec)
             if not attempts.auth_retried:
                 attempts.auth_retried = True
                 return

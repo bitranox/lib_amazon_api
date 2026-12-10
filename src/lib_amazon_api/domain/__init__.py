@@ -1,4 +1,4 @@
-"""Domain types of the SP-API client: errors, credentials, marketplaces, rate limits.
+"""Domain types of the SP-API client: errors, credentials, marketplaces, rate limits, restricted operations.
 
 Nothing here performs I/O or reads a clock.
 """
@@ -18,14 +18,17 @@ from .errors import (
 )
 from .marketplaces import MARKETPLACES, Marketplace, Region, resolve_marketplace
 from .rate_limit import RateLimitSpec, RateSource, TokenBucket
+from .restricted import RESTRICTED_OPERATIONS, DataElement, RestrictedOperation, RestrictedResource, restricted_operation
 
 __all__ = [
     "MARKETPLACES",
+    "RESTRICTED_OPERATIONS",
     "AccessToken",
     "AmazonApiError",
     "ApiError",
     "ApiErrorDetail",
     "AuthenticationError",
+    "DataElement",
     "GrantlessScope",
     "LwaCredentials",
     "LwaGrant",
@@ -35,8 +38,11 @@ __all__ = [
     "RateSource",
     "Region",
     "RequestTimeoutError",
+    "RestrictedOperation",
+    "RestrictedResource",
     "SandboxOnlyOperationError",
     "ThrottledError",
     "TokenBucket",
     "resolve_marketplace",
+    "restricted_operation",
 ]

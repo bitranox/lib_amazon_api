@@ -18,6 +18,7 @@ import random
 import threading
 import urllib.parse
 from dataclasses import dataclass
+from datetime import timedelta
 from typing import TYPE_CHECKING
 
 from . import __init__conf__
@@ -25,24 +26,34 @@ from .adapters.clock import SystemClock
 from .adapters.http import HttpxSender
 from .adapters.lwa import LWA_AUTH_URL, LwaTokenClient, LwaTokenProvider
 from .adapters.rate_limiter import CallerIdentity, RateLimiter
-from .adapters.sp_api_transport import RetryPolicy, SpApiTransport, TransportTarget, build_user_agent
+from .adapters.restricted_tokens import RestrictedDataTokenProvider
+from .adapters.sp_api_transport import RetryPolicy, SpApiTransport, TokenSources, TransportTarget, build_user_agent
 from .adapters.token_cache import JsonFileTokenCache
+from .apis.tokens_2021_03_01 import TokensClient
+from .apis.tokens_2021_03_01.models import CreateRestrictedDataTokenRequest, RestrictedResource, RestrictedResourceMethod
 from .config import AmazonSettings, ConfigurationError, default_token_cache_path
-from .domain.credentials import LwaGrant
+from .domain.credentials import AccessToken, LwaGrant
+from .domain.errors import AuthenticationError
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
     from .application.ports import Clock
     from .domain.credentials import GrantlessScope
+    from .domain.restricted import RestrictedResource as RestrictedResourceKey
 
 __all__ = [
+    "TokensApiIssuer",
     "TransportOverrides",
     "create_transport",
     "shared_rate_limiter",
 ]
 
 _LOOPBACK_NAMES = frozenset({"localhost"})
+#: Seconds an RDT lives when the answer leaves ``expiresIn`` out: "remains valid for one hour"
+#: (sp-api-facts.md, section 3).
+_RDT_DOCUMENTED_LIFETIME = 3600
+_HTTP_OK = 200
 _limiters: dict[bool, RateLimiter] = {}
 _limiters_lock = threading.Lock()
 
@@ -99,6 +110,46 @@ def shared_rate_limiter(*, sandbox: bool) -> RateLimiter:
         return limiter
 
 
+class TokensApiIssuer:
+    """Requests Restricted Data Tokens through the generated Tokens API client."""
+
+    def __init__(self, *, client: TokensClient, clock: Clock) -> None:
+        """Create the issuer.
+
+        Args:
+            client: The Tokens API client; its transport sends with the LWA access token.
+            clock: Supplies the moment the token's lifetime is counted from.
+        """
+        self._client = client
+        self._clock = clock
+
+    def issue(self, resource: RestrictedResourceKey) -> AccessToken:
+        """Request an RDT for one resource.
+
+        Args:
+            resource: The method, path and personal data the token is for.
+
+        Returns:
+            The token; it expires ``expiresIn`` seconds after the request was sent.
+
+        Raises:
+            AuthenticationError: The answer carries no token.
+            lib_amazon_api.domain.errors.AmazonApiError: The request failed.
+        """
+        # Counted from before the request, so a slow answer shortens the token's life, never extends it.
+        sent_at = self._clock.now()
+        wanted = RestrictedResource(
+            method=RestrictedResourceMethod(resource.method),
+            path=resource.path,
+            data_elements=[element.value for element in resource.data_elements] or None,
+        )
+        answer = self._client.create_restricted_data_token(body=CreateRestrictedDataTokenRequest(restricted_resources=[wanted]))
+        if not answer.restricted_data_token:
+            raise AuthenticationError("createRestrictedDataToken answered without a restrictedDataToken", status=_HTTP_OK)
+        lifetime = answer.expires_in if answer.expires_in is not None else _RDT_DOCUMENTED_LIFETIME
+        return AccessToken(value=answer.restricted_data_token, expires_at=sent_at + timedelta(seconds=lifetime))
+
+
 def _token_provider(settings: AmazonSettings, *, scope: GrantlessScope | None, lwa_url: str, clock: Clock) -> LwaTokenProvider:
     cache_settings = settings.token_cache
     cache = None
@@ -150,10 +201,17 @@ def create_transport(
         retry=retry,
         sandbox=settings.sandbox,
     )
-    return SpApiTransport(
-        target=target,
-        sender=HttpxSender(timeout=http.request_timeout),
-        tokens=_token_provider(settings, scope=scope, lwa_url=lwa_url, clock=clock),
-        limiter=chosen.limiter or shared_rate_limiter(sandbox=settings.sandbox),
+    sender = HttpxSender(timeout=http.request_timeout)
+    tokens = _token_provider(settings, scope=scope, lwa_url=lwa_url, clock=clock)
+    limiter = chosen.limiter or shared_rate_limiter(sandbox=settings.sandbox)
+    plain = SpApiTransport(target=target, sender=sender, tokens=TokenSources(access=tokens), limiter=limiter, clock=clock)
+    # A grantless scope has no selling partner whose personal data an RDT could unlock.
+    if scope is not None or not settings.restricted_data.enabled:
+        return plain
+    restricted = RestrictedDataTokenProvider(
+        issuer=TokensApiIssuer(client=TokensClient(plain), clock=clock),
         clock=clock,
+        data_elements=settings.restricted_data.data_elements,
+        refresh_margin=settings.token_cache.refresh_margin,
     )
+    return SpApiTransport(target=target, sender=sender, tokens=TokenSources(access=tokens, restricted=restricted), limiter=limiter, clock=clock)
