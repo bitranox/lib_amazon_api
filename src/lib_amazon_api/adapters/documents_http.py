@@ -22,6 +22,8 @@ from .urls import is_https_or_loopback
 if TYPE_CHECKING:
     from collections.abc import Iterable, Iterator
 
+    from typing_extensions import Self
+
 __all__ = ["HttpxDocumentTransfer"]
 
 _OPERATION_UPLOAD = "document-upload"
@@ -58,6 +60,14 @@ class HttpxDocumentTransfer:
         """
         self.timeout = validate_timeout(timeout)
         self._client = client if client is not None else httpx2.Client(timeout=self.timeout, follow_redirects=False)
+
+    def __enter__(self) -> Self:
+        """Return the transfer itself; leaving the block closes it."""
+        return self
+
+    def __exit__(self, *_exc: object) -> None:
+        """Close the transfer."""
+        self.close()
 
     def close(self) -> None:
         """Close the pooled connections."""

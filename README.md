@@ -12,12 +12,269 @@
 [![Maintainability](https://qlty.sh/badges/041ba2c1-37d6-40bb-85a0-ec5a8a0aca0c/maintainability.svg)](https://qlty.sh/gh/bitranox/projects/lib_amazon_api)
 [![security: bandit](https://img.shields.io/badge/security-bandit-yellow.svg)](https://github.com/PyCQA/bandit)
 
-A typed Python client for the whole Amazon Selling Partner API (SP-API): every API family Amazon
-publishes a model for, generated from Amazon's own Swagger models, on a transport that handles
-Login with Amazon tokens, per-operation rate limits, retries and restricted data tokens.
+A typed Python client for the whole Amazon Selling Partner API (SP-API), generated from Amazon's own
+models.
+
+What it does:
+
+- **Every SP-API model, as typed Python.** One package per model file Amazon publishes (73 of them):
+  a client class with one method per operation, keyword parameters a type checker understands, and
+  pydantic models for every request and answer.
+- **The transport the SP-API needs.** Login with Amazon access tokens, refreshed before they expire
+  and shared between processes through a file cache; client-side rate limits per operation and
+  selling partner; retries with backoff after a 429; a hard deadline per exchange; typed errors.
+- **Restricted Data Tokens without extra code.** An operation that returns buyer names or addresses is
+  sent with a Restricted Data Token, requested from the Tokens API when needed and reused until
+  shortly before it expires.
+- **Feed and report documents in bounded memory.** Uploads and downloads stream in pieces, GZIP
+  content is decompressed on the way, and a report file is replaced only once it is complete.
+- **Paging done for you.** An operation that pages with a token also has an `iter_<operation>_pages`
+  method that follows the token to the last page.
+- **A command line.** `health` checks the credentials, `call` reaches any operation, and
+  `asin-for-sku` and `catalog-search` answer two everyday questions; `--json` gives scripts one
+  envelope, and the exit code says yes (0), no (1) or error (2).
 
 **Status: in development, not released.** The design is in
 [docs/plans/2026-12-10-lib-amazon-api-design.md](docs/plans/2026-12-10-lib-amazon-api-design.md).
+
+## Contents
+
+- [Installation](#installation)
+- [Quick Start](#quick-start)
+- [Configuration](#configuration)
+- [Calling an API](#calling-an-api)
+- [Restricted Data Tokens](#restricted-data-tokens)
+- [Feed and report documents](#feed-and-report-documents)
+- [Command line](#command-line)
+- [Architecture](#architecture)
+- [Further Documentation](#further-documentation)
+- [License](#license)
+
+## Installation
+
+The package is not on PyPI yet; install it from the repository with [uv](https://docs.astral.sh/uv/):
+
+```bash
+uv tool install "lib_amazon_api @ git+https://github.com/bitranox/lib_amazon_api"   # the command line
+uv add "lib_amazon_api @ git+https://github.com/bitranox/lib_amazon_api"            # in a project
+```
+
+Python 3.10 or newer, on Linux, macOS and Windows.
+
+## Quick Start
+
+You need the three credentials of an SP-API application: its LWA client id and client secret, and
+the refresh token a selling partner authorization gives you. Put them, the region, your
+marketplaces and your seller id in a `.env` file in the directory you start from:
+
+```bash
+AMAZON__CLIENT_ID=amzn1.application-oa2-client.example
+AMAZON__CLIENT_SECRET=example-client-secret
+AMAZON__REFRESH_TOKEN=Atzr|example-refresh-token
+AMAZON__REGION=EU
+AMAZON__MARKETPLACE_IDS=DE, FR
+AMAZON__SELLER_ID=A2EXAMPLESELLER
+```
+
+As environment variables the same names take the prefix `LIB_AMAZON_API___`
+(`LIB_AMAZON_API___AMAZON__REGION=EU`).
+
+Check that they work:
+
+```bash
+lib-amazon-api health
+```
+
+Then ask the Sellers API from Python where you can sell:
+
+```python
+from lib_amazon_api.apis.sellers_v1 import SellersClient
+from lib_amazon_api.composition import create_transport
+from lib_amazon_api.config import load_settings
+
+settings = load_settings()
+with create_transport(settings) as transport:
+    answer = SellersClient(transport).get_marketplace_participations()
+
+for entry in answer.payload or []:
+    if entry.marketplace and entry.participation:
+        print(entry.marketplace.country_code, entry.participation.is_participating)
+```
+
+## Configuration
+
+The settings live in the `[amazon]` section and are read with
+[lib_layered_config](https://github.com/bitranox/lib_layered_config): the bundled defaults, then the
+app, host and user configuration files, then a `.env` file (searched from the working directory
+upward), then the environment. A `.env` line is named `AMAZON__<KEY>`, an environment variable
+`LIB_AMAZON_API___AMAZON__<KEY>`; a nested key adds its table, as in `AMAZON__HTTP__MAX_RETRIES`.
+As a configuration file:
+
+```toml
+[amazon]
+client_id = "amzn1.application-oa2-client.example"
+client_secret = "example-client-secret"
+refresh_token = "Atzr|example-refresh-token"
+region = "EU"                        # NA, EU or FE
+marketplace_ids = ["DE", "FR"]       # store codes or marketplace ids
+seller_id = "A2EXAMPLESELLER"        # needed by asin-for-sku
+sandbox = false                      # true sends every call to the sandbox hosts
+application = "my-tool/1.0"          # added to the user-agent
+
+[amazon.token_cache]
+enabled = true                       # share access tokens between processes through a file
+refresh_margin = 60.0                # seconds before expiry a token is replaced
+
+[amazon.http]
+request_timeout = 30.0               # hard deadline of one SP-API exchange, seconds
+lwa_timeout = 15.0                   # hard deadline of one Login with Amazon exchange
+max_retries = 4                      # after a 429, and after a 5xx for an idempotent call
+backoff_base = 1.0
+backoff_cap = 30.0
+
+[amazon.restricted_data]
+enabled = true
+data_elements = ["buyerInfo", "shippingAddress"]
+```
+
+An invalid value stops `load_settings()` with a `ConfigurationError` that names the key and the
+reason, never the value. The SP-API and Login with Amazon hosts are not configuration keys: a `.env`
+file found above the working directory could otherwise send the credentials elsewhere.
+
+## Calling an API
+
+Each model file is one package under `lib_amazon_api.apis`, named after the API and its version
+(`catalog_items_2022_04_01`, `orders_v0`). Its client is named after the API (`SellersClient`); when
+more than one version of an API is generated, every one of its clients names its version
+(`CatalogItems20220401Client`, `OrdersV0Client`). Parameters are keyword arguments in snake case,
+enumerations are the generated enum classes, and the answer is a pydantic model:
+
+```python
+from lib_amazon_api.apis.catalog_items_2022_04_01 import CatalogItems20220401Client
+from lib_amazon_api.apis.catalog_items_2022_04_01.models import SearchCatalogItemsIdentifiersType
+from lib_amazon_api.composition import create_transport
+from lib_amazon_api.config import load_settings
+from lib_amazon_api.domain.errors import ApiError
+
+settings = load_settings()
+with create_transport(settings) as transport:
+    catalog = CatalogItems20220401Client(transport)
+    for page in catalog.iter_search_catalog_items_pages(
+        identifiers=["4006381333931"],
+        identifiers_type=SearchCatalogItemsIdentifiersType.EAN,
+        marketplace_ids=["A1PA6795UKMFR9"],
+    ):
+        for item in page.items or []:
+            print(item.asin)
+    try:
+        catalog.get_catalog_item(asin="B000UNKNOWN", marketplace_ids=["A1PA6795UKMFR9"])
+    except ApiError as exc:
+        print(exc.status, [error.code for error in exc.errors])
+```
+
+Answers are read leniently: a field Amazon's model marks as required but an answer leaves out comes
+back as `None`, so check before you use it. Requests are strict: an unknown or missing parameter is a
+`TypeError` before anything is sent.
+
+Every failure is an `AmazonApiError` (in `lib_amazon_api.domain.errors`): `AuthenticationError` for a
+refused token, `ApiError` with Amazon's `errors` list for any other refusal, `ThrottledError` when
+the retries after a 429 ran out, `RequestTimeoutError` and `NetworkError` for the connection.
+Operations that take no selling partner authorization (notifications destinations, for example) take
+a grantless scope: `create_transport(settings, scope=GrantlessScope.NOTIFICATIONS)`.
+
+## Restricted Data Tokens
+
+Operations that return personal data (Orders v0 `getOrder`, `getOrderAddress`, the direct
+fulfillment shipping labels and the others Amazon lists) need a Restricted Data Token instead of the
+access token. The transport asks the Tokens API for one per operation path, sends the call with it,
+and keeps it until shortly before it expires. For Orders v0 `getOrders`, `getOrder` and
+`getOrderItems` it asks for the data elements in `[amazon.restricted_data] data_elements`; an
+application without the matching roles sets `enabled = false` (or empties `data_elements`), and
+Amazon then leaves the personal data out or refuses the call. `getReportDocument` is always sent with
+the access token: only a report that holds personal data needs a Restricted Data Token, and the
+operation alone does not tell which report that is.
+
+## Feed and report documents
+
+The content of a feed or a report travels through a presigned URL, outside the SP-API.
+`lib_amazon_api.documents` moves it in 64 KiB pieces, so memory stays flat whatever the size:
+
+```python
+from pathlib import Path
+
+from lib_amazon_api.apis.feeds_2021_06_30 import FeedsClient
+from lib_amazon_api.apis.feeds_2021_06_30.models import CreateFeedSpecification
+from lib_amazon_api.apis.reports_2021_06_30 import ReportsClient
+from lib_amazon_api.composition import create_document_transfer, create_transport
+from lib_amazon_api.config import load_settings
+from lib_amazon_api.documents import FeedDocuments, ReportDocuments
+
+settings = load_settings()
+with create_transport(settings) as transport, create_document_transfer(settings) as transfer:
+    feeds = FeedsClient(transport)
+    document_id = FeedDocuments(feeds=feeds, transfer=transfer).upload(Path("listings.json"), content_type="application/json; charset=UTF-8")
+    feed = feeds.create_feed(
+        body=CreateFeedSpecification(feed_type="JSON_LISTINGS_FEED", marketplace_ids=["A1PA6795UKMFR9"], input_feed_document_id=document_id)
+    )
+    print(feed.feed_id)
+
+    reports = ReportDocuments(reports=ReportsClient(transport), transfer=transfer)
+    written = reports.save("amzn1.spdoc.1.4.eu.EXAMPLE", Path("report.tsv"))
+    print(written, "bytes")
+```
+
+`upload` takes a file, bytes or an iterable of bytes. `save` writes to a temporary file beside the
+target and replaces the target only when the document is complete; `chunks` hands the content over
+piece by piece instead. GZIP content is decompressed; any other compression, damaged content or a
+refusal by the storage service raises `DocumentError`.
+
+## Command line
+
+The commands read the same configuration. Each takes `--json`, which prints one envelope
+`{"ok", "command", "data", "skipped"}` on stdout, with an `error` object when `ok` is false. Errors
+and warnings go to stderr. The exit code is 0 when the answer is yes, 1 when the call worked and the
+answer is no, and 2 on an error.
+
+```bash
+lib-amazon-api health                                    # marketplaces and participation
+lib-amazon-api call orders_v0 getOrder --param order_id=123-1234567-1234567
+lib-amazon-api call catalog_items_2022_04_01 get_catalog_item -p asin=B000TEST01 -p marketplace_ids=A1PA6795UKMFR9
+lib-amazon-api asin-for-sku SKU-1 --json                 # needs [amazon] seller_id
+lib-amazon-api catalog-search --identifier 4006381333931 --type EAN -m DE
+```
+
+`call` takes the API as its package name and the operation as Amazon's id (`getOrder`) or the method
+name (`get_order`); a `--param` value is read as JSON when it parses as the parameter's type, else as
+text, else as a comma-separated list. `lib-amazon-api <command> --help` lists every option.
+
+## Architecture
+
+The package is layered, and `make test` enforces it with two import-linter `layers` contracts
+(`[tool.importlinter]` in `pyproject.toml`): a module imports only from the layers below its own,
+and the modules sharing a layer do not import each other.
+
+| Layer (top to bottom)        | Responsibility                                                                   |
+|------------------------------|----------------------------------------------------------------------------------|
+| `cli`                        | The rich-click commands, the `--json` envelope, exit codes                       |
+| `composition`, `commands`    | Builds the transport from the settings; the work behind each command             |
+| `documents`                  | Feed and report documents, streamed                                              |
+| `adapters`, `apis`, `config` | HTTP, Login with Amazon, rate limiter, token cache; generated clients; settings  |
+| `application`                | The ports the generated clients and the transport meet at; the operation request |
+| `domain`                     | Errors, marketplaces, credentials, rate limits, restricted operations            |
+
+A second contract keeps the template's `behaviors` module below `cli`. The generated packages under
+`apis` are written by `scripts/generate_apis.py` from the models vendored in `spec/`.
+[Module reference](docs/systemdesign/module_reference.md) describes each module.
+
+## Further Documentation
+
+- [Module reference](docs/systemdesign/module_reference.md) - the modules, the call path, testing
+- [SP-API facts](docs/systemdesign/sp-api-facts.md) - the verified facts about Amazon's API the design rests on
+- [Design plan](docs/plans/2026-12-10-lib-amazon-api-design.md) - the design and its milestones
+- [Development](docs/development.md) - the developer workflow and make targets
+- [Contributor Guide](CONTRIBUTING.md)
+- [Changelog](CHANGELOG.md)
+- [AI Transparency](ai-transparency.md) and [Our Stance on AI](ai-stance.md)
 
 ## License
 

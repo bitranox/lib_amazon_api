@@ -1,0 +1,192 @@
+"""Every example in README.md, run against local fake servers.
+
+The README's ``.env`` lines become a real ``.env`` file in the start directory, so the Python
+examples load their settings through every configuration layer, as a reader's would. The one
+change made to the example code is the endpoint: ``create_transport(settings)`` gets the fake
+servers' URLs as overrides (production endpoints are not configuration keys, see config.py).
+The command lines run through the CLI entry point with a transport factory that does the same.
+The ``uv`` installation lines are the only lines not run.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import runpy
+import shlex
+from pathlib import Path
+from typing import TYPE_CHECKING, Any
+
+import pytest
+import rtoml
+from sp_api_fakes import FakeClock, FakeServer, Recorded, Reply, running_server
+
+from lib_amazon_api import __init__conf__
+from lib_amazon_api.adapters.rate_limiter import RateLimiter
+from lib_amazon_api.cli import EXIT_YES, CliEnvironment, main
+from lib_amazon_api.composition import TransportOverrides, create_transport
+from lib_amazon_api.config import AmazonSettings, get_config, load_settings, settings_from_section
+from lib_amazon_api.domain import Region
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
+
+    from lib_amazon_api.adapters.sp_api_transport import SpApiTransport
+
+README = Path(__file__).resolve().parent.parent / "README.md"
+_BLOCK = re.compile(r"^```(\w+)\n(.*?)^```", re.MULTILINE | re.DOTALL)
+_ENV_LINE = re.compile(r"^AMAZON__\w+=.*$", re.MULTILINE)
+_TRANSPORT_CALL = "create_transport(settings)"
+_COMMAND = "lib-amazon-api"
+SKU = "SKU-1"
+
+
+def _blocks(language: str) -> list[str]:
+    return [body for found, body in _BLOCK.findall(README.read_text(encoding="utf-8")) if found == language]
+
+
+def _json(body: object) -> Reply:
+    return Reply(body=json.dumps(body).encode())
+
+
+class AmazonAndStorage:
+    """One fake for the SP-API, Login with Amazon and the document storage, routed by path."""
+
+    def __init__(self) -> None:
+        self.base = ""
+        self.uploaded = b""
+
+    def __call__(self, request: Recorded) -> Reply:
+        route = (request.method, request.path)
+        if route == ("PUT", "/storage/upload"):
+            self.uploaded = request.body
+            return Reply(body=b"")
+        if route == ("GET", "/catalog/2022-04-01/items"):
+            return self._search_page(dict(request.query))
+        return self._answers().get(route, Reply(status=404, body=b'{"errors": [{"code": "NotFound", "message": "Resource not found."}]}'))
+
+    def _search_page(self, query: dict[str, str]) -> Reply:
+        if query.get("pageToken") == "PAGE2":
+            return _json({"numberOfResults": 2, "items": [{"asin": "B000TEST02"}]})
+        return _json({"numberOfResults": 2, "pagination": {"nextToken": "PAGE2"}, "items": [{"asin": "B000TEST01", "summaries": [{"itemName": "Test item"}]}]})
+
+    def _answers(self) -> dict[tuple[str, str], Reply]:
+        participations = [
+            {"marketplace": {"id": "A1PA6795UKMFR9", "countryCode": "DE"}, "participation": {"isParticipating": True}},
+            {"marketplace": {"id": "A13V1IB3VIYZZH", "countryCode": "FR"}, "participation": {"isParticipating": False}},
+        ]
+        return {
+            ("POST", "/auth/o2/token"): _json({"access_token": "Atza|lwa-token", "token_type": "bearer", "expires_in": 3600}),
+            ("POST", "/tokens/2021-03-01/restrictedDataToken"): _json({"restrictedDataToken": "Atz.sprdt|rdt", "expiresIn": 3600}),
+            ("GET", "/sellers/v1/marketplaceParticipations"): _json({"payload": participations}),
+            ("GET", "/catalog/2022-04-01/items/B000TEST01"): _json({"asin": "B000TEST01"}),
+            ("GET", f"/listings/2021-08-01/items/A2EXAMPLESELLER/{SKU}"): _json(
+                {"sku": SKU, "summaries": [{"marketplaceId": "A1PA6795UKMFR9", "asin": "B000TEST01"}]}
+            ),
+            ("GET", "/orders/v0/orders/123-1234567-1234567"): _json({"payload": {"AmazonOrderId": "123-1234567-1234567"}}),
+            ("POST", "/feeds/2021-06-30/documents"): _json({"feedDocumentId": "FEED-DOC-1", "url": self.base + "/storage/upload"}),
+            ("POST", "/feeds/2021-06-30/feeds"): _json({"feedId": "FEED-1"}),
+            ("GET", "/reports/2021-06-30/documents/amzn1.spdoc.1.4.eu.EXAMPLE"): _json(
+                {"reportDocumentId": "amzn1.spdoc.1.4.eu.EXAMPLE", "url": self.base + "/storage/report"}
+            ),
+            ("GET", "/storage/report"): Reply(body=b"sku\tprice\nSKU-1\t9.99\n"),
+        }
+
+
+@pytest.fixture
+def amazon() -> Iterator[tuple[FakeServer, AmazonAndStorage]]:
+    fake = AmazonAndStorage()
+    with running_server(fake) as server:
+        fake.base = server.url
+        yield server, fake
+
+
+@pytest.fixture
+def readers_directory(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Path]:
+    """A start directory holding the README's ``.env``, with every other configuration layer empty."""
+    for name in ("XDG_CONFIG_HOME", "XDG_CONFIG_DIRS", "XDG_CACHE_HOME", "APPDATA", "LOCALAPPDATA", "PROGRAMDATA", "HOME", "USERPROFILE"):
+        monkeypatch.setenv(name, str(tmp_path / "isolated" / name.lower()))
+    for name in ("LIB_LAYERED_CONFIG_ETC", "LIB_LAYERED_CONFIG_MAC_APP_ROOT", "LIB_LAYERED_CONFIG_MAC_HOME_ROOT"):
+        monkeypatch.setenv(name, str(tmp_path / "isolated" / name.lower()))
+    (env_lines,) = [found for block in _blocks("bash") if (found := _ENV_LINE.findall(block))]
+    (tmp_path / ".env").write_text("\n".join(env_lines) + "\n", encoding="utf-8")
+    (tmp_path / "listings.json").write_text('{"header": {}, "messages": []}', encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+    get_config.cache_clear()  # the layers are read once per start directory and process
+    yield tmp_path
+    get_config.cache_clear()
+
+
+def _overrides(server: FakeServer) -> TransportOverrides:
+    clock = FakeClock()
+    return TransportOverrides(endpoint=server.url, lwa_url=server.url + "/auth/o2/token", clock=clock, limiter=RateLimiter(clock=clock))
+
+
+@pytest.mark.os_agnostic
+def test_the_readme_dotenv_block_gives_complete_settings(readers_directory: Path) -> None:
+    settings = load_settings()
+
+    assert (settings.region, [item.code for item in settings.marketplaces()], settings.seller_id) == (Region.EU, ["DE", "FR"], "A2EXAMPLESELLER")
+    assert settings.credentials().client_id == "amzn1.application-oa2-client.example"
+
+
+@pytest.mark.os_agnostic
+def test_the_readme_toml_block_is_a_valid_configuration() -> None:
+    (block,) = _blocks("toml")
+    data: dict[str, Any] = rtoml.loads(block)
+
+    settings = settings_from_section(data["amazon"])
+
+    assert settings.model_dump(include={"region", "sandbox", "application"}) == {"region": Region.EU, "sandbox": False, "application": "my-tool/1.0"}
+
+
+_PYTHON_OUTPUT = [
+    "DE True\nFR False\n",
+    "B000TEST01\nB000TEST02\n404 ['NotFound']\n",
+    "FEED-1\n21 bytes\n",
+]
+
+
+@pytest.mark.os_agnostic
+@pytest.mark.parametrize("index", range(len(_PYTHON_OUTPUT)), ids=["quick-start", "calling-an-api", "documents"])
+def test_each_readme_python_example_runs_and_prints_what_it_should(
+    index: int, amazon: tuple[FakeServer, AmazonAndStorage], readers_directory: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    server, fake = amazon
+    blocks = _blocks("python")
+    assert len(blocks) == len(_PYTHON_OUTPUT)
+    code = blocks[index]
+    assert code.count(_TRANSPORT_CALL) == 1
+
+    script = readers_directory / f"readme_example_{index}.py"
+    script.write_text(code.replace(_TRANSPORT_CALL, "create_transport(settings, overrides=README_OVERRIDES)"), encoding="utf-8")
+    runpy.run_path(str(script), init_globals={"README_OVERRIDES": _overrides(server)})
+
+    assert capsys.readouterr().out == _PYTHON_OUTPUT[index]
+    if index == 2:
+        assert fake.uploaded == (readers_directory / "listings.json").read_bytes()
+        assert (readers_directory / "report.tsv").read_bytes() == b"sku\tprice\nSKU-1\t9.99\n"
+
+
+def _command_lines() -> list[list[str]]:
+    lines = [line for block in _blocks("bash") for line in block.splitlines() if line.startswith(_COMMAND + " ")]
+    return [shlex.split(line, comments=True) for line in lines]
+
+
+@pytest.mark.os_agnostic
+def test_every_readme_command_line_answers_yes(
+    amazon: tuple[FakeServer, AmazonAndStorage], readers_directory: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    server, _ = amazon
+
+    def transports(settings: AmazonSettings) -> SpApiTransport:
+        return create_transport(settings, overrides=_overrides(server))
+
+    lines = _command_lines()
+    assert len(lines) == 6
+    for argv in lines:
+        code = main(argv[1:], environment=CliEnvironment(transports=transports))
+        captured = capsys.readouterr()
+        assert (argv, code) == (argv, EXIT_YES), captured.err
+        assert "error" not in captured.err
+    assert __init__conf__.shell_command.replace("_", "-") == _COMMAND

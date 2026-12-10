@@ -2,422 +2,245 @@
 
 ## Status
 
-Template / Scaffold (v2.0.0)
+In development, not released.
 
 ## Links & References
 
 **Repository:** https://github.com/bitranox/lib_amazon_api
-**PyPI:** https://pypi.org/project/lib-amazon-api/
-**Documentation:** README.md, INSTALL.md, DEVELOPMENT.md, CONTRIBUTING.md, CHANGELOG.md
+**Documentation:** README.md, CONTRIBUTING.md, CHANGELOG.md, docs/systemdesign/sp-api-facts.md,
+docs/plans/2026-12-10-lib-amazon-api-design.md
 **Related Files:**
 
-* src/lib_amazon_api/__init__.py (public API surface)
-* src/lib_amazon_api/behaviors.py (domain behaviors)
-* src/lib_amazon_api/cli.py (rich-click CLI adapter)
-* src/lib_amazon_api/typed_click.py (strict-typed click decorator wrappers)
-* src/lib_amazon_api/__init__conf__.py (static metadata / platform adapter)
-* src/lib_amazon_api/__main__.py (python -m entry point)
-* src/lib_amazon_api/py.typed (PEP 561 marker)
-* tests/test_behaviors.py, tests/test_cli.py, tests/test_metadata.py, tests/test_module_entry.py
+* src/lib_amazon_api/apis/ (generated clients, one package per model file, and `_runtime.py`)
+* src/lib_amazon_api/composition.py (builds the transport and the document transfer)
+* src/lib_amazon_api/config.py (the `[amazon]` settings)
+* src/lib_amazon_api/documents.py (feed and report documents)
+* src/lib_amazon_api/commands.py, src/lib_amazon_api/cli.py (the command line)
+* src/lib_amazon_api/adapters/ (HTTP, Login with Amazon, rate limiter, token cache, Restricted Data Tokens)
+* src/lib_amazon_api/application/ (operation descriptions and ports)
+* src/lib_amazon_api/domain/ (errors, credentials, marketplaces, rate limits, restricted operations)
+* scripts/generate_apis.py, scripts/generate/ (the generator), spec/ (Amazon's models at a pinned commit)
 
 ---
 
 ## Problem Statement
 
-Starting a new backward-compatible Python library that ships a registered CLI command
-means re-solving the same structural problems every time:
-
-1. A clean separation between the command-line transport and the domain logic it calls.
-2. A single, auditable source of package metadata that stays in sync with `pyproject.toml`.
-3. A strict-typed (pyright) codebase without disabling rules for third-party gaps.
-4. Consistent entry points for both console scripts and `python -m` execution.
-5. Enforced import contracts so the transport never leaks into the domain layer.
-
-This package is the scaffold that answers those once, so a new library starts from a
-working, tested, lint-clean baseline rather than an empty `src/`.
+The SP-API is 73 Swagger model files, each an API family with its own version, plus rules the models
+do not state: a Login with Amazon access token on every call, a Restricted Data Token for calls that
+return personal data, per-operation rate limits that differ from the models in places, a sandbox with
+its own hosts, and documents that travel through presigned URLs outside the API. A client written by
+hand drifts from Amazon's models; a client generated without the rules fails on the first real call.
 
 ---
 
 ## Solution Overview
 
-`lib_amazon_api` provides:
-
-1. **Layered Skeleton** - CLI adapter, domain behaviors, and a metadata/platform adapter
-   with enforced dependency direction.
-2. **Placeholder Domain** - `emit_greeting`, `raise_intentional_failure`, and `noop_main`
-   exercise the success, failure, and no-op paths end to end.
-3. **rich-click CLI** - `info`, `hello`, and `fail` commands plus a global
-   `--traceback/--no-traceback` toggle, with signal handling, error rendering, and
-   exit-code translation delegated to `lib_cli_exit_tools`.
-4. **Strict Typing** - pyright strict mode, with the single untyped third-party boundary
-   isolated in `typed_click.py`.
-5. **Generated Metadata** - constants in `__init__conf__.py` kept in sync with
-   `pyproject.toml` by development automation, so runtime code never queries
-   `importlib.metadata`.
+1. **Generated clients** - `scripts/generate_apis.py` writes one package per model file from the
+   models vendored in `spec/`; `--check` reports drift. The generated code is typed end to end.
+2. **One transport** - every generated client sends through `OperationTransport.call`; the
+   transport adds the token, the headers, the rate limit, the retries and the typed errors.
+3. **Settings at the boundary** - the `[amazon]` section is validated once into `AmazonSettings`;
+   everything after reads typed fields.
+4. **Streams for documents** - feed and report content is moved in pieces, never held whole.
+5. **A thin command line** - `commands.py` holds the work and prints nothing; `cli.py` parses,
+   renders and maps the outcome to an exit code.
 
 ---
 
 ## Architecture Integration
 
-**Layer Structure:**
+**Layer Structure (top to bottom, enforced by import-linter):**
 ```
-CLI Layer (cli.py, typed_click.py, __main__.py)
-    | imports
-Domain Layer (behaviors.py)              <- no framework dependencies
-    ^
-    | imports (metadata only)
-Platform Adapter (__init__conf__.py)     <- static package metadata
+cli
+composition | commands
+documents
+adapters | apis | config
+application
+domain
 ```
 
-**Data Flow:**
-1. A console script or `python -m` invocation calls `cli.main()`.
-2. `main()` turns tracebacks on in `lib_cli_exit_tools.config` for the run and hands the click
-   group to `lib_cli_exit_tools.run_cli()`; the root group's callback then records the
-   `--traceback/--no-traceback` flag as click parsed it.
-3. Each command delegates to a behavior helper (`emit_greeting`, `raise_intentional_failure`)
-   or to `__init__conf__.print_info()`.
-4. `run_cli()` translates the outcome into an exit code: 0 on plain success, whatever the
-   command passed to `ctx.exit()`, 130 on Ctrl-C, and an errno-derived code for an escaping
-   exception.
+A second contract keeps the template's `behaviors` module below `cli`.
 
-**Dependency Direction:** CLI depends on behaviors, never the reverse. This is enforced in
-CI by import-linter (`tool.importlinter` contract "CLI depends on behaviors only").
+**Data Flow of one call:**
+1. A generated method checks its keyword arguments (`check_params`), builds an `OperationRequest`
+   with `RequestBuilder` and hands it to the transport.
+2. `SpApiTransport.call` waits for the rate limiter, takes the access token (or the Restricted
+   Data Token for a restricted operation), and sends through the `HttpSender` under a hard deadline.
+3. A 2xx answer goes back to the method, which decodes it into the generated response model; a
+   401/403 renews the token once; a 429 (and a 5xx for an idempotent method) is retried with backoff;
+   anything else raises a typed error.
 
 **Dependencies:**
-* **Runtime:** `lib_cli_exit_tools>=2.3.4` (signals, error rendering, exit codes),
-  `rich-click>=1.9.8`, `rtoml>=0.13.0`.
-* **Development:** pytest, ruff, pyright, bandit, build, twine, import-linter, pip-audit,
-   pydantic, textual (install with the `[dev]` extra).
+* **Runtime:** httpx2 (HTTP), pydantic (models), lib_layered_config (settings), filelock (token
+  cache), rich-click and lib_cli_exit_tools (command line), typing-extensions, rtoml.
+* **Development:** pytest, ruff, pyright, import-linter, bandit, pip-audit (the `[dev]` extra).
 
 ---
 
 ## Core Components
 
-### `__init__` Module (Public API)
+### `apis` (generated clients)
 
-Re-exports the stable public surface so importers depend on the package, not its internal
-module layout.
+**Purpose:** one package per model file, `apis/<api>_<version>/` with `__init__.py` (exports the
+client), `client.py` and `models.py`. Each client method takes keyword arguments typed by a
+`TypedDict` and returns a pydantic model; a paged operation also has `iter_<operation>_pages`.
 
-**Exports:** `CANONICAL_GREETING`, `WritableStream`, `emit_greeting`, `noop_main`,
-`print_info`, `raise_intentional_failure`.
+**Naming:** the client is `<Api>Client`; when more than one version of an API is generated, every one
+of them is `<Api><Version>Client` (`OrdersV0Client`, `Orders20260101Client`).
 
-**Location:** src/lib_amazon_api/__init__.py
-
----
-
-### `behaviors` Module (Domain Layer)
-
-Framework-free helpers that other modules import instead of duplicating literals.
-
-#### `WritableStream` (Protocol)
-
-**Purpose:** Structural type for any object exposing `write(str) -> object`. `flush` is
-optional and duck-typed at runtime.
-
-**Location:** src/lib_amazon_api/behaviors.py:28
+**Runtime support:** `apis/_runtime.py` holds `RequestModel` (extra fields refused), `ResponseModel`
+(every field optional, so an answer missing a required field still decodes), `OpenEnum`,
+`RequestBuilder`, `check_params`, `decode_model` and `UnexpectedResponseError`.
 
 ---
 
-#### `CANONICAL_GREETING`
+### `composition`
 
-**Purpose:** Single source of the greeting text (`"Hello World"`) shared by the CLI and tests.
+**Purpose:** the one place that picks concrete adapters.
 
-**Location:** src/lib_amazon_api/behaviors.py:38
-
----
-
-#### `emit_greeting(*, stream: WritableStream | None = None) -> None`
-
-**Purpose:** Write the canonical greeting plus a newline to the target stream, flushing when
-the stream supports it.
-
-**Input:** `stream` (optional) - text stream to receive the greeting; defaults to
-`sys.stdout`.
-
-**Output:** None (writes to the stream).
-
-**Location:** src/lib_amazon_api/behaviors.py:61
-
-**Example:**
-```python
-from io import StringIO
-from lib_amazon_api import emit_greeting
-
-buffer = StringIO()
-emit_greeting(stream=buffer)
-assert buffer.getvalue() == "Hello World\n"
-```
+* `create_transport(settings, *, scope=None, overrides=None) -> SpApiTransport` - the transport for a
+  refresh token or a grantless `scope`; with Restricted Data Tokens enabled it wraps a
+  `RestrictedDataTokenProvider` fed by the Tokens API (`TokensApiIssuer`). `TransportOverrides`
+  replaces endpoints, clock, jitter or rate limiter (tests use it; an http URL is accepted only for
+  a loopback host).
+* `create_document_transfer(settings) -> HttpxDocumentTransfer` - moves document content.
+* `shared_rate_limiter(*, sandbox)` - the process-wide limiter.
 
 ---
 
-#### `raise_intentional_failure() -> None`
+### `config`
 
-**Purpose:** Always raise `RuntimeError("I should fail")` so transports and tests can exercise
-failure and traceback handling.
+**Purpose:** read the `[amazon]` section through lib_layered_config and validate it.
 
-**Raises:** `RuntimeError` unconditionally.
-
-**Location:** src/lib_amazon_api/behaviors.py:91
-
----
-
-#### `noop_main() -> None`
-
-**Purpose:** Explicit placeholder callable for tools that expect a module-level `main` while
-the domain is still stubbed. Performs no work.
-
-**Location:** src/lib_amazon_api/behaviors.py:112
+* `load_settings(config=None) -> AmazonSettings`; `settings_from_section(section)`.
+* `AmazonSettings` with `TokenCacheSettings`, `HttpSettings`, `RestrictedDataSettings`.
+* `ConfigurationError` names the key and the reason, never the value.
 
 ---
 
-### `cli` Module (Transport Adapter)
+### `documents`
 
-Wires the behavior helpers into a rich-click interface.
+**Purpose:** feed and report documents through their presigned URLs.
 
-#### `CliContext` (dataclass)
-
-**Purpose:** Typed replacement for Click's untyped `ctx.obj` dict.
-
-**Attributes:** `traceback: bool = True` - whether to show a full traceback on error.
-
-Declared with `slots=True`, so assigning an attribute the class does not define raises
-instead of silently attaching it to the shared context object.
-
-**Location:** src/lib_amazon_api/cli.py:56
+* `FeedDocuments(feeds=, transfer=)`: `upload(source, *, content_type, size=None) -> str` (the feed
+  document id), `result_chunks(id)`, `save_result(id, target) -> int`.
+* `ReportDocuments(reports=, transfer=)`: `chunks(id)`, `save(id, target) -> int`.
+* `gunzip_chunks(chunks)` - multi-member GZIP, at most 64 KiB of output per step.
 
 ---
 
-#### Command group: `cli`
+### `commands` and `cli`
 
-**Purpose:** Root group carrying the global `--traceback/--no-traceback` flag and the
-`--version` option. Its callback records the flag as click parsed it in `CliContext` and in
-`lib_cli_exit_tools.config`. With no subcommand it prints help, with or without the flag.
-
-**Location:** src/lib_amazon_api/cli.py:87
-
----
-
-#### Command: `info`
-
-**Purpose:** Print resolved package metadata via `__init__conf__.print_info()`.
-
-**Location:** src/lib_amazon_api/cli.py:120
+**Purpose:** the command line. `commands` has `health`, `call_operation`, `asins_for_sku`,
+`catalog_search` and `api_names`, each over a transport, returning data and raising `CommandError`
+for unusable input. `cli` has the rich-click commands `health`, `call`, `asin-for-sku`,
+`catalog-search` (plus the template's `info`, `hello`, `fail`), the `--json` envelope and the exit
+codes `EXIT_YES` (0), `EXIT_NO` (1), `EXIT_ERROR` (2). `main(argv, *, environment=None)` takes a
+`CliEnvironment` (settings source and transport factory) for tests.
 
 ---
 
-#### Command: `hello`
+### `adapters`
 
-**Purpose:** Demonstrate the success path by emitting the canonical greeting.
-
-**Location:** src/lib_amazon_api/cli.py:126
-
----
-
-#### Command: `fail`
-
-**Purpose:** Demonstrate error handling by calling `raise_intentional_failure()`.
-
-**Location:** src/lib_amazon_api/cli.py:132
-
----
-
-#### `main(argv: Sequence[str] | None = None) -> int`
-
-**Purpose:** Entry point for console scripts and `python -m`. Turns tracebacks on in
-`lib_cli_exit_tools.config` for the run (the root callback then sets the parsed flag), runs
-the command group through `lib_cli_exit_tools.run_cli()`, which installs signal handlers,
-renders any escaping exception to stderr, and translates the outcome into an exit code, and
-restores the configuration afterwards.
-
-**Input:** `argv` (optional) - argument sequence; `None` uses `sys.argv[1:]`.
-
-**Output:** Exit code (0 on plain success, the command's own `ctx.exit()` code, 130 on
-Ctrl-C, an errno-derived code on an escaping exception).
-
-**Location:** src/lib_amazon_api/cli.py:138
+* `sp_api_transport` - `SpApiTransport` (`call`, `close`, context manager), `TokenSources`,
+  `TransportTarget`, `RetryPolicy`, `build_user_agent`.
+* `lwa` - `LwaTokenClient` (one token request), `LwaTokenProvider` (keeps the token, shares it
+  through the cache, renews it `refresh_margin` seconds before expiry).
+* `restricted_tokens` - `RestrictedDataTokenProvider`, one cached token per method and path template.
+* `rate_limiter` - `RateLimiter`, a token bucket per caller identity and operation, plus an
+  application-wide bucket where Amazon's page names one; `parse_rate_header`.
+* `token_cache` - `JsonFileTokenCache`, one JSON file under a file lock.
+* `http` - `HttpxSender`; `deadline` - `call_with_deadline`, `validate_timeout`.
+* `documents_http` - `HttpxDocumentTransfer` (PUT with content-length, raw streamed GET).
+* `urls` - `is_https_or_loopback`; `wire` - boundary models for LWA answers, error bodies, cache entries;
+  `clock` - `SystemClock`.
 
 ---
 
-### `typed_click` Module (Type Boundary)
+### `application`
 
-**Purpose:** Wrap click's `option` and `version_option` behind fully-known signatures so the
-rest of the CLI stays strict-clean under pyright. The only `# pyright: ignore` for this
-third-party gap lives here.
-
-**Exports:** `option`, `version_option`.
-
-**Location:** src/lib_amazon_api/typed_click.py
+**Purpose:** what an operation is (`OperationSpec`, `OperationRequest`, `HttpRequest`, `RawResponse`)
+and the ports: `OperationTransport`, `HttpSender`, `AccessTokenSource`, `TokenCache`, `Clock`,
+`RestrictedTokenSource`, `RestrictedTokenIssuer`, `DocumentTransfer`.
 
 ---
 
-### `__init__conf__` Module (Platform Adapter)
+### `domain`
 
-**Purpose:** Expose static package metadata (name, title, version, homepage, author,
-`shell_command`, and the `LAYEREDCONF_*` identifiers for lib_layered_config paths) as
-module-level constants, kept in sync with `pyproject.toml` by automation.
-
-**Key function:** `print_info() -> None` renders the metadata block for the CLI `info`
-command.
-
-**Location:** src/lib_amazon_api/__init__conf__.py
-
----
-
-### `__main__` Module (Module Entry Point)
-
-**Purpose:** Bridge `python -m lib_amazon_api` to `cli.main()`, exiting with its
-return code.
-
-**Location:** src/lib_amazon_api/__main__.py
+**Purpose:** framework-free types: the error family (`AmazonApiError` and its subclasses), credentials
+(`LwaCredentials`, `LwaGrant`, `AccessToken`, `GrantlessScope`), marketplaces (`Region`,
+`Marketplace`, `MARKETPLACES`, `resolve_marketplace`), rate limits (`RateLimitSpec`, `TokenBucket`)
+and the restricted operations (`RESTRICTED_OPERATIONS`, `DataElement`, `restricted_operation`).
 
 ---
 
 ## Implementation Details
 
-**Exit-code translation (`lib_cli_exit_tools.run_cli`):**
-1. Click runs with `standalone_mode=False`, so a command that calls `ctx.exit(n)` *returns*
-   `n` instead of raising it, and `run_cli` reports that code. A command that simply
-   finishes returns `None` and exits 0. This keeps "ran fine, the answer is no" distinct
-   from success, which needs `lib_cli_exit_tools>=2.3.4`.
-2. `SystemExit` yields its integer payload; `KeyboardInterrupt` yields 130; a `ClickException`
-   shows itself and yields its own code.
-3. Anything else is mapped through errno / platform conventions, defaulting to 1.
+**Rate limits:** each generated operation carries a `RateLimitSpec` read from the model's
+description, overridden by a table from Amazon's rate-limit pages where they disagree or the model
+is silent (sp-api-facts.md section 4). The sandbox uses 5 requests per second, burst 15.
 
-**Traceback handling:**
-- Click's own parse decides the flag: the root group's callback writes it to
-  `lib_cli_exit_tools.config`, so the last of `--traceback`/`--no-traceback` wins and a
-  `--no-traceback` that click reads as an option's value is not a flag. `main()` turns
-  tracebacks on for the run and restores the configuration afterwards, so an error raised
-  before the callback runs shows a traceback. A usage error click raises while parsing
-  (unknown command or option) is printed as click's message with exit code 2, never a
-  traceback.
-- `run_cli` then renders either a full rich traceback or a single red one-line summary to
-  stderr, depending on that toggle.
+**Retries:** equal-jitter backoff, `min(cap, base * 2**(n-1))` halved plus a random share of the
+other half. A timeout is never retried.
 
-**Metadata sync:**
-- Constants in `__init__conf__.py` mirror `pyproject.toml`. After changing project metadata,
-  `make test` regenerates the module before commit, so runtime code never calls
-  `importlib.metadata`.
+**Restricted Data Tokens:** asked for per method and path template (`/orders/v0/orders/{orderId}`),
+so one token serves every order; `getReportDocument` is never sent with one automatically.
+
+**Documents:** a document whose `compressionAlgorithm` is GZIP is decompressed on the fly; `save`
+writes to `.<name>.<pid>.part` beside the target and replaces the target only when complete.
+
+**Generator:** `build_file` renders the three modules of one model file; all modules are formatted
+by one `ruff check --select I,RUF022 --fix` and one `ruff format` run over a temporary copy of the
+project layout.
 
 ---
 
 ## Testing Approach
 
-**Test modules:**
-- `tests/test_behaviors.py` - domain helpers (`emit_greeting`, `raise_intentional_failure`,
-  `noop_main`) and the `WritableStream` contract.
-- `tests/test_cli.py` - command dispatch, exit codes, and the traceback toggle.
-- `tests/test_metadata.py` - metadata constants and `print_info` rendering.
-- `tests/test_module_entry.py` - the `python -m` entry point.
-- `tests/conftest.py` - shared fixtures.
-
-**Doctests:** enabled via `--doctest-modules` (see `tool.pytest.ini_options`), so the
-docstring examples in `behaviors.py`, `cli.py`, and `__init__conf__.py` run as tests.
-
-**Markers:** `os_agnostic`, `os_windows`, `os_macos`, `os_posix`, `os_linux` scope tests to
-platforms; `local_only` marks tests needing a local resource CI lacks (skipped in CI);
-`integration` marks tests needing an external resource (SMTP, database, API) and runs via
-`make testintegration`. The template declares `integration` for projects scaffolded from it
-but ships no integration tests of its own, so that target collects nothing here.
-
-**Coverage gate:** `fail_under = 85` over `src/lib_amazon_api`.
+* Real local sockets: `tests/sp_api_fakes.py` runs scripted HTTP servers; the transport, documents,
+  CLI and README tests talk to them through the production code.
+* `tests/test_readme.py` runs every README example and command line against those fakes.
+* `tests/test_generated_packages.py` regenerates every package and compares it with the files on
+  disk; `tests/test_sandbox_examples.py` round-trips every example in Amazon's models.
+* `tests/test_documents.py` measures peak memory of a download and an upload at two sizes in a fresh
+  interpreter.
+* Doctests run via `--doctest-modules`. Coverage gate: `fail_under = 85`.
 
 ---
 
 ## Known Limitations & Future Enhancements
 
-**By design (do not "fix"):**
-- Python 3.10 is the baseline, matching the floor of the bitranox runtime libraries this
-  template builds on.
-- `from __future__ import annotations` is kept across modules for consistency and forward
-  compatibility, even though `X | None` needs no import from 3.10 on.
-- The domain layer is a placeholder: `emit_greeting`, `raise_intentional_failure`, and
-  `noop_main` exist to prove the wiring, not to provide features.
-
-**When adapting this template:**
-- Replace the placeholder behaviors with the library's real domain logic.
-- Extend the import-linter contract as new layers are added.
-- Keep the metadata constants and `pyproject.toml` in sync via the automation.
+* No live SP-API tests yet: they wait for SP-API developer credentials (backlog item [50]).
+* The JSON Schema payloads in `spec/schemas/` (feed, report and notification documents) are not
+  typed (backlog item [70]).
+* A document transfer has a deadline per socket operation, not for the whole transfer.
+* The template's `behaviors` module (`hello`, `fail`) is still part of the package.
 
 ---
 
 ## Security Considerations
 
-- **No untrusted input:** the CLI commands take no external data; `emit_greeting` writes only
-  the constant greeting.
-- **Type boundary isolated:** the single untyped third-party surface is quarantined in
-  `typed_click.py`; the rest is strict-typed.
-- **Dependency hygiene:** `pip-audit` runs in CI. `tool.pip-audit.ignore-vulns` is empty as of
-  2.0.0 because the tree audits clean; an id belongs there only when another dependency caps
-  the package below the fix, or when no fixed release exists. Removing the capper is preferred:
-  `codecov-cli` is commented out (not deleted) to keep click above the CVE-2026-7246 fix.
-
----
-
-## Documentation & Resources
-
-**Internal References:**
-* README.md - overview and usage
-* INSTALL.md - installation, including the `[dev]` extra
-* DEVELOPMENT.md - developer workflow and make targets
-* CONTRIBUTING.md - contribution guidelines
-* CHANGELOG.md - version history
-
-**External References:**
-* rich-click documentation: https://github.com/ewels/rich-click
-* Click documentation: https://click.palletsprojects.com/
-* import-linter documentation: https://import-linter.readthedocs.io/
-* PEP 561 (py.typed): https://peps.python.org/pep-0561/
-
----
-
-## Version History
-
-**v2.0.0 (2026-07-29):**
-- Raised the baseline to Python 3.10 and dropped every `python_version` environment marker
-  from the dependency lists.
-- Adopted `lib_cli_exit_tools>=2.3.4` for signal handling, error rendering, and exit-code
-  translation, replacing the local `_exit_code_from` / `_print_error` helpers. This also fixed
-  `main()` discarding a command's `ctx.exit()` code and moved error output to stderr.
-
-**v1.1.2 (2026-06-14):**
-- Added `typed_click.py` facade wrapping rich-click's `option` / `version_option` decorators
-  behind explicit signatures, keeping the CLI strict-clean under pyright without disabling the
-  rule.
-
-**v1.1.1 (2026-02-18):**
-- Added `__all__` to `__init__conf__.py`; pinned `rtoml` / `pip-audit` for the 3.9 baseline.
-
-**v1.1.0 (2026-02-18):**
-- Added the `WritableStream` Protocol for narrower stream typing in `behaviors.py`.
+* Credentials are `SecretStr`, redacted in every representation; `ConfigurationError` never quotes a
+  value.
+* The SP-API and LWA hosts are not configuration keys (a `.env` above the working directory could
+  otherwise redirect the credentials); http is accepted only for a loopback host.
+* A storage refusal names the HTTP status only, so a presigned URL never reaches a message.
+* `call` imports only generated packages by their exact name.
 
 ---
 
 ## Quick Reference
 
 ```python
-# Python API
-from lib_amazon_api import (
-    CANONICAL_GREETING,
-    WritableStream,
-    emit_greeting,
-    noop_main,
-    print_info,
-    raise_intentional_failure,
-)
+from lib_amazon_api.apis.sellers_v1 import SellersClient
+from lib_amazon_api.composition import create_transport
+from lib_amazon_api.config import load_settings
 
-from io import StringIO
-
-buffer = StringIO()
-emit_greeting(stream=buffer)  # writes "Hello World\n"
+with create_transport(load_settings()) as transport:
+    answer = SellersClient(transport).get_marketplace_participations()
 ```
 
 ```bash
-# CLI usage
-lib_amazon_api info          # print resolved metadata
-lib_amazon_api hello         # emit the canonical greeting
-lib_amazon_api fail          # exercise the failure path
-lib_amazon_api --no-traceback fail   # one-line error, no traceback
-
-python -m lib_amazon_api hello       # module entry point
+lib-amazon-api health --json
+lib-amazon-api call orders_v0 getOrder --param order_id=123-1234567-1234567
 ```
