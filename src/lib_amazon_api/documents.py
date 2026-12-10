@@ -113,6 +113,9 @@ def _write(chunks: Iterable[bytes], target: Path) -> int:
 
     The temporary file gets a fresh random name, is created exclusively (never through a link
     someone planted) and is readable by its owner only, as a report can carry personal data.
+    Two saves of one target never mix their bytes; on Windows, a save whose replace meets
+    another save's replace of the same target raises ``PermissionError`` and leaves the other's
+    complete file in place.
     """
     # mkstemp: O_CREAT | O_EXCL (O_NOFOLLOW where the OS has it), mode 0600, a random name;
     # each save, also of one target from two threads, writes its own file.

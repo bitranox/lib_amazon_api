@@ -200,7 +200,11 @@ def test_two_threads_saving_one_target_leave_one_complete_file(storage: FakeServ
         saves = [pool.submit(documents.save, "amzn1.spdoc.1.4.eu.DOC", target) for _ in contents]
         failures = [save.exception(timeout=30) for save in saves]
 
-    assert failures == [None] * len(contents)
+    # Windows refuses to replace a file while another rename replaces it: the later save then
+    # raises PermissionError. Either way the target is one complete document, never a mix.
+    refused = (PermissionError,) if sys.platform == "win32" else ()
+    assert None in failures
+    assert all(failure is None or isinstance(failure, refused) for failure in failures), failures
     assert target.read_bytes() in contents
     assert list(tmp_path.iterdir()) == [target]
 

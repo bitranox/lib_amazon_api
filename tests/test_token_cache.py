@@ -44,5 +44,7 @@ def test_a_write_leaves_only_the_cache_file_and_its_lock(tmp_path: Path) -> None
     cache.set("key", "Atza|token")
     cache.delete("key")
 
-    assert sorted(path.name for path in tmp_path.iterdir()) == ["tokens.json", "tokens.json.lock"]
+    # filelock keeps the lock file on POSIX and removes it on release on Windows.
+    names = {path.name for path in tmp_path.iterdir()}
+    assert names - {"tokens.json.lock"} == {"tokens.json"}
     assert cache.get("key") is None
