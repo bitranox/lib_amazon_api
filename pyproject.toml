@@ -1,0 +1,255 @@
+[project]
+name = "lib_amazon_api"
+version = "2.0.2"
+description = "Template for backward compatible python libs with registered cli commands"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "lib_cli_exit_tools>=2.5.0",
+    "rich-click>=1.9.9",
+    "rtoml>=0.14.0",
+]
+license = { text = "MIT" }
+authors = [{ name = "bitranox", email = "bitranox@gmail.com" }]
+keywords = ["logging", "rich", "cli", "terminal", "ansi"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+  "License :: OSI Approved :: MIT License",
+  "Environment :: Console",
+  "Operating System :: OS Independent",
+  "Typing :: Typed",
+]
+
+# System packages required for CI runners (read by GitHub Actions workflow template)
+# Format: "apt_package_name" for Ubuntu, future: {"apt": "...", "brew": "...", "choco": "..."}
+[tool.ci]
+system-dependencies-ubuntu = []
+system-dependencies-macos = []
+system-dependencies-windows-pip = []
+system-dependencies-windows-choco = []
+os = ["ubuntu-latest", "windows-latest", "macos-latest"]
+
+[project.urls]
+Homepage = "https://github.com/bitranox/lib_amazon_api"
+Repository = "https://github.com/bitranox/lib_amazon_api.git"
+Issues = "https://github.com/bitranox/lib_amazon_api/issues"
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=9.2.0",
+  "pytest-cov>=7.1.0",
+  "pytest-xdist>=3.8.0",
+  "ruff>=0.17.6",
+  "pyright[nodejs]>=1.1.414",
+  "bandit>=1.9.4",
+  "build>=1.6.1",
+  "hatchling>=1.33.0",
+  "twine>=7.0.0",
+  # codecov-cli is disabled, not dropped: it requires click<8.3.0, which drags click back to
+  # 8.2.1 - the version with CVE-2026-7246 (command injection in click.edit(), fixed in 8.3.3).
+  # Nothing else here caps click, so with this line active the audit gate goes red on every
+  # clean install. Leaving it off costs nothing: CI uploads coverage via codecov/codecov-action,
+  # not this CLI, and "bmk codecov" resolves codecovcli from PATH and only warns when absent.
+  # Re-enable once codecov-cli relaxes its click<8.3.0 pin.
+  # "codecov-cli>=11.2.6",
+  # Transitive CVE pins
+  "click>=8.5.1",         # CVE-2026-7246
+  "pip-audit>=2.10.1",
+  "textual>=8.2.8",
+  "import-linter>=2.15",
+  "pydantic>=2.14.4",
+  "setuptools>=84.2.1",   # GHSA-xmj3-9gf7-h52w
+  "rtoml>=0.14.0",
+  "certifi>=2026.11.20",  # PYSEC-2026-4320
+  # CVE-2026-112906/-112907/-112913/-112914/-112937/-112940, fixed in 4.2.1. filelock 4.2 needs
+  # Python 3.11, so the 3.10 fork keeps 4.1.0, the newest release that installs there.
+  "filelock>=4.3.2; python_version >= \"3.11\"",
+]
+
+[project.scripts]
+lib_amazon_api = "lib_amazon_api.cli:main"
+lib-amazon-api = "lib_amazon_api.cli:main"
+
+[build-system]
+requires = [
+    "hatchling>=1.33.0",
+]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/lib_amazon_api"]
+include = ["src/lib_amazon_api/py.typed"]
+
+# An allowlist, never a denylist: hatchling reads only the root .gitignore, so tracked working
+# files and files hidden through .git/info/exclude or a nested .gitignore (session records,
+# review notes, helper scripts) would ship. tests/test_packaging.py builds the sdist and
+# refuses any other top-level entry.
+[tool.hatch.build.targets.sdist]
+include = [
+    "/src/lib_amazon_api",
+    "/tests/*.py",
+    "/docs",
+    "/README.md",
+    "/LICENSE",
+    "/CHANGELOG.md",
+    "/pyproject.toml",
+]
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[tool.ruff]
+line-length = 160
+target-version = "py310"
+
+[tool.ruff.lint]
+select = [
+  "E", "W",     # pycodestyle
+  "F",           # pyflakes
+  "I",           # isort
+  "N",           # pep8-naming
+  "UP",          # pyupgrade
+  "B",           # bugbear
+  "A",           # builtins shadowing
+  "C4",          # comprehension simplification
+  "C90",         # mccabe: cyclomatic complexity <= 10 (the house hard limit)
+  "SIM",         # simplification
+  "TCH",         # type-checking imports
+  "RUF",         # ruff-specific
+  "G",           # logging format (catches f-string in logger)
+  "T20",         # print statements
+  "PTH",         # pathlib preference
+  "PLC", "PLE",  # pylint conventions/errors
+  "S",           # flake8-bandit security checks
+  "PERF",        # performance anti-patterns
+  "ERA",         # eradicate dead/commented-out code
+  "FBT",         # boolean trap (boolean positional args)
+  "PLR",         # pylint refactor
+  "PLW",         # pylint warnings
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+# Notebooks: unused imports are often intentional for side effects (F401). A `!cmd` never raises,
+# so CI sees a failing shell command only through `assert _exit_code == N` after it: IPython
+# injects `_exit_code` at run time (F821) and those asserts are the gate (S101).
+"notebooks/*.ipynb" = ["F401", "F821", "S101"]
+# Tests: assert is standard, test fixtures have passwords, magic values are clearer inline, temp paths
+# are fine. PLC0415: local/deferred imports are a deliberate test idiom - some tests import inside the
+# test body to exercise import-time and cache behaviour, so moving them to module top would defeat intent.
+"tests/*.py" = ["S101", "S105", "S106", "S108", "T20", "PLR2004", "PLR0913", "FBT001", "FBT003", "PLC0415"]
+
+[tool.pyright]
+typeCheckingMode = "strict"
+extraPaths = [
+  "src",
+]
+exclude = [
+  "scripts/menu.py",
+  ".venv*",
+]
+
+[tool.pytest.ini_options]
+addopts = ["--doctest-modules"]
+doctest_optionflags = ["ELLIPSIS", "NORMALIZE_WHITESPACE"]
+pythonpath = ["src"]
+markers = [
+  "os_agnostic: test runs on every supported operating system",
+  "os_windows: test exercises Windows-only behavior",
+  "os_macos: test exercises macOS-only behavior",
+  "os_posix: test exercises behavior requiring POSIX semantics",
+  "os_linux: test exercises Linux-only behavior",
+  "local_only: test only runs in local development environments (skipped in CI)",
+  "integration: tests requiring external resources (SMTP, databases, APIs); run via 'make testintegration'",
+]
+
+[tool.coverage.run]
+branch = true
+parallel = false
+data_file = ".coverage.unit"
+source = ["src/lib_amazon_api"]
+
+[tool.coverage.report]
+omit = [
+  "tests/*",
+]
+fail_under = 85
+show_missing = true
+
+[tool.coverage.json]
+output = "coverage.json"
+pretty_print = true
+
+[tool.clean]
+# Patterns to remove when running `make clean`
+patterns = [
+  "**/__pycache__",
+  ".hypothesis",
+  ".import_linter_cache",
+  ".pytest_cache",
+  ".ruff_cache",
+  ".pyright",
+  ".mypy_cache",
+  ".tox",
+  ".nox",
+  ".eggs",
+  "*.egg-info",
+  "build",
+  "dist",
+  "htmlcov",
+  ".coverage",
+  "coverage.xml",
+  "codecov.sh",
+  ".cache",
+  "result",
+]
+
+[tool.git]
+# Default git remote for push/release commands
+default-remote = "origin"
+
+[tool.scripts.test]
+# Configuration for CICD test runner
+pytest-verbosity = "-vv"
+coverage-report-file = "coverage.xml"
+src-path = "src"
+
+[tool.importlinter]
+root_package = "lib_amazon_api"
+
+[[tool.importlinter.contracts]]
+name = "CLI depends on behaviors only"
+type = "layers"
+layers = [
+  "lib_amazon_api.cli",
+  "lib_amazon_api.behaviors",
+]
+
+[tool.pip-audit]
+# Vulnerability ids pip-audit should not fail on. Empty on purpose: as of 2.0.0 the
+# resolved dev tree audits clean with no ignores, so every previous entry was removed
+# rather than left to rot (an inert entry never fires, so it survives review forever).
+#
+# Add an id here ONLY when the vulnerable version is forced by another dependency that
+# caps it, or when no fixed release exists yet. Prefer removing the capper: see the
+# commented-out codecov-cli line in the dev extra for the pattern. Record the reason and
+# the removal condition inline, next to the id.
+ignore-vulns = []
+
+[tool.bashate]
+# bashate style settings for .sh files (E003 excluded: indent handled by shfmt)
+max-line-length = 120
+ignores = ["E003"]
+
+[tool.uv]
+exclude-newer = "7 days"
+exclude-newer-package = {lib-cli-exit-tools = false}
