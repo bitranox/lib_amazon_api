@@ -100,7 +100,7 @@ __all__ = [
     "LinkCarrierAccountPutParams",
     "OneClickShipmentParams",
     "PurchaseShipmentParams",
-    "ShippingClient",
+    "ShippingV2Client",
     "SubmitNdrFeedbackParams",
     "UnlinkCarrierAccountParams",
 ]
@@ -590,7 +590,7 @@ class CreateClaimParams(TypedDict):
     """Amazon shipping business to assume for this request. The default is AmazonShipping_UK."""
 
 
-class ShippingClient:
+class ShippingV2Client:
     """Client of the Amazon Shipping API, version v2.
 
     The Amazon Shipping API is designed to support outbound shipping use cases both for orders originating on Amazon-owned marketplaces as well as

@@ -62,7 +62,7 @@ __all__ = [
     "CreateWarrantyParams",
     "GetAttributesParams",
     "GetMessagingActionsForOrderParams",
-    "MessagingClient",
+    "MessagingV1Client",
     "SendInvoiceParams",
 ]
 
@@ -347,7 +347,7 @@ class SendInvoiceParams(TypedDict):
     """This contains the message body for a message."""
 
 
-class MessagingClient:
+class MessagingV1Client:
     """Client of the Selling Partner API for Messaging, version v1.
 
     With the Messaging API you can build applications that send messages to buyers. You can get a list of message types that are available for an order

@@ -22,11 +22,12 @@ import subprocess
 import sys
 import tempfile
 from dataclasses import dataclass, field
+from functools import lru_cache
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 from .jsonutil import JsonMap, UnhandledConstructError, as_map, get_map, get_str
-from .naming import package_name, pascal_case
+from .naming import api_name, client_class_name, package_name
 from .operations import OperationsResult, convert_operations
 from .render_client import ClientModule, render_client
 from .render_models import ModelsModule, model_refs, render_models
@@ -291,6 +292,19 @@ def _report(relative: str, package: str, converter: SchemaConverter, result: Ope
     return report
 
 
+@lru_cache(maxsize=4)
+def _api_versions(spec_models: Path) -> dict[str, int]:
+    """Count the versions of each API among the generated files present under ``spec_models``."""
+    counts: dict[str, int] = {}
+    for relative in GENERATED_FILES:
+        path = spec_models / relative
+        if path.is_file():
+            _, version, _ = _info(_load(path), path.name)
+            name = api_name(path.stem, version)
+            counts[name] = counts.get(name, 0) + 1
+    return counts
+
+
 def build_file(spec_models: Path, relative: str, *, commit: str) -> GeneratedPackage:
     """Build the package of one model file, its modules not yet formatted.
 
@@ -322,7 +336,8 @@ def build_file(spec_models: Path, relative: str, *, commit: str) -> GeneratedPac
         aliases=list(converter.aliases.values()),
         request_only=frozenset(request_only),
     )
-    class_name = pascal_case(package.rsplit("_", version.count("-") + 1)[0]) + "Client"
+    versioned = _api_versions(spec_models).get(api_name(path.stem, version), 0) > 1
+    class_name = client_class_name(path.stem, version, versioned=versioned)
     client_doc = f"Client of the {title}, version {version}.\n\n{description.strip()}".strip()
     client = ClientModule(header=header, doc=client_doc, api=package, class_name=class_name, operations=tuple(result.operations))
     init = f'{header}\n"""{title}, version {version}: the client and its models."""\n\nfrom .client import {class_name}\n\n__all__ = ["{class_name}"]\n'

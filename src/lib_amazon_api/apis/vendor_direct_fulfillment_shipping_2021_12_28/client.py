@@ -61,7 +61,7 @@ __all__ = [
     "SubmitShipmentConfirmationsParams",
     "SubmitShipmentStatusUpdatesParams",
     "SubmitShippingLabelRequestParams",
-    "VendorDirectFulfillmentShippingClient",
+    "VendorDirectFulfillmentShipping20211228Client",
 ]
 
 _GET_SHIPPING_LABELS = OperationSpec(
@@ -348,7 +348,7 @@ class CreateContainerLabelParams(TypedDict):
     """Request body containing the container label data."""
 
 
-class VendorDirectFulfillmentShippingClient:
+class VendorDirectFulfillmentShipping20211228Client:
     """Client of the Selling Partner API for Direct Fulfillment Shipping, version 2021-12-28.
 
     Use the Selling Partner API for Direct Fulfillment Shipping to access a direct fulfillment vendor's shipping data.

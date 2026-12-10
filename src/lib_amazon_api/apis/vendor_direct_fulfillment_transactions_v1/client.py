@@ -25,7 +25,7 @@ if TYPE_CHECKING:
 
 __all__ = [
     "GetTransactionStatusParams",
-    "VendorDirectFulfillmentTransactionsClient",
+    "VendorDirectFulfillmentTransactionsV1Client",
 ]
 
 _GET_TRANSACTION_STATUS = OperationSpec(
@@ -48,7 +48,7 @@ class GetTransactionStatusParams(TypedDict):
     """Previously returned in the response to the POST request of a specific transaction."""
 
 
-class VendorDirectFulfillmentTransactionsClient:
+class VendorDirectFulfillmentTransactionsV1Client:
     """Client of the Selling Partner API for Direct Fulfillment Transaction Status, version v1.
 
     The Selling Partner API for Direct Fulfillment Transaction Status provides programmatic access to a direct fulfillment vendor's transaction status.

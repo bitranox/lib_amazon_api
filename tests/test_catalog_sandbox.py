@@ -17,7 +17,7 @@ import pytest
 from sp_api_fakes import FakeClock, Recorded, Reply, running_server
 
 from lib_amazon_api.adapters.rate_limiter import RateLimiter
-from lib_amazon_api.apis.catalog_items_2022_04_01 import CatalogItemsClient
+from lib_amazon_api.apis.catalog_items_2022_04_01 import CatalogItems20220401Client
 from lib_amazon_api.composition import TransportOverrides, create_transport
 from lib_amazon_api.config import AmazonSettings
 from lib_amazon_api.domain import ApiError
@@ -71,7 +71,7 @@ def _answer(request: Recorded) -> Reply:
 
 
 @pytest.fixture
-def catalog() -> Iterator[tuple[CatalogItemsClient, FakeServer]]:
+def catalog() -> Iterator[tuple[CatalogItems20220401Client, FakeServer]]:
     clock = FakeClock()
     token = Reply(body=b'{"access_token":"Atza|sandbox","token_type":"bearer","expires_in":3600}')
     settings = AmazonSettings.model_validate(
@@ -79,7 +79,7 @@ def catalog() -> Iterator[tuple[CatalogItemsClient, FakeServer]]:
     )
     with running_server(lambda _request: token) as lwa, running_server(_answer) as sp:
         overrides = TransportOverrides(endpoint=sp.url, lwa_url=lwa.url, clock=clock, jitter=lambda: 0.0, limiter=RateLimiter(clock=clock, sandbox=True))
-        yield CatalogItemsClient(create_transport(settings, overrides=overrides)), sp
+        yield CatalogItems20220401Client(create_transport(settings, overrides=overrides)), sp
 
 
 def _kwargs(parameters: dict[str, Any]) -> dict[str, Any]:
@@ -103,7 +103,7 @@ def test_the_model_has_a_success_and_an_error_example_per_operation() -> None:
     ids=lambda value: value if isinstance(value, str) else "",
 )
 def test_each_success_example_round_trips_through_the_generated_client(
-    catalog: tuple[CatalogItemsClient, FakeServer],
+    catalog: tuple[CatalogItems20220401Client, FakeServer],
     operation: str,
     status: str,
     parameters: dict[str, Any],
@@ -122,7 +122,7 @@ def test_each_success_example_round_trips_through_the_generated_client(
 
 
 @pytest.mark.os_agnostic
-def test_the_search_error_example_raises_with_amazon_s_errors(catalog: tuple[CatalogItemsClient, FakeServer]) -> None:
+def test_the_search_error_example_raises_with_amazon_s_errors(catalog: tuple[CatalogItems20220401Client, FakeServer]) -> None:
     client, _ = catalog
     _, _, parameters, response = next(case for case in EXAMPLES if case[:2] == ("searchCatalogItems", "400"))
 
@@ -134,7 +134,7 @@ def test_the_search_error_example_raises_with_amazon_s_errors(catalog: tuple[Cat
 
 
 @pytest.mark.os_agnostic
-def test_iterating_pages_follows_the_example_s_next_token(catalog: tuple[CatalogItemsClient, FakeServer]) -> None:
+def test_iterating_pages_follows_the_example_s_next_token(catalog: tuple[CatalogItems20220401Client, FakeServer]) -> None:
     client, server = catalog
     _, _, parameters, response = next(case for case in EXAMPLES if case[:2] == ("searchCatalogItems", "200"))
 

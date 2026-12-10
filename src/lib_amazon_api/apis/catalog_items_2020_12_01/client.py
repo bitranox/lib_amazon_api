@@ -30,7 +30,7 @@ if TYPE_CHECKING:
     from .models import GetCatalogItemIncludedData, SearchCatalogItemsIncludedData
 
 __all__ = [
-    "CatalogItemsClient",
+    "CatalogItems20201201Client",
     "GetCatalogItemParams",
     "SearchCatalogItemsPageParams",
     "SearchCatalogItemsParams",
@@ -114,7 +114,7 @@ class GetCatalogItemParams(TypedDict):
     """Locale for retrieving localized summaries. Defaults to the primary locale of the marketplace."""
 
 
-class CatalogItemsClient:
+class CatalogItems20201201Client:
     """Client of the Selling Partner API for Catalog Items, version 2020-12-01.
 
     The Selling Partner API for Catalog Items provides programmatic access to information about items in the Amazon catalog.

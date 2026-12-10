@@ -46,7 +46,7 @@ __all__ = [
     "GetListingOffersBatchParams",
     "GetListingOffersParams",
     "GetPricingParams",
-    "ProductPricingClient",
+    "ProductPricingV0Client",
 ]
 
 _GET_PRICING = OperationSpec(
@@ -217,7 +217,7 @@ class GetListingOffersBatchParams(TypedDict):
     """The request associated with the `getListingOffersBatch` API call."""
 
 
-class ProductPricingClient:
+class ProductPricingV0Client:
     """Client of the Selling Partner API for Pricing, version v0.
 
     The Selling Partner API for Pricing helps you programmatically retrieve product pricing and offer information for Amazon Marketplace products.

@@ -30,7 +30,7 @@ if TYPE_CHECKING:
     from .models import GetLabelsLabelType, GetLabelsPageType, GetShipmentItemsQueryType, GetShipmentsQueryType, GetShipmentsShipmentStatusList
 
 __all__ = [
-    "FulfillmentInboundClient",
+    "FulfillmentInboundV0Client",
     "GetBillOfLadingParams",
     "GetLabelsParams",
     "GetPrepInstructionsParams",
@@ -264,7 +264,7 @@ class GetShipmentItemsParams(GetShipmentItemsPageParams):
     """A string token returned in the response to your previous request."""
 
 
-class FulfillmentInboundClient:
+class FulfillmentInboundV0Client:
     """Client of the Selling Partner API for Fulfillment Inbound, version v0.
 
     The Selling Partner API for Fulfillment Inbound lets you create applications that create and update inbound shipments of inventory to Amazon's

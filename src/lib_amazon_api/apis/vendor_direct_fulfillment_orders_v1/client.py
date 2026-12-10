@@ -33,7 +33,7 @@ __all__ = [
     "GetOrdersPageParams",
     "GetOrdersParams",
     "SubmitAcknowledgementParams",
-    "VendorDirectFulfillmentOrdersClient",
+    "VendorDirectFulfillmentOrdersV1Client",
 ]
 
 _GET_ORDERS = OperationSpec(
@@ -121,7 +121,7 @@ class SubmitAcknowledgementParams(TypedDict):
     """The request body containing the acknowledgement to an order."""
 
 
-class VendorDirectFulfillmentOrdersClient:
+class VendorDirectFulfillmentOrdersV1Client:
     """Client of the Selling Partner API for Direct Fulfillment Orders, version v1.
 
     The Selling Partner API for Direct Fulfillment Orders provides programmatic access to a direct fulfillment vendor's order data.

@@ -57,6 +57,7 @@ def test_an_ordinary_name_stays_as_it_is() -> None:
         ("deliveryShipmentInvoiceV2022-07-01", "2022-07-01", "delivery_shipment_invoice_2022_07_01"),
         ("shippingV2", "v2", "shipping_v2"),
         ("sales", "v1", "sales_v1"),
+        ("InvoicesApiModel_2024-06-19", "2024-06-19", "invoices_2024_06_19"),
     ],
 )
 def test_package_names_come_from_the_stem_and_info_version(stem: str, version: str, expected: str) -> None:

@@ -102,7 +102,7 @@ __all__ = [
     "ConfirmTransportationOptionsParams",
     "CreateInboundPlanParams",
     "CreateMarketplaceItemLabelsParams",
-    "FulfillmentInboundClient",
+    "FulfillmentInbound20240320Client",
     "GenerateDeliveryWindowOptionsParams",
     "GeneratePackingOptionsParams",
     "GeneratePlacementOptionsParams",
@@ -1330,7 +1330,7 @@ class GetInboundOperationStatusParams(TypedDict):
     """Identifier of an asynchronous operation."""
 
 
-class FulfillmentInboundClient:
+class FulfillmentInbound20240320Client:
     """Client of the The Selling Partner API for FBA inbound operations., version 2024-03-20.
 
     The Selling Partner API for Fulfillment By Amazon (FBA) Inbound. The FBA Inbound API enables building inbound workflows to create, manage, and send

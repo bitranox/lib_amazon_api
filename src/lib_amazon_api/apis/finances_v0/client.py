@@ -29,7 +29,7 @@ if TYPE_CHECKING:
     from lib_amazon_api.application.ports import OperationTransport
 
 __all__ = [
-    "FinancesClient",
+    "FinancesV0Client",
     "ListFinancialEventGroupsPageParams",
     "ListFinancialEventGroupsParams",
     "ListFinancialEventsByGroupIdPageParams",
@@ -217,7 +217,7 @@ class ListFinancialEventsParams(ListFinancialEventsPageParams):
     """
 
 
-class FinancesClient:
+class FinancesV0Client:
     """Client of the Selling Partner API for Finances, version v0.
 
     The Selling Partner API for Finances provides financial information that is relevant to a seller's business. You can obtain financial events for a

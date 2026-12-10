@@ -49,7 +49,7 @@ __all__ = [
     "PurchaseLabelsParams",
     "PurchaseShipmentParams",
     "RetrieveShippingLabelParams",
-    "ShippingClient",
+    "ShippingV1Client",
 ]
 
 _CREATE_SHIPMENT = OperationSpec(
@@ -230,7 +230,7 @@ class GetTrackingInformationParams(TypedDict):
     """Tracking Id"""
 
 
-class ShippingClient:
+class ShippingV1Client:
     """Client of the Selling Partner API for Shipping, version v1.
 
     Provides programmatic access to Amazon Shipping APIs.

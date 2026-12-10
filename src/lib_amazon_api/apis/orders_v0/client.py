@@ -52,7 +52,7 @@ __all__ = [
     "GetOrderRegulatedInfoParams",
     "GetOrdersPageParams",
     "GetOrdersParams",
-    "OrdersClient",
+    "OrdersV0Client",
     "UpdateShipmentStatusParams",
     "UpdateVerificationStatusParams",
 ]
@@ -446,7 +446,7 @@ class ConfirmShipmentParams(TypedDict):
     """Request body of `confirmShipment`."""
 
 
-class OrdersClient:
+class OrdersV0Client:
     """Client of the Selling Partner API for Orders, version v0.
 
     Use the Orders Selling Partner API to programmatically retrieve order information. With this API, you can develop fast, flexible, and custom

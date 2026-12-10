@@ -56,7 +56,7 @@ __all__ = [
     "CreateFulfillmentOrderParams",
     "CreateFulfillmentReturnParams",
     "DeliveryOffersParams",
-    "FulfillmentOutboundClient",
+    "FulfillmentOutbound20200701Client",
     "GetFeatureInventoryPageParams",
     "GetFeatureInventoryParams",
     "GetFeatureSkuParams",
@@ -394,7 +394,7 @@ class GetFeatureSkuParams(TypedDict):
     """
 
 
-class FulfillmentOutboundClient:
+class FulfillmentOutbound20200701Client:
     """Client of the Selling Partner APIs for Fulfillment Outbound, version 2020-07-01.
 
     The Selling Partner API for Fulfillment Outbound lets you create applications that help a seller fulfill Multi-Channel Fulfillment orders using

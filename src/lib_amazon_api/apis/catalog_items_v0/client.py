@@ -24,7 +24,7 @@ if TYPE_CHECKING:
     from lib_amazon_api.application.ports import OperationTransport
 
 __all__ = [
-    "CatalogItemsClient",
+    "CatalogItemsV0Client",
     "ListCatalogCategoriesParams",
 ]
 
@@ -56,7 +56,7 @@ class ListCatalogCategoriesParams(TypedDict):
     """
 
 
-class CatalogItemsClient:
+class CatalogItemsV0Client:
     """Client of the Selling Partner API for Catalog Items, version v0.
 
     The Selling Partner API for Catalog Items helps you programmatically retrieve item details for items in the catalog.

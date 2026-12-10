@@ -3,6 +3,6 @@
 # at spec commit d2f82d9afd02b18f3ba8ac9c4773b06a3475eb01.
 """The Selling Partner API for Orders, version 2026-01-01: the client and its models."""
 
-from .client import OrdersClient
+from .client import Orders20260101Client
 
-__all__ = ["OrdersClient"]
+__all__ = ["Orders20260101Client"]

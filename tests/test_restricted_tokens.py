@@ -16,8 +16,8 @@ from sp_api_fakes import FakeClock, FakeServer, Recorded, Reply, running_server
 
 from lib_amazon_api.adapters.rate_limiter import RateLimiter
 from lib_amazon_api.apis.merchant_fulfillment_v0 import MerchantFulfillmentClient
-from lib_amazon_api.apis.orders_2026_01_01 import OrdersClient as Orders2026Client
-from lib_amazon_api.apis.orders_v0 import OrdersClient as OrdersV0Client
+from lib_amazon_api.apis.orders_2026_01_01 import Orders20260101Client
+from lib_amazon_api.apis.orders_v0 import OrdersV0Client
 from lib_amazon_api.apis.reports_2021_06_30 import ReportsClient
 from lib_amazon_api.application.operations import OperationSpec
 from lib_amazon_api.composition import TransportOverrides, create_transport
@@ -182,7 +182,7 @@ def test_a_refused_token_is_requested_again_and_the_call_retried(sp_api: SpApi, 
 
 @pytest.mark.os_agnostic
 def test_orders_2026_needs_no_token(sp: FakeServer, lwa: FakeServer, clock: FakeClock) -> None:
-    Orders2026Client(_transport(sp, lwa, clock)).get_order(order_id="123-1234567-1234567")
+    Orders20260101Client(_transport(sp, lwa, clock)).get_order(order_id="123-1234567-1234567")
 
     assert _token_requests(sp) == []
     assert _calls(sp)[0].headers["x-amz-access-token"] == LWA_TOKEN

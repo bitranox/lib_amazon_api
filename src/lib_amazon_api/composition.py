@@ -3,11 +3,11 @@
 Examples:
     Build a client from the layered configuration (reads ``[amazon]``)::
 
-        from lib_amazon_api.apis.catalog_items_2022_04_01 import CatalogItemsClient
+        from lib_amazon_api.apis.catalog_items_2022_04_01 import CatalogItems20220401Client
         from lib_amazon_api.composition import create_transport
         from lib_amazon_api.config import load_settings
 
-        catalog = CatalogItemsClient(create_transport(load_settings()))
+        catalog = CatalogItems20220401Client(create_transport(load_settings()))
         item = catalog.get_catalog_item(asin="B07N4M94X4", marketplace_ids=["ATVPDKIKX0DER"])
 """
 

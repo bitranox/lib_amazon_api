@@ -42,7 +42,7 @@ __all__ = [
     "GetAutomationConfigurationParams",
     "ListAutomationConfigurationsPageParams",
     "ListAutomationConfigurationsParams",
-    "MessagingClient",
+    "Messaging20260420Client",
     "UpdateAutomationConfigurationParams",
 ]
 
@@ -171,7 +171,7 @@ class UpdateAutomationConfigurationParams(TypedDict):
     """The request body for updating an automation configuration."""
 
 
-class MessagingClient:
+class Messaging20260420Client:
     """Client of the The Selling Partner API for Messaging Automations, version 2026-04-20.
 
     The Selling Partner API for Messaging Automations allows sellers to programmatically manage automated buyer-seller messaging configurations. An

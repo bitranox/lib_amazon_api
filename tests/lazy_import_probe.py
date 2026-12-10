@@ -21,9 +21,9 @@ def main() -> None:
     assert lib_amazon_api.apis.__name__ == "lib_amazon_api.apis"
     print(_generated())
     # Imported here, not at the top: this import is the one being measured.
-    from lib_amazon_api.apis.orders_v0 import OrdersClient
+    from lib_amazon_api.apis.orders_v0 import OrdersV0Client
 
-    print(OrdersClient.__name__)
+    print(OrdersV0Client.__name__)
     print(_generated())
 
 

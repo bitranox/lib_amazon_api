@@ -3,6 +3,6 @@
 # at spec commit d2f82d9afd02b18f3ba8ac9c4773b06a3475eb01.
 """Selling Partner API for Direct Fulfillment Transaction Status, version v1: the client and its models."""
 
-from .client import VendorDirectFulfillmentTransactionsClient
+from .client import VendorDirectFulfillmentTransactionsV1Client
 
-__all__ = ["VendorDirectFulfillmentTransactionsClient"]
+__all__ = ["VendorDirectFulfillmentTransactionsV1Client"]

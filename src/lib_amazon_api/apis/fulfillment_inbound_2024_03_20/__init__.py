@@ -3,6 +3,6 @@
 # at spec commit d2f82d9afd02b18f3ba8ac9c4773b06a3475eb01.
 """The Selling Partner API for FBA inbound operations., version 2024-03-20: the client and its models."""
 
-from .client import FulfillmentInboundClient
+from .client import FulfillmentInbound20240320Client
 
-__all__ = ["FulfillmentInboundClient"]
+__all__ = ["FulfillmentInbound20240320Client"]

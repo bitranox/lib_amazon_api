@@ -44,7 +44,7 @@ if TYPE_CHECKING:
 __all__ = [
     "CancelOrderParams",
     "CreateOrderParams",
-    "FulfillmentOutboundClient",
+    "FulfillmentOutbound20260704Client",
     "GetOffersParams",
     "GetOrderParams",
     "GetOrderPreviewParams",
@@ -284,7 +284,7 @@ class CreateOrderParams(TypedDict):
     """The identifier of the fulfillment service used for this operation."""
 
 
-class FulfillmentOutboundClient:
+class FulfillmentOutbound20260704Client:
     """Client of the The Selling Partner API for Fulfillment Outbound, version 2026-07-04.
 
     The Selling Partner API for Fulfillment Outbound lets you create applications that help a seller fulfill Multi-Channel Fulfillment orders using

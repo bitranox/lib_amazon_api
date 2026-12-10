@@ -33,7 +33,7 @@ if TYPE_CHECKING:
 
 __all__ = [
     "DeleteListingsItemParams",
-    "ListingsItemsClient",
+    "ListingsItems20200901Client",
     "PatchListingsItemParams",
     "PutListingsItemParams",
 ]
@@ -135,7 +135,7 @@ class PatchListingsItemParams(TypedDict):
     """
 
 
-class ListingsItemsClient:
+class ListingsItems20200901Client:
     """Client of the Selling Partner API for Listings Items, version 2020-09-01.
 
     The Selling Partner API for Listings Items (Listings Items API) provides programmatic access to selling partner listings on Amazon. Use this API in

@@ -13,7 +13,9 @@ import re
 from pydantic import BaseModel
 
 __all__ = [
+    "api_name",
     "class_name",
+    "client_class_name",
     "enum_member_name",
     "package_name",
     "pascal_case",
@@ -115,19 +117,21 @@ def class_name(name: str) -> str:
     return f"{text}Model" if text in _RESERVED else text
 
 
-def package_name(file_stem: str, version: str) -> str:
-    """Return the Python package of one model file: its API name plus its ``info.version``.
+_API_MODEL_SUFFIX = re.compile(r"[-_]?ApiModel$")
+
+
+def api_name(file_stem: str, version: str) -> str:
+    """Return the API one model file describes, in snake case: its file name without the version.
 
     The version is taken from ``info.version``, never parsed from the file name, because the
-    names follow no single pattern; a copy of the version at the end of the stem is dropped.
+    names follow no single pattern; a copy of the version at the end of the stem is dropped, and
+    so is an ``ApiModel`` suffix (Amazon's folder naming, which one file name repeats).
 
     Examples:
-        >>> package_name("catalogItems_2022-04-01", "2022-04-01")
-        'catalog_items_2022_04_01'
-        >>> package_name("catalogItemsV0", "v0"), package_name("fbaInbound", "v1")
-        ('catalog_items_v0', 'fba_inbound_v1')
-        >>> package_name("deliveryShipmentInvoiceV2022-07-01", "2022-07-01")
-        'delivery_shipment_invoice_2022_07_01'
+        >>> api_name("catalogItems_2022-04-01", "2022-04-01"), api_name("catalogItemsV0", "v0")
+        ('catalog_items', 'catalog_items')
+        >>> api_name("InvoicesApiModel_2024-06-19", "2024-06-19")
+        'invoices'
     """
     base = file_stem
     lowered_version = version.lower()
@@ -138,5 +142,36 @@ def package_name(file_stem: str, version: str) -> str:
             if base[-1:] in {"V", "v"} and len(base) > 1:
                 base = base[:-1]
             break
+    return snake_case(_API_MODEL_SUFFIX.sub("", base) or base)
+
+
+def package_name(file_stem: str, version: str) -> str:
+    """Return the Python package of one model file: its API name plus its ``info.version``.
+
+    Examples:
+        >>> package_name("catalogItems_2022-04-01", "2022-04-01")
+        'catalog_items_2022_04_01'
+        >>> package_name("catalogItemsV0", "v0"), package_name("fbaInbound", "v1")
+        ('catalog_items_v0', 'fba_inbound_v1')
+        >>> package_name("deliveryShipmentInvoiceV2022-07-01", "2022-07-01")
+        'delivery_shipment_invoice_2022_07_01'
+    """
     version_part = snake_case(version).removeprefix("n")
-    return f"{snake_case(base)}_{version_part}"
+    return f"{api_name(file_stem, version)}_{version_part}"
+
+
+def client_class_name(file_stem: str, version: str, *, versioned: bool) -> str:
+    """Return the client class of one model file.
+
+    An API generated in one version gets its plain name; when the generated set holds more than
+    one version of it, every one of them carries its version, so no two clients share a name and
+    adding a version never renames an existing client to the plain one.
+
+    Examples:
+        >>> client_class_name("sellers", "v1", versioned=False)
+        'SellersClient'
+        >>> client_class_name("ordersV0", "v0", versioned=True), client_class_name("orders_2026-01-01", "2026-01-01", versioned=True)
+        ('OrdersV0Client', 'Orders20260101Client')
+    """
+    name = package_name(file_stem, version) if versioned else api_name(file_stem, version)
+    return pascal_case(name) + "Client"

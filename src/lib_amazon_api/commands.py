@@ -23,9 +23,9 @@ from pydantic_core import to_jsonable_python
 from typing_extensions import Format, NotRequired, Unpack, evaluate_forward_ref, get_annotations
 
 from . import apis
-from .apis.catalog_items_2022_04_01 import CatalogItemsClient
+from .apis.catalog_items_2022_04_01 import CatalogItems20220401Client
 from .apis.catalog_items_2022_04_01.models import SearchCatalogItemsIdentifiersType, SearchCatalogItemsIncludedData
-from .apis.listings_items_2021_08_01 import ListingsItemsClient
+from .apis.listings_items_2021_08_01 import ListingsItems20210801Client
 from .apis.listings_items_2021_08_01.models import GetListingsItemIncludedData
 from .apis.sellers_v1 import SellersClient
 from .domain.errors import ApiError
@@ -157,7 +157,7 @@ def asins_for_sku(transport: OperationTransport, *, seller_id: str, sku: str, ma
         lib_amazon_api.domain.errors.AmazonApiError: The call failed otherwise.
     """
     try:
-        item = ListingsItemsClient(transport).get_listings_item(
+        item = ListingsItems20210801Client(transport).get_listings_item(
             seller_id=seller_id, sku=sku, marketplace_ids=list(marketplace_ids), included_data=[GetListingsItemIncludedData.SUMMARIES]
         )
     except ApiError as exc:
@@ -184,7 +184,7 @@ def catalog_search(
     Raises:
         lib_amazon_api.domain.errors.AmazonApiError: The call failed.
     """
-    results = CatalogItemsClient(transport).search_catalog_items(
+    results = CatalogItems20220401Client(transport).search_catalog_items(
         identifiers=[identifier],
         identifiers_type=identifier_type,
         marketplace_ids=list(marketplace_ids),

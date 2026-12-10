@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -13,6 +14,30 @@ from lib_amazon_api.apis.data_kiosk_2023_11_15.models import CreateQuerySpecific
 
 ROOT = Path(__file__).resolve().parent.parent
 APIS = ROOT / "src" / "lib_amazon_api" / "apis"
+_CLIENT_CLASS = re.compile(r"^class (\w+Client):", re.MULTILINE)
+
+
+def _client_classes() -> dict[str, str]:
+    """Map each generated package to the client class its client module defines."""
+    return {path.parent.name: found[0] for path in sorted(APIS.glob("*/client.py")) if (found := _CLIENT_CLASS.findall(path.read_text(encoding="utf-8")))}
+
+
+@pytest.mark.os_agnostic
+def test_every_client_class_name_is_unique_and_names_its_version_when_the_api_has_several() -> None:
+    classes = _client_classes()
+
+    assert len(classes) == len(GENERATED_FILES)
+    assert len(set(classes.values())) == len(classes)
+    chosen = ("orders_v0", "orders_2026_01_01", "catalog_items_2022_04_01", "sellers_v1", "invoices_2024_06_19")
+    assert {package: classes[package] for package in chosen} == {
+        "orders_v0": "OrdersV0Client",
+        "orders_2026_01_01": "Orders20260101Client",
+        "catalog_items_2022_04_01": "CatalogItems20220401Client",
+        "sellers_v1": "SellersClient",
+        "invoices_2024_06_19": "InvoicesClient",
+    }
+
+
 _SOURCE_LINE = "# Read from spec/models/"
 
 
@@ -72,7 +97,7 @@ def test_importing_the_library_imports_no_generated_package() -> None:
     assert done.returncode == 0, done.stderr
     before, name, after = done.stdout.splitlines()
     assert before == ""
-    assert name == "OrdersClient"
+    assert name == "OrdersV0Client"
     assert after.split(",") == ["lib_amazon_api.apis.orders_v0", "lib_amazon_api.apis.orders_v0.client", "lib_amazon_api.apis.orders_v0.models"]
 
 

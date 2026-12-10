@@ -20,7 +20,7 @@ from sp_api_fakes import FakeClock, FakeServer, Recorded, Reply, Silent, Trickle
 
 from lib_amazon_api.adapters.rate_limiter import CallerIdentity, RateLimiter
 from lib_amazon_api.apis._runtime import UnexpectedResponseError
-from lib_amazon_api.apis.catalog_items_2022_04_01 import CatalogItemsClient
+from lib_amazon_api.apis.catalog_items_2022_04_01 import CatalogItems20220401Client
 from lib_amazon_api.application.operations import OperationRequest, OperationSpec
 from lib_amazon_api.composition import TransportOverrides, create_transport
 from lib_amazon_api.config import AmazonSettings, ConfigurationError
@@ -107,8 +107,8 @@ def _transport(
     return create_transport(settings or _settings(), scope=scope, overrides=overrides)
 
 
-def _catalog(sp: FakeServer, lwa: FakeServer, clock: FakeClock, **kwargs: Any) -> CatalogItemsClient:
-    return CatalogItemsClient(_transport(sp, lwa, clock, **kwargs))
+def _catalog(sp: FakeServer, lwa: FakeServer, clock: FakeClock, **kwargs: Any) -> CatalogItems20220401Client:
+    return CatalogItems20220401Client(_transport(sp, lwa, clock, **kwargs))
 
 
 def _ok(body: object = ITEM, headers: dict[str, str] | None = None) -> Reply:
@@ -280,7 +280,7 @@ def _unclosed_sockets(use: Callable[[], None]) -> list[str]:
 def test_closing_the_transport_releases_the_api_and_the_token_connections(lwa: FakeServer, clock: FakeClock) -> None:
     def use() -> None:
         with running_server([_ok()]) as sp, _transport(sp, lwa, clock) as transport:
-            CatalogItemsClient(transport).get_catalog_item(asin="A", marketplace_ids=["X"])
+            CatalogItems20220401Client(transport).get_catalog_item(asin="A", marketplace_ids=["X"])
 
     assert _unclosed_sockets(use) == []
 
@@ -450,7 +450,7 @@ def test_a_refused_connection_is_a_network_error(lwa: FakeServer, clock: FakeClo
     settings = _settings(http={"request_timeout": 10.0, "max_retries": 0})
 
     with pytest.raises(NetworkError, match="getCatalogItem failed before an answer arrived"):
-        CatalogItemsClient(create_transport(settings, overrides=overrides)).get_catalog_item(asin="A", marketplace_ids=["X"])
+        CatalogItems20220401Client(create_transport(settings, overrides=overrides)).get_catalog_item(asin="A", marketplace_ids=["X"])
 
 
 @pytest.mark.os_agnostic

@@ -51,7 +51,7 @@ if TYPE_CHECKING:
 __all__ = [
     "DeleteListingsItemParams",
     "GetListingsItemParams",
-    "ListingsItemsClient",
+    "ListingsItems20210801Client",
     "PatchListingsItemParams",
     "PutListingsItemParams",
     "SearchListingsItemsPageParams",
@@ -324,7 +324,7 @@ class SearchListingsItemsParams(SearchListingsItemsPageParams):
     """A token that you can use to fetch a specific page when there are multiple pages of results."""
 
 
-class ListingsItemsClient:
+class ListingsItems20210801Client:
     """Client of the Selling Partner API for Listings Items, version 2021-08-01.
 
     The Selling Partner API for Listings Items (Listings Items API) provides programmatic access to selling partner listings on Amazon. Use this API in

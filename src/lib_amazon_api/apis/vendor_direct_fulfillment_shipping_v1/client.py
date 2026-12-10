@@ -58,7 +58,7 @@ __all__ = [
     "SubmitShipmentConfirmationsParams",
     "SubmitShipmentStatusUpdatesParams",
     "SubmitShippingLabelRequestParams",
-    "VendorDirectFulfillmentShippingClient",
+    "VendorDirectFulfillmentShippingV1Client",
 ]
 
 _GET_SHIPPING_LABELS = OperationSpec(
@@ -290,7 +290,7 @@ class GetPackingSlipParams(TypedDict):
     """The purchaseOrderNumber for the packing slip you want."""
 
 
-class VendorDirectFulfillmentShippingClient:
+class VendorDirectFulfillmentShippingV1Client:
     """Client of the Selling Partner API for Direct Fulfillment Shipping, version v1.
 
     The Selling Partner API for Direct Fulfillment Shipping provides programmatic access to a direct fulfillment vendor's shipping data.

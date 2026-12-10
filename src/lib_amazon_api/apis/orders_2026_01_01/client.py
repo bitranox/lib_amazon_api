@@ -37,7 +37,7 @@ if TYPE_CHECKING:
 
 __all__ = [
     "GetOrderParams",
-    "OrdersClient",
+    "Orders20260101Client",
     "SearchOrdersPageParams",
     "SearchOrdersParams",
 ]
@@ -156,7 +156,7 @@ class GetOrderParams(TypedDict):
     """A list of datasets to include in the response."""
 
 
-class OrdersClient:
+class Orders20260101Client:
     """Client of the The Selling Partner API for Orders, version 2026-01-01.
 
     The Selling Partner API for Orders returns orders information. This API supports the following types of orders:

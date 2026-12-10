@@ -31,7 +31,7 @@ if TYPE_CHECKING:
     from .models import GetCatalogItemIncludedData, SearchCatalogItemsIdentifiersType, SearchCatalogItemsIncludedData
 
 __all__ = [
-    "CatalogItemsClient",
+    "CatalogItems20220401Client",
     "GetCatalogItemParams",
     "SearchCatalogItemsPageParams",
     "SearchCatalogItemsParams",
@@ -153,7 +153,7 @@ class GetCatalogItemParams(TypedDict):
     """The locale for which you want to retrieve localized summaries. Defaults to the primary locale of the marketplace."""
 
 
-class CatalogItemsClient:
+class CatalogItems20220401Client:
     """Client of the Selling Partner API for Catalog Items, version 2022-04-01.
 
     Use the Selling Partner API for Catalog Items to retrieve information about items in the Amazon catalog.

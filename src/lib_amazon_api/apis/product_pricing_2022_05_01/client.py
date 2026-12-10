@@ -31,7 +31,7 @@ if TYPE_CHECKING:
 __all__ = [
     "GetCompetitiveSummaryParams",
     "GetFeaturedOfferExpectedPriceBatchParams",
-    "ProductPricingClient",
+    "ProductPricing20220501Client",
 ]
 
 _GET_FEATURED_OFFER_EXPECTED_PRICE_BATCH = OperationSpec(
@@ -73,7 +73,7 @@ class GetCompetitiveSummaryParams(TypedDict):
     """The batch of `getCompetitiveSummary` requests."""
 
 
-class ProductPricingClient:
+class ProductPricing20220501Client:
     """Client of the Selling Partner API for Pricing, version 2022-05-01.
 
     The Selling Partner API for Pricing helps you programmatically retrieve product pricing and offer pricing information for Amazon store products.

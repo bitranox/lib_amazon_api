@@ -52,11 +52,11 @@ __all__ = [
     "GetInvoicesExportsParams",
     "GetInvoicesPageParams",
     "GetInvoicesParams",
-    "InvoicesApiModelClient",
+    "InvoicesClient",
 ]
 
 _GET_INVOICES_ATTRIBUTES = OperationSpec(
-    api="invoices_api_model_2024_06_19",
+    api="invoices_2024_06_19",
     operation_id="getInvoicesAttributes",
     method="GET",
     path="/tax/invoices/2024-06-19/attributes",
@@ -68,7 +68,7 @@ _GET_INVOICES_ATTRIBUTES_NAMES: frozenset[str] = frozenset(["marketplace_id", "w
 _GET_INVOICES_ATTRIBUTES_REQUIRED: frozenset[str] = frozenset(["marketplace_id"])
 
 _GET_INVOICES_DOCUMENT = OperationSpec(
-    api="invoices_api_model_2024_06_19",
+    api="invoices_2024_06_19",
     operation_id="getInvoicesDocument",
     method="GET",
     path="/tax/invoices/2024-06-19/documents/{invoicesDocumentId}",
@@ -80,7 +80,7 @@ _GET_INVOICES_DOCUMENT_NAMES: frozenset[str] = frozenset(["invoices_document_id"
 _GET_INVOICES_DOCUMENT_REQUIRED: frozenset[str] = frozenset(["invoices_document_id"])
 
 _GET_INVOICES_EXPORTS = OperationSpec(
-    api="invoices_api_model_2024_06_19",
+    api="invoices_2024_06_19",
     operation_id="getInvoicesExports",
     method="GET",
     path="/tax/invoices/2024-06-19/exports",
@@ -92,7 +92,7 @@ _GET_INVOICES_EXPORTS_NAMES: frozenset[str] = frozenset(["date_end", "date_start
 _GET_INVOICES_EXPORTS_REQUIRED: frozenset[str] = frozenset(["marketplace_id"])
 
 _CREATE_INVOICES_EXPORT = OperationSpec(
-    api="invoices_api_model_2024_06_19",
+    api="invoices_2024_06_19",
     operation_id="createInvoicesExport",
     method="POST",
     path="/tax/invoices/2024-06-19/exports",
@@ -104,7 +104,7 @@ _CREATE_INVOICES_EXPORT_NAMES: frozenset[str] = frozenset(["body"])
 _CREATE_INVOICES_EXPORT_REQUIRED: frozenset[str] = frozenset(["body"])
 
 _GET_INVOICES_EXPORT = OperationSpec(
-    api="invoices_api_model_2024_06_19",
+    api="invoices_2024_06_19",
     operation_id="getInvoicesExport",
     method="GET",
     path="/tax/invoices/2024-06-19/exports/{exportId}",
@@ -116,7 +116,7 @@ _GET_INVOICES_EXPORT_NAMES: frozenset[str] = frozenset(["export_id", "warehouse_
 _GET_INVOICES_EXPORT_REQUIRED: frozenset[str] = frozenset(["export_id"])
 
 _GET_GOVERNMENT_INVOICE_STATUS = OperationSpec(
-    api="invoices_api_model_2024_06_19",
+    api="invoices_2024_06_19",
     operation_id="getGovernmentInvoiceStatus",
     method="GET",
     path="/tax/invoices/2024-06-19/governmentInvoiceRequests",
@@ -128,7 +128,7 @@ _GET_GOVERNMENT_INVOICE_STATUS_NAMES: frozenset[str] = frozenset(["inbound_plan_
 _GET_GOVERNMENT_INVOICE_STATUS_REQUIRED: frozenset[str] = frozenset(["invoice_type", "marketplace_id", "shipment_id", "transaction_type"])
 
 _CREATE_GOVERNMENT_INVOICE = OperationSpec(
-    api="invoices_api_model_2024_06_19",
+    api="invoices_2024_06_19",
     operation_id="createGovernmentInvoice",
     method="POST",
     path="/tax/invoices/2024-06-19/governmentInvoiceRequests",
@@ -140,7 +140,7 @@ _CREATE_GOVERNMENT_INVOICE_NAMES: frozenset[str] = frozenset(["body"])
 _CREATE_GOVERNMENT_INVOICE_REQUIRED: frozenset[str] = frozenset(["body"])
 
 _GET_GOVERNMENT_INVOICE_DOCUMENT = OperationSpec(
-    api="invoices_api_model_2024_06_19",
+    api="invoices_2024_06_19",
     operation_id="getGovernmentInvoiceDocument",
     method="GET",
     path="/tax/invoices/2024-06-19/governmentInvoiceRequests/{shipmentId}",
@@ -154,7 +154,7 @@ _GET_GOVERNMENT_INVOICE_DOCUMENT_NAMES: frozenset[str] = frozenset(
 _GET_GOVERNMENT_INVOICE_DOCUMENT_REQUIRED: frozenset[str] = frozenset(["invoice_type", "marketplace_id", "shipment_id", "transaction_type"])
 
 _GET_INVOICES = OperationSpec(
-    api="invoices_api_model_2024_06_19",
+    api="invoices_2024_06_19",
     operation_id="getInvoices",
     method="GET",
     path="/tax/invoices/2024-06-19/invoices",
@@ -184,7 +184,7 @@ _GET_INVOICES_NAMES: frozenset[str] = frozenset(
 _GET_INVOICES_REQUIRED: frozenset[str] = frozenset(["marketplace_id"])
 
 _GET_INVOICE = OperationSpec(
-    api="invoices_api_model_2024_06_19",
+    api="invoices_2024_06_19",
     operation_id="getInvoice",
     method="GET",
     path="/tax/invoices/2024-06-19/invoices/{invoiceId}",
@@ -413,7 +413,7 @@ class GetInvoiceParams(TypedDict):
     """The Warehouse code included in the invoice issued on behalf of the vendor. Check the warehouse code under your WarehouseSettings in VendorCentral."""
 
 
-class InvoicesApiModelClient:
+class InvoicesClient:
     """Client of the The Selling Partner API for Invoices., version 2024-06-19.
 
     Use the Selling Partner API for Invoices to retrieve and manage invoice-related operations, which can help selling partners manage their bookkeeping
