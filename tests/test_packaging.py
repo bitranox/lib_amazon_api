@@ -42,6 +42,10 @@ REQUIRED_TOP_LEVEL = frozenset({"PKG-INFO", "pyproject.toml", "src", "tests"})
 # named in the repository; the others are hidden locally through .git/info/exclude.
 DECOY_FILES = ("handover.md", "OPEN-WORK.md", "EXECUTION-USER-REVIEW.md", "reset_git_history.sh", ".private/notes.txt")
 
+# Development-only trees: the vendored Amazon models and the generator that reads them. They are
+# copied into the build tree for real, so a wheel or sdist that picked them up would show it.
+DEV_ONLY_TREES = ("spec", "scripts")
+
 REQUIRED_WHEEL_DATA = (f"{PACKAGE}/py.typed",)
 
 
@@ -51,7 +55,7 @@ def _copy_tree_with_decoys(destination: Path) -> Path:
     root.mkdir()
     for name in ("pyproject.toml", "README.md", "LICENSE", "CHANGELOG.md", ".gitignore"):
         shutil.copy2(PROJECT_ROOT / name, root / name)
-    for name in ("src", "docs", "tests"):
+    for name in ("src", "docs", "tests", *DEV_ONLY_TREES):
         shutil.copytree(PROJECT_ROOT / name, root / name, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
     for decoy in DECOY_FILES:
         path = root / decoy
@@ -125,3 +129,19 @@ def test_the_wheel_carries_the_package_data_the_runtime_loads(wheel_members: lis
     missing = [name for name in REQUIRED_WHEEL_DATA if name not in wheel_members]
 
     assert not missing, f"the wheel lacks package data: {missing}"
+
+
+@pytest.mark.os_agnostic
+def test_the_wheel_carries_only_the_package_and_its_metadata(wheel_members: list[str]) -> None:
+    top_level = {member.split("/", 1)[0] for member in wheel_members}
+    foreign = sorted(name for name in top_level if name != PACKAGE and not name.endswith(".dist-info"))
+
+    assert PACKAGE in top_level
+    assert not foreign, f"the wheel ships entries outside the package: {foreign}"
+
+
+@pytest.mark.os_agnostic
+def test_the_sdist_leaves_out_the_development_only_trees(sdist_members: list[str]) -> None:
+    leaked = sorted({member.split("/", 1)[0] for member in sdist_members} & set(DEV_ONLY_TREES))
+
+    assert not leaked, f"the sdist ships development-only trees: {leaked}"

@@ -152,6 +152,7 @@ convention = "google"
 typeCheckingMode = "strict"
 extraPaths = [
   "src",
+  "scripts",
 ]
 exclude = [
   "scripts/menu.py",
@@ -161,7 +162,8 @@ exclude = [
 [tool.pytest.ini_options]
 addopts = ["--doctest-modules"]
 doctest_optionflags = ["ELLIPSIS", "NORMALIZE_WHITESPACE"]
-pythonpath = ["src"]
+# scripts/ holds the dev-only generator and spec sync; tests import them as top-level modules.
+pythonpath = ["src", "scripts"]
 markers = [
   "os_agnostic: test runs on every supported operating system",
   "os_windows: test exercises Windows-only behavior",
