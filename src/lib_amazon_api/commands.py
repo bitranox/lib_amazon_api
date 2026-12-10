@@ -25,7 +25,7 @@ from typing_extensions import Format, NotRequired, Unpack, evaluate_forward_ref,
 from . import apis
 from .apis._runtime import ParameterValueError
 from .apis.catalog_items_2022_04_01 import CatalogItems20220401Client
-from .apis.catalog_items_2022_04_01.models import SearchCatalogItemsIdentifiersType, SearchCatalogItemsIncludedData
+from .apis.catalog_items_2022_04_01.models import Item, SearchCatalogItemsIdentifiersType, SearchCatalogItemsIncludedData
 from .apis.listings_items_2021_08_01 import ListingsItems20210801Client
 from .apis.listings_items_2021_08_01.models import GetListingsItemIncludedData
 from .apis.sellers_v1 import SellersClient
@@ -112,13 +112,15 @@ class ListingAsin:
 
 @dataclass(frozen=True, slots=True)
 class CatalogMatch:
-    """One catalog item found by an identifier.
+    """One catalog item found by an identifier in one marketplace.
 
     Attributes:
+        marketplace_id: The marketplace it was found in.
         asin: The item's ASIN.
-        item_name: Its name in the first marketplace that names it.
+        item_name: Its name in that marketplace, else in the first marketplace that names it.
     """
 
+    marketplace_id: str
     asin: str | None
     item_name: str | None
 
@@ -180,33 +182,42 @@ def asins_for_sku(transport: OperationTransport, *, seller_id: str, sku: str, ma
     return tuple(ListingAsin(marketplace_id=summary.marketplace_id, asin=summary.asin, item_name=summary.item_name) for summary in item.summaries or [])
 
 
+def _item_name(item: Item, marketplace_id: str) -> str | None:
+    summaries = [summary for summary in item.summaries or [] if summary.item_name]
+    own = [summary.item_name for summary in summaries if summary.marketplace_id == marketplace_id]
+    return own[0] if own else summaries[0].item_name if summaries else None
+
+
 def catalog_search(
     transport: OperationTransport, *, identifier: str, identifier_type: SearchCatalogItemsIdentifiersType, marketplace_ids: Sequence[str]
 ) -> tuple[CatalogMatch, ...]:
     """Ask Catalog Items ``searchCatalogItems`` for the items carrying one identifier (an EAN, a UPC ...).
 
+    The operation takes one marketplace per call (``marketplaceIds`` has ``maxItems: 1`` in
+    Amazon's model), so each marketplace is searched on its own and the matches are merged.
+
     Args:
         transport: The transport.
         identifier: The identifier's value.
         identifier_type: Which kind of identifier it is.
-        marketplace_ids: The marketplaces to search.
+        marketplace_ids: The marketplaces to search, each once.
 
     Returns:
-        Every item in the first page of the answer.
+        Every item in the first page of each marketplace's answer, in the order of ``marketplace_ids``.
 
     Raises:
-        lib_amazon_api.domain.errors.AmazonApiError: The call failed.
+        lib_amazon_api.domain.errors.AmazonApiError: A call failed.
     """
-    results = CatalogItems20220401Client(transport).search_catalog_items(
-        identifiers=[identifier],
-        identifiers_type=identifier_type,
-        marketplace_ids=list(marketplace_ids),
-        included_data=[SearchCatalogItemsIncludedData.SUMMARIES],
-    )
+    client = CatalogItems20220401Client(transport)
     matches: list[CatalogMatch] = []
-    for item in results.items or []:
-        names = [summary.item_name for summary in item.summaries or [] if summary.item_name]
-        matches.append(CatalogMatch(asin=item.asin, item_name=names[0] if names else None))
+    for marketplace_id in dict.fromkeys(marketplace_ids):
+        results = client.search_catalog_items(
+            identifiers=[identifier],
+            identifiers_type=identifier_type,
+            marketplace_ids=[marketplace_id],
+            included_data=[SearchCatalogItemsIncludedData.SUMMARIES],
+        )
+        matches.extend(CatalogMatch(marketplace_id=marketplace_id, asin=item.asin, item_name=_item_name(item, marketplace_id)) for item in results.items or [])
     return tuple(matches)
 
 

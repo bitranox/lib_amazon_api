@@ -347,7 +347,7 @@ def cli_asin_for_sku(ctx: click.Context, *, sku: str, marketplaces: tuple[str, .
 @_json_option
 @click.pass_context
 def cli_catalog_search(ctx: click.Context, *, identifier: str, identifier_type: str, marketplaces: tuple[str, ...], as_json: bool) -> None:
-    """Find catalog items by an identifier such as an EAN (Catalog Items searchCatalogItems).
+    """Find catalog items by an identifier such as an EAN (Catalog Items searchCatalogItems), one call per marketplace.
 
     Exit 0 when an item is found, 1 when none is, 2 on an error.
     """
@@ -366,7 +366,7 @@ def cli_catalog_search(ctx: click.Context, *, identifier: str, identifier_type: 
         if not matches:
             click.echo(f"no catalog item with {identifier_type} {identifier}")
         for match in matches:
-            click.echo(f"{match.asin or '-'}  {match.item_name or ''}".rstrip())
+            click.echo(f"{match.marketplace_id}  {match.asin or '-'}  {match.item_name or ''}".rstrip())
 
     _finish(ctx, _Outcome(data=[asdict(match) for match in matches], answer_is_yes=bool(matches), human=human), as_json=as_json)
 

@@ -291,8 +291,35 @@ def test_catalog_search_finds_an_item_by_ean(sp: FakeServer, capsys: pytest.Capt
     code, out, _ = _run(sp, ["catalog-search", "--identifier", "4006381333931"], capsys)
 
     (request,) = _calls(sp)
-    assert (code, out) == (EXIT_YES, "B000TEST01  Test item\n")
+    assert (code, out) == (EXIT_YES, "A1PA6795UKMFR9  B000TEST01  Test item\n")
     assert {("identifiers", "4006381333931"), ("identifiersType", "EAN"), ("marketplaceIds", "A1PA6795UKMFR9")} <= set(request.query)
+
+
+class _SearchPerMarketplace(SpApi):
+    """Answers searchCatalogItems with a different item in each marketplace, and refuses two at once."""
+
+    def __call__(self, request: Recorded) -> Reply:
+        if request.path != "/catalog/2022-04-01/items":
+            return super().__call__(request)
+        marketplace = dict(request.query)["marketplaceIds"]
+        asin = {"A1PA6795UKMFR9": "B000TEST01", "A13V1IB3VIYZZH": "B000TEST02"}.get(marketplace)
+        if asin is None:
+            return Reply(status=400, body=b'{"errors": [{"code": "InvalidInput", "message": "one marketplace only"}]}')
+        summaries = [{"marketplaceId": "ATVPDKIKX0DER", "itemName": "US name"}, {"marketplaceId": marketplace, "itemName": f"Item {asin}"}]
+        return _json({"numberOfResults": 1, "items": [{"asin": asin, "summaries": summaries}]})
+
+
+@pytest.mark.os_agnostic
+def test_catalog_search_asks_each_marketplace_on_its_own_and_merges_the_matches(capsys: pytest.CaptureFixture[str]) -> None:
+    with running_server(_SearchPerMarketplace({})) as sp:
+        code, out, _ = _run(sp, ["catalog-search", "-i", "4006381333931", "--json"], capsys, marketplace_ids=["DE", "FR"])
+
+        assert [dict(request.query)["marketplaceIds"] for request in _calls(sp)] == ["A1PA6795UKMFR9", "A13V1IB3VIYZZH"]
+    assert code == EXIT_YES
+    assert json.loads(out)["data"] == [
+        {"marketplace_id": "A1PA6795UKMFR9", "asin": "B000TEST01", "item_name": "Item B000TEST01"},
+        {"marketplace_id": "A13V1IB3VIYZZH", "asin": "B000TEST02", "item_name": "Item B000TEST02"},
+    ]
 
 
 @pytest.mark.os_agnostic
