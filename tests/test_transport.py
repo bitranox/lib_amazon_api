@@ -254,10 +254,14 @@ def test_the_deadline_bounds_a_peer_that_never_finishes(lwa: FakeServer, clock: 
 @pytest.mark.os_agnostic
 def test_a_silent_token_endpoint_is_bounded_too(clock: FakeClock) -> None:
     with running_server([Silent()]) as lwa, running_server([]) as sp:
+        # Built before the stopwatch starts: a process's first httpx2 client loads the trust
+        # store (0.66 s on an idle Windows host), which is setup, not the call the deadline bounds.
+        catalog = _catalog(sp, lwa, clock)
         start = time.perf_counter()
         with pytest.raises(RequestTimeoutError, match="lwa-token"):
-            _catalog(sp, lwa, clock).get_catalog_item(asin="A", marketplace_ids=["X"])
-        assert time.perf_counter() - start < DEADLINE + DEADLINE_SLACK
+            catalog.get_catalog_item(asin="A", marketplace_ids=["X"])
+        elapsed = time.perf_counter() - start
+        assert DEADLINE <= elapsed < DEADLINE + DEADLINE_SLACK
 
 
 @pytest.mark.os_agnostic
