@@ -23,6 +23,7 @@ if TYPE_CHECKING:
 __all__ = [
     "FakeClock",
     "FakeServer",
+    "Hangup",
     "Recorded",
     "Reply",
     "Silent",
@@ -46,6 +47,11 @@ class Silent:
 
 
 @dataclass(frozen=True)
+class Hangup:
+    """Read the request and close the connection without answering (a dropped pooled connection)."""
+
+
+@dataclass(frozen=True)
 class Trickle:
     """Answer 200 and then send the body one byte every ``interval`` seconds."""
 
@@ -53,7 +59,7 @@ class Trickle:
     length: int = 200
 
 
-Behaviour = Reply | Silent | Trickle
+Behaviour = Reply | Silent | Trickle | Hangup
 Script = Sequence[Behaviour] | Callable[["Recorded"], Behaviour]
 
 
@@ -130,6 +136,8 @@ class _Handler(BaseHTTPRequestHandler):
         behaviour = self.fake.next_behaviour(self._record())
         if isinstance(behaviour, Silent):
             self.fake.stopping.wait(30)
+        elif isinstance(behaviour, Hangup):
+            self.close_connection = True
         elif isinstance(behaviour, Trickle):
             self._trickle(behaviour)
         else:

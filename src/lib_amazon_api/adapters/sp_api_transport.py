@@ -11,9 +11,10 @@ generated clients call. One call goes:
 4. a 2xx answer is returned; a ``x-amzn-RateLimit-Limit`` header on it adjusts the bucket;
 5. a 401 or 403 drops the token (and the operation's Restricted Data Token) and is tried once more with a new one;
    a second refusal keeps that fresh token and raises :class:`~lib_amazon_api.domain.errors.AuthenticationError`;
-6. a 429 empties the bucket and is retried with backoff; a 5xx is retried the same way, but
-   only for an idempotent method (Amazon sends neither ``Retry-After`` nor a rate header with a
-   429, sp-api-facts.md section 4);
+6. a 429 empties the bucket and is retried with backoff; a 5xx, and a connection that failed
+   before an answer arrived (:class:`~lib_amazon_api.domain.errors.NetworkError`), are retried
+   the same way, but only for an idempotent method (Amazon sends neither ``Retry-After`` nor a
+   rate header with a 429, sp-api-facts.md section 4);
 7. anything else raises :class:`~lib_amazon_api.domain.errors.ApiError` with Amazon's errors.
 
 The backoff before retry ``n`` (1-based) is "equal jitter": half of
@@ -28,7 +29,7 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 from ..application.operations import HttpRequest
-from ..domain.errors import ApiError, ApiErrorDetail, AuthenticationError, SandboxOnlyOperationError, ThrottledError
+from ..domain.errors import ApiError, ApiErrorDetail, AuthenticationError, NetworkError, SandboxOnlyOperationError, ThrottledError
 from .wire import SpApiErrorBody, parse_or_none
 
 if TYPE_CHECKING:
@@ -223,14 +224,22 @@ class SpApiTransport:
             ThrottledError: Still throttled after every retry.
             ApiError: Any other error status.
             lib_amazon_api.domain.errors.RequestTimeoutError: No answer within the deadline.
-            lib_amazon_api.domain.errors.NetworkError: The connection failed.
+            NetworkError: The connection failed (for an idempotent method: on every attempt).
             SandboxOnlyOperationError: The operation is sandbox-only and this transport is not.
         """
         if request.spec.sandbox_only and not self._sandbox:
             raise SandboxOnlyOperationError(operation=request.spec.operation_id)
         attempts = _Attempts()
         while True:
-            response = self._send_once(request)
+            try:
+                response = self._send_once(request)
+            except NetworkError:
+                # A dropped or refused connection carried no answer, so an idempotent call is
+                # safe to send again; a timeout (RequestTimeoutError) is not: it spent the budget.
+                attempts.sent += 1
+                if request.spec.idempotent and self._backoff(attempts):
+                    continue
+                raise
             attempts.sent += 1
             if response.status in _HTTP_SUCCESS_RANGE:
                 return response

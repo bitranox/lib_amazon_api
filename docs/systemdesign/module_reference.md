@@ -67,7 +67,8 @@ A second contract keeps the template's `behaviors` module below `cli`.
 2. `SpApiTransport.call` waits for the rate limiter, takes the access token (or the Restricted
    Data Token for a restricted operation), and sends through the `HttpSender` under a hard deadline.
 3. A 2xx answer goes back to the method, which decodes it into the generated response model; a
-   401/403 renews the token once; a 429 (and a 5xx for an idempotent method) is retried with backoff;
+   401/403 renews the token once; a 429 (and, for an idempotent method, a 5xx or a connection that
+   failed before an answer arrived) is retried with backoff;
    anything else raises a typed error.
 
 **Dependencies:**

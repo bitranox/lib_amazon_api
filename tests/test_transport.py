@@ -16,7 +16,7 @@ import warnings
 from typing import TYPE_CHECKING, Any
 
 import pytest
-from sp_api_fakes import FakeClock, FakeServer, Recorded, Reply, Silent, Trickle, running_server
+from sp_api_fakes import FakeClock, FakeServer, Hangup, Recorded, Reply, Silent, Trickle, running_server
 
 from lib_amazon_api.adapters.rate_limiter import CallerIdentity, RateLimiter
 from lib_amazon_api.apis._runtime import UnexpectedResponseError
@@ -355,6 +355,29 @@ def test_a_server_error_on_get_is_retried(lwa: FakeServer, clock: FakeClock) -> 
         _catalog(sp, lwa, clock).get_catalog_item(asin="A", marketplace_ids=["X"])
 
         assert len(sp.requests) == 2
+
+
+@pytest.mark.os_agnostic
+def test_a_connection_closed_without_an_answer_is_retried_for_get(lwa: FakeServer, clock: FakeClock) -> None:
+    with running_server([Hangup(), _ok()]) as sp:
+        try:
+            item = _catalog(sp, lwa, clock).get_catalog_item(asin="A", marketplace_ids=["X"])
+        except NetworkError as exc:
+            pytest.fail(f"the dropped connection was not retried: {exc}")
+
+        assert len(sp.requests) == 2
+    assert item.asin == "B000TEST01"
+    assert clock.sleeps == [0.5]
+
+
+@pytest.mark.os_agnostic
+def test_a_connection_closed_without_an_answer_is_not_retried_for_post(lwa: FakeServer, clock: FakeClock) -> None:
+    request = OperationRequest(spec=SPEC_POST, path="/things", body=b"{}")
+    with running_server([Hangup(), _ok()]) as sp:
+        with pytest.raises(NetworkError, match="createThing failed before an answer arrived"):
+            _transport(sp, lwa, clock).call(request)
+
+        assert len(sp.requests) == 1
 
 
 @pytest.mark.os_agnostic

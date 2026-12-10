@@ -24,7 +24,8 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
 - The SP-API transport (`lib_amazon_api.composition.create_transport`): Login with Amazon access
   tokens for a refresh token or a grantless scope, kept in a file cache several processes share;
   client-side rate limits per caller and operation, from the models plus Amazon's rate-limit pages;
-  retries of a 429, and of a 5xx for an idempotent method, with jittered exponential backoff; a hard
+  retries of a 429, and of a 5xx or a connection that failed before an answer arrived for an
+  idempotent method, with jittered exponential backoff; a hard
   deadline per exchange; typed errors (`AuthenticationError`, `ApiError`, `ThrottledError`,
   `RequestTimeoutError`, `NetworkError`, `SandboxOnlyOperationError`); the sandbox hosts.
   `close()` (or a `with` block) releases its connections.
