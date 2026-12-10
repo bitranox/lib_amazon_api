@@ -15,6 +15,7 @@ import copy
 import datetime as dt
 import re
 import sys
+from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 import pytest
@@ -24,7 +25,6 @@ from pydantic import ValidationError
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
-    from pathlib import Path
     from types import ModuleType
 
 RELATIVE = "quirks-api-model/quirksApi_2024-02-01.json"
@@ -78,6 +78,18 @@ FIXTURE: dict[str, Any] = {
         f"{_ROOT}/archive": {
             "post": {"operationId": "archiveThing", "responses": {"204": {"description": "done", "schema": {"$ref": "#/definitions/ErrorList"}}, **_ERRORS}},
         },
+        f"{_ROOT}/blobs/{{blobId}}": {
+            "parameters": [
+                {"name": "blobId", "in": "path", "required": True, "type": "string"},
+                {"name": "mode", "in": "query", "type": "string"},
+            ],
+            "get": {
+                "operationId": "getBlob",
+                "x-amzn-api-sandbox-only": True,
+                "parameters": [{"$ref": "#/parameters/MarketplaceId"}, {"name": "mode", "in": "query", "type": "integer"}],
+                "responses": {"200": {"description": "found", "schema": {"$ref": "#/definitions/Blob"}}, **_ERRORS},
+            },
+        },
         f"{_ROOT}/contexts": {
             "get": {
                 "operationId": "getContext",
@@ -85,7 +97,13 @@ FIXTURE: dict[str, Any] = {
             },
         },
     },
+    "parameters": {"MarketplaceId": {"name": "marketplaceId", "in": "query", "required": True, "type": "string"}},
+    "responses": {},
     "definitions": {
+        "Blob": {
+            "type": "object",
+            "properties": {"content": {"type": "string", "format": "byte"}, "kind": {"enum": ["RAW", "ZIP"]}},
+        },
         "UploadDestination": {"type": "object", "properties": {"uploadDestinationId": {"type": "string"}}},
         "CreateOrderRequest": {"type": "object", "required": ["sku"], "properties": {"sku": {"type": "string"}}},
         "CreatedOrder": {
@@ -178,6 +196,39 @@ def test_several_2xx_answers_decode_by_status(generated: ModuleType, status: int
 
     assert type(result) is getattr(models, kind)
     assert result.model_dump(mode="json", exclude_none=True) == body
+
+
+@pytest.mark.os_agnostic
+def test_path_item_and_file_level_parameters_reach_the_call_and_the_operation_s_own_wins(generated: ModuleType) -> None:
+    transport = RecordingTransport([answer(200, {"content": "AAEC", "kind": "ZIP"})])
+
+    blob = _client(generated, transport).get_blob(blob_id="b 1", marketplace_id="M1", mode=2)
+
+    sent = transport.requests[0]
+    assert (sent.path, sent.query) == (f"{_ROOT}/blobs/b%201", (("marketplaceId", "M1"), ("mode", "2")))
+    assert sent.spec.sandbox_only is True
+    assert (blob.content, blob.kind) == ("AAEC", "ZIP")
+
+
+@pytest.mark.os_agnostic
+def test_the_operation_s_parameter_type_replaces_the_path_item_s(generated: ModuleType) -> None:
+    client_module = sys.modules[f"{generated.__name__}.client"]
+
+    source = Path(client_module.__file__).read_text(encoding="utf-8")
+    params_class = source.split("class GetBlobParams(TypedDict):", 1)[1].split("\nclass ", 1)[0]
+
+    assert [line.strip() for line in params_class.splitlines() if ": " in line] == ["blob_id: str", "marketplace_id: str", "mode: NotRequired[int]"]
+
+
+@pytest.mark.os_agnostic
+def test_a_byte_string_stays_text_and_an_enum_without_a_type_is_a_string_enum(generated: ModuleType) -> None:
+    models = _models(generated)
+
+    blob = models.Blob.model_validate({"content": "AAEC", "kind": "TAR"})
+
+    assert blob.content == "AAEC"
+    assert [member.value for member in models.BlobKind] == ["RAW", "ZIP"]
+    assert blob.kind == "TAR"
 
 
 @pytest.mark.os_agnostic

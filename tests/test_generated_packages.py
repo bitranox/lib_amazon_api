@@ -9,6 +9,8 @@ from pathlib import Path
 import pytest
 from generate import GENERATED_FILES, main
 
+from lib_amazon_api.apis.data_kiosk_2023_11_15.models import CreateQuerySpecification
+
 ROOT = Path(__file__).resolve().parent.parent
 APIS = ROOT / "src" / "lib_amazon_api" / "apis"
 _SOURCE_LINE = "# Read from spec/models/"
@@ -55,3 +57,10 @@ def test_importing_the_library_imports_no_generated_package() -> None:
     assert before == ""
     assert name == "OrdersClient"
     assert after.split(",") == ["lib_amazon_api.apis.orders_v0", "lib_amazon_api.apis.orders_v0.client", "lib_amazon_api.apis.orders_v0.models"]
+
+
+@pytest.mark.os_agnostic
+def test_a_data_kiosk_query_is_sent_as_the_graphql_text_it_is_given() -> None:
+    text = 'query { analytics_salesAndTraffic_2023_11_15 { salesAndTrafficByDate(startDate: "2024-01-01") { date } } }'
+
+    assert CreateQuerySpecification(query=text).model_dump(by_alias=True, exclude_none=True) == {"query": text}
