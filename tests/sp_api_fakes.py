@@ -8,8 +8,10 @@ recorded.
 
 from __future__ import annotations
 
+import gc
 import threading
 import urllib.parse
+import warnings
 from collections.abc import Callable, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass, field
@@ -29,6 +31,7 @@ __all__ = [
     "Silent",
     "Trickle",
     "running_server",
+    "unclosed_sockets",
 ]
 
 
@@ -210,3 +213,13 @@ class FakeClock:
     def advance(self, seconds: float) -> None:
         """Move the clock without recording a sleep."""
         self.elapsed += seconds
+
+
+def unclosed_sockets(use: Callable[[], None]) -> list[str]:
+    """Run ``use``, collect garbage, and return the unclosed-socket warnings it left."""
+    gc.collect()  # what earlier tests in this process left behind is not this test's
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always", ResourceWarning)
+        use()
+        gc.collect()
+    return [str(warning.message) for warning in caught if issubclass(warning.category, ResourceWarning)]

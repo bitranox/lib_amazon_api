@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 import pytest
-from sp_api_fakes import FakeClock, FakeServer, Recorded, Reply, running_server
+from sp_api_fakes import FakeClock, FakeServer, Recorded, Reply, running_server, unclosed_sockets
 
 from lib_amazon_api.adapters.rate_limiter import RateLimiter
 from lib_amazon_api.apis.feeds_2021_06_30 import FeedsClient
@@ -27,7 +27,7 @@ from lib_amazon_api.apis.reports_2021_06_30 import ReportsClient
 from lib_amazon_api.composition import TransportOverrides, create_document_transfer, create_transport
 from lib_amazon_api.config import AmazonSettings
 from lib_amazon_api.documents import FeedDocuments, ReportDocuments, gunzip_chunks
-from lib_amazon_api.domain import DocumentError
+from lib_amazon_api.domain import AmazonApiError, DocumentError
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Iterator
@@ -277,6 +277,27 @@ def test_a_refused_upload_is_a_document_error() -> None:
 def test_a_document_url_to_another_host_in_clear_text_is_refused() -> None:
     with running_server(SpApi("http://192.0.2.1:9")) as sp, pytest.raises(DocumentError, match="must be an https URL"):
         list(_reports(sp).chunks("amzn1.spdoc.1.4.eu.DOC"))
+
+
+@pytest.mark.os_agnostic
+def test_a_feed_upload_url_to_another_host_in_clear_text_is_refused_before_connecting() -> None:
+    with running_server(SpApi("http://192.0.2.1:9")) as sp, pytest.raises(AmazonApiError) as refused:
+        _feeds(sp).upload(b"sku\tprice\n", content_type="text/tab-separated-values; charset=UTF-8")
+
+    assert (type(refused.value), str(refused.value)) == (DocumentError, "a document URL must be an https URL (http only for a loopback host)")
+
+
+@pytest.mark.os_agnostic
+def test_closing_the_document_transfer_releases_its_connections(storage: FakeServer) -> None:
+    def use() -> None:
+        clock = FakeClock()
+        with running_server(SpApi(storage.url)) as sp:
+            overrides = TransportOverrides(endpoint=sp.url, lwa_url=sp.url + "/auth/o2/token", clock=clock, limiter=RateLimiter(clock=clock))
+            with create_transport(SETTINGS, overrides=overrides) as transport, create_document_transfer(SETTINGS) as transfer:
+                content = b"".join(ReportDocuments(reports=ReportsClient(transport), transfer=transfer).chunks("amzn1.spdoc.1.4.eu.DOC"))
+                assert content == TAB_REPORT
+
+    assert unclosed_sockets(use) == []
 
 
 @pytest.mark.os_agnostic

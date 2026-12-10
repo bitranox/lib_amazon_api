@@ -7,16 +7,14 @@ handed in, through the overrides the composition offers for that.
 
 from __future__ import annotations
 
-import gc
 import json
 import socket
 import time
 import urllib.parse
-import warnings
 from typing import TYPE_CHECKING, Any
 
 import pytest
-from sp_api_fakes import FakeClock, FakeServer, Hangup, Recorded, Reply, Silent, Trickle, running_server
+from sp_api_fakes import FakeClock, FakeServer, Hangup, Recorded, Reply, Silent, Trickle, running_server, unclosed_sockets
 
 from lib_amazon_api.adapters.rate_limiter import CallerIdentity, RateLimiter
 from lib_amazon_api.apis._runtime import UnexpectedResponseError
@@ -37,7 +35,7 @@ from lib_amazon_api.domain import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterator
+    from collections.abc import Iterator
     from pathlib import Path
 
     from lib_amazon_api.adapters.sp_api_transport import SpApiTransport
@@ -287,23 +285,13 @@ def test_a_silent_token_endpoint_is_bounded_too(clock: FakeClock) -> None:
         assert DEADLINE <= elapsed < DEADLINE + DEADLINE_SLACK
 
 
-def _unclosed_sockets(use: Callable[[], None]) -> list[str]:
-    """Run ``use``, collect garbage, and return the unclosed-socket warnings it left."""
-    gc.collect()  # what earlier tests in this process left behind is not this test's
-    with warnings.catch_warnings(record=True) as caught:
-        warnings.simplefilter("always", ResourceWarning)
-        use()
-        gc.collect()
-    return [str(warning.message) for warning in caught if issubclass(warning.category, ResourceWarning)]
-
-
 @pytest.mark.os_agnostic
 def test_closing_the_transport_releases_the_api_and_the_token_connections(lwa: FakeServer, clock: FakeClock) -> None:
     def use() -> None:
         with running_server([_ok()]) as sp, _transport(sp, lwa, clock) as transport:
             CatalogItems20220401Client(transport).get_catalog_item(asin="A", marketplace_ids=["X"])
 
-    assert _unclosed_sockets(use) == []
+    assert unclosed_sockets(use) == []
 
 
 @pytest.mark.os_agnostic
