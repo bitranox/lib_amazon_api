@@ -22,6 +22,9 @@ with :class:`RequestBuilder` and decode the answer with :func:`decode_model` or
 from __future__ import annotations
 
 import urllib.parse
+import warnings
+from contextlib import contextmanager
+from contextvars import ContextVar
 from datetime import date, datetime
 from enum import Enum
 from types import MappingProxyType
@@ -34,7 +37,7 @@ from ..application.operations import OperationRequest, OperationSpec, RawRespons
 from ..domain.errors import AmazonApiError, ParameterValueError
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable, Mapping, Sequence
+    from collections.abc import Generator, Iterable, Mapping, Sequence
 
 __all__ = [
     "OpenEnum",
@@ -47,6 +50,8 @@ __all__ = [
     "decode_adapter",
     "decode_model",
     "encode_scalar",
+    "pager_warned",
+    "warn_deprecated",
 ]
 
 _E = TypeVar("_E", bound=Enum)
@@ -200,6 +205,45 @@ def _check_request_body(value: object) -> None:
     elif isinstance(value, dict):
         for item in cast("Mapping[object, object]", value).values():
             _check_request_body(item)
+
+
+# Set while a pager calls its deprecated operation: the pager has warned its own caller already.
+_PAGER_WARNED: ContextVar[bool] = ContextVar("lib_amazon_api_pager_warned", default=False)
+
+
+def warn_deprecated(operation_id: str) -> None:
+    """Warn the caller of a generated method or pager that ``operation_id`` is deprecated in the model.
+
+    The warning points at the line that called the method, or that advanced the pager, so Python's
+    default filters show it in a script's own code. A method called by a pager stays quiet: the
+    pager warned at its first step.
+
+    Args:
+        operation_id: Amazon's operation id.
+
+    Examples:
+        >>> import warnings
+        >>> with warnings.catch_warnings(record=True) as caught:
+        ...     warnings.simplefilter("always")
+        ...     warn_deprecated("getOrders")
+        ...     with pager_warned():
+        ...         warn_deprecated("getOrders")
+        >>> [str(item.message) for item in caught]
+        ['getOrders is deprecated in the model']
+    """
+    if not _PAGER_WARNED.get():
+        # 1 is this line, 2 the generated method (or pager), 3 the code that called it.
+        warnings.warn(f"{operation_id} is deprecated in the model", DeprecationWarning, stacklevel=3)
+
+
+@contextmanager
+def pager_warned() -> Generator[None]:
+    """Keep :func:`warn_deprecated` quiet in this context: a pager runs its operation inside it."""
+    token = _PAGER_WARNED.set(True)
+    try:
+        yield
+    finally:
+        _PAGER_WARNED.reset(token)
 
 
 class RequestBuilder:

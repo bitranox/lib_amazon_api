@@ -15,6 +15,7 @@ import pkgutil
 import re
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
+from decimal import Decimal
 from functools import lru_cache
 from typing import TYPE_CHECKING, Any, ForwardRef, NamedTuple, NotRequired, TypeVar, cast, get_args, get_origin
 
@@ -59,6 +60,9 @@ _T = TypeVar("_T")
 _HTTP_NOT_FOUND = 404
 _API_NAME = re.compile(r"[a-z][a-z0-9_]*")
 _UNPACKED_PARAMS = re.compile(r"Unpack\[(\w+)\]")
+# A number given as text must be written the way JSON writes one: pydantic's lax mode would also
+# read "1_0" as 10 and "+5" or "007" as numbers, turning a typo into a different value.
+_JSON_NUMBER = re.compile(r"-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][-+]?[0-9]+)?")
 # The names generated clients import only for type checking; their parameter annotations need
 # them to resolve at run time.
 _ANNOTATION_NAMES: dict[str, object] = {
@@ -393,21 +397,32 @@ def _attempt(convert: Callable[[], object]) -> object:
         return _NOT_CONVERTED
 
 
+def _numbers_written_plainly(value: object, texts: Sequence[str]) -> bool:
+    """Whether every number in ``value`` (a value, or a list read from ``texts`` one by one) was written as JSON writes one."""
+    values: Sequence[object] = cast("list[object]", value) if isinstance(value, list) else [value]
+    numbers = ((item, text) for item, text in zip(values, texts, strict=False) if isinstance(item, (int, float, Decimal)) and not isinstance(item, bool))
+    return all(_JSON_NUMBER.fullmatch(text) for _, text in numbers)
+
+
 def _converted(name: str, text: str, wanted: Any) -> object:
     """Turn ``text`` into a value of type ``wanted``: as JSON, as plain text, or comma-separated.
 
     A date and time without a timezone is refused here: it names no instant, so it cannot be sent.
+    A number read from plain text must be written as JSON writes one (``10``, ``-2.5``, ``1e3``).
     """
     adapter: TypeAdapter[Any] = TypeAdapter(wanted)
-    attempts: list[Callable[[], object]] = [
-        lambda: adapter.validate_json(text),
-        lambda: adapter.validate_python(text),
-        lambda: adapter.validate_python([part.strip() for part in text.split(",") if part.strip()]),
+    parts = [part.strip() for part in text.split(",") if part.strip()]
+    attempts: list[tuple[Callable[[], object], Sequence[str] | None]] = [
+        (lambda: adapter.validate_json(text), None),
+        (lambda: adapter.validate_python(text), [text]),
+        (lambda: adapter.validate_python(parts), parts),
     ]
-    for attempt in attempts:
+    for attempt, texts in attempts:
         value = _attempt(attempt)
         if isinstance(value, datetime.datetime) and value.tzinfo is None:
             raise CommandError(f"parameter {name!r}: {text!r} has no timezone; add one, for example 2024-01-01T00:00:00Z")
+        if value is not _NOT_CONVERTED and texts is not None and not _numbers_written_plainly(value, texts):
+            raise CommandError(f"parameter {name!r}: {text!r} is not a number as JSON writes one, for example 10 or 2.5")
         if value is not _NOT_CONVERTED:
             return value
     raise CommandError(f"parameter {name!r}: {text!r} is not a valid {getattr(wanted, '__name__', wanted)!s}")

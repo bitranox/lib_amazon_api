@@ -32,6 +32,7 @@ from .operations import OperationsResult, convert_operations
 from .render_client import ClientModule, render_client
 from .render_models import ModelsModule, model_refs, render_models
 from .schema import SchemaConverter
+from .text import escape_docstring
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -345,7 +346,8 @@ def build_file(spec_models: Path, relative: str, *, commit: str) -> GeneratedPac
     class_name = client_class_name(path.stem, version, versioned=versioned)
     client_doc = f"Client of the {title}, version {version}.\n\n{description.strip()}".strip()
     client = ClientModule(header=header, doc=client_doc, api=package, class_name=class_name, operations=tuple(result.operations))
-    init = f'{header}\n"""{title}, version {version}: the client and its models."""\n\nfrom .client import {class_name}\n\n__all__ = ["{class_name}"]\n'
+    init_doc = f"{escape_docstring(title)}, version {escape_docstring(version)}: the client and its models."
+    init = f'{header}\n"""{init_doc}"""\n\nfrom .client import {class_name}\n\n__all__ = ["{class_name}"]\n'
     modules = {"__init__.py": init, "models.py": render_models(models), "client.py": render_client(client)}
     return GeneratedPackage(package=package, modules=modules, report=_report(relative, package, converter, result, document))
 

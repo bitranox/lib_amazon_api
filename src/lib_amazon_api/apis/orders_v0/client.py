@@ -12,12 +12,11 @@ for the last two years (orders older than this don't show up in the response).
 
 from __future__ import annotations
 
-import warnings as _warnings
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
 
-from lib_amazon_api.apis._runtime import RequestBuilder, check_params, decode_model
+from lib_amazon_api.apis._runtime import RequestBuilder, check_params, decode_model, pager_warned, warn_deprecated
 from lib_amazon_api.application.operations import OperationSpec
 from lib_amazon_api.domain.rate_limit import RateLimitSpec, RateSource
 
@@ -565,7 +564,7 @@ class OrdersV0Client:
                 comma.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        _warnings.warn("getOrders is deprecated in the model", DeprecationWarning, stacklevel=2)
+        warn_deprecated("getOrders")
         check_params("get_orders", params, allowed=_GET_ORDERS_NAMES, required=_GET_ORDERS_REQUIRED)
         builder = RequestBuilder(_GET_ORDERS)
         builder.query_csv("MarketplaceIds", params["marketplace_ids"])
@@ -610,9 +609,11 @@ class OrdersV0Client:
                 comma.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
+        warn_deprecated("getOrders")
         token: str | None = None
         while True:
-            page = self.get_orders(**params) if token is None else self.get_orders(**params, next_token=token)
+            with pager_warned():
+                page = self.get_orders(**params) if token is None else self.get_orders(**params, next_token=token)
             yield page
             next_token = _next_token_get_orders(page)
             if not next_token or next_token == token:
@@ -650,7 +651,7 @@ class OrdersV0Client:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        _warnings.warn("getOrder is deprecated in the model", DeprecationWarning, stacklevel=2)
+        warn_deprecated("getOrder")
         check_params("get_order", params, allowed=_GET_ORDER_NAMES, required=_GET_ORDER_REQUIRED)
         builder = RequestBuilder(_GET_ORDER)
         builder.path("orderId", params["order_id"])
@@ -688,7 +689,7 @@ class OrdersV0Client:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        _warnings.warn("getOrderBuyerInfo is deprecated in the model", DeprecationWarning, stacklevel=2)
+        warn_deprecated("getOrderBuyerInfo")
         check_params("get_order_buyer_info", params, allowed=_GET_ORDER_BUYER_INFO_NAMES, required=_GET_ORDER_BUYER_INFO_REQUIRED)
         builder = RequestBuilder(_GET_ORDER_BUYER_INFO)
         builder.path("orderId", params["order_id"])
@@ -726,7 +727,7 @@ class OrdersV0Client:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        _warnings.warn("getOrderAddress is deprecated in the model", DeprecationWarning, stacklevel=2)
+        warn_deprecated("getOrderAddress")
         check_params("get_order_address", params, allowed=_GET_ORDER_ADDRESS_NAMES, required=_GET_ORDER_ADDRESS_REQUIRED)
         builder = RequestBuilder(_GET_ORDER_ADDRESS)
         builder.path("orderId", params["order_id"])
@@ -771,7 +772,7 @@ class OrdersV0Client:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        _warnings.warn("getOrderItems is deprecated in the model", DeprecationWarning, stacklevel=2)
+        warn_deprecated("getOrderItems")
         check_params("get_order_items", params, allowed=_GET_ORDER_ITEMS_NAMES, required=_GET_ORDER_ITEMS_REQUIRED)
         builder = RequestBuilder(_GET_ORDER_ITEMS)
         builder.path("orderId", params["order_id"])
@@ -795,9 +796,11 @@ class OrdersV0Client:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
+        warn_deprecated("getOrderItems")
         token: str | None = None
         while True:
-            page = self.get_order_items(**params) if token is None else self.get_order_items(**params, next_token=token)
+            with pager_warned():
+                page = self.get_order_items(**params) if token is None else self.get_order_items(**params, next_token=token)
             yield page
             next_token = _next_token_get_order_items(page)
             if not next_token or next_token == token:
@@ -836,7 +839,7 @@ class OrdersV0Client:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        _warnings.warn("getOrderItemsBuyerInfo is deprecated in the model", DeprecationWarning, stacklevel=2)
+        warn_deprecated("getOrderItemsBuyerInfo")
         check_params("get_order_items_buyer_info", params, allowed=_GET_ORDER_ITEMS_BUYER_INFO_NAMES, required=_GET_ORDER_ITEMS_BUYER_INFO_REQUIRED)
         builder = RequestBuilder(_GET_ORDER_ITEMS_BUYER_INFO)
         builder.path("orderId", params["order_id"])
@@ -860,9 +863,11 @@ class OrdersV0Client:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
+        warn_deprecated("getOrderItemsBuyerInfo")
         token: str | None = None
         while True:
-            page = self.get_order_items_buyer_info(**params) if token is None else self.get_order_items_buyer_info(**params, next_token=token)
+            with pager_warned():
+                page = self.get_order_items_buyer_info(**params) if token is None else self.get_order_items_buyer_info(**params, next_token=token)
             yield page
             next_token = _next_token_get_order_items_buyer_info(page)
             if not next_token or next_token == token:

@@ -12,6 +12,7 @@ import copy
 import json
 import re
 import sys
+import warnings
 from typing import TYPE_CHECKING, Any
 
 import pytest
@@ -19,6 +20,7 @@ from generate import UnhandledConstructError, generate_file
 from generator_harness import RecordingTransport, answer, imported_package, write_fixture
 from pydantic import ValidationError
 
+from lib_amazon_api.apis.orders_v0 import OrdersV0Client
 from lib_amazon_api.domain.rate_limit import RateSource
 
 if TYPE_CHECKING:
@@ -367,3 +369,46 @@ def test_a_non_swagger_2_document_is_refused(tmp_path: Path) -> None:
 
     with pytest.raises(UnhandledConstructError, match=r"Swagger 2\.0"):
         generate_file(spec_models, RELATIVE, commit="0" * 40)
+
+
+def _orders_client(transport: RecordingTransport) -> OrdersV0Client:
+    return OrdersV0Client(transport)
+
+
+def _deprecation_warnings(caught: list[warnings.WarningMessage]) -> list[tuple[str, str]]:
+    return [(str(item.message), item.filename) for item in caught if issubclass(item.category, DeprecationWarning)]
+
+
+@pytest.mark.os_agnostic
+def test_a_deprecated_operation_warns_the_line_that_called_it() -> None:
+    transport = RecordingTransport(answers=[answer(200, {"payload": {"Orders": []}})])
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        _orders_client(transport).get_orders(marketplace_ids=["A1PA6795UKMFR9"])
+
+    assert _deprecation_warnings(caught) == [("getOrders is deprecated in the model", __file__)]
+
+
+@pytest.mark.os_agnostic
+def test_a_deprecated_operation_s_pager_warns_its_caller_once_whatever_the_page_count() -> None:
+    first = answer(200, {"payload": {"Orders": [], "NextToken": "PAGE-2"}})
+    transport = RecordingTransport(answers=[first, answer(200, {"payload": {"Orders": []}})])
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        pages = list(_orders_client(transport).iter_get_orders_pages(marketplace_ids=["A1PA6795UKMFR9"]))
+
+    assert len(pages) == 2
+    assert _deprecation_warnings(caught) == [("getOrders is deprecated in the model", __file__)]
+
+
+@pytest.mark.os_agnostic
+def test_spec_text_in_the_package_docstring_is_escaped(tmp_path: Path) -> None:
+    title = 'Fixture """quoted""" API \\ ' + chr(0x2013) + " " + chr(0xE9)
+    document = _variant(["info", "title"], title)
+
+    # Another file name than the module fixture's, so another package: that one stays imported.
+    with imported_package(tmp_path, "fixture-api-model/titledApi_2024-01-01.json", document) as package:
+        source = (tmp_path / "out" / package.__name__ / "__init__.py").read_text(encoding="utf-8")
+
+        assert (package.__doc__ or "").startswith('Fixture """quoted""" API \\ - ' + chr(0xE9) + ", version 2024-01-01")
+    assert source.isascii()

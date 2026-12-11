@@ -11,6 +11,7 @@ into the token parameter until the answer carries none.
 
 from __future__ import annotations
 
+import json
 import textwrap
 from dataclasses import dataclass, field
 from http import HTTPStatus
@@ -290,8 +291,8 @@ def _render_method(operation: OperationDecl, imports: _Imports) -> list[str]:
     lines = ["", f"    def {operation.method_name}(self, **params: Unpack[{_params_class(operation, pages=False)}]) -> {returns}:"]
     _doc_block(lines, _method_doc(operation), indent="        ")
     if operation.deprecated:
-        imports.needs.add("warnings")
-        lines.append(f'        _warnings.warn("{operation.operation_id} is deprecated in the model", DeprecationWarning, stacklevel=2)')
+        imports.needs.add("warn_deprecated")
+        lines.append(f"        warn_deprecated({json.dumps(operation.operation_id)})")
     constant = _constant(operation)
     lines.append(f"        check_params({operation.method_name!r}, params, allowed={constant}_NAMES, required={constant}_REQUIRED)")
     lines.append(f"        builder = RequestBuilder({constant})")
@@ -301,7 +302,7 @@ def _render_method(operation: OperationDecl, imports: _Imports) -> list[str]:
     return lines
 
 
-def _render_pages_method(operation: OperationDecl, pagination: PaginationDecl, returns: str) -> list[str]:
+def _render_pages_method(operation: OperationDecl, pagination: PaginationDecl, returns: str, imports: _Imports) -> list[str]:
     path = ".".join(pagination.token_wire_path)
     wire_param = next(p.wire_name for p in operation.params if p.py_name == pagination.request_param)
     lines = ["", f"    def iter_{operation.method_name}_pages(self, **params: Unpack[{_params_class(operation, pages=True)}]) -> Iterator[{returns}]:"]
@@ -320,10 +321,16 @@ def _render_pages_method(operation: OperationDecl, pagination: PaginationDecl, r
         f"{_raises_doc(operation)}"
     )
     _doc_block(lines, doc, indent="        ")
+    call = f"page = self.{operation.method_name}(**params) if token is None else self.{operation.method_name}({kept}{pagination.request_param}=token)"
+    if operation.deprecated:
+        # The pager warns its own caller once; the method it calls stays quiet, since its warning
+        # would point into this module, where Python's default filters hide it.
+        imports.needs.add("pager_warned")
+        lines += [f"        warn_deprecated({json.dumps(operation.operation_id)})", "        token: str | None = None", "        while True:"]
+        lines += ["            with pager_warned():", f"                {call}"]
+    else:
+        lines += ["        token: str | None = None", "        while True:", f"            {call}"]
     lines += [
-        "        token: str | None = None",
-        "        while True:",
-        f"            page = self.{operation.method_name}(**params) if token is None else self.{operation.method_name}({kept}{pagination.request_param}=token)",
         "            yield page",
         f"            next_token = _next_token_{operation.method_name}(page)",
         "            if not next_token or next_token == token:",
@@ -363,7 +370,7 @@ def _render_class(module: ClientModule, imports: _Imports) -> tuple[list[str], l
         if operation.pagination is not None:
             returns = _return_annotation(operation, imports)
             imports.needs.add("iterator")
-            lines += _render_pages_method(operation, operation.pagination, returns)
+            lines += _render_pages_method(operation, operation.pagination, returns, imports)
             helpers += _render_token_function(operation, operation.pagination, returns)
     return lines, helpers
 
@@ -383,8 +390,6 @@ def _adapter_lines(module: ClientModule, imports: _Imports) -> list[str]:
 
 def _import_lines(imports: _Imports) -> list[str]:
     lines = ["from __future__ import annotations", ""]
-    if "warnings" in imports.needs:
-        lines.append("import warnings as _warnings")
     if "http_status" in imports.needs:
         lines.append("from http import HTTPStatus")
     lines.append("from typing import TYPE_CHECKING")
@@ -395,7 +400,8 @@ def _import_lines(imports: _Imports) -> list[str]:
         lines += [_SCALAR_IMPORTS[key] for key in sorted(_SCALAR_IMPORTS) if key in imports.runtime_needs]
     lines.append("from typing_extensions import TypedDict")
     lines.append("")
-    runtime = sorted({"RequestBuilder", "check_params"} | {name for name in ("decode_model", "decode_adapter") if name in imports.needs})
+    optional = ("decode_model", "decode_adapter", "warn_deprecated", "pager_warned")
+    runtime = sorted({"RequestBuilder", "check_params"} | {name for name in optional if name in imports.needs})
     lines.append(f"from lib_amazon_api.apis._runtime import {', '.join(runtime)}")
     lines.append("from lib_amazon_api.application.operations import OperationSpec")
     lines.append("from lib_amazon_api.domain.rate_limit import RateLimitSpec, RateSource")
