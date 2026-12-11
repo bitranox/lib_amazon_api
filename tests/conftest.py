@@ -18,7 +18,6 @@ ANSI_ESCAPE_PATTERN = re.compile(r"\x1B\[[0-?]*[ -/]*[@-~]")
 #: silences pytest's unknown-marker warning; without this table a marked test runs everywhere.
 _PLATFORM_MARKERS: dict[str, Callable[[str], bool]] = {
     "os_windows": lambda platform: platform == "win32",
-    "os_macos": lambda platform: platform == "darwin",
     "os_linux": lambda platform: platform.startswith("linux"),
     "os_posix": lambda platform: platform != "win32",
 }

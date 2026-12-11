@@ -16,11 +16,6 @@ def test_an_os_windows_test_runs_only_on_windows() -> None:
     assert sys.platform == "win32"
 
 
-@pytest.mark.os_macos
-def test_an_os_macos_test_runs_only_on_macos() -> None:
-    assert sys.platform == "darwin"
-
-
 @pytest.mark.os_linux
 def test_an_os_linux_test_runs_only_on_linux() -> None:
     assert sys.platform.startswith("linux")

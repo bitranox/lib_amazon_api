@@ -290,13 +290,11 @@ def settings_from_section(section: object) -> AmazonSettings:
 def default_token_cache_path() -> Path:
     """Return the per-user cache file for access tokens.
 
-    Linux and other POSIX systems use ``$XDG_CACHE_HOME`` (else ``~/.cache``), macOS
-    ``~/Library/Caches`` and Windows ``%LOCALAPPDATA%``, each with a ``lib_amazon_api`` folder.
+    Linux uses ``$XDG_CACHE_HOME`` (else ``~/.cache``) and Windows ``%LOCALAPPDATA%``, each with
+    a ``lib_amazon_api`` folder.
     """
     if sys.platform == "win32":
         base = Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local")
-    elif sys.platform == "darwin":
-        base = Path.home() / "Library" / "Caches"
     else:
         base = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache")
     return base / _CACHE_DIR_NAME / _CACHE_FILE_NAME

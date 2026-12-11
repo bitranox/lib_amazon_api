@@ -63,7 +63,6 @@ enabled = true
 
 # The cache file. Empty means the per-user cache folder:
 #   Linux:   $XDG_CACHE_HOME/lib_amazon_api/lwa_tokens.json (else ~/.cache/...)
-#   macOS:   ~/Library/Caches/lib_amazon_api/lwa_tokens.json
 #   Windows: %LOCALAPPDATA%\lib_amazon_api\lwa_tokens.json
 # .env:   AMAZON__TOKEN_CACHE__PATH
 # Shell:  LIB_AMAZON_API___AMAZON__TOKEN_CACHE__PATH

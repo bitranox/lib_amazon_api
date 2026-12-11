@@ -33,10 +33,9 @@ classifiers = [
 ]
 
 # System packages required for CI runners (read by GitHub Actions workflow template)
-# Format: "apt_package_name" for Ubuntu, future: {"apt": "...", "brew": "...", "choco": "..."}
+# Format: "apt_package_name" for Ubuntu, future: {"apt": "...", "choco": "..."}
 [tool.ci]
 system-dependencies-ubuntu = []
-system-dependencies-macos = []
 system-dependencies-windows-pip = []
 system-dependencies-windows-choco = []
 os = ["ubuntu-latest", "windows-latest"]
@@ -171,7 +170,6 @@ pythonpath = ["src", "scripts"]
 markers = [
   "os_agnostic: test runs on every supported operating system",
   "os_windows: test exercises Windows-only behavior",
-  "os_macos: test exercises macOS-only behavior",
   "os_posix: test exercises behavior requiring POSIX semantics",
   "os_linux: test exercises Linux-only behavior",
   "local_only: test only runs in local development environments (skipped in CI)",
