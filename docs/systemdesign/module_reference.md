@@ -96,7 +96,8 @@ the fields the model requires, `enums_in_requests__` maps each enum field to its
 `extra_in_requests__` says whether the model allows undeclared fields), `OpenEnum`, `RequestBuilder`
 (`json_body` refuses a body in which a `ResponseModel` lacks a required field, carries an unknown
 field, or holds a value its enum does not have, at any depth),
-`check_params`, `decode_model` and `UnexpectedResponseError`. It raises
+`check_params`, `decode_model`, `warn_deprecated` and `pager_warned` (a deprecated operation
+warns the line that called it; its pager warns once) and `UnexpectedResponseError`. It raises
 `lib_amazon_api.domain.errors.ParameterValueError` for a value it cannot send.
 
 ---
@@ -180,7 +181,8 @@ and the ports: `OperationTransport`, `HttpSender`, `AccessTokenSource`, `TokenCa
 `ParameterValueError`, a `ValueError` for input refused before sending), credentials
 (`LwaCredentials`, `LwaGrant`, `AccessToken`, `GrantlessScope`), marketplaces (`Region`,
 `Marketplace`, `MARKETPLACES`, `resolve_marketplace`), rate limits (`RateLimitSpec`, `TokenBucket`)
-and the restricted operations (`RESTRICTED_OPERATIONS`, `DataElement`, `restricted_operation`).
+and the restricted operations (`RESTRICTED_OPERATIONS`, a read-only mapping keyed by `OperationKey`,
+`DataElement`, `restricted_operation`).
 
 ---
 

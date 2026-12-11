@@ -17,7 +17,9 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
   class, pydantic models and typed keyword parameters. An operation that pages with a token also gets
   an `iter_<operation>_pages` method; where the model says the token goes alone ("include this
   token as the only parameter"), later pages carry only the token and the required parameters. A
-  deprecated operation warns with `DeprecationWarning`.
+  deprecated operation warns with `DeprecationWarning` pointing at the line that called it; its
+  pager warns once, at the first page. Each parameter and model-field docstring names the limits
+  the model states (item count, length, range, pattern); the client does not enforce them.
   `scripts/generate_apis.py --check` reports any generated file that differs from the models.
 - Client class names: the API name (`SellersClient`); when more than one version of an API is
   generated, every version carries its own (`OrdersV0Client`, `Orders20260101Client`).
@@ -31,7 +33,8 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
   parameter and for such a request body, a `ValueError` for a value that cannot be sent (pydantic's
   `ValidationError` when a request-only model is built, `ParameterValueError` from
   `lib_amazon_api.domain.errors` for a path value that is empty, `.` or `..` and for a datetime
-  without a timezone). Each generated method's docstring names the exceptions it raises.
+  without a timezone, and for a value of a comma-separated query parameter that holds a comma).
+  Each generated method's docstring names the exceptions it raises.
 - The `[amazon]` configuration section (credentials, region, marketplaces, seller id, sandbox) with
   `[amazon.token_cache]`, `[amazon.http]` and `[amazon.restricted_data]`, loaded through
   lib_layered_config and overridable from the environment.
@@ -42,20 +45,36 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
   idempotent method, with jittered exponential backoff; a hard
   deadline per exchange; typed errors (`AuthenticationError`, `ApiError`, `ThrottledError`,
   `RequestTimeoutError`, `NetworkError`, `SandboxOnlyOperationError`); the sandbox hosts.
-  `close()` (or a `with` block) releases its connections.
+  `close()` (or a `with` block) releases its connections. A token request that fails before the
+  call is sent (a failed connection, a 5xx or 408, a Login with Amazon 429) is retried with the
+  same backoff and budget for every method; a Login with Amazon 429 beyond that budget is a
+  `ThrottledError`. `AuthenticationError.operation` names the refused operation.
 - Restricted Data Tokens: an operation that returns personal data is sent with a token from the
   Tokens API, asked for once per operation path and kept until shortly before it expires.
   `[amazon.restricted_data]` switches this off or names the data elements to ask for;
   `report_documents = true` sends Reports `getReportDocument` with a token too, for reports that
   hold personal data. With
-  `sandbox = true` the token comes from the production Tokens API, as a sandbox call needs.
+  `sandbox = true` the token comes from the production Tokens API, as a sandbox call needs. A
+  token request for one operation never holds up a call to another. A token the Tokens API refuses
+  raises an `AuthenticationError` naming the resource and the `[amazon.restricted_data]` setting
+  that sends such calls without one. `lib_amazon_api.domain.RESTRICTED_OPERATIONS` is a read-only
+  mapping keyed by `OperationKey(api, operation_id)`.
 - Feed and report documents (`lib_amazon_api.documents`): `FeedDocuments` uploads a file, bytes or an
   iterable of bytes to the presigned URL and reads the processing report; `ReportDocuments` downloads a
   report. Content streams in pieces, GZIP is decompressed on the way, and `save` replaces the target
   file only when the document is complete. On POSIX the saved file is mode 0600 (owner only), also
   when it replaces a file that had another mode; on Windows it takes its folder's access list.
+  GZIP is decompressed in windows of 64 KiB, so one large piece takes time in proportion to its
+  size. Content declared GZIP that is empty or cut short is a `DocumentError`, and `save` writes
+  no file for it.
 - Command line: `health` (getMarketplaceParticipations), `call <api> <operation> --param name=value`
   for any generated operation, `asin-for-sku <sku>` and `catalog-search --identifier <ean>` (both
   ask each marketplace in its own call, as the operations take one at a time). Each
   takes `--json` for one envelope `{ok, command, data, skipped}` on stdout; errors and warnings go to
-  stderr; exit code 0 yes, 1 no, 2 error.
+  stderr; exit code 0 yes, 1 no, 2 error. Under `--json` a usage error is an envelope as well
+  (exit 2). Text from Amazon (item names, store names, error messages) is printed with its
+  non-printable characters replaced. A marketplace of another region than `[amazon] region` is
+  refused, in the configuration and as `-m`. `catalog-search` reads every page and sends
+  `[amazon] seller_id` for a SKU search, refusing one without it. `call` reads a number only as
+  JSON writes one (`10`, `2.5`), and for an operation id the model gives two HTTP methods it asks
+  for one of the two method names.
