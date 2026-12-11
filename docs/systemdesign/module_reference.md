@@ -69,7 +69,9 @@ A second contract keeps the template's `behaviors` module below `cli`.
 3. A 2xx answer goes back to the method, which decodes it into the generated response model; a
    401/403 renews the token once; a 429 (and, for an idempotent method, a 5xx or a connection that
    failed before an answer arrived) is retried with backoff;
-   anything else raises a typed error.
+   anything else raises a typed error. An answer's `x-amzn-RateLimit-Limit` header moves the
+   operation's bucket to the rate it states, never below `MIN_OBSERVED_RATE` (0.0056 per second,
+   the lowest rate Amazon documents); a lower header is clamped and warned once per operation.
 
 **Dependencies:**
 * **Runtime:** httpx2 (HTTP), pydantic (models), lib_layered_config (settings), filelock (token

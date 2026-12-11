@@ -7,12 +7,14 @@ application and operation is shared by every selling partner. A call waits until
 needs holds a token, then takes one from each.
 
 The buckets start from the generated :class:`~lib_amazon_api.domain.rate_limit.RateLimitSpec`;
-a ``x-amzn-RateLimit-Limit`` answer header moves the bucket to the rate Amazon states, and a 429
-empties it. Against the sandbox every operation gets 5 requests per second, burst 15.
+a ``x-amzn-RateLimit-Limit`` answer header moves the bucket to the rate Amazon states (never
+below :data:`MIN_OBSERVED_RATE`), and a 429 empties it. Against the sandbox every operation gets 5
+requests per second, burst 15.
 """
 
 from __future__ import annotations
 
+import logging
 import math
 import threading
 from dataclasses import dataclass
@@ -25,6 +27,7 @@ if TYPE_CHECKING:
     from ..application.ports import Clock
 
 __all__ = [
+    "MIN_OBSERVED_RATE",
     "SANDBOX_BURST",
     "SANDBOX_RATE",
     "CallerIdentity",
@@ -35,6 +38,15 @@ __all__ = [
 #: The sandbox's limits for every operation (sp-api-facts.md section 4).
 SANDBOX_RATE = 5.0
 SANDBOX_BURST = 15
+
+#: The lowest rate an ``x-amzn-RateLimit-Limit`` header may set, in requests per second: the
+#: lowest rate any model or rate-limit page documents (Orders 2026-01-01 searchOrders, 0.0056,
+#: sp-api-facts.md section 4), one request about every 179 seconds. A lower header comes from a
+#: broken or hostile answer, not from a usage plan anyone documents, and trusting it would let one
+#: header stall every later call of the operation (0.0001 means a 10000 second wait).
+MIN_OBSERVED_RATE = 0.0056
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True, slots=True)
@@ -83,6 +95,7 @@ class RateLimiter:
         self._clock = clock
         self._sandbox = sandbox
         self._buckets: dict[tuple[object, str], TokenBucket] = {}
+        self._clamp_warned: set[str] = set()
         self._lock = threading.Lock()
 
     def _bucket(self, key: tuple[object, str], *, rate: float, burst: int, now: float) -> TokenBucket:
@@ -128,6 +141,8 @@ class RateLimiter:
     def observe_rate(self, identity: CallerIdentity, spec: OperationSpec, header: str | None) -> None:
         """Move the operation's bucket to the rate an answer header states (ignored in the sandbox).
 
+        A rate below :data:`MIN_OBSERVED_RATE` is raised to it, with one warning per operation.
+
         Args:
             identity: As for :meth:`acquire`.
             spec: The operation.
@@ -137,6 +152,11 @@ class RateLimiter:
         if rate is None or self._sandbox:
             return
         with self._lock:
+            if rate < MIN_OBSERVED_RATE:
+                if spec.key not in self._clamp_warned:
+                    self._clamp_warned.add(spec.key)
+                    logger.warning("%s: x-amzn-RateLimit-Limit %r is below the floor; using %s requests per second", spec.key, rate, MIN_OBSERVED_RATE)
+                rate = MIN_OBSERVED_RATE
             now = self._clock.monotonic()
             bucket = self._bucket((identity, spec.key), rate=rate, burst=spec.rate_limit.burst, now=now)
             if bucket.rate != rate:

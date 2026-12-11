@@ -52,6 +52,11 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
   idempotent method, with jittered exponential backoff; a hard
   deadline per exchange; typed errors (`AuthenticationError`, `ApiError`, `ThrottledError`,
   `RequestTimeoutError`, `NetworkError`, `SandboxOnlyOperationError`); the sandbox hosts.
+  An answer's `x-amzn-RateLimit-Limit` header moves the operation's bucket to the rate it states,
+  but never below 0.0056 requests per second (`MIN_OBSERVED_RATE` in
+  `lib_amazon_api.adapters.rate_limiter`, the lowest rate Amazon documents): a lower header is
+  clamped to it and logged as a warning once per operation, so one broken header cannot make
+  later calls wait for hours.
   `close()` (or a `with` block) releases its connections. A token request that fails before the
   call is sent (a failed connection, a 5xx or 408, a Login with Amazon 429) is retried with the
   same backoff and budget for every method; a Login with Amazon 429 beyond that budget is a

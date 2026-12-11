@@ -8,6 +8,7 @@ handed in, through the overrides the composition offers for that.
 from __future__ import annotations
 
 import json
+import logging
 import socket
 import time
 import urllib.parse
@@ -31,7 +32,7 @@ from sp_api_fakes import (
     unclosed_sockets,
 )
 
-from lib_amazon_api.adapters.rate_limiter import CallerIdentity, RateLimiter
+from lib_amazon_api.adapters.rate_limiter import MIN_OBSERVED_RATE, CallerIdentity, RateLimiter
 from lib_amazon_api.apis._runtime import UnexpectedResponseError
 from lib_amazon_api.apis.catalog_items_2022_04_01 import CatalogItems20220401Client
 from lib_amazon_api.application.operations import OperationRequest, OperationSpec
@@ -414,6 +415,50 @@ def test_a_rate_header_moves_the_bucket(lwa: FakeServer, clock: FakeClock) -> No
     # The model's 2 per second would make the third call wait 0.5 s; after the header the
     # burst of 2 covers two calls and the third waits for one token at 0.25 per second.
     assert clock.sleeps == [4.0]
+
+
+@pytest.mark.os_agnostic
+def test_a_rate_header_below_the_floor_cannot_stall_the_operation(lwa: FakeServer, clock: FakeClock) -> None:
+    with running_server([_ok(headers={"x-amzn-RateLimit-Limit": "0.0001"}), _ok(), _ok()]) as sp:
+        catalog = _catalog(sp, lwa, clock)
+        for _ in range(3):
+            catalog.get_catalog_item(asin="A", marketplace_ids=["X"])
+
+    # 0.0001 per second would make the third call wait 10000 s; the floor caps the wait at one
+    # token at MIN_OBSERVED_RATE.
+    assert clock.sleeps == [pytest.approx(1 / MIN_OBSERVED_RATE)]
+
+
+@pytest.mark.os_agnostic
+@pytest.mark.parametrize(
+    ("header", "rate", "warned"),
+    [("0.0055", MIN_OBSERVED_RATE, True), ("0.0056", 0.0056, False), ("0.0057", 0.0057, False)],
+    ids=["just-below", "at", "just-above"],
+)
+def test_a_header_below_the_floor_is_clamped_and_warned(clock: FakeClock, caplog: pytest.LogCaptureFixture, header: str, rate: float, *, warned: bool) -> None:
+    limiter = RateLimiter(clock=clock)
+    identity = CallerIdentity(application="app", partner="SELLER1", region="EU")
+
+    with caplog.at_level(logging.WARNING, logger="lib_amazon_api.adapters.rate_limiter"):
+        limiter.observe_rate(identity, SPEC_POST, header)
+
+    assert MIN_OBSERVED_RATE == 0.0056
+    assert limiter.rate_of(identity, SPEC_POST) == rate
+    assert [record.levelno for record in caplog.records] == ([logging.WARNING] if warned else [])
+
+
+@pytest.mark.os_agnostic
+def test_a_clamped_rate_header_is_warned_once_per_operation(clock: FakeClock, caplog: pytest.LogCaptureFixture) -> None:
+    limiter = RateLimiter(clock=clock)
+    identity = CallerIdentity(application="app", partner="SELLER1", region="EU")
+
+    with caplog.at_level(logging.WARNING, logger="lib_amazon_api.adapters.rate_limiter"):
+        for header in ("0.0001", "0.001", "0"):
+            limiter.observe_rate(identity, SPEC_POST, header)
+
+    assert len(caplog.records) == 1
+    assert SPEC_POST.key in caplog.records[0].getMessage()
+    assert limiter.rate_of(identity, SPEC_POST) == MIN_OBSERVED_RATE
 
 
 @pytest.mark.os_agnostic
