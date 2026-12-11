@@ -98,3 +98,11 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
   JSON writes one (`10`, `2.5`), and for an operation id the model gives two HTTP methods it asks
   for one of the two method names. `info` prints the package metadata; these five are the only
   commands, and the package root `lib_amazon_api` exports only `print_info`.
+- `lib_amazon_api.cli` is a package: its root module holds the root group, `info`, `main`,
+  `CliEnvironment`, `CliContext`, the exit codes and `CLICK_CONTEXT_SETTINGS`; the SP-API commands
+  `cli_health`, `cli_call`, `cli_asin_for_sku` and `cli_catalog_search` are in
+  `lib_amazon_api.cli.sp_api` and no longer in `lib_amazon_api.cli.__all__`. That module is
+  imported only when an SP-API command runs or shows its own help, so `--version`, `--help` and
+  `info` load none of the SP-API code (the generated clients, the transport, the configuration).
+  `CliEnvironment.settings` and `CliEnvironment.transports` default to None, which means the
+  layered configuration and Amazon's hosts.

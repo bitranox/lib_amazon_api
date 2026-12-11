@@ -15,7 +15,8 @@ docs/plans/2026-12-10-lib-amazon-api-design.md
 * src/lib_amazon_api/composition.py (builds the transport and the document transfer)
 * src/lib_amazon_api/config.py (the `[amazon]` settings)
 * src/lib_amazon_api/documents.py (feed and report documents)
-* src/lib_amazon_api/commands.py, src/lib_amazon_api/cli.py (the command line)
+* src/lib_amazon_api/commands.py, src/lib_amazon_api/cli/ (the command line: `__init__.py` the root
+  group, `info` and `main`, `sp_api.py` the SP-API commands)
 * src/lib_amazon_api/adapters/ (HTTP, Login with Amazon, rate limiter, token cache, Restricted Data Tokens)
 * src/lib_amazon_api/application/ (operation descriptions and ports)
 * src/lib_amazon_api/domain/ (errors, credentials, marketplaces, rate limits, restricted operations)
@@ -42,7 +43,7 @@ hand drifts from Amazon's models; a client generated without the rules fails on 
 3. **Settings at the boundary** - the `[amazon]` section is validated once into `AmazonSettings`;
    everything after reads typed fields.
 4. **Streams for documents** - feed and report content is moved in pieces, never held whole.
-5. **A thin command line** - `commands.py` holds the work and prints nothing; `cli.py` parses,
+5. **A thin command line** - `commands.py` holds the work and prints nothing; `cli` parses,
    renders and maps the outcome to an exit code.
 
 ---
@@ -152,10 +153,16 @@ warns the line that called it; its pager warns once) and `UnexpectedResponseErro
 
 **Purpose:** the command line. `commands` has `health`, `call_operation`, `asins_for_sku`,
 `catalog_search` and `api_names`, each over a transport, returning data and raising `CommandError`
-for unusable input. `cli` has the rich-click commands `health`, `call`, `asin-for-sku`,
-`catalog-search` and `info` (the package metadata), the `--json` envelope and the exit
-codes `EXIT_YES` (0), `EXIT_NO` (1), `EXIT_ERROR` (2). `main(argv, *, environment=None)` takes a
-`CliEnvironment` (settings source and transport factory) for tests.
+for unusable input. `cli` (a package) has the root group with `info` (the package metadata), the
+exit codes `EXIT_YES` (0), `EXIT_NO` (1), `EXIT_ERROR` (2) and `main(argv, *, environment=None)`,
+which takes a `CliEnvironment` (settings source and transport factory, None for the production
+ones) for tests. The SP-API commands `health`, `call`, `asin-for-sku` and `catalog-search` and the
+`--json` envelope are in `cli.sp_api`; the root group holds a stand-in for each that carries only
+the first paragraph of its help, and imports `cli.sp_api` through `importlib` by its literal name
+the first time one of them runs or shows its own help (a compiler that follows imports, Nuitka,
+finds it). So `--version`, `--help` and `info` import neither the SP-API commands nor the
+composition, configuration and generated clients they need (`tests/test_cli.py` checks that in a
+fresh interpreter).
 
 ---
 

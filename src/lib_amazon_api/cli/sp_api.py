@@ -1,49 +1,28 @@
-"""The command line: the SP-API commands and ``info``, on rich-click.
+"""The SP-API commands of the command line, loaded only when one of them runs.
 
-The SP-API commands (``health``, ``call``, ``asin-for-sku``, ``catalog-search``) read the
-``[amazon]`` settings, build a transport and hand the work to :mod:`lib_amazon_api.commands`;
-this module only parses and renders. Each takes ``--json``, which prints one envelope
-``{"ok", "command", "data", "skipped"}`` (plus ``"error"`` when ``ok`` is false) on stdout,
-also on failure, a usage error included. ``skipped`` is always empty: these commands skip no
-check. Warnings and human-readable errors go to stderr.
+``health``, ``call``, ``asin-for-sku`` and ``catalog-search`` read the ``[amazon]`` settings, build
+a transport and hand the work to :mod:`lib_amazon_api.commands`; this module only parses and
+renders. The root group in :mod:`lib_amazon_api.cli` registers a stand-in for each and imports this
+module the first time one of them runs or shows its help, so ``--version``, ``--help`` and ``info``
+never pay for the generated clients, the transport and the configuration imported here.
 
-Exit codes of the SP-API commands: 0 the answer is yes (the call worked, something was found),
-1 the call worked and the answer is no (no marketplace, no listing, no catalog item), 2 an
-error (bad input, configuration, or a failed call).
+The ``--json`` envelope and the exit codes are described in :mod:`lib_amazon_api.cli`.
 
 Contents:
-    CLICK_CONTEXT_SETTINGS: Shared Click settings for consistent help.
-    CliEnvironment: Where the settings and the transport come from (tests hand in their own).
-    cli: Root command group with global options.
-    cli_info: Print package metadata.
     cli_health, cli_call, cli_asin_for_sku, cli_catalog_search: The SP-API commands.
-    main: Entry point for console scripts.
-
-Note:
-    The CLI is the primary adapter for local development workflows. Packaging
-    targets register the console script defined in __init__conf__. The module
-    entry point (python -m) reuses the same helpers for consistency.
-
-    Process-level concerns - signal handling, exception rendering, and the
-    exception-to-exit-code mapping - are delegated to ``lib_cli_exit_tools``
-    rather than reimplemented here, so every bitranox CLI exits the same way.
-
 """
 
 from __future__ import annotations
 
-import copy
 import json
 import warnings
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass
 from typing import TYPE_CHECKING, NoReturn, TypeVar
 
-import lib_cli_exit_tools
 import rich_click as click
 
-from . import __init__conf__
-from .apis.catalog_items_2022_04_01.models import SearchCatalogItemsIdentifiersType
-from .commands import (
+from ..apis.catalog_items_2022_04_01.models import SearchCatalogItemsIdentifiersType
+from ..commands import (
     CatalogMatch,
     CommandError,
     CommandParam,
@@ -55,134 +34,27 @@ from .commands import (
     marketplace_ids,
     seller_id,
 )
-from .composition import create_transport
-from .config import ConfigurationError, load_settings
-from .domain.errors import AmazonApiError, ApiError, AuthenticationError, DocumentError
-from .typed_click import argument, option, version_option
+from ..composition import create_transport
+from ..config import ConfigurationError, load_settings
+from ..domain.errors import AmazonApiError, ApiError, AuthenticationError, DocumentError
+from ..typed_click import argument, option
+from . import CLICK_CONTEXT_SETTINGS, EXIT_ERROR, EXIT_NO, EXIT_YES, CliContext, CliEnvironment
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Sequence
+    from collections.abc import Callable
 
-    from .adapters.sp_api_transport import SpApiTransport
-    from .config import AmazonSettings
+    from ..adapters.sp_api_transport import SpApiTransport
+    from ..config import AmazonSettings
 
 __all__ = [
-    "CLICK_CONTEXT_SETTINGS",
-    "EXIT_ERROR",
-    "EXIT_NO",
-    "EXIT_YES",
-    "CliContext",
-    "CliEnvironment",
-    "cli",
     "cli_asin_for_sku",
     "cli_call",
     "cli_catalog_search",
     "cli_health",
-    "cli_info",
-    "main",
 ]
 
-#: The call worked and the answer is yes.
-EXIT_YES = 0
-#: The call worked and the answer is no.
-EXIT_NO = 1
-#: Bad input, configuration, or a failed call.
-EXIT_ERROR = 2
 _IDENTIFIER_TYPES = [member.value for member in SearchCatalogItemsIdentifiersType]
 _T = TypeVar("_T")
-
-#: Shared Click context flags for consistent help output.
-CLICK_CONTEXT_SETTINGS = {"help_option_names": ["-h", "--help"]}
-
-
-def _production_transport(settings: AmazonSettings) -> SpApiTransport:
-    return create_transport(settings)
-
-
-@dataclass(frozen=True, slots=True)
-class CliEnvironment:
-    """Where the SP-API commands get their settings and their transport.
-
-    Attributes:
-        settings: Returns the ``[amazon]`` settings; by default the layered configuration.
-        transports: Builds the transport from the settings; by default for Amazon's hosts.
-    """
-
-    settings: Callable[[], AmazonSettings] = load_settings
-    transports: Callable[[AmazonSettings], SpApiTransport] = _production_transport
-
-
-@dataclass(slots=True)
-class CliContext:
-    """Typed context object for Click's ``ctx.obj``.
-
-    Replaces an untyped dict so that every downstream command accesses
-    strongly-typed attributes instead of string-keyed dictionary items.
-
-    Attributes:
-        traceback: Whether to show full Python traceback on errors.
-        environment: Where the SP-API commands get settings and transport.
-
-    """
-
-    traceback: bool = True
-    environment: CliEnvironment = field(default_factory=CliEnvironment)
-
-
-@click.group(
-    help=__init__conf__.title,
-    context_settings=CLICK_CONTEXT_SETTINGS,
-    invoke_without_command=True,
-)
-@version_option(
-    version=__init__conf__.version,
-    prog_name=__init__conf__.shell_command,
-    message=f"{__init__conf__.shell_command} version {__init__conf__.version}",
-)
-@option(
-    "--traceback/--no-traceback",
-    is_flag=True,
-    default=True,
-    help="Show full Python traceback on errors (default: enabled)",
-)
-@click.pass_context
-def cli(ctx: click.Context, *, traceback: bool) -> None:
-    """Root command storing global flags.
-
-    Records the ``--traceback/--no-traceback`` flag as click parsed it (the last one given wins)
-    in the typed context object and in ``lib_cli_exit_tools.config``, which renders the error when
-    a command fails. Invoked without a subcommand it prints help, with or without the flag.
-
-    Args:
-        ctx: Click context object for the command group.
-        traceback: Whether to show full Python traceback on errors, as click parsed it.
-
-    Examples:
-        >>> from click.testing import CliRunner
-        >>> runner = CliRunner()
-        >>> result = runner.invoke(cli, ["info"])
-        >>> result.exit_code
-        0
-        >>> "Info for lib_amazon_api:" in result.output
-        True
-
-    """
-    ctx.ensure_object(CliContext)
-    ctx.obj.traceback = traceback
-    # click's parse decides, so an option value spelled "--no-traceback" is not a flag and
-    # "--no-traceback --traceback" shows the traceback. main() restores the configuration after
-    # the run; until this callback runs its default (traceback on) applies.
-    lib_cli_exit_tools.config.traceback = traceback
-    lib_cli_exit_tools.config.traceback_force_color = traceback
-
-    if ctx.invoked_subcommand is None:
-        click.echo(ctx.get_help())
-
-
-@cli.command("info", context_settings=CLICK_CONTEXT_SETTINGS)
-def cli_info() -> None:
-    """Print resolved metadata so users can inspect installation details."""
-    __init__conf__.print_info()
 
 
 def _shown(text: str) -> str:
@@ -293,11 +165,13 @@ def _guarded(ctx: click.Context, *, as_json: bool, work: Callable[[AmazonSetting
     """
     found = ctx.find_object(CliContext)
     environment = found.environment if found is not None else CliEnvironment()
+    read_settings = environment.settings or load_settings
+    build_transport = environment.transports or create_transport
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always", DeprecationWarning)
         try:
-            settings = environment.settings()
-            with environment.transports(settings) as transport:
+            settings = read_settings()
+            with build_transport(settings) as transport:
                 return work(settings, transport)
         except (AmazonApiError, ConfigurationError, CommandError) as exc:
             if as_json:
@@ -339,7 +213,7 @@ _marketplace_option = option(
 )
 
 
-@cli.command("health", cls=_JsonCommand, context_settings=CLICK_CONTEXT_SETTINGS)
+@click.command("health", cls=_JsonCommand, context_settings=CLICK_CONTEXT_SETTINGS)
 @_json_option
 @click.pass_context
 def cli_health(ctx: click.Context, *, as_json: bool) -> None:
@@ -365,7 +239,7 @@ def _split_param(text: str) -> CommandParam:
     return CommandParam(name=name.strip(), text=value)
 
 
-@cli.command("call", cls=_JsonCommand, context_settings=CLICK_CONTEXT_SETTINGS)
+@click.command("call", cls=_JsonCommand, context_settings=CLICK_CONTEXT_SETTINGS)
 @argument("api")
 @argument("operation")
 @option("--param", "-p", "params", multiple=True, help="A parameter as NAME=VALUE (order_id=123-...); repeat for several")
@@ -382,7 +256,7 @@ def cli_call(ctx: click.Context, *, api: str, operation: str, params: tuple[str,
     _finish(ctx, _Outcome(data=data, answer_is_yes=True, human=lambda: click.echo(_shown_json(data))), as_json=as_json)
 
 
-@cli.command("asin-for-sku", cls=_JsonCommand, context_settings=CLICK_CONTEXT_SETTINGS)
+@click.command("asin-for-sku", cls=_JsonCommand, context_settings=CLICK_CONTEXT_SETTINGS)
 @argument("sku")
 @_marketplace_option
 @_json_option
@@ -411,7 +285,7 @@ def cli_asin_for_sku(ctx: click.Context, *, sku: str, marketplaces: tuple[str, .
     _finish(ctx, _Outcome(data=data, answer_is_yes=any(listing.asin for listing in listings), human=human), as_json=as_json)
 
 
-@cli.command("catalog-search", cls=_JsonCommand, context_settings=CLICK_CONTEXT_SETTINGS)
+@click.command("catalog-search", cls=_JsonCommand, context_settings=CLICK_CONTEXT_SETTINGS)
 @option("--identifier", "-i", required=True, help="The identifier's value, for example an EAN")
 @option("--type", "-t", "identifier_type", type=click.Choice(_IDENTIFIER_TYPES), default="EAN", show_default=True, help="Which kind of identifier")
 @_marketplace_option
@@ -444,49 +318,3 @@ def cli_catalog_search(ctx: click.Context, *, identifier: str, identifier_type: 
             click.echo(_shown(f"{match.marketplace_id}  {match.asin or '-'}  {match.item_name or ''}".rstrip()))
 
     _finish(ctx, _Outcome(data=[asdict(match) for match in matches], answer_is_yes=bool(matches), human=human), as_json=as_json)
-
-
-def _bound(environment: CliEnvironment | None) -> click.Group:
-    """Return the root group itself, or a copy whose context starts with ``environment``."""
-    if environment is None:
-        return cli
-    bound = copy.copy(cli)
-    bound.context_settings = {**cli.context_settings, "obj": CliContext(environment=environment)}
-    return bound
-
-
-def main(argv: Sequence[str] | None = None, *, environment: CliEnvironment | None = None) -> int:
-    """Execute the CLI and return the exit code.
-
-    This is the entry point used by console scripts and python -m execution.
-    Execution runs inside a ``lib_cli_exit_tools`` session, which installs
-    signal handlers, renders any escaping exception to stderr, and translates
-    it into the exit code the OS expects. A command that ends normally reports
-    whatever it passed to ``ctx.exit()``, so "ran fine, answer is no" stays
-    distinguishable from success.
-
-    Tracebacks are on until the root group's callback records the
-    ``--traceback/--no-traceback`` flag as click parsed it; the configuration
-    is restored when the run ends.
-
-    Args:
-        argv: Optional sequence of CLI arguments. None uses sys.argv.
-        environment: Where the SP-API commands get settings and transport; None for the
-            layered configuration and Amazon's hosts.
-
-    Returns:
-        Exit code: 0 for success, non-zero for errors.
-
-    Examples:
-        >>> main(["info"])  # doctest: +ELLIPSIS
-        Info for lib_amazon_api:
-        ...
-        0
-
-    """
-    with lib_cli_exit_tools.config_overrides(traceback=True, traceback_force_color=True):
-        return lib_cli_exit_tools.run_cli(
-            _bound(environment),
-            argv=argv,
-            prog_name=__init__conf__.shell_command,
-        )

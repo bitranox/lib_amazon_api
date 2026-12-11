@@ -6,7 +6,7 @@ ensuring consistent behavior between module execution and console scripts.
 
 Note:
     Lives in the adapters layer. It bridges CPython's module execution entry
-    point to the shared CLI helper defined in cli.py.
+    point to the shared CLI helper defined in :mod:`lib_amazon_api.cli`.
 
 """
 

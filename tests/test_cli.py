@@ -2,6 +2,12 @@
 
 from __future__ import annotations
 
+import inspect
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
 from typing import TYPE_CHECKING, NoReturn
 
 import lib_cli_exit_tools
@@ -10,6 +16,7 @@ import rich_click as click
 
 from lib_amazon_api import __init__conf__
 from lib_amazon_api import cli as cli_mod
+from lib_amazon_api.cli import sp_api
 
 if TYPE_CHECKING:
     from click.testing import CliRunner, Result
@@ -188,3 +195,65 @@ def test_help_option_displays_help(cli_runner: CliRunner) -> None:
     assert result.exit_code == 0
     assert "Usage:" in result.output
     assert "--traceback" in result.output
+
+
+SP_API_COMMANDS = {"health": sp_api.cli_health, "call": sp_api.cli_call, "asin-for-sku": sp_api.cli_asin_for_sku, "catalog-search": sp_api.cli_catalog_search}
+
+
+def _first_paragraph(text: str | None) -> str:
+    return inspect.cleandoc(text or "").split("\n\n")[0].replace("\n", " ").strip()
+
+
+@pytest.mark.os_agnostic
+def test_the_root_group_lists_each_sp_api_command_with_the_first_paragraph_of_its_own_help() -> None:
+    """The stand-ins carry the line the root help shows; it must not drift from the real command's help."""
+    listed = {name: _first_paragraph(cli_mod.cli.commands[name].help) for name in SP_API_COMMANDS}
+
+    assert listed == {name: _first_paragraph(command.help) for name, command in SP_API_COMMANDS.items()}
+    assert sorted(cli_mod.cli.commands) == sorted([*SP_API_COMMANDS, "info"])
+    assert sorted(sp_api.__all__) == sorted(command.callback.__name__ for command in SP_API_COMMANDS.values() if command.callback is not None)
+
+
+def _probe(*args: str) -> tuple[int, str, list[str]]:
+    """Run tests/cli_startup_probe.py in a fresh interpreter; return its exit code, stdout and the heavy modules it loaded."""
+    src = Path(__file__).resolve().parents[1] / "src"
+    done = subprocess.run(
+        [sys.executable, "-m", "cli_startup_probe"],
+        cwd=Path(__file__).parent,
+        env={
+            **os.environ,
+            "PYTHONPATH": os.pathsep.join([str(src), os.environ.get("PYTHONPATH", "")]),
+            "COLUMNS": "200",
+            "CLI_STARTUP_PROBE_ARGS": json.dumps(list(args)),
+        },
+        capture_output=True,
+        encoding="utf-8",
+        errors="replace",
+        check=False,
+        timeout=120,
+    )
+    *_, library, loaded = done.stderr.splitlines()
+    # The child imported the tree under test, not whatever copy the venv's install points at.
+    assert Path(library).resolve().is_relative_to(src.resolve())
+    return done.returncode, done.stdout, loaded.split(",") if loaded else []
+
+
+@pytest.mark.os_agnostic
+@pytest.mark.parametrize("args", [["--version"], ["info"], ["--help"], []], ids=["version", "info", "help", "bare"])
+def test_version_info_and_help_load_no_sp_api_code(args: list[str]) -> None:
+    """A fresh interpreter: these command lines import neither the SP-API commands nor what they need."""
+    code, output, loaded = _probe(*args)
+
+    assert code == 0
+    assert output
+    assert loaded == []
+
+
+@pytest.mark.os_agnostic
+def test_an_sp_api_command_loads_its_module_when_it_runs() -> None:
+    """The positive control: showing an SP-API command's own help imports its module and what it needs."""
+    code, output, loaded = _probe("health", "--help")
+
+    assert code == 0
+    assert "--json" in output
+    assert {"lib_amazon_api.cli.sp_api", "lib_amazon_api.composition", "lib_amazon_api.config", "lib_amazon_api.commands"} <= set(loaded)
