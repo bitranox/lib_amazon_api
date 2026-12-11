@@ -3,13 +3,13 @@
 # at spec commit d2f82d9afd02b18f3ba8ac9c4773b06a3475eb01.
 """Models of the The Selling Partner API for Finance Remittance, version 2026-03-17."""
 
-import datetime as _dt
 from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
 
+from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
 
@@ -185,7 +185,7 @@ class RemittanceHeader(_ResponseModel):
     required_in_requests__ = frozenset({"payment_amount", "payment_date", "remittance_status", "unique_payment_id"})
     enums_in_requests__ = _MappingProxyType({"remittance_status": RemittanceStatus})
 
-    payment_date: _dt.datetime | None = _Field(default=None, validation_alias="paymentDate", serialization_alias="paymentDate")
+    payment_date: _AmazonDatetime | None = _Field(default=None, validation_alias="paymentDate", serialization_alias="paymentDate")
     """The date of the payment in ISO 8601 date-time format.
 
     Required in the model; None when an answer leaves it out.
@@ -239,7 +239,7 @@ class RemittanceItem(_ResponseModel):
     invoice_number: str | None = _Field(default=None, validation_alias="invoiceNumber", serialization_alias="invoiceNumber")
     """The invoice number."""
 
-    invoice_issue_date: _dt.datetime | None = _Field(default=None, validation_alias="invoiceIssueDate", serialization_alias="invoiceIssueDate")
+    invoice_issue_date: _AmazonDatetime | None = _Field(default=None, validation_alias="invoiceIssueDate", serialization_alias="invoiceIssueDate")
     """The invoice issue date in ISO 8601 date-time format."""
 
     withholding_amount: Currency | None = _Field(default=None, validation_alias="withholdingAmount", serialization_alias="withholdingAmount")

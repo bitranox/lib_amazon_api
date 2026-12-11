@@ -11,6 +11,7 @@ from typing import TypeAlias as _TypeAlias
 from pydantic import Field as _Field
 from pydantic import JsonValue as _JsonValue
 
+from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import RequestModel as _RequestModel
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
@@ -1829,10 +1830,10 @@ class PackageDocumentDetail(_ResponseModel):
 class TimeWindow(_ResponseModel):
     """The start and end time that specifies the time interval of an event."""
 
-    start: _dt.datetime | None = None
+    start: _AmazonDatetime | None = None
     """The start time of the time window."""
 
-    end: _dt.datetime | None = None
+    end: _AmazonDatetime | None = None
     """The end time of the time window."""
 
 
@@ -1950,7 +1951,7 @@ class Event(_ResponseModel):
     location: Location | None = None
     """The location where the person, business or institution is located."""
 
-    event_time: _dt.datetime | None = _Field(default=None, validation_alias="eventTime", serialization_alias="eventTime")
+    event_time: _AmazonDatetime | None = _Field(default=None, validation_alias="eventTime", serialization_alias="eventTime")
     """The ISO 8601 formatted timestamp of the event.
 
     Required in the model; None when an answer leaves it out.
@@ -2436,7 +2437,7 @@ class GetTrackingResult(_ResponseModel):
     Required in the model; None when an answer leaves it out.
     """
 
-    promised_delivery_date: _dt.datetime | None = _Field(default=None, validation_alias="promisedDeliveryDate", serialization_alias="promisedDeliveryDate")
+    promised_delivery_date: _AmazonDatetime | None = _Field(default=None, validation_alias="promisedDeliveryDate", serialization_alias="promisedDeliveryDate")
     """The date and time by which the shipment is promised to be delivered.
 
     Required in the model; None when an answer leaves it out.
@@ -2735,10 +2736,10 @@ class AccessibilityAttributes(_ResponseModel):
 class DateRange(_ResponseModel):
     """Date Range for query the results."""
 
-    start_date: _dt.datetime | None = _Field(default=None, validation_alias="startDate", serialization_alias="startDate")
+    start_date: _AmazonDatetime | None = _Field(default=None, validation_alias="startDate", serialization_alias="startDate")
     """Start Date for query ."""
 
-    end_date: _dt.datetime | None = _Field(default=None, validation_alias="endDate", serialization_alias="endDate")
+    end_date: _AmazonDatetime | None = _Field(default=None, validation_alias="endDate", serialization_alias="endDate")
     """end date for query."""
 
 
@@ -3095,7 +3096,7 @@ class CollectionFormsHistoryRecord(_ResponseModel):
     carrier_name: str | None = _Field(default=None, validation_alias="carrierName", serialization_alias="carrierName")
     """The carrier name for the offering."""
 
-    creation_date: _dt.datetime | None = _Field(default=None, validation_alias="creationDate", serialization_alias="creationDate")
+    creation_date: _AmazonDatetime | None = _Field(default=None, validation_alias="creationDate", serialization_alias="creationDate")
     """Creation Time for this account."""
 
     generation_status: _OpenEnum[GenerationStatus] | None = _Field(default=None, validation_alias="generationStatus", serialization_alias="generationStatus")
@@ -3126,7 +3127,7 @@ class UnmanifestedShipmentLocation(_ResponseModel):
     address: Address | None = None
     """The address."""
 
-    last_manifest_date: _dt.datetime | None = _Field(default=None, validation_alias="lastManifestDate", serialization_alias="lastManifestDate")
+    last_manifest_date: _AmazonDatetime | None = _Field(default=None, validation_alias="lastManifestDate", serialization_alias="lastManifestDate")
     """Its Last Manifest Date."""
 
 

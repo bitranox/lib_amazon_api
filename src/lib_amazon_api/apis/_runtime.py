@@ -13,6 +13,8 @@ JSON names reach the Python names through ``validation_alias`` and ``serializati
 both bases validate by name too and dump by alias, so ``model_dump()`` without arguments gives
 the wire form. :data:`OpenEnum` types an enum field of a response: a value Amazon added after
 the model was generated stays a plain ``str`` instead of failing the whole response.
+:data:`AmazonDatetime` types a date-time field of a response: besides ISO 8601 it reads the
+``Mon Oct 28 18:49:32 UTC 2019`` form some of Amazon's answers use.
 
 The generated ``client.py`` files build an :class:`~lib_amazon_api.application.operations.OperationRequest`
 with :class:`RequestBuilder` and decode the answer with :func:`decode_model` or
@@ -21,17 +23,18 @@ with :class:`RequestBuilder` and decode the answer with :func:`decode_model` or
 
 from __future__ import annotations
 
+import re
 import urllib.parse
 import warnings
 from contextlib import contextmanager
 from contextvars import ContextVar
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 from enum import Enum
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Annotated, ClassVar, TypeVar, cast
 
 import pydantic_core
-from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, ValidationError
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, TypeAdapter, ValidationError
 
 from ..application.operations import OperationRequest, OperationSpec, RawResponse
 from ..domain.errors import AmazonApiError, ParameterValueError
@@ -40,6 +43,7 @@ if TYPE_CHECKING:
     from collections.abc import Generator, Iterable, Mapping, Sequence
 
 __all__ = [
+    "AmazonDatetime",
     "OpenEnum",
     "RequestBuilder",
     "RequestModel",
@@ -63,6 +67,50 @@ Scalar = str | int | float | bool | Enum | datetime | date
 
 #: An enum-typed response field: a known value becomes the enum member, an unknown one stays text.
 OpenEnum = Annotated[_E | str, Field(union_mode="left_to_right")]
+
+
+# English names, whatever the machine's locale: strptime's %a and %b would read the locale's
+# names ("Mo", "Okt" in German) and refuse Amazon's text on such a machine.
+_MONTHS = {name: number for number, name in enumerate(("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"), start=1)}
+_WEEKDAYS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")  # in date.weekday() order
+# Java's Date.toString() in UTC, the form productFeesV0 answers carry: a two-digit day ("Oct 08").
+# A single digit after one or two spaces ("Oct 8", C's asctime "Oct  8") is read too. Only the
+# zone word UTC: another word would need a zone table, and is refused like any unreadable value.
+_JAVA_DATE = re.compile(
+    rf"(?P<weekday>{'|'.join(_WEEKDAYS)}) (?P<month>{'|'.join(_MONTHS)}) (?P<day>[0-9]{{2}}| ?[0-9])"
+    r" (?P<hour>[0-9]{2}):(?P<minute>[0-9]{2}):(?P<second>[0-9]{2}) UTC (?P<year>[0-9]{4})"
+)
+
+
+def _read_java_date(value: object) -> object:
+    """Turn Amazon's ``Mon Oct 28 18:49:32 UTC 2019`` text into an aware UTC datetime; pass anything else on.
+
+    A value of another shape goes on unchanged to the ISO 8601 parsing, which accepts or refuses it
+    as for any datetime. Surrounding whitespace is no part of the form: ISO 8601 parsing refuses it too.
+
+    Raises:
+        ValueError: The text has the form but names no real time (``Feb 30``, hour 24), or its
+            weekday contradicts its date: one of the two is wrong and nothing tells which. The
+            message leaves the value out, as :class:`UnexpectedResponseError` leaves out inputs.
+    """
+    if not isinstance(value, str):
+        return value
+    found = _JAVA_DATE.fullmatch(value)
+    if found is None:
+        return value
+    parts = {name: int(found[name]) for name in ("year", "day", "hour", "minute", "second")}
+    try:
+        moment = datetime(month=_MONTHS[found["month"]], tzinfo=UTC, **parts)
+    except ValueError:
+        raise ValueError("a date-time in Amazon's 'Mon Oct 28 18:49:32 UTC 2019' form that names no real time") from None
+    if _WEEKDAYS[moment.weekday()] != found["weekday"]:
+        raise ValueError("a date-time in Amazon's 'Mon Oct 28 18:49:32 UTC 2019' form whose weekday contradicts its date")
+    return moment
+
+
+#: A date-time field of a response: ISO 8601 as for any datetime, or Amazon's
+#: ``Mon Oct 28 18:49:32 UTC 2019`` form, read as an aware UTC datetime. A dump writes ISO 8601.
+AmazonDatetime = Annotated[datetime, BeforeValidator(_read_java_date)]
 
 
 #: How many validation problems an UnexpectedResponseError message names; the rest are counted.

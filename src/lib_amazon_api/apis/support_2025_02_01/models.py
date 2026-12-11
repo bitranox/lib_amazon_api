@@ -3,12 +3,12 @@
 # at spec commit d2f82d9afd02b18f3ba8ac9c4773b06a3475eb01.
 """Models of the The Selling Partner API for Support, version 2025-02-01."""
 
-import datetime as _dt
 from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 
 from pydantic import Field as _Field
 
+from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import RequestModel as _RequestModel
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
@@ -174,13 +174,13 @@ class CallbackTiming(_ResponseModel):
 
     required_in_requests__ = frozenset({"earliest_callback_time", "latest_callback_time"})
 
-    earliest_callback_time: _dt.datetime | None = _Field(default=None, validation_alias="earliestCallbackTime", serialization_alias="earliestCallbackTime")
+    earliest_callback_time: _AmazonDatetime | None = _Field(default=None, validation_alias="earliestCallbackTime", serialization_alias="earliestCallbackTime")
     """The earliest time at which to call the selling partner.
 
     Required in the model; None when an answer leaves it out.
     """
 
-    latest_callback_time: _dt.datetime | None = _Field(default=None, validation_alias="latestCallbackTime", serialization_alias="latestCallbackTime")
+    latest_callback_time: _AmazonDatetime | None = _Field(default=None, validation_alias="latestCallbackTime", serialization_alias="latestCallbackTime")
     """The latest time at which to call the selling partner.
 
     Required in the model; None when an answer leaves it out.
@@ -260,20 +260,20 @@ class Case(_ResponseModel):
     appointments: list[Appointment] | None = None
     """All appointments for the case."""
 
-    created_date: _dt.datetime | None = _Field(default=None, validation_alias="createdDate", serialization_alias="createdDate")
+    created_date: _AmazonDatetime | None = _Field(default=None, validation_alias="createdDate", serialization_alias="createdDate")
     """The time when the case was created. In [ISO 8601](https://developer-docs.amazon/sp-api/docs/iso-8601) format.
 
     Required in the model; None when an answer leaves it out.
     """
 
-    last_updated_date: _dt.datetime | None = _Field(default=None, validation_alias="lastUpdatedDate", serialization_alias="lastUpdatedDate")
+    last_updated_date: _AmazonDatetime | None = _Field(default=None, validation_alias="lastUpdatedDate", serialization_alias="lastUpdatedDate")
     """The time when the case was last updated, which includes updates to the case details and new contacts added to the case. In [ISO
     8601](https://developer-docs.amazon/sp-api/docs/iso-8601) format.
 
     Required in the model; None when an answer leaves it out.
     """
 
-    resolved_date: _dt.datetime | None = _Field(default=None, validation_alias="resolvedDate", serialization_alias="resolvedDate")
+    resolved_date: _AmazonDatetime | None = _Field(default=None, validation_alias="resolvedDate", serialization_alias="resolvedDate")
     """The time when the case was resolved. In [ISO 8601](https://developer-docs.amazon/sp-api/docs/iso-8601) format."""
 
 
@@ -365,7 +365,7 @@ class ChatEvent(_ResponseModel):
     required_in_requests__ = frozenset({"timestamp", "type_"})
     enums_in_requests__ = _MappingProxyType({"type_": ChatEventType})
 
-    timestamp: _dt.datetime | None = None
+    timestamp: _AmazonDatetime | None = None
     """The time at which the event occurred.
 
     Required in the model; None when an answer leaves it out.
@@ -433,7 +433,7 @@ class Contact(_ResponseModel):
     chat_content: ChatContent | None = _Field(default=None, validation_alias="chatContent", serialization_alias="chatContent")
     """The content of the contact. Only available if the contact channel is `CHAT`."""
 
-    created_date: _dt.datetime | None = _Field(default=None, validation_alias="createdDate", serialization_alias="createdDate")
+    created_date: _AmazonDatetime | None = _Field(default=None, validation_alias="createdDate", serialization_alias="createdDate")
     """The time at which the contact was created. In [ISO 8601](https://developer-docs.amazon/sp-api/docs/iso-8601) format.
 
     Required in the model; None when an answer leaves it out.

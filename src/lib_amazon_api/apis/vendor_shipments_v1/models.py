@@ -10,6 +10,7 @@ from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
 
+from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import RequestModel as _RequestModel
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
@@ -621,10 +622,10 @@ class Stop(_ResponseModel):
     location_identification: Location | None = _Field(default=None, validation_alias="locationIdentification", serialization_alias="locationIdentification")
     """Location identifier."""
 
-    arrival_time: _dt.datetime | None = _Field(default=None, validation_alias="arrivalTime", serialization_alias="arrivalTime")
+    arrival_time: _AmazonDatetime | None = _Field(default=None, validation_alias="arrivalTime", serialization_alias="arrivalTime")
     """Date and time of the arrival of the cargo."""
 
-    departure_time: _dt.datetime | None = _Field(default=None, validation_alias="departureTime", serialization_alias="departureTime")
+    departure_time: _AmazonDatetime | None = _Field(default=None, validation_alias="departureTime", serialization_alias="departureTime")
     """Date and time of the departure of the cargo."""
 
 
@@ -665,7 +666,7 @@ class ImportDetails(_ResponseModel):
     billable_weight: Weight | None = _Field(default=None, validation_alias="billableWeight", serialization_alias="billableWeight")
     """Billable weight of the direct imports shipment."""
 
-    estimated_ship_by_date: _dt.datetime | None = _Field(default=None, validation_alias="estimatedShipByDate", serialization_alias="estimatedShipByDate")
+    estimated_ship_by_date: _AmazonDatetime | None = _Field(default=None, validation_alias="estimatedShipByDate", serialization_alias="estimatedShipByDate")
     """Date on which the shipment is expected to be shipped. This value should not be in the past and not more than 60 days out in the future."""
 
     handling_instructions: _OpenEnum[ImportDetailsHandlingInstructions] | None = _Field(
@@ -766,10 +767,10 @@ class Expiry(_ResponseModel):
     mandatory for perishable items.
     """
 
-    manufacturer_date: _dt.datetime | None = _Field(default=None, validation_alias="manufacturerDate", serialization_alias="manufacturerDate")
+    manufacturer_date: _AmazonDatetime | None = _Field(default=None, validation_alias="manufacturerDate", serialization_alias="manufacturerDate")
     """Production, packaging or assembly date determined by the manufacturer. Its meaning is determined based on the trade item context."""
 
-    expiry_date: _dt.datetime | None = _Field(default=None, validation_alias="expiryDate", serialization_alias="expiryDate")
+    expiry_date: _AmazonDatetime | None = _Field(default=None, validation_alias="expiryDate", serialization_alias="expiryDate")
     """The date that determines the limit of consumption or use of a product. Its meaning is determined based on the trade item context."""
 
     expiry_after_duration: Duration | None = _Field(default=None, validation_alias="expiryAfterDuration", serialization_alias="expiryAfterDuration")
@@ -1090,7 +1091,7 @@ class ShipmentStatusDetails(_ResponseModel):
     )
     """Current status of the shipment on whether it is picked up or scheduled."""
 
-    shipment_status_date: _dt.datetime | None = _Field(default=None, validation_alias="shipmentStatusDate", serialization_alias="shipmentStatusDate")
+    shipment_status_date: _AmazonDatetime | None = _Field(default=None, validation_alias="shipmentStatusDate", serialization_alias="shipmentStatusDate")
     """Date and time on last status update received for the shipment"""
 
 
@@ -1116,13 +1117,15 @@ class TransportShipmentMeasurements(_ResponseModel):
 class CollectFreightPickupDetails(_ResponseModel):
     """Transport Request pickup date from Vendor Warehouse by Buyer"""
 
-    requested_pick_up: _dt.datetime | None = _Field(default=None, validation_alias="requestedPickUp", serialization_alias="requestedPickUp")
+    requested_pick_up: _AmazonDatetime | None = _Field(default=None, validation_alias="requestedPickUp", serialization_alias="requestedPickUp")
     """Date on which the items can be picked up from vendor warehouse by Buyer used for WePay/Collect vendors."""
 
-    scheduled_pick_up: _dt.datetime | None = _Field(default=None, validation_alias="scheduledPickUp", serialization_alias="scheduledPickUp")
+    scheduled_pick_up: _AmazonDatetime | None = _Field(default=None, validation_alias="scheduledPickUp", serialization_alias="scheduledPickUp")
     """Date on which the items are scheduled to be picked from vendor warehouse by Buyer used for WePay/Collect vendors."""
 
-    carrier_assignment_date: _dt.datetime | None = _Field(default=None, validation_alias="carrierAssignmentDate", serialization_alias="carrierAssignmentDate")
+    carrier_assignment_date: _AmazonDatetime | None = _Field(
+        default=None, validation_alias="carrierAssignmentDate", serialization_alias="carrierAssignmentDate"
+    )
     """Date on which the carrier is being scheduled to pickup items from vendor warehouse by Byer used for WePay/Collect vendors."""
 
 
@@ -1160,7 +1163,7 @@ class PurchaseOrders(_ResponseModel):
     purchase_order_number: str | None = _Field(default=None, validation_alias="purchaseOrderNumber", serialization_alias="purchaseOrderNumber")
     """Purchase order numbers involved in this shipment, list all the PO that are involved as part of this shipment."""
 
-    purchase_order_date: _dt.datetime | None = _Field(default=None, validation_alias="purchaseOrderDate", serialization_alias="purchaseOrderDate")
+    purchase_order_date: _AmazonDatetime | None = _Field(default=None, validation_alias="purchaseOrderDate", serialization_alias="purchaseOrderDate")
     """Purchase order numbers involved in this shipment, list all the PO that are involved as part of this shipment."""
 
     ship_window: str | None = _Field(default=None, validation_alias="shipWindow", serialization_alias="shipWindow")
@@ -1313,13 +1316,15 @@ class TransportationDetails(_ResponseModel):
     )
     """The mode of transportation for this shipment."""
 
-    shipped_date: _dt.datetime | None = _Field(default=None, validation_alias="shippedDate", serialization_alias="shippedDate")
+    shipped_date: _AmazonDatetime | None = _Field(default=None, validation_alias="shippedDate", serialization_alias="shippedDate")
     """Date when shipment is performed by the Vendor to Buyer"""
 
-    estimated_delivery_date: _dt.datetime | None = _Field(default=None, validation_alias="estimatedDeliveryDate", serialization_alias="estimatedDeliveryDate")
+    estimated_delivery_date: _AmazonDatetime | None = _Field(
+        default=None, validation_alias="estimatedDeliveryDate", serialization_alias="estimatedDeliveryDate"
+    )
     """Estimated Date on which shipment will be delivered from Vendor to Buyer"""
 
-    shipment_delivery_date: _dt.datetime | None = _Field(default=None, validation_alias="shipmentDeliveryDate", serialization_alias="shipmentDeliveryDate")
+    shipment_delivery_date: _AmazonDatetime | None = _Field(default=None, validation_alias="shipmentDeliveryDate", serialization_alias="shipmentDeliveryDate")
     """Date on which shipment will be delivered from Vendor to Buyer"""
 
     carrier_details: CarrierDetails | None = _Field(default=None, validation_alias="carrierDetails", serialization_alias="carrierDetails")
@@ -1367,7 +1372,7 @@ class Shipment(_ResponseModel):
     field is mandatory for Collect/WePay shipments.
     """
 
-    transaction_date: _dt.datetime | None = _Field(default=None, validation_alias="transactionDate", serialization_alias="transactionDate")
+    transaction_date: _AmazonDatetime | None = _Field(default=None, validation_alias="transactionDate", serialization_alias="transactionDate")
     """Date on which the transportation request was submitted.
 
     Required in the model; None when an answer leaves it out.
@@ -1378,7 +1383,7 @@ class Shipment(_ResponseModel):
     )
     """Indicates the current shipment status."""
 
-    currentshipment_status_date: _dt.datetime | None = _Field(
+    currentshipment_status_date: _AmazonDatetime | None = _Field(
         default=None, validation_alias="currentshipmentStatusDate", serialization_alias="currentshipmentStatusDate"
     )
     """Date and time when the last status was updated."""
@@ -1390,16 +1395,16 @@ class Shipment(_ResponseModel):
     response.
     """
 
-    shipment_create_date: _dt.datetime | None = _Field(default=None, validation_alias="shipmentCreateDate", serialization_alias="shipmentCreateDate")
+    shipment_create_date: _AmazonDatetime | None = _Field(default=None, validation_alias="shipmentCreateDate", serialization_alias="shipmentCreateDate")
     """The date and time of the shipment request created by vendor."""
 
-    shipment_confirm_date: _dt.datetime | None = _Field(default=None, validation_alias="shipmentConfirmDate", serialization_alias="shipmentConfirmDate")
+    shipment_confirm_date: _AmazonDatetime | None = _Field(default=None, validation_alias="shipmentConfirmDate", serialization_alias="shipmentConfirmDate")
     """The date and time of the departure of the shipment from the vendor's location. Vendors are requested to send ASNs within 30 minutes of departure
     from their warehouse/distribution center or at least 6 hours prior to the appointment time at the Buyer destination warehouse, whichever is sooner.
     Shipped date mentioned in the shipment confirmation should not be in the future.
     """
 
-    package_label_create_date: _dt.datetime | None = _Field(
+    package_label_create_date: _AmazonDatetime | None = _Field(
         default=None, validation_alias="packageLabelCreateDate", serialization_alias="packageLabelCreateDate"
     )
     """The date and time of the package label created for the shipment by buyer."""
@@ -1582,7 +1587,7 @@ class LabelData(_ResponseModel):
 class TransportLabel(_ResponseModel):
     """A list of one or more ShipmentLabels."""
 
-    label_create_date_time: _dt.datetime | None = _Field(default=None, validation_alias="labelCreateDateTime", serialization_alias="labelCreateDateTime")
+    label_create_date_time: _AmazonDatetime | None = _Field(default=None, validation_alias="labelCreateDateTime", serialization_alias="labelCreateDateTime")
     """Date on which label is created."""
 
     shipment_information: ShipmentInformation | None = _Field(default=None, validation_alias="shipmentInformation", serialization_alias="shipmentInformation")

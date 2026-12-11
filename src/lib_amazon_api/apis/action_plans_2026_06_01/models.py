@@ -3,13 +3,13 @@
 # at spec commit d2f82d9afd02b18f3ba8ac9c4773b06a3475eb01.
 """Models of the The Selling Partner API for Action Plans, version 2026-06-01."""
 
-import datetime as _dt
 from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
 
+from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import RequestModel as _RequestModel
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
@@ -415,10 +415,10 @@ class PlanStep(_ResponseModel):
     status: list[_OpenEnum[StepStatus]] | None = None
     """The current state of the step. A step can take up to 7 days to complete."""
 
-    last_updated_date: _dt.datetime | None = _Field(default=None, validation_alias="lastUpdatedDate", serialization_alias="lastUpdatedDate")
+    last_updated_date: _AmazonDatetime | None = _Field(default=None, validation_alias="lastUpdatedDate", serialization_alias="lastUpdatedDate")
     """When the step was last updated, in ISO 8601 format."""
 
-    completed_date: _dt.datetime | None = _Field(default=None, validation_alias="completedDate", serialization_alias="completedDate")
+    completed_date: _AmazonDatetime | None = _Field(default=None, validation_alias="completedDate", serialization_alias="completedDate")
     """When the step completed, in ISO 8601 format."""
 
     inputs: dict[str, InputValue] | None = None
@@ -427,7 +427,7 @@ class PlanStep(_ResponseModel):
     outputs: dict[str, InputValue] | None = None
     """Produced output values, keyed by output name."""
 
-    started_date: _dt.datetime | None = _Field(default=None, validation_alias="startedDate", serialization_alias="startedDate")
+    started_date: _AmazonDatetime | None = _Field(default=None, validation_alias="startedDate", serialization_alias="startedDate")
     """When the step started execution, in ISO 8601 format."""
 
 
@@ -458,22 +458,22 @@ class ActionPlan(_ResponseModel):
     inputs: dict[str, InputValue] | None = None
     """Input values for the plan, keyed by name. Omitted when empty."""
 
-    created_date: _dt.datetime | None = _Field(default=None, validation_alias="createdDate", serialization_alias="createdDate")
+    created_date: _AmazonDatetime | None = _Field(default=None, validation_alias="createdDate", serialization_alias="createdDate")
     """When the plan was created, in ISO 8601 format."""
 
-    last_updated_date: _dt.datetime | None = _Field(default=None, validation_alias="lastUpdatedDate", serialization_alias="lastUpdatedDate")
+    last_updated_date: _AmazonDatetime | None = _Field(default=None, validation_alias="lastUpdatedDate", serialization_alias="lastUpdatedDate")
     """When the plan was last updated, in ISO 8601 format."""
 
-    accepted_date: _dt.datetime | None = _Field(default=None, validation_alias="acceptedDate", serialization_alias="acceptedDate")
+    accepted_date: _AmazonDatetime | None = _Field(default=None, validation_alias="acceptedDate", serialization_alias="acceptedDate")
     """When the plan was accepted, in ISO 8601 format."""
 
-    completed_date: _dt.datetime | None = _Field(default=None, validation_alias="completedDate", serialization_alias="completedDate")
+    completed_date: _AmazonDatetime | None = _Field(default=None, validation_alias="completedDate", serialization_alias="completedDate")
     """When the plan reached a terminal state, in ISO 8601 format."""
 
     steps: list[PlanStep] | None = None
     """The plan's steps with their resolved input and output values. Included only when `includedData` contains `steps`."""
 
-    started_date: _dt.datetime | None = _Field(default=None, validation_alias="startedDate", serialization_alias="startedDate")
+    started_date: _AmazonDatetime | None = _Field(default=None, validation_alias="startedDate", serialization_alias="startedDate")
     """When execution began, in ISO 8601 format."""
 
     display_name: LocalizedText | None = _Field(default=None, validation_alias="displayName", serialization_alias="displayName")

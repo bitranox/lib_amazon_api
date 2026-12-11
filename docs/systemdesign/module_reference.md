@@ -93,7 +93,11 @@ of them is `<Api><Version>Client` (`OrdersV0Client`, `Orders20260101Client`).
 (every field optional, unknown fields kept, enum fields open, so an answer missing a required
 field or carrying a newer field or enum value still decodes; its `required_in_requests__` names
 the fields the model requires, `enums_in_requests__` maps each enum field to its enum, and
-`extra_in_requests__` says whether the model allows undeclared fields), `OpenEnum`, `RequestBuilder`
+`extra_in_requests__` says whether the model allows undeclared fields), `OpenEnum`, `AmazonDatetime`
+(the date-time type of response fields: ISO 8601, or Amazon's `Mon Oct 28 18:49:32 UTC 2019` form read
+with a fixed English name table, never the locale, as an aware UTC datetime; a weekday that
+contradicts the date, a day that does not exist, another zone word than `UTC` and surrounding
+whitespace are refused; request models and parameters keep the plain `datetime`), `RequestBuilder`
 (`json_body` refuses a body in which a `ResponseModel` lacks a required field, carries an unknown
 field, or holds a value its enum does not have, at any depth),
 `check_params`, `decode_model`, `warn_deprecated` and `pager_warned` (a deprecated operation

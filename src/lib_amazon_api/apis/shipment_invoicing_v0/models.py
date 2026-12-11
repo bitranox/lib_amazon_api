@@ -3,13 +3,13 @@
 # at spec commit d2f82d9afd02b18f3ba8ac9c4773b06a3475eb01.
 """Models of the Selling Partner API for Shipment Invoicing, version v0."""
 
-import datetime as _dt
 from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
 
+from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import RequestModel as _RequestModel
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
@@ -240,7 +240,7 @@ class ShipmentDetail(_ResponseModel):
     amazon_shipment_id: str | None = _Field(default=None, validation_alias="AmazonShipmentId", serialization_alias="AmazonShipmentId")
     """The Amazon-defined identifier for the shipment."""
 
-    purchase_date: _dt.datetime | None = _Field(default=None, validation_alias="PurchaseDate", serialization_alias="PurchaseDate")
+    purchase_date: _AmazonDatetime | None = _Field(default=None, validation_alias="PurchaseDate", serialization_alias="PurchaseDate")
     """The date and time when the order was created."""
 
     shipping_address: Address | None = _Field(default=None, validation_alias="ShippingAddress", serialization_alias="ShippingAddress")

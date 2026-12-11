@@ -3,12 +3,12 @@
 # at spec commit d2f82d9afd02b18f3ba8ac9c4773b06a3475eb01.
 """Models of the The Selling Partner API for Messaging Automations, version 2026-04-20."""
 
-import datetime as _dt
 from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 
 from pydantic import Field as _Field
 
+from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import RequestModel as _RequestModel
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
@@ -269,10 +269,10 @@ class AutomationConfiguration(_ResponseModel):
     only for the `listAutomationConfigurations` operation when the `includeMarketplaceAutomations` query parameter is set to `true`.
     """
 
-    created_date_time: _dt.datetime | None = _Field(default=None, validation_alias="createdDateTime", serialization_alias="createdDateTime")
+    created_date_time: _AmazonDatetime | None = _Field(default=None, validation_alias="createdDateTime", serialization_alias="createdDateTime")
     """The date and time when the automation configuration was created, in ISO 8601 format."""
 
-    last_updated_date_time: _dt.datetime | None = _Field(default=None, validation_alias="lastUpdatedDateTime", serialization_alias="lastUpdatedDateTime")
+    last_updated_date_time: _AmazonDatetime | None = _Field(default=None, validation_alias="lastUpdatedDateTime", serialization_alias="lastUpdatedDateTime")
     """The date and time when the automation configuration was last updated, in ISO 8601 format."""
 
 

@@ -10,6 +10,7 @@ from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
 
+from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import RequestModel as _RequestModel
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
@@ -679,13 +680,13 @@ class DeliveryWindow(_ResponseModel):
 
     required_in_requests__ = frozenset({"end_date", "start_date"})
 
-    start_date: _dt.datetime | None = _Field(default=None, validation_alias="startDate", serialization_alias="startDate")
+    start_date: _AmazonDatetime | None = _Field(default=None, validation_alias="startDate", serialization_alias="startDate")
     """The date and time of the start of the Scheduled Delivery window, in ISO 8601 date time format.
 
     Required in the model; None when an answer leaves it out.
     """
 
-    end_date: _dt.datetime | None = _Field(default=None, validation_alias="endDate", serialization_alias="endDate")
+    end_date: _AmazonDatetime | None = _Field(default=None, validation_alias="endDate", serialization_alias="endDate")
     """The date and time of the end of the Scheduled Delivery window, in ISO 8601 date time format.
 
     Required in the model; None when an answer leaves it out.
@@ -783,7 +784,7 @@ class PaymentInformation(_ResponseModel):
     Required in the model; None when an answer leaves it out.
     """
 
-    payment_date: _dt.datetime | None = _Field(default=None, validation_alias="paymentDate", serialization_alias="paymentDate")
+    payment_date: _AmazonDatetime | None = _Field(default=None, validation_alias="paymentDate", serialization_alias="paymentDate")
     """The transaction date of this payment.
 
     Required in the model; None when an answer leaves it out.
@@ -954,7 +955,7 @@ class ReturnItem(_ResponseModel):
     Required in the model; None when an answer leaves it out.
     """
 
-    status_changed_date: _dt.datetime | None = _Field(default=None, validation_alias="statusChangedDate", serialization_alias="statusChangedDate")
+    status_changed_date: _AmazonDatetime | None = _Field(default=None, validation_alias="statusChangedDate", serialization_alias="statusChangedDate")
     """Indicates when the status last changed.
 
     Required in the model; None when an answer leaves it out.
@@ -1144,7 +1145,7 @@ class FulfillmentOrder(_ResponseModel):
     Required in the model; None when an answer leaves it out.
     """
 
-    displayable_order_date: _dt.datetime | None = _Field(default=None, validation_alias="displayableOrderDate", serialization_alias="displayableOrderDate")
+    displayable_order_date: _AmazonDatetime | None = _Field(default=None, validation_alias="displayableOrderDate", serialization_alias="displayableOrderDate")
     """A date and time submitted with the `createFulfillmentOrder` operation. Displays as the order date in recipient-facing materials such as the packing
     slip.
 
@@ -1191,7 +1192,7 @@ class FulfillmentOrder(_ResponseModel):
     cod_settings: CODSettings | None = _Field(default=None, validation_alias="codSettings", serialization_alias="codSettings")
     """The COD (Cash On Delivery) charges that you associate with a COD fulfillment order."""
 
-    received_date: _dt.datetime | None = _Field(default=None, validation_alias="receivedDate", serialization_alias="receivedDate")
+    received_date: _AmazonDatetime | None = _Field(default=None, validation_alias="receivedDate", serialization_alias="receivedDate")
     """The date and time that the fulfillment order was received by an Amazon fulfillment center.
 
     Required in the model; None when an answer leaves it out.
@@ -1205,7 +1206,7 @@ class FulfillmentOrder(_ResponseModel):
     Required in the model; None when an answer leaves it out.
     """
 
-    status_updated_date: _dt.datetime | None = _Field(default=None, validation_alias="statusUpdatedDate", serialization_alias="statusUpdatedDate")
+    status_updated_date: _AmazonDatetime | None = _Field(default=None, validation_alias="statusUpdatedDate", serialization_alias="statusUpdatedDate")
     """The date and time that the status of the fulfillment order last changed, in ISO 8601 date time format.
 
     Required in the model; None when an answer leaves it out.
@@ -1269,12 +1270,12 @@ class FulfillmentOrderItem(_ResponseModel):
     Required in the model; None when an answer leaves it out.
     """
 
-    estimated_ship_date: _dt.datetime | None = _Field(default=None, validation_alias="estimatedShipDate", serialization_alias="estimatedShipDate")
+    estimated_ship_date: _AmazonDatetime | None = _Field(default=None, validation_alias="estimatedShipDate", serialization_alias="estimatedShipDate")
     """The estimated date and time that the item quantity is scheduled to ship from the fulfillment center. Note that this value can change over time. If
     the shipment that contains the item quantity is cancelled, `estimatedShipDate` is not returned.
     """
 
-    estimated_arrival_date: _dt.datetime | None = _Field(default=None, validation_alias="estimatedArrivalDate", serialization_alias="estimatedArrivalDate")
+    estimated_arrival_date: _AmazonDatetime | None = _Field(default=None, validation_alias="estimatedArrivalDate", serialization_alias="estimatedArrivalDate")
     """The estimated arrival date and time of the item quantity. Note that this value can change over time. If the shipment that contains the item quantity
     is cancelled, `estimatedArrivalDate` is not returned.
     """
@@ -1366,16 +1367,16 @@ class FulfillmentPreviewShipment(_ResponseModel):
 
     required_in_requests__ = frozenset({"fulfillment_preview_items"})
 
-    earliest_ship_date: _dt.datetime | None = _Field(default=None, validation_alias="earliestShipDate", serialization_alias="earliestShipDate")
+    earliest_ship_date: _AmazonDatetime | None = _Field(default=None, validation_alias="earliestShipDate", serialization_alias="earliestShipDate")
     """The earliest date that the shipment is expected to be sent from the fulfillment center, in ISO 8601 date time format."""
 
-    latest_ship_date: _dt.datetime | None = _Field(default=None, validation_alias="latestShipDate", serialization_alias="latestShipDate")
+    latest_ship_date: _AmazonDatetime | None = _Field(default=None, validation_alias="latestShipDate", serialization_alias="latestShipDate")
     """The latest date that the shipment is expected to be sent from the fulfillment center, in ISO 8601 date time format."""
 
-    earliest_arrival_date: _dt.datetime | None = _Field(default=None, validation_alias="earliestArrivalDate", serialization_alias="earliestArrivalDate")
+    earliest_arrival_date: _AmazonDatetime | None = _Field(default=None, validation_alias="earliestArrivalDate", serialization_alias="earliestArrivalDate")
     """The earliest date that the shipment is expected to arrive at its destination."""
 
-    latest_arrival_date: _dt.datetime | None = _Field(default=None, validation_alias="latestArrivalDate", serialization_alias="latestArrivalDate")
+    latest_arrival_date: _AmazonDatetime | None = _Field(default=None, validation_alias="latestArrivalDate", serialization_alias="latestArrivalDate")
     """The latest date that the shipment is expected to arrive at its destination, in ISO 8601 date time format."""
 
     shipping_notes: list[str] | None = _Field(default=None, validation_alias="shippingNotes", serialization_alias="shippingNotes")
@@ -1596,7 +1597,7 @@ class FulfillmentShipmentPackage(_ResponseModel):
     )
     """The Amazon fulfillment tracking number, if provided, can be used to obtain tracking and delivery information."""
 
-    estimated_arrival_date: _dt.datetime | None = _Field(default=None, validation_alias="estimatedArrivalDate", serialization_alias="estimatedArrivalDate")
+    estimated_arrival_date: _AmazonDatetime | None = _Field(default=None, validation_alias="estimatedArrivalDate", serialization_alias="estimatedArrivalDate")
     """The estimated arrival date and time of the package, in ISO 8601 date time format."""
 
     locker_details: LockerDetails | None = _Field(default=None, validation_alias="lockerDetails", serialization_alias="lockerDetails")
@@ -1632,7 +1633,7 @@ class FulfillmentShipment(_ResponseModel):
     Required in the model; None when an answer leaves it out.
     """
 
-    shipping_date: _dt.datetime | None = _Field(default=None, validation_alias="shippingDate", serialization_alias="shippingDate")
+    shipping_date: _AmazonDatetime | None = _Field(default=None, validation_alias="shippingDate", serialization_alias="shippingDate")
     """The meaning of the `shippingDate` value depends on the current status of the shipment. If the current value of FulfillmentShipmentStatus is:
 
     * Pending - shippingDate represents the estimated time that the shipment will leave the Amazon fulfillment center.
@@ -1644,7 +1645,7 @@ class FulfillmentShipment(_ResponseModel):
     time format.
     """
 
-    estimated_arrival_date: _dt.datetime | None = _Field(default=None, validation_alias="estimatedArrivalDate", serialization_alias="estimatedArrivalDate")
+    estimated_arrival_date: _AmazonDatetime | None = _Field(default=None, validation_alias="estimatedArrivalDate", serialization_alias="estimatedArrivalDate")
     """The estimated arrival date and time of the shipment, in ISO 8601 date time format. Note that this value can change over time. If a shipment includes
     more than one package, `estimatedArrivalDate` applies to all of the packages in the shipment. If the shipment is cancelled, `estimatedArrivalDate`
     is not returned.
@@ -1916,13 +1917,13 @@ class DateRange(_ResponseModel):
 
     required_in_requests__ = frozenset({"earliest", "latest"})
 
-    earliest: _dt.datetime | None = None
+    earliest: _AmazonDatetime | None = None
     """The earliest point in a date range.
 
     Required in the model; None when an answer leaves it out.
     """
 
-    latest: _dt.datetime | None = None
+    latest: _AmazonDatetime | None = None
     """The latest point in a date range.
 
     Required in the model; None when an answer leaves it out.
@@ -1949,7 +1950,7 @@ class DeliveryPolicy(_ResponseModel):
 class DeliveryOffer(_ResponseModel):
     """An available offer for delivery of a product."""
 
-    expires_at: _dt.datetime | None = _Field(default=None, validation_alias="expiresAt", serialization_alias="expiresAt")
+    expires_at: _AmazonDatetime | None = _Field(default=None, validation_alias="expiresAt", serialization_alias="expiresAt")
     """The timestamp at which a delivery offer expires."""
 
     date_range: DateRange | None = _Field(default=None, validation_alias="dateRange", serialization_alias="dateRange")
@@ -2070,7 +2071,7 @@ class TrackingEvent(_ResponseModel):
     required_in_requests__ = frozenset({"event_address", "event_code", "event_date", "event_description"})
     enums_in_requests__ = _MappingProxyType({"event_code": EventCode})
 
-    event_date: _dt.datetime | None = _Field(default=None, validation_alias="eventDate", serialization_alias="eventDate")
+    event_date: _AmazonDatetime | None = _Field(default=None, validation_alias="eventDate", serialization_alias="eventDate")
     """The date and time that the delivery event took place, in ISO 8601 date time format.
 
     Required in the model; None when an answer leaves it out.
@@ -2122,10 +2123,10 @@ class PackageTrackingDetails(_ResponseModel):
     carrier_url: str | None = _Field(default=None, validation_alias="carrierURL", serialization_alias="carrierURL")
     """The URL of the carrier's website."""
 
-    ship_date: _dt.datetime | None = _Field(default=None, validation_alias="shipDate", serialization_alias="shipDate")
+    ship_date: _AmazonDatetime | None = _Field(default=None, validation_alias="shipDate", serialization_alias="shipDate")
     """The shipping date for the package."""
 
-    estimated_arrival_date: _dt.datetime | None = _Field(default=None, validation_alias="estimatedArrivalDate", serialization_alias="estimatedArrivalDate")
+    estimated_arrival_date: _AmazonDatetime | None = _Field(default=None, validation_alias="estimatedArrivalDate", serialization_alias="estimatedArrivalDate")
     """The estimated arrival date."""
 
     ship_to_address: TrackingAddress | None = _Field(default=None, validation_alias="shipToAddress", serialization_alias="shipToAddress")

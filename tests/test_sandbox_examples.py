@@ -5,7 +5,8 @@ decoded with the type the generator derives for that response (through the same 
 looked up by name in the generated ``models`` module) and dumped again (JSON mode,
 wire names, no ``None``); the dump must equal the example. Two differences are not counted: a
 JSON ``null`` the example spells out (the model drops it, like an absent key), and a date-time
-written in another form for the same instant (``.000Z`` against ``Z``). An answer the client
+written in another form for the same instant (``.000Z`` against ``Z``, or Amazon's
+``Mon Oct 28 18:49:32 UTC 2019`` against the ISO 8601 the dump writes). An answer the client
 returns None for (no schema, or a 204) must carry an empty example. Which type the generated
 client picks for which 2xx status is pinned by the generator's own tests (test_generator_constructs
 and test_generator_amazon_constructs), which drive generated clients through a recording transport.
@@ -32,21 +33,37 @@ from generate.naming import package_name, pascal_case
 from generate.schema import SchemaConverter
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, TypeAdapter, ValidationError
 
-from lib_amazon_api.apis._runtime import OpenEnum
+from lib_amazon_api.apis._runtime import AmazonDatetime, OpenEnum
 
 SPEC_MODELS = Path(__file__).resolve().parents[1] / "spec" / "models"
 _HTTP_METHODS = frozenset({"get", "put", "post", "delete", "patch"})
-_PRIMS: dict[str, object] = {"str": str, "int": int, "float": float, "bool": bool, "_dt.datetime": dt.datetime, "_dt.date": dt.date, "_JsonValue": JsonValue}
-_DATETIME: TypeAdapter[dt.datetime] = TypeAdapter(dt.datetime)
+_PRIMS: dict[str, object] = {
+    "str": str,
+    "int": int,
+    "float": float,
+    "bool": bool,
+    "_dt.datetime": dt.datetime,
+    "_AmazonDatetime": AmazonDatetime,
+    "_dt.date": dt.date,
+    "_JsonValue": JsonValue,
+}
+# Reads both forms a response date-time may take, so an example in Amazon's form and the ISO 8601
+# its dump writes compare as the same instant.
+_DATETIME: TypeAdapter[dt.datetime] = TypeAdapter(AmazonDatetime)
 
 #: Examples whose values contradict their own schema, keyed (model file stem, operationId, status,
 #: index of the example) with Amazon's contradiction as the reason. A date or date-time that is no
 #: date cannot be decoded into one, so the generated type refuses these examples.
 CONTRADICTING: dict[tuple[str, str, str, int], str] = {
     ("customerFeedback_2024-06-01", "getItemReviewTrends", "200", 0): "dateRange.endDate 2024-02-30 is not a date",
-    ("productFeesV0", "getMyFeesEstimateForSKU", "200", 0): "TimeOfFeesEstimation is format date-time; the example says Mon Oct 28 18:49:32 UTC 2019",
-    ("productFeesV0", "getMyFeesEstimateForASIN", "200", 0): "TimeOfFeesEstimation is format date-time; the example says Mon Oct 28 18:49:32 UTC 2019",
-    ("productFeesV0", "getMyFeesEstimates", "200", 0): "TimeOfFeesEstimation is format date-time; the example says Mon Oct 28 18:49:32 UTC 2019",
+}
+
+#: Examples whose date-times use Amazon's ``Mon Oct 28 18:49:32 UTC 2019`` form instead of ISO 8601.
+#: Response date-times read that form, so they take the ordinary round-trip test.
+AMAZON_DATE_FORM: dict[tuple[str, str, str, int], str] = {
+    ("productFeesV0", "getMyFeesEstimateForSKU", "200", 0): "TimeOfFeesEstimation says Mon Oct 28 18:49:32 UTC 2019",
+    ("productFeesV0", "getMyFeesEstimateForASIN", "200", 0): "TimeOfFeesEstimation says Mon Oct 28 18:49:32 UTC 2019",
+    ("productFeesV0", "getMyFeesEstimates", "200", 0): "TimeOfFeesEstimation says Mon Oct 28 18:49:32 UTC 2019",
 }
 
 #: Examples that leave out fields their schema marks required. The lenient response models decode
@@ -147,7 +164,7 @@ def _open_enum(enum: object) -> object:
 
 def _runtime_type(expr: TypeExpr, models: object) -> object:
     if isinstance(expr, Prim):
-        return _PRIMS[expr.text]
+        return _PRIMS[expr.response_text or expr.text]
     if isinstance(expr, Named):
         named: object = getattr(models, expr.name)
         return _open_enum(named) if expr.kind is NamedKind.ENUM else named
@@ -223,7 +240,9 @@ def test_the_model_set_carries_the_expected_number_of_examples() -> None:
     assert len(_CASES) == 942
     assert set(CONTRADICTING) <= keys
     assert set(OMITS_REQUIRED) <= keys
+    assert set(AMAZON_DATE_FORM) <= keys
     assert not set(CONTRADICTING) & set(OMITS_REQUIRED)
+    assert not set(CONTRADICTING) & set(AMAZON_DATE_FORM)
 
 
 @pytest.mark.os_agnostic
@@ -237,3 +256,29 @@ def test_a_required_field_the_example_leaves_out_reads_none() -> None:
 
     assert (marketplace.default_currency_code, marketplace.default_language_code) == (None, None)
     assert marketplace.id_
+
+
+@pytest.mark.os_agnostic
+@pytest.mark.parametrize("key", sorted(AMAZON_DATE_FORM), ids=lambda key: f"{key[0]}:{key[1]}")
+def test_a_fee_estimate_in_amazons_date_form_reads_as_that_utc_instant(key: tuple[str, str, str, int]) -> None:
+    case = next(case for case in _CASES if case.key == key)
+    adapter = _adapter(case.stem, case.operation, case.status)
+    assert adapter is not None
+
+    decoded: object = adapter.dump_python(adapter.validate_python(case.body), exclude_none=True)
+
+    written = json.dumps(case.body).count('"Mon Oct 28 18:49:32 UTC 2019"')
+
+    assert written > 0
+    assert _datetimes(decoded) == [dt.datetime(2019, 10, 28, 18, 49, 32, tzinfo=dt.UTC)] * written
+
+
+def _datetimes(value: object) -> list[dt.datetime]:
+    """Every datetime in a Python-mode dump, depth first."""
+    if isinstance(value, dt.datetime):
+        return [value]
+    if isinstance(value, dict):
+        return [found for item in cast("dict[str, object]", value).values() for found in _datetimes(item)]
+    if isinstance(value, list):
+        return [found for item in cast("list[object]", value) for found in _datetimes(item)]
+    return []

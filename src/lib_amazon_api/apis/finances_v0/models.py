@@ -8,6 +8,7 @@ from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
 
+from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
 
 __all__ = [
@@ -127,7 +128,7 @@ class AdhocDisbursementEvent(_ResponseModel):
     transaction_type: str | None = _Field(default=None, validation_alias="TransactionType", serialization_alias="TransactionType")
     """The type of transaction. For example, "Disbursed to Amazon Gift Card balance"."""
 
-    posted_date: _dt.datetime | None = _Field(default=None, validation_alias="PostedDate", serialization_alias="PostedDate")
+    posted_date: _AmazonDatetime | None = _Field(default=None, validation_alias="PostedDate", serialization_alias="PostedDate")
     """The date and time when the financial event was posted."""
 
     transaction_id: str | None = _Field(default=None, validation_alias="TransactionId", serialization_alias="TransactionId")
@@ -187,7 +188,7 @@ class AdjustmentEvent(_ResponseModel):
       India marketplace.
     """
 
-    posted_date: _dt.datetime | None = _Field(default=None, validation_alias="PostedDate", serialization_alias="PostedDate")
+    posted_date: _AmazonDatetime | None = _Field(default=None, validation_alias="PostedDate", serialization_alias="PostedDate")
     """The date and time when the financial event was posted."""
 
     store_name: str | None = _Field(default=None, validation_alias="StoreName", serialization_alias="StoreName")
@@ -206,7 +207,7 @@ class EBTRefundReimbursementOnlyEvent(_ResponseModel):
     order_id: str | None = _Field(default=None, validation_alias="OrderId", serialization_alias="OrderId")
     """The identifier of an order."""
 
-    posted_date: _dt.datetime | None = _Field(default=None, validation_alias="PostedDate", serialization_alias="PostedDate")
+    posted_date: _AmazonDatetime | None = _Field(default=None, validation_alias="PostedDate", serialization_alias="PostedDate")
     """The date and time when the financial event was posted."""
 
     amount: Currency | None = _Field(default=None, validation_alias="Amount", serialization_alias="Amount")
@@ -221,7 +222,7 @@ class AffordabilityExpenseEvent(_ResponseModel):
     amazon_order_id: str | None = _Field(default=None, validation_alias="AmazonOrderId", serialization_alias="AmazonOrderId")
     """An Amazon-defined identifier for an order."""
 
-    posted_date: _dt.datetime | None = _Field(default=None, validation_alias="PostedDate", serialization_alias="PostedDate")
+    posted_date: _AmazonDatetime | None = _Field(default=None, validation_alias="PostedDate", serialization_alias="PostedDate")
     """The date and time when the financial event was created."""
 
     marketplace_id: str | None = _Field(default=None, validation_alias="MarketplaceId", serialization_alias="MarketplaceId")
@@ -366,7 +367,7 @@ class ChargeRefundTransaction(_ResponseModel):
 class ChargeRefundEvent(_ResponseModel):
     """An event related to charge refund."""
 
-    posted_date: _dt.datetime | None = _Field(default=None, validation_alias="PostedDate", serialization_alias="PostedDate")
+    posted_date: _AmazonDatetime | None = _Field(default=None, validation_alias="PostedDate", serialization_alias="PostedDate")
     """The date and time when the financial event was posted."""
 
     reason_code: str | None = _Field(default=None, validation_alias="ReasonCode", serialization_alias="ReasonCode")
@@ -397,7 +398,7 @@ class FeeComponent(_ResponseModel):
 class CouponPaymentEvent(_ResponseModel):
     """An event related to coupon payments."""
 
-    posted_date: _dt.datetime | None = _Field(default=None, validation_alias="PostedDate", serialization_alias="PostedDate")
+    posted_date: _AmazonDatetime | None = _Field(default=None, validation_alias="PostedDate", serialization_alias="PostedDate")
     """The date and time when the financial event was posted."""
 
     coupon_id: str | None = _Field(default=None, validation_alias="CouponId", serialization_alias="CouponId")
@@ -500,12 +501,12 @@ class DebtRecoveryItem(_ResponseModel):
     original_amount: Currency | None = _Field(default=None, validation_alias="OriginalAmount", serialization_alias="OriginalAmount")
     """The original debt amount."""
 
-    group_begin_date: _dt.datetime | None = _Field(default=None, validation_alias="GroupBeginDate", serialization_alias="GroupBeginDate")
+    group_begin_date: _AmazonDatetime | None = _Field(default=None, validation_alias="GroupBeginDate", serialization_alias="GroupBeginDate")
     """The start date and time of the financial event group that contains the debt. In [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601)
     date-time format.
     """
 
-    group_end_date: _dt.datetime | None = _Field(default=None, validation_alias="GroupEndDate", serialization_alias="GroupEndDate")
+    group_end_date: _AmazonDatetime | None = _Field(default=None, validation_alias="GroupEndDate", serialization_alias="GroupEndDate")
     """The end date and time of the financial event group that contains the debt. In [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601)
     date-time format.
     """
@@ -589,14 +590,14 @@ class FailedAdhocDisbursementEvent(_ResponseModel):
     transfer_amount: Currency | None = _Field(default=None, validation_alias="TransferAmount", serialization_alias="TransferAmount")
     """The amount of the Adhoc Disbursement."""
 
-    posted_date: _dt.datetime | None = _Field(default=None, validation_alias="PostedDate", serialization_alias="PostedDate")
+    posted_date: _AmazonDatetime | None = _Field(default=None, validation_alias="PostedDate", serialization_alias="PostedDate")
     """The date and time when the financial event was posted."""
 
 
 class FBALiquidationEvent(_ResponseModel):
     """A payment event for Fulfillment by Amazon (FBA) inventory liquidation. This event is used only in the US marketplace."""
 
-    posted_date: _dt.datetime | None = _Field(default=None, validation_alias="PostedDate", serialization_alias="PostedDate")
+    posted_date: _AmazonDatetime | None = _Field(default=None, validation_alias="PostedDate", serialization_alias="PostedDate")
     """The date and time when the financial event was posted."""
 
     original_removal_order_id: str | None = _Field(default=None, validation_alias="OriginalRemovalOrderId", serialization_alias="OriginalRemovalOrderId")
@@ -637,7 +638,7 @@ class FinancialEventGroup(_ResponseModel):
     converted_total: Currency | None = _Field(default=None, validation_alias="ConvertedTotal", serialization_alias="ConvertedTotal")
     """The total amount in the currency of the marketplace in which the funds were disbursed."""
 
-    fund_transfer_date: _dt.datetime | None = _Field(default=None, validation_alias="FundTransferDate", serialization_alias="FundTransferDate")
+    fund_transfer_date: _AmazonDatetime | None = _Field(default=None, validation_alias="FundTransferDate", serialization_alias="FundTransferDate")
     """The date and time when the disbursement or charge was initiated. Only present for closed settlements. In [ISO
     8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) date-time format.
     """
@@ -651,14 +652,14 @@ class FinancialEventGroup(_ResponseModel):
     beginning_balance: Currency | None = _Field(default=None, validation_alias="BeginningBalance", serialization_alias="BeginningBalance")
     """The balance at the start of the settlement period."""
 
-    financial_event_group_start: _dt.datetime | None = _Field(
+    financial_event_group_start: _AmazonDatetime | None = _Field(
         default=None, validation_alias="FinancialEventGroupStart", serialization_alias="FinancialEventGroupStart"
     )
     """The date and time at which the financial event group is opened. In [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) date-time
     format.
     """
 
-    financial_event_group_end: _dt.datetime | None = _Field(
+    financial_event_group_end: _AmazonDatetime | None = _Field(
         default=None, validation_alias="FinancialEventGroupEnd", serialization_alias="FinancialEventGroupEnd"
     )
     """The date and time at which the financial event group is closed. In [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) date-time
@@ -788,7 +789,7 @@ class ShipmentEvent(_ResponseModel):
     direct_payment_list: list[DirectPayment] | None = _Field(default=None, validation_alias="DirectPaymentList", serialization_alias="DirectPaymentList")
     """A list of transactions where buyers pay Amazon through one of the credit cards offered by Amazon or where buyers pay a seller directly through COD."""
 
-    posted_date: _dt.datetime | None = _Field(default=None, validation_alias="PostedDate", serialization_alias="PostedDate")
+    posted_date: _AmazonDatetime | None = _Field(default=None, validation_alias="PostedDate", serialization_alias="PostedDate")
     """The date and time when the financial event was posted."""
 
     shipment_item_list: list[ShipmentItem] | None = _Field(default=None, validation_alias="ShipmentItemList", serialization_alias="ShipmentItemList")
@@ -806,7 +807,9 @@ class PayWithAmazonEvent(_ResponseModel):
     seller_order_id: str | None = _Field(default=None, validation_alias="SellerOrderId", serialization_alias="SellerOrderId")
     """An order identifier that is specified by the seller."""
 
-    transaction_posted_date: _dt.datetime | None = _Field(default=None, validation_alias="TransactionPostedDate", serialization_alias="TransactionPostedDate")
+    transaction_posted_date: _AmazonDatetime | None = _Field(
+        default=None, validation_alias="TransactionPostedDate", serialization_alias="TransactionPostedDate"
+    )
     """The date and time when the payment transaction is posted. In [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) date-time format."""
 
     business_object_type: str | None = _Field(default=None, validation_alias="BusinessObjectType", serialization_alias="BusinessObjectType")
@@ -876,7 +879,7 @@ class SolutionProviderCreditEvent(_ResponseModel):
     transaction_amount: Currency | None = _Field(default=None, validation_alias="TransactionAmount", serialization_alias="TransactionAmount")
     """The amount of the credit."""
 
-    transaction_creation_date: _dt.datetime | None = _Field(
+    transaction_creation_date: _AmazonDatetime | None = _Field(
         default=None, validation_alias="TransactionCreationDate", serialization_alias="TransactionCreationDate"
     )
     """The date and time that the credit transaction was created, in [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) date-time format."""
@@ -898,7 +901,7 @@ class RetrochargeEvent(_ResponseModel):
     amazon_order_id: str | None = _Field(default=None, validation_alias="AmazonOrderId", serialization_alias="AmazonOrderId")
     """An Amazon-defined identifier for an order."""
 
-    posted_date: _dt.datetime | None = _Field(default=None, validation_alias="PostedDate", serialization_alias="PostedDate")
+    posted_date: _AmazonDatetime | None = _Field(default=None, validation_alias="PostedDate", serialization_alias="PostedDate")
     """The date and time when the financial event was posted."""
 
     base_tax: Currency | None = _Field(default=None, validation_alias="BaseTax", serialization_alias="BaseTax")
@@ -947,7 +950,7 @@ class RentalTransactionEvent(_ResponseModel):
     `RentalCustomerRefund-Extension` events.
     """
 
-    posted_date: _dt.datetime | None = _Field(default=None, validation_alias="PostedDate", serialization_alias="PostedDate")
+    posted_date: _AmazonDatetime | None = _Field(default=None, validation_alias="PostedDate", serialization_alias="PostedDate")
     """The date and time when the financial event was posted."""
 
     rental_charge_list: list[ChargeComponent] | None = _Field(default=None, validation_alias="RentalChargeList", serialization_alias="RentalChargeList")
@@ -978,7 +981,7 @@ class RentalTransactionEvent(_ResponseModel):
 class ProductAdsPaymentEvent(_ResponseModel):
     """A Sponsored Products payment event."""
 
-    posted_date: _dt.datetime | None = _Field(default=None, validation_alias="postedDate", serialization_alias="postedDate")
+    posted_date: _AmazonDatetime | None = _Field(default=None, validation_alias="postedDate", serialization_alias="postedDate")
     """The date and time when the financial event was posted."""
 
     transaction_type: str | None = _Field(default=None, validation_alias="transactionType", serialization_alias="transactionType")
@@ -1035,7 +1038,7 @@ class ServiceFeeEvent(_ResponseModel):
 class SellerDealPaymentEvent(_ResponseModel):
     """An event linked to the payment of a fee related to the specified deal."""
 
-    posted_date: _dt.datetime | None = _Field(default=None, validation_alias="postedDate", serialization_alias="postedDate")
+    posted_date: _AmazonDatetime | None = _Field(default=None, validation_alias="postedDate", serialization_alias="postedDate")
     """The date and time when the financial event was posted."""
 
     deal_id: str | None = _Field(default=None, validation_alias="dealId", serialization_alias="dealId")
@@ -1095,7 +1098,7 @@ class SAFETReimbursementItem(_ResponseModel):
 class SAFETReimbursementEvent(_ResponseModel):
     """A SAFE-T claim reimbursement on the seller's account."""
 
-    posted_date: _dt.datetime | None = _Field(default=None, validation_alias="PostedDate", serialization_alias="PostedDate")
+    posted_date: _AmazonDatetime | None = _Field(default=None, validation_alias="PostedDate", serialization_alias="PostedDate")
     """The date and time when the financial event was posted."""
 
     safet_claim_id: str | None = _Field(default=None, validation_alias="SAFETClaimId", serialization_alias="SAFETClaimId")
@@ -1116,7 +1119,7 @@ class SAFETReimbursementEvent(_ResponseModel):
 class SellerReviewEnrollmentPaymentEvent(_ResponseModel):
     """A fee payment event for the Early Reviewer Program."""
 
-    posted_date: _dt.datetime | None = _Field(default=None, validation_alias="PostedDate", serialization_alias="PostedDate")
+    posted_date: _AmazonDatetime | None = _Field(default=None, validation_alias="PostedDate", serialization_alias="PostedDate")
     """The date and time when the financial event was posted."""
 
     enrollment_id: str | None = _Field(default=None, validation_alias="EnrollmentId", serialization_alias="EnrollmentId")
@@ -1215,7 +1218,7 @@ class ImagingServicesFeeEvent(_ResponseModel):
     asin: str | None = _Field(default=None, validation_alias="ASIN", serialization_alias="ASIN")
     """The Amazon Standard Identification Number (ASIN) of the item for which the imaging service was requested."""
 
-    posted_date: _dt.datetime | None = _Field(default=None, validation_alias="PostedDate", serialization_alias="PostedDate")
+    posted_date: _AmazonDatetime | None = _Field(default=None, validation_alias="PostedDate", serialization_alias="PostedDate")
     """The date and time when the financial event was posted."""
 
     fee_list: list[FeeComponent] | None = _Field(default=None, validation_alias="FeeList", serialization_alias="FeeList")
@@ -1235,7 +1238,7 @@ class NetworkComminglingTransactionEvent(_ResponseModel):
     * `ComminglingVAT`: A commingling VAT transaction. Available only in the Spain, UK, France, Germany, and Italy marketplaces.
     """
 
-    posted_date: _dt.datetime | None = _Field(default=None, validation_alias="PostedDate", serialization_alias="PostedDate")
+    posted_date: _AmazonDatetime | None = _Field(default=None, validation_alias="PostedDate", serialization_alias="PostedDate")
     """The date and time when the financial event was posted."""
 
     net_co_transaction_id: str | None = _Field(default=None, validation_alias="NetCoTransactionID", serialization_alias="NetCoTransactionID")
@@ -1296,7 +1299,7 @@ class RemovalShipmentItem(_ResponseModel):
 class RemovalShipmentEvent(_ResponseModel):
     """A removal shipment event for a removal order."""
 
-    posted_date: _dt.datetime | None = _Field(default=None, validation_alias="PostedDate", serialization_alias="PostedDate")
+    posted_date: _AmazonDatetime | None = _Field(default=None, validation_alias="PostedDate", serialization_alias="PostedDate")
     """The date and time when the financial event was posted."""
 
     merchant_order_id: str | None = _Field(default=None, validation_alias="MerchantOrderId", serialization_alias="MerchantOrderId")
@@ -1362,7 +1365,7 @@ class RemovalShipmentAdjustmentEvent(_ResponseModel):
     when the buyer receives damaged items or fewer items than ordered).
     """
 
-    posted_date: _dt.datetime | None = _Field(default=None, validation_alias="PostedDate", serialization_alias="PostedDate")
+    posted_date: _AmazonDatetime | None = _Field(default=None, validation_alias="PostedDate", serialization_alias="PostedDate")
     """The date when the financial event was posted."""
 
     adjustment_event_id: str | None = _Field(default=None, validation_alias="AdjustmentEventId", serialization_alias="AdjustmentEventId")
@@ -1397,7 +1400,7 @@ class TrialShipmentEvent(_ResponseModel):
     financial_event_group_id: str | None = _Field(default=None, validation_alias="FinancialEventGroupId", serialization_alias="FinancialEventGroupId")
     """The identifier of the financial event group."""
 
-    posted_date: _dt.datetime | None = _Field(default=None, validation_alias="PostedDate", serialization_alias="PostedDate")
+    posted_date: _AmazonDatetime | None = _Field(default=None, validation_alias="PostedDate", serialization_alias="PostedDate")
     """The date and time when the financial event was posted."""
 
     sku: str | None = _Field(default=None, validation_alias="SKU", serialization_alias="SKU")
@@ -1410,7 +1413,7 @@ class TrialShipmentEvent(_ResponseModel):
 class TDSReimbursementEvent(_ResponseModel):
     """An event related to a Tax-Deducted-at-Source (TDS) reimbursement."""
 
-    posted_date: _dt.datetime | None = _Field(default=None, validation_alias="PostedDate", serialization_alias="PostedDate")
+    posted_date: _AmazonDatetime | None = _Field(default=None, validation_alias="PostedDate", serialization_alias="PostedDate")
     """The date and time when the financial event was posted."""
 
     tds_order_id: str | None = _Field(default=None, validation_alias="TDSOrderId", serialization_alias="TDSOrderId")
@@ -1423,17 +1426,17 @@ class TDSReimbursementEvent(_ResponseModel):
 class TaxWithholdingPeriod(_ResponseModel):
     """The period during which tax withholding on a seller's account is calculated."""
 
-    start_date: _dt.datetime | None = _Field(default=None, validation_alias="StartDate", serialization_alias="StartDate")
+    start_date: _AmazonDatetime | None = _Field(default=None, validation_alias="StartDate", serialization_alias="StartDate")
     """Start of the time range."""
 
-    end_date: _dt.datetime | None = _Field(default=None, validation_alias="EndDate", serialization_alias="EndDate")
+    end_date: _AmazonDatetime | None = _Field(default=None, validation_alias="EndDate", serialization_alias="EndDate")
     """End of the time range."""
 
 
 class TaxWithholdingEvent(_ResponseModel):
     """A tax withholding event on a seller's account."""
 
-    posted_date: _dt.datetime | None = _Field(default=None, validation_alias="PostedDate", serialization_alias="PostedDate")
+    posted_date: _AmazonDatetime | None = _Field(default=None, validation_alias="PostedDate", serialization_alias="PostedDate")
     """The date and time when the financial event was posted."""
 
     base_amount: Currency | None = _Field(default=None, validation_alias="BaseAmount", serialization_alias="BaseAmount")
@@ -1454,7 +1457,7 @@ class ValueAddedServiceChargeEvent(_ResponseModel):
     transaction_type: str | None = _Field(default=None, validation_alias="TransactionType", serialization_alias="TransactionType")
     """The transaction type. For example, 'Other Support Service fees'"""
 
-    posted_date: _dt.datetime | None = _Field(default=None, validation_alias="PostedDate", serialization_alias="PostedDate")
+    posted_date: _AmazonDatetime | None = _Field(default=None, validation_alias="PostedDate", serialization_alias="PostedDate")
     """The date and time when the financial event was posted."""
 
     description: str | None = _Field(default=None, validation_alias="Description", serialization_alias="Description")
@@ -1470,7 +1473,7 @@ class CapacityReservationBillingEvent(_ResponseModel):
     transaction_type: str | None = _Field(default=None, validation_alias="TransactionType", serialization_alias="TransactionType")
     """The transaction type. For example, FBA Inventory Fee."""
 
-    posted_date: _dt.datetime | None = _Field(default=None, validation_alias="PostedDate", serialization_alias="PostedDate")
+    posted_date: _AmazonDatetime | None = _Field(default=None, validation_alias="PostedDate", serialization_alias="PostedDate")
     """The date and time when the financial event was posted."""
 
     description: str | None = _Field(default=None, validation_alias="Description", serialization_alias="Description")

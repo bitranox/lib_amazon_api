@@ -3,12 +3,12 @@
 # at spec commit d2f82d9afd02b18f3ba8ac9c4773b06a3475eb01.
 """Models of the The Selling Partner API for Promotions, version 2025-12-01."""
 
-import datetime as _dt
 from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 
 from pydantic import Field as _Field
 
+from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
 
@@ -660,10 +660,10 @@ class Selection(_ResponseModel):
 class Schedule(_ResponseModel):
     """A promotion's start and end dates with optional event association."""
 
-    start_date: _dt.datetime | None = _Field(default=None, validation_alias="startDate", serialization_alias="startDate")
+    start_date: _AmazonDatetime | None = _Field(default=None, validation_alias="startDate", serialization_alias="startDate")
     """The promotion's start date and time. Formatted in ISO 8601 format, including the timezone. For example: `1970-01-01T00:00:00-07:00`."""
 
-    end_date: _dt.datetime | None = _Field(default=None, validation_alias="endDate", serialization_alias="endDate")
+    end_date: _AmazonDatetime | None = _Field(default=None, validation_alias="endDate", serialization_alias="endDate")
     """The promotion's end date and time. Formatted in ISO 8601 format, including the timezone. For example: `1970-01-01T00:00:00-07:00`."""
 
     event_id: str | None = _Field(default=None, validation_alias="eventId", serialization_alias="eventId")
@@ -1003,13 +1003,13 @@ class LatestRevision(_ResponseModel):
     merchandising: Merchandising | None = None
     """The merchandising configuration that determines promotion display on the retail website."""
 
-    created_date: _dt.datetime | None = _Field(default=None, validation_alias="createdDate", serialization_alias="createdDate")
+    created_date: _AmazonDatetime | None = _Field(default=None, validation_alias="createdDate", serialization_alias="createdDate")
     """When the promotion was created. Formatted in ISO 8601 format, including the timezone. For example: `1970-01-01T00:00:00-07:00`.
 
     Required in the model; None when an answer leaves it out.
     """
 
-    last_updated_date: _dt.datetime | None = _Field(default=None, validation_alias="lastUpdatedDate", serialization_alias="lastUpdatedDate")
+    last_updated_date: _AmazonDatetime | None = _Field(default=None, validation_alias="lastUpdatedDate", serialization_alias="lastUpdatedDate")
     """When the promotion was last updated. Formatted in ISO 8601 format, including the timezone. For example: `1970-01-01T00:00:00-07:00`.
 
     Required in the model; None when an answer leaves it out.
@@ -1121,13 +1121,13 @@ class PromotionSummary(_ResponseModel):
     merchandising: Merchandising | None = None
     """The merchandising configuration that determines promotion display on the retail website."""
 
-    created_date: _dt.datetime | None = _Field(default=None, validation_alias="createdDate", serialization_alias="createdDate")
+    created_date: _AmazonDatetime | None = _Field(default=None, validation_alias="createdDate", serialization_alias="createdDate")
     """When the promotion was created. Formatted in ISO 8601 format, including the timezone. For example: `1970-01-01T00:00:00-07:00`.
 
     Required in the model; None when an answer leaves it out.
     """
 
-    last_updated_date: _dt.datetime | None = _Field(default=None, validation_alias="lastUpdatedDate", serialization_alias="lastUpdatedDate")
+    last_updated_date: _AmazonDatetime | None = _Field(default=None, validation_alias="lastUpdatedDate", serialization_alias="lastUpdatedDate")
     """When the promotion was last updated. Formatted in ISO 8601 format, including the timezone. For example: `1970-01-01T00:00:00-07:00`.
 
     Required in the model; None when an answer leaves it out.
@@ -1269,13 +1269,13 @@ class GetPromotionResponse(_ResponseModel):
     merchandising: Merchandising | None = None
     """The merchandising configuration that determines promotion display on the retail website."""
 
-    created_date: _dt.datetime | None = _Field(default=None, validation_alias="createdDate", serialization_alias="createdDate")
+    created_date: _AmazonDatetime | None = _Field(default=None, validation_alias="createdDate", serialization_alias="createdDate")
     """When the promotion was created. Formatted in ISO 8601 format, including the timezone. For example: `1970-01-01T00:00:00-07:00`.
 
     Required in the model; None when an answer leaves it out.
     """
 
-    last_updated_date: _dt.datetime | None = _Field(default=None, validation_alias="lastUpdatedDate", serialization_alias="lastUpdatedDate")
+    last_updated_date: _AmazonDatetime | None = _Field(default=None, validation_alias="lastUpdatedDate", serialization_alias="lastUpdatedDate")
     """When the promotion was last updated. Formatted in ISO 8601 format, including the timezone. For example: `1970-01-01T00:00:00-07:00`.
 
     Required in the model; None when an answer leaves it out.
@@ -1391,13 +1391,13 @@ class PromotionRevisionAttributes(_ResponseModel):
     merchandising: Merchandising | None = None
     """The merchandising configuration that determines promotion display on the retail website."""
 
-    created_date: _dt.datetime | None = _Field(default=None, validation_alias="createdDate", serialization_alias="createdDate")
+    created_date: _AmazonDatetime | None = _Field(default=None, validation_alias="createdDate", serialization_alias="createdDate")
     """When the promotion was created. Formatted in ISO 8601 format, including the timezone. For example: `1970-01-01T00:00:00-07:00`.
 
     Required in the model; None when an answer leaves it out.
     """
 
-    last_updated_date: _dt.datetime | None = _Field(default=None, validation_alias="lastUpdatedDate", serialization_alias="lastUpdatedDate")
+    last_updated_date: _AmazonDatetime | None = _Field(default=None, validation_alias="lastUpdatedDate", serialization_alias="lastUpdatedDate")
     """When the promotion was last updated. Formatted in ISO 8601 format, including the timezone. For example: `1970-01-01T00:00:00-07:00`.
 
     Required in the model; None when an answer leaves it out.

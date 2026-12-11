@@ -10,6 +10,7 @@ from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
 
+from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
 
@@ -733,10 +734,10 @@ class OrderTax(_ResponseModel):
 class DateTimeRange(_ResponseModel):
     """A time period with start and end boundaries."""
 
-    earliest_date_time: _dt.datetime | None = _Field(default=None, validation_alias="earliestDateTime", serialization_alias="earliestDateTime")
+    earliest_date_time: _AmazonDatetime | None = _Field(default=None, validation_alias="earliestDateTime", serialization_alias="earliestDateTime")
     """The beginning of the time period, in [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) format."""
 
-    latest_date_time: _dt.datetime | None = _Field(default=None, validation_alias="latestDateTime", serialization_alias="latestDateTime")
+    latest_date_time: _AmazonDatetime | None = _Field(default=None, validation_alias="latestDateTime", serialization_alias="latestDateTime")
     """The end of the time period, in [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) format."""
 
 
@@ -1416,7 +1417,7 @@ class OrderPackage(_ResponseModel):
     Required in the model; None when an answer leaves it out.
     """
 
-    created_time: _dt.datetime | None = _Field(default=None, validation_alias="createdTime", serialization_alias="createdTime")
+    created_time: _AmazonDatetime | None = _Field(default=None, validation_alias="createdTime", serialization_alias="createdTime")
     """The exact time when this shipping package was created and prepared for shipment. In [ISO
     8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) format.
     """
@@ -1427,7 +1428,7 @@ class OrderPackage(_ResponseModel):
     carrier: str | None = None
     """The carrier responsible for transporting this package to the customer."""
 
-    ship_time: _dt.datetime | None = _Field(default=None, validation_alias="shipTime", serialization_alias="shipTime")
+    ship_time: _AmazonDatetime | None = _Field(default=None, validation_alias="shipTime", serialization_alias="shipTime")
     """The exact time when this package was handed over to the carrier and began its journey to the customer. In [ISO
     8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) format.
     """
@@ -1474,13 +1475,13 @@ class Order(_ResponseModel):
     order_aliases: list[Alias] | None = _Field(default=None, validation_alias="orderAliases", serialization_alias="orderAliases")
     """Alternative identifiers that can be used to reference this order, such as seller-defined order numbers."""
 
-    created_time: _dt.datetime | None = _Field(default=None, validation_alias="createdTime", serialization_alias="createdTime")
+    created_time: _AmazonDatetime | None = _Field(default=None, validation_alias="createdTime", serialization_alias="createdTime")
     """The time when the customer placed the order. In [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) format.
 
     Required in the model; None when an answer leaves it out.
     """
 
-    last_updated_time: _dt.datetime | None = _Field(default=None, validation_alias="lastUpdatedTime", serialization_alias="lastUpdatedTime")
+    last_updated_time: _AmazonDatetime | None = _Field(default=None, validation_alias="lastUpdatedTime", serialization_alias="lastUpdatedTime")
     """The most recent time when any aspect of this order was modified by Amazon or the seller. In [ISO
     8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) format.
 
@@ -1567,12 +1568,12 @@ class SearchOrdersResponse(_ResponseModel):
     field will be absent from the response.
     """
 
-    last_updated_before: _dt.datetime | None = _Field(default=None, validation_alias="lastUpdatedBefore", serialization_alias="lastUpdatedBefore")
+    last_updated_before: _AmazonDatetime | None = _Field(default=None, validation_alias="lastUpdatedBefore", serialization_alias="lastUpdatedBefore")
     """Only orders updated before the specified time are returned. The date must be in [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601)
     format.
     """
 
-    created_before: _dt.datetime | None = _Field(default=None, validation_alias="createdBefore", serialization_alias="createdBefore")
+    created_before: _AmazonDatetime | None = _Field(default=None, validation_alias="createdBefore", serialization_alias="createdBefore")
     """Only orders placed before the specified time are returned. The date must be in [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601)
     format.
     """

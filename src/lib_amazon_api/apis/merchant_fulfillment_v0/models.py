@@ -10,6 +10,7 @@ from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
 
+from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import RequestModel as _RequestModel
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
@@ -693,7 +694,7 @@ class AdditionalSellerInput(_ResponseModel):
     value_as_integer: int | None = _Field(default=None, validation_alias="ValueAsInteger", serialization_alias="ValueAsInteger")
     """The value when the data type is integer."""
 
-    value_as_timestamp: _dt.datetime | None = _Field(default=None, validation_alias="ValueAsTimestamp", serialization_alias="ValueAsTimestamp")
+    value_as_timestamp: _AmazonDatetime | None = _Field(default=None, validation_alias="ValueAsTimestamp", serialization_alias="ValueAsTimestamp")
     """The value when the data type is a date-time formatted string."""
 
     value_as_address: Address | None = _Field(default=None, validation_alias="ValueAsAddress", serialization_alias="ValueAsAddress")
@@ -1032,18 +1033,18 @@ class ShippingService(_ResponseModel):
     Required in the model; None when an answer leaves it out.
     """
 
-    ship_date: _dt.datetime | None = _Field(default=None, validation_alias="ShipDate", serialization_alias="ShipDate")
+    ship_date: _AmazonDatetime | None = _Field(default=None, validation_alias="ShipDate", serialization_alias="ShipDate")
     """The date that the carrier ships the package.
 
     Required in the model; None when an answer leaves it out.
     """
 
-    earliest_estimated_delivery_date: _dt.datetime | None = _Field(
+    earliest_estimated_delivery_date: _AmazonDatetime | None = _Field(
         default=None, validation_alias="EarliestEstimatedDeliveryDate", serialization_alias="EarliestEstimatedDeliveryDate"
     )
     """The earliest estimated delivery date for the shipment."""
 
-    latest_estimated_delivery_date: _dt.datetime | None = _Field(
+    latest_estimated_delivery_date: _AmazonDatetime | None = _Field(
         default=None, validation_alias="LatestEstimatedDeliveryDate", serialization_alias="LatestEstimatedDeliveryDate"
     )
     """The latest estimated delivery date for the shipment."""
@@ -1277,13 +1278,13 @@ class Shipment(_ResponseModel):
     tracking_id: str | None = _Field(default=None, validation_alias="TrackingId", serialization_alias="TrackingId")
     """The shipment tracking identifier provided by the carrier."""
 
-    created_date: _dt.datetime | None = _Field(default=None, validation_alias="CreatedDate", serialization_alias="CreatedDate")
+    created_date: _AmazonDatetime | None = _Field(default=None, validation_alias="CreatedDate", serialization_alias="CreatedDate")
     """The date and time when the shipment was created.
 
     Required in the model; None when an answer leaves it out.
     """
 
-    last_updated_date: _dt.datetime | None = _Field(default=None, validation_alias="LastUpdatedDate", serialization_alias="LastUpdatedDate")
+    last_updated_date: _AmazonDatetime | None = _Field(default=None, validation_alias="LastUpdatedDate", serialization_alias="LastUpdatedDate")
     """The date and time of the last update."""
 
 

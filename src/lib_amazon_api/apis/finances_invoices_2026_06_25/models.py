@@ -3,13 +3,13 @@
 # at spec commit d2f82d9afd02b18f3ba8ac9c4773b06a3475eb01.
 """Models of the The Selling Partner API for Invoices, version 2026-06-25."""
 
-import datetime as _dt
 from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
 
+from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
 
@@ -223,13 +223,13 @@ class BillingPeriod(_ResponseModel):
 
     required_in_requests__ = frozenset({"end_date", "start_date"})
 
-    start_date: _dt.datetime | None = _Field(default=None, validation_alias="startDate", serialization_alias="startDate")
+    start_date: _AmazonDatetime | None = _Field(default=None, validation_alias="startDate", serialization_alias="startDate")
     """The start of the billing period of an invoice. In ISO 8601 format.
 
     Required in the model; None when an answer leaves it out.
     """
 
-    end_date: _dt.datetime | None = _Field(default=None, validation_alias="endDate", serialization_alias="endDate")
+    end_date: _AmazonDatetime | None = _Field(default=None, validation_alias="endDate", serialization_alias="endDate")
     """The end of the billing period of an invoice. In ISO 8601 format.
 
     Required in the model; None when an answer leaves it out.
@@ -382,13 +382,13 @@ class InvoiceHeader(_ResponseModel):
     Required in the model; None when an answer leaves it out.
     """
 
-    issue_date: _dt.datetime | None = _Field(default=None, validation_alias="issueDate", serialization_alias="issueDate")
+    issue_date: _AmazonDatetime | None = _Field(default=None, validation_alias="issueDate", serialization_alias="issueDate")
     """When the invoice was issued. In ISO 8601 format.
 
     Required in the model; None when an answer leaves it out.
     """
 
-    due_date: _dt.datetime | None = _Field(default=None, validation_alias="dueDate", serialization_alias="dueDate")
+    due_date: _AmazonDatetime | None = _Field(default=None, validation_alias="dueDate", serialization_alias="dueDate")
     """The due date of the invoice. In ISO 8601 format."""
 
     payment_terms: str | None = _Field(default=None, validation_alias="paymentTerms", serialization_alias="paymentTerms")
@@ -432,13 +432,13 @@ class InvoiceHeader(_ResponseModel):
     related_identifiers: list[RelatedIdentifier] | None = _Field(default=None, validation_alias="relatedIdentifiers", serialization_alias="relatedIdentifiers")
     """A list of related business identifiers associated with the invoice."""
 
-    creation_date: _dt.datetime | None = _Field(default=None, validation_alias="creationDate", serialization_alias="creationDate")
+    creation_date: _AmazonDatetime | None = _Field(default=None, validation_alias="creationDate", serialization_alias="creationDate")
     """When the invoice was created. In ISO 8601 format.
 
     Required in the model; None when an answer leaves it out.
     """
 
-    last_updated_date: _dt.datetime | None = _Field(default=None, validation_alias="lastUpdatedDate", serialization_alias="lastUpdatedDate")
+    last_updated_date: _AmazonDatetime | None = _Field(default=None, validation_alias="lastUpdatedDate", serialization_alias="lastUpdatedDate")
     """When the invoice was last updated. In ISO 8601 format.
 
     Required in the model; None when an answer leaves it out.
@@ -471,13 +471,13 @@ class ServiceChargePeriod(_ResponseModel):
 
     required_in_requests__ = frozenset({"end_date", "start_date"})
 
-    start_date: _dt.datetime | None = _Field(default=None, validation_alias="startDate", serialization_alias="startDate")
+    start_date: _AmazonDatetime | None = _Field(default=None, validation_alias="startDate", serialization_alias="startDate")
     """When the service charge period starts. In ISO 8601 format.
 
     Required in the model; None when an answer leaves it out.
     """
 
-    end_date: _dt.datetime | None = _Field(default=None, validation_alias="endDate", serialization_alias="endDate")
+    end_date: _AmazonDatetime | None = _Field(default=None, validation_alias="endDate", serialization_alias="endDate")
     """When the service charge period ends. In ISO 8601 format.
 
     Required in the model; None when an answer leaves it out.

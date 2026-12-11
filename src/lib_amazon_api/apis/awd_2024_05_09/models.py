@@ -3,12 +3,12 @@
 # at spec commit d2f82d9afd02b18f3ba8ac9c4773b06a3475eb01.
 """Models of the The Selling Partner API for Amazon Warehousing and Distribution, version 2024-05-09."""
 
-import datetime as _dt
 from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 
 from pydantic import Field as _Field
 
+from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import RequestModel as _RequestModel
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
@@ -720,7 +720,7 @@ class ProductQuantity(_ResponseModel):
     Required in the model; None when an answer leaves it out.
     """
 
-    expiration: _dt.datetime | None = None
+    expiration: _AmazonDatetime | None = None
     """The expiration date for the SKU. Values are in [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) date-time format."""
 
     prep_details: PrepDetails | None = _Field(default=None, validation_alias="prepDetails", serialization_alias="prepDetails")
@@ -991,7 +991,7 @@ class InboundEligibility(_ResponseModel):
     Required in the model; None when an answer leaves it out.
     """
 
-    previewed_at: _dt.datetime | None = _Field(default=None, validation_alias="previewedAt", serialization_alias="previewedAt")
+    previewed_at: _AmazonDatetime | None = _Field(default=None, validation_alias="previewedAt", serialization_alias="previewedAt")
     """Timestamp when the eligibility check is performed.
 
     Required in the model; None when an answer leaves it out.
@@ -1020,7 +1020,7 @@ class InboundOrder(_ResponseModel):
     required_in_requests__ = frozenset({"created_at", "order_id", "order_status", "origin_address", "packages_to_inbound"})
     enums_in_requests__ = _MappingProxyType({"order_status": InboundStatus})
 
-    created_at: _dt.datetime | None = _Field(default=None, validation_alias="createdAt", serialization_alias="createdAt")
+    created_at: _AmazonDatetime | None = _Field(default=None, validation_alias="createdAt", serialization_alias="createdAt")
     """Date when this order was created.
 
     Required in the model; None when an answer leaves it out.
@@ -1063,7 +1063,7 @@ class InboundOrder(_ResponseModel):
     preferences: InboundPreferences | None = None
     """Preferences that can be passed in context of an inbound order"""
 
-    updated_at: _dt.datetime | None = _Field(default=None, validation_alias="updatedAt", serialization_alias="updatedAt")
+    updated_at: _AmazonDatetime | None = _Field(default=None, validation_alias="updatedAt", serialization_alias="updatedAt")
     """Date when this order was last updated."""
 
 
@@ -1159,7 +1159,7 @@ class InboundShipment(_ResponseModel):
     carrier_code: CarrierCode | None = _Field(default=None, validation_alias="carrierCode", serialization_alias="carrierCode")
     """The shipment carrier code."""
 
-    created_at: _dt.datetime | None = _Field(default=None, validation_alias="createdAt", serialization_alias="createdAt")
+    created_at: _AmazonDatetime | None = _Field(default=None, validation_alias="createdAt", serialization_alias="createdAt")
     """Timestamp when the shipment was created. The date is returned in <a href='https://developer-docs.amazon.com/sp-api/docs/iso-8601'>ISO 8601</a>
     format.
     """
@@ -1192,7 +1192,7 @@ class InboundShipment(_ResponseModel):
     received_quantity: list[InventoryQuantity] | None = _Field(default=None, validation_alias="receivedQuantity", serialization_alias="receivedQuantity")
     """Quantity received (at the receiving end) as part of this shipment."""
 
-    ship_by: _dt.datetime | None = _Field(default=None, validation_alias="shipBy", serialization_alias="shipBy")
+    ship_by: _AmazonDatetime | None = _Field(default=None, validation_alias="shipBy", serialization_alias="shipBy")
     """Timestamp when the shipment will be shipped."""
 
     shipment_container_quantities: list[DistributionPackageQuantity] | None = _Field(
@@ -1233,7 +1233,7 @@ class InboundShipment(_ResponseModel):
     Limits in the model: at least 1 character.
     """
 
-    updated_at: _dt.datetime | None = _Field(default=None, validation_alias="updatedAt", serialization_alias="updatedAt")
+    updated_at: _AmazonDatetime | None = _Field(default=None, validation_alias="updatedAt", serialization_alias="updatedAt")
     """Timestamp when the shipment was updated. The date is returned in <a href='https://developer-docs.amazon.com/sp-api/docs/iso-8601'>ISO 8601</a>
     format.
     """
@@ -1248,7 +1248,7 @@ class InboundShipmentSummary(_ResponseModel):
     required_in_requests__ = frozenset({"order_id", "shipment_id", "shipment_status"})
     enums_in_requests__ = _MappingProxyType({"shipment_status": InboundShipmentStatus})
 
-    created_at: _dt.datetime | None = _Field(default=None, validation_alias="createdAt", serialization_alias="createdAt")
+    created_at: _AmazonDatetime | None = _Field(default=None, validation_alias="createdAt", serialization_alias="createdAt")
     """Timestamp when the shipment was created."""
 
     external_reference_id: str | None = _Field(default=None, validation_alias="externalReferenceId", serialization_alias="externalReferenceId")
@@ -1278,14 +1278,14 @@ class InboundShipmentSummary(_ResponseModel):
     Required in the model; None when an answer leaves it out.
     """
 
-    updated_at: _dt.datetime | None = _Field(default=None, validation_alias="updatedAt", serialization_alias="updatedAt")
+    updated_at: _AmazonDatetime | None = _Field(default=None, validation_alias="updatedAt", serialization_alias="updatedAt")
     """Timestamp when the shipment was updated."""
 
 
 class ExpirationDetails(_ResponseModel):
     """The expiration details of the inventory. This object will only appear if the details parameter in the request is set to `SHOW`."""
 
-    expiration: _dt.datetime | None = None
+    expiration: _AmazonDatetime | None = None
     """The expiration date of the SKU."""
 
     onhand_quantity: int | None = _Field(default=None, validation_alias="onhandQuantity", serialization_alias="onhandQuantity")
@@ -1399,7 +1399,7 @@ class OutboundShipment(_ResponseModel):
     required_in_requests__ = frozenset({"destination_address", "order_id", "origin_address", "shipment_id", "shipment_status"})
     enums_in_requests__ = _MappingProxyType({"shipment_status": OutboundShipmentStatus})
 
-    created_at: _dt.datetime | None = _Field(default=None, validation_alias="createdAt", serialization_alias="createdAt")
+    created_at: _AmazonDatetime | None = _Field(default=None, validation_alias="createdAt", serialization_alias="createdAt")
     """Timestamp when the shipment was created."""
 
     destination_address: Address | None = _Field(default=None, validation_alias="destinationAddress", serialization_alias="destinationAddress")
@@ -1442,7 +1442,7 @@ class OutboundShipment(_ResponseModel):
     Required in the model; None when an answer leaves it out.
     """
 
-    updated_at: _dt.datetime | None = _Field(default=None, validation_alias="updatedAt", serialization_alias="updatedAt")
+    updated_at: _AmazonDatetime | None = _Field(default=None, validation_alias="updatedAt", serialization_alias="updatedAt")
     """Timestamp when the shipment was updated."""
 
 
@@ -1452,10 +1452,10 @@ class OutboundOrder(_ResponseModel):
     required_in_requests__ = frozenset({"order_id", "order_status", "outbound_shipments"})
     enums_in_requests__ = _MappingProxyType({"order_status": OutboundStatus})
 
-    confirmed_on: _dt.datetime | None = _Field(default=None, validation_alias="confirmedOn", serialization_alias="confirmedOn")
+    confirmed_on: _AmazonDatetime | None = _Field(default=None, validation_alias="confirmedOn", serialization_alias="confirmedOn")
     """Date on which this outbound order was confirmed."""
 
-    created_at: _dt.datetime | None = _Field(default=None, validation_alias="createdAt", serialization_alias="createdAt")
+    created_at: _AmazonDatetime | None = _Field(default=None, validation_alias="createdAt", serialization_alias="createdAt")
     """Date on which this outbound order was created."""
 
     eligible_packages_to_outbound: list[DistributionPackageQuantity] | None = _Field(
@@ -1510,7 +1510,7 @@ class OutboundOrder(_ResponseModel):
     )
     """Outbound product units that are shipped after the execution has completed post confirmation."""
 
-    updated_at: _dt.datetime | None = _Field(default=None, validation_alias="updatedAt", serialization_alias="updatedAt")
+    updated_at: _AmazonDatetime | None = _Field(default=None, validation_alias="updatedAt", serialization_alias="updatedAt")
     """Date on which this outbound order was last updated."""
 
 
@@ -1562,7 +1562,7 @@ class OutboundShipmentSummary(_ResponseModel):
     required_in_requests__ = frozenset({"order_id", "shipment_id", "shipment_status"})
     enums_in_requests__ = _MappingProxyType({"shipment_status": OutboundShipmentStatus})
 
-    created_at: _dt.datetime | None = _Field(default=None, validation_alias="createdAt", serialization_alias="createdAt")
+    created_at: _AmazonDatetime | None = _Field(default=None, validation_alias="createdAt", serialization_alias="createdAt")
     """Timestamp denoting when the shipment was created"""
 
     order_id: str | None = _Field(default=None, validation_alias="orderId", serialization_alias="orderId")
@@ -1587,7 +1587,7 @@ class OutboundShipmentSummary(_ResponseModel):
     Required in the model; None when an answer leaves it out.
     """
 
-    updated_at: _dt.datetime | None = _Field(default=None, validation_alias="updatedAt", serialization_alias="updatedAt")
+    updated_at: _AmazonDatetime | None = _Field(default=None, validation_alias="updatedAt", serialization_alias="updatedAt")
     """Timestamp denoting when the shipment was updated"""
 
 
@@ -1597,10 +1597,10 @@ class ReplenishmentOrder(_ResponseModel):
     required_in_requests__ = frozenset({"order_id", "outbound_shipments", "status"})
     enums_in_requests__ = _MappingProxyType({"status": ReplenishmentOrderStatus})
 
-    confirmed_on: _dt.datetime | None = _Field(default=None, validation_alias="confirmedOn", serialization_alias="confirmedOn")
+    confirmed_on: _AmazonDatetime | None = _Field(default=None, validation_alias="confirmedOn", serialization_alias="confirmedOn")
     """Date on which this replenishment order was confirmed."""
 
-    created_at: _dt.datetime | None = _Field(default=None, validation_alias="createdAt", serialization_alias="createdAt")
+    created_at: _AmazonDatetime | None = _Field(default=None, validation_alias="createdAt", serialization_alias="createdAt")
     """Date on which this replenishment order was created."""
 
     distribution_ineligible_reasons: list[DistributionIneligibleReason] | None = _Field(
@@ -1639,7 +1639,7 @@ class ReplenishmentOrder(_ResponseModel):
     shipped_products: list[DistributionProduct] | None = _Field(default=None, validation_alias="shippedProducts", serialization_alias="shippedProducts")
     """Outbound product units that are shipped after the execution has completed post confirmation."""
 
-    updated_at: _dt.datetime | None = _Field(default=None, validation_alias="updatedAt", serialization_alias="updatedAt")
+    updated_at: _AmazonDatetime | None = _Field(default=None, validation_alias="updatedAt", serialization_alias="updatedAt")
     """Date on which this replenishment order was last updated."""
 
 

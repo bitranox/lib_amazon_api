@@ -9,6 +9,7 @@ from types import MappingProxyType as _MappingProxyType
 
 from pydantic import Field as _Field
 
+from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import RequestModel as _RequestModel
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
@@ -177,14 +178,14 @@ class Export(_ResponseModel):
     export_id: str | None = _Field(default=None, validation_alias="exportId", serialization_alias="exportId")
     """The export identifier."""
 
-    generate_export_finished_at: _dt.datetime | None = _Field(
+    generate_export_finished_at: _AmazonDatetime | None = _Field(
         default=None, validation_alias="generateExportFinishedAt", serialization_alias="generateExportFinishedAt"
     )
     """The date and time when the export generation finished. Vales are in [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) date-time
     format.
     """
 
-    generate_export_started_at: _dt.datetime | None = _Field(
+    generate_export_started_at: _AmazonDatetime | None = _Field(
         default=None, validation_alias="generateExportStartedAt", serialization_alias="generateExportStartedAt"
     )
     """The date and time when the export generation started. Values are in [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) date-time
@@ -272,7 +273,7 @@ class ExportInvoicesResponse(_ResponseModel):
 class Invoice(_ResponseModel):
     """Provides detailed information about an invoice."""
 
-    date: _dt.datetime | None = None
+    date: _AmazonDatetime | None = None
     """The date and time the invoice is issued. Values are in [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) date-time format."""
 
     error_code: str | None = _Field(default=None, validation_alias="errorCode", serialization_alias="errorCode")

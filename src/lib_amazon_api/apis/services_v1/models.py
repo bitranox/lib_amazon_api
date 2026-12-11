@@ -10,6 +10,7 @@ from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
 
+from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import RequestModel as _RequestModel
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
@@ -347,7 +348,7 @@ class AppointmentTime(_ResponseModel):
 
     required_in_requests__ = frozenset({"duration_in_minutes", "start_time"})
 
-    start_time: _dt.datetime | None = _Field(default=None, validation_alias="startTime", serialization_alias="startTime")
+    start_time: _AmazonDatetime | None = _Field(default=None, validation_alias="startTime", serialization_alias="startTime")
     """The date and time of the start of the appointment window in ISO 8601 format.
 
     Required in the model; None when an answer leaves it out.
@@ -395,7 +396,7 @@ class Poa(_ResponseModel):
     Limits in the model: matching the pattern ``^[A-Z0-9]*$``.
     """
 
-    upload_time: _dt.datetime | None = _Field(default=None, validation_alias="uploadTime", serialization_alias="uploadTime")
+    upload_time: _AmazonDatetime | None = _Field(default=None, validation_alias="uploadTime", serialization_alias="uploadTime")
     """The date and time when the POA was uploaded in ISO 8601 format."""
 
     poa_type: _OpenEnum[PoaPoaType] | None = _Field(default=None, validation_alias="poaType", serialization_alias="poaType")
@@ -453,17 +454,19 @@ class Buyer(_ResponseModel):
 class ItemDeliveryPromise(_ResponseModel):
     """Promised delivery information for the item."""
 
-    start_time: _dt.datetime | None = _Field(default=None, validation_alias="startTime", serialization_alias="startTime")
+    start_time: _AmazonDatetime | None = _Field(default=None, validation_alias="startTime", serialization_alias="startTime")
     """The date and time of the start of the promised delivery window in ISO 8601 format."""
 
-    end_time: _dt.datetime | None = _Field(default=None, validation_alias="endTime", serialization_alias="endTime")
+    end_time: _AmazonDatetime | None = _Field(default=None, validation_alias="endTime", serialization_alias="endTime")
     """The date and time of the end of the promised delivery window in ISO 8601 format."""
 
 
 class ItemDelivery(_ResponseModel):
     """Delivery information for the item."""
 
-    estimated_delivery_date: _dt.datetime | None = _Field(default=None, validation_alias="estimatedDeliveryDate", serialization_alias="estimatedDeliveryDate")
+    estimated_delivery_date: _AmazonDatetime | None = _Field(
+        default=None, validation_alias="estimatedDeliveryDate", serialization_alias="estimatedDeliveryDate"
+    )
     """The date and time of the latest Estimated Delivery Date (EDD) of all the items with an EDD. In ISO 8601 format."""
 
     item_delivery_promise: ItemDeliveryPromise | None = _Field(default=None, validation_alias="itemDeliveryPromise", serialization_alias="itemDeliveryPromise")
@@ -605,7 +608,7 @@ class ServiceJob(_ResponseModel):
 
     enums_in_requests__ = _MappingProxyType({"service_job_status": ServiceJobServiceJobStatus})
 
-    create_time: _dt.datetime | None = _Field(default=None, validation_alias="createTime", serialization_alias="createTime")
+    create_time: _AmazonDatetime | None = _Field(default=None, validation_alias="createTime", serialization_alias="createTime")
     """The date and time of the creation of the job in ISO 8601 format."""
 
     service_job_id: str | None = _Field(default=None, validation_alias="serviceJobId", serialization_alias="serviceJobId")
@@ -850,10 +853,10 @@ class RangeSlotCapacityErrors(_ResponseModel):
 class RangeSlot(_ResponseModel):
     """Capacity slots represented in a format similar to availability rules."""
 
-    start_date_time: _dt.datetime | None = _Field(default=None, validation_alias="startDateTime", serialization_alias="startDateTime")
+    start_date_time: _AmazonDatetime | None = _Field(default=None, validation_alias="startDateTime", serialization_alias="startDateTime")
     """Start date time of slot in ISO 8601 format with precision of seconds."""
 
-    end_date_time: _dt.datetime | None = _Field(default=None, validation_alias="endDateTime", serialization_alias="endDateTime")
+    end_date_time: _AmazonDatetime | None = _Field(default=None, validation_alias="endDateTime", serialization_alias="endDateTime")
     """End date time of slot in ISO 8601 format with precision of seconds."""
 
     capacity: int | None = None
@@ -895,7 +898,7 @@ class FixedSlotCapacityErrors(_ResponseModel):
 class FixedSlot(_ResponseModel):
     """In this slot format each slot only has the requested capacity types. This slot size is as specified by slot duration."""
 
-    start_date_time: _dt.datetime | None = _Field(default=None, validation_alias="startDateTime", serialization_alias="startDateTime")
+    start_date_time: _AmazonDatetime | None = _Field(default=None, validation_alias="startDateTime", serialization_alias="startDateTime")
     """Start date time of slot in ISO 8601 format with precision of seconds."""
 
     scheduled_capacity: int | None = _Field(default=None, validation_alias="scheduledCapacity", serialization_alias="scheduledCapacity")
@@ -936,7 +939,7 @@ class Recurrence(_ResponseModel):
     required_in_requests__ = frozenset({"end_time"})
     enums_in_requests__ = _MappingProxyType({"days_of_week": DayOfWeek})
 
-    end_time: _dt.datetime | None = _Field(default=None, validation_alias="endTime", serialization_alias="endTime")
+    end_time: _AmazonDatetime | None = _Field(default=None, validation_alias="endTime", serialization_alias="endTime")
     """End time of the recurrence.
 
     Required in the model; None when an answer leaves it out.
@@ -957,13 +960,13 @@ class AvailabilityRecord(_ResponseModel):
 
     required_in_requests__ = frozenset({"end_time", "start_time"})
 
-    start_time: _dt.datetime | None = _Field(default=None, validation_alias="startTime", serialization_alias="startTime")
+    start_time: _AmazonDatetime | None = _Field(default=None, validation_alias="startTime", serialization_alias="startTime")
     """Denotes the time from when the resource is available in a day in ISO-8601 format.
 
     Required in the model; None when an answer leaves it out.
     """
 
-    end_time: _dt.datetime | None = _Field(default=None, validation_alias="endTime", serialization_alias="endTime")
+    end_time: _AmazonDatetime | None = _Field(default=None, validation_alias="endTime", serialization_alias="endTime")
     """Denotes the time till when the resource is available in a day in ISO-8601 format.
 
     Required in the model; None when an answer leaves it out.
@@ -1201,10 +1204,10 @@ class UpdateReservationRequest(_RequestModel):
 class AppointmentSlot(_ResponseModel):
     """A time window along with associated capacity in which the service can be performed."""
 
-    start_time: _dt.datetime | None = _Field(default=None, validation_alias="startTime", serialization_alias="startTime")
+    start_time: _AmazonDatetime | None = _Field(default=None, validation_alias="startTime", serialization_alias="startTime")
     """Time window start time in ISO 8601 format."""
 
-    end_time: _dt.datetime | None = _Field(default=None, validation_alias="endTime", serialization_alias="endTime")
+    end_time: _AmazonDatetime | None = _Field(default=None, validation_alias="endTime", serialization_alias="endTime")
     """Time window end time in ISO 8601 format."""
 
     capacity: int | None = None
@@ -1224,10 +1227,10 @@ class AppointmentSlotReport(_ResponseModel):
     )
     """Defines the type of slots."""
 
-    start_time: _dt.datetime | None = _Field(default=None, validation_alias="startTime", serialization_alias="startTime")
+    start_time: _AmazonDatetime | None = _Field(default=None, validation_alias="startTime", serialization_alias="startTime")
     """Start Time from which the appointment slots are generated in ISO 8601 format."""
 
-    end_time: _dt.datetime | None = _Field(default=None, validation_alias="endTime", serialization_alias="endTime")
+    end_time: _AmazonDatetime | None = _Field(default=None, validation_alias="endTime", serialization_alias="endTime")
     """End Time up to which the appointment slots are generated in ISO 8601 format."""
 
     appointment_slots: list[AppointmentSlot] | None = _Field(default=None, validation_alias="appointmentSlots", serialization_alias="appointmentSlots")

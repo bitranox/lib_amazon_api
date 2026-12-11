@@ -3,13 +3,13 @@
 # at spec commit d2f82d9afd02b18f3ba8ac9c4773b06a3475eb01.
 """Models of the Selling Partner API for FBA Inventory, version v1."""
 
-import datetime as _dt
 from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
 
+from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import RequestModel as _RequestModel
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
@@ -271,7 +271,7 @@ class InventorySummary(_ResponseModel):
     inventory_details: InventoryDetails | None = _Field(default=None, validation_alias="inventoryDetails", serialization_alias="inventoryDetails")
     """Summarized inventory details. This object will not appear if the details parameter in the request is false."""
 
-    last_updated_time: _dt.datetime | None = _Field(default=None, validation_alias="lastUpdatedTime", serialization_alias="lastUpdatedTime")
+    last_updated_time: _AmazonDatetime | None = _Field(default=None, validation_alias="lastUpdatedTime", serialization_alias="lastUpdatedTime")
     """The date and time that any quantity was last updated."""
 
     product_name: str | None = _Field(default=None, validation_alias="productName", serialization_alias="productName")

@@ -3,7 +3,6 @@
 # at spec commit d2f82d9afd02b18f3ba8ac9c4773b06a3475eb01.
 """Models of the Selling Partner API for Product Fees, version v0."""
 
-import datetime as _dt
 from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
@@ -11,6 +10,7 @@ from typing import TypeAlias as _TypeAlias
 from pydantic import Field as _Field
 from pydantic import JsonValue as _JsonValue
 
+from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import RequestModel as _RequestModel
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
@@ -250,7 +250,7 @@ class FeesEstimate(_ResponseModel):
 
     required_in_requests__ = frozenset({"time_of_fees_estimation"})
 
-    time_of_fees_estimation: _dt.datetime | None = _Field(default=None, validation_alias="TimeOfFeesEstimation", serialization_alias="TimeOfFeesEstimation")
+    time_of_fees_estimation: _AmazonDatetime | None = _Field(default=None, validation_alias="TimeOfFeesEstimation", serialization_alias="TimeOfFeesEstimation")
     """The time at which the fees were estimated. This defaults to the time the request is made.
 
     Required in the model; None when an answer leaves it out.

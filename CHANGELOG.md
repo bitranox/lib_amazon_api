@@ -29,6 +29,13 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
   is refused with a `TypeError` naming `<Model>.<field>` when it leaves out a field the model
   requires, adds a field the model does not declare (unless the model allows undeclared fields), or
   holds a value its enum does not have.
+- Date-time fields of response models (`lib_amazon_api.apis._runtime.AmazonDatetime`) read ISO 8601
+  and also the `Mon Oct 28 18:49:32 UTC 2019` form some of Amazon's answers use (productFeesV0
+  `TimeOfFeesEstimation`), as an aware UTC `datetime`, whatever the machine's locale; a dump writes
+  ISO 8601. The day may be two digits or one digit after one or two spaces. In that form a weekday
+  that contradicts the date, a day or time that does not exist, a zone word other than `UTC`, and
+  surrounding whitespace fail the answer, as does any other text that names no time (such as the
+  impossible `2024-02-30`). Request models and parameters still take and send ISO 8601 only.
 - Input refused before sending is not an `AmazonApiError`: a `TypeError` for an unknown or missing
   parameter and for such a request body, a `ValueError` for a value that cannot be sent (pydantic's
   `ValidationError` when a request-only model is built, `ParameterValueError` from

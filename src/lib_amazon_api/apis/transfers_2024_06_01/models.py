@@ -10,6 +10,7 @@ from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
 
+from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import RequestModel as _RequestModel
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
@@ -195,7 +196,7 @@ class PayoutStatusEntry(_ResponseModel):
     Required in the model; None when an answer leaves it out.
     """
 
-    last_updated_date: _dt.datetime | None = _Field(default=None, validation_alias="lastUpdatedDate", serialization_alias="lastUpdatedDate")
+    last_updated_date: _AmazonDatetime | None = _Field(default=None, validation_alias="lastUpdatedDate", serialization_alias="lastUpdatedDate")
     """The date when this status was last updated.
 
     Required in the model; None when an answer leaves it out.
@@ -220,13 +221,13 @@ class Period(_ResponseModel):
 
     required_in_requests__ = frozenset({"start_date"})
 
-    start_date: _dt.datetime | None = _Field(default=None, validation_alias="startDate", serialization_alias="startDate")
+    start_date: _AmazonDatetime | None = _Field(default=None, validation_alias="startDate", serialization_alias="startDate")
     """The starting date for a time interval.
 
     Required in the model; None when an answer leaves it out.
     """
 
-    end_date: _dt.datetime | None = _Field(default=None, validation_alias="endDate", serialization_alias="endDate")
+    end_date: _AmazonDatetime | None = _Field(default=None, validation_alias="endDate", serialization_alias="endDate")
     """The ending date for a time interval."""
 
 
@@ -293,7 +294,7 @@ class Payout(_ResponseModel):
     payment_method: _OpenEnum[PaymentMethodName] | None = _Field(default=None, validation_alias="paymentMethod", serialization_alias="paymentMethod")
     """The type of payout instrument to which funds are delivered."""
 
-    creation_date: _dt.datetime | None = _Field(default=None, validation_alias="creationDate", serialization_alias="creationDate")
+    creation_date: _AmazonDatetime | None = _Field(default=None, validation_alias="creationDate", serialization_alias="creationDate")
     """The date when the payout was created."""
 
     payment_rail: str | None = _Field(default=None, validation_alias="paymentRail", serialization_alias="paymentRail")
@@ -346,7 +347,7 @@ class ExpectedPayout(_ResponseModel):
     period: Period | None = None
     """The interval considered for calculating the payout amount."""
 
-    scheduled_date: _dt.datetime | None = _Field(default=None, validation_alias="scheduledDate", serialization_alias="scheduledDate")
+    scheduled_date: _AmazonDatetime | None = _Field(default=None, validation_alias="scheduledDate", serialization_alias="scheduledDate")
     """The expected date when the payout would be initiated in Amazon's system."""
 
     account_tail: str | None = _Field(default=None, validation_alias="accountTail", serialization_alias="accountTail")

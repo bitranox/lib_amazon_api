@@ -3,10 +3,9 @@
 # at spec commit d2f82d9afd02b18f3ba8ac9c4773b06a3475eb01.
 """Models of the The Selling Partner API for CustomerFeedback, version 2024-06-01."""
 
-import datetime as _dt
-
 from pydantic import Field as _Field
 
+from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
 
 __all__ = [
@@ -76,13 +75,13 @@ class DateRange(_ResponseModel):
 
     required_in_requests__ = frozenset({"end_date", "start_date"})
 
-    start_date: _dt.datetime | None = _Field(default=None, validation_alias="startDate", serialization_alias="startDate")
+    start_date: _AmazonDatetime | None = _Field(default=None, validation_alias="startDate", serialization_alias="startDate")
     """The start date of the date range in ISO-8601 date/time format.
 
     Required in the model; None when an answer leaves it out.
     """
 
-    end_date: _dt.datetime | None = _Field(default=None, validation_alias="endDate", serialization_alias="endDate")
+    end_date: _AmazonDatetime | None = _Field(default=None, validation_alias="endDate", serialization_alias="endDate")
     """The end date of the date range in ISO-8601 date/time format.
 
     Required in the model; None when an answer leaves it out.

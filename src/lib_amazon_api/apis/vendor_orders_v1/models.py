@@ -10,6 +10,7 @@ from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
 
+from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import RequestModel as _RequestModel
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
@@ -538,13 +539,13 @@ class OrderDetails(_ResponseModel):
     required_in_requests__ = frozenset({"items", "purchase_order_date", "purchase_order_state_changed_date"})
     enums_in_requests__ = _MappingProxyType({"purchase_order_type": OrderDetailsPurchaseOrderType, "payment_method": OrderDetailsPaymentMethod})
 
-    purchase_order_date: _dt.datetime | None = _Field(default=None, validation_alias="purchaseOrderDate", serialization_alias="purchaseOrderDate")
+    purchase_order_date: _AmazonDatetime | None = _Field(default=None, validation_alias="purchaseOrderDate", serialization_alias="purchaseOrderDate")
     """The date the purchase order was placed. Must be in ISO-8601 date/time format.
 
     Required in the model; None when an answer leaves it out.
     """
 
-    purchase_order_changed_date: _dt.datetime | None = _Field(
+    purchase_order_changed_date: _AmazonDatetime | None = _Field(
         default=None, validation_alias="purchaseOrderChangedDate", serialization_alias="purchaseOrderChangedDate"
     )
     """The date when purchase order was last changed by Amazon after the order was placed. This date will be greater than 'purchaseOrderDate'. This means
@@ -552,7 +553,7 @@ class OrderDetails(_ResponseModel):
     Location, Ship Window etc. This field will not be present in orders that have not changed after creation. Must be in ISO-8601 date/time format.
     """
 
-    purchase_order_state_changed_date: _dt.datetime | None = _Field(
+    purchase_order_state_changed_date: _AmazonDatetime | None = _Field(
         default=None, validation_alias="purchaseOrderStateChangedDate", serialization_alias="purchaseOrderStateChangedDate"
     )
     """The date when current purchase order state was changed. Current purchase order state is available in the field 'purchaseOrderState'. Must be in
@@ -787,7 +788,7 @@ class SubmitAcknowledgementRequest(_RequestModel):
 class OrderedQuantityDetails(_ResponseModel):
     """Details of item quantity ordered."""
 
-    updated_date: _dt.datetime | None = _Field(default=None, validation_alias="updatedDate", serialization_alias="updatedDate")
+    updated_date: _AmazonDatetime | None = _Field(default=None, validation_alias="updatedDate", serialization_alias="updatedDate")
     """The date when the line item quantity was updated by buyer. Must be in ISO-8601 date/time format."""
 
     ordered_quantity: ItemQuantity | None = _Field(default=None, validation_alias="orderedQuantity", serialization_alias="orderedQuantity")
@@ -812,7 +813,7 @@ class OrderItemStatusOrderedQuantity(_ResponseModel):
 class AcknowledgementStatusDetails(_ResponseModel):
     """Details of item quantity ordered"""
 
-    acknowledgement_date: _dt.datetime | None = _Field(default=None, validation_alias="acknowledgementDate", serialization_alias="acknowledgementDate")
+    acknowledgement_date: _AmazonDatetime | None = _Field(default=None, validation_alias="acknowledgementDate", serialization_alias="acknowledgementDate")
     """The date when the line item was confirmed by vendor. Must be in ISO-8601 date/time format."""
 
     accepted_quantity: ItemQuantity | None = _Field(default=None, validation_alias="acceptedQuantity", serialization_alias="acceptedQuantity")
@@ -857,7 +858,7 @@ class OrderItemStatusReceivingStatus(_ResponseModel):
     received_quantity: ItemQuantity | None = _Field(default=None, validation_alias="receivedQuantity", serialization_alias="receivedQuantity")
     """The total item quantity received by the buyer so far."""
 
-    last_receive_date: _dt.datetime | None = _Field(default=None, validation_alias="lastReceiveDate", serialization_alias="lastReceiveDate")
+    last_receive_date: _AmazonDatetime | None = _Field(default=None, validation_alias="lastReceiveDate", serialization_alias="lastReceiveDate")
     """The date when the most recent item was received at the buyer's warehouse. Must be in ISO-8601 date/time format."""
 
 
@@ -918,13 +919,13 @@ class OrderStatus(_ResponseModel):
     Required in the model; None when an answer leaves it out.
     """
 
-    purchase_order_date: _dt.datetime | None = _Field(default=None, validation_alias="purchaseOrderDate", serialization_alias="purchaseOrderDate")
+    purchase_order_date: _AmazonDatetime | None = _Field(default=None, validation_alias="purchaseOrderDate", serialization_alias="purchaseOrderDate")
     """The date the purchase order was placed. Must be in ISO-8601 date/time format.
 
     Required in the model; None when an answer leaves it out.
     """
 
-    last_updated_date: _dt.datetime | None = _Field(default=None, validation_alias="lastUpdatedDate", serialization_alias="lastUpdatedDate")
+    last_updated_date: _AmazonDatetime | None = _Field(default=None, validation_alias="lastUpdatedDate", serialization_alias="lastUpdatedDate")
     """The date when the purchase order was last updated. Must be in ISO-8601 date/time format."""
 
     selling_party: PartyIdentification | None = _Field(default=None, validation_alias="sellingParty", serialization_alias="sellingParty")

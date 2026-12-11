@@ -2,13 +2,18 @@
 
 from __future__ import annotations
 
+import os
+import subprocess
+import sys
 from datetime import UTC, date, datetime, timedelta, timezone
 from enum import StrEnum
+from pathlib import Path
 
 import pytest
-from pydantic import TypeAdapter
+from pydantic import TypeAdapter, ValidationError
 
 from lib_amazon_api.apis._runtime import (
+    AmazonDatetime,
     RequestBuilder,
     RequestModel,
     ResponseModel,
@@ -43,6 +48,14 @@ class Part(ResponseModel):
 class PartRequest(RequestModel):
     name: str
     note: str | None = None
+
+
+class Estimate(ResponseModel):
+    estimated_at: AmazonDatetime | None = None
+
+
+_AMAZON_DATETIME: TypeAdapter[datetime] = TypeAdapter(AmazonDatetime)
+_SRC = Path(__file__).resolve().parent.parent / "src"
 
 
 def _answer(body: bytes) -> RawResponse:
@@ -202,3 +215,103 @@ def test_response_models_keep_extras_and_request_models_refuse_them() -> None:
     assert Part.model_validate({"name": "n", "count": 1, "new": True}).model_extra == {"new": True}
     with pytest.raises(ValueError, match="extra"):
         PartRequest.model_validate({"name": "n", "new": True})
+
+
+@pytest.mark.os_agnostic
+@pytest.mark.parametrize(
+    ("text", "moment"),
+    [
+        ("Mon Oct 28 18:49:32 UTC 2019", datetime(2019, 10, 28, 18, 49, 32, tzinfo=UTC)),
+        ("Tue Oct 08 07:05:09 UTC 2019", datetime(2019, 10, 8, 7, 5, 9, tzinfo=UTC)),
+        ("Tue Oct  8 07:05:09 UTC 2019", datetime(2019, 10, 8, 7, 5, 9, tzinfo=UTC)),
+        ("Tue Oct 8 07:05:09 UTC 2019", datetime(2019, 10, 8, 7, 5, 9, tzinfo=UTC)),
+        ("Thu Feb 29 23:59:59 UTC 2024", datetime(2024, 2, 29, 23, 59, 59, tzinfo=UTC)),
+        ("Sat Jan 01 00:00:00 UTC 2000", datetime(2000, 1, 1, tzinfo=UTC)),
+        ("2019-10-28T18:49:32Z", datetime(2019, 10, 28, 18, 49, 32, tzinfo=UTC)),
+    ],
+    ids=["amazon", "two-digit-day", "space-padded-day", "one-space-day", "leap-day", "year-start", "iso"],
+)
+def test_a_response_datetime_reads_iso_and_amazons_form_as_the_same_utc_instant(text: str, moment: datetime) -> None:
+    decoded = _AMAZON_DATETIME.validate_json(f'"{text}"')
+
+    assert decoded == moment
+    assert decoded.utcoffset() == timedelta(0)
+
+
+@pytest.mark.os_agnostic
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Tue Oct 28 18:49:32 UTC 2019",
+        "Fri Feb 30 00:00:00 UTC 2024",
+        "Mon Oct 28 24:00:00 UTC 2019",
+        "Mon Oct 28 18:49:60 UTC 2019",
+        "Mon Oct 28 18:49:32 GMT 2019",
+        "Mon Oct 28 18:49:32 CET 2019",
+        " Mon Oct 28 18:49:32 UTC 2019",
+        "Mon Oct 28 18:49:32 UTC 2019 ",
+        "Mon Oct  28 18:49:32 UTC 2019",
+        "mon oct 28 18:49:32 utc 2019",
+        "Mo Okt 28 18:49:32 UTC 2019",
+        "Mon Oct 28 18:49:32 UTC 19",
+        "2024-02-30T00:00:00Z",
+    ],
+    ids=[
+        "weekday-contradicts-date",
+        "february-30",
+        "hour-24",
+        "second-60",
+        "gmt",
+        "cet",
+        "leading-space",
+        "trailing-space",
+        "two-spaces-before-two-digits",
+        "lower-case",
+        "german-names",
+        "two-digit-year",
+        "iso-impossible-date",
+    ],
+)
+def test_a_response_datetime_refuses_every_other_text(text: str) -> None:
+    with pytest.raises(ValidationError):
+        _AMAZON_DATETIME.validate_json(f'"{text}"')
+
+
+@pytest.mark.os_agnostic
+def test_a_response_datetime_in_amazons_form_dumps_as_iso() -> None:
+    estimate = Estimate.model_validate_json(b'{"estimated_at": "Mon Oct 28 18:49:32 UTC 2019"}')
+
+    assert estimate.model_dump_json() == '{"estimated_at":"2019-10-28T18:49:32Z"}'
+
+
+@pytest.mark.os_agnostic
+def test_a_contradicting_amazon_date_fails_the_answer_without_echoing_it() -> None:
+    with pytest.raises(UnexpectedResponseError) as caught:
+        decode_model(Estimate, _answer(b'{"estimated_at": "Tue Oct 28 18:49:32 UTC 2019"}'), operation="getEstimate")
+
+    reason = "a date-time in Amazon's 'Mon Oct 28 18:49:32 UTC 2019' form whose weekday contradicts its date"
+    assert caught.value.problems == (f"estimated_at: Value error, {reason}",)
+    assert "Tue" not in str(caught.value)
+
+
+@pytest.mark.os_agnostic
+def test_amazons_english_names_are_read_under_a_german_locale() -> None:
+    # The child imports the tree under test, not whatever copy the venv's install points at.
+    tree = os.pathsep.join([str(_SRC), os.environ.get("PYTHONPATH", "")])
+    finished = subprocess.run(
+        [sys.executable, "-m", "german_locale_probe"],
+        cwd=Path(__file__).parent,
+        env={**os.environ, "PYTHONPATH": tree},
+        capture_output=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=60,
+        check=False,
+    )
+
+    assert finished.returncode == 0, finished.stderr
+    if finished.stdout.strip() == "NO-GERMAN-LOCALE":
+        pytest.skip("no German locale is installed on this machine")
+    month, moment = finished.stdout.split()
+    assert month != "Oct"
+    assert moment == "2019-10-28T18:49:32+00:00"

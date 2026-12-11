@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import re
 import warnings
+from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any
 
 import pytest
@@ -19,6 +20,7 @@ from generator_harness import RecordingTransport, answer, imported_package, mode
 from pydantic import ValidationError
 
 from lib_amazon_api.apis.orders_v0 import OrdersV0Client
+from lib_amazon_api.apis.vendor_orders_v1.models import OrderAcknowledgement
 from lib_amazon_api.domain.rate_limit import RateSource
 
 if TYPE_CHECKING:
@@ -178,6 +180,27 @@ def test_renamed_fields_read_and_write_the_wire_name(generated: ModuleType) -> N
 
     assert thing.created_at.year == 2024
     assert set(thing.model_dump(mode="json", exclude_none=True)) == {"id", "type", "createdAt"}
+
+
+@pytest.mark.os_agnostic
+def test_a_response_date_time_reads_amazons_form_and_dumps_iso(generated: ModuleType) -> None:
+    models = models_of(generated)
+
+    thing = models.Thing.model_validate({"id": "1", "createdAt": "Mon Oct 28 18:49:32 UTC 2019"})
+
+    assert thing.created_at == datetime(2019, 10, 28, 18, 49, 32, tzinfo=UTC)
+    assert thing.model_dump(mode="json", exclude_none=True)["createdAt"] == "2019-10-28T18:49:32Z"
+
+
+@pytest.mark.os_agnostic
+def test_a_request_date_time_still_takes_iso_only() -> None:
+    fields: dict[str, object] = {"purchaseOrderNumber": "1", "sellingParty": {"partyId": "P"}, "items": []}
+
+    acknowledgement = OrderAcknowledgement.model_validate({**fields, "acknowledgementDate": "2019-10-28T18:49:32Z"})
+
+    assert acknowledgement.acknowledgement_date == datetime(2019, 10, 28, 18, 49, 32, tzinfo=UTC)
+    with pytest.raises(ValidationError, match="acknowledgementDate"):
+        OrderAcknowledgement.model_validate({**fields, "acknowledgementDate": "Mon Oct 28 18:49:32 UTC 2019"})
 
 
 @pytest.mark.os_agnostic

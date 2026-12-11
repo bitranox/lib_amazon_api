@@ -3,13 +3,13 @@
 # at spec commit d2f82d9afd02b18f3ba8ac9c4773b06a3475eb01.
 """Models of the Selling Partner API for Replenishment, version 2022-11-07."""
 
-import datetime as _dt
 from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
 
+from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import RequestModel as _RequestModel
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
@@ -270,7 +270,7 @@ class TimeInterval(_ResponseModel):
 
     required_in_requests__ = frozenset({"end_date", "start_date"})
 
-    start_date: _dt.datetime | None = _Field(default=None, validation_alias="startDate", serialization_alias="startDate")
+    start_date: _AmazonDatetime | None = _Field(default=None, validation_alias="startDate", serialization_alias="startDate")
     """When this object is used as a request parameter, the specified `startDate` is adjusted based on the aggregation frequency.
 
     * For `DAY` the metric is computed from the specific day indicated by the `startDate`.
@@ -282,7 +282,7 @@ class TimeInterval(_ResponseModel):
     Required in the model; None when an answer leaves it out.
     """
 
-    end_date: _dt.datetime | None = _Field(default=None, validation_alias="endDate", serialization_alias="endDate")
+    end_date: _AmazonDatetime | None = _Field(default=None, validation_alias="endDate", serialization_alias="endDate")
     """When this object is used as a request parameter, the specified `endDate` is adjusted based on the aggregation frequency.
 
     * For `DAY` the metric is computed up to the specific day indicated by the `endDate`.

@@ -28,6 +28,7 @@ __all__ = [
 _LINE = 160
 _SOURCE_TEXT = {"model": "from the model", "override": "from the rate-limit page", "default": "no rate stated anywhere; a conservative default"}
 _SCALAR_IMPORTS = {
+    "amazon_datetime": "from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime",
     "datetime": "import datetime as _dt",
     "json_value": "from pydantic import JsonValue as _JsonValue",
     "open_enum": "from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum",
@@ -90,7 +91,7 @@ def _doc_block(lines: list[str], text: str, *, indent: str) -> None:
 
 
 def _param_annotation(param: ParamDecl, imports: _Imports) -> str:
-    text = render_type(param.type, open_enums=False, needs=imports.needs)
+    text = render_type(param.type, response=False, needs=imports.needs)
     imports.typing_models |= _enum_and_model_names(param.type)
     if param.collection is not None and text.startswith("list["):
         imports.needs.add("sequence")
@@ -173,7 +174,7 @@ def _return_annotation(operation: OperationDecl, imports: _Imports) -> str:
         return "None"
     texts: list[str] = []
     for response_type in operation.return_types:
-        texts.append(render_type(response_type, open_enums=True, needs=imports.needs))
+        texts.append(render_type(response_type, response=True, needs=imports.needs))
         imports.runtime_models |= _enum_and_model_names(response_type)
     return " | ".join(texts + (["None"] if operation.may_return_none else []))
 
@@ -224,7 +225,7 @@ def _args_doc(operation: OperationDecl) -> str:
 
 def _status_list(operation: OperationDecl) -> str:
     typed = [response for response in operation.success if response.body is not None]
-    return ", ".join(f"{response.status}: {render_type(response.body, open_enums=False, needs=set())}" for response in typed if response.body is not None)
+    return ", ".join(f"{response.status}: {render_type(response.body, response=False, needs=set())}" for response in typed if response.body is not None)
 
 
 def _holds_datetime(type_expr: TypeExpr) -> bool:
@@ -379,7 +380,7 @@ def _adapter_lines(module: ClientModule, imports: _Imports) -> list[str]:
             if isinstance(response_type, Named) and response_type.kind is NamedKind.MODEL:
                 continue
             imports.needs.add("type_adapter")
-            text = render_type(response_type, open_enums=True, needs=imports.runtime_needs)
+            text = render_type(response_type, response=True, needs=imports.runtime_needs)
             imports.runtime_models |= model_refs(response_type) | _enum_and_model_names(response_type)
             lines.append(f"{_adapter_name(operation, status)} = TypeAdapter({text})")
     return lines

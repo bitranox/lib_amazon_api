@@ -10,6 +10,7 @@ from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
 
+from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
 
@@ -239,7 +240,7 @@ class Context(_ResponseModel):
     payment_reference: str | None = _Field(default=None, validation_alias="paymentReference", serialization_alias="paymentReference")
     """The reference number of the payment."""
 
-    payment_date: _dt.datetime | None = _Field(default=None, validation_alias="paymentDate", serialization_alias="paymentDate")
+    payment_date: _AmazonDatetime | None = _Field(default=None, validation_alias="paymentDate", serialization_alias="paymentDate")
     """The date of the payment."""
 
     deferral_reason: str | None = _Field(default=None, validation_alias="deferralReason", serialization_alias="deferralReason")
@@ -248,13 +249,13 @@ class Context(_ResponseModel):
     **Examples:** `B2B` (invoiced orders), `DD7` (delivery date policy)
     """
 
-    maturity_date: _dt.datetime | None = _Field(default=None, validation_alias="maturityDate", serialization_alias="maturityDate")
+    maturity_date: _AmazonDatetime | None = _Field(default=None, validation_alias="maturityDate", serialization_alias="maturityDate")
     """The release date of the transaction."""
 
-    start_time: _dt.datetime | None = _Field(default=None, validation_alias="startTime", serialization_alias="startTime")
+    start_time: _AmazonDatetime | None = _Field(default=None, validation_alias="startTime", serialization_alias="startTime")
     """The start time of the transaction."""
 
-    end_time: _dt.datetime | None = _Field(default=None, validation_alias="endTime", serialization_alias="endTime")
+    end_time: _AmazonDatetime | None = _Field(default=None, validation_alias="endTime", serialization_alias="endTime")
     """The end time of the transaction."""
 
 
@@ -316,7 +317,7 @@ class Transaction(_ResponseModel):
     **Example:** `Order Payment`, `Refund Order`
     """
 
-    posted_date: _dt.datetime | None = _Field(default=None, validation_alias="postedDate", serialization_alias="postedDate")
+    posted_date: _AmazonDatetime | None = _Field(default=None, validation_alias="postedDate", serialization_alias="postedDate")
     """The date and time when the transaction was posted."""
 
     total_amount: Currency | None = _Field(default=None, validation_alias="totalAmount", serialization_alias="totalAmount")
@@ -396,7 +397,7 @@ class PaymentsContext(_ResponseModel):
     payment_reference: str | None = _Field(default=None, validation_alias="paymentReference", serialization_alias="paymentReference")
     """The reference number of the payment."""
 
-    payment_date: _dt.datetime | None = _Field(default=None, validation_alias="paymentDate", serialization_alias="paymentDate")
+    payment_date: _AmazonDatetime | None = _Field(default=None, validation_alias="paymentDate", serialization_alias="paymentDate")
     """The date of the payment."""
 
 
@@ -409,7 +410,7 @@ class DeferredContext(_ResponseModel):
     **Examples:** `B2B` (invoiced orders), `DD7` (delivery date policy)
     """
 
-    maturity_date: _dt.datetime | None = _Field(default=None, validation_alias="maturityDate", serialization_alias="maturityDate")
+    maturity_date: _AmazonDatetime | None = _Field(default=None, validation_alias="maturityDate", serialization_alias="maturityDate")
     """The release date of the transaction."""
 
 
@@ -425,10 +426,10 @@ class BusinessContext(_ResponseModel):
 class TimeRangeContext(_ResponseModel):
     """Additional information that is related to the time range of the transaction."""
 
-    start_time: _dt.datetime | None = _Field(default=None, validation_alias="startTime", serialization_alias="startTime")
+    start_time: _AmazonDatetime | None = _Field(default=None, validation_alias="startTime", serialization_alias="startTime")
     """The start time of the transaction."""
 
-    end_time: _dt.datetime | None = _Field(default=None, validation_alias="endTime", serialization_alias="endTime")
+    end_time: _AmazonDatetime | None = _Field(default=None, validation_alias="endTime", serialization_alias="endTime")
     """The end time of the transaction."""
 
 
@@ -464,12 +465,12 @@ class Balance(_ResponseModel):
     balances: "list[Balance] | None" = None
     """A list of balances that comprise this balance."""
 
-    as_of_date: _dt.datetime | None = _Field(default=None, validation_alias="asOfDate", serialization_alias="asOfDate")
+    as_of_date: _AmazonDatetime | None = _Field(default=None, validation_alias="asOfDate", serialization_alias="asOfDate")
     """The date for which the ending balance was calculated. This field is present when an `asOfDate` query parameter is provided. Null for point-in-time
     balance queries.
     """
 
-    last_updated_time: _dt.datetime | None = _Field(default=None, validation_alias="lastUpdatedTime", serialization_alias="lastUpdatedTime")
+    last_updated_time: _AmazonDatetime | None = _Field(default=None, validation_alias="lastUpdatedTime", serialization_alias="lastUpdatedTime")
     """The date and time when the balance was last updated, in [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) date-time format. The
     value is in the marketplace's local time zone. This field is present for point-in-time balance queries (when no `asOfDate` query parameter is
     provided). Null for ending balance queries.
@@ -501,10 +502,10 @@ class Summary(_ResponseModel):
     breakdowns: list[Breakdown] | None = None
     """A list of breakdowns that detail how the net proceeds are calculated."""
 
-    period_start: _dt.datetime | None = _Field(default=None, validation_alias="periodStart", serialization_alias="periodStart")
+    period_start: _AmazonDatetime | None = _Field(default=None, validation_alias="periodStart", serialization_alias="periodStart")
     """The start date and time of the summary."""
 
-    period_end: _dt.datetime | None = _Field(default=None, validation_alias="periodEnd", serialization_alias="periodEnd")
+    period_end: _AmazonDatetime | None = _Field(default=None, validation_alias="periodEnd", serialization_alias="periodEnd")
     """The end date and time of the summary."""
 
 

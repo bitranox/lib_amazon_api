@@ -10,6 +10,7 @@ from typing import TypeAlias as _TypeAlias
 from pydantic import Field as _Field
 from pydantic import JsonValue as _JsonValue
 
+from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime
 from lib_amazon_api.apis._runtime import RequestModel as _RequestModel
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
 
@@ -457,13 +458,13 @@ class TimeInterval(_ResponseModel):
 
     required_in_requests__ = frozenset({"end_time", "start_time"})
 
-    start_time: _dt.datetime | None = _Field(default=None, validation_alias="startTime", serialization_alias="startTime")
+    start_time: _AmazonDatetime | None = _Field(default=None, validation_alias="startTime", serialization_alias="startTime")
     """The earliest point in a date range in ISO 8601 date-time format.
 
     Required in the model; None when an answer leaves it out.
     """
 
-    end_time: _dt.datetime | None = _Field(default=None, validation_alias="endTime", serialization_alias="endTime")
+    end_time: _AmazonDatetime | None = _Field(default=None, validation_alias="endTime", serialization_alias="endTime")
     """The latest point in a date range in ISO 8601 date-time format.
 
     Required in the model; None when an answer leaves it out.
@@ -578,7 +579,7 @@ class Payment(_ResponseModel):
     payment_method: str | None = _Field(default=None, validation_alias="paymentMethod", serialization_alias="paymentMethod")
     """The payment method."""
 
-    payment_time: _dt.datetime | None = _Field(default=None, validation_alias="paymentTime", serialization_alias="paymentTime")
+    payment_time: _AmazonDatetime | None = _Field(default=None, validation_alias="paymentTime", serialization_alias="paymentTime")
     """The time of the payment in ISO 8601 format."""
 
 
@@ -1045,7 +1046,7 @@ class Package(_ResponseModel):
     Required in the model; None when an answer leaves it out.
     """
 
-    delivery_time: _dt.datetime | None = _Field(default=None, validation_alias="deliveryTime", serialization_alias="deliveryTime")
+    delivery_time: _AmazonDatetime | None = _Field(default=None, validation_alias="deliveryTime", serialization_alias="deliveryTime")
     """The estimated delivery date and time of the package, in ISO 8601 date time format."""
 
     status: str | None = None
@@ -1092,7 +1093,7 @@ class Shipment(_ResponseModel):
     Required in the model; None when an answer leaves it out.
     """
 
-    ship_time: _dt.datetime | None = _Field(default=None, validation_alias="shipTime", serialization_alias="shipTime")
+    ship_time: _AmazonDatetime | None = _Field(default=None, validation_alias="shipTime", serialization_alias="shipTime")
     """The meaning of `shipTime` depends on the current status of the shipment:
 
     * Processing - `shipTime` is the estimated time that the shipment will leave the Amazon fulfillment center.
@@ -1102,7 +1103,7 @@ class Shipment(_ResponseModel):
     `shipTime` is not returned. The value must be in ISO 8601 date time format.
     """
 
-    delivery_time: _dt.datetime | None = _Field(default=None, validation_alias="deliveryTime", serialization_alias="deliveryTime")
+    delivery_time: _AmazonDatetime | None = _Field(default=None, validation_alias="deliveryTime", serialization_alias="deliveryTime")
     """The estimated delivery date and time of the shipment, in ISO 8601 date time format. Note that this value can change over time. If a shipment
     includes more than one package, `deliveryTime` applies to all of the packages in the shipment. If the shipment has been cancelled, `deliveryTime` is
     not returned.
@@ -1144,7 +1145,7 @@ class FulfillmentOrder(_ResponseModel):
     Limits in the model: at most 50 characters.
     """
 
-    receive_time: _dt.datetime | None = _Field(default=None, validation_alias="receiveTime", serialization_alias="receiveTime")
+    receive_time: _AmazonDatetime | None = _Field(default=None, validation_alias="receiveTime", serialization_alias="receiveTime")
     """The date and time that the fulfillment order was received.
 
     Required in the model; None when an answer leaves it out.
@@ -1153,7 +1154,7 @@ class FulfillmentOrder(_ResponseModel):
     status: str | None = None
     """The current status of the fulfillment order."""
 
-    status_update_time: _dt.datetime | None = _Field(default=None, validation_alias="statusUpdateTime", serialization_alias="statusUpdateTime")
+    status_update_time: _AmazonDatetime | None = _Field(default=None, validation_alias="statusUpdateTime", serialization_alias="statusUpdateTime")
     """The date and time that the status of the fulfillment order last changed. Must be in ISO 8601 format."""
 
     fulfillment_configuration: OrderResponseFulfillmentConfiguration | None = _Field(
@@ -1264,7 +1265,7 @@ class OfferOptionFulfillmentConfiguration(_ResponseModel):
 class OfferOption(_ResponseModel):
     """An available offer for delivery of a product."""
 
-    expiry_time: _dt.datetime | None = _Field(default=None, validation_alias="expiryTime", serialization_alias="expiryTime")
+    expiry_time: _AmazonDatetime | None = _Field(default=None, validation_alias="expiryTime", serialization_alias="expiryTime")
     """The time at which this offer expires. This does not represent the efficacy or validity window of the order itself."""
 
     fulfillment_configuration: OfferOptionFulfillmentConfiguration | None = _Field(

@@ -180,8 +180,11 @@ with create_transport(settings) as transport:
 
 Answers are read leniently: a field Amazon's model marks as required but an answer leaves out comes
 back as `None`, so check before you use it; a field the model does not declare is kept in
-`model_extra`, and an enum value added after the model was generated stays a plain `str`. Requests
-are strict: an unknown or missing parameter is a `TypeError` before anything is sent. A request body
+`model_extra`, and an enum value added after the model was generated stays a plain `str`. A
+date-time field reads ISO 8601 and also the `Mon Oct 28 18:49:32 UTC 2019` form some of Amazon's
+answers use (as an aware UTC `datetime`); any other text that names no time, such as the impossible
+`2024-02-30`, still fails the answer; requests send ISO 8601 only. Requests are strict: an unknown
+or missing parameter is a `TypeError` before anything is sent. A request body
 is held to three rules: every field Amazon's model requires is given, no field the model does not
 declare is added (unless the model allows undeclared fields), and an enum field holds only values of
 its enum. A model only requests carry checks them when you build it (pydantic's `ValidationError`).

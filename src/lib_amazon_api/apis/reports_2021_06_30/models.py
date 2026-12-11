@@ -10,6 +10,7 @@ from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
 
+from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import RequestModel as _RequestModel
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
@@ -175,16 +176,16 @@ class Report(_ResponseModel):
     Required in the model; None when an answer leaves it out.
     """
 
-    data_start_time: _dt.datetime | None = _Field(default=None, validation_alias="dataStartTime", serialization_alias="dataStartTime")
+    data_start_time: _AmazonDatetime | None = _Field(default=None, validation_alias="dataStartTime", serialization_alias="dataStartTime")
     """The start of a date and time range used for selecting the data to report."""
 
-    data_end_time: _dt.datetime | None = _Field(default=None, validation_alias="dataEndTime", serialization_alias="dataEndTime")
+    data_end_time: _AmazonDatetime | None = _Field(default=None, validation_alias="dataEndTime", serialization_alias="dataEndTime")
     """The end of a date and time range used for selecting the data to report."""
 
     report_schedule_id: str | None = _Field(default=None, validation_alias="reportScheduleId", serialization_alias="reportScheduleId")
     """The identifier of the report schedule that created this report (if any). This identifier is unique only in combination with a seller ID."""
 
-    created_time: _dt.datetime | None = _Field(default=None, validation_alias="createdTime", serialization_alias="createdTime")
+    created_time: _AmazonDatetime | None = _Field(default=None, validation_alias="createdTime", serialization_alias="createdTime")
     """The date and time when the report was created.
 
     Required in the model; None when an answer leaves it out.
@@ -198,12 +199,12 @@ class Report(_ResponseModel):
     Required in the model; None when an answer leaves it out.
     """
 
-    processing_start_time: _dt.datetime | None = _Field(default=None, validation_alias="processingStartTime", serialization_alias="processingStartTime")
+    processing_start_time: _AmazonDatetime | None = _Field(default=None, validation_alias="processingStartTime", serialization_alias="processingStartTime")
     """The date and time when the report processing started, in <a href='https://developer-docs.amazon.com/sp-api/docs/iso-8601'>ISO 8601</a> date time
     format.
     """
 
-    processing_end_time: _dt.datetime | None = _Field(default=None, validation_alias="processingEndTime", serialization_alias="processingEndTime")
+    processing_end_time: _AmazonDatetime | None = _Field(default=None, validation_alias="processingEndTime", serialization_alias="processingEndTime")
     """The date and time when the report processing completed, in <a href='https://developer-docs.amazon.com/sp-api/docs/iso-8601'>ISO 8601</a> date time
     format.
     """
@@ -302,7 +303,7 @@ class ReportSchedule(_ResponseModel):
     Required in the model; None when an answer leaves it out.
     """
 
-    next_report_creation_time: _dt.datetime | None = _Field(
+    next_report_creation_time: _AmazonDatetime | None = _Field(
         default=None, validation_alias="nextReportCreationTime", serialization_alias="nextReportCreationTime"
     )
     """The date and time when the schedule will create its next report, in <a href='https://developer-docs.amazon.com/sp-api/docs/iso-8601'>ISO 8601</a>

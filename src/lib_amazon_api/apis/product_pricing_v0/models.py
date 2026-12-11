@@ -3,7 +3,6 @@
 # at spec commit d2f82d9afd02b18f3ba8ac9c4773b06a3475eb01.
 """Models of the Selling Partner API for Pricing, version v0."""
 
-import datetime as _dt
 from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
@@ -11,6 +10,7 @@ from typing import TypeAlias as _TypeAlias
 from pydantic import Field as _Field
 from pydantic import JsonValue as _JsonValue
 
+from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import RequestModel as _RequestModel
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
@@ -641,7 +641,7 @@ class Summary(_ResponseModel):
     )
     """A list that contains the total number of offers that are eligible for the Buy Box for the given conditions and fulfillment channels."""
 
-    offers_available_time: _dt.datetime | None = _Field(default=None, validation_alias="OffersAvailableTime", serialization_alias="OffersAvailableTime")
+    offers_available_time: _AmazonDatetime | None = _Field(default=None, validation_alias="OffersAvailableTime", serialization_alias="OffersAvailableTime")
     """When the status is ActiveButTooSoonForProcessing, this is the time when the offers will be available for processing."""
 
 

@@ -3,13 +3,13 @@
 # at spec commit d2f82d9afd02b18f3ba8ac9c4773b06a3475eb01.
 """Models of the Selling Partner API for A+ Content Management, version 2020-11-01."""
 
-import datetime as _dt
 from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
 
+from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import RequestModel as _RequestModel
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
@@ -515,7 +515,7 @@ class ContentMetadata(_ResponseModel):
     Required in the model; None when an answer leaves it out.
     """
 
-    update_time: _dt.datetime | None = _Field(default=None, validation_alias="updateTime", serialization_alias="updateTime")
+    update_time: _AmazonDatetime | None = _Field(default=None, validation_alias="updateTime", serialization_alias="updateTime")
     """The approximate age of the A+ Content document and metadata.
 
     Required in the model; None when an answer leaves it out.

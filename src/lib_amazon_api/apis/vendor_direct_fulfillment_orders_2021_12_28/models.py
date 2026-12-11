@@ -10,6 +10,7 @@ from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
 
+from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import RequestModel as _RequestModel
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
@@ -135,13 +136,13 @@ class ShipmentDates(_ResponseModel):
 
     required_in_requests__ = frozenset({"required_ship_date"})
 
-    required_ship_date: _dt.datetime | None = _Field(default=None, validation_alias="requiredShipDate", serialization_alias="requiredShipDate")
+    required_ship_date: _AmazonDatetime | None = _Field(default=None, validation_alias="requiredShipDate", serialization_alias="requiredShipDate")
     """Time by which the vendor is required to ship the order.
 
     Required in the model; None when an answer leaves it out.
     """
 
-    promised_delivery_date: _dt.datetime | None = _Field(default=None, validation_alias="promisedDeliveryDate", serialization_alias="promisedDeliveryDate")
+    promised_delivery_date: _AmazonDatetime | None = _Field(default=None, validation_alias="promisedDeliveryDate", serialization_alias="promisedDeliveryDate")
     """Delivery date promised to the Amazon customer."""
 
 
@@ -362,12 +363,12 @@ class ScheduledDeliveryShipment(_ResponseModel):
     )
     """Scheduled delivery service type."""
 
-    earliest_nominated_delivery_date: _dt.datetime | None = _Field(
+    earliest_nominated_delivery_date: _AmazonDatetime | None = _Field(
         default=None, validation_alias="earliestNominatedDeliveryDate", serialization_alias="earliestNominatedDeliveryDate"
     )
     """Earliest nominated delivery date for the scheduled delivery."""
 
-    latest_nominated_delivery_date: _dt.datetime | None = _Field(
+    latest_nominated_delivery_date: _AmazonDatetime | None = _Field(
         default=None, validation_alias="latestNominatedDeliveryDate", serialization_alias="latestNominatedDeliveryDate"
     )
     """Latest nominated delivery date for the scheduled delivery."""
@@ -462,7 +463,7 @@ class OrderDetails(_ResponseModel):
     Required in the model; None when an answer leaves it out.
     """
 
-    order_date: _dt.datetime | None = _Field(default=None, validation_alias="orderDate", serialization_alias="orderDate")
+    order_date: _AmazonDatetime | None = _Field(default=None, validation_alias="orderDate", serialization_alias="orderDate")
     """The date the order was placed. This  field is expected to be in ISO-8601 date/time format, for example:2018-07-16T23:00:00Z/
     2018-07-16T23:00:00-05:00 /2018-07-16T23:00:00-08:00. If no time zone is specified, UTC should be assumed.
 

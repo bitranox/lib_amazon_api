@@ -10,6 +10,7 @@ from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
 
+from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import RequestModel as _RequestModel
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
@@ -1225,7 +1226,7 @@ class Cancellation(_ResponseModel):
     Required in the model; None when an answer leaves it out.
     """
 
-    cancelled_timestamp: _dt.datetime | None = _Field(default=None, validation_alias="cancelledTimestamp", serialization_alias="cancelledTimestamp")
+    cancelled_timestamp: _AmazonDatetime | None = _Field(default=None, validation_alias="cancelledTimestamp", serialization_alias="cancelledTimestamp")
     """The UNIX timestamp of when the line item was cancelled.
 
     Required in the model; None when an answer leaves it out.
@@ -1514,7 +1515,7 @@ class InvoiceInfo(_ResponseModel):
     invoice_id: str | None = _Field(default=None, validation_alias="invoiceId", serialization_alias="invoiceId")
     """The unique ID of the invoice that corresponds to the shipment."""
 
-    creation_date_time: _dt.datetime | None = _Field(default=None, validation_alias="creationDateTime", serialization_alias="creationDateTime")
+    creation_date_time: _AmazonDatetime | None = _Field(default=None, validation_alias="creationDateTime", serialization_alias="creationDateTime")
     """When the invoice was created."""
 
 
@@ -1612,12 +1613,12 @@ class ShippingInfo(_ResponseModel):
     recommended_ship_method: str | None = _Field(default=None, validation_alias="recommendedShipMethod", serialization_alias="recommendedShipMethod")
     """The ship method recommended by the Amazon Fulfillment Network for the packages in this shipment."""
 
-    expected_shipping_date_time: _dt.datetime | None = _Field(
+    expected_shipping_date_time: _AmazonDatetime | None = _Field(
         default=None, validation_alias="expectedShippingDateTime", serialization_alias="expectedShippingDateTime"
     )
     """The date and time when Amazon expects the seller to ship the packages, in the shipment's local time zone."""
 
-    expected_shipping_date_time_in_utc: _dt.datetime | None = _Field(
+    expected_shipping_date_time_in_utc: _AmazonDatetime | None = _Field(
         default=None, validation_alias="expectedShippingDateTimeInUTC", serialization_alias="expectedShippingDateTimeInUTC"
     )
     """The date and time when Amazon expects the seller to ship the packages.
@@ -1735,19 +1736,19 @@ class Shipment(_ResponseModel):
     Limits in the model: at least 1 item.
     """
 
-    creation_date_time: _dt.datetime | None = _Field(default=None, validation_alias="creationDateTime", serialization_alias="creationDateTime")
+    creation_date_time: _AmazonDatetime | None = _Field(default=None, validation_alias="creationDateTime", serialization_alias="creationDateTime")
     """The date and time when the shipment was created.
 
     Required in the model; None when an answer leaves it out.
     """
 
-    last_updated_date_time: _dt.datetime | None = _Field(default=None, validation_alias="lastUpdatedDateTime", serialization_alias="lastUpdatedDateTime")
+    last_updated_date_time: _AmazonDatetime | None = _Field(default=None, validation_alias="lastUpdatedDateTime", serialization_alias="lastUpdatedDateTime")
     """The date and time when the shipment was last updated.
 
     Required in the model; None when an answer leaves it out.
     """
 
-    earliest_pack_date_time: _dt.datetime | None = _Field(default=None, validation_alias="earliestPackDateTime", serialization_alias="earliestPackDateTime")
+    earliest_pack_date_time: _AmazonDatetime | None = _Field(default=None, validation_alias="earliestPackDateTime", serialization_alias="earliestPackDateTime")
     """The time when the shipment becomes eligible for processing."""
 
 

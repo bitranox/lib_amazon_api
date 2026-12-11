@@ -72,7 +72,8 @@ INT = Prim("int")
 FLOAT = Prim("float")
 BOOL = Prim("bool")
 JSON_VALUE = Prim("_JsonValue", frozenset({"json_value"}))
-_DATETIME = Prim("_dt.datetime", frozenset({"datetime"}))
+# An answer may write a date-time in Amazon's non-ISO form; a request always sends ISO 8601.
+_DATETIME = Prim("_dt.datetime", frozenset({"datetime"}), response_text="_AmazonDatetime", response_needs=frozenset({"amazon_datetime"}))
 _DATE = Prim("_dt.date", frozenset({"datetime"}))
 
 # Formats with a Python type of their own, and formats that stay text. Any other format is

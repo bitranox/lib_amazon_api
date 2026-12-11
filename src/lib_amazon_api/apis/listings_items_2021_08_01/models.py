@@ -3,7 +3,6 @@
 # at spec commit d2f82d9afd02b18f3ba8ac9c4773b06a3475eb01.
 """Models of the Selling Partner API for Listings Items, version 2021-08-01."""
 
-import datetime as _dt
 from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
@@ -11,6 +10,7 @@ from typing import TypeAlias as _TypeAlias
 from pydantic import Field as _Field
 from pydantic import JsonValue as _JsonValue
 
+from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import RequestModel as _RequestModel
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
@@ -468,13 +468,13 @@ class ItemSummaryByMarketplace(_ResponseModel):
     item_name: str | None = _Field(default=None, validation_alias="itemName", serialization_alias="itemName")
     """Name, or title, associated with an Amazon catalog item."""
 
-    created_date: _dt.datetime | None = _Field(default=None, validation_alias="createdDate", serialization_alias="createdDate")
+    created_date: _AmazonDatetime | None = _Field(default=None, validation_alias="createdDate", serialization_alias="createdDate")
     """Date the listings item was created, in ISO 8601 format.
 
     Required in the model; None when an answer leaves it out.
     """
 
-    last_updated_date: _dt.datetime | None = _Field(default=None, validation_alias="lastUpdatedDate", serialization_alias="lastUpdatedDate")
+    last_updated_date: _AmazonDatetime | None = _Field(default=None, validation_alias="lastUpdatedDate", serialization_alias="lastUpdatedDate")
     """Date the listings item was last updated, in ISO 8601 format.
 
     Required in the model; None when an answer leaves it out.
@@ -520,7 +520,7 @@ class IssueExemption(_ResponseModel):
     Required in the model; None when an answer leaves it out.
     """
 
-    expiry_date: _dt.datetime | None = _Field(default=None, validation_alias="expiryDate", serialization_alias="expiryDate")
+    expiry_date: _AmazonDatetime | None = _Field(default=None, validation_alias="expiryDate", serialization_alias="expiryDate")
     """The timestamp, in ISO 8601 format, when the temporary exemption expires and Amazon begins enforcing the listed actions."""
 
 

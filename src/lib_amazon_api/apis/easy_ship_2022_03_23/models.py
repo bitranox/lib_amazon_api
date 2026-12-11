@@ -10,6 +10,7 @@ from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
 
+from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import RequestModel as _RequestModel
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
@@ -179,10 +180,10 @@ class TimeSlot(_ResponseModel):
     Required in the model; None when an answer leaves it out.
     """
 
-    start_time: _dt.datetime | None = _Field(default=None, validation_alias="startTime", serialization_alias="startTime")
+    start_time: _AmazonDatetime | None = _Field(default=None, validation_alias="startTime", serialization_alias="startTime")
     """The start date and time of the time slot."""
 
-    end_time: _dt.datetime | None = _Field(default=None, validation_alias="endTime", serialization_alias="endTime")
+    end_time: _AmazonDatetime | None = _Field(default=None, validation_alias="endTime", serialization_alias="endTime")
     """The end date and time of the time slot."""
 
     handover_method: _OpenEnum[HandoverMethod] | None = _Field(default=None, validation_alias="handoverMethod", serialization_alias="handoverMethod")
@@ -290,7 +291,7 @@ class InvoiceData(_ResponseModel):
     Required in the model; None when an answer leaves it out.
     """
 
-    invoice_date: _dt.datetime | None = _Field(default=None, validation_alias="invoiceDate", serialization_alias="invoiceDate")
+    invoice_date: _AmazonDatetime | None = _Field(default=None, validation_alias="invoiceDate", serialization_alias="invoiceDate")
     """The date that the invoice was generated."""
 
 

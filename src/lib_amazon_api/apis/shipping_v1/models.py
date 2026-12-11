@@ -10,6 +10,7 @@ from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
 
+from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import RequestModel as _RequestModel
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
@@ -189,7 +190,7 @@ class Event(_ResponseModel):
     Required in the model; None when an answer leaves it out.
     """
 
-    event_time: _dt.datetime | None = _Field(default=None, validation_alias="eventTime", serialization_alias="eventTime")
+    event_time: _AmazonDatetime | None = _Field(default=None, validation_alias="eventTime", serialization_alias="eventTime")
     """The date and time of an event for a shipment.
 
     Required in the model; None when an answer leaves it out.
@@ -288,10 +289,10 @@ class Address(_ResponseModel):
 class TimeRange(_ResponseModel):
     """The time range."""
 
-    start: _dt.datetime | None = None
+    start: _AmazonDatetime | None = None
     """The start date and time. This defaults to the current date and time."""
 
-    end: _dt.datetime | None = None
+    end: _AmazonDatetime | None = None
     """The end date and time. This must come after the value of start. This defaults to the next business day from the start."""
 
 
@@ -358,7 +359,7 @@ class Rate(_ResponseModel):
     billed_weight: Weight | None = _Field(default=None, validation_alias="billedWeight", serialization_alias="billedWeight")
     """The weight that was used to calculate the totalCharge."""
 
-    expiration_time: _dt.datetime | None = _Field(default=None, validation_alias="expirationTime", serialization_alias="expirationTime")
+    expiration_time: _AmazonDatetime | None = _Field(default=None, validation_alias="expirationTime", serialization_alias="expirationTime")
     """The time after which the offering will expire."""
 
     service_type: _OpenEnum[ServiceType] | None = _Field(default=None, validation_alias="serviceType", serialization_alias="serviceType")
@@ -828,7 +829,7 @@ class TrackingInformation(_ResponseModel):
     Required in the model; None when an answer leaves it out.
     """
 
-    promised_delivery_date: _dt.datetime | None = _Field(default=None, validation_alias="promisedDeliveryDate", serialization_alias="promisedDeliveryDate")
+    promised_delivery_date: _AmazonDatetime | None = _Field(default=None, validation_alias="promisedDeliveryDate", serialization_alias="promisedDeliveryDate")
     """The promised delivery date and time of a shipment.
 
     Required in the model; None when an answer leaves it out.

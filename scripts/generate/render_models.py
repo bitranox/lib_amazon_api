@@ -7,7 +7,8 @@ names a model not yet defined (a self-reference, a cycle) gets a quoted annotati
 pydantic resolves once the module is complete.
 
 Direction decides the base class and how strict the fields are. A model any answer can carry is
-a ``ResponseModel``: unknown fields are kept, enum fields stay open to values added later, and
+a ``ResponseModel``: unknown fields are kept, enum fields stay open to values added later,
+date-time fields also read Amazon's ``Mon Oct 28 18:49:32 UTC 2019`` form (``AmazonDatetime``), and
 every field is optional (None when the answer leaves it out), because Amazon's answers do not
 always carry the fields the model marks required; the field's docstring still says when the
 model requires it. A model only requests carry is a ``RequestModel``: unknown fields are refused,
@@ -46,6 +47,7 @@ _IMPORT_LINES = {
     "type_alias": "from typing import TypeAlias as _TypeAlias",
     "field": "from pydantic import Field as _Field",
     "json_value": "from pydantic import JsonValue as _JsonValue",
+    "amazon_datetime": "from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime",
     "open_enum": "from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum",
     "request_model": "from lib_amazon_api.apis._runtime import RequestModel as _RequestModel",
     "response_model": "from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel",
@@ -105,12 +107,13 @@ def enum_ref(type_expr: TypeExpr) -> str | None:
     return None
 
 
-def render_type(type_expr: TypeExpr, *, open_enums: bool, needs: set[str]) -> str:
+def render_type(type_expr: TypeExpr, *, response: bool, needs: set[str]) -> str:
     """Return the annotation text of a type expression and record the imports it needs.
 
     Args:
         type_expr: The type.
-        open_enums: Render enums as ``_OpenEnum[...]`` (response side).
+        response: Render it for decoding an answer: enums as ``_OpenEnum[...]``, and a scalar with
+            a response spelling (a date-time) in that spelling.
         needs: Receives import keys.
 
     Returns:
@@ -118,20 +121,23 @@ def render_type(type_expr: TypeExpr, *, open_enums: bool, needs: set[str]) -> st
 
     Examples:
         >>> needs: set[str] = set()
-        >>> render_type(MapOf(ListOf(Named("Kind", NamedKind.ENUM))), open_enums=True, needs=needs), sorted(needs)
+        >>> render_type(MapOf(ListOf(Named("Kind", NamedKind.ENUM))), response=True, needs=needs), sorted(needs)
         ('dict[str, list[_OpenEnum[Kind]]]', ['open_enum'])
     """
     if isinstance(type_expr, Prim):
+        if response and type_expr.response_text is not None:
+            needs.update(type_expr.response_needs)
+            return type_expr.response_text
         needs.update(type_expr.needs)
         return type_expr.text
     if isinstance(type_expr, Named):
-        if type_expr.kind is NamedKind.ENUM and open_enums:
+        if type_expr.kind is NamedKind.ENUM and response:
             needs.add("open_enum")
             return f"_OpenEnum[{type_expr.name}]"
         return type_expr.name
     if isinstance(type_expr, ListOf):
-        return f"list[{render_type(type_expr.item, open_enums=open_enums, needs=needs)}]"
-    return f"dict[str, {render_type(type_expr.value, open_enums=open_enums, needs=needs)}]"
+        return f"list[{render_type(type_expr.item, response=response, needs=needs)}]"
+    return f"dict[str, {render_type(type_expr.value, response=response, needs=needs)}]"
 
 
 def _docstring(lines: list[str], text: str, *, indent: str) -> None:
@@ -170,7 +176,7 @@ def _field_doc(decl: FieldDecl, *, lenient: bool) -> str:
 def _field_lines(decl: FieldDecl, *, lenient: bool, defined: set[str], needs: set[str]) -> list[str]:
     """Render one field; ``lenient`` (a response model) makes every field optional and its enums open."""
     must_be_given = decl.required and not lenient
-    annotation = render_type(decl.type, open_enums=lenient, needs=needs)
+    annotation = render_type(decl.type, response=lenient, needs=needs)
     if not must_be_given:
         annotation = f"{annotation} | None"
     if not model_refs(decl.type) <= defined:
@@ -242,7 +248,7 @@ def _dependency_order(models: list[ModelDecl]) -> list[ModelDecl]:
 
 def _render_alias(decl: AliasDecl, needs: set[str]) -> list[str]:
     needs.add("type_alias")
-    lines = [f"{decl.name}: _TypeAlias = {render_type(decl.target, open_enums=False, needs=needs)}"]
+    lines = [f"{decl.name}: _TypeAlias = {render_type(decl.target, response=False, needs=needs)}"]
     _docstring(lines, decl.doc, indent="")
     return lines
 
@@ -280,7 +286,7 @@ def render_models(module: ModelsModule) -> str:
     lines.append("")
     lines += [_IMPORT_LINES[key] for key in ("field", "json_value") if key in needs]
     lines.append("")
-    lines += [_IMPORT_LINES[key] for key in ("open_enum", "request_model", "response_model") if key in needs]
+    lines += [_IMPORT_LINES[key] for key in ("amazon_datetime", "open_enum", "request_model", "response_model") if key in needs]
     lines += ["", "__all__ = [", *(f"    {name!r}," for name in names), "]"]
     lines += body
     return "\n".join(lines) + "\n"

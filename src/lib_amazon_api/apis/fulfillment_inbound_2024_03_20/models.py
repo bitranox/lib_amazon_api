@@ -9,6 +9,7 @@ from types import MappingProxyType as _MappingProxyType
 
 from pydantic import Field as _Field
 
+from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import RequestModel as _RequestModel
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
@@ -575,13 +576,13 @@ class AppointmentSlotTime(_ResponseModel):
 
     required_in_requests__ = frozenset({"end_time", "start_time"})
 
-    end_time: _dt.datetime | None = _Field(default=None, validation_alias="endTime", serialization_alias="endTime")
+    end_time: _AmazonDatetime | None = _Field(default=None, validation_alias="endTime", serialization_alias="endTime")
     """The end timestamp of the appointment in UTC.
 
     Required in the model; None when an answer leaves it out.
     """
 
-    start_time: _dt.datetime | None = _Field(default=None, validation_alias="startTime", serialization_alias="startTime")
+    start_time: _AmazonDatetime | None = _Field(default=None, validation_alias="startTime", serialization_alias="startTime")
     """The start timestamp of the appointment in UTC.
 
     Required in the model; None when an answer leaves it out.
@@ -1082,13 +1083,13 @@ class CarrierAppointment(_ResponseModel):
 
     required_in_requests__ = frozenset({"end_time", "start_time"})
 
-    end_time: _dt.datetime | None = _Field(default=None, validation_alias="endTime", serialization_alias="endTime")
+    end_time: _AmazonDatetime | None = _Field(default=None, validation_alias="endTime", serialization_alias="endTime")
     """The end timestamp of the appointment in UTC.
 
     Required in the model; None when an answer leaves it out.
     """
 
-    start_time: _dt.datetime | None = _Field(default=None, validation_alias="startTime", serialization_alias="startTime")
+    start_time: _AmazonDatetime | None = _Field(default=None, validation_alias="startTime", serialization_alias="startTime")
     """The start timestamp of the appointment in UTC.
 
     Required in the model; None when an answer leaves it out.
@@ -1302,12 +1303,12 @@ class Quote(_ResponseModel):
     Required in the model; None when an answer leaves it out.
     """
 
-    expiration: _dt.datetime | None = None
+    expiration: _AmazonDatetime | None = None
     """The time at which this transportation option quote expires. In [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) datetime with
     pattern `yyyy-MM-ddTHH:mm:ss.sssZ`.
     """
 
-    voidable_until: _dt.datetime | None = _Field(default=None, validation_alias="voidableUntil", serialization_alias="voidableUntil")
+    voidable_until: _AmazonDatetime | None = _Field(default=None, validation_alias="voidableUntil", serialization_alias="voidableUntil")
     """Voidable until timestamp."""
 
 
@@ -1385,7 +1386,7 @@ class ContentUpdatePreview(_ResponseModel):
     Required in the model; None when an answer leaves it out.
     """
 
-    expiration: _dt.datetime | None = None
+    expiration: _AmazonDatetime | None = None
     """The time at which the content update expires. In [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) datetime format with pattern
     `yyyy-MM-ddTHH:mm:ss.sssZ`.
 
@@ -1523,7 +1524,7 @@ class DocumentDownload(_ResponseModel):
     Required in the model; None when an answer leaves it out.
     """
 
-    expiration: _dt.datetime | None = None
+    expiration: _AmazonDatetime | None = None
     """The URI's expiration time. In [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) datetime format with pattern
     `yyyy-MM-ddTHH:mm:ss.sssZ`.
     """
@@ -1568,16 +1569,16 @@ class Window(_ResponseModel):
 
     required_in_requests__ = frozenset({"end", "start"})
 
-    editable_until: _dt.datetime | None = _Field(default=None, validation_alias="editableUntil", serialization_alias="editableUntil")
+    editable_until: _AmazonDatetime | None = _Field(default=None, validation_alias="editableUntil", serialization_alias="editableUntil")
     """The timestamp at which this Window can no longer be edited."""
 
-    end: _dt.datetime | None = None
+    end: _AmazonDatetime | None = None
     """The end timestamp of the window.
 
     Required in the model; None when an answer leaves it out.
     """
 
-    start: _dt.datetime | None = None
+    start: _AmazonDatetime | None = None
     """The start timestamp of the window.
 
     Required in the model; None when an answer leaves it out.
@@ -1652,21 +1653,21 @@ class DeliveryWindowOption(_ResponseModel):
     Limits in the model: at least 1 item.
     """
 
-    end_date: _dt.datetime | None = _Field(default=None, validation_alias="endDate", serialization_alias="endDate")
+    end_date: _AmazonDatetime | None = _Field(default=None, validation_alias="endDate", serialization_alias="endDate")
     """The time at which this delivery window option ends. In [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) datetime format with
     pattern `yyyy-MM-ddTHH:mmZ`.
 
     Required in the model; None when an answer leaves it out.
     """
 
-    start_date: _dt.datetime | None = _Field(default=None, validation_alias="startDate", serialization_alias="startDate")
+    start_date: _AmazonDatetime | None = _Field(default=None, validation_alias="startDate", serialization_alias="startDate")
     """The time at which this delivery window option starts. In [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) datetime format with
     pattern `yyyy-MM-ddTHH:mmZ`.
 
     Required in the model; None when an answer leaves it out.
     """
 
-    valid_until: _dt.datetime | None = _Field(default=None, validation_alias="validUntil", serialization_alias="validUntil")
+    valid_until: _AmazonDatetime | None = _Field(default=None, validation_alias="validUntil", serialization_alias="validUntil")
     """The time at which this window delivery option is no longer valid. In [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) datetime
     format with pattern `yyyy-MM-ddTHH:mmZ`.
 
@@ -1947,7 +1948,7 @@ class Pagination(_ResponseModel):
 class SelfShipAppointmentSlotsAvailability(_ResponseModel):
     """The self ship appointment time slots availability and an expiration date for which the slots can be scheduled."""
 
-    expires_at: _dt.datetime | None = _Field(default=None, validation_alias="expiresAt", serialization_alias="expiresAt")
+    expires_at: _AmazonDatetime | None = _Field(default=None, validation_alias="expiresAt", serialization_alias="expiresAt")
     """The time at which the self ship appointment slot expires. In [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) datetime format."""
 
     slots: list[AppointmentSlot] | None = None
@@ -2117,7 +2118,7 @@ class InboundPlan(_ResponseModel):
 
     required_in_requests__ = frozenset({"created_at", "inbound_plan_id", "last_updated_at", "marketplace_ids", "name", "source_address", "status"})
 
-    created_at: _dt.datetime | None = _Field(default=None, validation_alias="createdAt", serialization_alias="createdAt")
+    created_at: _AmazonDatetime | None = _Field(default=None, validation_alias="createdAt", serialization_alias="createdAt")
     """The time at which the inbound plan was created. In [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) datetime with pattern
     `yyyy-MM-ddTHH:mm:ssZ`.
 
@@ -2132,7 +2133,7 @@ class InboundPlan(_ResponseModel):
     Required in the model; None when an answer leaves it out.
     """
 
-    last_updated_at: _dt.datetime | None = _Field(default=None, validation_alias="lastUpdatedAt", serialization_alias="lastUpdatedAt")
+    last_updated_at: _AmazonDatetime | None = _Field(default=None, validation_alias="lastUpdatedAt", serialization_alias="lastUpdatedAt")
     """The time at which the inbound plan was last updated. In [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) datetime format with
     pattern `yyyy-MM-ddTHH:mm:ssZ`.
 
@@ -2189,7 +2190,7 @@ class InboundPlanSummary(_ResponseModel):
 
     required_in_requests__ = frozenset({"created_at", "inbound_plan_id", "last_updated_at", "marketplace_ids", "name", "source_address", "status"})
 
-    created_at: _dt.datetime | None = _Field(default=None, validation_alias="createdAt", serialization_alias="createdAt")
+    created_at: _AmazonDatetime | None = _Field(default=None, validation_alias="createdAt", serialization_alias="createdAt")
     """The time at which the inbound plan was created. In [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) datetime format with pattern
     `yyyy-MM-ddTHH:mm:ssZ`.
 
@@ -2204,7 +2205,7 @@ class InboundPlanSummary(_ResponseModel):
     Required in the model; None when an answer leaves it out.
     """
 
-    last_updated_at: _dt.datetime | None = _Field(default=None, validation_alias="lastUpdatedAt", serialization_alias="lastUpdatedAt")
+    last_updated_at: _AmazonDatetime | None = _Field(default=None, validation_alias="lastUpdatedAt", serialization_alias="lastUpdatedAt")
     """The time at which the inbound plan was last updated. In [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) datetime format with
     pattern `yyyy-MM-ddTHH:mm:ssZ`.
 
@@ -2460,7 +2461,7 @@ class PackingOption(_ResponseModel):
     Required in the model; None when an answer leaves it out.
     """
 
-    expiration: _dt.datetime | None = None
+    expiration: _AmazonDatetime | None = None
     """The time at which this packing option is no longer valid. In [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) datetime format with
     pattern `yyyy-MM-ddTHH:mm:ss.sssZ`.
     """
@@ -2538,7 +2539,7 @@ class PlacementOption(_ResponseModel):
     Required in the model; None when an answer leaves it out.
     """
 
-    expiration: _dt.datetime | None = None
+    expiration: _AmazonDatetime | None = None
     """The expiration date of the placement option. In [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) datetime format with pattern
     `yyyy-MM-ddTHH:mm:ss.sssZ`.
     """
@@ -2858,16 +2859,16 @@ class SelectedDeliveryWindow(_ResponseModel):
     Required in the model; None when an answer leaves it out.
     """
 
-    editable_until: _dt.datetime | None = _Field(default=None, validation_alias="editableUntil", serialization_alias="editableUntil")
+    editable_until: _AmazonDatetime | None = _Field(default=None, validation_alias="editableUntil", serialization_alias="editableUntil")
     """The timestamp at which this Window can no longer be edited."""
 
-    end_date: _dt.datetime | None = _Field(default=None, validation_alias="endDate", serialization_alias="endDate")
+    end_date: _AmazonDatetime | None = _Field(default=None, validation_alias="endDate", serialization_alias="endDate")
     """The end timestamp of the window.
 
     Required in the model; None when an answer leaves it out.
     """
 
-    start_date: _dt.datetime | None = _Field(default=None, validation_alias="startDate", serialization_alias="startDate")
+    start_date: _AmazonDatetime | None = _Field(default=None, validation_alias="startDate", serialization_alias="startDate")
     """The start timestamp of the window.
 
     Required in the model; None when an answer leaves it out.

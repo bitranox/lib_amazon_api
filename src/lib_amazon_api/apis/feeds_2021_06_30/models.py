@@ -3,13 +3,13 @@
 # at spec commit d2f82d9afd02b18f3ba8ac9c4773b06a3475eb01.
 """Models of the Selling Partner API for Feeds, version 2021-06-30."""
 
-import datetime as _dt
 from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
 
+from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import RequestModel as _RequestModel
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
@@ -138,7 +138,7 @@ class Feed(_ResponseModel):
     marketplace_ids: list[str] | None = _Field(default=None, validation_alias="marketplaceIds", serialization_alias="marketplaceIds")
     """A list of identifiers for the marketplaces that the feed is applied to."""
 
-    created_time: _dt.datetime | None = _Field(default=None, validation_alias="createdTime", serialization_alias="createdTime")
+    created_time: _AmazonDatetime | None = _Field(default=None, validation_alias="createdTime", serialization_alias="createdTime")
     """The date and time when the feed was created, in ISO 8601 date time format.
 
     Required in the model; None when an answer leaves it out.
@@ -152,10 +152,10 @@ class Feed(_ResponseModel):
     Required in the model; None when an answer leaves it out.
     """
 
-    processing_start_time: _dt.datetime | None = _Field(default=None, validation_alias="processingStartTime", serialization_alias="processingStartTime")
+    processing_start_time: _AmazonDatetime | None = _Field(default=None, validation_alias="processingStartTime", serialization_alias="processingStartTime")
     """The date and time when feed processing started, in ISO 8601 date time format."""
 
-    processing_end_time: _dt.datetime | None = _Field(default=None, validation_alias="processingEndTime", serialization_alias="processingEndTime")
+    processing_end_time: _AmazonDatetime | None = _Field(default=None, validation_alias="processingEndTime", serialization_alias="processingEndTime")
     """The date and time when feed processing completed, in ISO 8601 date time format."""
 
     result_feed_document_id: str | None = _Field(default=None, validation_alias="resultFeedDocumentId", serialization_alias="resultFeedDocumentId")

@@ -41,10 +41,15 @@ class Prim:
     Attributes:
         text: Its spelling in the generated module, for example ``str`` or ``_dt.datetime``.
         needs: Import keys the spelling depends on (``datetime``, ``json_value``).
+        response_text: Its spelling where an answer is decoded, when that differs (a date-time
+            reads Amazon's non-ISO form there too); None when ``text`` serves both directions.
+        response_needs: Import keys ``response_text`` depends on.
     """
 
     text: str
     needs: frozenset[str] = frozenset()
+    response_text: str | None = None
+    response_needs: frozenset[str] = frozenset()
 
 
 class NamedKind(StrEnum):

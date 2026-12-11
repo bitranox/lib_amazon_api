@@ -10,6 +10,7 @@ from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
 
+from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import RequestModel as _RequestModel
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
@@ -374,7 +375,7 @@ class Balance(_ResponseModel):
     Required in the model; None when an answer leaves it out.
     """
 
-    last_update_date: _dt.datetime | None = _Field(default=None, validation_alias="lastUpdateDate", serialization_alias="lastUpdateDate")
+    last_update_date: _AmazonDatetime | None = _Field(default=None, validation_alias="lastUpdateDate", serialization_alias="lastUpdateDate")
     """The date of the most recent account balance update.
 
     Required in the model; None when an answer leaves it out.
@@ -586,7 +587,7 @@ class Transaction(_ResponseModel):
     Required in the model; None when an answer leaves it out.
     """
 
-    transaction_request_date: _dt.datetime | None = _Field(
+    transaction_request_date: _AmazonDatetime | None = _Field(
         default=None, validation_alias="transactionRequestDate", serialization_alias="transactionRequestDate"
     )
     """The date when the transaction was initiated.
@@ -594,17 +595,17 @@ class Transaction(_ResponseModel):
     Required in the model; None when an answer leaves it out.
     """
 
-    expected_completion_date: _dt.datetime | None = _Field(
+    expected_completion_date: _AmazonDatetime | None = _Field(
         default=None, validation_alias="expectedCompletionDate", serialization_alias="expectedCompletionDate"
     )
     """The expected completion date of the transaction."""
 
-    transaction_actual_completion_date: _dt.datetime | None = _Field(
+    transaction_actual_completion_date: _AmazonDatetime | None = _Field(
         default=None, validation_alias="transactionActualCompletionDate", serialization_alias="transactionActualCompletionDate"
     )
     """The transaction's completion date."""
 
-    last_update_date: _dt.datetime | None = _Field(default=None, validation_alias="lastUpdateDate", serialization_alias="lastUpdateDate")
+    last_update_date: _AmazonDatetime | None = _Field(default=None, validation_alias="lastUpdateDate", serialization_alias="lastUpdateDate")
     """The date of the most recent account balance update.
 
     Required in the model; None when an answer leaves it out.
@@ -779,10 +780,10 @@ class TransferScheduleInformation(_ResponseModel):
 
     enums_in_requests__ = _MappingProxyType({"schedule_type": ScheduleTransferType})
 
-    schedule_start_date: _dt.datetime | None = _Field(default=None, validation_alias="scheduleStartDate", serialization_alias="scheduleStartDate")
+    schedule_start_date: _AmazonDatetime | None = _Field(default=None, validation_alias="scheduleStartDate", serialization_alias="scheduleStartDate")
     """The start date of the scheduled transfer."""
 
-    schedule_end_date: _dt.datetime | None = _Field(default=None, validation_alias="scheduleEndDate", serialization_alias="scheduleEndDate")
+    schedule_end_date: _AmazonDatetime | None = _Field(default=None, validation_alias="scheduleEndDate", serialization_alias="scheduleEndDate")
     """The end date of the scheduled transfer."""
 
     schedule_expression: ScheduleExpression | None = _Field(default=None, validation_alias="scheduleExpression", serialization_alias="scheduleExpression")
@@ -875,7 +876,7 @@ class TransferScheduleFailures(_ResponseModel):
 
     required_in_requests__ = frozenset({"transfer_schedule_failure_date", "transfer_schedule_failure_reason"})
 
-    transfer_schedule_failure_date: _dt.datetime | None = _Field(
+    transfer_schedule_failure_date: _AmazonDatetime | None = _Field(
         default=None, validation_alias="transferScheduleFailureDate", serialization_alias="transferScheduleFailureDate"
     )
     """The transfer schedule failure date.

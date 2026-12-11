@@ -3,13 +3,13 @@
 # at spec commit d2f82d9afd02b18f3ba8ac9c4773b06a3475eb01.
 """Models of the The Selling Partner API for Action Items, version 2026-06-01."""
 
-import datetime as _dt
 from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
 
+from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import RequestModel as _RequestModel
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
@@ -468,13 +468,13 @@ class ActionItem(_ResponseModel):
     references: References | None = None
     """The entities this action item applies to. Only returned when `includedData` contains `references`."""
 
-    last_updated_date: _dt.datetime | None = _Field(default=None, validation_alias="lastUpdatedDate", serialization_alias="lastUpdatedDate")
+    last_updated_date: _AmazonDatetime | None = _Field(default=None, validation_alias="lastUpdatedDate", serialization_alias="lastUpdatedDate")
     """When the action item was last updated. In [ISO 8601](https://developer-docs.amazon/sp-api/docs/iso-8601) date-time format.
 
     Required in the model; None when an answer leaves it out.
     """
 
-    due_date: _dt.datetime | None = _Field(default=None, validation_alias="dueDate", serialization_alias="dueDate")
+    due_date: _AmazonDatetime | None = _Field(default=None, validation_alias="dueDate", serialization_alias="dueDate")
     """The date by which action must be taken. Items past this date transition to `OVERDUE` status. Absent means no due date."""
 
 
