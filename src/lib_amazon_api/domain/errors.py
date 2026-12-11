@@ -14,7 +14,8 @@ Every error the library raises for a call that was built and then failed derives
 - :class:`NetworkError`: the connection failed before an answer arrived.
 
 Input refused before anything is sent is not an :class:`AmazonApiError`:
-:class:`ParameterValueError` (a ``ValueError``) is a parameter value that cannot be sent as given.
+:class:`ParameterValueError` (a ``ValueError``) is a parameter value that cannot be sent as given,
+and its subclass :class:`RequestLimitError` a value outside a limit Amazon's model declares.
 
 No message carries an access token, a refresh token or a client secret: messages are built
 only from the status, the operation name and the error codes and messages Amazon returned.
@@ -33,6 +34,7 @@ __all__ = [
     "DocumentError",
     "NetworkError",
     "ParameterValueError",
+    "RequestLimitError",
     "RequestTimeoutError",
     "SandboxOnlyOperationError",
     "ThrottledError",
@@ -42,8 +44,9 @@ __all__ = [
 class ParameterValueError(ValueError):
     """A parameter value cannot be sent as given.
 
-    A naive datetime, a path value that would name another resource, or a comma-separated list
-    value that holds a comma.
+    A naive datetime, a path value that would name another resource, a comma-separated list
+    value that holds a comma, or a value outside a limit the model declares
+    (:class:`RequestLimitError`).
 
     Raised before anything is sent; it is a ``ValueError``, not an :class:`AmazonApiError`.
 
@@ -51,6 +54,36 @@ class ParameterValueError(ValueError):
         >>> issubclass(ParameterValueError, ValueError), issubclass(ParameterValueError, AmazonApiError)
         (True, False)
     """
+
+
+class RequestLimitError(ParameterValueError):
+    """A request value is outside a limit Amazon's model declares for it; nothing was sent.
+
+    The limits are the model's ``minItems``, ``maxItems``, ``minLength``, ``maxLength``,
+    ``minimum``, ``maximum`` (each possibly exclusive) and ``pattern``, on a path, query or header
+    parameter or on a field of a request body. The message names the operation, the parameter or
+    field and the limit, never the value: it may be a secret.
+
+    Attributes:
+        operation: The operation id.
+        field: The parameter (its wire name, quoted) or the field (``<Model>.<field>``, with an
+            item index such as ``[2]`` when an item of a list breaks the limit).
+        limit: The model's keyword and bound, for example ``maxLength 40``.
+
+    Examples:
+        >>> error = RequestLimitError(operation="createInboundPlan", field="CreateInboundPlanRequest.name",
+        ...                           limit="maxLength 40", requirement="be at most 40 characters long")
+        >>> str(error)
+        'createInboundPlan: CreateInboundPlanRequest.name must be at most 40 characters long (maxLength 40 in the model)'
+        >>> isinstance(error, ParameterValueError), isinstance(error, ValueError)
+        (True, True)
+    """
+
+    def __init__(self, *, operation: str, field: str, limit: str, requirement: str) -> None:
+        super().__init__(f"{operation}: {field} must {requirement} ({limit} in the model)")
+        self.operation = operation
+        self.field = field
+        self.limit = limit
 
 
 @dataclass(frozen=True, slots=True)

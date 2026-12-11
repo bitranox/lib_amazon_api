@@ -9,6 +9,13 @@ is held to the same three rules there: it names the fields its model requires in
 allows undeclared fields in ``extra_in_requests__``; :meth:`RequestBuilder.json_body` refuses a
 body that leaves a required field out, carries an unknown field, or holds an enum value its enum
 does not have.
+
+The limits Amazon's model declares (item counts, lengths, number ranges, patterns) are checked on
+requests only, before anything is sent: every model a request can carry, request-only or shared,
+names them per field in ``limits_in_requests__`` as :class:`Limits`, and the generated client
+passes the limits of each path, query and header parameter to :class:`RequestBuilder`. A value
+outside one raises :class:`~lib_amazon_api.domain.errors.RequestLimitError`. Answers are never
+checked against them.
 JSON names reach the Python names through ``validation_alias`` and ``serialization_alias``;
 both bases validate by name too and dump by alias, so ``model_dump()`` without arguments gives
 the wire form. :data:`OpenEnum` types an enum field of a response: a value Amazon added after
@@ -28,28 +35,33 @@ import urllib.parse
 import warnings
 from contextlib import contextmanager
 from contextvars import ContextVar
+from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from enum import Enum
+from functools import cache
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Annotated, ClassVar, TypeVar, cast
 
 import pydantic_core
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, TypeAdapter, ValidationError
+from pydantic_core import SchemaValidator, core_schema
 
 from ..application.operations import OperationRequest, OperationSpec, RawResponse
-from ..domain.errors import AmazonApiError, ParameterValueError
+from ..domain.errors import AmazonApiError, ParameterValueError, RequestLimitError
 
 if TYPE_CHECKING:
     from collections.abc import Generator, Iterable, Mapping, Sequence
 
 __all__ = [
     "AmazonDatetime",
+    "Limits",
     "OpenEnum",
     "RequestBuilder",
     "RequestModel",
     "ResponseModel",
     "Scalar",
     "UnexpectedResponseError",
+    "check_limits",
     "check_params",
     "decode_adapter",
     "decode_model",
@@ -113,6 +125,147 @@ def _read_java_date(value: object) -> object:
 AmazonDatetime = Annotated[datetime, BeforeValidator(_read_java_date)]
 
 
+@dataclass(frozen=True, slots=True)
+class Limits:
+    r"""The limits Amazon's model declares for one request value.
+
+    Each keyword applies to the kind of value it is defined for (JSON Schema): the item counts to
+    a list, the lengths and the pattern to a string, the bounds to a number (not a bool). A value
+    of another kind is not checked against them; its type is the type checker's business.
+
+    Attributes:
+        min_items: ``minItems``: the fewest items a list may hold.
+        max_items: ``maxItems``: the most items a list may hold.
+        min_length: ``minLength``: the fewest characters (code points) a string may hold.
+        max_length: ``maxLength``: the most characters (code points) a string may hold.
+        minimum: ``minimum``: the lowest number allowed.
+        maximum: ``maximum``: the highest number allowed.
+        exclusive_minimum: ``exclusiveMinimum``: the number must be above ``minimum``.
+        exclusive_maximum: ``exclusiveMaximum``: the number must be below ``maximum``.
+        pattern: ``pattern``: a regular expression the string must contain a match of (JSON
+            Schema semantics: not anchored unless the pattern says so). It runs in pydantic-core's
+            regex engine (Rust's ``regex`` crate): ``\d``, ``\w`` and ``\s`` are Unicode-aware,
+            ``\p{L}`` is supported, ``$`` matches only at the very end, and there is no look-around
+            or backreference (the generator refuses a model whose request pattern does not compile).
+        items: The limits of each item of a list.
+
+    Examples:
+        >>> check_limits(["A", "B"], Limits(max_items=1), operation="getItems", field="'ids'")
+        Traceback (most recent call last):
+        ...
+        lib_amazon_api.domain.errors.RequestLimitError: getItems: 'ids' must hold at most 1 item (maxItems 1 in the model)
+    """
+
+    min_items: int | None = None
+    max_items: int | None = None
+    min_length: int | None = None
+    max_length: int | None = None
+    minimum: float | None = None
+    maximum: float | None = None
+    exclusive_minimum: bool = False
+    exclusive_maximum: bool = False
+    pattern: str | None = None
+    items: Limits | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class _Breach:
+    """Which limit a value breaks: the keyword and bound, what the value must do, and where inside the value."""
+
+    limit: str
+    requirement: str
+    inside: str = ""
+
+
+@cache
+def _pattern(pattern: str) -> SchemaValidator:
+    # Compiled once per pattern and process, on first use rather than at import: most of a
+    # package's patterns never meet a value.
+    return SchemaValidator(core_schema.str_schema(pattern=pattern))
+
+
+def _count(number: int, unit: str) -> str:
+    return f"{number} {unit}" if number == 1 else f"{number} {unit}s"
+
+
+def _sequence_breach(items: Sequence[object], limits: Limits) -> _Breach | None:
+    if limits.min_items is not None and len(items) < limits.min_items:
+        return _Breach(f"minItems {limits.min_items}", f"hold at least {_count(limits.min_items, 'item')}")
+    if limits.max_items is not None and len(items) > limits.max_items:
+        return _Breach(f"maxItems {limits.max_items}", f"hold at most {_count(limits.max_items, 'item')}")
+    if limits.items is None:
+        return None
+    for index, item in enumerate(items):
+        breach = _breach(item, limits.items)
+        if breach is not None:
+            return _Breach(breach.limit, breach.requirement, f"[{index}]{breach.inside}")
+    return None
+
+
+def _string_breach(text: str, limits: Limits) -> _Breach | None:
+    if limits.min_length is not None and len(text) < limits.min_length:
+        return _Breach(f"minLength {limits.min_length}", f"be at least {_count(limits.min_length, 'character')} long")
+    if limits.max_length is not None and len(text) > limits.max_length:
+        return _Breach(f"maxLength {limits.max_length}", f"be at most {_count(limits.max_length, 'character')} long")
+    if limits.pattern is not None and not _pattern(limits.pattern).isinstance_python(text):
+        return _Breach(f"pattern {limits.pattern}", f"match the pattern {limits.pattern!r}")
+    return None
+
+
+def _number_breach(number: float, limits: Limits) -> _Breach | None:
+    low, high = limits.minimum, limits.maximum
+    if low is not None and (number <= low if limits.exclusive_minimum else number < low):
+        if limits.exclusive_minimum:
+            return _Breach(f"exclusiveMinimum {low}", f"be more than {low}")
+        return _Breach(f"minimum {low}", f"be at least {low}")
+    if high is not None and (number >= high if limits.exclusive_maximum else number > high):
+        if limits.exclusive_maximum:
+            return _Breach(f"exclusiveMaximum {high}", f"be less than {high}")
+        return _Breach(f"maximum {high}", f"be at most {high}")
+    return None
+
+
+def _breach(value: object, limits: Limits) -> _Breach | None:
+    """Return the first limit ``value`` breaks, or None; a value of a kind no keyword applies to breaks none."""
+    if isinstance(value, (list, tuple)):
+        return _sequence_breach(cast("Sequence[object]", value), limits)
+    if isinstance(value, str):
+        return _string_breach(value, limits)
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        return _number_breach(value, limits)
+    return None
+
+
+def _limit_error(breach: _Breach, *, operation: str, field: str) -> RequestLimitError:
+    return RequestLimitError(operation=operation, field=field + breach.inside, limit=breach.limit, requirement=breach.requirement)
+
+
+def check_limits(value: object, limits: Limits | None, *, operation: str, field: str) -> None:
+    """Refuse a request value outside the limits the model declares for it.
+
+    Args:
+        value: The value as the caller gave it (None is never checked: it is not sent).
+        limits: Its limits, or None when the model declares none.
+        operation: The operation id, for the message.
+        field: The parameter or field, for the message.
+
+    Raises:
+        RequestLimitError: The value breaks one of the limits; the message names the limit, not the value.
+
+    Examples:
+        >>> check_limits("abc", Limits(max_length=5, pattern="^[a-z]+$"), operation="op", field="'name'")
+        >>> check_limits("ab1", Limits(pattern="^[a-z]+$"), operation="op", field="'name'")
+        Traceback (most recent call last):
+        ...
+        lib_amazon_api.domain.errors.RequestLimitError: op: 'name' must match the pattern '^[a-z]+$' (pattern ^[a-z]+$ in the model)
+    """
+    if limits is None or value is None:
+        return
+    breach = _breach(value, limits)
+    if breach is not None:
+        raise _limit_error(breach, operation=operation, field=field)
+
+
 #: How many validation problems an UnexpectedResponseError message names; the rest are counted.
 _SHOWN_PROBLEMS = 3
 
@@ -127,11 +280,14 @@ class ResponseModel(BaseModel):
             enum. An answer may hold a value the enum lacks; a request body may not.
         extra_in_requests__: The model allows fields it does not declare. When False, an answer
             may still carry them (kept in ``model_extra``); a request body may not.
+        limits_in_requests__: The limits the model declares, by field (set only on a model a
+            request can carry). An answer is not checked against them; a request body is.
     """
 
     required_in_requests__: ClassVar[frozenset[str]] = frozenset()
     enums_in_requests__: ClassVar[Mapping[str, type[Enum]]] = MappingProxyType({})
     extra_in_requests__: ClassVar[bool] = False
+    limits_in_requests__: ClassVar[Mapping[str, Limits]] = MappingProxyType({})
 
     model_config = ConfigDict(
         extra="allow",
@@ -144,7 +300,15 @@ class ResponseModel(BaseModel):
 
 
 class RequestModel(BaseModel):
-    """Base of every generated model that only requests carry; refuses unknown fields."""
+    """Base of every generated model that only requests carry; refuses unknown fields.
+
+    Attributes:
+        limits_in_requests__: The limits the model declares, by field. They are checked when a
+            request body carrying the model is set (:meth:`RequestBuilder.json_body`), not when the
+            model is built.
+    """
+
+    limits_in_requests__: ClassVar[Mapping[str, Limits]] = MappingProxyType({})
 
     model_config = ConfigDict(
         extra="forbid",
@@ -238,21 +402,47 @@ def _request_refusal(model: ResponseModel) -> str | None:
     return None
 
 
-def _check_request_body(value: object) -> None:
-    """Refuse a body in which a response model breaks a rule a request model enforces, at any depth."""
-    if isinstance(value, ResponseModel):
-        refusal = _request_refusal(value)
+def _field_breach(model: RequestModel | ResponseModel) -> tuple[str, _Breach] | None:
+    """Return the first field of ``model`` whose value breaks a limit its model declares, as (``<Model>.<field>``, breach)."""
+    kind = type(model)
+    for name, limits in kind.limits_in_requests__.items():
+        value = getattr(model, name)
+        breach = None if value is None else _breach(value, limits)
+        if breach is not None:
+            return f"{kind.__name__}.{name}", breach
+    return None
+
+
+def _check_request_model(model: RequestModel | ResponseModel, breaches: list[tuple[str, _Breach]]) -> None:
+    """Refuse a response model that breaks one of the three rules; note the first field outside its limits."""
+    if isinstance(model, ResponseModel):
+        refusal = _request_refusal(model)
         if refusal is not None:
             raise TypeError(refusal)
+    if not breaches:
+        found = _field_breach(model)
+        if found is not None:
+            breaches.append(found)
+
+
+def _check_request_body(value: object, breaches: list[tuple[str, _Breach]]) -> None:
+    """Refuse a body in which a response model breaks a rule a request model enforces, at any depth.
+
+    A field outside its limits does not stop the walk: the first one is added to ``breaches`` and
+    the walk goes on, so a body that also breaks one of the three rules is refused for that, with
+    the ``TypeError`` such a body raised before limits were checked.
+    """
+    if isinstance(value, (RequestModel, ResponseModel)):
+        _check_request_model(value, breaches)
     if isinstance(value, BaseModel):
         for name in type(value).model_fields:
-            _check_request_body(getattr(value, name))
+            _check_request_body(getattr(value, name), breaches)
     elif isinstance(value, (list, tuple)):
         for item in cast("Sequence[object]", value):
-            _check_request_body(item)
+            _check_request_body(item, breaches)
     elif isinstance(value, dict):
         for item in cast("Mapping[object, object]", value).values():
-            _check_request_body(item)
+            _check_request_body(item, breaches)
 
 
 # Set while a pager calls its deprecated operation: the pager has warned its own caller already.
@@ -322,25 +512,31 @@ class RequestBuilder:
         self._headers: dict[str, str] = {}
         self._body: bytes | None = None
 
-    def path(self, name: str, value: Scalar) -> None:
+    def path(self, name: str, value: Scalar, *, limits: Limits | None = None) -> None:
         """Fill the ``{name}`` placeholder, escaping every reserved character (``/`` included).
 
         Args:
             name: The placeholder name as the model spells it.
             value: The value.
+            limits: The limits the model declares for it, or None.
 
         Raises:
             ParameterValueError: The value is empty, ``.`` or ``..``: those pass the escaping
                 unchanged, and the URL would then name another resource (``/orders/v0/orders/..``
                 is ``/orders/v0``).
+            RequestLimitError: The value is outside ``limits``.
             ValueError: The path has no such placeholder.
         """
         text = encode_scalar(value)
         if text in {"", ".", ".."}:
             raise ParameterValueError(f"{self._spec.operation_id}: {name!r} must not be empty, '.' or '..', which would name another resource")
+        self._check(name, value, limits)
         self._fill(name, urllib.parse.quote(text, safe=""))
 
-    def greedy_path(self, name: str, value: str) -> None:
+    def _check(self, name: str, value: object, limits: Limits | None) -> None:
+        check_limits(value, limits, operation=self._spec.operation_id, field=repr(name))
+
+    def greedy_path(self, name: str, value: str, *, limits: Limits | None = None) -> None:
         """Fill a placeholder whose value is itself a path (``x-amazon-spds-greedy-path-parameter``).
 
         The slashes between segments are kept and every other reserved character is escaped. A
@@ -350,10 +546,12 @@ class RequestBuilder:
         Args:
             name: The placeholder name as the model spells it.
             value: The path, for example ``aplus/2020-11-01/contentDocuments``.
+            limits: The limits the model declares for it, or None.
 
         Raises:
             ParameterValueError: An empty, ``.`` or ``..`` segment, which would change which
                 resource the request names.
+            RequestLimitError: The value is outside ``limits``.
             ValueError: The path has no such placeholder.
 
         Examples:
@@ -368,6 +566,7 @@ class RequestBuilder:
         segments = value.removeprefix("/").split("/")
         if any(segment in {"", ".", ".."} for segment in segments):
             raise ParameterValueError(f"{self._spec.operation_id}: {name!r} must be a path without empty, '.' or '..' segments")
+        self._check(name, value, limits)
         self._fill(name, "/".join(urllib.parse.quote(segment, safe="") for segment in segments))
 
     def _fill(self, name: str, encoded: str) -> None:
@@ -376,26 +575,35 @@ class RequestBuilder:
             raise ValueError(f"{self._spec.operation_id} has no path parameter {name!r}")
         self._path = self._path.replace(placeholder, encoded)
 
-    def query(self, name: str, value: Scalar | None) -> None:
+    def query(self, name: str, value: Scalar | None, *, limits: Limits | None = None) -> None:
         """Add a query parameter; None leaves it out.
 
         Args:
             name: The wire name.
             value: The value, or None.
+            limits: The limits the model declares for it, or None.
+
+        Raises:
+            RequestLimitError: The value is outside ``limits``.
         """
         if value is not None:
-            self._query.append((name, encode_scalar(value)))
+            text = encode_scalar(value)
+            self._check(name, value, limits)
+            self._query.append((name, text))
 
-    def query_csv(self, name: str, values: Sequence[Scalar] | None) -> None:
+    def query_csv(self, name: str, values: Sequence[Scalar] | None, *, limits: Limits | None = None) -> None:
         """Add an array parameter as one comma-separated value (``collectionFormat: csv``).
 
         Args:
             name: The wire name.
             values: The values, or None.
+            limits: The limits the model declares for the list (``maxItems`` counts the values,
+                not the characters of the joined text), or None.
 
         Raises:
             ParameterValueError: A value holds a comma: the joined text would then name other
                 values than the ones given (``["1,2"]`` would be read as ``1`` and ``2``).
+            RequestLimitError: The list is outside ``limits``.
         """
         if values is None:
             return
@@ -405,41 +613,66 @@ class RequestBuilder:
         for text in texts:
             if "," in text:
                 raise ParameterValueError(f"{self._spec.operation_id}: {name!r} values must not hold a comma, got {text!r}")
+        self._check(name, values, limits)
         self._query.append((name, ",".join(texts)))
 
-    def query_multi(self, name: str, values: Sequence[Scalar] | None) -> None:
+    def query_multi(self, name: str, values: Sequence[Scalar] | None, *, limits: Limits | None = None) -> None:
         """Add an array parameter as one repeated parameter per value (``collectionFormat: multi``).
 
         Args:
             name: The wire name.
             values: The values, or None.
+            limits: The limits the model declares for the list, or None.
+
+        Raises:
+            RequestLimitError: The list is outside ``limits``.
         """
         if values is not None:
-            self._query.extend((name, text) for text in _encode_sequence(name, values))
+            texts = _encode_sequence(name, values)
+            self._check(name, values, limits)
+            self._query.extend((name, text) for text in texts)
 
-    def header(self, name: str, value: Scalar | None) -> None:
+    def header(self, name: str, value: Scalar | None, *, limits: Limits | None = None) -> None:
         """Add a header parameter; None leaves it out.
 
         Args:
             name: The header name.
             value: The value, or None.
+            limits: The limits the model declares for it, or None.
+
+        Raises:
+            RequestLimitError: The value is outside ``limits``.
         """
         if value is not None:
-            self._headers[name] = encode_scalar(value)
+            text = encode_scalar(value)
+            self._check(name, value, limits)
+            self._headers[name] = text
 
-    def json_body(self, value: object) -> None:
+    def json_body(self, value: object, *, limits: Limits | None = None) -> None:
         """Set the JSON body: models dump by alias and leave unset (None) fields out.
 
         Args:
             value: A request model, a list of them, or another JSON-serialisable value.
+            limits: The limits the model declares for the body itself (a list body's item count),
+                or None. Each model in the body brings its fields' limits along.
 
         Raises:
             TypeError: A response model in the body (one requests and answers share) leaves out
                 a field its model requires, carries a field its model does not declare (unless
                 the model allows undeclared fields), or holds a value its enum does not have; the
                 message names the field as ``<Model>.<field>``.
+            RequestLimitError: The body, or a field of a model in it, is outside the limits its
+                model declares; the message names the field as ``<Model>.<field>`` (``body`` for
+                the body itself).
         """
-        _check_request_body(value)
+        breaches: list[tuple[str, _Breach]] = []
+        top = None if limits is None else _breach(value, limits)
+        if top is not None:
+            breaches.append(("body", top))
+        _check_request_body(value, breaches)
+        if breaches:
+            field, breach = breaches[0]
+            raise _limit_error(breach, operation=self._spec.operation_id, field=field)
         self._body = pydantic_core.to_json(value, by_alias=True, exclude_none=True)
 
     def build(self) -> OperationRequest:
