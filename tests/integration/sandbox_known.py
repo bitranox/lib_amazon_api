@@ -298,7 +298,6 @@ SANDBOX_DIFFERS: Mapping[str, str] = MappingProxyType(
         **_each(
             _SUCCESS_NOT_ERROR,
             "easy_ship_2022_03_23:listHandoverSlots:400:0",
-            "easy_ship_2022_03_23:listHandoverSlots:400:1",
             "finances_invoices_2026_06_25:getInvoiceHeaders:400:0",
             "supply_sources_2020_07_01:getSupplySources:400:0",
         ),

@@ -348,17 +348,19 @@ MEASURED 2026-12-11 with one sandbox application (its roles were not inspected),
   required parameters; the request must still carry them (the page says so), and the sandbox
   matches on the parameters the entry names, so a filler value for the others is accepted.
 - Error answers carry `"details": ""` where the canned errors leave `details` out.
-- Of the 953 entries, 483 are answered exactly as the model says, 264 differently, and 206 cannot be
-  sent as written (181 leave out a required body or give one that does not fit the model, 24 break
-  their own model's request rules, such as an enum value or a required field, one is never sent).
-  231 of the 298 operations have at least one entry answered as the model says. The 264 differences:
+- Of the 953 entries, 482 are answered exactly as the model says, 263 differently, and 208 cannot be
+  sent as written (181 leave out a required body or give one that does not fit the model, 26 break
+  their own model's request rules, such as an enum value, a required field or a declared limit -
+  two easyShip 400 examples send an empty marketplaceId against minLength 1 - and one is never
+  sent). 231 of the 298 operations have at least one entry answered as the model says. The 263
+  differences:
   - 116 answer 403 "Unauthorized / Access to requested resource is denied." with empty details
     (Seller Wallet 65, A+ Content 15, Tracking 2026-01-30 13, Finances 2024-06-19 5, Services 4,
     Transfers 4, Product Pricing 2022-05-01 2, Shipping v1 2, and one each in Delivery Shipment
     Invoice, Listings Items, both Messaging versions, Notifications and Promotions). The answer
     does not say whether a role is missing.
   - 92 answer 400 InvalidInput "Could not match input arguments", 18 "Invalid Input", 7 answer 500
-    InternalFailure, and 4 entries that expect an error get a 2xx answer.
+    InternalFailure, and 3 entries that expect an error get a 2xx answer.
   - 5 grantless Notifications operations fail before the call: Login with Amazon answers the
     `client_credentials` grant for the sandbox application with 400 `invalid_scope`.
   - 21 answer with other data than the canned response (vendor transaction ids gain a `mock-`
