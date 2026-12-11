@@ -9,7 +9,10 @@ from __future__ import annotations
 import ipaddress
 import urllib.parse
 
-__all__ = ["is_https_or_loopback"]
+__all__ = ["HTTPS_OR_LOOPBACK_RULE", "is_https_or_loopback"]
+
+#: The rule :func:`is_https_or_loopback` checks, worded for a refusal (``"<what> " + rule``).
+HTTPS_OR_LOOPBACK_RULE = "must be an https URL (http only for a loopback host)"
 
 _LOOPBACK_NAMES = frozenset({"localhost"})
 

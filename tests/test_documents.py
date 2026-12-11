@@ -14,6 +14,7 @@ import stat
 import subprocess
 import sys
 import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -325,6 +326,51 @@ def test_each_decompressed_piece_is_at_most_64_kib() -> None:
 
     assert sum(sizes) == 8 * 1024 * 1024
     assert max(sizes) == 64 * 1024
+
+
+@pytest.mark.os_agnostic
+@pytest.mark.parametrize("chunks", [[], [b""]], ids=["no-piece", "one-empty-piece"])
+def test_empty_content_declared_gzip_is_refused(chunks: list[bytes]) -> None:
+    with pytest.raises(DocumentError, match="declared GZIP but is empty"):
+        list(gunzip_chunks(chunks))
+
+
+@pytest.mark.os_agnostic
+def test_an_empty_gzip_report_is_refused_and_no_file_is_written(tmp_path: Path) -> None:
+    target = tmp_path / "report.tsv"
+    with (
+        running_server([Reply(body=b"")]) as storage,
+        running_server(SpApi(storage.url, compression="GZIP")) as sp,
+        pytest.raises(DocumentError, match="declared GZIP but is empty"),
+    ):
+        _reports(sp).save("amzn1.spdoc.1.4.eu.DOC", target)
+
+    assert list(tmp_path.iterdir()) == []
+
+
+def _best_gunzip_seconds(stored: bytes) -> float:
+    best = float("inf")
+    for _ in range(5):
+        start = time.perf_counter()
+        for _piece in gunzip_chunks([stored]):
+            pass
+        best = min(best, time.perf_counter() - start)
+    return best
+
+
+@pytest.mark.os_agnostic
+def test_one_large_piece_takes_time_in_proportion_to_its_size() -> None:
+    """Eight times the content in one piece takes about eight times as long, not sixty-four.
+
+    Random bytes barely compress, so the compressed piece is as large as the content; a
+    decompressor that copies the rest of the piece at every 64 KiB step grows with its square.
+    """
+    content = os.urandom(8 * 1024 * 1024)
+    small, large = gzip.compress(content[: 1024 * 1024]), gzip.compress(content)
+
+    ratio = _best_gunzip_seconds(large) / _best_gunzip_seconds(small)
+
+    assert ratio < 20, f"8x the content took {ratio:.1f}x as long"
 
 
 _SRC = Path(__file__).resolve().parent.parent / "src"

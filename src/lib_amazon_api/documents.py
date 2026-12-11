@@ -19,11 +19,11 @@ Examples:
 
         from lib_amazon_api.composition import create_document_transfer
 
-        transfer = create_document_transfer(settings)
-        reports = ReportDocuments(reports=ReportsClient(transport), transfer=transfer)
-        reports.save("amzn1.spdoc.1.4.na.example", Path("/tmp/report.tsv"))
-        feeds = FeedDocuments(feeds=FeedsClient(transport), transfer=transfer)
-        document_id = feeds.upload(Path("/tmp/feed.json"), content_type="application/json; charset=UTF-8")
+        with create_document_transfer(settings) as transfer:
+            reports = ReportDocuments(reports=ReportsClient(transport), transfer=transfer)
+            reports.save("amzn1.spdoc.1.4.na.example", Path("/tmp/report.tsv"))
+            feeds = FeedDocuments(feeds=FeedsClient(transport), transfer=transfer)
+            document_id = feeds.upload(Path("/tmp/feed.json"), content_type="application/json; charset=UTF-8")
 """
 
 from __future__ import annotations
@@ -32,9 +32,11 @@ import os
 import tempfile
 import zlib
 from pathlib import Path
-from typing import IO, TYPE_CHECKING
+from typing import IO, TYPE_CHECKING, Protocol
 
-from .apis.feeds_2021_06_30.models import CreateFeedDocumentSpecification
+from .apis.feeds_2021_06_30.models import CreateFeedDocumentSpecification, FeedDocumentCompressionAlgorithm
+from .apis.reports_2021_06_30.models import ReportDocumentCompressionAlgorithm
+from .application.ports import DOCUMENT_PIECE_SIZE
 from .domain.errors import DocumentError
 
 if TYPE_CHECKING:
@@ -50,17 +52,64 @@ __all__ = [
     "gunzip_chunks",
 ]
 
-_PIECE_SIZE = 64 * 1024
 # wbits 16 + MAX_WBITS: a gzip header and trailer around the deflate stream.
 _GZIP_WBITS = 16 + zlib.MAX_WBITS
-_GZIP = "GZIP"
+_GZIP = frozenset({ReportDocumentCompressionAlgorithm.GZIP, FeedDocumentCompressionAlgorithm.GZIP})
+#: A document's compression as its model declares it: the member, or a value added later as text.
+_Compression = ReportDocumentCompressionAlgorithm | FeedDocumentCompressionAlgorithm | str | None
+
+
+class _Downloadable(Protocol):
+    """A getReportDocument or getFeedDocument answer: where the content is, and how it is compressed."""
+
+    @property
+    def url(self) -> str | None:
+        """The presigned URL."""
+        ...
+
+    @property
+    def compression_algorithm(self) -> _Compression:
+        """The compression, or None for plain content."""
+        ...
+
+
+class _GzipStream:
+    """The inflater of the current gzip member, and what has been read so far."""
+
+    def __init__(self) -> None:
+        self._inflater = zlib.decompressobj(_GZIP_WBITS)
+        self._started = False
+        self._members = 0
+
+    def feed(self, window: memoryview) -> Iterator[bytes]:
+        """Decompress one window of input (at most 64 KiB), in steps of at most 64 KiB of output."""
+        pending: bytes | memoryview = window
+        while pending:
+            self._started = True
+            piece = self._inflater.decompress(pending, DOCUMENT_PIECE_SIZE)
+            if piece:
+                yield piece
+            if self._inflater.eof:
+                pending = self._inflater.unused_data
+                self._inflater, self._started = zlib.decompressobj(_GZIP_WBITS), False
+                self._members += 1
+            else:
+                pending = self._inflater.unconsumed_tail
+
+    def finish(self) -> None:
+        """Refuse content that ended inside a member, or held no member at all."""
+        if self._started:
+            raise DocumentError("the document ends inside its gzip content: it was cut short")
+        if not self._members:
+            raise DocumentError("the document is declared GZIP but is empty: gzip content is never zero bytes")
 
 
 def gunzip_chunks(chunks: Iterable[bytes]) -> Iterator[bytes]:
     """Decompress gzip content piece by piece; memory stays flat whatever the expansion.
 
-    Each decompression step is capped at 64 KiB of output, the rest of the input waits in
-    ``unconsumed_tail``. A file of several gzip members (concatenated archives) is read
+    Each input piece is fed in windows of at most 64 KiB and each decompression step is capped
+    at 64 KiB of output, so neither memory nor time grows faster than the content, however
+    large the pieces handed in. A file of several gzip members (concatenated archives) is read
     member after member, as ``gunzip`` does.
 
     Args:
@@ -70,42 +119,41 @@ def gunzip_chunks(chunks: Iterable[bytes]) -> Iterator[bytes]:
         Decompressed pieces of at most 64 KiB.
 
     Raises:
-        DocumentError: The content is not gzip, is damaged, or ends inside a member.
+        DocumentError: The content is not gzip, is damaged, ends inside a member, or is empty.
 
     Examples:
         >>> import gzip
         >>> b"".join(gunzip_chunks([gzip.compress(b"a\\tb\\n")[:9], gzip.compress(b"a\\tb\\n")[9:]]))
         b'a\\tb\\n'
     """
-    inflater = zlib.decompressobj(_GZIP_WBITS)
-    fed = False
+    stream = _GzipStream()
     try:
         for chunk in chunks:
-            pending = chunk
-            while pending:
-                fed = True
-                piece = inflater.decompress(pending, _PIECE_SIZE)
-                if piece:
-                    yield piece
-                if inflater.eof:
-                    pending = inflater.unused_data
-                    inflater, fed = zlib.decompressobj(_GZIP_WBITS), False
-                else:
-                    pending = inflater.unconsumed_tail
+            # A window, not the whole piece: unconsumed_tail is a fresh copy of what is left, so
+            # the copies of one huge piece would add up to the square of its size.
+            view = memoryview(chunk)
+            for start in range(0, len(view), DOCUMENT_PIECE_SIZE):
+                yield from stream.feed(view[start : start + DOCUMENT_PIECE_SIZE])
     except zlib.error as exc:
         raise DocumentError(f"the document is not valid gzip: {exc}") from None
-    if fed and not inflater.eof:
-        raise DocumentError("the document ends inside its gzip content: it was cut short")
+    stream.finish()
 
 
-def _decoded(chunks: Iterable[bytes], compression: object, *, what: str) -> Iterator[bytes]:
-    # compression is the model's open enum: the member or, for a value added later, a str.
-    # Both compare equal to their text, and an unknown one is refused rather than passed on raw.
+def _decoded(chunks: Iterable[bytes], compression: _Compression, *, what: str) -> Iterator[bytes]:
+    # A value Amazon added after the model was generated arrives as text; it is refused rather
+    # than passed on raw.
     if compression is None:
         return iter(chunks)
-    if compression == _GZIP:
+    if compression in _GZIP:
         return gunzip_chunks(chunks)
     raise DocumentError(f"the {what} is compressed with {compression!s}, which is not supported")
+
+
+def _document_content(document: _Downloadable, *, transfer: DocumentTransfer, operation: str, what: str) -> Iterator[bytes]:
+    """Download what ``document`` points at and decompress it; refuse an answer without a URL."""
+    if not document.url:
+        raise DocumentError(f"{operation} answered without a url")
+    return _decoded(transfer.download(document.url), document.compression_algorithm, what=what)
 
 
 def _write(chunks: Iterable[bytes], target: Path) -> int:
@@ -137,7 +185,7 @@ def _write(chunks: Iterable[bytes], target: Path) -> int:
 
 
 def _file_chunks(stream: IO[bytes]) -> Iterator[bytes]:
-    while piece := stream.read(_PIECE_SIZE):
+    while piece := stream.read(DOCUMENT_PIECE_SIZE):
         yield piece
 
 
@@ -170,9 +218,7 @@ class ReportDocuments:
             lib_amazon_api.domain.errors.AmazonApiError: The ``getReportDocument`` call failed.
         """
         document = self._reports.get_report_document(report_document_id=report_document_id)
-        if not document.url:
-            raise DocumentError("getReportDocument answered without a url")
-        yield from _decoded(self._transfer.download(document.url), document.compression_algorithm, what="report document")
+        yield from _document_content(document, transfer=self._transfer, operation="getReportDocument", what="report document")
 
     def save(self, report_document_id: str, target: Path) -> int:
         """Write the report's content, decompressed, to ``target``.
@@ -263,9 +309,7 @@ class FeedDocuments:
             lib_amazon_api.domain.errors.AmazonApiError: The ``getFeedDocument`` call failed.
         """
         document = self._feeds.get_feed_document(feed_document_id=feed_document_id)
-        if not document.url:
-            raise DocumentError("getFeedDocument answered without a url")
-        yield from _decoded(self._transfer.download(document.url), document.compression_algorithm, what="feed document")
+        yield from _document_content(document, transfer=self._transfer, operation="getFeedDocument", what="feed document")
 
     def save_result(self, feed_document_id: str, target: Path) -> int:
         """Write a feed document's content, decompressed, to ``target`` (as :meth:`ReportDocuments.save`).

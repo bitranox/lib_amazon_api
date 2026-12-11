@@ -27,6 +27,7 @@ if TYPE_CHECKING:
     from .operations import HttpRequest, OperationRequest, OperationSpec, RawResponse
 
 __all__ = [
+    "DOCUMENT_PIECE_SIZE",
     "AccessTokenSource",
     "Clock",
     "DocumentTransfer",
@@ -162,10 +163,15 @@ class RestrictedTokenIssuer(Protocol):
         ...
 
 
+#: The largest piece, in bytes, in which document content is read, decompressed and handed on.
+DOCUMENT_PIECE_SIZE = 64 * 1024
+
+
 class DocumentTransfer(Protocol):
     """Moves document content to and from a presigned storage URL, piece by piece.
 
     A presigned URL carries its own authorization; nothing else (no SP-API token) is sent to it.
+    A download yields pieces of at most :data:`DOCUMENT_PIECE_SIZE` bytes.
     """
 
     def upload(self, url: str, *, content_type: str, chunks: Iterable[bytes], size: int) -> None:

@@ -15,9 +15,10 @@ from typing import TYPE_CHECKING
 
 import httpx2
 
+from ..application.ports import DOCUMENT_PIECE_SIZE
 from ..domain.errors import DocumentError, NetworkError, RequestTimeoutError
 from .deadline import validate_timeout
-from .urls import is_https_or_loopback
+from .urls import HTTPS_OR_LOOPBACK_RULE, is_https_or_loopback
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Iterator
@@ -27,13 +28,12 @@ __all__ = ["HttpxDocumentTransfer"]
 
 _OPERATION_UPLOAD = "document-upload"
 _OPERATION_DOWNLOAD = "document-download"
-_PIECE_SIZE = 64 * 1024
 _HTTP_SUCCESS_RANGE = range(200, 300)
 
 
 def _checked(url: str) -> str:
     if not is_https_or_loopback(url):
-        raise DocumentError("a document URL must be an https URL (http only for a loopback host)")
+        raise DocumentError(f"a document URL {HTTPS_OR_LOOPBACK_RULE}")
     return url
 
 
@@ -119,7 +119,7 @@ class HttpxDocumentTransfer:
             with self._client.stream("GET", _checked(url)) as response:
                 if response.status_code not in _HTTP_SUCCESS_RANGE:
                     raise _refusal(response, what="download")
-                yield from response.iter_raw(_PIECE_SIZE)
+                yield from response.iter_raw(DOCUMENT_PIECE_SIZE)
         except httpx2.TimeoutException:
             raise RequestTimeoutError(operation=_OPERATION_DOWNLOAD, timeout=self.timeout) from None
         except httpx2.TransportError as exc:

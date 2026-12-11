@@ -28,7 +28,7 @@ from .adapters.rate_limiter import CallerIdentity, RateLimiter
 from .adapters.restricted_tokens import RestrictedDataTokenProvider
 from .adapters.sp_api_transport import RetryPolicy, SpApiTransport, TokenSources, TransportTarget, build_user_agent
 from .adapters.token_cache import JsonFileTokenCache
-from .adapters.urls import is_https_or_loopback
+from .adapters.urls import HTTPS_OR_LOOPBACK_RULE, is_https_or_loopback
 from .apis.tokens_2021_03_01 import TokensClient
 from .apis.tokens_2021_03_01.models import CreateRestrictedDataTokenRequest, RestrictedResource, RestrictedResourceMethod
 from .config import AmazonSettings, ConfigurationError, default_token_cache_path
@@ -87,7 +87,7 @@ class TransportOverrides:
 def _check_url(url: str, *, name: str) -> str:
     if is_https_or_loopback(url):
         return url
-    raise ConfigurationError(f"{name} must be an https URL (http only for a loopback host)")
+    raise ConfigurationError(f"{name} {HTTPS_OR_LOOPBACK_RULE}")
 
 
 def shared_rate_limiter(*, sandbox: bool) -> RateLimiter:
