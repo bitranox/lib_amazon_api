@@ -51,6 +51,7 @@ What it does:
 - [Restricted Data Tokens](#restricted-data-tokens)
 - [Feed and report documents](#feed-and-report-documents)
 - [Command line](#command-line)
+- [Integration tests](#integration-tests)
 - [Architecture](#architecture)
 - [Further Documentation](#further-documentation)
 - [License](#license)
@@ -345,6 +346,40 @@ name (`get_order`); a `--param` value is read as JSON when it parses as the para
 text, else as a comma-separated list. `asin-for-sku` lists only the marketplaces that have the
 listing; `catalog-search` reads every page of each marketplace's answer. A `-m` store must belong to
 the configured region. `lib-amazon-api <command> --help` lists every option.
+
+## Integration tests
+
+`tests/integration/` calls Amazon's hosted SP-API sandbox with the credentials of a sandbox
+application (registered in the Solution Provider Portal as "Application type: Sandbox"). The tests
+carry the markers `integration` and `local_only`, so `make test` and CI never run them. They call
+no production host: Restricted Data Tokens are switched off (the library requests them from
+production), and the production endpoint points at an unreachable local port.
+
+Keep the credentials in a file outside the repository, one `key=value` pair per line (`#` starts a
+comment line; `security_key` and `token` are accepted as the names of the secret and the refresh
+token):
+
+```text
+client_id=amzn1.application-oa2-client.example
+client_secret=amzn1.oa2-cs.v1.example
+refresh_token=Atzr|example-sandbox-refresh-token
+```
+
+The client id and secret come from "View sandbox credentials", the refresh token from "Create
+Token" on the portal's Sandbox Testing page. Name the file in the environment and run the tests:
+
+```bash
+export LIB_AMAZON_API_TEST_CREDENTIALS_FILE=/path/outside/the/repository/amazon-sandbox.txt
+make testintegration
+```
+
+`LIB_AMAZON_API___AMAZON__CLIENT_ID`, `..._CLIENT_SECRET` and `..._REFRESH_TOKEN` in the environment
+work instead of the file; with neither, every integration test skips. The tests send every static
+sandbox entry of every model (`x-amzn-api-sandbox`) through the generated client and compare the
+answer with the model's canned response; an entry the sandbox answers differently is a strict
+`xfail` listed with its reason in `tests/integration/sandbox_known.py`. They also run the FBA
+Inventory dynamic sandbox end to end, `health` and `catalog-search` through the command line, and a
+report download.
 
 ## Architecture
 

@@ -121,3 +121,15 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
   `info` load none of the SP-API code (the generated clients, the transport, the configuration).
   `CliEnvironment.settings` and `CliEnvironment.transports` default to None, which means the
   layered configuration and Amazon's hosts.
+- Integration tests against Amazon's hosted SP-API sandbox (`tests/integration/`, markers
+  `integration` and `local_only`, run by `make testintegration`, never by `make test` or CI). They
+  read a sandbox application's credentials from the key=value file that
+  `LIB_AMAZON_API_TEST_CREDENTIALS_FILE` names, or from `LIB_AMAZON_API___AMAZON__CLIENT_ID`,
+  `_CLIENT_SECRET` and `_REFRESH_TOKEN`, and skip without them; README "Integration tests" gives the
+  file format. Every static sandbox entry of every model is sent through the generated client to the
+  sandbox host of its marketplace's region and its answer compared with the model's; entries the
+  sandbox answers differently are strict `xfail` with the reason in
+  `tests/integration/sandbox_known.py`. The FBA Inventory dynamic sandbox runs end to end, `health
+  --json` and `catalog-search` run through `main()`, and a report downloads through the library. No
+  production host is called: Restricted Data Tokens are off and the production endpoint points at an
+  unreachable local port, so the Restricted Data Token tests skip.

@@ -7,6 +7,8 @@ these tags:
 - READ ON THE PAGE: stated in Amazon's developer documentation, quoted or paraphrased closely.
 - READ IN A MODEL FILE: read from (or counted by a script over) a file in
   github.com/amzn/selling-partner-api-models.
+- MEASURED: observed by calling Amazon's hosted sandbox through this library's integration tests
+  (`tests/integration/`), with the date of the run.
 - INFERRED: concluded from the sources named, not stated by Amazon.
 - UNVERIFIED: no primary source found; what was tried is named.
 
@@ -332,6 +334,49 @@ Source: sp-api-sandbox.md (updatedAt 2026-10-28). READ ON THE PAGE unless marked
   `x-amz-access-token` and a `User-Agent`.
 - UNVERIFIED: whether credentials of a production private (self-authorized) app are accepted by
   the sandbox endpoints. No page read says so either way.
+
+### Measured against the hosted sandbox
+
+MEASURED 2026-12-11 with one sandbox application (its roles were not inspected), through
+`tests/integration/`. READ IN A MODEL FILE where marked.
+
+- READ IN A MODEL FILE: the 717 `static` lists hold 953 entries over 298 operations.
+- Region: an entry must go to the sandbox host of the region its marketplace id belongs to. The EU
+  host answers an entry naming a US marketplace with 403 "The marketplaces you provided are not
+  valid for region". Entries that name no marketplace match on the NA host.
+- An entry names its body parameter `body`, not the parameter's own name. Many entries leave out
+  required parameters; the request must still carry them (the page says so), and the sandbox
+  matches on the parameters the entry names, so a filler value for the others is accepted.
+- Error answers carry `"details": ""` where the canned errors leave `details` out.
+- Of the 953 entries, 483 are answered exactly as the model says, 264 differently, and 206 cannot be
+  sent as written (181 leave out a required body or give one that does not fit the model, 24 break
+  their own model's request rules, such as an enum value or a required field, one is never sent).
+  231 of the 298 operations have at least one entry answered as the model says. The 264 differences:
+  - 116 answer 403 "Unauthorized / Access to requested resource is denied." with empty details
+    (Seller Wallet 65, A+ Content 15, Tracking 2026-01-30 13, Finances 2024-06-19 5, Services 4,
+    Transfers 4, Product Pricing 2022-05-01 2, Shipping v1 2, and one each in Delivery Shipment
+    Invoice, Listings Items, both Messaging versions, Notifications and Promotions). The answer
+    does not say whether a role is missing.
+  - 92 answer 400 InvalidInput "Could not match input arguments", 18 "Invalid Input", 7 answer 500
+    InternalFailure, and 4 entries that expect an error get a 2xx answer.
+  - 5 grantless Notifications operations fail before the call: Login with Amazon answers the
+    `client_credentials` grant for the sandbox application with 400 `invalid_scope`.
+  - 21 answer with other data than the canned response (vendor transaction ids gain a `mock-`
+    prefix, review snippets and purchase orders differ) or another error message.
+  - getItemReviewTrends (Customer Feedback 2024-06-01): the canned answer holds the date 2024-02-30,
+    which its own model's `date` type refuses; the sandbox returns it as written.
+- Dynamic sandbox (FBA Inventory, EU host): createInventoryItem, addInventory and
+  getInventorySummaries work; deleteInventoryItem answers 400 InvalidInput "The availableQuantity
+  and reservedQuantity should be 0 to allow deleting an inventory item", so an item given stock
+  stays in the account.
+- Documents: the sandbox's report document URLs are plain CloudFront URLs (server AmazonS3), not
+  presigned S3 URLs. The answer has `Content-Type: text/plain` or `text/tab-separated-values` with
+  no charset, `Accept-Ranges: bytes`, and a Range request answers 206 with `Content-Range`. A PUT to
+  the URL that createFeedDocument returns answers 403. Whether production's presigned URLs behave the
+  same is UNVERIFIED.
+- UNVERIFIED (needs production): any call with a Restricted Data Token, and whether an RDT issued
+  for the path template `/reports/2021-06-30/documents/{reportDocumentId}` is accepted for a
+  concrete document id.
 
 ## 7. The models repository
 

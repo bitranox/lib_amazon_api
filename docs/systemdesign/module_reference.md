@@ -256,12 +256,20 @@ project layout.
 * `tests/test_documents.py` measures peak memory of a download and an upload at two sizes in a fresh
   interpreter.
 * Doctests run via `--doctest-modules`. Coverage gate: `fail_under = 85`.
+* `tests/integration/` (markers `integration` and `local_only`, run by `make testintegration`)
+  calls Amazon's hosted sandbox with a sandbox application's credentials (README, "Integration
+  tests"): every static sandbox entry through the generated client (`sandbox_cases.py` builds the
+  calls from the generator's own reading of the models; `sandbox_known.py` lists the entries the
+  sandbox answers differently, as strict `xfail`), the FBA Inventory dynamic sandbox, `health` and
+  `catalog-search` through `main()`, and a report download with its storage headers. No production
+  host is called.
 
 ---
 
 ## Known Limitations & Future Enhancements
 
-* No live SP-API tests yet: they wait for SP-API developer credentials (backlog item [50]).
+* Live tests run against the hosted sandbox only. Restricted Data Tokens, which a sandbox call
+  takes from the production Tokens API, and every production call are untested (backlog item [50]).
 * The JSON Schema payloads in `spec/schemas/` (feed, report and notification documents) are not
   typed (backlog item [70]).
 * A document transfer has a deadline per socket operation, not for the whole transfer.
