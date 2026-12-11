@@ -209,26 +209,18 @@ def create_transport(
         ConfigurationError: Credentials or region missing, or an override URL that is not allowed.
     """
     chosen = overrides or TransportOverrides()
-    region = settings.required_region()
     clock = chosen.clock or SystemClock()
-    endpoint = _check_url(chosen.endpoint, name="endpoint") if chosen.endpoint else region.endpoint(sandbox=settings.sandbox)
     lwa_url = _check_url(chosen.lwa_url, name="lwa_url") if chosen.lwa_url else LWA_AUTH_URL
-    production = _check_url(chosen.production_endpoint, name="production_endpoint") if chosen.production_endpoint else region.endpoint(sandbox=False)
-    http = settings.http
-    if http.backoff_base > http.backoff_cap:
-        raise ConfigurationError("[amazon.http] backoff_base must not exceed backoff_cap")
-    retry = RetryPolicy(max_retries=http.max_retries, backoff_base=http.backoff_base, backoff_cap=http.backoff_cap, jitter=chosen.jitter or random.random)
-    target = TransportTarget(
-        endpoint=endpoint,
-        identity=CallerIdentity(application=settings.client_id, partner=settings.partner(scope), region=region.value),
-        user_agent=build_user_agent(library_version=__init__conf__.version, application=settings.application or None),
-        retry=retry,
-        sandbox=settings.sandbox,
-    )
-    sender = HttpxSender(timeout=http.request_timeout)
+    production = _check_url(chosen.production_endpoint, name="production_endpoint") if chosen.production_endpoint else None
+    target = _target(settings, scope=scope, chosen=chosen)
+    sender = HttpxSender(timeout=settings.http.request_timeout)
     tokens = _token_provider(settings, scope=scope, lwa_url=lwa_url, clock=clock)
     limiter = chosen.limiter or shared_rate_limiter(sandbox=settings.sandbox)
-    plain = SpApiTransport(target=target, sender=sender, tokens=TokenSources(access=tokens), limiter=limiter, clock=clock)
+
+    def transport(on: TransportTarget, *, sources: TokenSources, through: RateLimiter) -> SpApiTransport:
+        return SpApiTransport(target=on, sender=sender, tokens=sources, limiter=through, clock=clock)
+
+    plain = transport(target, sources=TokenSources(access=tokens), through=limiter)
     # A grantless scope has no selling partner whose personal data an RDT could unlock.
     if scope is not None or not settings.restricted_data.enabled:
         return plain
@@ -236,17 +228,39 @@ def create_transport(
     # section 3): the sandbox Tokens API answers only its static examples. Same LWA token.
     issuing = plain
     if settings.sandbox:
-        production_target = replace(target, endpoint=production, sandbox=False)
+        production_target = replace(target, endpoint=production or settings.required_region().endpoint(sandbox=False), sandbox=False)
         production_limiter = chosen.limiter or shared_rate_limiter(sandbox=False)
-        issuing = SpApiTransport(target=production_target, sender=sender, tokens=TokenSources(access=tokens), limiter=production_limiter, clock=clock)
-    restricted = RestrictedDataTokenProvider(
+        issuing = transport(production_target, sources=TokenSources(access=tokens), through=production_limiter)
+    restricted = _restricted_source(settings, issuing=issuing, clock=clock)
+    return transport(target, sources=TokenSources(access=tokens, restricted=restricted), through=limiter)
+
+
+def _target(settings: AmazonSettings, *, scope: GrantlessScope | None, chosen: TransportOverrides) -> TransportTarget:
+    """Return where calls go, who sends them and how they are retried."""
+    region = settings.required_region()
+    endpoint = _check_url(chosen.endpoint, name="endpoint") if chosen.endpoint else region.endpoint(sandbox=settings.sandbox)
+    http = settings.http
+    if http.backoff_base > http.backoff_cap:
+        raise ConfigurationError("[amazon.http] backoff_base must not exceed backoff_cap")
+    retry = RetryPolicy(max_retries=http.max_retries, backoff_base=http.backoff_base, backoff_cap=http.backoff_cap, jitter=chosen.jitter or random.random)
+    return TransportTarget(
+        endpoint=endpoint,
+        identity=CallerIdentity(application=settings.client_id, partner=settings.partner(scope), region=region.value),
+        user_agent=build_user_agent(library_version=__init__conf__.version, application=settings.application or None),
+        retry=retry,
+        sandbox=settings.sandbox,
+    )
+
+
+def _restricted_source(settings: AmazonSettings, *, issuing: SpApiTransport, clock: Clock) -> RestrictedDataTokenProvider:
+    """Return the Restricted Data Token source whose tokens the Tokens API issues through ``issuing``."""
+    return RestrictedDataTokenProvider(
         issuer=TokensApiIssuer(client=TokensClient(issuing), clock=clock),
         clock=clock,
         data_elements=settings.restricted_data.data_elements,
         refresh_margin=settings.token_cache.refresh_margin,
         report_documents=settings.restricted_data.report_documents,
     )
-    return SpApiTransport(target=target, sender=sender, tokens=TokenSources(access=tokens, restricted=restricted), limiter=limiter, clock=clock)
 
 
 def create_document_transfer(settings: AmazonSettings) -> HttpxDocumentTransfer:
