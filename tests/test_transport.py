@@ -483,6 +483,43 @@ def test_the_sandbox_uses_its_own_rate_and_ignores_rate_headers(clock: FakeClock
     assert limiter.rate_of(identity, SPEC_APP_WIDE) == 5.0
 
 
+def _lwa_token(number: int) -> Reply:
+    return Reply(body=json.dumps({"access_token": f"Atza|token-{number}", "token_type": "bearer", "expires_in": 3600}).encode())
+
+
+@pytest.mark.os_agnostic
+@pytest.mark.parametrize("failure", [Reply(status=503), Reply(status=429), Hangup()], ids=["server-error", "throttled", "dropped-connection"])
+def test_a_failed_token_request_is_retried_with_backoff_before_the_call_is_sent(clock: FakeClock, failure: Reply | Hangup) -> None:
+    with running_server([failure, _lwa_token(1)]) as lwa, running_server([_ok()]) as sp:
+        item = _catalog(sp, lwa, clock).get_catalog_item(asin="A", marketplace_ids=["X"])
+
+        assert len(lwa.requests) == 2
+        assert [request.headers["x-amz-access-token"] for request in sp.requests] == ["Atza|token-1"]
+    assert item.asin == "B000TEST01"
+    assert clock.sleeps == [0.5]
+
+
+@pytest.mark.os_agnostic
+def test_a_failed_token_request_is_retried_for_a_post_too(clock: FakeClock) -> None:
+    request = OperationRequest(spec=SPEC_POST, path="/things", body=b"{}")
+    with running_server([Hangup(), _lwa_token(1)]) as lwa, running_server([_ok()]) as sp:
+        _transport(sp, lwa, clock).call(request)
+
+        assert len(lwa.requests) == 2
+        assert [recorded.method for recorded in sp.requests] == ["POST"]
+
+
+@pytest.mark.os_agnostic
+def test_lwa_throttling_beyond_the_retry_budget_is_a_throttled_error_not_bad_credentials(clock: FakeClock) -> None:
+    with running_server(lambda _request: Reply(status=429)) as lwa, running_server([]) as sp:
+        with pytest.raises(ThrottledError, match="lwa-token answered HTTP 429") as caught:
+            _catalog(sp, lwa, clock).get_catalog_item(asin="A", marketplace_ids=["X"])
+
+        assert sp.requests == []
+        assert len(lwa.requests) == 3
+    assert not isinstance(caught.value, AuthenticationError)
+
+
 @pytest.mark.os_agnostic
 def test_a_refused_connection_is_a_network_error(lwa: FakeServer, clock: FakeClock) -> None:
     with socket.socket() as probe:

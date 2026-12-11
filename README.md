@@ -23,7 +23,8 @@ What it does:
 - **The transport the SP-API needs.** Login with Amazon access tokens, refreshed before they expire
   and shared between processes through a file cache; client-side rate limits per operation and
   selling partner; retries with backoff after a 429, and after a 5xx or a failed connection for an
-  idempotent method; a hard deadline per exchange; typed errors.
+  idempotent method (a failed token request, before the call is sent, for every method); a hard
+  deadline per exchange; typed errors.
 - **Restricted Data Tokens without extra code.** An operation that returns buyer names or addresses is
   sent with a Restricted Data Token, requested from the Tokens API when needed and reused until
   shortly before it expires.
@@ -131,7 +132,7 @@ refresh_margin = 60.0                # seconds before expiry a token is replaced
 [amazon.http]
 request_timeout = 30.0               # hard deadline of one SP-API exchange, seconds
 lwa_timeout = 15.0                   # hard deadline of one Login with Amazon exchange
-max_retries = 4                      # after a 429; after a 5xx or a failed connection for GET, HEAD, OPTIONS, PUT, DELETE
+max_retries = 4                      # after a 429; after a 5xx or a failed connection for GET, HEAD, OPTIONS, PUT, DELETE (and for any failed token request)
 backoff_base = 1.0
 backoff_cap = 30.0
 
@@ -199,9 +200,11 @@ Input that cannot be sent is refused before anything is sent, and none of these 
 Once the request is built, every failure is an `AmazonApiError` (in `lib_amazon_api.domain.errors`):
 `AuthenticationError` when Login with Amazon refuses the credentials, when the SP-API refuses a call
 twice (the second time with a freshly fetched token: the credentials, or the application's role
-for the operation, such as one with personal data), or when a token answer gives a lifetime that
-is not above zero or longer than one day; `ApiError` with Amazon's `errors` list for any other
-refusal, `ThrottledError` when the retries after a 429 ran out, `RequestTimeoutError` and
+for the operation, such as one with personal data), when the Tokens API refuses a Restricted Data
+Token (the message names the setting that sends such calls without one), or when a token answer
+gives a lifetime that is not above zero or longer than one day; `ApiError` with Amazon's `errors`
+list for any other refusal, `ThrottledError` when the retries after a 429 ran out (of the SP-API or
+of Login with Amazon), `RequestTimeoutError` and
 `NetworkError` for the connection. Each generated method's docstring lists what it raises.
 Operations that take no selling partner authorization (notifications destinations, for example) take
 a grantless scope: `create_transport(settings, scope=GrantlessScope.NOTIFICATIONS)`.

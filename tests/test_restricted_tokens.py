@@ -9,12 +9,15 @@ from __future__ import annotations
 
 import importlib
 import json
+import threading
+from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any
 
 import pytest
 from sp_api_fakes import FakeClock, FakeServer, Recorded, Reply, running_server
 
 from lib_amazon_api.adapters.rate_limiter import RateLimiter
+from lib_amazon_api.adapters.restricted_tokens import RestrictedDataTokenProvider
 from lib_amazon_api.apis.merchant_fulfillment_v0 import MerchantFulfillmentClient
 from lib_amazon_api.apis.orders_2026_01_01 import Orders20260101Client
 from lib_amazon_api.apis.orders_v0 import OrdersV0Client
@@ -22,8 +25,8 @@ from lib_amazon_api.apis.reports_2021_06_30 import ReportsClient
 from lib_amazon_api.application.operations import OperationSpec
 from lib_amazon_api.composition import TransportOverrides, create_transport
 from lib_amazon_api.config import AmazonSettings, ConfigurationError
-from lib_amazon_api.domain import AuthenticationError, GrantlessScope
-from lib_amazon_api.domain.restricted import RESTRICTED_OPERATIONS
+from lib_amazon_api.domain import AccessToken, AuthenticationError, GrantlessScope
+from lib_amazon_api.domain.restricted import RESTRICTED_OPERATIONS, RestrictedResource
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -44,15 +47,24 @@ class SpApi:
         self.expires_in = expires_in
         self.issued = 0
         self.refuse_next_restricted_call = False
+        self.refuse_every_restricted_call = False
+        self.refuse_token_requests = False
+        self.token_failures = 0
 
     def __call__(self, request: Recorded) -> Reply:
         if request.path == TOKENS_PATH:
+            if self.refuse_token_requests:
+                return Reply(status=403, body=b'{"errors":[{"code":"Unauthorized","message":"Access to requested resource is denied."}]}')
+            if self.token_failures:
+                self.token_failures -= 1
+                return Reply(status=503, body=b'{"errors":[{"code":"ServiceUnavailable","message":"try again"}]}')
             self.issued += 1
             answer: dict[str, Any] = {"restrictedDataToken": f"Atz.sprdt|rdt-{self.issued}"}
             if self.expires_in is not None:
                 answer["expiresIn"] = self.expires_in
             return Reply(body=json.dumps(answer).encode())
-        if self.refuse_next_restricted_call and request.headers["x-amz-access-token"].startswith("Atz.sprdt|"):
+        restricted = request.headers["x-amz-access-token"].startswith("Atz.sprdt|")
+        if restricted and (self.refuse_next_restricted_call or self.refuse_every_restricted_call):
             self.refuse_next_restricted_call = False
             return Reply(status=403, body=b'{"errors":[{"code":"Unauthorized","message":"Access to requested resource is denied."}]}')
         return Reply(body=json.dumps(ORDER).encode())
@@ -178,6 +190,43 @@ def test_a_refused_token_is_requested_again_and_the_call_retried(sp_api: SpApi, 
     orders.get_order(order_id="222-2222222-2222222")
 
     assert [call.headers["x-amz-access-token"] for call in _calls(sp)] == ["Atz.sprdt|rdt-1", "Atz.sprdt|rdt-1", "Atz.sprdt|rdt-2"]
+
+
+@pytest.mark.os_agnostic
+def test_a_restricted_call_refused_twice_raises_and_asks_no_more(sp_api: SpApi, sp: FakeServer, lwa: FakeServer, clock: FakeClock) -> None:
+    sp_api.refuse_every_restricted_call = True
+
+    with pytest.raises(AuthenticationError, match="getOrder answered HTTP 403: the call was refused twice") as caught:
+        OrdersV0Client(_transport(sp, lwa, clock)).get_order(order_id="111-1111111-1111111")
+
+    assert [call.headers["x-amz-access-token"] for call in _calls(sp)] == ["Atz.sprdt|rdt-1", "Atz.sprdt|rdt-2"]
+    assert len(_token_requests(sp)) == 2
+    assert caught.value.operation == "getOrder"
+
+
+@pytest.mark.os_agnostic
+def test_a_tokens_api_server_error_is_retried_before_the_call_is_sent(sp_api: SpApi, sp: FakeServer, lwa: FakeServer, clock: FakeClock) -> None:
+    sp_api.token_failures = 1
+
+    OrdersV0Client(_transport(sp, lwa, clock, http={"request_timeout": 5.0, "lwa_timeout": 5.0, "max_retries": 1})).get_order(order_id="111-1111111-1111111")
+
+    assert len(_token_requests(sp)) == 2
+    assert [call.headers["x-amz-access-token"] for call in _calls(sp)] == ["Atz.sprdt|rdt-1"]
+    assert clock.sleeps == [0.5]
+
+
+@pytest.mark.os_agnostic
+def test_a_refused_restricted_data_token_names_the_setting_that_goes_without_one(sp_api: SpApi, sp: FakeServer, lwa: FakeServer, clock: FakeClock) -> None:
+    sp_api.refuse_token_requests = True
+
+    with pytest.raises(AuthenticationError) as caught:
+        OrdersV0Client(_transport(sp, lwa, clock)).get_order(order_id="111-1111111-1111111")
+
+    message = str(caught.value)
+    assert message.startswith("createRestrictedDataToken refused a Restricted Data Token for GET /orders/v0/orders/{orderId} with buyerInfo")
+    assert "[amazon.restricted_data] enabled = false" in message
+    assert (caught.value.status, caught.value.operation) == (403, "createRestrictedDataToken")
+    assert _calls(sp) == []
 
 
 @pytest.mark.os_agnostic
@@ -332,3 +381,39 @@ def test_the_table_holds_every_operation_of_amazon_s_list_that_a_model_has() -> 
         "vendor_direct_fulfillment_shipping_2021_12_28",
         "vendor_direct_fulfillment_shipping_v1",
     }
+
+
+class _BlockingIssuer:
+    """Issues tokens at once, except for one path, whose request waits until it is released."""
+
+    def __init__(self, *, blocked_path: str) -> None:
+        self.blocked_path = blocked_path
+        self.entered = threading.Event()
+        self.release = threading.Event()
+
+    def issue(self, resource: RestrictedResource) -> AccessToken:
+        if resource.path == self.blocked_path:
+            self.entered.set()
+            self.release.wait(10)
+        return AccessToken(value=f"Atz.sprdt|{resource.path}", expires_at=datetime(2026, 1, 1, 1, tzinfo=UTC))
+
+
+@pytest.mark.os_agnostic
+def test_a_token_request_for_one_operation_never_holds_up_another_operation(clock: FakeClock) -> None:
+    specs = _operation_specs("orders_v0")
+    issuer = _BlockingIssuer(blocked_path=specs["getOrder"].path)
+    provider = RestrictedDataTokenProvider(issuer=issuer, clock=clock)
+    slow = threading.Thread(target=provider.token_for, args=(specs["getOrder"],), daemon=True)
+    slow.start()
+    try:
+        assert issuer.entered.wait(5)
+        other: list[AccessToken | None] = []
+        fast = threading.Thread(target=lambda: other.append(provider.token_for(specs["getOrderItems"])), daemon=True)
+        fast.start()
+        fast.join(2)
+
+        assert not fast.is_alive(), "getOrderItems waited for getOrder's token request"
+        assert other[0] is not None
+    finally:
+        issuer.release.set()
+        slow.join(5)

@@ -17,6 +17,12 @@ generated clients call. One call goes:
    rate header with a 429, sp-api-facts.md section 4);
 7. anything else raises :class:`~lib_amazon_api.domain.errors.ApiError` with Amazon's errors.
 
+A token request that fails in step 2 before anything was sent to the SP-API host - a failed
+connection, a 5xx or 408, or a Login with Amazon 429 - is retried with the same backoff and
+budget for every method, since the call itself has not been sent yet. The Tokens API request
+for a Restricted Data Token goes through a transport of its own, which retries its access-token
+request already; only the Tokens API's own failure is retried here.
+
 The backoff before retry ``n`` (1-based) is "equal jitter": half of
 ``min(cap, base * 2**(n-1))`` plus a random share of the other half.
 """
@@ -30,14 +36,16 @@ from typing import TYPE_CHECKING
 
 from ..application.operations import HttpRequest
 from ..domain.errors import ApiError, ApiErrorDetail, AuthenticationError, NetworkError, SandboxOnlyOperationError, ThrottledError
+from .lwa import LWA_OPERATION
 from .wire import SpApiErrorBody, parse_or_none
 
 if TYPE_CHECKING:
     from collections.abc import Callable
     from typing import Self
 
-    from ..application.operations import OperationRequest, RawResponse
+    from ..application.operations import OperationRequest, OperationSpec, RawResponse
     from ..application.ports import AccessTokenSource, Clock, HttpSender, RestrictedTokenSource
+    from ..domain.credentials import AccessToken
     from .rate_limiter import CallerIdentity, RateLimiter
 
 __all__ = [
@@ -50,6 +58,7 @@ __all__ = [
 
 _DATE_FORMAT = "%Y%m%dT%H%M%SZ"
 _USER_AGENT_LIMIT = 500
+_HTTP_REQUEST_TIMEOUT = 408
 _HTTP_THROTTLED = 429
 _HTTP_SERVER_ERROR = 500
 _HTTP_SUCCESS_RANGE = range(200, 300)
@@ -152,6 +161,24 @@ class TokenSources:
     restricted: RestrictedTokenSource | None = None
 
 
+def _sent_again(error: NetworkError | ApiError) -> bool:
+    """Whether a failed token request may be sent again: a failed connection, a 5xx or 408, an LWA 429."""
+    if isinstance(error, NetworkError):
+        return True
+    if isinstance(error, ThrottledError):
+        # The Tokens API's own 429 was already retried by the transport it went through.
+        return error.operation == LWA_OPERATION
+    return error.status >= _HTTP_SERVER_ERROR or error.status == _HTTP_REQUEST_TIMEOUT
+
+
+class _TokenUnavailableError(Exception):
+    """A token request failed in a way worth asking again; nothing was sent to the SP-API host."""
+
+    def __init__(self, error: NetworkError | ApiError) -> None:
+        super().__init__(str(error))
+        self.error = error
+
+
 @dataclass(slots=True)
 class _Attempts:
     sent: int = 0
@@ -220,10 +247,11 @@ class SpApiTransport:
         Raises:
             AuthenticationError: The call was refused twice (the second time with a fresh token), or
                 LWA refused the credentials.
-            ThrottledError: Still throttled after every retry.
-            ApiError: Any other error status.
+            ThrottledError: Still throttled after every retry (the SP-API, or LWA's token request).
+            ApiError: Any other error status (of the call, or of a token request after every retry).
             lib_amazon_api.domain.errors.RequestTimeoutError: No answer within the deadline.
-            NetworkError: The connection failed (for an idempotent method: on every attempt).
+            NetworkError: The connection failed (for an idempotent method, or a token request: on
+                every attempt).
             SandboxOnlyOperationError: The operation is sandbox-only and this transport is not.
         """
         if request.spec.sandbox_only and not self._sandbox:
@@ -232,6 +260,10 @@ class SpApiTransport:
         while True:
             try:
                 response = self._send_once(request)
+            except _TokenUnavailableError as failed:
+                if self._backoff(attempts):
+                    continue
+                raise failed.error from None
             except NetworkError:
                 # A dropped or refused connection carried no answer, so an idempotent call is
                 # safe to send again; a timeout (RequestTimeoutError) is not: it spent the budget.
@@ -247,9 +279,7 @@ class SpApiTransport:
     def _send_once(self, request: OperationRequest) -> RawResponse:
         spec = request.spec
         self._limiter.acquire(self._identity, spec)
-        token = self._restricted.token_for(spec) if self._restricted is not None else None
-        if token is None:
-            token = self._tokens.access_token()
+        token = self._token(spec)
         headers = {
             **request.headers,
             "x-amz-access-token": token.value,
@@ -263,6 +293,29 @@ class SpApiTransport:
         response = self._sender.send(http_request, operation=spec.operation_id)
         self._limiter.observe_rate(self._identity, spec, response.header("x-amzn-ratelimit-limit"))
         return response
+
+    def _token(self, spec: OperationSpec) -> AccessToken:
+        """Return the Restricted Data Token of ``spec`` when it needs one, else the access token.
+
+        Raises:
+            _TokenUnavailableError: A token request failed in a way worth asking again.
+        """
+        if self._restricted is not None:
+            try:
+                restricted = self._restricted.token_for(spec)
+            except (NetworkError, ApiError) as exc:
+                # Its own access-token request was retried by the Tokens API's transport already.
+                if _sent_again(exc) and exc.operation != LWA_OPERATION:
+                    raise _TokenUnavailableError(exc) from exc
+                raise
+            if restricted is not None:
+                return restricted
+        try:
+            return self._tokens.access_token()
+        except (NetworkError, ApiError) as exc:
+            if _sent_again(exc):
+                raise _TokenUnavailableError(exc) from exc
+            raise
 
     def _handle_failure(self, request: OperationRequest, response: RawResponse, attempts: _Attempts) -> None:
         """Return when the call should be sent again; raise otherwise."""
@@ -284,6 +337,7 @@ class SpApiTransport:
                 "so the credentials or the application's role for this operation are the likely cause",
                 status=response.status,
                 errors=errors,
+                operation=spec.operation_id,
             )
         if response.status == _HTTP_THROTTLED:
             self._limiter.throttled(self._identity, spec)

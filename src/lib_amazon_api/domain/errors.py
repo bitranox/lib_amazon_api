@@ -85,16 +85,19 @@ class AuthenticationError(AmazonApiError):
     Attributes:
         status: The HTTP status, or None when no response arrived.
         errors: Amazon's error entries, empty when the answer carried none.
+        operation: The refused operation id, ``lwa-token`` for a Login with Amazon request, or
+            None when not known.
 
     Examples:
         >>> str(AuthenticationError("token request refused", status=400))
         'token request refused'
     """
 
-    def __init__(self, message: str, *, status: int | None = None, errors: tuple[ApiErrorDetail, ...] = ()) -> None:
+    def __init__(self, message: str, *, status: int | None = None, errors: tuple[ApiErrorDetail, ...] = (), operation: str | None = None) -> None:
         super().__init__(message)
         self.status = status
         self.errors = errors
+        self.operation = operation
 
 
 class ApiError(AmazonApiError):

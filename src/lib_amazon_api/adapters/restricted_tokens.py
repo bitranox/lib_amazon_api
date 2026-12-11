@@ -31,7 +31,8 @@ class RestrictedDataTokenProvider:
     """Hands out the Restricted Data Token of each restricted operation.
 
     Thread-safe: concurrent callers of one operation share one token, and at most one of them
-    requests a new one.
+    requests a new one. Each resource has its own lock, so a request for one operation's token
+    never holds up a caller of another operation whose token is valid.
     """
 
     def __init__(
@@ -66,6 +67,8 @@ class RestrictedDataTokenProvider:
         self._margin = timedelta(seconds=refresh_margin)
         self._report_documents = report_documents
         self._tokens: dict[RestrictedResource, AccessToken] = {}
+        self._issuing: dict[RestrictedResource, threading.Lock] = {}
+        # Guards the two dicts only; it is never held while a token is requested.
         self._lock = threading.Lock()
 
     def resource_for(self, spec: OperationSpec) -> RestrictedResource | None:
@@ -104,9 +107,14 @@ class RestrictedDataTokenProvider:
         if resource is None:
             return None
         with self._lock:
-            token = self._tokens.get(resource)
+            issuing = self._issuing.setdefault(resource, threading.Lock())
+        with issuing:
+            with self._lock:
+                token = self._tokens.get(resource)
             if token is None or token.expires_at - self._margin <= self._clock.now():
-                token = self._tokens[resource] = self._issuer.issue(resource)
+                token = self._issuer.issue(resource)
+                with self._lock:
+                    self._tokens[resource] = token
             return token
 
     def invalidate(self, spec: OperationSpec) -> None:

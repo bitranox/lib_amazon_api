@@ -20,7 +20,7 @@ from typing import TYPE_CHECKING
 
 from ..application.operations import HttpRequest
 from ..domain.credentials import AccessToken
-from ..domain.errors import ApiError, AuthenticationError
+from ..domain.errors import ApiError, AuthenticationError, ThrottledError
 from .wire import CachedToken, LwaAnswer, parse_or_none
 
 if TYPE_CHECKING:
@@ -42,6 +42,8 @@ LWA_AUTH_URL = "https://api.amazon.com/auth/o2/token"
 LWA_OPERATION = "lwa-token"
 _FORM_HEADERS = {"content-type": "application/x-www-form-urlencoded;charset=UTF-8", "accept": "application/json"}
 _HTTP_OK = 200
+_HTTP_REQUEST_TIMEOUT = 408
+_HTTP_THROTTLED = 429
 _HTTP_SERVER_ERROR = 500
 
 
@@ -56,12 +58,16 @@ def _form(grant: LwaGrant) -> bytes:
 
 
 def _refusal(status: int, body: bytes) -> Exception:
-    if status >= _HTTP_SERVER_ERROR:
+    # A throttle, a request timeout or a server error says nothing about the credentials: the
+    # transport may ask again. Any other refusal is about them.
+    if status == _HTTP_THROTTLED:
+        return ThrottledError(operation=LWA_OPERATION, attempts=1)
+    if status >= _HTTP_SERVER_ERROR or status == _HTTP_REQUEST_TIMEOUT:
         return ApiError(status=status, operation=LWA_OPERATION)
     answer = parse_or_none(LwaAnswer, body)
     parts = (answer.error, answer.error_description) if answer is not None else ()
     reason = ": ".join(part for part in parts if part) or "no error details"
-    return AuthenticationError(f"Login with Amazon refused the token request (HTTP {status}): {reason}", status=status)
+    return AuthenticationError(f"Login with Amazon refused the token request (HTTP {status}): {reason}", status=status, operation=LWA_OPERATION)
 
 
 class LwaTokenClient:
@@ -93,7 +99,8 @@ class LwaTokenClient:
 
         Raises:
             AuthenticationError: LWA refused the request or answered without a token.
-            ApiError: LWA answered with a server error.
+            ThrottledError: LWA answered 429 (throttled).
+            ApiError: LWA answered with a server error or 408.
             lib_amazon_api.domain.errors.RequestTimeoutError: No answer within the deadline.
             lib_amazon_api.domain.errors.NetworkError: The connection failed.
         """
@@ -103,7 +110,7 @@ class LwaTokenClient:
             raise _refusal(response.status, response.body)
         answer = parse_or_none(LwaAnswer, response.body)
         if answer is None or not answer.access_token or answer.expires_in is None:
-            raise AuthenticationError("Login with Amazon answered without a usable access_token and expires_in", status=_HTTP_OK)
+            raise AuthenticationError("Login with Amazon answered without a usable access_token and expires_in", status=_HTTP_OK, operation=LWA_OPERATION)
         return AccessToken(value=answer.access_token, expires_at=now + timedelta(seconds=answer.expires_in))
 
 

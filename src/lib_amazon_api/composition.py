@@ -7,8 +7,9 @@ Examples:
         from lib_amazon_api.composition import create_transport
         from lib_amazon_api.config import load_settings
 
-        catalog = CatalogItems20220401Client(create_transport(load_settings()))
-        item = catalog.get_catalog_item(asin="B07N4M94X4", marketplace_ids=["ATVPDKIKX0DER"])
+        with create_transport(load_settings()) as transport:
+            catalog = CatalogItems20220401Client(transport)
+            item = catalog.get_catalog_item(asin="B07N4M94X4", marketplace_ids=["ATVPDKIKX0DER"])
 """
 
 from __future__ import annotations
@@ -54,6 +55,7 @@ __all__ = [
 #: (sp-api-facts.md, section 3).
 _RDT_DOCUMENTED_LIFETIME = 3600
 _HTTP_OK = 200
+_TOKENS_OPERATION = "createRestrictedDataToken"
 _limiters: dict[bool, RateLimiter] = {}
 _limiters_lock = threading.Lock()
 
@@ -126,7 +128,9 @@ class TokensApiIssuer:
             The token; it expires ``expiresIn`` seconds after the request was sent.
 
         Raises:
-            AuthenticationError: The answer carries no token, or an ``expiresIn`` outside 1 to
+            AuthenticationError: The Tokens API refused the request (the message names the
+                setting that sends such calls without a token), the answer carries no token, or
+                an ``expiresIn`` outside 1 to
                 :data:`~lib_amazon_api.domain.credentials.MAX_TOKEN_LIFETIME` seconds.
             lib_amazon_api.domain.errors.AmazonApiError: The request failed.
         """
@@ -137,7 +141,12 @@ class TokensApiIssuer:
             path=resource.path,
             data_elements=[element.value for element in resource.data_elements] or None,
         )
-        answer = self._client.create_restricted_data_token(body=CreateRestrictedDataTokenRequest(restricted_resources=[wanted]))
+        try:
+            answer = self._client.create_restricted_data_token(body=CreateRestrictedDataTokenRequest(restricted_resources=[wanted]))
+        except AuthenticationError as exc:
+            if exc.operation != _TOKENS_OPERATION:
+                raise
+            raise AuthenticationError(_refused_rdt_message(resource, exc), status=exc.status, errors=exc.errors, operation=_TOKENS_OPERATION) from None
         if not answer.restricted_data_token:
             raise AuthenticationError("createRestrictedDataToken answered without a restrictedDataToken", status=_HTTP_OK)
         lifetime = answer.expires_in if answer.expires_in is not None else _RDT_DOCUMENTED_LIFETIME
@@ -151,6 +160,17 @@ class TokensApiIssuer:
                 f"createRestrictedDataToken answered with expiresIn {lifetime}, outside 1 to {MAX_TOKEN_LIFETIME} seconds", status=_HTTP_OK
             )
         return AccessToken(value=answer.restricted_data_token, expires_at=sent_at + timedelta(seconds=lifetime))
+
+
+def _refused_rdt_message(resource: RestrictedResourceKey, refusal: AuthenticationError) -> str:
+    elements = ", ".join(element.value for element in resource.data_elements)
+    wanted = f"{resource.method} {resource.path}" + (f" with {elements}" if elements else "")
+    return (
+        f"{_TOKENS_OPERATION} refused a Restricted Data Token for {wanted} (HTTP {refusal.status}), twice: the application "
+        "likely lacks the role for this personal data, or the credentials are wrong. [amazon.restricted_data] enabled = false "
+        "sends every restricted call with the access token, without the personal data; data_elements = [] does that for "
+        "Orders v0 getOrders, getOrder and getOrderItems only"
+    )
 
 
 def _token_provider(settings: AmazonSettings, *, scope: GrantlessScope | None, lwa_url: str, clock: Clock) -> LwaTokenProvider:

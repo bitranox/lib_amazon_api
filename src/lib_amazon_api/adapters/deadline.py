@@ -9,7 +9,8 @@ bounds what the caller waits.
 from __future__ import annotations
 
 import math
-from concurrent.futures import ThreadPoolExecutor
+import threading
+from concurrent.futures import Future
 from typing import TYPE_CHECKING, TypeVar
 
 if TYPE_CHECKING:
@@ -66,7 +67,8 @@ def call_with_deadline(work: Callable[[], _T], timeout: float) -> _T:
     """Run ``work`` on a worker thread; give the caller control back after ``timeout`` seconds.
 
     The worker is never waited for. On a timeout it may run on in the background until the
-    peer closes or its socket's own timeout ends it; at interpreter exit Python joins it.
+    peer closes or its socket's own timeout ends it. It is a daemon thread, so it never holds up
+    the exit of the process.
 
     Args:
         work: Blocking call to run.
@@ -83,11 +85,21 @@ def call_with_deadline(work: Callable[[], _T], timeout: float) -> _T:
         >>> call_with_deadline(lambda: 42, 1.0)
         42
     """
-    executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="lib_amazon_api-http")
+    # Not a ThreadPoolExecutor: Python joins its threads at interpreter exit, so a worker left
+    # behind by a timeout (a peer trickling one byte now and then) would hold the process open.
+    future: Future[_T] = Future()
+    worker = threading.Thread(target=_run, args=(work, future), name="lib_amazon_api-http", daemon=True)
+    worker.start()
+    return future.result(timeout=timeout)
+
+
+def _run(work: Callable[[], _T], future: Future[_T]) -> None:
+    """Run ``work`` and hand its result or its exception to ``future``."""
+    if not future.set_running_or_notify_cancel():
+        return
     try:
-        future = executor.submit(work)
-        return future.result(timeout=timeout)
-    finally:
-        # wait=True (what a ``with`` block does) would block right here until the worker
-        # finished, which is exactly the wait the deadline exists to cut short.
-        executor.shutdown(wait=False, cancel_futures=True)
+        result = work()
+    except BaseException as exc:  # handed to the waiting caller, who re-raises it
+        future.set_exception(exc)
+    else:
+        future.set_result(result)
