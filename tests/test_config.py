@@ -102,6 +102,8 @@ def test_a_dotenv_file_in_the_start_directory_is_read(tmp_path: Path, monkeypatc
         ({"region": "XX"}, "amazon.region"),
         ({"marketplace_ids": ["DE", "ZZ"]}, "amazon.marketplace_ids"),
         ({"http": {"max_retries": -1}}, "amazon.http.max_retries"),
+        ({"http": {"call_timeout": 0}}, "amazon.http.call_timeout"),
+        ({"http": {"call_timeout": 2147484}}, "amazon.http.call_timeout"),
         ({"token_cache": {"refresh_margin": 4000}}, "amazon.token_cache.refresh_margin"),
         ({"restricted_data": {"data_elements": "buyerInfo,emailAddress"}}, "amazon.restricted_data.data_elements"),
         ({"endpoint": "https://elsewhere.example"}, "amazon.endpoint"),

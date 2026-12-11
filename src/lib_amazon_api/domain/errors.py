@@ -9,6 +9,8 @@ Every error the library raises for a call that was built and then failed derives
   Amazon's ``errors`` list.
 - :class:`ThrottledError`: the SP-API kept answering 429 until the retry budget ran out.
 - :class:`RequestTimeoutError`: no complete answer arrived within the per-call deadline.
+- :class:`CallTimeoutError`: a :class:`RequestTimeoutError` raised when the whole call, its
+  waits and retries included, would overrun ``[amazon.http] call_timeout``.
 - :class:`NetworkError`: the connection failed before an answer arrived.
 
 Input refused before anything is sent is not an :class:`AmazonApiError`:
@@ -27,6 +29,7 @@ __all__ = [
     "ApiError",
     "ApiErrorDetail",
     "AuthenticationError",
+    "CallTimeoutError",
     "DocumentError",
     "NetworkError",
     "ParameterValueError",
@@ -209,6 +212,33 @@ class RequestTimeoutError(AmazonApiError, TimeoutError):
         super().__init__(f"{operation} got no complete answer within {timeout:g} seconds")
         self.operation = operation
         self.timeout = timeout
+
+
+class CallTimeoutError(RequestTimeoutError):
+    """The whole call would overrun its budget, so it stopped before the next wait or exchange.
+
+    One call of a generated method may wait for the rate limiter, fetch tokens, send several
+    times and sleep between retries; ``[amazon.http] call_timeout`` bounds all of it. The call
+    stops as soon as the next wait would reach the end of the budget, without sleeping first.
+    When a failure was about to be retried, that failure is the ``__cause__``.
+
+    Attributes:
+        operation: The operation id.
+        timeout: The budget in seconds.
+        reason: What would have overrun it.
+
+    Examples:
+        >>> error = CallTimeoutError(operation="getCatalogItem", timeout=600.0, reason="the 30 second backoff before retry 4")
+        >>> str(error)
+        'getCatalogItem stopped within its call budget of 600 seconds: the 30 second backoff before retry 4 would overrun it'
+        >>> isinstance(error, RequestTimeoutError), isinstance(error, TimeoutError)
+        (True, True)
+    """
+
+    def __init__(self, *, operation: str, timeout: float, reason: str) -> None:
+        super().__init__(operation=operation, timeout=timeout)
+        self.args = (f"{operation} stopped within its call budget of {timeout:g} seconds: {reason} would overrun it",)
+        self.reason = reason
 
 
 class NetworkError(AmazonApiError, ConnectionError):

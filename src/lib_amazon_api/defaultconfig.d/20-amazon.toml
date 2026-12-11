@@ -102,6 +102,14 @@ max_retries = 4
 backoff_base = 1.0
 backoff_cap = 30.0
 
+# What one call of a generated method may take in all, in seconds: rate-limiter waits, token
+# requests, every exchange, every retry and backoff. A wait that would overrun it ends the call
+# at once with CallTimeoutError, and each exchange gets at most what is left. Each page of a
+# pager is one call. Feed and report document transfers are not counted.
+# .env:   AMAZON__HTTP__CALL_TIMEOUT
+# Shell:  LIB_AMAZON_API___AMAZON__HTTP__CALL_TIMEOUT
+call_timeout = 600.0
+
 [amazon.restricted_data]
 # Send operations that return personal data (Orders v0 getOrder, Merchant Fulfillment
 # getShipment and the rest of Amazon's list of restricted operations) with a Restricted Data

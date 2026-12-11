@@ -25,6 +25,7 @@ from ..domain.rate_limit import TokenBucket
 if TYPE_CHECKING:
     from ..application.operations import OperationSpec
     from ..application.ports import Clock
+    from .call_budget import CallBudget
 
 __all__ = [
     "MIN_OBSERVED_RATE",
@@ -115,15 +116,20 @@ class RateLimiter:
             buckets.append(self._bucket((application, spec.key), rate=limit.application_rate, burst=burst, now=now))
         return buckets
 
-    def acquire(self, identity: CallerIdentity, spec: OperationSpec) -> float:
+    def acquire(self, identity: CallerIdentity, spec: OperationSpec, *, budget: CallBudget | None = None) -> float:
         """Wait until the call may go, then take its tokens.
 
         Args:
             identity: Who calls.
             spec: The operation.
+            budget: The call's budget; a wait that would reach its end is refused before it starts.
 
         Returns:
             The seconds waited.
+
+        Raises:
+            lib_amazon_api.domain.errors.CallTimeoutError: The wait would reach the end of
+                ``budget``; no token was taken.
         """
         waited = 0.0
         while True:
@@ -135,6 +141,8 @@ class RateLimiter:
                     for bucket in buckets:
                         bucket.take(now=now)
                     return waited
+            if budget is not None:
+                budget.allow_wait(wait, reason=f"the rate limiter's wait of {wait:g} seconds")
             self._clock.sleep(wait)
             waited += wait
 

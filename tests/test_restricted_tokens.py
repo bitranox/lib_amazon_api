@@ -10,13 +10,14 @@ from __future__ import annotations
 import importlib
 import json
 import threading
+import time
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any, cast
 
 import pytest
-from sp_api_fakes import FakeClock, FakeServer, Recorded, Reply, local_overrides, make_settings, running_server
+from sp_api_fakes import TEST_CLIENT_ID, FakeClock, FakeServer, Recorded, Reply, Silent, local_overrides, make_settings, running_server
 
-from lib_amazon_api.adapters.rate_limiter import RateLimiter
+from lib_amazon_api.adapters.rate_limiter import CallerIdentity, RateLimiter
 from lib_amazon_api.adapters.restricted_tokens import RestrictedDataTokenProvider
 from lib_amazon_api.apis.merchant_fulfillment_v0 import MerchantFulfillmentClient
 from lib_amazon_api.apis.orders_2026_01_01 import Orders20260101Client
@@ -26,7 +27,7 @@ from lib_amazon_api.apis.tokens_2021_03_01.models import RestrictedResourceMetho
 from lib_amazon_api.application.operations import OperationSpec
 from lib_amazon_api.composition import TransportOverrides, create_transport
 from lib_amazon_api.config import AmazonSettings, ConfigurationError
-from lib_amazon_api.domain import AccessToken, AuthenticationError, GrantlessScope
+from lib_amazon_api.domain import AccessToken, AuthenticationError, GrantlessScope, RateLimitSpec, RateSource, RequestTimeoutError
 from lib_amazon_api.domain.restricted import RESTRICTED_OPERATIONS, OperationKey, RestrictedResource
 
 if TYPE_CHECKING:
@@ -191,6 +192,39 @@ def test_a_restricted_call_refused_twice_raises_and_asks_no_more(sp_api: SpApi, 
     assert [call.headers["x-amz-access-token"] for call in _calls(sp)] == ["Atz.sprdt|rdt-1", "Atz.sprdt|rdt-2"]
     assert len(_token_requests(sp)) == 2
     assert caught.value.operation == "getOrder"
+
+
+@pytest.mark.os_agnostic
+def test_a_restricted_data_token_request_gets_no_more_than_the_call_budget(lwa: FakeServer, clock: FakeClock) -> None:
+    def silent_tokens_api(request: Recorded) -> Reply | Silent:
+        return Silent() if request.path == TOKENS_PATH else Reply(body=json.dumps(ORDER).encode())
+
+    # getOrder's bucket (0.5 per second, burst 30) is emptied first, so the call waits 2 seconds
+    # of its 3 second budget before it asks for the token: the Tokens API call, which runs through
+    # a transport of its own, gets the 1 second left, not its own 3 seconds or the 30 per exchange.
+    limiter = RateLimiter(clock=clock)
+    get_order = OperationSpec(
+        api="orders_v0",
+        operation_id="getOrder",
+        method="GET",
+        path="/orders/v0/orders/{orderId}",
+        rate_limit=RateLimitSpec(rate=0.5, burst=30, source=RateSource.MODEL),
+    )
+    for _ in range(30):
+        limiter.acquire(CallerIdentity(application=TEST_CLIENT_ID, partner="SELLER1", region="EU"), get_order)
+    settings = make_settings(seller_id="SELLER1", http={"request_timeout": 30.0, "lwa_timeout": 30.0, "max_retries": 0, "call_timeout": 3.0})
+    with running_server(silent_tokens_api) as sp:
+        overrides = local_overrides(sp, lwa, clock, jitter=lambda: 0.0, limiter=limiter)
+        orders = OrdersV0Client(sp.owns(create_transport(settings, overrides=overrides)))
+        start = time.perf_counter()
+
+        with pytest.raises(RequestTimeoutError, match="createRestrictedDataToken got no complete answer within 1 seconds"):
+            orders.get_order(order_id="111-1111111-1111111")
+
+        elapsed = time.perf_counter() - start
+        assert 1.0 <= elapsed < 2.5
+        assert _calls(sp) == []
+    assert clock.sleeps == [2.0]
 
 
 @pytest.mark.os_agnostic

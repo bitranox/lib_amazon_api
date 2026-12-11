@@ -25,6 +25,12 @@ request already; only the Tokens API's own failure is retried here.
 
 The backoff before retry ``n`` (1-based) is "equal jitter": half of
 ``min(cap, base * 2**(n-1))`` plus a random share of the other half.
+
+The whole call, every step above included, runs under one
+:class:`~lib_amazon_api.adapters.call_budget.CallBudget` of :attr:`TransportTarget.call_timeout`
+seconds: a rate-limiter wait or a backoff that would reach its end raises
+:class:`~lib_amazon_api.domain.errors.CallTimeoutError` before sleeping, and each exchange (token
+requests included) gets at most what is left.
 """
 
 from __future__ import annotations
@@ -36,7 +42,9 @@ from http import HTTPStatus
 from typing import TYPE_CHECKING
 
 from ..application.operations import HttpRequest
-from ..domain.errors import ApiError, ApiErrorDetail, AuthenticationError, NetworkError, SandboxOnlyOperationError, ThrottledError
+from ..domain.errors import ApiError, ApiErrorDetail, AuthenticationError, CallTimeoutError, NetworkError, SandboxOnlyOperationError, ThrottledError
+from .call_budget import call_budget
+from .deadline import validate_timeout
 from .lwa import LWA_OPERATION
 from .wire import SpApiErrorBody, parse_or_none
 
@@ -47,9 +55,11 @@ if TYPE_CHECKING:
     from ..application.operations import OperationRequest, OperationSpec, RawResponse
     from ..application.ports import AccessTokenSource, Clock, HttpSender, RestrictedTokenSource
     from ..domain.credentials import AccessToken
+    from .call_budget import CallBudget
     from .rate_limiter import CallerIdentity, RateLimiter
 
 __all__ = [
+    "DEFAULT_CALL_TIMEOUT",
     "RetryPolicy",
     "SpApiTransport",
     "TokenSources",
@@ -62,6 +72,9 @@ _USER_AGENT_LIMIT = 500
 _HTTP_SERVER_ERROR = 500
 _HTTP_SUCCESS_RANGE = range(200, 300)
 _AUTH_STATUSES = frozenset({401, 403})
+#: The default whole-call budget in seconds; the worst legitimate call today (five 30 second
+#: exchanges with the backoff between them, a limiter wait and the token requests) stays below it.
+DEFAULT_CALL_TIMEOUT = 600.0
 
 
 def build_user_agent(*, library_version: str, application: str | None = None) -> str:
@@ -137,6 +150,12 @@ class TransportTarget:
         user_agent: The ``user-agent`` header value.
         retry: The retry policy.
         sandbox: The endpoint is a sandbox; only then are sandbox-only operations sent.
+        call_timeout: Seconds one call may take in all: limiter waits, token requests, every
+            exchange, every retry and backoff.
+
+    Raises:
+        TypeError: ``call_timeout`` is not a number.
+        ValueError: ``call_timeout`` is not a finite number above 0 and at most 2147483.
     """
 
     endpoint: str
@@ -144,6 +163,10 @@ class TransportTarget:
     user_agent: str
     retry: RetryPolicy = field(default_factory=RetryPolicy)
     sandbox: bool = False
+    call_timeout: float = DEFAULT_CALL_TIMEOUT
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "call_timeout", validate_timeout(self.call_timeout))
 
 
 @dataclass(frozen=True, slots=True)
@@ -211,6 +234,7 @@ class SpApiTransport:
         self._user_agent = target.user_agent
         self._retry = target.retry
         self._sandbox = target.sandbox
+        self._call_timeout = target.call_timeout
         self._sender = sender
         self._tokens = tokens.access
         self._restricted = tokens.restricted
@@ -248,6 +272,8 @@ class SpApiTransport:
                 LWA refused the credentials.
             ThrottledError: Still throttled after every retry (the SP-API, or LWA's token request).
             ApiError: Any other error status (of the call, or of a token request after every retry).
+            lib_amazon_api.domain.errors.CallTimeoutError: The next wait, retry or exchange would
+                overrun the call's budget (the failure about to be retried is its cause).
             lib_amazon_api.domain.errors.RequestTimeoutError: No answer within the deadline.
             NetworkError: The connection failed (for an idempotent method, or a token request: on
                 every attempt).
@@ -255,30 +281,36 @@ class SpApiTransport:
         """
         if request.spec.sandbox_only and not self._sandbox:
             raise SandboxOnlyOperationError(operation=request.spec.operation_id)
+        with call_budget(self._clock, operation=request.spec.operation_id, seconds=self._call_timeout) as budget:
+            return self._call_within(request, budget)
+
+    def _call_within(self, request: OperationRequest, budget: CallBudget) -> RawResponse:
         attempts = _Attempts()
         while True:
             try:
-                response = self._send_once(request)
+                response = self._send_once(request, budget)
             except _TokenUnavailableError as failed:
-                if self._backoff(attempts):
+                if self._backoff(attempts, budget, cause=failed.error):
                     continue
                 raise failed.error from None
-            except NetworkError:
+            except NetworkError as exc:
                 # A dropped or refused connection carried no answer, so an idempotent call is
                 # safe to send again; a timeout (RequestTimeoutError) is not: it spent the budget.
                 attempts.sent += 1
-                if request.spec.idempotent and self._backoff(attempts):
+                if request.spec.idempotent and self._backoff(attempts, budget, cause=exc):
                     continue
                 raise
             attempts.sent += 1
             if response.status in _HTTP_SUCCESS_RANGE:
                 return response
-            self._handle_failure(request, response, attempts)
+            self._handle_failure(request, response, attempts, budget)
 
-    def _send_once(self, request: OperationRequest) -> RawResponse:
+    def _send_once(self, request: OperationRequest, budget: CallBudget) -> RawResponse:
         spec = request.spec
-        self._limiter.acquire(self._identity, spec)
+        self._limiter.acquire(self._identity, spec, budget=budget)
         token = self._token(spec)
+        # A token request, or the wait for another caller's, may have used up what was left.
+        budget.ensure_left(operation=spec.operation_id)
         headers = {
             **request.headers,
             "x-amz-access-token": token.value,
@@ -316,7 +348,7 @@ class SpApiTransport:
                 raise _TokenUnavailableError(exc) from exc
             raise
 
-    def _handle_failure(self, request: OperationRequest, response: RawResponse, attempts: _Attempts) -> None:
+    def _handle_failure(self, request: OperationRequest, response: RawResponse, attempts: _Attempts, budget: CallBudget) -> None:
         """Return when the call should be sent again; raise otherwise."""
         spec = request.spec
         errors = _errors(response.body)
@@ -340,18 +372,31 @@ class SpApiTransport:
             )
         if response.status == HTTPStatus.TOO_MANY_REQUESTS:
             self._limiter.throttled(self._identity, spec)
-            if self._backoff(attempts):
+            throttled = ThrottledError(operation=spec.operation_id, attempts=attempts.sent, errors=errors, request_id=request_id)
+            if self._backoff(attempts, budget, cause=throttled):
                 return
-            raise ThrottledError(operation=spec.operation_id, attempts=attempts.sent, errors=errors, request_id=request_id)
-        if response.status >= _HTTP_SERVER_ERROR and spec.idempotent and self._backoff(attempts):
+            raise throttled
+        failure = ApiError(status=response.status, operation=spec.operation_id, errors=errors, request_id=request_id)
+        if response.status >= _HTTP_SERVER_ERROR and spec.idempotent and self._backoff(attempts, budget, cause=failure):
             return
-        raise ApiError(status=response.status, operation=spec.operation_id, errors=errors, request_id=request_id)
+        raise failure
 
-    def _backoff(self, attempts: _Attempts) -> bool:
-        """Sleep before the next retry and return True, or return False when none is left."""
+    def _backoff(self, attempts: _Attempts, budget: CallBudget, *, cause: Exception) -> bool:
+        """Sleep before the next retry and return True, or return False when none is left.
+
+        Raises:
+            lib_amazon_api.domain.errors.CallTimeoutError: The backoff would reach the end of
+                ``budget``; raised from ``cause``, without sleeping.
+        """
         if attempts.retries >= self._retry.max_retries:
             return False
-        attempts.retries += 1
-        step = self._retry.step(attempts.retries)
-        self._clock.sleep(step / 2 + self._retry.jitter() * step / 2)
+        retry = attempts.retries + 1
+        step = self._retry.step(retry)
+        wait = step / 2 + self._retry.jitter() * step / 2
+        try:
+            budget.allow_wait(wait, reason=f"the {wait:g} second backoff before retry {retry}")
+        except CallTimeoutError as exhausted:
+            raise exhausted from cause
+        attempts.retries = retry
+        self._clock.sleep(wait)
         return True

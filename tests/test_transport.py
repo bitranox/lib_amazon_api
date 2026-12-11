@@ -12,6 +12,7 @@ import logging
 import socket
 import time
 import urllib.parse
+from datetime import timedelta
 from typing import TYPE_CHECKING, Any
 
 import pytest
@@ -33,14 +34,17 @@ from sp_api_fakes import (
 )
 
 from lib_amazon_api.adapters.rate_limiter import MIN_OBSERVED_RATE, CallerIdentity, RateLimiter
+from lib_amazon_api.adapters.sp_api_transport import SpApiTransport, TokenSources, TransportTarget
 from lib_amazon_api.apis._runtime import UnexpectedResponseError
 from lib_amazon_api.apis.catalog_items_2022_04_01 import CatalogItems20220401Client
-from lib_amazon_api.application.operations import OperationRequest, OperationSpec
+from lib_amazon_api.application.operations import HttpRequest, OperationRequest, OperationSpec, RawResponse
 from lib_amazon_api.composition import TransportOverrides, create_transport
 from lib_amazon_api.config import AmazonSettings, ConfigurationError
 from lib_amazon_api.domain import (
+    AccessToken,
     ApiError,
     AuthenticationError,
+    CallTimeoutError,
     GrantlessScope,
     NetworkError,
     RateLimitSpec,
@@ -53,8 +57,6 @@ from lib_amazon_api.domain import (
 if TYPE_CHECKING:
     from collections.abc import Iterator
     from pathlib import Path
-
-    from lib_amazon_api.adapters.sp_api_transport import SpApiTransport
 
 CLIENT_SECRET = TEST_CLIENT_SECRET
 REFRESH_TOKEN = TEST_REFRESH_TOKEN
@@ -646,3 +648,181 @@ def test_the_accept_header_names_the_media_type_the_operation_produces(lwa: Fake
         _catalog(sp, lwa, clock).get_catalog_item(asin="A", marketplace_ids=["X"])
 
         assert [request.headers["accept"] for request in sp.requests] == ["application/hal+json", "application/json"]
+
+
+# The whole-call budget ([amazon.http] call_timeout). The fake clock moves only by the sleeps
+# the transport asks for and by what a test advances, so each budget below is spent exactly.
+
+SPEC_SLOW = OperationSpec(
+    api="test_api",
+    operation_id="listSlowThings",
+    method="GET",
+    path="/slow",
+    rate_limit=RateLimitSpec(rate=0.01, burst=1, source=RateSource.MODEL),
+)
+
+
+def _budgeted(call_timeout: float, **http: float) -> AmazonSettings:
+    base: dict[str, float] = {"request_timeout": DEADLINE, "lwa_timeout": DEADLINE, "max_retries": 2, "backoff_base": 1.0, "backoff_cap": 8.0}
+    return _settings(http=base | http | {"call_timeout": call_timeout})
+
+
+@pytest.mark.os_agnostic
+def test_the_call_budget_defaults_to_600_seconds() -> None:
+    assert AmazonSettings().http.call_timeout == 600.0
+
+
+@pytest.mark.os_agnostic
+@pytest.mark.parametrize(("call_timeout", "refused"), [(99.0, True), (100.0, True), (100.5, False)], ids=["below", "equal", "above"])
+def test_a_rate_limiter_wait_that_would_overrun_the_budget_is_refused_before_sleeping(
+    lwa: FakeServer, clock: FakeClock, call_timeout: float, *, refused: bool
+) -> None:
+    with running_server([_ok({}), _ok({})]) as sp:
+        transport = _transport(sp, lwa, clock, settings=_budgeted(call_timeout))
+        transport.call(OperationRequest(spec=SPEC_SLOW, path="/slow"))
+
+        # The bucket (0.01 per second, burst 1) is empty now: the next call waits 100 seconds.
+        if refused:
+            with pytest.raises(CallTimeoutError, match=r"listSlowThings stopped within its call budget of \d+ seconds: the rate limiter's wait of 100 seconds"):
+                transport.call(OperationRequest(spec=SPEC_SLOW, path="/slow"))
+        else:
+            transport.call(OperationRequest(spec=SPEC_SLOW, path="/slow"))
+
+        assert len(sp.requests) == (1 if refused else 2)
+    assert clock.sleeps == ([] if refused else [100.0])
+
+
+@pytest.mark.os_agnostic
+@pytest.mark.parametrize(
+    ("failure", "cause"),
+    [(Reply(status=503), ApiError), (Reply(status=429), ThrottledError)],
+    ids=["server-error", "throttled"],
+)
+@pytest.mark.parametrize(("call_timeout", "refused"), [(1.4, True), (1.5, True), (2.5, False)], ids=["below", "equal", "above"])
+def test_a_backoff_that_would_overrun_the_budget_ends_the_call_without_sleeping(
+    lwa: FakeServer, clock: FakeClock, failure: Reply, cause: type[ApiError], call_timeout: float, *, refused: bool
+) -> None:
+    with running_server([failure, failure, _ok()]) as sp:
+        catalog = _catalog(sp, lwa, clock, settings=_budgeted(call_timeout))
+        # Jitter 0: backoffs of 0.5 and 1.0 seconds. After the first, 1.0 second of the budget is
+        # left at 1.5 and 0.9 at 1.4, which the second backoff would use up.
+        if refused:
+            with pytest.raises(CallTimeoutError, match="the 1 second backoff before retry 2 would overrun it") as caught:
+                catalog.get_catalog_item(asin="A", marketplace_ids=["X"])
+            assert type(caught.value.__cause__) is cause
+        else:
+            catalog.get_catalog_item(asin="A", marketplace_ids=["X"])
+
+        assert len(sp.requests) == (2 if refused else 3)
+    assert clock.sleeps == ([0.5] if refused else [0.5, 1.0])
+
+
+@pytest.mark.os_agnostic
+def test_the_exchange_deadline_shrinks_to_what_the_budget_has_left(clock: FakeClock) -> None:
+    def token_after_nine_seconds(_request: Recorded) -> Reply:
+        clock.advance(9.0)
+        return _lwa_token(1)
+
+    with running_server(token_after_nine_seconds) as lwa, running_server([Silent()]) as sp:
+        catalog = _catalog(sp, lwa, clock, settings=_budgeted(10.0, request_timeout=30.0))
+        start = time.perf_counter()
+
+        # The token request used 9 of the 10 seconds: the exchange gets 1 second, not 30.
+        with pytest.raises(RequestTimeoutError, match="getCatalogItem got no complete answer within 1 seconds"):
+            catalog.get_catalog_item(asin="A", marketplace_ids=["X"])
+
+        elapsed = time.perf_counter() - start
+        assert DEADLINE <= elapsed < DEADLINE + DEADLINE_SLACK
+        assert len(sp.requests) == 1
+
+
+@pytest.mark.os_agnostic
+def test_a_token_request_gets_no_more_than_the_budget(clock: FakeClock) -> None:
+    with running_server([Silent()]) as lwa, running_server([]) as sp:
+        catalog = _catalog(sp, lwa, clock, settings=_budgeted(DEADLINE, lwa_timeout=30.0, request_timeout=30.0))
+        start = time.perf_counter()
+
+        with pytest.raises(RequestTimeoutError, match="lwa-token got no complete answer within 1 seconds"):
+            catalog.get_catalog_item(asin="A", marketplace_ids=["X"])
+
+        elapsed = time.perf_counter() - start
+        assert DEADLINE <= elapsed < DEADLINE + DEADLINE_SLACK
+        assert sp.requests == []
+
+
+@pytest.mark.os_agnostic
+def test_a_token_request_that_spends_the_budget_stops_the_call_before_it_is_sent(clock: FakeClock) -> None:
+    def token_after_the_budget(_request: Recorded) -> Reply:
+        clock.advance(10.0)
+        return _lwa_token(1)
+
+    with running_server(token_after_the_budget) as lwa, running_server([_ok()]) as sp:
+        with pytest.raises(CallTimeoutError, match="getCatalogItem stopped within its call budget of 10 seconds: the next exchange"):
+            _catalog(sp, lwa, clock, settings=_budgeted(10.0)).get_catalog_item(asin="A", marketplace_ids=["X"])
+
+        assert sp.requests == []
+
+
+@pytest.mark.os_agnostic
+def test_a_failed_token_request_is_not_retried_past_the_budget(clock: FakeClock) -> None:
+    with running_server([Reply(status=503), _lwa_token(1)]) as lwa, running_server([_ok()]) as sp:
+        with pytest.raises(CallTimeoutError, match=r"the 0\.5 second backoff before retry 1") as caught:
+            _catalog(sp, lwa, clock, settings=_budgeted(0.5)).get_catalog_item(asin="A", marketplace_ids=["X"])
+
+        assert sp.requests == []
+        assert len(lwa.requests) == 1
+    assert isinstance(caught.value.__cause__, ApiError)
+    assert clock.sleeps == []
+
+
+class _RecordingSender:
+    """An :class:`HttpSender` that answers 200 and does not read the call budget itself."""
+
+    def __init__(self) -> None:
+        self.sent: list[str] = []
+
+    def close(self) -> None:
+        """Nothing to release."""
+
+    def send(self, request: HttpRequest, *, operation: str) -> RawResponse:
+        self.sent.append(f"{request.method} {request.url} {operation}")
+        return RawResponse(status=200, headers={}, body=b"{}")
+
+
+class _SlowTokens:
+    """An :class:`AccessTokenSource` whose token request takes ``seconds`` of the fake clock."""
+
+    def __init__(self, clock: FakeClock, *, seconds: float) -> None:
+        self._clock = clock
+        self._seconds = seconds
+
+    def access_token(self) -> AccessToken:
+        self._clock.advance(self._seconds)
+        return AccessToken(value="Atza|slow", expires_at=self._clock.now() + timedelta(hours=1))
+
+    def invalidate(self) -> None:
+        """Nothing is cached."""
+
+    def close(self) -> None:
+        """Nothing to release."""
+
+
+@pytest.mark.os_agnostic
+@pytest.mark.parametrize(("token_seconds", "sent"), [(10.0, False), (9.5, True)], ids=["spent", "left"])
+def test_the_transport_checks_the_budget_before_sending_whatever_the_sender(clock: FakeClock, token_seconds: float, *, sent: bool) -> None:
+    sender = _RecordingSender()
+    target = TransportTarget(
+        endpoint="https://sp.example", identity=CallerIdentity(application="app", partner="SELLER1", region="EU"), user_agent="ua", call_timeout=10.0
+    )
+    transport = SpApiTransport(
+        target=target, sender=sender, tokens=TokenSources(access=_SlowTokens(clock, seconds=token_seconds)), limiter=RateLimiter(clock=clock), clock=clock
+    )
+    request = OperationRequest(spec=SPEC_POST, path="/things", body=b"{}")
+
+    if sent:
+        transport.call(request)
+    else:
+        with pytest.raises(CallTimeoutError, match="createThing stopped within its call budget of 10 seconds: the next exchange"):
+            transport.call(request)
+
+    assert sender.sent == (["POST https://sp.example/things createThing"] if sent else [])

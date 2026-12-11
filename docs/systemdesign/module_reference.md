@@ -70,6 +70,11 @@ domain
    anything else raises a typed error. An answer's `x-amzn-RateLimit-Limit` header moves the
    operation's bucket to the rate it states, never below `MIN_OBSERVED_RATE` (0.0056 per second,
    the lowest rate Amazon documents); a lower header is clamped and warned once per operation.
+4. The whole call, steps 2 and 3 with every retry included, runs under one `CallBudget` of
+   `[amazon.http] call_timeout` seconds (default 600): a limiter wait or a backoff that would reach
+   its end raises `CallTimeoutError` (a `RequestTimeoutError`) at once, without sleeping, and each
+   exchange, the Login with Amazon and Tokens API requests included, gets
+   `min(request_timeout, what is left)`. Each page of a pager is one call.
 
 **Dependencies:**
 * **Runtime:** httpx2 (HTTP), pydantic (models), lib_layered_config (settings), filelock (token
@@ -157,7 +162,12 @@ codes `EXIT_YES` (0), `EXIT_NO` (1), `EXIT_ERROR` (2). `main(argv, *, environmen
 ### `adapters`
 
 * `sp_api_transport` - `SpApiTransport` (`call`, `close`, context manager), `TokenSources`,
-  `TransportTarget`, `RetryPolicy`, `build_user_agent`.
+  `TransportTarget` (with `call_timeout`, default `DEFAULT_CALL_TIMEOUT`), `RetryPolicy`,
+  `build_user_agent`.
+* `call_budget` - `CallBudget` (`remaining`, `allow_wait`, `ensure_left`, `exchange_timeout`),
+  `call_budget(clock, *, operation, seconds)` (opens one for a `with` block, cut to an enclosing
+  call's remainder), `active_budget()`; held in a context variable, so the token requests behind the
+  ports and the Tokens API call through a second transport are bounded too.
 * `lwa` - `LwaTokenClient` (one token request), `LwaTokenProvider` (keeps the token, shares it
   through the cache, renews it `refresh_margin` seconds before expiry).
 * `restricted_tokens` - `RestrictedDataTokenProvider`, one cached token per method and path template.
@@ -197,7 +207,11 @@ description, overridden by a table from Amazon's rate-limit pages where they dis
 is silent (sp-api-facts.md section 4). The sandbox uses 5 requests per second, burst 15.
 
 **Retries:** equal-jitter backoff, `min(cap, base * 2**(n-1))` halved plus a random share of the
-other half. A timeout is never retried.
+other half. A timeout is never retried. A backoff or limiter wait that would reach the end of the
+call budget is refused before it starts (a wait ending exactly at the budget's end counts as
+reaching it); a backoff refused that way raises `CallTimeoutError` from the failure it would have
+retried. A lock another thread holds while it fetches a token is not timed; the waiting call checks
+its budget again before it sends.
 
 **Restricted Data Tokens:** asked for per method and path template (`/orders/v0/orders/{orderId}`),
 so one token serves every order; `getReportDocument` is sent with one only when

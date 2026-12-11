@@ -99,6 +99,9 @@ class HttpSettings(_Section):
             or a connection that failed before an answer arrived.
         backoff_base: First backoff step, in seconds.
         backoff_cap: Longest backoff step, in seconds.
+        call_timeout: What one call of a generated method may take in all, in seconds: rate-limiter
+            waits, token requests, every exchange, every retry and backoff. A wait that would
+            overrun it raises CallTimeoutError at once, and each exchange gets at most what is left.
     """
 
     request_timeout: float = Field(default=30.0, gt=0, le=2147483)
@@ -106,6 +109,7 @@ class HttpSettings(_Section):
     max_retries: int = Field(default=4, ge=0, le=_MAX_RETRIES_CEILING)
     backoff_base: float = Field(default=1.0, gt=0, le=3600)
     backoff_cap: float = Field(default=30.0, gt=0, le=3600)
+    call_timeout: float = Field(default=600.0, gt=0, le=2147483)
 
 
 class RestrictedDataSettings(_Section):

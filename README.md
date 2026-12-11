@@ -24,7 +24,7 @@ What it does:
   and shared between processes through a file cache; client-side rate limits per operation and
   selling partner; retries with backoff after a 429, and after a 5xx or a failed connection for an
   idempotent method (a failed token request, before the call is sent, for every method); a hard
-  deadline per exchange; typed errors.
+  deadline per exchange and one budget for the whole call; typed errors.
 - **Restricted Data Tokens without extra code.** An operation that returns buyer names or addresses is
   sent with a Restricted Data Token, requested from the Tokens API when needed and reused until
   shortly before it expires.
@@ -135,6 +135,7 @@ lwa_timeout = 15.0                   # hard deadline of one Login with Amazon ex
 max_retries = 4                      # after a 429; after a 5xx or a failed connection for GET, HEAD, OPTIONS, PUT, DELETE (and for any failed token request)
 backoff_base = 1.0
 backoff_cap = 30.0
+call_timeout = 600.0                 # one call in all: limiter waits, token requests, exchanges, retries, backoff
 
 [amazon.restricted_data]
 enabled = true
@@ -208,7 +209,9 @@ Token (the message names the setting that sends such calls without one), or when
 gives a lifetime that is not above zero or longer than one day; `ApiError` with Amazon's `errors`
 list for any other refusal, `ThrottledError` when the retries after a 429 ran out (of the SP-API or
 of Login with Amazon), `RequestTimeoutError` and
-`NetworkError` for the connection. Each generated method's docstring lists what it raises.
+`NetworkError` for the connection, and `CallTimeoutError` (a `RequestTimeoutError`) when the next
+rate-limiter wait, backoff or exchange would overrun `[amazon.http] call_timeout`; the failure it
+would have retried is its `__cause__`. Each generated method's docstring lists what it raises.
 Operations that take no selling partner authorization (notifications destinations, for example) take
 a grantless scope: `create_transport(settings, scope=GrantlessScope.NOTIFICATIONS)`.
 

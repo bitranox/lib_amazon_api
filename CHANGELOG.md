@@ -61,6 +61,13 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
   call is sent (a failed connection, a 5xx or 408, a Login with Amazon 429) is retried with the
   same backoff and budget for every method; a Login with Amazon 429 beyond that budget is a
   `ThrottledError`. `AuthenticationError.operation` names the refused operation.
+- A budget for the whole call: `[amazon.http] call_timeout` (seconds, above 0 and at most 2147483,
+  default 600) bounds one call of a generated method, its rate-limiter waits, Login with Amazon and
+  Tokens API requests, every exchange, retry and backoff included; each page of a pager is one call.
+  A wait that would reach the end of the budget raises `CallTimeoutError` (a `RequestTimeoutError`,
+  in `lib_amazon_api.domain.errors`) at once, without sleeping; a backoff cut that way raises it
+  from the failure it would have retried. Each exchange gets `min(request_timeout, what is left)`.
+  Feed and report document transfers are not counted.
 - Restricted Data Tokens: an operation that returns personal data is sent with a token from the
   Tokens API, asked for once per operation path and kept until shortly before it expires.
   `[amazon.restricted_data]` switches this off or names the data elements to ask for;

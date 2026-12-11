@@ -249,6 +249,7 @@ def _target(settings: AmazonSettings, *, scope: GrantlessScope | None, chosen: T
         user_agent=build_user_agent(library_version=__init__conf__.version, application=settings.application or None),
         retry=retry,
         sandbox=settings.sandbox,
+        call_timeout=http.call_timeout,
     )
 
 
