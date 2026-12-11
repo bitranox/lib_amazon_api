@@ -1,11 +1,14 @@
 """Every static sandbox answer of every model file decodes into its generated type and dumps back.
 
 Amazon's models carry ``x-amzn-api-sandbox`` examples on their responses. Each example's body is
-decoded with the type the generated package holds for that response and dumped again (JSON mode,
+decoded with the type the generator derives for that response (through the same schema converter,
+looked up by name in the generated ``models`` module) and dumped again (JSON mode,
 wire names, no ``None``); the dump must equal the example. Two differences are not counted: a
 JSON ``null`` the example spells out (the model drops it, like an absent key), and a date-time
 written in another form for the same instant (``.000Z`` against ``Z``). An answer the client
-returns None for (no schema, or a 204) must carry an empty example.
+returns None for (no schema, or a 204) must carry an empty example. Which type the generated
+client picks for which 2xx status is pinned by the generator's own tests (test_generator_constructs
+and test_generator_amazon_constructs), which drive generated clients through a recording transport.
 
 Response models are lenient: an example that leaves out a field its schema marks required
 decodes, and the field reads None. Only an example whose value cannot be read at all is refused.

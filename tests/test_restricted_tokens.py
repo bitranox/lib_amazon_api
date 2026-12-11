@@ -14,7 +14,7 @@ from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any, cast
 
 import pytest
-from sp_api_fakes import FakeClock, FakeServer, Recorded, Reply, running_server
+from sp_api_fakes import FakeClock, FakeServer, Recorded, Reply, local_overrides, make_settings, running_server
 
 from lib_amazon_api.adapters.rate_limiter import RateLimiter
 from lib_amazon_api.adapters.restricted_tokens import RestrictedDataTokenProvider
@@ -95,20 +95,8 @@ def clock() -> FakeClock:
 
 
 def _transport(sp: FakeServer, lwa: FakeServer, clock: FakeClock, *, scope: GrantlessScope | None = None, **changes: Any) -> SpApiTransport:
-    settings = AmazonSettings.model_validate(
-        {
-            "client_id": "amzn1.application-oa2-client.test",
-            "client_secret": "client-secret-for-tests",
-            "refresh_token": "Atzr|refresh-token-for-tests",
-            "region": "EU",
-            "seller_id": "SELLER1",
-            "token_cache": {"enabled": False, "refresh_margin": 60.0},
-            "http": {"request_timeout": 5.0, "lwa_timeout": 5.0, "max_retries": 0},
-        }
-        | changes
-    )
-    overrides = TransportOverrides(endpoint=sp.url, lwa_url=lwa.url + "/auth/o2/token", clock=clock, jitter=lambda: 0.0, limiter=RateLimiter(clock=clock))
-    return create_transport(settings, scope=scope, overrides=overrides)
+    settings = make_settings(**({"seller_id": "SELLER1", "token_cache": {"enabled": False, "refresh_margin": 60.0}} | changes))
+    return sp.owns(create_transport(settings, scope=scope, overrides=local_overrides(sp, lwa, clock, jitter=lambda: 0.0)))
 
 
 def _token_requests(sp: FakeServer) -> list[Recorded]:
@@ -319,27 +307,10 @@ def test_an_answer_without_a_token_is_an_authentication_error(lwa: FakeServer, c
 @pytest.mark.os_agnostic
 def test_in_the_sandbox_the_token_comes_from_production_and_the_call_goes_to_the_sandbox(lwa: FakeServer, clock: FakeClock) -> None:
     with running_server(SpApi()) as production, running_server(SpApi()) as sandbox:
-        settings = AmazonSettings.model_validate(
-            {
-                "client_id": "amzn1.application-oa2-client.test",
-                "client_secret": "client-secret-for-tests",
-                "refresh_token": "Atzr|refresh-token-for-tests",
-                "region": "EU",
-                "sandbox": True,
-                "token_cache": {"enabled": False},
-                "http": {"request_timeout": 5.0, "lwa_timeout": 5.0, "max_retries": 0},
-            }
-        )
-        overrides = TransportOverrides(
-            endpoint=sandbox.url,
-            production_endpoint=production.url,
-            lwa_url=lwa.url + "/auth/o2/token",
-            clock=clock,
-            jitter=lambda: 0.0,
-            limiter=RateLimiter(clock=clock, sandbox=True),
-        )
+        settings = make_settings(sandbox=True)
+        overrides = local_overrides(sandbox, lwa, clock, production_endpoint=production.url, jitter=lambda: 0.0, limiter=RateLimiter(clock=clock, sandbox=True))
 
-        OrdersV0Client(create_transport(settings, overrides=overrides)).get_order(order_id="TEST_CASE_200")
+        OrdersV0Client(sandbox.owns(create_transport(settings, overrides=overrides))).get_order(order_id="TEST_CASE_200")
 
         sent_to_production = [(request.path, request.headers["x-amz-access-token"]) for request in production.requests]
         sent_to_sandbox = [(request.path, request.headers["x-amz-access-token"]) for request in sandbox.requests]

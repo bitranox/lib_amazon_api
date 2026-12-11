@@ -20,13 +20,11 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 import pytest
-from sp_api_fakes import FakeClock, FakeServer, Recorded, Reply, running_server, unclosed_sockets
+from sp_api_fakes import FakeClock, FakeServer, Recorded, Reply, local_overrides, make_settings, running_server, unclosed_sockets
 
-from lib_amazon_api.adapters.rate_limiter import RateLimiter
 from lib_amazon_api.apis.feeds_2021_06_30 import FeedsClient
 from lib_amazon_api.apis.reports_2021_06_30 import ReportsClient
-from lib_amazon_api.composition import TransportOverrides, create_document_transfer, create_transport
-from lib_amazon_api.config import AmazonSettings
+from lib_amazon_api.composition import create_document_transfer, create_transport
 from lib_amazon_api.documents import FeedDocuments, ReportDocuments, gunzip_chunks
 from lib_amazon_api.domain import AmazonApiError, DocumentError
 
@@ -34,16 +32,7 @@ if TYPE_CHECKING:
     from collections.abc import Iterable, Iterator
 
 TAB_REPORT = b"sku\tasin\tquantity\n" + b"".join(f"SKU-{n}\tB000TEST{n:02d}\t{n}\n".encode() for n in range(2000))
-SETTINGS = AmazonSettings.model_validate(
-    {
-        "client_id": "amzn1.application-oa2-client.test",
-        "client_secret": "client-secret-for-tests",
-        "refresh_token": "Atzr|refresh-token-for-tests",
-        "region": "EU",
-        "token_cache": {"enabled": False},
-        "http": {"request_timeout": 5.0, "lwa_timeout": 5.0, "max_retries": 0},
-    }
-)
+SETTINGS = make_settings()
 
 
 class SpApi:
@@ -75,18 +64,16 @@ def storage() -> Iterator[FakeServer]:
 
 
 def _clients(sp: FakeServer) -> tuple[FeedsClient, ReportsClient]:
-    clock = FakeClock()
-    overrides = TransportOverrides(endpoint=sp.url, lwa_url=sp.url + "/auth/o2/token", clock=clock, limiter=RateLimiter(clock=clock))
-    transport = create_transport(SETTINGS, overrides=overrides)
+    transport = sp.owns(create_transport(SETTINGS, overrides=local_overrides(sp, sp, FakeClock())))
     return FeedsClient(transport), ReportsClient(transport)
 
 
 def _reports(sp: FakeServer) -> ReportDocuments:
-    return ReportDocuments(reports=_clients(sp)[1], transfer=create_document_transfer(SETTINGS))
+    return ReportDocuments(reports=_clients(sp)[1], transfer=sp.owns(create_document_transfer(SETTINGS)))
 
 
 def _feeds(sp: FakeServer) -> FeedDocuments:
-    return FeedDocuments(feeds=_clients(sp)[0], transfer=create_document_transfer(SETTINGS))
+    return FeedDocuments(feeds=_clients(sp)[0], transfer=sp.owns(create_document_transfer(SETTINGS)))
 
 
 def _uploads(storage: FakeServer) -> list[Recorded]:
@@ -296,11 +283,13 @@ def test_a_feed_upload_url_to_another_host_in_clear_text_is_refused_before_conne
 def test_closing_the_document_transfer_releases_its_connections(storage: FakeServer) -> None:
     def use() -> None:
         clock = FakeClock()
-        with running_server(SpApi(storage.url)) as sp:
-            overrides = TransportOverrides(endpoint=sp.url, lwa_url=sp.url + "/auth/o2/token", clock=clock, limiter=RateLimiter(clock=clock))
-            with create_transport(SETTINGS, overrides=overrides) as transport, create_document_transfer(SETTINGS) as transfer:
-                content = b"".join(ReportDocuments(reports=ReportsClient(transport), transfer=transfer).chunks("amzn1.spdoc.1.4.eu.DOC"))
-                assert content == TAB_REPORT
+        with (
+            running_server(SpApi(storage.url)) as sp,
+            create_transport(SETTINGS, overrides=local_overrides(sp, sp, clock)) as transport,
+            create_document_transfer(SETTINGS) as transfer,
+        ):
+            content = b"".join(ReportDocuments(reports=ReportsClient(transport), transfer=transfer).chunks("amzn1.spdoc.1.4.eu.DOC"))
+            assert content == TAB_REPORT
 
     assert unclosed_sockets(use) == []
 

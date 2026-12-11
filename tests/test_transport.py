@@ -14,7 +14,22 @@ import urllib.parse
 from typing import TYPE_CHECKING, Any
 
 import pytest
-from sp_api_fakes import FakeClock, FakeServer, Hangup, Recorded, Reply, Silent, Trickle, running_server, unclosed_sockets
+from sp_api_fakes import (
+    TEST_CLIENT_ID,
+    TEST_CLIENT_SECRET,
+    TEST_REFRESH_TOKEN,
+    FakeClock,
+    FakeServer,
+    Hangup,
+    Recorded,
+    Reply,
+    Silent,
+    Trickle,
+    local_overrides,
+    make_settings,
+    running_server,
+    unclosed_sockets,
+)
 
 from lib_amazon_api.adapters.rate_limiter import CallerIdentity, RateLimiter
 from lib_amazon_api.apis._runtime import UnexpectedResponseError
@@ -40,8 +55,8 @@ if TYPE_CHECKING:
 
     from lib_amazon_api.adapters.sp_api_transport import SpApiTransport
 
-CLIENT_SECRET = "client-secret-for-tests"
-REFRESH_TOKEN = "Atzr|refresh-token-for-tests"
+CLIENT_SECRET = TEST_CLIENT_SECRET
+REFRESH_TOKEN = TEST_REFRESH_TOKEN
 ITEM = {"asin": "B000TEST01"}
 DEADLINE = 1.0
 # Thread start-up and a loaded CI host add a little to every measured wait.
@@ -80,29 +95,15 @@ def clock() -> FakeClock:
 
 
 def _settings(**changes: Any) -> AmazonSettings:
-    base: dict[str, Any] = {
-        "client_id": "amzn1.application-oa2-client.test",
-        "client_secret": CLIENT_SECRET,
-        "refresh_token": REFRESH_TOKEN,
-        "region": "EU",
-        "seller_id": "SELLER1",
-        "token_cache": {"enabled": False},
-        "http": {"request_timeout": DEADLINE, "lwa_timeout": DEADLINE, "max_retries": 2, "backoff_base": 1.0, "backoff_cap": 8.0},
-    }
-    return AmazonSettings.model_validate(base | changes)
+    http = {"request_timeout": DEADLINE, "lwa_timeout": DEADLINE, "max_retries": 2, "backoff_base": 1.0, "backoff_cap": 8.0}
+    return make_settings(**({"seller_id": "SELLER1", "http": http} | changes))
 
 
 def _transport(
     sp: FakeServer, lwa: FakeServer, clock: FakeClock, *, settings: AmazonSettings | None = None, scope: GrantlessScope | None = None
 ) -> SpApiTransport:
-    overrides = TransportOverrides(
-        endpoint=sp.url,
-        lwa_url=lwa.url + "/auth/o2/token",
-        clock=clock,
-        jitter=lambda: 0.0,
-        limiter=RateLimiter(clock=clock),
-    )
-    return create_transport(settings or _settings(), scope=scope, overrides=overrides)
+    overrides = local_overrides(sp, lwa, clock, jitter=lambda: 0.0)
+    return sp.owns(create_transport(settings or _settings(), scope=scope, overrides=overrides))
 
 
 def _catalog(sp: FakeServer, lwa: FakeServer, clock: FakeClock, **kwargs: Any) -> CatalogItems20220401Client:
@@ -150,7 +151,7 @@ def test_the_refresh_token_grant_is_posted_form_encoded(lwa: FakeServer, clock: 
     assert _form(request) == {
         "grant_type": "refresh_token",
         "refresh_token": REFRESH_TOKEN,
-        "client_id": "amzn1.application-oa2-client.test",
+        "client_id": TEST_CLIENT_ID,
         "client_secret": CLIENT_SECRET,
     }
 
@@ -531,7 +532,7 @@ def test_a_refused_connection_is_a_network_error(lwa: FakeServer, clock: FakeClo
     settings = _settings(http={"request_timeout": 10.0, "max_retries": 0})
 
     with pytest.raises(NetworkError, match="getCatalogItem failed before an answer arrived"):
-        CatalogItems20220401Client(create_transport(settings, overrides=overrides)).get_catalog_item(asin="A", marketplace_ids=["X"])
+        CatalogItems20220401Client(lwa.owns(create_transport(settings, overrides=overrides))).get_catalog_item(asin="A", marketplace_ids=["X"])
 
 
 @pytest.mark.os_agnostic

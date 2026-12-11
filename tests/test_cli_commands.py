@@ -15,18 +15,17 @@ from typing import TYPE_CHECKING, Any
 
 import pytest
 from generator_harness import RecordingTransport
-from sp_api_fakes import FakeClock, FakeServer, Recorded, Reply, running_server
+from sp_api_fakes import FakeClock, FakeServer, Recorded, Reply, local_overrides, make_settings, running_server
 
-from lib_amazon_api.adapters.rate_limiter import RateLimiter
 from lib_amazon_api.cli import EXIT_ERROR, EXIT_NO, EXIT_YES, CliEnvironment, main
 from lib_amazon_api.commands import CommandError, CommandParam, api_names, call_operation
-from lib_amazon_api.composition import TransportOverrides, create_transport
-from lib_amazon_api.config import AmazonSettings
+from lib_amazon_api.composition import create_transport
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
 
     from lib_amazon_api.adapters.sp_api_transport import SpApiTransport
+    from lib_amazon_api.config import AmazonSettings
 
 PARTICIPATIONS = {
     "payload": [
@@ -80,24 +79,10 @@ def sp(answers: Answers) -> Iterator[FakeServer]:
 
 
 def _environment(sp: FakeServer, **changes: Any) -> CliEnvironment:
-    settings = AmazonSettings.model_validate(
-        {
-            "client_id": "amzn1.application-oa2-client.test",
-            "client_secret": "client-secret-for-tests",
-            "refresh_token": "Atzr|refresh-token-for-tests",
-            "region": "EU",
-            "seller_id": "SELLER1",
-            "marketplace_ids": ["DE"],
-            "token_cache": {"enabled": False},
-            "http": {"request_timeout": 5.0, "lwa_timeout": 5.0, "max_retries": 0},
-        }
-        | changes
-    )
+    settings = make_settings(**({"seller_id": "SELLER1", "marketplace_ids": ["DE"]} | changes))
 
     def transports(chosen: AmazonSettings) -> SpApiTransport:
-        clock = FakeClock()
-        overrides = TransportOverrides(endpoint=sp.url, lwa_url=sp.url + "/auth/o2/token", clock=clock, limiter=RateLimiter(clock=clock))
-        return create_transport(chosen, overrides=overrides)
+        return create_transport(chosen, overrides=local_overrides(sp, sp, FakeClock()))
 
     supply: Callable[[], AmazonSettings] = lambda: settings  # noqa: E731 - the environment takes a callable
     return CliEnvironment(settings=supply, transports=transports)

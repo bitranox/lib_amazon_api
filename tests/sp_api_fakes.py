@@ -17,12 +17,19 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from typing import TYPE_CHECKING, ClassVar
+from typing import TYPE_CHECKING, Any, ClassVar, Protocol, TypeVar
+
+from lib_amazon_api.adapters.rate_limiter import RateLimiter
+from lib_amazon_api.composition import TransportOverrides
+from lib_amazon_api.config import AmazonSettings
 
 if TYPE_CHECKING:
     from collections.abc import Generator
 
 __all__ = [
+    "TEST_CLIENT_ID",
+    "TEST_CLIENT_SECRET",
+    "TEST_REFRESH_TOKEN",
     "FakeClock",
     "FakeServer",
     "Hangup",
@@ -30,9 +37,22 @@ __all__ = [
     "Reply",
     "Silent",
     "Trickle",
+    "local_overrides",
+    "make_settings",
     "running_server",
     "unclosed_sockets",
 ]
+
+TEST_CLIENT_ID = "amzn1.application-oa2-client.test"
+TEST_CLIENT_SECRET = "client-secret-for-tests"
+TEST_REFRESH_TOKEN = "Atzr|refresh-token-for-tests"
+
+
+class _Closeable(Protocol):
+    def close(self) -> None: ...
+
+
+_C = TypeVar("_C", bound=_Closeable)
 
 
 @dataclass(frozen=True)
@@ -84,6 +104,7 @@ class FakeServer:
         self._script: list[Behaviour] | Callable[[Recorded], Behaviour] = script if callable(script) else list(script)
         self.requests: list[Recorded] = []
         self.stopping = threading.Event()
+        self._owned: list[_Closeable] = []
         self._lock = threading.Lock()
         handler = _handler_for(self)
         self._server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
@@ -110,8 +131,15 @@ class FakeServer:
         """Serve in a background thread."""
         self._thread.start()
 
+    def owns(self, closeable: _C) -> _C:
+        """Close ``closeable`` (a transport talking to this server) when the server stops; return it."""
+        self._owned.append(closeable)
+        return closeable
+
     def stop(self) -> None:
-        """Stop serving and release every handler that is still waiting."""
+        """Close what it owns, stop serving and release every handler that is still waiting."""
+        for closeable in reversed(self._owned):
+            closeable.close()
         self.stopping.set()
         self._server.shutdown()
         self._server.server_close()
@@ -213,6 +241,42 @@ class FakeClock:
     def advance(self, seconds: float) -> None:
         """Move the clock without recording a sleep."""
         self.elapsed += seconds
+
+
+def make_settings(**changes: Any) -> AmazonSettings:
+    """Return valid settings for the EU region with no token cache and no retries, plus ``changes``.
+
+    Args:
+        **changes: Top-level settings that replace the defaults (a section is replaced whole).
+
+    Returns:
+        The validated settings.
+    """
+    base: dict[str, Any] = {
+        "client_id": TEST_CLIENT_ID,
+        "client_secret": TEST_CLIENT_SECRET,
+        "refresh_token": TEST_REFRESH_TOKEN,
+        "region": "EU",
+        "token_cache": {"enabled": False},
+        "http": {"request_timeout": 5.0, "lwa_timeout": 5.0, "max_retries": 0},
+    }
+    return AmazonSettings.model_validate(base | changes)
+
+
+def local_overrides(sp: FakeServer, lwa: FakeServer, clock: FakeClock, **changes: Any) -> TransportOverrides:
+    """Return overrides that send calls to ``sp`` and token requests to ``lwa``, timed by ``clock``.
+
+    Args:
+        sp: The server standing in for the SP-API endpoint.
+        lwa: The server standing in for Login with Amazon (may be ``sp`` itself).
+        clock: The fake clock the transport and its rate limiter read.
+        **changes: Further override fields (``jitter``, ``limiter``, ``production_endpoint``).
+
+    Returns:
+        The overrides.
+    """
+    fields: dict[str, Any] = {"endpoint": sp.url, "lwa_url": lwa.url + "/auth/o2/token", "clock": clock, "limiter": RateLimiter(clock=clock)}
+    return TransportOverrides(**(fields | changes))
 
 
 def unclosed_sockets(use: Callable[[], None]) -> list[str]:

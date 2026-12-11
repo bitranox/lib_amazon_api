@@ -11,7 +11,6 @@ fixture is generated, imported and exercised like the real packages.
 
 from __future__ import annotations
 
-import copy
 import datetime as dt
 import json
 import re
@@ -21,7 +20,7 @@ from typing import TYPE_CHECKING, Any
 
 import pytest
 from generate import UnhandledConstructError, generate_file
-from generator_harness import RecordingTransport, answer, imported_package, write_fixture
+from generator_harness import RecordingTransport, answer, imported_package, models_of, variant, write_fixture
 from pydantic import ValidationError
 
 if TYPE_CHECKING:
@@ -186,10 +185,6 @@ def generated(tmp_path_factory: pytest.TempPathFactory) -> Iterator[ModuleType]:
         yield package
 
 
-def _models(generated: ModuleType) -> Any:
-    return sys.modules[f"{generated.__name__}.models"]
-
-
 def _client(generated: ModuleType, transport: RecordingTransport) -> Any:
     return generated.QuirksApiClient(transport)
 
@@ -231,7 +226,7 @@ def test_a_greedy_path_refuses_segments_that_change_the_resource(generated: Modu
 @pytest.mark.os_agnostic
 @pytest.mark.parametrize(("status", "body", "kind"), [(200, {"orderId": "o1"}, "CreatedOrder"), (202, {"orderId": "o1", "status": "PENDING"}, "AcceptedOrder")])
 def test_several_2xx_answers_decode_by_status(generated: ModuleType, status: int, body: dict[str, Any], kind: str) -> None:
-    models = _models(generated)
+    models = models_of(generated)
     transport = RecordingTransport([answer(status, body)])
 
     result = _client(generated, transport).create_order(body=models.CreateOrderRequest(sku="s"))
@@ -259,7 +254,7 @@ def test_the_operation_s_parameter_type_replaces_the_path_item_s(generated: Modu
 
 @pytest.mark.os_agnostic
 def test_a_byte_string_stays_text_and_an_enum_without_a_type_is_a_string_enum(generated: ModuleType) -> None:
-    models = _models(generated)
+    models = models_of(generated)
 
     blob = models.Blob.model_validate({"content": "AAEC", "kind": "TAR"})
 
@@ -281,7 +276,7 @@ def test_a_2xx_answer_without_a_schema_returns_none_beside_one_with_a_body(gener
     client = _client(generated, transport)
 
     assert client.get_topics() is None
-    assert client.get_topics().state is _models(generated).TopicsStateInline.OPEN
+    assert client.get_topics().state is models_of(generated).TopicsStateInline.OPEN
 
 
 @pytest.mark.os_agnostic
@@ -330,7 +325,7 @@ def test_sandbox_only_on_the_path_item_marks_its_operations(generated: ModuleTyp
 
 @pytest.mark.os_agnostic
 def test_misspelt_date_time_and_integer_formatted_numbers_get_their_type(generated: ModuleType) -> None:
-    order = _models(generated).CreatedOrder.model_validate({"orderId": "o", "placedAt": "2024-02-01T10:00:00Z", "weight": 1.5})
+    order = models_of(generated).CreatedOrder.model_validate({"orderId": "o", "placedAt": "2024-02-01T10:00:00Z", "weight": 1.5})
 
     assert order.placed_at == dt.datetime(2024, 2, 1, 10, tzinfo=dt.UTC)
     assert order.weight == 1.5
@@ -338,7 +333,7 @@ def test_misspelt_date_time_and_integer_formatted_numbers_get_their_type(generat
 
 @pytest.mark.os_agnostic
 def test_an_inline_class_never_takes_the_name_of_a_definition(generated: ModuleType) -> None:
-    models = _models(generated)
+    models = models_of(generated)
 
     topics = models.Topics.model_validate({"state": "CLOSED", "overallState": "GOOD"})
 
@@ -348,7 +343,7 @@ def test_an_inline_class_never_takes_the_name_of_a_definition(generated: ModuleT
 
 @pytest.mark.os_agnostic
 def test_names_the_module_cannot_use_as_they_are_get_a_suffix(generated: ModuleType) -> None:
-    models = _models(generated)
+    models = models_of(generated)
 
     assert [member.name for member in models.Grade] == ["I_", "O_", "A"]
     assert models.WarningModel.model_validate({"text": "t"}).text == "t"
@@ -357,13 +352,13 @@ def test_names_the_module_cannot_use_as_they_are_get_a_suffix(generated: ModuleT
 
 @pytest.mark.os_agnostic
 def test_a_description_ending_in_a_quote_stays_whole(generated: ModuleType) -> None:
-    assert _models(generated).WarningModel.model_fields["text"].description == 'Shown as "advice"'
+    assert models_of(generated).WarningModel.model_fields["text"].description == 'Shown as "advice"'
 
 
 @pytest.mark.os_agnostic
 @pytest.mark.parametrize("store", ["AMAZON_HAUL", "Store 1"])
 def test_an_all_of_typing_one_property_as_text_and_as_enum_takes_any_text(generated: ModuleType, store: str) -> None:
-    context = _models(generated).Context.model_validate({"contextType": "x", "storeName": store})
+    context = models_of(generated).Context.model_validate({"contextType": "x", "storeName": store})
 
     assert context.store_name == store
     assert type(context.store_name) is str
@@ -372,13 +367,13 @@ def test_an_all_of_typing_one_property_as_text_and_as_enum_takes_any_text(genera
 @pytest.mark.os_agnostic
 def test_a_request_body_model_is_still_strict(generated: ModuleType) -> None:
     with pytest.raises(ValidationError, match=r"colour\n  Extra inputs are not permitted"):
-        _models(generated).CreateOrderRequest(sku="s", colour="red")
+        models_of(generated).CreateOrderRequest(sku="s", colour="red")
 
 
 @pytest.mark.os_agnostic
 def test_a_model_requests_and_answers_share_still_decodes_an_answer_without_its_required_fields(generated: ModuleType) -> None:
     transport = RecordingTransport([answer(200, {"city": "Berlin"})])
-    models = _models(generated)
+    models = models_of(generated)
 
     stored = _client(generated, transport).set_address(body=models.SetAddressRequest(address=models.Address(name="A", address_line1="Street 1")))
 
@@ -388,7 +383,7 @@ def test_a_model_requests_and_answers_share_still_decodes_an_answer_without_its_
 @pytest.mark.os_agnostic
 def test_a_shared_model_in_a_request_body_must_carry_its_required_fields(generated: ModuleType) -> None:
     transport = RecordingTransport([answer(200, {})])
-    models = _models(generated)
+    models = models_of(generated)
     body = models.SetAddressRequest(address=models.Address(name="A", city="Berlin"))
 
     with pytest.raises(TypeError, match=r"^Address\.address_line1 is required in a request body$"):
@@ -400,7 +395,7 @@ def test_a_shared_model_in_a_request_body_must_carry_its_required_fields(generat
 @pytest.mark.os_agnostic
 def test_a_shared_model_in_a_list_body_is_checked_item_by_item(generated: ModuleType) -> None:
     transport = RecordingTransport([answer(204)])
-    models = _models(generated)
+    models = models_of(generated)
     complete = models.Address(name="A", address_line1="Street 1")
 
     with pytest.raises(TypeError, match=r"^Address\.name is required in a request body$"):
@@ -412,7 +407,7 @@ def test_a_shared_model_in_a_list_body_is_checked_item_by_item(generated: Module
 @pytest.mark.os_agnostic
 def test_a_model_requests_and_answers_share_decodes_an_answer_with_unknown_fields_and_enum_values(generated: ModuleType) -> None:
     transport = RecordingTransport([answer(200, {"city": "Berlin", "colour": "red", "kind": "SHED", "usedAs": ["HOME", "SHED"]})])
-    models = _models(generated)
+    models = models_of(generated)
 
     stored = _client(generated, transport).set_address(body=models.SetAddressRequest(address=models.Address(name="A", address_line1="Street 1")))
 
@@ -422,7 +417,7 @@ def test_a_model_requests_and_answers_share_decodes_an_answer_with_unknown_field
 @pytest.mark.os_agnostic
 def test_a_shared_model_in_a_request_body_refuses_an_unknown_field(generated: ModuleType) -> None:
     transport = RecordingTransport([answer(200, {})])
-    models = _models(generated)
+    models = models_of(generated)
     body = models.SetAddressRequest(address=models.Address(name="A", address_line1="Street 1", colour="red"))
 
     with pytest.raises(TypeError, match=r"^Address\.colour is an unknown field in a request body$"):
@@ -434,7 +429,7 @@ def test_a_shared_model_in_a_request_body_refuses_an_unknown_field(generated: Mo
 @pytest.mark.os_agnostic
 def test_a_shared_model_in_a_list_body_refuses_an_unknown_field_item_by_item(generated: ModuleType) -> None:
     transport = RecordingTransport([answer(204)])
-    models = _models(generated)
+    models = models_of(generated)
     complete = models.Address(name="A", address_line1="Street 1")
 
     with pytest.raises(TypeError, match=r"^Address\.colour is an unknown field in a request body$"):
@@ -451,7 +446,7 @@ def test_a_shared_model_in_a_list_body_refuses_an_unknown_field_item_by_item(gen
 )
 def test_a_shared_model_in_a_request_body_refuses_a_value_its_enum_does_not_hold(generated: ModuleType, fields: dict[str, object], field: str) -> None:
     transport = RecordingTransport([answer(200, {})])
-    models = _models(generated)
+    models = models_of(generated)
     body = models.SetAddressRequest(address=models.Address(name="A", address_line1="Street 1", **fields))
 
     with pytest.raises(TypeError, match=rf"^Address\.{field}: 'SHED' is not a value of AddressKind in a request body$"):
@@ -463,7 +458,7 @@ def test_a_shared_model_in_a_request_body_refuses_a_value_its_enum_does_not_hold
 @pytest.mark.os_agnostic
 def test_a_shared_model_in_a_list_body_refuses_an_unknown_enum_value_item_by_item(generated: ModuleType) -> None:
     transport = RecordingTransport([answer(204)])
-    models = _models(generated)
+    models = models_of(generated)
     complete = models.Address(name="A", address_line1="Street 1", kind="HOME")
 
     with pytest.raises(TypeError, match=r"^Address\.kind: 'SHED' is not a value of AddressKind in a request body$"):
@@ -475,7 +470,7 @@ def test_a_shared_model_in_a_list_body_refuses_an_unknown_enum_value_item_by_ite
 @pytest.mark.os_agnostic
 def test_a_shared_model_in_a_request_body_sends_known_enum_values_and_the_extra_fields_its_model_allows(generated: ModuleType) -> None:
     transport = RecordingTransport([answer(200, {})])
-    models = _models(generated)
+    models = models_of(generated)
     address = models.Address(name="A", address_line1="Street 1", kind="HOME", used_as=[models.AddressKind.WORK], note=models.Note(text="t", colour="red"))
 
     _client(generated, transport).set_address(body=models.SetAddressRequest(address=address))
@@ -521,12 +516,7 @@ def test_a_method_docstring_names_exactly_what_it_raises(generated: ModuleType, 
 
 
 def _variant(path: list[str | int], value: object) -> dict[str, Any]:
-    document = copy.deepcopy(FIXTURE)
-    node: Any = document
-    for key in path[:-1]:
-        node = node[key]
-    node[path[-1]] = value
-    return document
+    return variant(FIXTURE, path, value)
 
 
 _ORDER = ["definitions", "CreatedOrder", "properties"]

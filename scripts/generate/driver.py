@@ -24,7 +24,7 @@ import tempfile
 from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Protocol
 
 from .jsonutil import JsonMap, UnhandledConstructError, as_map, get_map, get_str
 from .naming import api_name, client_class_name, package_name
@@ -44,6 +44,8 @@ __all__ = [
     "REMOVED_STUBS",
     "GeneratedPackage",
     "GenerationReport",
+    "ProjectRuff",
+    "RuffRunner",
     "build_file",
     "format_sources",
     "generate_file",
@@ -205,12 +207,45 @@ class GeneratedPackage:
     report: GenerationReport
 
 
+class RuffRunner(Protocol):
+    """Runs ruff over a scratch tree laid out like the project (the seam :func:`format_sources` takes)."""
+
+    def check(self, tree: Path) -> subprocess.CompletedProcess[bytes]:
+        """Sort the imports and ``__all__`` of every module under ``tree``, in place."""
+        ...
+
+    def format(self, tree: Path) -> subprocess.CompletedProcess[bytes]:
+        """Format every module under ``tree``, in place."""
+        ...
+
+
+class ProjectRuff:
+    """The ruff the project runs: this interpreter's, with the project's settings.
+
+    The argument lists are literal on purpose: the tree is the working directory, so no path
+    travels on the command line.
+    """
+
+    def check(self, tree: Path) -> subprocess.CompletedProcess[bytes]:
+        """Sort the imports and ``__all__`` of every module under ``tree``, in place."""
+        return subprocess.run(
+            [sys.executable, "-m", "ruff", "check", "--select", "I,RUF022", "--fix", "--exit-zero", "--quiet", "."],
+            capture_output=True,
+            cwd=tree,
+            check=False,
+        )
+
+    def format(self, tree: Path) -> subprocess.CompletedProcess[bytes]:
+        """Format every module under ``tree``, in place."""
+        return subprocess.run([sys.executable, "-m", "ruff", "format", "--quiet", "."], capture_output=True, cwd=tree, check=False)
+
+
 def _check_ruff(done: subprocess.CompletedProcess[bytes], *, what: str) -> None:
     if done.returncode != 0:
         raise RuntimeError(f"ruff {what} failed: {done.stderr.decode('utf-8', 'replace')}")
 
 
-def format_sources(sources: Mapping[str, str]) -> dict[str, str]:
+def format_sources(sources: Mapping[str, str], *, ruff: RuffRunner | None = None) -> dict[str, str]:
     """Return every source with its imports sorted and formatted by the project's ruff settings.
 
     The sources are written into a temporary copy of the project's layout: the project's
@@ -218,11 +253,11 @@ def format_sources(sources: Mapping[str, str]) -> dict[str, str]:
     ``src/lib_amazon_api/apis`` (with the two ``__init__.py`` files that make that path a
     package). ruff then runs once to sort the imports and once to format, over that whole tree,
     so it reads the project's settings and sorts ``lib_amazon_api`` as the file's own,
-    first-party package, exactly as it would in the project itself. The argument lists are
-    literal on purpose: the tree is the working directory, so no path travels on the command line.
+    first-party package, exactly as it would in the project itself.
 
     Args:
         sources: A relative POSIX path (``<package>/<module>.py``) to Python source.
+        ruff: Runs ruff; :class:`ProjectRuff` when None.
 
     Returns:
         The same keys, the formatted sources.
@@ -241,15 +276,9 @@ def format_sources(sources: Mapping[str, str]) -> dict[str, str]:
             path = apis / key
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text, encoding="utf-8", newline="\n")
-        checked = subprocess.run(
-            [sys.executable, "-m", "ruff", "check", "--select", "I,RUF022", "--fix", "--exit-zero", "--quiet", "."],
-            capture_output=True,
-            cwd=tree,
-            check=False,
-        )
-        _check_ruff(checked, what="check")
-        formatted = subprocess.run([sys.executable, "-m", "ruff", "format", "--quiet", "."], capture_output=True, cwd=tree, check=False)
-        _check_ruff(formatted, what="format")
+        runner = ProjectRuff() if ruff is None else ruff
+        _check_ruff(runner.check(tree), what="check")
+        _check_ruff(runner.format(tree), what="format")
         return {key: (apis / key).read_text(encoding="utf-8") for key in sources}
 
 
@@ -352,10 +381,10 @@ def build_file(spec_models: Path, relative: str, *, commit: str) -> GeneratedPac
     return GeneratedPackage(package=package, modules=modules, report=_report(relative, package, converter, result, document))
 
 
-def _formatted(packages: list[GeneratedPackage]) -> list[GeneratedPackage]:
+def _formatted(packages: list[GeneratedPackage], *, ruff: RuffRunner | None = None) -> list[GeneratedPackage]:
     """Return the packages with every module formatted, all in one batch."""
     batch = {f"{package.package}/{name}": text for package in packages for name, text in package.modules.items()}
-    done = format_sources(batch)
+    done = format_sources(batch, ruff=ruff)
     return [
         GeneratedPackage(package=package.package, modules={name: done[f"{package.package}/{name}"] for name in package.modules}, report=package.report)
         for package in packages
@@ -401,11 +430,12 @@ def _apply(package: GeneratedPackage, target: Path, *, check: bool) -> list[str]
     return drifted
 
 
-def main(argv: list[str] | None = None) -> int:
+def main(argv: list[str] | None = None, *, ruff: RuffRunner | None = None) -> int:
     """Generate (or check) the client packages.
 
     Args:
         argv: Arguments without the program name; ``sys.argv[1:]`` when None.
+        ruff: Runs ruff over the whole batch; :class:`ProjectRuff` when None.
 
     Returns:
         0 when everything was written (or, with ``--check``, nothing drifted); 1 when ``--check``
@@ -428,7 +458,7 @@ def main(argv: list[str] | None = None) -> int:
         totals["methods"] += package.report.methods
         totals["default rate"] += len(package.report.default_rate)
         built.append(package)
-    drifted = [path for package in _formatted(built) for path in _apply(package, target, check=args.check)]
+    drifted = [path for package in _formatted(built, ruff=ruff) for path in _apply(package, target, check=args.check)]
     if not args.files:
         sys.stdout.write("".join(f"skipped (API removed): {stub}\n" for stub in REMOVED_STUBS))
     sys.stdout.write("total: " + ", ".join(f"{value} {name}" for name, value in totals.items()) + "\n")

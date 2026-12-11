@@ -175,6 +175,7 @@ markers = [
   "local_only: test only runs in local development environments (skipped in CI)",
   "integration: tests requiring external resources (SMTP, databases, APIs); run via 'make testintegration'",
 ]
+filterwarnings = ["error::ResourceWarning", "error::pytest.PytestUnraisableExceptionWarning"] # an unclosed socket or file (a transport a test never closed) fails the run
 
 [tool.coverage.run]
 branch = true

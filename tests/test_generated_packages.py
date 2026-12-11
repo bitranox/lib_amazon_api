@@ -12,6 +12,7 @@ from pathlib import Path
 
 import pytest
 from generate import GENERATED_FILES, main
+from generate.driver import ProjectRuff
 
 from lib_amazon_api.apis._runtime import ResponseModel
 from lib_amazon_api.apis.data_kiosk_2023_11_15.models import CreateQuerySpecification
@@ -77,31 +78,35 @@ def test_every_enum_field_table_maps_fields_of_its_model_to_enum_classes_and_is_
 _SOURCE_LINE = "# Read from spec/models/"
 
 
+class _CountingRuff:
+    """The project's ruff, recording each run and how many modules its tree held."""
+
+    def __init__(self) -> None:
+        self.runs: list[tuple[str, int]] = []
+        self._ruff = ProjectRuff()
+
+    def check(self, tree: Path) -> subprocess.CompletedProcess[bytes]:
+        self.runs.append(("check", len(list(tree.rglob("*.py")))))
+        return self._ruff.check(tree)
+
+    def format(self, tree: Path) -> subprocess.CompletedProcess[bytes]:
+        self.runs.append(("format", len(list(tree.rglob("*.py")))))
+        return self._ruff.format(tree)
+
+
 @pytest.mark.os_agnostic
-def test_regenerating_every_model_file_changes_nothing_on_disk(capsys: pytest.CaptureFixture[str]) -> None:
-    rc = main(["--check"])
+def test_regenerating_every_model_file_changes_nothing_on_disk_and_formats_in_two_ruff_runs(capsys: pytest.CaptureFixture[str]) -> None:
+    """Two ruff processes for all 219 modules; one pair per module (438) slowed every test running beside this one."""
+    ruff = _CountingRuff()
+
+    rc = main(["--check"], ruff=ruff)
 
     out = capsys.readouterr().out
     assert [line for line in out.splitlines() if line.startswith("drifted:")] == []
     assert rc == 0
     assert "total: 394 operations, 394 methods, 41 default rate" in out
-
-
-@pytest.mark.os_agnostic
-def test_the_whole_set_is_formatted_by_two_ruff_runs(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
-    """Two ruff processes for all 219 modules; one pair per module (438) slowed every test running beside this one."""
-    started: list[list[str]] = []
-    real_run = subprocess.run
-
-    def counting_run(args: list[str], *, capture_output: bool, cwd: Path, check: bool) -> subprocess.CompletedProcess[bytes]:
-        started.append(args)
-        return real_run(args, capture_output=capture_output, cwd=cwd, check=check)
-
-    monkeypatch.setattr(subprocess, "run", counting_run)
-
-    assert main(["--check"]) == 0
-    capsys.readouterr()
-    assert [args[3] for args in started] == ["check", "format"]
+    # 73 packages of three modules each, plus the two __init__.py files of the scratch layout.
+    assert ruff.runs == [("check", 221), ("format", 221)]
 
 
 @pytest.mark.os_agnostic

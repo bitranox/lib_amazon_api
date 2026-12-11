@@ -79,7 +79,7 @@ def catalog() -> Iterator[tuple[CatalogItems20220401Client, FakeServer]]:
     )
     with running_server(lambda _request: token) as lwa, running_server(_answer) as sp:
         overrides = TransportOverrides(endpoint=sp.url, lwa_url=lwa.url, clock=clock, jitter=lambda: 0.0, limiter=RateLimiter(clock=clock, sandbox=True))
-        yield CatalogItems20220401Client(create_transport(settings, overrides=overrides)), sp
+        yield CatalogItems20220401Client(sp.owns(create_transport(settings, overrides=overrides))), sp
 
 
 def _kwargs(parameters: dict[str, Any]) -> dict[str, Any]:

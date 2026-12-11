@@ -9,6 +9,7 @@ generated code is patched.
 from __future__ import annotations
 
 import contextlib
+import copy
 import importlib
 import json
 import sys
@@ -28,6 +29,8 @@ __all__ = [
     "RecordingTransport",
     "answer",
     "imported_package",
+    "models_of",
+    "variant",
     "write_fixture",
 ]
 
@@ -76,3 +79,18 @@ def imported_package(root: Path, relative: str, document: dict[str, Any]) -> Gen
         sys.path.remove(str(root / "out"))
         for name in [name for name in sys.modules if name.startswith(package.package)]:
             del sys.modules[name]
+
+
+def variant(document: dict[str, Any], path: list[str | int], value: object) -> dict[str, Any]:
+    """Return a deep copy of ``document`` with the node at ``path`` set to ``value``."""
+    changed = copy.deepcopy(document)
+    node: Any = changed
+    for key in path[:-1]:
+        node = node[key]
+    node[path[-1]] = value
+    return changed
+
+
+def models_of(package: ModuleType) -> Any:
+    """Return the ``models`` module of a generated package imported by :func:`imported_package`."""
+    return sys.modules[f"{package.__name__}.models"]

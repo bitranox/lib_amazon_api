@@ -8,16 +8,14 @@ next-page token. The client talks to a recording transport, a real implementatio
 
 from __future__ import annotations
 
-import copy
 import json
 import re
-import sys
 import warnings
 from typing import TYPE_CHECKING, Any
 
 import pytest
 from generate import UnhandledConstructError, generate_file
-from generator_harness import RecordingTransport, answer, imported_package, write_fixture
+from generator_harness import RecordingTransport, answer, imported_package, models_of, variant, write_fixture
 from pydantic import ValidationError
 
 from lib_amazon_api.apis.orders_v0 import OrdersV0Client
@@ -124,10 +122,6 @@ def generated(tmp_path_factory: pytest.TempPathFactory) -> Iterator[ModuleType]:
         yield package
 
 
-def _models(generated: ModuleType) -> Any:
-    return sys.modules[f"{generated.__name__}.models"]
-
-
 def _client(generated: ModuleType, transport: RecordingTransport) -> Any:
     return generated.FixtureApiClient(transport)
 
@@ -140,7 +134,7 @@ def test_the_package_name_and_client_class_come_from_the_file_and_version(genera
 
 @pytest.mark.os_agnostic
 def test_a_response_model_keeps_unknown_fields_and_unknown_enum_values(generated: ModuleType) -> None:
-    models = _models(generated)
+    models = models_of(generated)
 
     thing = models.Thing.model_validate({"id": "1", "type": "MEDIUM", "addedLater": 3})
 
@@ -150,7 +144,7 @@ def test_a_response_model_keeps_unknown_fields_and_unknown_enum_values(generated
 
 @pytest.mark.os_agnostic
 def test_a_response_model_decodes_an_answer_without_its_required_field(generated: ModuleType) -> None:
-    models = _models(generated)
+    models = models_of(generated)
 
     thing = models.Thing.model_validate({"type": "SMALL"})
 
@@ -160,7 +154,7 @@ def test_a_response_model_decodes_an_answer_without_its_required_field(generated
 
 @pytest.mark.os_agnostic
 def test_a_request_model_still_needs_its_required_field(generated: ModuleType) -> None:
-    models = _models(generated)
+    models = models_of(generated)
 
     with pytest.raises(ValidationError, match="name"):
         models.CreateThingRequest(color=models.Color.RED)
@@ -169,7 +163,7 @@ def test_a_request_model_still_needs_its_required_field(generated: ModuleType) -
 
 @pytest.mark.os_agnostic
 def test_a_known_enum_value_decodes_to_the_member(generated: ModuleType) -> None:
-    models = _models(generated)
+    models = models_of(generated)
 
     thing = models.Thing.model_validate({"id": "1", "type": "SMALL"})
 
@@ -178,7 +172,7 @@ def test_a_known_enum_value_decodes_to_the_member(generated: ModuleType) -> None
 
 @pytest.mark.os_agnostic
 def test_renamed_fields_read_and_write_the_wire_name(generated: ModuleType) -> None:
-    models = _models(generated)
+    models = models_of(generated)
 
     thing = models.Thing.model_validate({"id": "1", "type": "SMALL", "createdAt": "2024-01-02T03:04:05Z"})
 
@@ -188,7 +182,7 @@ def test_renamed_fields_read_and_write_the_wire_name(generated: ModuleType) -> N
 
 @pytest.mark.os_agnostic
 def test_a_recursive_reference_decodes_a_chain(generated: ModuleType) -> None:
-    models = _models(generated)
+    models = models_of(generated)
 
     thing = models.Thing.model_validate({"id": "1", "parent": {"id": "2", "parent": {"id": "3"}}})
 
@@ -197,7 +191,7 @@ def test_a_recursive_reference_decodes_a_chain(generated: ModuleType) -> None:
 
 @pytest.mark.os_agnostic
 def test_maps_take_free_values_or_typed_values(generated: ModuleType) -> None:
-    models = _models(generated)
+    models = models_of(generated)
 
     thing = models.Thing.model_validate({"id": "1", "attributes": {"a": [1, {"b": None}]}, "counts": {"x": 2}})
 
@@ -208,7 +202,7 @@ def test_maps_take_free_values_or_typed_values(generated: ModuleType) -> None:
 
 @pytest.mark.os_agnostic
 def test_a_request_model_merges_all_of_and_refuses_unknown_fields(generated: ModuleType) -> None:
-    models = _models(generated)
+    models = models_of(generated)
 
     request = models.CreateThingRequest(name="n", color=models.Color.RED)
 
@@ -219,7 +213,7 @@ def test_a_request_model_merges_all_of_and_refuses_unknown_fields(generated: Mod
 
 @pytest.mark.os_agnostic
 def test_a_request_model_enum_is_strict(generated: ModuleType) -> None:
-    models = _models(generated)
+    models = models_of(generated)
 
     with pytest.raises(ValidationError):
         models.CreateThingRequest(name="n", color="blue")
@@ -227,7 +221,7 @@ def test_a_request_model_enum_is_strict(generated: ModuleType) -> None:
 
 @pytest.mark.os_agnostic
 def test_an_enum_value_that_is_no_identifier_gets_a_spelled_member(generated: ModuleType) -> None:
-    assert _models(generated).Color.VALUE_2_D.value == "2D"
+    assert models_of(generated).Color.VALUE_2_D.value == "2D"
 
 
 @pytest.mark.os_agnostic
@@ -256,7 +250,7 @@ def test_a_path_parameter_is_percent_encoded(generated: ModuleType) -> None:
 
 @pytest.mark.os_agnostic
 def test_a_body_parameter_is_sent_as_json_by_wire_name(generated: ModuleType) -> None:
-    models = _models(generated)
+    models = models_of(generated)
     transport = RecordingTransport([answer(201, {"id": "9"})])
 
     thing = _client(generated, transport).create_thing(body=models.CreateThingRequest(name="n"))
@@ -267,7 +261,7 @@ def test_a_body_parameter_is_sent_as_json_by_wire_name(generated: ModuleType) ->
 
 @pytest.mark.os_agnostic
 def test_the_rate_the_transport_receives_comes_from_the_table_or_the_default(generated: ModuleType) -> None:
-    models = _models(generated)
+    models = models_of(generated)
     transport = RecordingTransport([answer(200, {}), answer(201, {"id": "9"})])
     client = _client(generated, transport)
 
@@ -326,12 +320,7 @@ def test_pages_stop_when_the_same_token_comes_back(generated: ModuleType) -> Non
 
 
 def _variant(path: list[str | int], value: object) -> dict[str, Any]:
-    document = copy.deepcopy(FIXTURE)
-    node: Any = document
-    for key in path[:-1]:
-        node = node[key]
-    node[path[-1]] = value
-    return document
+    return variant(FIXTURE, path, value)
 
 
 _THING_PROPS = ["definitions", "Thing", "properties"]
