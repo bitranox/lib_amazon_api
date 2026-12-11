@@ -106,9 +106,18 @@ contradicts the date, a day that does not exist, another zone word than `UTC` an
 whitespace are refused; request models and parameters keep the plain `datetime`), `RequestBuilder`
 (`json_body` refuses a body in which a `ResponseModel` lacks a required field, carries an unknown
 field, or holds a value its enum does not have, at any depth),
+`Limits` and `check_limits` (the limits a model declares on a value: item counts, lengths in code
+points, number ranges with exclusive bounds, a pattern run by pydantic-core's Rust regex engine,
+and the limits of each item; every builder method takes `limits=`, and `json_body` checks each
+model's `limits_in_requests__`, a table both `RequestModel` and `ResponseModel` carry, in the same
+walk as the three body rules, which win when a body breaks both),
 `check_params`, `decode_model`, `warn_deprecated` and `pager_warned` (a deprecated operation
 warns the line that called it; its pager warns once) and `UnexpectedResponseError`. It raises
-`lib_amazon_api.domain.errors.ParameterValueError` for a value it cannot send.
+`lib_amazon_api.domain.errors.ParameterValueError` for a value it cannot send, and its subclass
+`RequestLimitError` (operation, field, limit; never the value) for one outside a declared limit.
+Generated clients pass each limited parameter its entry of a per-operation `_<METHOD>_LIMITS`
+table; a model only answers carry gets an empty `limits_in_requests__`, and answers are never
+checked against limits.
 
 ---
 
@@ -199,7 +208,8 @@ and the ports: `OperationTransport`, `HttpSender`, `AccessTokenSource`, `TokenCa
 ### `domain`
 
 **Purpose:** framework-free types: the error family (`AmazonApiError` and its subclasses, plus
-`ParameterValueError`, a `ValueError` for input refused before sending), credentials
+`ParameterValueError`, a `ValueError` for input refused before sending, and its subclass
+`RequestLimitError` for a value outside a limit the model declares), credentials
 (`LwaCredentials`, `LwaGrant`, `AccessToken`, `GrantlessScope`), marketplaces (`Region`,
 `Marketplace`, `MARKETPLACES`, `resolve_marketplace`), rate limits (`RateLimitSpec`, `TokenBucket`)
 and the restricted operations (`RESTRICTED_OPERATIONS`, a read-only mapping keyed by `OperationKey`,

@@ -47,6 +47,7 @@ What it does:
 - [Quick Start](#quick-start)
 - [Configuration](#configuration)
 - [Calling an API](#calling-an-api)
+- [Request validation](#request-validation)
 - [Restricted Data Tokens](#restricted-data-tokens)
 - [Feed and report documents](#feed-and-report-documents)
 - [Command line](#command-line)
@@ -199,7 +200,9 @@ Input that cannot be sent is refused before anything is sent, and none of these 
   above in a model answers carry too.
 - `ValueError`: pydantic's `ValidationError` when you build a request-only model from values that
   break those rules, and `ParameterValueError` (in `lib_amazon_api.domain.errors`) for a path value
-  that is empty, `.` or `..` (it would name another resource) or a datetime without a timezone.
+  that is empty, `.` or `..` (it would name another resource), a datetime without a timezone, or a
+  value outside a limit the model declares (`RequestLimitError`, see
+  [Request validation](#request-validation)).
 
 Once the request is built, every failure is an `AmazonApiError` (in `lib_amazon_api.domain.errors`):
 `AuthenticationError` when Login with Amazon refuses the credentials, when the SP-API refuses a call
@@ -214,6 +217,56 @@ rate-limiter wait, backoff or exchange would overrun `[amazon.http] call_timeout
 would have retried is its `__cause__`. Each generated method's docstring lists what it raises.
 Operations that take no selling partner authorization (notifications destinations, for example) take
 a grantless scope: `create_transport(settings, scope=GrantlessScope.NOTIFICATIONS)`.
+
+## Request validation
+
+Amazon's models declare limits on what a request may carry, and the client checks them before it
+sends anything, so a value outside them fails at once, naming the field, instead of in a round trip:
+
+| Keyword                                | Applies to | Checked as                                                 |
+|----------------------------------------|------------|------------------------------------------------------------|
+| `minItems`, `maxItems`                 | lists      | the number of items (a comma-separated query list: values) |
+| `minLength`, `maxLength`               | strings    | the number of code points (`len()`)                        |
+| `minimum`, `maximum`                   | numbers    | inclusive bounds                                           |
+| `exclusiveMinimum`, `exclusiveMaximum` | numbers    | make the bound beside them exclusive                       |
+| `pattern`                              | strings    | a regex search, see below                                  |
+
+The checks cover path, query and header parameters and every field of a request body at any depth:
+fields of models only requests carry, and fields of models answers carry too (an `Address` inside an
+order request) when they are sent. Limits on a list's items are checked on each item. A limit on an
+alias definition (`MarketplaceId`, `Sku`) applies wherever a field refers to it. A breach raises
+`RequestLimitError`, a `ParameterValueError` from `lib_amazon_api.domain.errors`, and nothing is
+sent:
+
+```python
+from lib_amazon_api.apis.catalog_items_2022_04_01 import CatalogItems20220401Client
+from lib_amazon_api.domain.errors import RequestLimitError
+
+catalog = CatalogItems20220401Client(transport)  # transport as in the example above
+try:
+    catalog.search_catalog_items(marketplace_ids=["A1PA6795UKMFR9", "A13V1IB3VIYZZH"])
+except RequestLimitError as exc:
+    print(exc)  # searchCatalogItems: 'marketplaceIds' must hold at most 1 item (maxItems 1 in the model)
+    print(exc.operation, exc.field, exc.limit)
+```
+
+The message names the operation, the parameter (by its wire name) or `<Model>.<field>`, and the
+limit; it never repeats the value, which may be personal data. A body that also breaks one of the
+three body rules (a required field missing, an undeclared field, an unknown enum value) is refused
+for that rule with its `TypeError`, as before.
+
+Patterns run in pydantic-core's regex engine (Rust regex), the one pydantic uses: a pattern is
+searched for anywhere in the value unless it anchors itself with `^` and `$`, as JSON Schema
+defines it; `$` matches only at the very end (a trailing newline does not slip through); `\d`,
+`\w` and `\s` match Unicode digits, word characters and spaces; `\p{L}` and other Unicode classes
+work; look-around and back-references do not exist in this engine, and the generator refuses a
+request pattern that needs them (none of Amazon's does).
+
+Two keywords are named in the docstrings but not checked: `uniqueItems` and `multipleOf`. A
+keyword written on a kind of value it does not apply to (a `maxLength` on a list) is left out.
+
+Answers are not held to these limits: an answer with a longer string or a larger number than the
+model allows still decodes, as answers do with unknown fields and enum values.
 
 ## Restricted Data Tokens
 

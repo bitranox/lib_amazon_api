@@ -19,7 +19,8 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
   token as the only parameter"), later pages carry only the token and the required parameters. A
   deprecated operation warns with `DeprecationWarning` pointing at the line that called it; its
   pager warns once, at the first page. Each parameter and model-field docstring names the limits
-  the model states (item count, length, range, pattern); the client does not enforce them.
+  the model states (item count, length, range, pattern), including those an alias definition
+  brings.
   `scripts/generate_apis.py --check` reports any generated file that differs from the models.
 - Client class names: the API name (`SellersClient`); when more than one version of an API is
   generated, every version carries its own (`OrdersV0Client`, `Orders20260101Client`).
@@ -42,6 +43,20 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
   `lib_amazon_api.domain.errors` for a path value that is empty, `.` or `..` and for a datetime
   without a timezone, and for a value of a comma-separated query parameter that holds a comma).
   Each generated method's docstring names the exceptions it raises.
+- Requests are held to the limits Amazon's models declare, before anything is sent: `minItems` and
+  `maxItems` (a comma-separated query list counts its values, not its characters), `minLength` and
+  `maxLength` (counted in code points), `minimum`, `maximum` and their exclusive forms, and
+  `pattern`, on path, query and header parameters and on every field of a request body, in models
+  only requests carry and in models answers carry too. A value outside a limit raises
+  `RequestLimitError` (a `ParameterValueError` in `lib_amazon_api.domain.errors`) naming the
+  operation, the parameter or `<Model>.<field>`, and the limit, never the value. Patterns run in
+  pydantic-core's regex engine (Rust regex): unanchored unless the pattern anchors itself, `$`
+  only at the very end, `\d`, `\w` and `\s` matching Unicode, `\p{L}` classes supported. The
+  generator refuses a request pattern that engine cannot compile (none of the 24 distinct ones
+  does) and limits on a map's values, and leaves out a keyword written on a kind of value it does
+  not apply to (`maxLength` on five messaging attachment lists, `pattern` on the vehicles `Year`
+  and `Month` numbers), naming each in its report. `uniqueItems` and `multipleOf` are named in
+  docstrings only. Answers are never checked against limits: an answer outside them still decodes.
 - The `[amazon]` configuration section (credentials, region, marketplaces, seller id, sandbox) with
   `[amazon.token_cache]`, `[amazon.http]` and `[amazon.restricted_data]`, loaded through
   lib_layered_config and overridable from the environment.
