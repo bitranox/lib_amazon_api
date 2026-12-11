@@ -288,7 +288,7 @@ the configured region. `lib-amazon-api <command> --help` lists every option.
 
 ## Architecture
 
-The package is layered, and `make test` enforces it with two import-linter `layers` contracts
+The package is layered, and `make test` enforces it with an import-linter `layers` contract
 (`[tool.importlinter]` in `pyproject.toml`): a module imports only from the layers below its own,
 and the modules sharing a layer do not import each other.
 
@@ -301,8 +301,8 @@ and the modules sharing a layer do not import each other.
 | `application`                | The ports the generated clients and the transport meet at; the operation request |
 | `domain`                     | Errors, marketplaces, credentials, rate limits, restricted operations            |
 
-A second contract keeps the template's `behaviors` module below `cli`. The generated packages under
-`apis` are written by `scripts/generate_apis.py` from the models vendored in `spec/`.
+The generated packages under `apis` are written by `scripts/generate_apis.py` from the models
+vendored in `spec/`.
 [Module reference](docs/systemdesign/module_reference.md) describes each module.
 
 ## Further Documentation

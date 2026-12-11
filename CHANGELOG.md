@@ -89,4 +89,5 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
   refused, in the configuration and as `-m`. `catalog-search` reads every page and sends
   `[amazon] seller_id` for a SKU search, refusing one without it. `call` reads a number only as
   JSON writes one (`10`, `2.5`), and for an operation id the model gives two HTTP methods it asks
-  for one of the two method names.
+  for one of the two method names. `info` prints the package metadata; these five are the only
+  commands, and the package root `lib_amazon_api` exports only `print_info`.

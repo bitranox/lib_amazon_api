@@ -4,20 +4,16 @@ from __future__ import annotations
 
 import runpy
 import sys
-from typing import TYPE_CHECKING
 
 import pytest
 
 from lib_amazon_api import cli as cli_mod
 
-if TYPE_CHECKING:
-    from collections.abc import Callable
-
 
 @pytest.mark.os_agnostic
 def test_when_module_entry_returns_zero_the_story_matches_cli(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Module entry should successfully execute hello command."""
-    monkeypatch.setattr(sys, "argv", ["lib_amazon_api", "hello"], raising=False)
+    """Module entry should successfully execute the info command."""
+    monkeypatch.setattr(sys, "argv", ["lib_amazon_api", "info"], raising=False)
 
     with pytest.raises(SystemExit) as exc:
         runpy.run_module("lib_amazon_api.__main__", run_name="__main__")
@@ -26,40 +22,15 @@ def test_when_module_entry_returns_zero_the_story_matches_cli(monkeypatch: pytes
 
 
 @pytest.mark.os_agnostic
-def test_when_module_entry_raises_the_exit_helpers_format_the_song(
-    monkeypatch: pytest.MonkeyPatch,
-    capsys: pytest.CaptureFixture[str],
-) -> None:
-    """Module entry should handle exceptions and return non-zero exit code."""
-    monkeypatch.setattr(sys, "argv", ["lib_amazon_api", "fail"], raising=False)
+def test_when_module_entry_meets_a_usage_error_it_exits_with_two(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+    """Module entry should report a usage error and exit with 2, as the console script does."""
+    monkeypatch.setattr(sys, "argv", ["lib_amazon_api", "does-not-exist"], raising=False)
 
     with pytest.raises(SystemExit) as exc:
         runpy.run_module("lib_amazon_api.__main__", run_name="__main__")
 
-    assert exc.value.code != 0
-    assert exc.value.code is not None
-
-
-@pytest.mark.os_agnostic
-def test_when_traceback_flag_is_used_via_module_entry_the_full_poem_is_printed(
-    monkeypatch: pytest.MonkeyPatch,
-    capsys: pytest.CaptureFixture[str],
-    strip_ansi: Callable[[str], str],
-) -> None:
-    """Module entry with --traceback should show full traceback."""
-    monkeypatch.setattr(sys, "argv", ["lib_amazon_api", "--traceback", "fail"])
-
-    with pytest.raises(SystemExit) as exc:
-        runpy.run_module("lib_amazon_api.__main__", run_name="__main__")
-
-    captured = capsys.readouterr()
-    plain_out = strip_ansi(captured.out)
-    plain_err = strip_ansi(captured.err)
-    combined = plain_out + plain_err
-
-    assert exc.value.code != 0
-    # With rich traceback we should see error information
-    assert "RuntimeError" in combined or "I should fail" in combined
+    assert exc.value.code == 2
+    assert "No such command" in capsys.readouterr().err
 
 
 @pytest.mark.os_agnostic

@@ -1,21 +1,14 @@
-"""Public package surface exposing greeting, failure, and metadata hooks."""
+"""lib_amazon_api: a typed client for the whole Amazon Selling Partner API.
+
+The generated clients live in :mod:`lib_amazon_api.apis`, the transport they talk through is
+built by :func:`lib_amazon_api.composition.create_transport`. The package root itself exports
+only :func:`print_info`, the metadata block the ``info`` command prints.
+"""
 
 from __future__ import annotations
 
 from .__init__conf__ import print_info
-from .behaviors import (
-    CANONICAL_GREETING,
-    WritableStream,
-    emit_greeting,
-    noop_main,
-    raise_intentional_failure,
-)
 
 __all__ = [
-    "CANONICAL_GREETING",
-    "WritableStream",
-    "emit_greeting",
-    "noop_main",
     "print_info",
-    "raise_intentional_failure",
 ]

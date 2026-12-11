@@ -59,8 +59,6 @@ application
 domain
 ```
 
-A second contract keeps the template's `behaviors` module below `cli`.
-
 **Data Flow of one call:**
 1. A generated method checks its keyword arguments (`check_params`), builds an `OperationRequest`
    with `RequestBuilder` and hands it to the transport.
@@ -150,7 +148,7 @@ warns the line that called it; its pager warns once) and `UnexpectedResponseErro
 **Purpose:** the command line. `commands` has `health`, `call_operation`, `asins_for_sku`,
 `catalog_search` and `api_names`, each over a transport, returning data and raising `CommandError`
 for unusable input. `cli` has the rich-click commands `health`, `call`, `asin-for-sku`,
-`catalog-search` (plus the template's `info`, `hello`, `fail`), the `--json` envelope and the exit
+`catalog-search` and `info` (the package metadata), the `--json` envelope and the exit
 codes `EXIT_YES` (0), `EXIT_NO` (1), `EXIT_ERROR` (2). `main(argv, *, environment=None)` takes a
 `CliEnvironment` (settings source and transport factory) for tests.
 
@@ -236,7 +234,6 @@ project layout.
 * The JSON Schema payloads in `spec/schemas/` (feed, report and notification documents) are not
   typed (backlog item [70]).
 * A document transfer has a deadline per socket operation, not for the whole transfer.
-* The template's `behaviors` module (`hello`, `fail`) is still part of the package.
 
 ---
 

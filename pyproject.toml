@@ -232,14 +232,6 @@ src-path = "src"
 root_package = "lib_amazon_api"
 
 [[tool.importlinter.contracts]]
-name = "CLI depends on behaviors only"
-type = "layers"
-layers = [
-  "lib_amazon_api.cli",
-  "lib_amazon_api.behaviors",
-]
-
-[[tool.importlinter.contracts]]
 name = "SP-API client layers: cli over composition and commands over documents over adapters, config and generated clients over application over domain"
 type = "layers"
 layers = [

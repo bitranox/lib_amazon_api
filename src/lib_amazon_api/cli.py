@@ -1,4 +1,4 @@
-"""The command line: SP-API commands and the template's info, hello and fail, on rich-click.
+"""The command line: the SP-API commands and ``info``, on rich-click.
 
 The SP-API commands (``health``, ``call``, ``asin-for-sku``, ``catalog-search``) read the
 ``[amazon]`` settings, build a transport and hand the work to :mod:`lib_amazon_api.commands`;
@@ -16,8 +16,6 @@ Contents:
     CliEnvironment: Where the settings and the transport come from (tests hand in their own).
     cli: Root command group with global options.
     cli_info: Print package metadata.
-    cli_hello: Demonstrate success path.
-    cli_fail: Demonstrate error handling.
     cli_health, cli_call, cli_asin_for_sku, cli_catalog_search: The SP-API commands.
     main: Entry point for console scripts.
 
@@ -45,7 +43,6 @@ import rich_click as click
 
 from . import __init__conf__
 from .apis.catalog_items_2022_04_01.models import SearchCatalogItemsIdentifiersType
-from .behaviors import emit_greeting, raise_intentional_failure
 from .commands import (
     CatalogMatch,
     CommandError,
@@ -80,9 +77,7 @@ __all__ = [
     "cli_asin_for_sku",
     "cli_call",
     "cli_catalog_search",
-    "cli_fail",
     "cli_health",
-    "cli_hello",
     "cli_info",
     "main",
 ]
@@ -165,10 +160,10 @@ def cli(ctx: click.Context, *, traceback: bool) -> None:
     Examples:
         >>> from click.testing import CliRunner
         >>> runner = CliRunner()
-        >>> result = runner.invoke(cli, ["hello"])
+        >>> result = runner.invoke(cli, ["info"])
         >>> result.exit_code
         0
-        >>> "Hello World" in result.output
+        >>> "Info for lib_amazon_api:" in result.output
         True
 
     """
@@ -188,18 +183,6 @@ def cli(ctx: click.Context, *, traceback: bool) -> None:
 def cli_info() -> None:
     """Print resolved metadata so users can inspect installation details."""
     __init__conf__.print_info()
-
-
-@cli.command("hello", context_settings=CLICK_CONTEXT_SETTINGS)
-def cli_hello() -> None:
-    """Demonstrate the success path by emitting the canonical greeting."""
-    emit_greeting()
-
-
-@cli.command("fail", context_settings=CLICK_CONTEXT_SETTINGS)
-def cli_fail() -> None:
-    """Trigger the intentional failure helper to test error handling."""
-    raise_intentional_failure()
 
 
 def _shown(text: str) -> str:
@@ -495,8 +478,9 @@ def main(argv: Sequence[str] | None = None, *, environment: CliEnvironment | Non
         Exit code: 0 for success, non-zero for errors.
 
     Examples:
-        >>> main(["hello"])
-        Hello World
+        >>> main(["info"])  # doctest: +ELLIPSIS
+        Info for lib_amazon_api:
+        ...
         0
 
     """

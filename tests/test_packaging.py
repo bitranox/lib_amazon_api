@@ -40,7 +40,7 @@ REQUIRED_TOP_LEVEL = frozenset({"PKG-INFO", "pyproject.toml", "src", "tests"})
 
 # Files and directories that exist in working trees and must never ship. Tracked ones are
 # named in the repository; the others are hidden locally through .git/info/exclude.
-DECOY_FILES = ("handover.md", "OPEN-WORK.md", "EXECUTION-USER-REVIEW.md", "reset_git_history.sh", ".private/notes.txt")
+DECOY_FILES = ("handover.md", "OPEN-WORK.md", "EXECUTION-USER-REVIEW.md", "scratch.sh", ".private/notes.txt")
 
 # Development-only trees: the vendored Amazon models and the generator that reads them. They are
 # copied into the build tree for real, so a wheel or sdist that picked them up would show it.
