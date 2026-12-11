@@ -5,6 +5,7 @@
 
 import datetime as _dt
 from enum import Enum as _Enum
+from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
@@ -106,6 +107,7 @@ class Query(_ResponseModel):
     """Detailed information about the query."""
 
     required_in_requests__ = frozenset({"created_time", "processing_status", "query", "query_id"})
+    enums_in_requests__ = _MappingProxyType({"processing_status": QueryProcessingStatus})
 
     query_id: str | None = _Field(default=None, validation_alias="queryId", serialization_alias="queryId")
     """The query identifier. This identifier is unique only in combination with a selling partner account ID.

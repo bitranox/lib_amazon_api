@@ -5,6 +5,7 @@
 
 import datetime as _dt
 from enum import Enum as _Enum
+from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
@@ -556,6 +557,8 @@ class ListOffersRequest(_RequestModel):
 class OfferProgramConfigurationPreferences(_ResponseModel):
     """An object which contains the preferences applied to the offer."""
 
+    enums_in_requests__ = _MappingProxyType({"auto_enrollment": AutoEnrollmentPreference})
+
     auto_enrollment: _OpenEnum[AutoEnrollmentPreference] | None = _Field(default=None, validation_alias="autoEnrollment", serialization_alias="autoEnrollment")
     """The auto-enrollment preference indicates whether the offer is opted-in to or opted-out of Amazon's auto-enrollment feature."""
 
@@ -593,6 +596,8 @@ class OfferProgramConfigurationPromotions(_ResponseModel):
 
 class OfferProgramConfiguration(_ResponseModel):
     """The offer program configuration contains a set of program properties for an offer."""
+
+    enums_in_requests__ = _MappingProxyType({"enrollment_method": EnrollmentMethod})
 
     preferences: OfferProgramConfigurationPreferences | None = None
     """An object which contains the preferences applied to the offer."""
@@ -802,6 +807,8 @@ class GetSellingPartnerMetricsResponse(_ResponseModel):
 class ListOfferMetricsResponseOffer(_ResponseModel):
     """An object which contains offer metrics."""
 
+    enums_in_requests__ = _MappingProxyType({"fulfillment_channel_type": FulfillmentChannelType})
+
     asin: str | None = None
     """The Amazon Standard Identification Number (ASIN)."""
 
@@ -908,6 +915,8 @@ class ListOfferMetricsResponse(_ResponseModel):
 class DeliveriesCondition(_ResponseModel):
     """An object which contains the delivery condition and the quantity of upcoming deliveries associated with that condition for an offer."""
 
+    enums_in_requests__ = _MappingProxyType({"condition": DeliveriesConditionCondition})
+
     condition: _OpenEnum[DeliveriesConditionCondition] | None = None
     """The condition type of upcoming deliveries for the offer."""
 
@@ -933,6 +942,8 @@ class ForecastDeliveries(_ResponseModel):
 
 class ListOffersResponseOffer(_ResponseModel):
     """An object which contains details about an offer."""
+
+    enums_in_requests__ = _MappingProxyType({"eligibility": EligibilityStatus, "program_type": ProgramType})
 
     sku: str | None = None
     """The SKU. This property is only supported for sellers and not for vendors."""

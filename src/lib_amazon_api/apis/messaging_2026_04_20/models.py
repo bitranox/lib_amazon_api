@@ -5,6 +5,7 @@
 
 import datetime as _dt
 from enum import Enum as _Enum
+from types import MappingProxyType as _MappingProxyType
 
 from pydantic import Field as _Field
 
@@ -141,6 +142,9 @@ class TriggerConditions(_ResponseModel):
     """
 
     required_in_requests__ = frozenset({"asin_list", "buyer_contact_topics", "buyer_contact_type"})
+    enums_in_requests__ = _MappingProxyType(
+        {"buyer_contact_topics": TriggerConditionsBuyerContactTopics, "buyer_contact_type": TriggerConditionsBuyerContactType}
+    )
 
     asin_list: list[str] | None = _Field(default=None, validation_alias="asinList", serialization_alias="asinList")
     """The ASINs this automation configuration applies to. The configuration only triggers for buyer inquiries about these ASINs. ASINs are validated for
@@ -205,6 +209,9 @@ class AutomationConfiguration(_ResponseModel):
     """
 
     required_in_requests__ = frozenset({"automation_display_name", "automation_id", "automation_status", "automation_type"})
+    enums_in_requests__ = _MappingProxyType(
+        {"automation_type": AutomationType, "automation_sub_type": AutomationSubType, "automation_status": AutomationStatus}
+    )
 
     automation_id: str | None = _Field(default=None, validation_alias="automationId", serialization_alias="automationId")
     """The unique identifier of the automation configuration.

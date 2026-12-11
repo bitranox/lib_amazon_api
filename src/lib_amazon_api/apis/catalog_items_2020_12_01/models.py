@@ -4,6 +4,7 @@
 """Models of the Selling Partner API for Catalog Items, version 2020-12-01."""
 
 from enum import Enum as _Enum
+from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
@@ -220,6 +221,7 @@ class ItemImage(_ResponseModel):
     """Image for an item in the Amazon catalog."""
 
     required_in_requests__ = frozenset({"height", "link", "variant", "width"})
+    enums_in_requests__ = _MappingProxyType({"variant": ItemImageVariant})
 
     variant: _OpenEnum[ItemImageVariant] | None = None
     """Variant of the image, such as MAIN or PT01.
@@ -353,6 +355,7 @@ class ItemVariationsByMarketplace(_ResponseModel):
     """Variation details for the Amazon catalog item for the indicated Amazon marketplace."""
 
     required_in_requests__ = frozenset({"asins", "marketplace_id", "variation_type"})
+    enums_in_requests__ = _MappingProxyType({"variation_type": ItemVariationsByMarketplaceVariationType})
 
     marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
     """Amazon marketplace identifier.
@@ -379,6 +382,7 @@ class ItemVendorDetailsByMarketplace(_ResponseModel):
     """Vendor details associated with an Amazon catalog item for the indicated Amazon marketplace."""
 
     required_in_requests__ = frozenset({"marketplace_id"})
+    enums_in_requests__ = _MappingProxyType({"replenishment_category": ItemVendorDetailsByMarketplaceReplenishmentCategory})
 
     marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
     """Amazon marketplace identifier.

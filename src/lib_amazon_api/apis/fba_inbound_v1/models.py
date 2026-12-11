@@ -4,6 +4,7 @@
 """Models of the Selling Partner API for FBA Inbound Eligibilty, version v1."""
 
 from enum import Enum as _Enum
+from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
@@ -172,6 +173,9 @@ class ItemEligibilityPreview(_ResponseModel):
     """
 
     required_in_requests__ = frozenset({"asin", "is_eligible_for_program", "program"})
+    enums_in_requests__ = _MappingProxyType(
+        {"program": ItemEligibilityPreviewProgram, "ineligibility_reason_list": ItemEligibilityPreviewIneligibilityReasonList}
+    )
 
     asin: str | None = None
     """The ASIN for which eligibility was determined.

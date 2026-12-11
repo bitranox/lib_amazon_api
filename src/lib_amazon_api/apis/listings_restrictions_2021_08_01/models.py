@@ -4,6 +4,7 @@
 """Models of the Selling Partner API for Listings Restrictions, version 2021-08-01."""
 
 from enum import Enum as _Enum
+from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
@@ -110,6 +111,7 @@ class Link(_ResponseModel):
     """A link to resources related to a listing restriction."""
 
     required_in_requests__ = frozenset({"resource", "verb"})
+    enums_in_requests__ = _MappingProxyType({"verb": LinkVerb})
 
     resource: str | None = None
     """The URI of the related resource.
@@ -134,6 +136,7 @@ class Reason(_ResponseModel):
     """A reason for the restriction, including path forward links that may allow Selling Partners to remove the restriction, if available."""
 
     required_in_requests__ = frozenset({"message"})
+    enums_in_requests__ = _MappingProxyType({"reason_code": ReasonReasonCode})
 
     message: str | None = None
     """A message describing the reason for the restriction.
@@ -152,6 +155,7 @@ class Restriction(_ResponseModel):
     """A listing restriction, optionally qualified by a condition, with a list of reasons for the restriction."""
 
     required_in_requests__ = frozenset({"marketplace_id"})
+    enums_in_requests__ = _MappingProxyType({"condition_type": RestrictionConditionType})
 
     marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
     """A marketplace identifier. Identifies the Amazon marketplace where the restriction is enforced.

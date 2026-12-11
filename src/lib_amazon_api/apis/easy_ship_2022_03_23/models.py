@@ -5,6 +5,7 @@
 
 import datetime as _dt
 from enum import Enum as _Enum
+from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
@@ -170,6 +171,7 @@ class TimeSlot(_ResponseModel):
     """A time window to hand over an Easy Ship package to Amazon Logistics."""
 
     required_in_requests__ = frozenset({"slot_id"})
+    enums_in_requests__ = _MappingProxyType({"handover_method": HandoverMethod})
 
     slot_id: str | None = _Field(default=None, validation_alias="slotId", serialization_alias="slotId")
     """An Amazon-defined identifier for a time slot.
@@ -213,6 +215,8 @@ class OrderScheduleDetails(_RequestModel):
 class Dimensions(_ResponseModel):
     """The dimensions of the scheduled package."""
 
+    enums_in_requests__ = _MappingProxyType({"unit": UnitOfLength})
+
     length: float | None = None
     """The length dimension."""
 
@@ -231,6 +235,8 @@ class Dimensions(_ResponseModel):
 
 class Weight(_ResponseModel):
     """The weight of the scheduled package"""
+
+    enums_in_requests__ = _MappingProxyType({"unit": UnitOfWeight})
 
     value: float | None = None
     """The weight of the package."""
@@ -307,6 +313,7 @@ class Package(_ResponseModel):
     """This object contains all the details of the scheduled Easy Ship package."""
 
     required_in_requests__ = frozenset({"package_dimensions", "package_time_slot", "package_weight", "scheduled_package_id"})
+    enums_in_requests__ = _MappingProxyType({"package_status": PackageStatus})
 
     scheduled_package_id: ScheduledPackageId | None = _Field(default=None, validation_alias="scheduledPackageId", serialization_alias="scheduledPackageId")
     """Identifies the scheduled package to be updated.

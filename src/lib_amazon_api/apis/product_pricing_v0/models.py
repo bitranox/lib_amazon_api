@@ -5,6 +5,7 @@
 
 import datetime as _dt
 from enum import Enum as _Enum
+from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
@@ -371,6 +372,7 @@ class BatchOffersRequestParams(_ResponseModel):
     """Common request parameters that can be accepted by `ItemOffersRequest` and `ListingOffersRequest`"""
 
     required_in_requests__ = frozenset({"item_condition", "marketplace_id"})
+    enums_in_requests__ = _MappingProxyType({"item_condition": ItemCondition, "customer_type": CustomerType})
 
     marketplace_id: str | None = _Field(default=None, validation_alias="MarketplaceId", serialization_alias="MarketplaceId")
     """A marketplace identifier. Specifies the marketplace for which prices are returned.
@@ -390,6 +392,8 @@ class BatchOffersRequestParams(_ResponseModel):
 
 class HttpResponseHeaders(_ResponseModel):
     """A mapping of additional HTTP headers to send/receive for the individual batch request."""
+
+    extra_in_requests__ = True
 
     date: str | None = _Field(default=None, validation_alias="Date", serialization_alias="Date")
     """The timestamp that the API request was received.  For more information, consult [RFC 2616 Section
@@ -416,6 +420,7 @@ class ItemIdentifier(_ResponseModel):
     """Information that identifies an item."""
 
     required_in_requests__ = frozenset({"item_condition", "marketplace_id"})
+    enums_in_requests__ = _MappingProxyType({"item_condition": ConditionType})
 
     marketplace_id: str | None = _Field(default=None, validation_alias="MarketplaceId", serialization_alias="MarketplaceId")
     """A marketplace identifier. Specifies the marketplace from which prices are returned.
@@ -438,6 +443,8 @@ class ItemIdentifier(_ResponseModel):
 
 class OfferCountType(_ResponseModel):
     """The total number of offers for the specified condition and fulfillment channel."""
+
+    enums_in_requests__ = _MappingProxyType({"fulfillment_channel": FulfillmentChannelType})
 
     condition: str | None = None
     """Indicates the condition of the item. For example: New, Used, Collectible, Refurbished, or Club."""
@@ -475,6 +482,7 @@ class LowestPriceType(_ResponseModel):
     """Schema for an individual lowest price."""
 
     required_in_requests__ = frozenset({"condition", "fulfillment_channel", "listing_price"})
+    enums_in_requests__ = _MappingProxyType({"offer_type": OfferCustomerType, "quantity_discount_type": QuantityDiscountType})
 
     condition: str | None = None
     """Indicates the condition of the item. For example: New, Used, Collectible, Refurbished, or Club.
@@ -519,6 +527,7 @@ class BuyBoxPriceType(_ResponseModel):
     """Schema for an individual buybox price."""
 
     required_in_requests__ = frozenset({"condition", "landed_price", "listing_price", "shipping"})
+    enums_in_requests__ = _MappingProxyType({"offer_type": OfferCustomerType, "quantity_discount_type": QuantityDiscountType})
 
     condition: str | None = None
     """Indicates the condition of the item. For example: New, Used, Collectible, Refurbished, or Club.
@@ -653,6 +662,8 @@ class SellerFeedbackType(_ResponseModel):
 class DetailedShippingTimeType(_ResponseModel):
     """The time range in which an item will likely be shipped once an order has been placed."""
 
+    enums_in_requests__ = _MappingProxyType({"availability_type": DetailedShippingTimeTypeAvailabilityType})
+
     minimum_hours: int | None = _Field(default=None, validation_alias="minimumHours", serialization_alias="minimumHours")
     """The minimum time, in hours, that the item will likely be shipped after the order has been placed."""
 
@@ -674,6 +685,7 @@ class QuantityDiscountPriceType(_ResponseModel):
     """Contains pricing information that includes special pricing when buying in bulk."""
 
     required_in_requests__ = frozenset({"listing_price", "quantity_discount_type", "quantity_tier"})
+    enums_in_requests__ = _MappingProxyType({"quantity_discount_type": QuantityDiscountType})
 
     quantity_tier: int | None = _Field(default=None, validation_alias="quantityTier", serialization_alias="quantityTier")
     """Indicates at what quantity this price becomes active.
@@ -728,6 +740,7 @@ class OfferDetail(_ResponseModel):
     """Schema for an individual offer. Object in `OfferDetailList`."""
 
     required_in_requests__ = frozenset({"is_fulfilled_by_amazon", "listing_price", "shipping", "shipping_time", "sub_condition"})
+    enums_in_requests__ = _MappingProxyType({"offer_type": OfferCustomerType})
 
     my_offer: bool | None = _Field(default=None, validation_alias="MyOffer", serialization_alias="MyOffer")
     """When true, this is the seller's offer."""
@@ -804,6 +817,7 @@ class GetOffersResult(_ResponseModel):
     """The payload for the getListingOffers and getItemOffers operations."""
 
     required_in_requests__ = frozenset({"identifier", "item_condition", "marketplace_id", "offers", "status", "summary"})
+    enums_in_requests__ = _MappingProxyType({"item_condition": ConditionType})
 
     marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
     """A marketplace identifier.
@@ -883,6 +897,7 @@ class ItemOffersRequestParams(_ResponseModel):
     """List of request parameters that can be accepted by `ItemOffersRequest`"""
 
     required_in_requests__ = frozenset({"item_condition", "marketplace_id"})
+    enums_in_requests__ = _MappingProxyType({"item_condition": ItemCondition, "customer_type": CustomerType})
 
     marketplace_id: str | None = _Field(default=None, validation_alias="MarketplaceId", serialization_alias="MarketplaceId")
     """A marketplace identifier. Specifies the marketplace for which prices are returned.
@@ -940,6 +955,7 @@ class ListingOffersRequestParams(_ResponseModel):
     """List of request parameters that can be accepted by `ListingOffersRequest`"""
 
     required_in_requests__ = frozenset({"item_condition", "marketplace_id", "seller_sku"})
+    enums_in_requests__ = _MappingProxyType({"item_condition": ItemCondition, "customer_type": CustomerType})
 
     marketplace_id: str | None = _Field(default=None, validation_alias="MarketplaceId", serialization_alias="MarketplaceId")
     """A marketplace identifier. Specifies the marketplace for which prices are returned.
@@ -1109,6 +1125,7 @@ class CompetitivePriceType(_ResponseModel):
     """Schema for competitive pricing information"""
 
     required_in_requests__ = frozenset({"competitive_price_id", "price"})
+    enums_in_requests__ = _MappingProxyType({"offer_type": OfferCustomerType, "quantity_discount_type": QuantityDiscountType})
 
     competitive_price_id: str | None = _Field(default=None, validation_alias="CompetitivePriceId", serialization_alias="CompetitivePriceId")
     """The pricing model for each price that is returned.
@@ -1203,6 +1220,7 @@ class OfferType(_ResponseModel):
     """Schema for an individual offer."""
 
     required_in_requests__ = frozenset({"buying_price", "fulfillment_channel", "item_condition", "item_sub_condition", "regular_price", "seller_sku"})
+    enums_in_requests__ = _MappingProxyType({"offer_type": OfferCustomerType})
 
     offer_type: _OpenEnum[OfferCustomerType] | None = _Field(default=None, validation_alias="offerType", serialization_alias="offerType")
     """Indicates the type of customer that the offer is valid for."""
@@ -1318,6 +1336,7 @@ class BatchRequest(_ResponseModel):
     """Common properties of batch requests against individual APIs."""
 
     required_in_requests__ = frozenset({"method", "uri"})
+    enums_in_requests__ = _MappingProxyType({"method": HttpMethod})
 
     uri: str | None = None
     """The resource path of the operation you are calling in batch without any query parameters.

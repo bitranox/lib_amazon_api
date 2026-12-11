@@ -4,6 +4,7 @@
 """Models of the Selling Partner API for Pricing, version 2022-05-01."""
 
 from enum import Enum as _Enum
+from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
@@ -361,6 +362,7 @@ class OfferIdentifier(_ResponseModel):
     """Identifies an offer from a particular seller for a specified ASIN."""
 
     required_in_requests__ = frozenset({"asin", "marketplace_id"})
+    enums_in_requests__ = _MappingProxyType({"fulfillment_type": FulfillmentType})
 
     marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
     """An Amazon store identifier.
@@ -441,6 +443,7 @@ class FeaturedOffer(_ResponseModel):
     """Schema for `currentFeaturedOffer` or `competingFeaturedOffer`."""
 
     required_in_requests__ = frozenset({"offer_identifier"})
+    enums_in_requests__ = _MappingProxyType({"condition": Condition})
 
     offer_identifier: OfferIdentifier | None = _Field(default=None, validation_alias="offerIdentifier", serialization_alias="offerIdentifier")
     """An offer identifier used to identify the merchant of the featured offer. Since this may not belong to the requester, the SKU field is omitted.
@@ -560,6 +563,7 @@ class LowestPricedOffersInput(_ResponseModel):
     """The input required for building `LowestPricedOffers` data in the response."""
 
     required_in_requests__ = frozenset({"item_condition", "offer_type"})
+    enums_in_requests__ = _MappingProxyType({"item_condition": Condition, "offer_type": LowestPricedOffersInputOfferType})
 
     item_condition: _OpenEnum[Condition] | None = _Field(default=None, validation_alias="itemCondition", serialization_alias="itemCondition")
     """The input parameter specifies the `itemCondition` of the offer that is requested for `LowestPricedOffers`. `New` is the default value for
@@ -615,6 +619,7 @@ class ShippingOption(_ResponseModel):
     """The shipping option available for the offer."""
 
     required_in_requests__ = frozenset({"price", "shipping_option_type"})
+    enums_in_requests__ = _MappingProxyType({"shipping_option_type": ShippingOptionShippingOptionType})
 
     shipping_option_type: _OpenEnum[ShippingOptionShippingOptionType] | None = _Field(
         default=None, validation_alias="shippingOptionType", serialization_alias="shippingOptionType"
@@ -635,6 +640,7 @@ class PrimeDetails(_ResponseModel):
     """Amazon Prime details."""
 
     required_in_requests__ = frozenset({"eligibility"})
+    enums_in_requests__ = _MappingProxyType({"eligibility": PrimeDetailsEligibility})
 
     eligibility: _OpenEnum[PrimeDetailsEligibility] | None = None
     """Indicates whether the offer is an Amazon Prime offer.
@@ -755,6 +761,7 @@ class FeaturedOfferSegment(_ResponseModel):
     """Describes the segment in which the offer is featured."""
 
     required_in_requests__ = frozenset({"customer_membership", "segment_details"})
+    enums_in_requests__ = _MappingProxyType({"customer_membership": FeaturedOfferSegmentCustomerMembership})
 
     customer_membership: _OpenEnum[FeaturedOfferSegmentCustomerMembership] | None = _Field(
         default=None, validation_alias="customerMembership", serialization_alias="customerMembership"
@@ -775,6 +782,7 @@ class SegmentedFeaturedOffer(_ResponseModel):
     """A product offer with segment information indicating where it's featured."""
 
     required_in_requests__ = frozenset({"condition", "featured_offer_segments", "fulfillment_type", "listing_price", "seller_id"})
+    enums_in_requests__ = _MappingProxyType({"condition": Condition, "sub_condition": SegmentedFeaturedOfferSubCondition, "fulfillment_type": FulfillmentType})
 
     seller_id: str | None = _Field(default=None, validation_alias="sellerId", serialization_alias="sellerId")
     """The seller identifier for the offer.
@@ -832,6 +840,7 @@ class FeaturedBuyingOption(_ResponseModel):
     """Describes a featured buying option, which includes a list of segmented featured offers for a particular item condition."""
 
     required_in_requests__ = frozenset({"buying_option_type", "segmented_featured_offers"})
+    enums_in_requests__ = _MappingProxyType({"buying_option_type": FeaturedBuyingOptionBuyingOptionType})
 
     buying_option_type: _OpenEnum[FeaturedBuyingOptionBuyingOptionType] | None = _Field(
         default=None, validation_alias="buyingOptionType", serialization_alias="buyingOptionType"
@@ -856,6 +865,7 @@ class Offer(_ResponseModel):
     """The offer data of a product."""
 
     required_in_requests__ = frozenset({"condition", "fulfillment_type", "listing_price", "seller_id"})
+    enums_in_requests__ = _MappingProxyType({"condition": Condition, "sub_condition": OfferSubCondition, "fulfillment_type": FulfillmentType})
 
     seller_id: str | None = _Field(default=None, validation_alias="sellerId", serialization_alias="sellerId")
     """The seller identifier for the offer.
@@ -1039,6 +1049,7 @@ class BatchRequest(_ResponseModel):
     """The common properties for individual requests within a batch."""
 
     required_in_requests__ = frozenset({"method", "uri"})
+    enums_in_requests__ = _MappingProxyType({"method": HttpMethod})
 
     uri: str | None = None
     """The URI associated with an individual request within a batch. For `FeaturedOfferExpectedPrice`, this is

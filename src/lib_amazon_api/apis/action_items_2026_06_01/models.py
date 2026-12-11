@@ -5,6 +5,7 @@
 
 import datetime as _dt
 from enum import Enum as _Enum
+from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
@@ -218,6 +219,7 @@ class ActionItemType(_ResponseModel):
     """The structured classification of an action item and a reference to the definition it instantiates."""
 
     required_in_requests__ = frozenset({"classifications", "definition"})
+    enums_in_requests__ = _MappingProxyType({"classifications": ActionItemTypeClassification})
 
     classifications: list[_OpenEnum[ActionItemTypeClassification]] | None = None
     """One or more classifications for this action item.
@@ -266,6 +268,7 @@ class Estimate(_ResponseModel):
     """A quantified estimate for an impact. If value is present it is a single-point estimate; if minimum and maximum are present it is a range."""
 
     required_in_requests__ = frozenset({"type_"})
+    enums_in_requests__ = _MappingProxyType({"type_": EstimateType})
 
     type_: _OpenEnum[EstimateType] | None = _Field(default=None, validation_alias="type", serialization_alias="type")
     """The type of estimate.
@@ -293,6 +296,7 @@ class Impact(_ResponseModel):
     """A typed impact associated with an action item, classified as a cost, benefit, or enforcement, and optionally quantified with one or more estimates."""
 
     required_in_requests__ = frozenset({"classifications", "definition"})
+    enums_in_requests__ = _MappingProxyType({"classifications": ImpactClassification})
 
     classifications: list[_OpenEnum[ImpactClassification]] | None = None
     """One or more impact classifications (`COST`, `BENEFIT`, `ENFORCEMENT`).
@@ -422,6 +426,7 @@ class ActionItem(_ResponseModel):
     """
 
     required_in_requests__ = frozenset({"action_item_id", "description", "last_updated_date", "status", "type_"})
+    enums_in_requests__ = _MappingProxyType({"status": ActionItemStatus})
 
     action_item_id: str | None = _Field(default=None, validation_alias="actionItemId", serialization_alias="actionItemId")
     """Uniquely and permanently identifies the action item throughout its lifecycle.
@@ -587,6 +592,7 @@ class DismissActionItemResponse(_ResponseModel):
     """The response schema for the `dismissActionItem` operation."""
 
     required_in_requests__ = frozenset({"action_item_id", "status"})
+    enums_in_requests__ = _MappingProxyType({"status": ActionItemStatus})
 
     action_item_id: str | None = _Field(default=None, validation_alias="actionItemId", serialization_alias="actionItemId")
     """The identifier of the dismissed action item.

@@ -5,6 +5,7 @@
 
 import datetime as _dt
 from enum import Enum as _Enum
+from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
@@ -135,6 +136,8 @@ class SellingPartnerMetadata(_ResponseModel):
 class RelatedIdentifier(_ResponseModel):
     """Related business identifier of the transaction."""
 
+    enums_in_requests__ = _MappingProxyType({"related_identifier_name": RelatedIdentifierRelatedIdentifierName})
+
     related_identifier_name: _OpenEnum[RelatedIdentifierRelatedIdentifierName] | None = _Field(
         default=None, validation_alias="relatedIdentifierName", serialization_alias="relatedIdentifierName"
     )
@@ -168,6 +171,8 @@ class MarketplaceDetails(_ResponseModel):
 
 class ItemRelatedIdentifier(_ResponseModel):
     """Related business identifiers of the item."""
+
+    enums_in_requests__ = _MappingProxyType({"item_related_identifier_name": ItemRelatedIdentifierItemRelatedIdentifierName})
 
     item_related_identifier_name: _OpenEnum[ItemRelatedIdentifierItemRelatedIdentifierName] | None = _Field(
         default=None, validation_alias="itemRelatedIdentifierName", serialization_alias="itemRelatedIdentifierName"
@@ -411,6 +416,8 @@ class DeferredContext(_ResponseModel):
 class BusinessContext(_ResponseModel):
     """Information about the line of business associated with a transaction."""
 
+    enums_in_requests__ = _MappingProxyType({"store_name": BusinessContextStoreName})
+
     store_name: _OpenEnum[BusinessContextStoreName] | None = _Field(default=None, validation_alias="storeName", serialization_alias="storeName")
     """The store name associated with the transaction."""
 
@@ -442,6 +449,8 @@ class PartnerMetadata(_ResponseModel):
 
 class Balance(_ResponseModel):
     """All information relevant to a balance."""
+
+    enums_in_requests__ = _MappingProxyType({"balance_type": BalanceBalanceType})
 
     partner_metadata: PartnerMetadata | None = _Field(default=None, validation_alias="partnerMetadata", serialization_alias="partnerMetadata")
     """Metadata describing the seller."""

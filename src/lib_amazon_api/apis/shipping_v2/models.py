@@ -5,6 +5,7 @@
 
 import datetime as _dt
 from enum import Enum as _Enum
+from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
@@ -1312,6 +1313,7 @@ class Weight(_ResponseModel):
     """The weight in the units indicated."""
 
     required_in_requests__ = frozenset({"unit", "value"})
+    enums_in_requests__ = _MappingProxyType({"unit": WeightUnit})
 
     unit: _OpenEnum[WeightUnit] | None = None
     """The unit of measurement.
@@ -1394,6 +1396,7 @@ class TrackingDetailCodes(_ResponseModel):
     """Contains detail codes that provide additional details related to the forward and return leg of the shipment."""
 
     required_in_requests__ = frozenset({"forward", "returns"})
+    enums_in_requests__ = _MappingProxyType({"forward": DetailCodes, "returns": DetailCodes})
 
     forward: list[_OpenEnum[DetailCodes]] | None = None
     """Contains detail codes that provide additional details related to the forward leg of the shipment.
@@ -1512,6 +1515,7 @@ class PackageDocument(_ResponseModel):
     """A document related to a package."""
 
     required_in_requests__ = frozenset({"contents", "format_", "type_"})
+    enums_in_requests__ = _MappingProxyType({"type_": DocumentType, "format_": DocumentFormat})
 
     type_: _OpenEnum[DocumentType] | None = _Field(default=None, validation_alias="type", serialization_alias="type")
     """The type of shipping document.
@@ -1536,6 +1540,7 @@ class SupportedDocumentDetail(_ResponseModel):
     """The supported document types for a service offering."""
 
     required_in_requests__ = frozenset({"is_mandatory", "name"})
+    enums_in_requests__ = _MappingProxyType({"name": DocumentType})
 
     name: _OpenEnum[DocumentType] | None = None
     """The type of shipping document.
@@ -1585,6 +1590,7 @@ class DocumentSize(_ResponseModel):
     """The size dimensions of the label."""
 
     required_in_requests__ = frozenset({"length", "unit", "width"})
+    enums_in_requests__ = _MappingProxyType({"unit": DocumentSizeUnit})
 
     width: float | None = None
     """The width of the document measured in the units specified.
@@ -1638,6 +1644,7 @@ class SupportedDocumentSpecification(_ResponseModel):
     """Document specification that is supported for a service offering."""
 
     required_in_requests__ = frozenset({"format_", "print_options", "size"})
+    enums_in_requests__ = _MappingProxyType({"format_": DocumentFormat})
 
     format_: _OpenEnum[DocumentFormat] | None = _Field(default=None, validation_alias="format", serialization_alias="format")
     """The file format of the document.
@@ -1905,6 +1912,7 @@ class Event(_ResponseModel):
     """A tracking event."""
 
     required_in_requests__ = frozenset({"event_code", "event_time"})
+    enums_in_requests__ = _MappingProxyType({"event_code": EventCode, "shipment_type": ShipmentType})
 
     event_code: _OpenEnum[EventCode] | None = _Field(default=None, validation_alias="eventCode", serialization_alias="eventCode")
     """The tracking event type.
@@ -1927,6 +1935,8 @@ class Event(_ResponseModel):
 
 class TrackingSummary(_ResponseModel):
     """A package status summary."""
+
+    enums_in_requests__ = _MappingProxyType({"status": Status})
 
     status: _OpenEnum[Status] | None = None
     """The status of the package being shipped."""
@@ -1966,6 +1976,8 @@ class ChannelDetails(_RequestModel):
 
 class RateItem(_ResponseModel):
     """Rate Item for shipping (base cost, transaction fee, confirmation, insurance, etc.) Data source definition:"""
+
+    enums_in_requests__ = _MappingProxyType({"rate_item_id": RateItemID, "rate_item_type": RateItemType})
 
     rate_item_id: _OpenEnum[RateItemID] | None = _Field(default=None, validation_alias="rateItemID", serialization_alias="rateItemID")
     """Unique ID for the rateItem."""
@@ -2031,6 +2043,7 @@ class Rate(_ResponseModel):
             "total_charge",
         }
     )
+    enums_in_requests__ = _MappingProxyType({"payment_type": PaymentType})
 
     rate_id: str | None = _Field(default=None, validation_alias="rateId", serialization_alias="rateId")
     """An identifier for the rate (shipment offering) provided by a shipping service provider.
@@ -2113,6 +2126,7 @@ class IneligibilityReason(_ResponseModel):
     """The reason why a shipping service offering is ineligible."""
 
     required_in_requests__ = frozenset({"code", "message"})
+    enums_in_requests__ = _MappingProxyType({"code": IneligibilityReasonCode})
 
     code: _OpenEnum[IneligibilityReasonCode] | None = None
     """Reasons that make a shipment service offering ineligible.
@@ -2740,6 +2754,8 @@ class ExceptionOperatingHours(_ResponseModel):
 class AccessPoint(_ResponseModel):
     """Access point details"""
 
+    enums_in_requests__ = _MappingProxyType({"type_": AccessPointType, "assistance_type": AccessPointAssistanceType})
+
     access_point_id: str | None = _Field(default=None, validation_alias="accessPointId", serialization_alias="accessPointId")
     """Unique identifier for the access point"""
 
@@ -2920,6 +2936,8 @@ class ValidationMetadata(_ResponseModel):
 class CarrierAccountInput(_ResponseModel):
     """Info About CarrierAccountInput"""
 
+    enums_in_requests__ = _MappingProxyType({"input_type": InputType})
+
     description_localization_key: str | None = _Field(
         default=None, validation_alias="descriptionLocalizationKey", serialization_alias="descriptionLocalizationKey"
     )
@@ -2949,6 +2967,8 @@ class CarrierAccountInput(_ResponseModel):
 
 class LinkableAccountType(_ResponseModel):
     """Info About Linkable Account Type"""
+
+    enums_in_requests__ = _MappingProxyType({"account_type": AccountType})
 
     account_type: _OpenEnum[AccountType] | None = _Field(default=None, validation_alias="accountType", serialization_alias="accountType")
     """Shipper Account Type."""
@@ -3005,6 +3025,8 @@ class GetCarrierAccountsResponse(_ResponseModel):
 class LinkCarrierAccountResponse(_ResponseModel):
     """The Response  for the LinkCarrierAccount operation."""
 
+    enums_in_requests__ = _MappingProxyType({"registration_status": AccountStatus})
+
     registration_status: _OpenEnum[AccountStatus] | None = _Field(default=None, validation_alias="registrationStatus", serialization_alias="registrationStatus")
     """Account Status."""
 
@@ -3040,6 +3062,8 @@ class GenerateCollectionFormResponse(_ResponseModel):
 
 class CollectionFormsHistoryRecord(_ResponseModel):
     """Active Account Details"""
+
+    enums_in_requests__ = _MappingProxyType({"generation_status": GenerationStatus})
 
     carrier_name: str | None = _Field(default=None, validation_alias="carrierName", serialization_alias="carrierName")
     """The carrier name for the offering."""

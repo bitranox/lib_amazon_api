@@ -4,6 +4,7 @@
 """Models of the Selling Partner API for Delivery Shipment Invoicing, version 2022-07-01."""
 
 from enum import Enum as _Enum
+from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
@@ -158,6 +159,7 @@ class InvoiceStatus(_ResponseModel):
     """Individual invoice status entry."""
 
     required_in_requests__ = frozenset({"id_", "status"})
+    enums_in_requests__ = _MappingProxyType({"status": InvoiceStatusStatus})
 
     id_: str | None = _Field(default=None, validation_alias="id", serialization_alias="id")
     """The unique invoice identifier (NF-e access key for Brazilian invoices).
@@ -174,6 +176,8 @@ class InvoiceStatus(_ResponseModel):
 
 class GetInvoiceStatusResponse(_ResponseModel):
     """The response schema for the getInvoiceStatus operation."""
+
+    enums_in_requests__ = _MappingProxyType({"invoice_status": ShipmentInvoiceStatus, "order_invoicing_status": GetInvoiceStatusResponseOrderInvoicingStatus})
 
     amazon_order_id: str | None = _Field(default=None, validation_alias="amazonOrderId", serialization_alias="amazonOrderId")
     """The Amazon-defined order identifier."""

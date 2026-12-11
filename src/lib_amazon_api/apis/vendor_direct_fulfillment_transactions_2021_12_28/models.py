@@ -4,6 +4,7 @@
 """Models of the Selling Partner API for Direct Fulfillment Transaction Status, version 2021-12-28."""
 
 from enum import Enum as _Enum
+from types import MappingProxyType as _MappingProxyType
 
 from pydantic import Field as _Field
 
@@ -67,6 +68,7 @@ class Transaction(_ResponseModel):
     """The transaction status details."""
 
     required_in_requests__ = frozenset({"status", "transaction_id"})
+    enums_in_requests__ = _MappingProxyType({"status": TransactionStatusInline})
 
     transaction_id: str | None = _Field(default=None, validation_alias="transactionId", serialization_alias="transactionId")
     """The unique identifier sent in the 'transactionId' field in response to the post request of a specific transaction.

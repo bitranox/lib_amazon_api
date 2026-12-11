@@ -5,6 +5,7 @@
 
 import datetime as _dt
 from enum import Enum as _Enum
+from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
@@ -149,6 +150,8 @@ class FeesEstimateByIdRequest(_RequestModel):
 
 class FeesEstimateIdentifier(_ResponseModel):
     """An item identifier, marketplace, time of request, and other details that identify an estimate."""
+
+    enums_in_requests__ = _MappingProxyType({"id_type": IdType, "optional_fulfillment_program": OptionalFulfillmentProgram})
 
     marketplace_id: str | None = _Field(default=None, validation_alias="MarketplaceId", serialization_alias="MarketplaceId")
     """A marketplace identifier."""

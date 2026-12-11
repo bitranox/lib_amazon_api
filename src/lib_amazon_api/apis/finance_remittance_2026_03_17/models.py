@@ -5,6 +5,7 @@
 
 import datetime as _dt
 from enum import Enum as _Enum
+from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
@@ -94,6 +95,7 @@ class RelatedIdentifier(_ResponseModel):
     """A related business identifier for the transaction."""
 
     required_in_requests__ = frozenset({"related_identifier_name", "related_identifier_value"})
+    enums_in_requests__ = _MappingProxyType({"related_identifier_name": RelatedIdentifierRelatedIdentifierName})
 
     related_identifier_name: _OpenEnum[RelatedIdentifierRelatedIdentifierName] | None = _Field(
         default=None, validation_alias="relatedIdentifierName", serialization_alias="relatedIdentifierName"
@@ -114,6 +116,7 @@ class RelatedItemIdentifier(_ResponseModel):
     """A related business identifier for a remittance line item."""
 
     required_in_requests__ = frozenset({"related_identifier_name", "related_identifier_value"})
+    enums_in_requests__ = _MappingProxyType({"related_identifier_name": RelatedItemIdentifierRelatedIdentifierName})
 
     related_identifier_name: _OpenEnum[RelatedItemIdentifierRelatedIdentifierName] | None = _Field(
         default=None, validation_alias="relatedIdentifierName", serialization_alias="relatedIdentifierName"
@@ -180,6 +183,7 @@ class RemittanceHeader(_ResponseModel):
     """Summary information for a remittance payment."""
 
     required_in_requests__ = frozenset({"payment_amount", "payment_date", "remittance_status", "unique_payment_id"})
+    enums_in_requests__ = _MappingProxyType({"remittance_status": RemittanceStatus})
 
     payment_date: _dt.datetime | None = _Field(default=None, validation_alias="paymentDate", serialization_alias="paymentDate")
     """The date of the payment in ISO 8601 date-time format.

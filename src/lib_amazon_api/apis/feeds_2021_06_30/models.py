@@ -5,6 +5,7 @@
 
 import datetime as _dt
 from enum import Enum as _Enum
+from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
@@ -120,6 +121,7 @@ class Feed(_ResponseModel):
     """Detailed information about the feed."""
 
     required_in_requests__ = frozenset({"created_time", "feed_id", "feed_type", "processing_status"})
+    enums_in_requests__ = _MappingProxyType({"processing_status": FeedProcessingStatus})
 
     feed_id: str | None = _Field(default=None, validation_alias="feedId", serialization_alias="feedId")
     """The identifier for the feed. This identifier is unique only in combination with a seller ID.
@@ -181,6 +183,7 @@ class FeedDocument(_ResponseModel):
     """Information required for the feed document."""
 
     required_in_requests__ = frozenset({"feed_document_id", "url"})
+    enums_in_requests__ = _MappingProxyType({"compression_algorithm": FeedDocumentCompressionAlgorithm})
 
     feed_document_id: str | None = _Field(default=None, validation_alias="feedDocumentId", serialization_alias="feedDocumentId")
     """The identifier for the feed document. This identifier is unique only in combination with a seller ID.

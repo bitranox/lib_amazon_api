@@ -5,6 +5,7 @@
 
 import datetime as _dt
 from enum import Enum as _Enum
+from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
@@ -304,6 +305,7 @@ class Weight(_ResponseModel):
     """The weight."""
 
     required_in_requests__ = frozenset({"unit", "value"})
+    enums_in_requests__ = _MappingProxyType({"unit": WeightUnit})
 
     unit: _OpenEnum[WeightUnit] | None = None
     """The unit of measurement.
@@ -320,6 +322,8 @@ class Weight(_ResponseModel):
 
 class Rate(_ResponseModel):
     """The available rate that can be used to send the shipment"""
+
+    enums_in_requests__ = _MappingProxyType({"service_type": ServiceType})
 
     rate_id: str | None = _Field(default=None, validation_alias="rateId", serialization_alias="rateId")
     """An identifier for the rate."""
@@ -343,6 +347,8 @@ class Rate(_ResponseModel):
 class AcceptedRate(_ResponseModel):
     """The specific rate purchased for the shipment, or null if unpurchased."""
 
+    enums_in_requests__ = _MappingProxyType({"service_type": ServiceType})
+
     total_charge: Currency | None = _Field(default=None, validation_alias="totalCharge", serialization_alias="totalCharge")
     """The total charge that will be billed for the rate."""
 
@@ -360,6 +366,7 @@ class ServiceRate(_ResponseModel):
     """The specific rate for a shipping service, or null if no service available."""
 
     required_in_requests__ = frozenset({"billable_weight", "promise", "service_type", "total_charge"})
+    enums_in_requests__ = _MappingProxyType({"service_type": ServiceType})
 
     total_charge: Currency | None = _Field(default=None, validation_alias="totalCharge", serialization_alias="totalCharge")
     """The total charge that will be billed for the rate.
@@ -397,6 +404,7 @@ class Dimensions(_ResponseModel):
     """A set of measurements for a three-dimensional object."""
 
     required_in_requests__ = frozenset({"height", "length", "unit", "width"})
+    enums_in_requests__ = _MappingProxyType({"unit": DimensionsUnit})
 
     length: float | None = None
     """The length of the container.
@@ -457,6 +465,7 @@ class Container(_ResponseModel):
     """Container in the shipment."""
 
     required_in_requests__ = frozenset({"container_reference_id", "dimensions", "items", "value", "weight"})
+    enums_in_requests__ = _MappingProxyType({"container_type": ContainerContainerType})
 
     container_type: _OpenEnum[ContainerContainerType] | None = _Field(default=None, validation_alias="containerType", serialization_alias="containerType")
     """The type of physical container being used. (always 'PACKAGE')"""
@@ -506,6 +515,7 @@ class LabelSpecification(_ResponseModel):
     """The label specification info."""
 
     required_in_requests__ = frozenset({"label_format", "label_stock_size"})
+    enums_in_requests__ = _MappingProxyType({"label_format": LabelSpecificationLabelFormat, "label_stock_size": LabelSpecificationLabelStockSize})
 
     label_format: _OpenEnum[LabelSpecificationLabelFormat] | None = _Field(default=None, validation_alias="labelFormat", serialization_alias="labelFormat")
     """The format of the label. Enum of PNG only for now.

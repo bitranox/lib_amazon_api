@@ -7,6 +7,7 @@ import os
 import re
 import subprocess
 import sys
+from enum import Enum
 from pathlib import Path
 
 import pytest
@@ -53,6 +54,24 @@ def test_every_required_field_list_names_fields_of_its_model_and_is_no_field_its
                 checked += len(value.required_in_requests__)
 
     assert checked > 0
+
+
+@pytest.mark.os_agnostic
+def test_every_enum_field_table_maps_fields_of_its_model_to_enum_classes_and_is_no_field_itself() -> None:
+    checked = 0
+    open_models = 0
+    for package in sorted(_client_classes()):
+        models = importlib.import_module(f"lib_amazon_api.apis.{package}.models")
+        for value in vars(models).values():
+            if isinstance(value, type) and issubclass(value, ResponseModel) and value is not ResponseModel:
+                assert {"enums_in_requests__", "extra_in_requests__"}.isdisjoint(value.model_fields), value.__name__
+                assert set(value.enums_in_requests__) <= set(value.model_fields), value.__name__
+                assert all(issubclass(enum, Enum) for enum in value.enums_in_requests__.values()), value.__name__
+                checked += len(value.enums_in_requests__)
+                open_models += value.extra_in_requests__
+
+    assert checked > 0
+    assert open_models > 0
 
 
 _SOURCE_LINE = "# Read from spec/models/"

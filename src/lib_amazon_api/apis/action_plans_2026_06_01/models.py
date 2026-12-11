@@ -5,6 +5,7 @@
 
 import datetime as _dt
 from enum import Enum as _Enum
+from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
@@ -186,6 +187,7 @@ class ActionItemType(_ResponseModel):
     """Combines one or more classifications with a reference to the action item's type definition."""
 
     required_in_requests__ = frozenset({"classifications", "definition"})
+    enums_in_requests__ = _MappingProxyType({"classifications": ActionItemTypeClassification})
 
     classifications: list[_OpenEnum[ActionItemTypeClassification]] | None = None
     """One or more classifications for this action item.
@@ -384,6 +386,7 @@ class PlanStep(_ResponseModel):
     """A step instance within a plan."""
 
     required_in_requests__ = frozenset({"definition", "mode", "step_id"})
+    enums_in_requests__ = _MappingProxyType({"mode": StepMode, "status": StepStatus})
 
     step_id: str | None = _Field(default=None, validation_alias="stepId", serialization_alias="stepId")
     """Opaque unique identifier of this step within the plan (UUID).
@@ -432,6 +435,7 @@ class ActionPlan(_ResponseModel):
     """An action plan instance."""
 
     required_in_requests__ = frozenset({"action_plan_id", "status"})
+    enums_in_requests__ = _MappingProxyType({"status": PlanStatus})
 
     action_plan_id: str | None = _Field(default=None, validation_alias="actionPlanId", serialization_alias="actionPlanId")
     """Unique identifier for this action plan (UUID, system-generated).

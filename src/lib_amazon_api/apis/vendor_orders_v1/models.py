@@ -5,6 +5,7 @@
 
 import datetime as _dt
 from enum import Enum as _Enum
+from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
@@ -335,6 +336,10 @@ class Pagination(_ResponseModel):
 class ImportDetails(_ResponseModel):
     """Import details for an import order."""
 
+    enums_in_requests__ = _MappingProxyType(
+        {"method_of_payment": ImportDetailsMethodOfPayment, "international_commercial_terms": ImportDetailsInternationalCommercialTerms}
+    )
+
     method_of_payment: _OpenEnum[ImportDetailsMethodOfPayment] | None = _Field(
         default=None, validation_alias="methodOfPayment", serialization_alias="methodOfPayment"
     )
@@ -415,6 +420,7 @@ class TaxRegistrationDetails(_ResponseModel):
     """Tax registration details of the entity."""
 
     required_in_requests__ = frozenset({"tax_registration_number", "tax_registration_type"})
+    enums_in_requests__ = _MappingProxyType({"tax_registration_type": TaxRegistrationDetailsTaxRegistrationType})
 
     tax_registration_type: _OpenEnum[TaxRegistrationDetailsTaxRegistrationType] | None = _Field(
         default=None, validation_alias="taxRegistrationType", serialization_alias="taxRegistrationType"
@@ -452,6 +458,8 @@ class PartyIdentification(_ResponseModel):
 class ItemQuantity(_ResponseModel):
     """Details of quantity ordered."""
 
+    enums_in_requests__ = _MappingProxyType({"unit_of_measure": ItemQuantityUnitOfMeasure})
+
     amount: int | None = None
     """Acknowledged quantity. This value should not be zero."""
 
@@ -464,6 +472,8 @@ class ItemQuantity(_ResponseModel):
 
 class Money(_ResponseModel):
     """An amount of money. Includes the currency code and an optional unit of measure for items priced by weight."""
+
+    enums_in_requests__ = _MappingProxyType({"unit_of_measure": MoneyUnitOfMeasure})
 
     currency_code: str | None = _Field(default=None, validation_alias="currencyCode", serialization_alias="currencyCode")
     """Three digit currency code in ISO 4217 format. String of length 3."""
@@ -517,6 +527,7 @@ class OrderDetails(_ResponseModel):
     """Details of an order."""
 
     required_in_requests__ = frozenset({"items", "purchase_order_date", "purchase_order_state_changed_date"})
+    enums_in_requests__ = _MappingProxyType({"purchase_order_type": OrderDetailsPurchaseOrderType, "payment_method": OrderDetailsPaymentMethod})
 
     purchase_order_date: _dt.datetime | None = _Field(default=None, validation_alias="purchaseOrderDate", serialization_alias="purchaseOrderDate")
     """The date the purchase order was placed. Must be in ISO-8601 date/time format.
@@ -592,6 +603,7 @@ class Order(_ResponseModel):
     """Represents an order placed by Amazon, including the purchase order number, current state, and order details."""
 
     required_in_requests__ = frozenset({"purchase_order_number", "purchase_order_state"})
+    enums_in_requests__ = _MappingProxyType({"purchase_order_state": OrderPurchaseOrderState})
 
     purchase_order_number: str | None = _Field(default=None, validation_alias="purchaseOrderNumber", serialization_alias="purchaseOrderNumber")
     """The purchase order number for this order. Formatting Notes: 8-character alpha-numeric code.
@@ -804,6 +816,8 @@ class AcknowledgementStatusDetails(_ResponseModel):
 class OrderItemStatusAcknowledgementStatus(_ResponseModel):
     """Acknowledgement status information."""
 
+    enums_in_requests__ = _MappingProxyType({"confirmation_status": OrderItemStatusAcknowledgementStatusConfirmationStatus})
+
     confirmation_status: _OpenEnum[OrderItemStatusAcknowledgementStatusConfirmationStatus] | None = _Field(
         default=None, validation_alias="confirmationStatus", serialization_alias="confirmationStatus"
     )
@@ -823,6 +837,8 @@ class OrderItemStatusAcknowledgementStatus(_ResponseModel):
 
 class OrderItemStatusReceivingStatus(_ResponseModel):
     """Item receive status at the buyer's warehouse."""
+
+    enums_in_requests__ = _MappingProxyType({"receive_status": OrderItemStatusReceivingStatusReceiveStatus})
 
     receive_status: _OpenEnum[OrderItemStatusReceivingStatusReceiveStatus] | None = _Field(
         default=None, validation_alias="receiveStatus", serialization_alias="receiveStatus"
@@ -877,6 +893,7 @@ class OrderStatus(_ResponseModel):
     required_in_requests__ = frozenset(
         {"item_status", "purchase_order_date", "purchase_order_number", "purchase_order_status", "selling_party", "ship_to_party"}
     )
+    enums_in_requests__ = _MappingProxyType({"purchase_order_status": OrderStatusPurchaseOrderStatus})
 
     purchase_order_number: str | None = _Field(default=None, validation_alias="purchaseOrderNumber", serialization_alias="purchaseOrderNumber")
     """The buyer's purchase order number for this order. Formatting Notes: 8-character alpha-numeric code.

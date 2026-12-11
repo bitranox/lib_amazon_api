@@ -19,9 +19,11 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
 - Client class names: the API name (`SellersClient`); when more than one version of an API is
   generated, every version carries its own (`OrdersV0Client`, `Orders20260101Client`).
 - Response models accept an answer that leaves out a field the model marks required (the field is
-  `None`); request models refuse unknown fields. A request body that carries a model answers carry
-  too is refused with a `TypeError` naming `<Model>.<field>` when it leaves out a field the model
-  requires.
+  `None`), a field the model does not declare, and an enum value added after the model was
+  generated; request models refuse all three. A request body that carries a model answers carry too
+  is refused with a `TypeError` naming `<Model>.<field>` when it leaves out a field the model
+  requires, adds a field the model does not declare (unless the model allows undeclared fields), or
+  holds a value its enum does not have.
 - The `[amazon]` configuration section (credentials, region, marketplaces, seller id, sandbox) with
   `[amazon.token_cache]`, `[amazon.http]` and `[amazon.restricted_data]`, loaded through
   lib_layered_config and overridable from the environment.

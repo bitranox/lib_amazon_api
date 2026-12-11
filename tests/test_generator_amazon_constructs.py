@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import copy
 import datetime as dt
+import json
 import re
 import sys
 from pathlib import Path
@@ -158,10 +159,20 @@ FIXTURE: dict[str, Any] = {
             ],
         },
         "ErrorList": {"type": "object", "properties": {"errors": {"type": "array", "items": {"type": "string"}}}},
+        "AddressKind": {"type": "string", "enum": ["HOME", "WORK"]},
+        "Note": {"type": "object", "properties": {"text": {"type": "string"}}, "additionalProperties": True},
         "Address": {
             "type": "object",
             "required": ["name", "addressLine1"],
-            "properties": {"name": {"type": "string"}, "addressLine1": {"type": "string"}, "city": {"type": "string"}},
+            "properties": {
+                "name": {"type": "string"},
+                "addressLine1": {"type": "string"},
+                "city": {"type": "string"},
+                "kind": {"$ref": "#/definitions/AddressKind"},
+                "usedAs": {"type": "array", "items": {"$ref": "#/definitions/AddressKind"}},
+                "kindByDay": {"type": "object", "additionalProperties": {"$ref": "#/definitions/AddressKind"}},
+                "note": {"$ref": "#/definitions/Note"},
+            },
         },
         "SetAddressRequest": {"type": "object", "required": ["address"], "properties": {"address": {"$ref": "#/definitions/Address"}}},
     },
@@ -396,6 +407,84 @@ def test_a_shared_model_in_a_list_body_is_checked_item_by_item(generated: Module
         _client(generated, transport).replace_addresses(body=[complete, models.Address(address_line1="Street 2")])
 
     assert transport.requests == []
+
+
+@pytest.mark.os_agnostic
+def test_a_model_requests_and_answers_share_decodes_an_answer_with_unknown_fields_and_enum_values(generated: ModuleType) -> None:
+    transport = RecordingTransport([answer(200, {"city": "Berlin", "colour": "red", "kind": "SHED", "usedAs": ["HOME", "SHED"]})])
+    models = _models(generated)
+
+    stored = _client(generated, transport).set_address(body=models.SetAddressRequest(address=models.Address(name="A", address_line1="Street 1")))
+
+    assert (stored.city, stored.kind, stored.used_as, stored.model_extra) == ("Berlin", "SHED", [models.AddressKind.HOME, "SHED"], {"colour": "red"})
+
+
+@pytest.mark.os_agnostic
+def test_a_shared_model_in_a_request_body_refuses_an_unknown_field(generated: ModuleType) -> None:
+    transport = RecordingTransport([answer(200, {})])
+    models = _models(generated)
+    body = models.SetAddressRequest(address=models.Address(name="A", address_line1="Street 1", colour="red"))
+
+    with pytest.raises(TypeError, match=r"^Address\.colour is an unknown field in a request body$"):
+        _client(generated, transport).set_address(body=body)
+
+    assert transport.requests == []
+
+
+@pytest.mark.os_agnostic
+def test_a_shared_model_in_a_list_body_refuses_an_unknown_field_item_by_item(generated: ModuleType) -> None:
+    transport = RecordingTransport([answer(204)])
+    models = _models(generated)
+    complete = models.Address(name="A", address_line1="Street 1")
+
+    with pytest.raises(TypeError, match=r"^Address\.colour is an unknown field in a request body$"):
+        _client(generated, transport).replace_addresses(body=[complete, models.Address(name="B", address_line1="Street 2", colour="red")])
+
+    assert transport.requests == []
+
+
+@pytest.mark.os_agnostic
+@pytest.mark.parametrize(
+    ("fields", "field"),
+    [({"kind": "SHED"}, "kind"), ({"used_as": ["HOME", "SHED"]}, "used_as"), ({"kind_by_day": {"monday": "SHED"}}, "kind_by_day")],
+    ids=["field", "list", "map"],
+)
+def test_a_shared_model_in_a_request_body_refuses_a_value_its_enum_does_not_hold(generated: ModuleType, fields: dict[str, object], field: str) -> None:
+    transport = RecordingTransport([answer(200, {})])
+    models = _models(generated)
+    body = models.SetAddressRequest(address=models.Address(name="A", address_line1="Street 1", **fields))
+
+    with pytest.raises(TypeError, match=rf"^Address\.{field}: 'SHED' is not a value of AddressKind in a request body$"):
+        _client(generated, transport).set_address(body=body)
+
+    assert transport.requests == []
+
+
+@pytest.mark.os_agnostic
+def test_a_shared_model_in_a_list_body_refuses_an_unknown_enum_value_item_by_item(generated: ModuleType) -> None:
+    transport = RecordingTransport([answer(204)])
+    models = _models(generated)
+    complete = models.Address(name="A", address_line1="Street 1", kind="HOME")
+
+    with pytest.raises(TypeError, match=r"^Address\.kind: 'SHED' is not a value of AddressKind in a request body$"):
+        _client(generated, transport).replace_addresses(body=[complete, models.Address(name="B", address_line1="Street 2", kind="SHED")])
+
+    assert transport.requests == []
+
+
+@pytest.mark.os_agnostic
+def test_a_shared_model_in_a_request_body_sends_known_enum_values_and_the_extra_fields_its_model_allows(generated: ModuleType) -> None:
+    transport = RecordingTransport([answer(200, {})])
+    models = _models(generated)
+    address = models.Address(name="A", address_line1="Street 1", kind="HOME", used_as=[models.AddressKind.WORK], note=models.Note(text="t", colour="red"))
+
+    _client(generated, transport).set_address(body=models.SetAddressRequest(address=address))
+
+    (request,) = transport.requests
+    assert request.body is not None
+    assert json.loads(request.body) == {
+        "address": {"name": "A", "addressLine1": "Street 1", "kind": "HOME", "usedAs": ["WORK"], "note": {"text": "t", "colour": "red"}},
+    }
 
 
 def _variant(path: list[str | int], value: object) -> dict[str, Any]:

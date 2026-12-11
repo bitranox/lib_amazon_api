@@ -5,6 +5,7 @@
 
 import datetime as _dt
 from enum import Enum as _Enum
+from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
@@ -433,6 +434,7 @@ class ItemSummaryByMarketplace(_ResponseModel):
     """Summary details for a listings item for an Amazon store."""
 
     required_in_requests__ = frozenset({"created_date", "last_updated_date", "marketplace_id", "product_type", "status"})
+    enums_in_requests__ = _MappingProxyType({"condition_type": ItemSummaryByMarketplaceConditionType, "status": ItemSummaryByMarketplaceStatus})
 
     marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
     """An Amazon store identifier. Identifies the listings item's Amazon store.
@@ -508,6 +510,7 @@ class IssueExemption(_ResponseModel):
     """The status of the listed enforcement actions. If applicable, includes information about the exemption expiry date."""
 
     required_in_requests__ = frozenset({"status"})
+    enums_in_requests__ = _MappingProxyType({"status": IssueExemptionStatus})
 
     status: _OpenEnum[IssueExemptionStatus] | None = None
     """Indicates the current exemption status for the listed enforcement actions. It can take values such as `EXEMPT`, signifying permanent exemption,
@@ -545,6 +548,7 @@ class Issue(_ResponseModel):
     """An issue with a listings item."""
 
     required_in_requests__ = frozenset({"categories", "code", "message", "severity"})
+    enums_in_requests__ = _MappingProxyType({"severity": IssueSeverity})
 
     code: str | None = None
     """An issue code that identifies the type of issue.
@@ -668,6 +672,7 @@ class QuantityDiscountPlan(_ResponseModel):
     """
 
     required_in_requests__ = frozenset({"discount_type", "levels"})
+    enums_in_requests__ = _MappingProxyType({"discount_type": QuantityDiscountPlanDiscountType})
 
     discount_type: _OpenEnum[QuantityDiscountPlanDiscountType] | None = _Field(
         default=None, validation_alias="discountType", serialization_alias="discountType"
@@ -689,6 +694,7 @@ class ItemOfferByMarketplace(_ResponseModel):
     """Offer details for a listings item for the specified Amazon store."""
 
     required_in_requests__ = frozenset({"marketplace_id", "offer_type", "price"})
+    enums_in_requests__ = _MappingProxyType({"offer_type": ItemOfferByMarketplaceOfferType})
 
     marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
     """Amazon store identifier.
@@ -780,6 +786,7 @@ class ItemRelationship(_ResponseModel):
     """The relationship details for a listing item."""
 
     required_in_requests__ = frozenset({"type_"})
+    enums_in_requests__ = _MappingProxyType({"type_": ItemRelationshipType})
 
     child_skus: list[str] | None = _Field(default=None, validation_alias="childSkus", serialization_alias="childSkus")
     """Identifiers (SKUs) of the related items that are children of this listing item."""
@@ -949,6 +956,7 @@ class ListingsItemSubmissionResponse(_ResponseModel):
     """Response containing the results of a submission to the Selling Partner API for Listings Items."""
 
     required_in_requests__ = frozenset({"sku", "status", "submission_id"})
+    enums_in_requests__ = _MappingProxyType({"status": ListingsItemSubmissionResponseStatus})
 
     sku: str | None = None
     """A selling partner-provided identifier for an Amazon listing.

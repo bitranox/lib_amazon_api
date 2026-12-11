@@ -5,6 +5,7 @@
 
 import datetime as _dt
 from enum import Enum as _Enum
+from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
@@ -767,6 +768,7 @@ class Distance(_ResponseModel):
     """A distance measurement."""
 
     required_in_requests__ = frozenset({"distance_unit", "value"})
+    enums_in_requests__ = _MappingProxyType({"distance_unit": DistanceDistanceUnit})
 
     value: float | None = None
     """The numerical value of the distance.
@@ -816,6 +818,7 @@ class Dimension(_ResponseModel):
     """A dimension of a package."""
 
     required_in_requests__ = frozenset({"dimension_unit", "value"})
+    enums_in_requests__ = _MappingProxyType({"dimension_unit": DimensionDimensionUnit})
 
     value: float | None = None
     """The numerical value of the dimension. Must be a positive value.
@@ -834,6 +837,7 @@ class Weight(_ResponseModel):
     """The weight of a package."""
 
     required_in_requests__ = frozenset({"value", "weight_unit"})
+    enums_in_requests__ = _MappingProxyType({"weight_unit": WeightWeightUnit})
 
     value: float | None = None
     """The numerical value of the weight. Must be a positive value.
@@ -876,6 +880,7 @@ class Tax(_ResponseModel):
     """Information about taxes."""
 
     required_in_requests__ = frozenset({"charge"})
+    enums_in_requests__ = _MappingProxyType({"type_": TaxType})
 
     type_: _OpenEnum[TaxType] | None = _Field(default=None, validation_alias="type", serialization_alias="type")
     """The type of tax."""
@@ -894,6 +899,7 @@ class Charge(_ResponseModel):
     """A shipment's charge with relevant tax information."""
 
     required_in_requests__ = frozenset({"base_charge", "charge_type", "total_charge", "total_tax"})
+    enums_in_requests__ = _MappingProxyType({"charge_type": ChargeChargeType})
 
     base_charge: ChargeBreakup | None = _Field(default=None, validation_alias="baseCharge", serialization_alias="baseCharge")
     """The charge value before taxes.
@@ -927,6 +933,7 @@ class MarketplaceAttributes(_ResponseModel):
     """The marketplace attributes associated with the location."""
 
     required_in_requests__ = frozenset({"channel_name", "marketplace_id"})
+    enums_in_requests__ = _MappingProxyType({"custom_attributes": CustomChannelAttributeItem})
 
     marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
     """The marketplace ID associated with the location. To find the ID for your marketplace, refer to [Marketplace
@@ -1030,6 +1037,7 @@ class Package(_ResponseModel):
     """A package that is created to ship one or more of a shipment's line items."""
 
     required_in_requests__ = frozenset({"dimensions", "id_", "package_line_items", "weight"})
+    enums_in_requests__ = _MappingProxyType({"status": PackageStatusInline, "package_handling_requirements": PackagePackageHandlingRequirements})
 
     id_: str | None = _Field(default=None, validation_alias="id", serialization_alias="id")
     """The ID of the package whose information you want to update.
@@ -1111,6 +1119,8 @@ class RecommendedPackage(_ResponseModel):
 class Document(_ResponseModel):
     """A document, described by its file type and data."""
 
+    enums_in_requests__ = _MappingProxyType({"format_": DocumentFormat})
+
     format_: _OpenEnum[DocumentFormat] | None = _Field(default=None, validation_alias="format", serialization_alias="format")
     """The type of the file."""
 
@@ -1122,6 +1132,7 @@ class GiftAttributes(_ResponseModel):
     """Information about any gift wrapping that is needed for this line item."""
 
     required_in_requests__ = frozenset({"gift_message_presence", "gift_wrap_requirement"})
+    enums_in_requests__ = _MappingProxyType({"gift_wrap_requirement": RequirementLevel, "gift_message_presence": PresenceStatus})
 
     gift_wrap_requirement: _OpenEnum[RequirementLevel] | None = _Field(
         default=None, validation_alias="giftWrapRequirement", serialization_alias="giftWrapRequirement"
@@ -1150,6 +1161,7 @@ class Cancellation(_ResponseModel):
     """A shipment item's cancellation details."""
 
     required_in_requests__ = frozenset({"cancellation_type", "cancelled_quantity", "cancelled_timestamp"})
+    enums_in_requests__ = _MappingProxyType({"cancellation_type": CancellationCancellationType})
 
     cancelled_quantity: int | None = _Field(default=None, validation_alias="cancelledQuantity", serialization_alias="cancelledQuantity")
     """The number of items of this particular item which have been cancelled.
@@ -1179,6 +1191,15 @@ class ComplianceAttributes(_ResponseModel):
     """All necessary compliance attributes specific to the line item."""
 
     required_in_requests__ = frozenset({"hazmat_labels_requirement", "serial_number_requirement"})
+    enums_in_requests__ = _MappingProxyType(
+        {
+            "hazmat_labels_requirement": RequirementLevel,
+            "hazmat_label_requirement": RequirementLevel,
+            "serial_number_requirement": RequirementLevel,
+            "country_of_origin_requirement": RequirementLevel,
+            "item_value_requirement": RequirementLevel,
+        }
+    )
 
     hazmat_labels_requirement: _OpenEnum[RequirementLevel] | None = _Field(
         default=None, validation_alias="hazmatLabelsRequirement", serialization_alias="hazmatLabelsRequirement"
@@ -1215,6 +1236,8 @@ class ComplianceAttributes(_ResponseModel):
 class CustomAttribute(_ResponseModel):
     """A custom attribute that is loosely typed, modeled through a key-value pair and its data type."""
 
+    enums_in_requests__ = _MappingProxyType({"type_": CustomAttributeType})
+
     key: str | None = None
     """The attribute key."""
 
@@ -1229,6 +1252,7 @@ class ShipmentLineItem(_ResponseModel):
     """Information about a line item in a shipment."""
 
     required_in_requests__ = frozenset({"charges", "compliance_attributes", "merchant_sku", "number_of_units", "shipment_line_item_id"})
+    enums_in_requests__ = _MappingProxyType({"piece_type": PieceType})
 
     shipment_line_item_id: str | None = _Field(default=None, validation_alias="shipmentLineItemId", serialization_alias="shipmentLineItemId")
     """An identifier for a shipment's line item. This identifier is guaranteed to be unique within the scope of its containing shipment.
@@ -1359,6 +1383,14 @@ class ShipmentInfo(_ResponseModel):
     """High-level details of the shipment."""
 
     required_in_requests__ = frozenset({"buyer_order_id", "number_of_units", "priority", "shipment_type"})
+    enums_in_requests__ = _MappingProxyType(
+        {
+            "shipment_type": ShipmentInfoShipmentType,
+            "priority": Priority,
+            "processing_source": ShipmentInfoProcessingSource,
+            "payment_method": ShipmentInfoPaymentMethod,
+        }
+    )
 
     shipment_type: _OpenEnum[ShipmentInfoShipmentType] | None = _Field(default=None, validation_alias="shipmentType", serialization_alias="shipmentType")
     """The type of shipment.
@@ -1421,6 +1453,8 @@ class InvoiceInfo(_ResponseModel):
 class TaxRegistrationInfo(_ResponseModel):
     """Tax registration details of the entity. Applicable only to direct fulfillment shipments."""
 
+    enums_in_requests__ = _MappingProxyType({"type_": TaxRegistrationInfoType})
+
     type_: _OpenEnum[TaxRegistrationInfoType] | None = _Field(default=None, validation_alias="type", serialization_alias="type")
     """Tax registration type for the entity"""
 
@@ -1438,6 +1472,7 @@ class PartyIdentificationInfo(_ResponseModel):
     """Party identification details for the shipment, applicable only to direct fulfillment shipments."""
 
     required_in_requests__ = frozenset({"party_id", "party_type"})
+    enums_in_requests__ = _MappingProxyType({"party_type": PartyIdentificationInfoPartyType})
 
     party_id: str | None = _Field(default=None, validation_alias="partyId", serialization_alias="partyId")
     """Assigned identification for the party. For example, a warehouse code or vendor code.
@@ -1461,6 +1496,8 @@ class PartyIdentificationInfo(_ResponseModel):
 class PackingSlipRequirement(_ResponseModel):
     """Whether the packing slip is required to be attached to the shipment, and its corresponding status."""
 
+    enums_in_requests__ = _MappingProxyType({"requirement": PackingSlipRequirementRequirement, "status": PackingSlipRequirementStatus})
+
     requirement: _OpenEnum[PackingSlipRequirementRequirement] | None = None
     """Whether the packing slip is required to be attached to the shipment."""
 
@@ -1470,6 +1507,8 @@ class PackingSlipRequirement(_ResponseModel):
 
 class InvoiceRequirement(_ResponseModel):
     """Whether the invoice document is required to be attached to the shipment and its corresponding status. Applicable only for Brazil marketplace."""
+
+    enums_in_requests__ = _MappingProxyType({"requirement": InvoiceRequirementRequirement, "status": InvoiceRequirementStatus})
 
     requirement: _OpenEnum[InvoiceRequirementRequirement] | None = None
     """Whether the invoice document is required to be attached to the shipment."""
@@ -1500,6 +1539,7 @@ class ShippingInfo(_ResponseModel):
     """Shipping information for the packages in a shipment."""
 
     required_in_requests__ = frozenset({"expected_shipping_date_time_in_utc"})
+    enums_in_requests__ = _MappingProxyType({"shipping_type": ShippingInfoShippingType})
 
     recommended_ship_method: str | None = _Field(default=None, validation_alias="recommendedShipMethod", serialization_alias="recommendedShipMethod")
     """The ship method recommended by the Amazon Fulfillment Network for the packages in this shipment."""
@@ -1547,6 +1587,7 @@ class Shipment(_ResponseModel):
             "status",
         }
     )
+    enums_in_requests__ = _MappingProxyType({"status": ShipmentStatus, "sub_status": ShipmentSubStatus})
 
     id_: str | None = _Field(default=None, validation_alias="id", serialization_alias="id")
     """The shipment's ID.
@@ -1676,6 +1717,7 @@ class TimeWindow(_ResponseModel):
     """Time duration used to specify the interval of an event, such as pick up and delivery."""
 
     required_in_requests__ = frozenset({"end_time", "start_time"})
+    enums_in_requests__ = _MappingProxyType({"handover_method": TimeWindowHandoverMethod})
 
     start_time: int | None = _Field(default=None, validation_alias="startTime", serialization_alias="startTime")
     """The start time of the window.
@@ -1697,6 +1739,7 @@ class ShippingOptions(_ResponseModel):
     """Shipping options for a single package."""
 
     required_in_requests__ = frozenset({"ship_by", "shipping_option_id"})
+    enums_in_requests__ = _MappingProxyType({"ship_by": ShippingOptionsShipBy})
 
     shipping_option_id: str | None = _Field(default=None, validation_alias="shippingOptionId", serialization_alias="shippingOptionId")
     """An identifier for the shipping option.
@@ -1828,6 +1871,8 @@ class PackageShipLabel(_ResponseModel):
     """A shipping label with a label document for a single package. If label generation fails, you can use the `status` and `errorDetails` attributes to
     determine the cause of failure.
     """
+
+    enums_in_requests__ = _MappingProxyType({"status": Status})
 
     package_id: str | None = _Field(default=None, validation_alias="packageId", serialization_alias="packageId")
     """The package ID of the package."""

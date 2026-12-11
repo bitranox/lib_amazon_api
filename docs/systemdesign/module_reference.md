@@ -90,9 +90,12 @@ client), `client.py` and `models.py`. Each client method takes keyword arguments
 of them is `<Api><Version>Client` (`OrdersV0Client`, `Orders20260101Client`).
 
 **Runtime support:** `apis/_runtime.py` holds `RequestModel` (extra fields refused), `ResponseModel`
-(every field optional, so an answer missing a required field still decodes; its
-`required_in_requests__` names the fields the model requires), `OpenEnum`, `RequestBuilder`
-(`json_body` refuses a body in which a `ResponseModel` lacks one of those fields, at any depth),
+(every field optional, unknown fields kept, enum fields open, so an answer missing a required
+field or carrying a newer field or enum value still decodes; its `required_in_requests__` names
+the fields the model requires, `enums_in_requests__` maps each enum field to its enum, and
+`extra_in_requests__` says whether the model allows undeclared fields), `OpenEnum`, `RequestBuilder`
+(`json_body` refuses a body in which a `ResponseModel` lacks a required field, carries an unknown
+field, or holds a value its enum does not have, at any depth),
 `check_params`, `decode_model`, `ParameterValueError` and `UnexpectedResponseError`.
 
 ---

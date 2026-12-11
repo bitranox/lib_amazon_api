@@ -5,6 +5,7 @@
 
 import datetime as _dt
 from enum import Enum as _Enum
+from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
@@ -268,6 +269,14 @@ class BankAccount(_ResponseModel):
     """Details of an Amazon Seller Wallet bank account. This account is used to hold the money that a Seller Wallet customer earns by selling items."""
 
     required_in_requests__ = frozenset({"account_country_code", "account_currency", "bank_account_number_tail", "bank_account_ownership_type"})
+    enums_in_requests__ = _MappingProxyType(
+        {
+            "bank_account_number_format": BankAccountNumberFormat,
+            "bank_account_ownership_type": BankAccountOwnershipType,
+            "bank_number_format": BankNumberFormat,
+            "bank_account_holder_status": BankAccountHolderStatus,
+        }
+    )
 
     account_id: str | None = _Field(default=None, validation_alias="accountId", serialization_alias="accountId")
     """The unique bank account identifier provided by Amazon. To initiate a `SELF` transaction with Seller Wallet, you must choose `BANK_ACCOUNT` as the
@@ -342,6 +351,7 @@ class Balance(_ResponseModel):
     """The balance amount in the Amazon Seller Wallet bank account."""
 
     required_in_requests__ = frozenset({"account_id", "balance_amount", "balance_currency", "last_update_date"})
+    enums_in_requests__ = _MappingProxyType({"balance_type": BalanceType})
 
     account_id: str | None = _Field(default=None, validation_alias="accountId", serialization_alias="accountId")
     """The unique identifier provided by Amazon to identify the account.
@@ -382,6 +392,7 @@ class TransactionAccount(_ResponseModel):
     """Details of the bank account involved in the transaction."""
 
     required_in_requests__ = frozenset({"bank_account_currency", "bank_account_number_format", "bank_name"})
+    enums_in_requests__ = _MappingProxyType({"bank_account_number_format": BankAccountNumberFormat})
 
     account_id: str | None = _Field(default=None, validation_alias="accountId", serialization_alias="accountId")
     """The unique identifier provided by Amazon to identify the account."""
@@ -432,6 +443,7 @@ class FxRateDetails(_ResponseModel):
     """Foreign exchange rate details."""
 
     required_in_requests__ = frozenset({"base_rate", "effective_fx_rate", "fx_rate_id", "rate_direction"})
+    enums_in_requests__ = _MappingProxyType({"rate_direction": RateDirection})
 
     fx_rate_id: str | None = _Field(default=None, validation_alias="fxRateId", serialization_alias="fxRateId")
     """The unique identifier assigned to the fees / foreign exchange rate of a transaction.
@@ -462,6 +474,7 @@ class Fee(_ResponseModel):
     """Details of the fee."""
 
     required_in_requests__ = frozenset({"fee_amount", "fee_id", "fee_rate_value", "fee_type"})
+    enums_in_requests__ = _MappingProxyType({"fee_type": FeeType})
 
     fee_id: str | None = _Field(default=None, validation_alias="feeId", serialization_alias="feeId")
     """The unique identifier assigned to the fee.
@@ -545,6 +558,7 @@ class Transaction(_ResponseModel):
             "transfer_rate_details",
         }
     )
+    enums_in_requests__ = _MappingProxyType({"transaction_type": TransactionType, "transaction_status": TransactionStatus})
 
     account_id: str | None = _Field(default=None, validation_alias="accountId", serialization_alias="accountId")
     """The unique identifier of the Amazon Seller Wallet bank account from which the money is debited.
@@ -723,6 +737,7 @@ class PaymentPreference(_ResponseModel):
     """The type of payment preference in which the transfer is being scheduled."""
 
     required_in_requests__ = frozenset({"payment_preference_payment_type", "value"})
+    enums_in_requests__ = _MappingProxyType({"payment_preference_payment_type": PaymentPreferencePaymentType})
 
     payment_preference_payment_type: _OpenEnum[PaymentPreferencePaymentType] | None = _Field(
         default=None, validation_alias="paymentPreferencePaymentType", serialization_alias="paymentPreferencePaymentType"
@@ -743,6 +758,7 @@ class ScheduleExpression(_ResponseModel):
     """The configuration of the schedule."""
 
     required_in_requests__ = frozenset({"schedule_expression_type"})
+    enums_in_requests__ = _MappingProxyType({"schedule_expression_type": ScheduleExpressionType, "recurring_frequency": RecurringFrequency})
 
     schedule_expression_type: _OpenEnum[ScheduleExpressionType] | None = _Field(
         default=None, validation_alias="scheduleExpressionType", serialization_alias="scheduleExpressionType"
@@ -760,6 +776,8 @@ class ScheduleExpression(_ResponseModel):
 
 class TransferScheduleInformation(_ResponseModel):
     """Mandatory information for initiating a schedule transfer."""
+
+    enums_in_requests__ = _MappingProxyType({"schedule_type": ScheduleTransferType})
 
     schedule_start_date: _dt.datetime | None = _Field(default=None, validation_alias="scheduleStartDate", serialization_alias="scheduleStartDate")
     """The start date of the scheduled transfer."""
@@ -887,6 +905,7 @@ class TransferSchedule(_ResponseModel):
             "transfer_schedule_status",
         }
     )
+    enums_in_requests__ = _MappingProxyType({"transaction_type": TransactionType, "transfer_schedule_status": TransferScheduleStatus})
 
     transfer_schedule_id: str | None = _Field(default=None, validation_alias="transferScheduleId", serialization_alias="transferScheduleId")
     """The unique identifier provided by Amazon to the scheduled transfer.

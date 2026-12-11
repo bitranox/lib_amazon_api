@@ -5,6 +5,7 @@
 
 import datetime as _dt
 from enum import Enum as _Enum
+from types import MappingProxyType as _MappingProxyType
 
 from pydantic import Field as _Field
 
@@ -187,6 +188,7 @@ class Appointment(_ResponseModel):
     """An appointment for a contact at a future date."""
 
     required_in_requests__ = frozenset({"appointment_id", "callback_timing", "phone_number", "status"})
+    enums_in_requests__ = _MappingProxyType({"answering_party": AppointmentAnsweringParty, "status": AppointmentStatus})
 
     appointment_id: str | None = _Field(default=None, validation_alias="appointmentId", serialization_alias="appointmentId")
     """The unique identifier for the scheduled appointment.
@@ -220,6 +222,7 @@ class Case(_ResponseModel):
     """The support case."""
 
     required_in_requests__ = frozenset({"case_id", "cc_emails", "created_date", "last_updated_date", "primary_email", "status", "subject"})
+    enums_in_requests__ = _MappingProxyType({"status": CaseStatus})
 
     case_id: str | None = _Field(default=None, validation_alias="caseId", serialization_alias="caseId")
     """A globally unique identifier for the case
@@ -293,6 +296,7 @@ class Participant(_ResponseModel):
     """A participant for a single-directional communication between a selling partner and Amazon support."""
 
     required_in_requests__ = frozenset({"display_name", "role"})
+    enums_in_requests__ = _MappingProxyType({"role": ParticipantRole})
 
     display_name: str | None = _Field(default=None, validation_alias="displayName", serialization_alias="displayName")
     """The human-readable name of the participant.
@@ -356,6 +360,7 @@ class ChatEvent(_ResponseModel):
     """A single event from a chat contact."""
 
     required_in_requests__ = frozenset({"timestamp", "type_"})
+    enums_in_requests__ = _MappingProxyType({"type_": ChatEventType})
 
     timestamp: _dt.datetime | None = None
     """The time at which the event occurred.
@@ -402,6 +407,7 @@ class Contact(_ResponseModel):
     """A contact."""
 
     required_in_requests__ = frozenset({"channel", "contact_id", "created_date"})
+    enums_in_requests__ = _MappingProxyType({"channel": ContactChannel})
 
     contact_id: str | None = _Field(default=None, validation_alias="contactId", serialization_alias="contactId")
     """A unique identifier for the contact

@@ -5,6 +5,7 @@
 
 import datetime as _dt
 from enum import Enum as _Enum
+from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
@@ -684,6 +685,7 @@ class DropOffLocation(_ResponseModel):
     """The drop-off location at the destination address."""
 
     required_in_requests__ = frozenset({"type_"})
+    enums_in_requests__ = _MappingProxyType({"type_": DropOffLocationType})
 
     type_: _OpenEnum[DropOffLocationType] | None = _Field(default=None, validation_alias="type", serialization_alias="type")
     """The drop-off location type at the destination address.
@@ -729,6 +731,8 @@ class FeatureSettings(_ResponseModel):
     incur additional fees on MCF orders and are currently supported only in the US marketplace. To ensure all items in an order are delivered together,
     set `featureName` to `DELIVER_TOGETHER`.
     """
+
+    enums_in_requests__ = _MappingProxyType({"feature_fulfillment_policy": FeatureSettingsFeatureFulfillmentPolicy})
 
     feature_name: str | None = _Field(default=None, validation_alias="featureName", serialization_alias="featureName")
     """The name of the feature. Valid feature names are:
@@ -884,6 +888,7 @@ class ReturnItem(_ResponseModel):
     required_in_requests__ = frozenset(
         {"amazon_shipment_id", "seller_fulfillment_order_item_id", "seller_return_item_id", "seller_return_reason_code", "status", "status_changed_date"}
     )
+    enums_in_requests__ = _MappingProxyType({"status": FulfillmentReturnItemStatus, "return_received_condition": ReturnItemDisposition})
 
     seller_return_item_id: str | None = _Field(default=None, validation_alias="sellerReturnItemId", serialization_alias="sellerReturnItemId")
     """An identifier the seller assigns to the return item.
@@ -945,6 +950,7 @@ class InvalidItemReason(_ResponseModel):
     """The reason that the item is invalid for return."""
 
     required_in_requests__ = frozenset({"description", "invalid_item_reason_code"})
+    enums_in_requests__ = _MappingProxyType({"invalid_item_reason_code": InvalidItemReasonCode})
 
     invalid_item_reason_code: _OpenEnum[InvalidItemReasonCode] | None = _Field(
         default=None, validation_alias="invalidItemReasonCode", serialization_alias="invalidItemReasonCode"
@@ -1052,6 +1058,7 @@ class Fee(_ResponseModel):
     """Fee type and cost."""
 
     required_in_requests__ = frozenset({"amount", "name"})
+    enums_in_requests__ = _MappingProxyType({"name": FeeName})
 
     name: _OpenEnum[FeeName] | None = None
     """The type of fee.
@@ -1081,6 +1088,14 @@ class FulfillmentOrder(_ResponseModel):
             "seller_fulfillment_order_id",
             "shipping_speed_category",
             "status_updated_date",
+        }
+    )
+    enums_in_requests__ = _MappingProxyType(
+        {
+            "shipping_speed_category": ShippingSpeedCategory,
+            "fulfillment_action": FulfillmentAction,
+            "fulfillment_policy": FulfillmentPolicy,
+            "fulfillment_order_status": FulfillmentOrderStatus,
         }
     )
 
@@ -1270,6 +1285,7 @@ class Weight(_ResponseModel):
     """The weight."""
 
     required_in_requests__ = frozenset({"unit", "value"})
+    enums_in_requests__ = _MappingProxyType({"unit": WeightUnit})
 
     unit: _OpenEnum[WeightUnit] | None = None
     """The unit of weight.
@@ -1288,6 +1304,7 @@ class FulfillmentPreviewItem(_ResponseModel):
     """Item information for a shipment in a fulfillment order preview."""
 
     required_in_requests__ = frozenset({"quantity", "seller_fulfillment_order_item_id", "seller_sku"})
+    enums_in_requests__ = _MappingProxyType({"shipping_weight_calculation_method": FulfillmentPreviewItemShippingWeightCalculationMethod})
 
     seller_sku: str | None = _Field(default=None, validation_alias="sellerSku", serialization_alias="sellerSku")
     """The seller SKU of the item.
@@ -1382,6 +1399,7 @@ class FulfillmentPreview(_ResponseModel):
     """Information about a fulfillment order preview, including delivery and fee information based on shipping method."""
 
     required_in_requests__ = frozenset({"is_cod_capable", "is_fulfillable", "marketplace_id", "shipping_speed_category"})
+    enums_in_requests__ = _MappingProxyType({"shipping_speed_category": ShippingSpeedCategory})
 
     shipping_speed_category: _OpenEnum[ShippingSpeedCategory] | None = _Field(
         default=None, validation_alias="shippingSpeedCategory", serialization_alias="shippingSpeedCategory"
@@ -1562,6 +1580,7 @@ class FulfillmentShipment(_ResponseModel):
     """Delivery and item information for a shipment in a fulfillment order."""
 
     required_in_requests__ = frozenset({"amazon_shipment_id", "fulfillment_center_id", "fulfillment_shipment_item", "fulfillment_shipment_status"})
+    enums_in_requests__ = _MappingProxyType({"fulfillment_shipment_status": FulfillmentShipmentFulfillmentShipmentStatus})
 
     amazon_shipment_id: str | None = _Field(default=None, validation_alias="amazonShipmentId", serialization_alias="amazonShipmentId")
     """A shipment identifier assigned by Amazon.
@@ -1998,6 +2017,7 @@ class TrackingEvent(_ResponseModel):
     """Information for tracking package deliveries."""
 
     required_in_requests__ = frozenset({"event_address", "event_code", "event_date", "event_description"})
+    enums_in_requests__ = _MappingProxyType({"event_code": EventCode})
 
     event_date: _dt.datetime | None = _Field(default=None, validation_alias="eventDate", serialization_alias="eventDate")
     """The date and time that the delivery event took place, in ISO 8601 date time format.
@@ -2028,6 +2048,7 @@ class PackageTrackingDetails(_ResponseModel):
     """Tracking details of package"""
 
     required_in_requests__ = frozenset({"package_number"})
+    enums_in_requests__ = _MappingProxyType({"current_status": CurrentStatus, "additional_location_info": AdditionalLocationInfo})
 
     package_number: int | None = _Field(default=None, validation_alias="packageNumber", serialization_alias="packageNumber")
     """The package identifier.

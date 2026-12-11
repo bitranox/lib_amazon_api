@@ -4,8 +4,11 @@ The generated ``models.py`` files subclass :class:`ResponseModel` (Amazon adds f
 unknown ones are kept, not refused; every field is optional, so an answer that leaves out a
 field the model marks required still decodes) or :class:`RequestModel` (a misspelt field is
 refused, a required one must be given). A ``ResponseModel`` that a request body carries too
-names the fields its model requires in ``required_in_requests__``; :meth:`RequestBuilder.json_body`
-refuses a body that leaves one of them out.
+is held to the same three rules there: it names the fields its model requires in
+``required_in_requests__``, its enum fields in ``enums_in_requests__``, and whether its model
+allows undeclared fields in ``extra_in_requests__``; :meth:`RequestBuilder.json_body` refuses a
+body that leaves a required field out, carries an unknown field, or holds an enum value its enum
+does not have.
 JSON names reach the Python names through ``validation_alias`` and ``serialization_alias``;
 both bases validate by name too and dump by alias, so ``model_dump()`` without arguments gives
 the wire form. :data:`OpenEnum` types an enum field of a response: a value Amazon added after
@@ -21,6 +24,7 @@ from __future__ import annotations
 import urllib.parse
 from datetime import date, datetime
 from enum import Enum
+from types import MappingProxyType
 from typing import TYPE_CHECKING, Annotated, ClassVar, TypeVar, cast
 
 import pydantic_core
@@ -30,7 +34,7 @@ from ..application.operations import OperationRequest, OperationSpec, RawRespons
 from ..domain.errors import AmazonApiError
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping, Sequence
+    from collections.abc import Iterable, Mapping, Sequence
 
 __all__ = [
     "OpenEnum",
@@ -67,9 +71,15 @@ class ResponseModel(BaseModel):
     Attributes:
         required_in_requests__: The Python names of the fields the model marks required. An
             answer may leave them out; a request body may not (see :meth:`RequestBuilder.json_body`).
+        enums_in_requests__: Each enum-typed field (a value, or a list or map of values) with its
+            enum. An answer may hold a value the enum lacks; a request body may not.
+        extra_in_requests__: The model allows fields it does not declare. When False, an answer
+            may still carry them (kept in ``model_extra``); a request body may not.
     """
 
     required_in_requests__: ClassVar[frozenset[str]] = frozenset()
+    enums_in_requests__: ClassVar[Mapping[str, type[Enum]]] = MappingProxyType({})
+    extra_in_requests__: ClassVar[bool] = False
 
     model_config = ConfigDict(
         extra="allow",
@@ -151,21 +161,50 @@ def _encode_sequence(name: str, values: Sequence[Scalar]) -> list[str]:
     return [encode_scalar(item) for item in values]
 
 
-def _check_required(value: object) -> None:
-    """Refuse a body in which a response model lacks a field its model requires, at any depth."""
+def _outside_enum(value: object, enum: type[Enum]) -> object | None:
+    """Return the first value in ``value`` (a value, or a list or map of values) that is no member of ``enum``."""
+    if value is None or isinstance(value, enum):
+        return None
+    if isinstance(value, list):
+        items: Iterable[object] = cast("list[object]", value)
+    elif isinstance(value, dict):
+        items = cast("dict[object, object]", value).values()
+    else:
+        return value
+    return next((found for found in (_outside_enum(item, enum) for item in items) if found is not None), None)
+
+
+def _request_refusal(model: ResponseModel) -> str | None:
+    """Say why ``model`` cannot go into a request body as it is: a required field left out, an unknown field, an enum value its enum lacks."""
+    kind = type(model)
+    missing = sorted(name for name in kind.required_in_requests__ if getattr(model, name) is None)
+    if missing:
+        return f"{kind.__name__}.{missing[0]} is required in a request body"
+    unknown = [] if kind.extra_in_requests__ else sorted(model.model_extra or {})
+    if unknown:
+        return f"{kind.__name__}.{unknown[0]} is an unknown field in a request body"
+    for name, enum in kind.enums_in_requests__.items():
+        outside = _outside_enum(getattr(model, name), enum)
+        if outside is not None:
+            return f"{kind.__name__}.{name}: {outside!r} is not a value of {enum.__name__} in a request body"
+    return None
+
+
+def _check_request_body(value: object) -> None:
+    """Refuse a body in which a response model breaks a rule a request model enforces, at any depth."""
     if isinstance(value, ResponseModel):
-        missing = sorted(name for name in type(value).required_in_requests__ if getattr(value, name) is None)
-        if missing:
-            raise TypeError(f"{type(value).__name__}.{missing[0]} is required in a request body")
+        refusal = _request_refusal(value)
+        if refusal is not None:
+            raise TypeError(refusal)
     if isinstance(value, BaseModel):
         for name in type(value).model_fields:
-            _check_required(getattr(value, name))
+            _check_request_body(getattr(value, name))
     elif isinstance(value, (list, tuple)):
         for item in cast("Sequence[object]", value):
-            _check_required(item)
+            _check_request_body(item)
     elif isinstance(value, dict):
         for item in cast("Mapping[object, object]", value).values():
-            _check_required(item)
+            _check_request_body(item)
 
 
 class RequestBuilder:
@@ -298,9 +337,11 @@ class RequestBuilder:
 
         Raises:
             TypeError: A response model in the body (one requests and answers share) leaves out
-                a field its model requires; the message names it as ``<Model>.<field>``.
+                a field its model requires, carries a field its model does not declare (unless
+                the model allows undeclared fields), or holds a value its enum does not have; the
+                message names the field as ``<Model>.<field>``.
         """
-        _check_required(value)
+        _check_request_body(value)
         self._body = pydantic_core.to_json(value, by_alias=True, exclude_none=True)
 
     def build(self) -> OperationRequest:

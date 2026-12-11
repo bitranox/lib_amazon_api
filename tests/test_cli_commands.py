@@ -222,6 +222,64 @@ def test_call_refuses_bad_input_before_anything_is_sent(sp: FakeServer, capsys: 
     assert _calls(sp) == []
 
 
+def _fulfillment_order(**changes: Any) -> str:
+    """Return a createFulfillmentOrder body as JSON; ``changes`` replace or add top-level keys."""
+    address = {"name": "A", "addressLine1": "Street 1", "postalCode": "10115", "countryCode": "DE"}
+    item = {"sellerSku": "SKU-1", "sellerFulfillmentOrderItemId": "1", "quantity": 1}
+    body: dict[str, Any] = {
+        "sellerFulfillmentOrderId": "O-1",
+        "displayableOrderId": "O-1",
+        "displayableOrderDate": "2026-01-01T00:00:00Z",
+        "displayableOrderComment": "Thank you",
+        "shippingSpeedCategory": "Standard",
+        "destinationAddress": address,
+        "items": [item],
+    }
+    return json.dumps(body | changes)
+
+
+_FULFILLMENT_ORDER = ["call", "fulfillment_outbound_2020_07_01", "createFulfillmentOrder", "-p"]
+
+
+@pytest.mark.os_agnostic
+@pytest.mark.parametrize(
+    ("body", "message"),
+    [
+        (
+            _fulfillment_order(destinationAddress={"name": "A", "addressLine1": "S", "postalCode": "1", "countryCode": "DE", "postCode": "1"}),
+            "Address.postCode is an unknown field in a request body",
+        ),
+        (
+            _fulfillment_order(featureConstraints=[{"featureName": "BLANK_BOX", "featureFulfillmentPolicy": "Sometimes"}]),
+            "FeatureSettings.feature_fulfillment_policy: 'Sometimes' is not a value of FeatureSettingsFeatureFulfillmentPolicy in a request body",
+        ),
+    ],
+    ids=["unknown-field", "unknown-enum-value"],
+)
+def test_call_refuses_a_shared_model_in_a_body_with_an_unknown_field_or_enum_value(
+    sp: FakeServer, capsys: pytest.CaptureFixture[str], body: str, message: str
+) -> None:
+    code, out, err = _run(sp, [*_FULFILLMENT_ORDER, f"body={body}", "--json"], capsys)
+
+    envelope = json.loads(out)
+    assert code == EXIT_ERROR
+    assert (envelope["error"]["type"], envelope["error"]["message"]) == ("CommandError", message)
+    assert err == ""
+    assert _calls(sp) == []
+
+
+@pytest.mark.os_agnostic
+def test_call_sends_a_body_whose_shared_models_hold_known_fields_and_values(answers: Answers, sp: FakeServer, capsys: pytest.CaptureFixture[str]) -> None:
+    answers["/fba/outbound/2020-07-01/fulfillmentOrders"] = _json({})
+    body = _fulfillment_order(featureConstraints=[{"featureName": "BLANK_BOX", "featureFulfillmentPolicy": "Required"}])
+
+    code, _, _ = _run(sp, [*_FULFILLMENT_ORDER, f"body={body}", "--json"], capsys)
+
+    (request,) = _calls(sp)
+    assert code == EXIT_YES
+    assert json.loads(request.body)["featureConstraints"] == [{"featureName": "BLANK_BOX", "featureFulfillmentPolicy": "Required"}]
+
+
 @pytest.mark.os_agnostic
 def test_call_without_name_equals_value_is_a_usage_error(sp: FakeServer, capsys: pytest.CaptureFixture[str]) -> None:
     code, _, err = _run(sp, ["call", "orders_v0", "getOrder", "-p", "order_id"], capsys)

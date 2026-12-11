@@ -5,6 +5,7 @@
 
 import datetime as _dt
 from enum import Enum as _Enum
+from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
@@ -186,6 +187,7 @@ class PayoutStatusEntry(_ResponseModel):
     """A record of a payout's status at a specific point in time."""
 
     required_in_requests__ = frozenset({"last_updated_date", "status"})
+    enums_in_requests__ = _MappingProxyType({"status": PayoutStatusName})
 
     status: _OpenEnum[PayoutStatusName] | None = None
     """The payout status when this entry was recorded.
@@ -232,6 +234,7 @@ class RelatedIdentifier(_ResponseModel):
     """Related business identifier of the payout."""
 
     required_in_requests__ = frozenset({"related_identifier_name", "related_identifier_value"})
+    enums_in_requests__ = _MappingProxyType({"related_identifier_name": RelatedIdentifierName})
 
     related_identifier_name: _OpenEnum[RelatedIdentifierName] | None = _Field(
         default=None, validation_alias="relatedIdentifierName", serialization_alias="relatedIdentifierName"
@@ -252,6 +255,7 @@ class Payout(_ResponseModel):
     """All the information related to a payout."""
 
     required_in_requests__ = frozenset({"current_status", "id_", "partner_metadata", "status_history"})
+    enums_in_requests__ = _MappingProxyType({"current_status": PayoutStatusName, "type_": PayoutTypeName, "payment_method": PaymentMethodName})
 
     id_: str | None = _Field(default=None, validation_alias="id", serialization_alias="id")
     """The unique identifier of the payout.
@@ -322,6 +326,7 @@ class ExpectedPayout(_ResponseModel):
     """All the information related to an expected payout."""
 
     required_in_requests__ = frozenset({"partner_metadata", "status"})
+    enums_in_requests__ = _MappingProxyType({"status": ExpectedPayoutStatusName, "payment_method": PaymentMethodName})
 
     partner_metadata: PartnerMetadata | None = _Field(default=None, validation_alias="partnerMetadata", serialization_alias="partnerMetadata")
     """Metadata that describes the selling partner.
@@ -379,6 +384,8 @@ class ExpiryDate(_ResponseModel):
 
 class PaymentMethodDetails(_ResponseModel):
     """The details of a payment method."""
+
+    enums_in_requests__ = _MappingProxyType({"payment_method_type": PaymentMethodType, "assignment_type": AssignmentType})
 
     account_holder_name: str | None = _Field(default=None, validation_alias="accountHolderName", serialization_alias="accountHolderName")
     """The name of the account holder who is registered for the payment method."""

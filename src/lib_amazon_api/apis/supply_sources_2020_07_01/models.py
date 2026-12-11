@@ -4,6 +4,7 @@
 """Models of the Selling Partner API for Supply Sources, version 2020-07-01."""
 
 from enum import Enum as _Enum
+from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
@@ -270,6 +271,8 @@ class ContactDetails(_ResponseModel):
 class ThroughputCap(_ResponseModel):
     """The throughput capacity"""
 
+    enums_in_requests__ = _MappingProxyType({"time_unit": TimeUnit})
+
     value: int | None = None
     """An unsigned integer that can be only positive or zero."""
 
@@ -281,6 +284,7 @@ class ThroughputConfig(_ResponseModel):
     """The throughput configuration."""
 
     required_in_requests__ = frozenset({"throughput_unit"})
+    enums_in_requests__ = _MappingProxyType({"throughput_unit": ThroughputUnit})
 
     throughput_cap: ThroughputCap | None = _Field(default=None, validation_alias="throughputCap", serialization_alias="throughputCap")
     """The throughput capacity"""
@@ -329,6 +333,8 @@ class OperatingHoursByDay(_ResponseModel):
 
 class Duration(_ResponseModel):
     """The duration of time."""
+
+    enums_in_requests__ = _MappingProxyType({"time_unit": TimeUnit})
 
     value: int | None = None
     """An unsigned integer that can be only positive or zero."""
@@ -399,6 +405,8 @@ class DeliveryChannel(_ResponseModel):
 class ParkingConfiguration(_ResponseModel):
     """The parking configuration."""
 
+    enums_in_requests__ = _MappingProxyType({"parking_cost_type": ParkingCostType, "parking_spot_identification_type": ParkingSpotIdentificationType})
+
     parking_cost_type: _OpenEnum[ParkingCostType] | None = _Field(default=None, validation_alias="parkingCostType", serialization_alias="parkingCostType")
     """The type of cost at parking location."""
 
@@ -425,6 +433,8 @@ class InStorePickupConfiguration(_ResponseModel):
 
 class ParkingWithAddressConfiguration(_ResponseModel):
     """The parking configuration with the address."""
+
+    enums_in_requests__ = _MappingProxyType({"parking_cost_type": ParkingCostType, "parking_spot_identification_type": ParkingSpotIdentificationType})
 
     parking_cost_type: _OpenEnum[ParkingCostType] | None = _Field(default=None, validation_alias="parkingCostType", serialization_alias="parkingCostType")
     """The type of cost at parking location."""
@@ -539,6 +549,8 @@ class UpdateSupplySourceRequest(_RequestModel):
 
 class SupplySource(_ResponseModel):
     """The supply source details, including configurations and capabilities."""
+
+    enums_in_requests__ = _MappingProxyType({"status": SupplySourceStatusReadOnly})
 
     supply_source_id: str | None = _Field(default=None, validation_alias="supplySourceId", serialization_alias="supplySourceId")
     """An Amazon generated unique supply source ID."""

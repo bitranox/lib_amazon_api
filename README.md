@@ -176,9 +176,14 @@ with create_transport(settings) as transport:
 ```
 
 Answers are read leniently: a field Amazon's model marks as required but an answer leaves out comes
-back as `None`, so check before you use it. Requests are strict: an unknown or missing parameter is a
-`TypeError` before anything is sent, and so is a request body in which a model leaves out a field
-Amazon's model requires (also a model that answers carry too, such as an `Address`).
+back as `None`, so check before you use it; a field the model does not declare is kept in
+`model_extra`, and an enum value added after the model was generated stays a plain `str`. Requests
+are strict: an unknown or missing parameter is a `TypeError` before anything is sent. A request body
+is held to three rules: every field Amazon's model requires is given, no field the model does not
+declare is added (unless the model allows undeclared fields), and an enum field holds only values of
+its enum. A model only requests carry checks them when you build it (pydantic's `ValidationError`).
+A model answers carry too, such as an `Address`, accepts any of them when built, as an answer needs;
+the call then refuses the body with a `TypeError` naming `<Model>.<field>` before anything is sent.
 
 Every failure is an `AmazonApiError` (in `lib_amazon_api.domain.errors`): `AuthenticationError` for a
 refused token, `ApiError` with Amazon's `errors` list for any other refusal, `ThrottledError` when

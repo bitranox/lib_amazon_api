@@ -4,6 +4,7 @@
 """Models of the Selling Partner API for Notifications, version v1."""
 
 from enum import Enum as _Enum
+from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
@@ -93,6 +94,7 @@ class AggregationSettings(_ResponseModel):
     """A container that holds all of the necessary properties to configure the aggregation of notifications."""
 
     required_in_requests__ = frozenset({"aggregation_time_period"})
+    enums_in_requests__ = _MappingProxyType({"aggregation_time_period": AggregationTimePeriod})
 
     aggregation_time_period: _OpenEnum[AggregationTimePeriod] | None = _Field(
         default=None, validation_alias="aggregationTimePeriod", serialization_alias="aggregationTimePeriod"
@@ -151,6 +153,7 @@ class EventFilter(_ResponseModel):
     """
 
     required_in_requests__ = frozenset({"event_filter_type"})
+    enums_in_requests__ = _MappingProxyType({"order_change_types": OrderChangeTypeEnum, "event_filter_type": EventFilterEventFilterType})
 
     aggregation_settings: AggregationSettings | None = _Field(default=None, validation_alias="aggregationSettings", serialization_alias="aggregationSettings")
     """A container that holds all of the necessary properties to configure the aggregation of notifications."""
@@ -234,6 +237,8 @@ class AggregationFilter(_ResponseModel):
 
 class OrderChangeTypeFilter(_ResponseModel):
     """An event filter you can use to customize your subscription to send notifications for a specific `orderChangeType`."""
+
+    enums_in_requests__ = _MappingProxyType({"order_change_types": OrderChangeTypeEnum})
 
     order_change_types: list[_OpenEnum[OrderChangeTypeEnum]] | None = _Field(
         default=None, validation_alias="orderChangeTypes", serialization_alias="orderChangeTypes"

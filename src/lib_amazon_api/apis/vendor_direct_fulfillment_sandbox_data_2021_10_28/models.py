@@ -4,6 +4,7 @@
 """Models of the Selling Partner API for Vendor Direct Fulfillment Sandbox Test Data, version 2021-10-28."""
 
 from enum import Enum as _Enum
+from types import MappingProxyType as _MappingProxyType
 
 from pydantic import Field as _Field
 
@@ -120,6 +121,7 @@ class Transaction(_ResponseModel):
     """The transaction details including the status. If the transaction was successful, also includes the requested test order data."""
 
     required_in_requests__ = frozenset({"status", "transaction_id"})
+    enums_in_requests__ = _MappingProxyType({"status": TransactionStatusInline})
 
     transaction_id: str | None = _Field(default=None, validation_alias="transactionId", serialization_alias="transactionId")
     """The unique identifier returned in the response to the generateOrderScenarios request.

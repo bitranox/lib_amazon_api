@@ -5,6 +5,7 @@
 
 import datetime as _dt
 from enum import Enum as _Enum
+from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
@@ -84,6 +85,8 @@ class ShipmentInvoiceStatus(str, _Enum):
 class Address(_ResponseModel):
     """The shipping address details of the shipment."""
 
+    enums_in_requests__ = _MappingProxyType({"address_type": AddressTypeEnum})
+
     name: str | None = _Field(default=None, validation_alias="Name", serialization_alias="Name")
     """The name."""
 
@@ -133,6 +136,8 @@ class Money(_ResponseModel):
 
 class PaymentInformation(_ResponseModel):
     """Information about a payment transaction."""
+
+    enums_in_requests__ = _MappingProxyType({"payment_method": PaymentMethodEnum})
 
     payment_method: _OpenEnum[PaymentMethodEnum] | None = _Field(default=None, validation_alias="PaymentMethod", serialization_alias="PaymentMethod")
     """The name of the payment method."""
@@ -327,6 +332,8 @@ class SubmitInvoiceResponse(_ResponseModel):
 
 class ShipmentInvoiceStatusInfo(_ResponseModel):
     """The shipment invoice status information."""
+
+    enums_in_requests__ = _MappingProxyType({"invoice_status": ShipmentInvoiceStatus})
 
     amazon_shipment_id: str | None = _Field(default=None, validation_alias="AmazonShipmentId", serialization_alias="AmazonShipmentId")
     """The Amazon-defined shipment identifier."""

@@ -5,6 +5,7 @@
 
 import datetime as _dt
 from enum import Enum as _Enum
+from types import MappingProxyType as _MappingProxyType
 
 from pydantic import Field as _Field
 
@@ -561,6 +562,7 @@ class Dimensions(_ResponseModel):
     """Measurement of a package's dimensions."""
 
     required_in_requests__ = frozenset({"height", "length", "unit_of_measurement", "width"})
+    enums_in_requests__ = _MappingProxyType({"unit_of_measurement": UnitOfMeasurement})
 
     height: float | None = None
     """The height of a package.
@@ -681,6 +683,7 @@ class Weight(_ResponseModel):
     """The weight of a package."""
 
     required_in_requests__ = frozenset({"unit", "value"})
+    enums_in_requests__ = _MappingProxyType({"unit": UnitOfWeight})
 
     unit: _OpenEnum[UnitOfWeight] | None = None
     """Unit of the weight being measured.
@@ -699,6 +702,7 @@ class Box(_ResponseModel):
     """Contains information about a box that is used in the inbound plan. The box is a container that holds multiple items."""
 
     required_in_requests__ = frozenset({"package_id"})
+    enums_in_requests__ = _MappingProxyType({"content_information_source": BoxContentInformationSource})
 
     box_id: str | None = _Field(default=None, validation_alias="boxId", serialization_alias="boxId")
     """The ID provided by Amazon that identifies a given box. This ID is comprised of the external shipment ID (which is generated after transportation has
@@ -749,6 +753,7 @@ class ItemInput(_ResponseModel):
     """Defines an item's input parameters."""
 
     required_in_requests__ = frozenset({"label_owner", "msku", "prep_owner", "quantity"})
+    enums_in_requests__ = _MappingProxyType({"label_owner": LabelOwner, "prep_owner": PrepOwner})
 
     expiration: str | None = None
     """The expiration date of the MSKU. In [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) datetime format with pattern `YYYY-MM-DD`.
@@ -808,6 +813,7 @@ class WeightRange(_ResponseModel):
     """The range of weights that are allowed for a package."""
 
     required_in_requests__ = frozenset({"maximum", "minimum", "unit"})
+    enums_in_requests__ = _MappingProxyType({"unit": UnitOfWeight})
 
     maximum: float | None = None
     """Maximum allowed weight.
@@ -844,6 +850,7 @@ class BoxUpdateInput(_ResponseModel):
     """Input information for updating a box"""
 
     required_in_requests__ = frozenset({"content_information_source", "dimensions", "quantity", "weight"})
+    enums_in_requests__ = _MappingProxyType({"content_information_source": BoxContentInformationSource})
 
     content_information_source: _OpenEnum[BoxContentInformationSource] | None = _Field(
         default=None, validation_alias="contentInformationSource", serialization_alias="contentInformationSource"
@@ -1704,6 +1711,7 @@ class InboundOperationStatus(_ResponseModel):
     """GetInboundOperationStatus response."""
 
     required_in_requests__ = frozenset({"operation", "operation_id", "operation_problems", "operation_status"})
+    enums_in_requests__ = _MappingProxyType({"operation_status": OperationStatus})
 
     operation: str | None = None
     """The name of the operation in the asynchronous API call.
@@ -1955,6 +1963,7 @@ class Pallet(_ResponseModel):
     """Contains information about a pallet that is used in the inbound plan. The pallet is a container that holds multiple items or boxes."""
 
     required_in_requests__ = frozenset({"package_id"})
+    enums_in_requests__ = _MappingProxyType({"stackability": Stackability})
 
     dimensions: Dimensions | None = None
     """Measurement of a package's dimensions."""
@@ -2062,6 +2071,8 @@ class PackingConfiguration(_ResponseModel):
     """A way to configure this packing option. Some box content information sources might not be allowed. Non-standard minimum and maximum box weights
     might be enforced.
     """
+
+    enums_in_requests__ = _MappingProxyType({"box_packing_methods": BoxContentInformationSource})
 
     box_packing_methods: list[_OpenEnum[BoxContentInformationSource]] | None = _Field(
         default=None, validation_alias="boxPackingMethods", serialization_alias="boxPackingMethods"
@@ -2228,6 +2239,15 @@ class MskuPrepDetail(_ResponseModel):
     """An MSKU and its related prep details."""
 
     required_in_requests__ = frozenset({"msku", "prep_category", "prep_types"})
+    enums_in_requests__ = _MappingProxyType(
+        {
+            "all_owners_constraint": AllOwnersConstraint,
+            "label_owner_constraint": OwnerConstraint,
+            "prep_category": PrepCategory,
+            "prep_owner_constraint": OwnerConstraint,
+            "prep_types": PrepType,
+        }
+    )
 
     all_owners_constraint: _OpenEnum[AllOwnersConstraint] | None = _Field(
         default=None, validation_alias="allOwnersConstraint", serialization_alias="allOwnersConstraint"

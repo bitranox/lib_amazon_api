@@ -5,6 +5,7 @@
 
 import datetime as _dt
 from enum import Enum as _Enum
+from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
@@ -272,6 +273,7 @@ class PartnerMetadata(_ResponseModel):
     """Metadata about a partner (payer or payee) associated with the invoice."""
 
     required_in_requests__ = frozenset({"partner_id", "partner_type"})
+    enums_in_requests__ = _MappingProxyType({"partner_type": PartnerMetadataPartnerType})
 
     partner_id: str | None = _Field(default=None, validation_alias="partnerId", serialization_alias="partnerId")
     """The unique identifier for the partner. If the partner is a vendor, then this value is the `vendorGroupID`.
@@ -302,6 +304,7 @@ class RelatedIdentifier(_ResponseModel):
     """Related business identifier of the transaction."""
 
     required_in_requests__ = frozenset({"related_identifier_name", "related_identifier_value"})
+    enums_in_requests__ = _MappingProxyType({"related_identifier_name": RelatedIdentifierRelatedIdentifierName})
 
     related_identifier_name: _OpenEnum[RelatedIdentifierRelatedIdentifierName] | None = _Field(
         default=None, validation_alias="relatedIdentifierName", serialization_alias="relatedIdentifierName"
@@ -337,6 +340,7 @@ class InvoiceHeader(_ResponseModel):
             "payer",
         }
     )
+    enums_in_requests__ = _MappingProxyType({"invoice_status": InvoiceHeaderInvoiceStatus, "invoice_type": InvoiceHeaderInvoiceType})
 
     invoice_number: str | None = _Field(default=None, validation_alias="invoiceNumber", serialization_alias="invoiceNumber")
     """The invoice number provided when the invoice was created.
@@ -445,6 +449,7 @@ class ItemIdentifier(_ResponseModel):
     """Identifier for an item in the invoice line item."""
 
     required_in_requests__ = frozenset({"item_identifier_name", "item_identifier_value"})
+    enums_in_requests__ = _MappingProxyType({"item_identifier_name": ItemIdentifierItemIdentifierName})
 
     item_identifier_name: _OpenEnum[ItemIdentifierItemIdentifierName] | None = _Field(
         default=None, validation_alias="itemIdentifierName", serialization_alias="itemIdentifierName"
@@ -483,6 +488,7 @@ class VarianceReason(_ResponseModel):
     """The type and underlying defect classifications explaining discrepancies between expected and actual invoice values."""
 
     required_in_requests__ = frozenset({"variance_type"})
+    enums_in_requests__ = _MappingProxyType({"variance_type": VarianceReasonVarianceType})
 
     variance_type: _OpenEnum[VarianceReasonVarianceType] | None = _Field(default=None, validation_alias="varianceType", serialization_alias="varianceType")
     """The type of variance.
@@ -564,6 +570,7 @@ class LineItemContext(_ResponseModel):
     """Contextual information about an invoice line item."""
 
     required_in_requests__ = frozenset({"line_item_type"})
+    enums_in_requests__ = _MappingProxyType({"line_item_type": LineItemContextLineItemType, "service_charge_type": LineItemContextServiceChargeType})
 
     line_item_type: _OpenEnum[LineItemContextLineItemType] | None = _Field(default=None, validation_alias="lineItemType", serialization_alias="lineItemType")
     """The type of line item.

@@ -5,6 +5,7 @@
 
 import datetime as _dt
 from enum import Enum as _Enum
+from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
@@ -479,6 +480,7 @@ class ContentMetadata(_ResponseModel):
     """The metadata of an A+ Content document."""
 
     required_in_requests__ = frozenset({"badge_set", "marketplace_id", "name", "status", "update_time"})
+    enums_in_requests__ = _MappingProxyType({"status": ContentStatus, "badge_set": ContentBadge})
 
     name: str | None = None
     """The A+ Content document name.
@@ -536,6 +538,7 @@ class AsinMetadata(_ResponseModel):
     """
 
     required_in_requests__ = frozenset({"asin"})
+    enums_in_requests__ = _MappingProxyType({"badge_set": AsinBadge})
 
     asin: str | None = None
     """The Amazon Standard Identification Number (ASIN).
@@ -563,6 +566,7 @@ class PublishRecord(_ResponseModel):
     """The full context for an A+ Content publishing event."""
 
     required_in_requests__ = frozenset({"asin", "content_reference_key", "content_type", "locale", "marketplace_id"})
+    enums_in_requests__ = _MappingProxyType({"content_type": ContentType})
 
     marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
     """The identifier for the Amazon store where the A+ Content is published.
@@ -774,6 +778,8 @@ class StandardComparisonTableModule(_ResponseModel):
 class Decorator(_ResponseModel):
     """A decorator applied to a content string value in order to create rich text."""
 
+    enums_in_requests__ = _MappingProxyType({"type_": DecoratorType})
+
     type_: _OpenEnum[DecoratorType] | None = _Field(default=None, validation_alias="type", serialization_alias="type")
     """The type of rich text decorator."""
 
@@ -960,6 +966,7 @@ class StandardImageTextOverlayModule(_ResponseModel):
     """A standard background image with a floating text box."""
 
     required_in_requests__ = frozenset({"overlay_color_type"})
+    enums_in_requests__ = _MappingProxyType({"overlay_color_type": ColorType})
 
     overlay_color_type: _OpenEnum[ColorType] | None = _Field(default=None, validation_alias="overlayColorType", serialization_alias="overlayColorType")
     """The relative color scheme of content.
@@ -1069,6 +1076,7 @@ class StandardSingleSideImageModule(_ResponseModel):
     """A standard headline and body text with an image on the side."""
 
     required_in_requests__ = frozenset({"image_position_type"})
+    enums_in_requests__ = _MappingProxyType({"image_position_type": PositionType})
 
     image_position_type: _OpenEnum[PositionType] | None = _Field(default=None, validation_alias="imagePositionType", serialization_alias="imagePositionType")
     """The relative positioning of content.
@@ -1143,6 +1151,7 @@ class PremiumImageTextModule(_ResponseModel):
     """A single image paired with text, positioned side by side. The image can appear on the left or right of the text block."""
 
     required_in_requests__ = frozenset({"headline", "image", "position_type"})
+    enums_in_requests__ = _MappingProxyType({"position_type": PositionType})
 
     position_type: _OpenEnum[PositionType] | None = _Field(default=None, validation_alias="positionType", serialization_alias="positionType")
     """The relative positioning of content.
@@ -1192,6 +1201,7 @@ class PremiumFullBackgroundTextModule(_ResponseModel):
     """
 
     required_in_requests__ = frozenset({"color_type", "desktop_image", "mobile_image", "position_type"})
+    enums_in_requests__ = _MappingProxyType({"position_type": PositionType, "color_type": ColorType})
 
     position_type: _OpenEnum[PositionType] | None = _Field(default=None, validation_alias="positionType", serialization_alias="positionType")
     """The relative positioning of content.
@@ -1870,6 +1880,7 @@ class PremiumFaqModule(_ResponseModel):
     """A list of question-and-answer pairs with a configurable background color scheme of light or dark."""
 
     required_in_requests__ = frozenset({"faqs"})
+    enums_in_requests__ = _MappingProxyType({"color_type": ColorType})
 
     color_type: _OpenEnum[ColorType] | None = _Field(default=None, validation_alias="colorType", serialization_alias="colorType")
     """The relative color scheme of content."""
@@ -1964,6 +1975,7 @@ class PremiumVideoTextModule(_ResponseModel):
     """A video paired with text containing subheadline, headline, and body text. The video can appear on the left or right of the text block."""
 
     required_in_requests__ = frozenset({"headline", "position_type", "video"})
+    enums_in_requests__ = _MappingProxyType({"position_type": PositionType})
 
     position_type: _OpenEnum[PositionType] | None = _Field(default=None, validation_alias="positionType", serialization_alias="positionType")
     """The relative positioning of content.
@@ -2012,6 +2024,7 @@ class VideoImageCarouselPanel(_ResponseModel):
     """A single panel within the video/image carousel containing a video or image with optional text."""
 
     required_in_requests__ = frozenset({"position"})
+    enums_in_requests__ = _MappingProxyType({"position_type": PositionType})
 
     position: int | None = None
     """The position of the panel within the carousel. Must be a value between 1 and 6.
@@ -2233,6 +2246,7 @@ class ContentModule(_ResponseModel):
     """
 
     required_in_requests__ = frozenset({"content_module_type"})
+    enums_in_requests__ = _MappingProxyType({"content_module_type": ContentModuleType})
 
     content_module_type: _OpenEnum[ContentModuleType] | None = _Field(
         default=None, validation_alias="contentModuleType", serialization_alias="contentModuleType"
@@ -2434,6 +2448,7 @@ class ContentDocument(_ResponseModel):
     """The A+ Content document. This is the enhanced content that is published to product detail pages."""
 
     required_in_requests__ = frozenset({"content_module_list", "content_type", "locale", "name"})
+    enums_in_requests__ = _MappingProxyType({"content_type": ContentType})
 
     name: str | None = None
     """The A+ Content document name.
@@ -2633,6 +2648,7 @@ class Issue(_ResponseModel):
     """An issue associated with a media asset or pairing."""
 
     required_in_requests__ = frozenset({"categories", "code", "message", "severity"})
+    enums_in_requests__ = _MappingProxyType({"severity": IssueSeverity})
 
     code: str | None = None
     """An issue code that identifies the type of issue.
@@ -2692,6 +2708,7 @@ class MediaInfo(_ResponseModel):
     """The core media entity attributes without associations."""
 
     required_in_requests__ = frozenset({"media_id", "media_type", "status", "title"})
+    enums_in_requests__ = _MappingProxyType({"media_type": MediaType, "status": MediaStatus})
 
     media_id: str | None = _Field(default=None, validation_alias="mediaId", serialization_alias="mediaId")
     """The unique identifier for the media asset.
@@ -2733,6 +2750,7 @@ class RelatedMedia(_ResponseModel):
     """A relationship between media assets, representing a pairing with its own title, status, and lifecycle."""
 
     required_in_requests__ = frozenset({"association_type", "media", "status", "title"})
+    enums_in_requests__ = _MappingProxyType({"association_type": AssociationType, "status": MediaStatus})
 
     association_type: _OpenEnum[AssociationType] | None = _Field(default=None, validation_alias="associationType", serialization_alias="associationType")
     """The type of relationship.
@@ -2766,6 +2784,7 @@ class Media(_ResponseModel):
     """A media entity with its related media associations. This is the unified shape used across all media operations."""
 
     required_in_requests__ = frozenset({"media_id", "media_type", "status", "title"})
+    enums_in_requests__ = _MappingProxyType({"media_type": MediaType, "status": MediaStatus})
 
     media_id: str | None = _Field(default=None, validation_alias="mediaId", serialization_alias="mediaId")
     """The unique identifier for the media asset.
@@ -2879,6 +2898,7 @@ class CreateMediaResponse(_ResponseModel):
     """The response for the `createMedia` operation. Returns the full unified Media shape."""
 
     required_in_requests__ = frozenset({"media_id", "media_type", "status", "title"})
+    enums_in_requests__ = _MappingProxyType({"media_type": MediaType, "status": MediaStatus})
 
     warnings: list[Error] | None = None
     """A set of messages to the user, such as warnings or comments."""
@@ -2926,6 +2946,7 @@ class GetMediaResponse(_ResponseModel):
     """The response for the `getMedia` operation. Returns the full unified Media shape."""
 
     required_in_requests__ = frozenset({"media_id", "media_type", "status", "title"})
+    enums_in_requests__ = _MappingProxyType({"media_type": MediaType, "status": MediaStatus})
 
     warnings: list[Error] | None = None
     """A set of messages to the user, such as warnings or comments."""
@@ -2973,6 +2994,7 @@ class UpdateMediaResponse(_ResponseModel):
     """The response for the updateMedia operation. Returns the full unified Media shape."""
 
     required_in_requests__ = frozenset({"media_id", "media_type", "status", "title"})
+    enums_in_requests__ = _MappingProxyType({"media_type": MediaType, "status": MediaStatus})
 
     warnings: list[Error] | None = None
     """A set of messages to the user, such as warnings or comments."""

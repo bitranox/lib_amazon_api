@@ -5,6 +5,7 @@
 
 import datetime as _dt
 from enum import Enum as _Enum
+from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
@@ -328,6 +329,10 @@ class Error(_ResponseModel):
 class ASINPrepInstructions(_ResponseModel):
     """Item preparation instructions to help with item sourcing decisions."""
 
+    enums_in_requests__ = _MappingProxyType(
+        {"barcode_instruction": BarcodeInstruction, "prep_guidance": PrepGuidance, "prep_instruction_list": PrepInstruction}
+    )
+
     asin: str | None = _Field(default=None, validation_alias="ASIN", serialization_alias="ASIN")
     """The Amazon Standard Identification Number (ASIN) of the item."""
 
@@ -403,6 +408,7 @@ class Amount(_ResponseModel):
     """The monetary value."""
 
     required_in_requests__ = frozenset({"currency_code", "value"})
+    enums_in_requests__ = _MappingProxyType({"currency_code": CurrencyCode})
 
     currency_code: _OpenEnum[CurrencyCode] | None = _Field(default=None, validation_alias="CurrencyCode", serialization_alias="CurrencyCode")
     """The currency code.
@@ -419,6 +425,8 @@ class Amount(_ResponseModel):
 
 class AmazonPrepFeesDetails(_ResponseModel):
     """The fees for Amazon to prep goods for shipment."""
+
+    enums_in_requests__ = _MappingProxyType({"prep_instruction": PrepInstruction})
 
     prep_instruction: _OpenEnum[PrepInstruction] | None = _Field(default=None, validation_alias="PrepInstruction", serialization_alias="PrepInstruction")
     """Preparation instructions for shipping an item to Amazon's fulfillment network. For more information about preparing items for shipment to Amazon's
@@ -479,6 +487,10 @@ class GetLabelsResponse(_ResponseModel):
 class SKUPrepInstructions(_ResponseModel):
     """Labeling requirements and item preparation instructions to help you prepare items for shipment to Amazon's fulfillment network."""
 
+    enums_in_requests__ = _MappingProxyType(
+        {"barcode_instruction": BarcodeInstruction, "prep_guidance": PrepGuidance, "prep_instruction_list": PrepInstruction}
+    )
+
     seller_sku: str | None = _Field(default=None, validation_alias="SellerSKU", serialization_alias="SellerSKU")
     """The seller SKU of the item."""
 
@@ -507,6 +519,8 @@ class SKUPrepInstructions(_ResponseModel):
 class InvalidSKU(_ResponseModel):
     """Contains detail about an invalid SKU"""
 
+    enums_in_requests__ = _MappingProxyType({"error_reason": ErrorReason})
+
     seller_sku: str | None = _Field(default=None, validation_alias="SellerSKU", serialization_alias="SellerSKU")
     """The seller SKU of the item."""
 
@@ -516,6 +530,8 @@ class InvalidSKU(_ResponseModel):
 
 class InvalidASIN(_ResponseModel):
     """Contains details about an invalid ASIN"""
+
+    enums_in_requests__ = _MappingProxyType({"error_reason": ErrorReason})
 
     asin: str | None = _Field(default=None, validation_alias="ASIN", serialization_alias="ASIN")
     """The Amazon Standard Identification Number (ASIN) of the item."""
@@ -558,6 +574,7 @@ class InboundShipmentInfo(_ResponseModel):
     """Information about the seller's inbound shipments. Returned by the listInboundShipments operation."""
 
     required_in_requests__ = frozenset({"are_cases_required", "ship_from_address"})
+    enums_in_requests__ = _MappingProxyType({"shipment_status": ShipmentStatus, "label_prep_type": LabelPrepType, "box_contents_source": BoxContentsSource})
 
     shipment_id: str | None = _Field(default=None, validation_alias="ShipmentId", serialization_alias="ShipmentId")
     """The shipment identifier submitted in the request."""
@@ -611,6 +628,7 @@ class PrepDetails(_ResponseModel):
     """Preparation instructions and who is responsible for the preparation."""
 
     required_in_requests__ = frozenset({"prep_instruction", "prep_owner"})
+    enums_in_requests__ = _MappingProxyType({"prep_instruction": PrepInstruction, "prep_owner": PrepOwner})
 
     prep_instruction: _OpenEnum[PrepInstruction] | None = _Field(default=None, validation_alias="PrepInstruction", serialization_alias="PrepInstruction")
     """Preparation instructions for shipping an item to Amazon's fulfillment network. For more information about preparing items for shipment to Amazon's

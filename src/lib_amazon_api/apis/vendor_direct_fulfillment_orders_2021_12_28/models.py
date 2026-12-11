@@ -5,6 +5,7 @@
 
 import datetime as _dt
 from enum import Enum as _Enum
+from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
@@ -207,6 +208,7 @@ class TaxDetails(_ResponseModel):
     """
 
     required_in_requests__ = frozenset({"tax_amount"})
+    enums_in_requests__ = _MappingProxyType({"type_": TaxDetailsType})
 
     tax_rate: str | None = _Field(default=None, validation_alias="taxRate", serialization_alias="taxRate")
     """A decimal number with no loss of precision. Useful when precision loss is unacceptable, as with currencies. Follows RFC7159 for number
@@ -302,6 +304,7 @@ class TaxRegistrationDetails(_ResponseModel):
     """Tax registration details of the entity."""
 
     required_in_requests__ = frozenset({"tax_registration_number"})
+    enums_in_requests__ = _MappingProxyType({"tax_registration_type": TaxRegistrationDetailsTaxRegistrationType})
 
     tax_registration_type: _OpenEnum[TaxRegistrationDetailsTaxRegistrationType] | None = _Field(
         default=None, validation_alias="taxRegistrationType", serialization_alias="taxRegistrationType"
@@ -341,6 +344,8 @@ class PartyIdentification(_ResponseModel):
 
 class ItemQuantity(_ResponseModel):
     """Details of quantity ordered."""
+
+    enums_in_requests__ = _MappingProxyType({"unit_of_measure": ItemQuantityUnitOfMeasure})
 
     amount: int | None = None
     """Acknowledged quantity. This value should not be zero."""
@@ -449,6 +454,7 @@ class OrderDetails(_ResponseModel):
     required_in_requests__ = frozenset(
         {"bill_to_party", "customer_order_number", "items", "order_date", "selling_party", "ship_from_party", "ship_to_party", "shipment_details"}
     )
+    enums_in_requests__ = _MappingProxyType({"order_status": OrderDetailsOrderStatus})
 
     customer_order_number: str | None = _Field(default=None, validation_alias="customerOrderNumber", serialization_alias="customerOrderNumber")
     """The customer order number.

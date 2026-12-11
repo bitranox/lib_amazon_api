@@ -5,6 +5,7 @@
 
 import datetime as _dt
 from enum import Enum as _Enum
+from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
@@ -167,6 +168,7 @@ class ResearchingQuantityEntry(_ResponseModel):
     """The misplaced or warehouse damaged inventory that is actively being confirmed at our fulfillment centers."""
 
     required_in_requests__ = frozenset({"name", "quantity"})
+    enums_in_requests__ = _MappingProxyType({"name": ResearchingQuantityEntryName})
 
     name: _OpenEnum[ResearchingQuantityEntryName] | None = None
     """The duration of the research.

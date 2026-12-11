@@ -5,6 +5,7 @@
 
 import datetime as _dt
 from enum import Enum as _Enum
+from types import MappingProxyType as _MappingProxyType
 
 from pydantic import Field as _Field
 
@@ -167,6 +168,8 @@ class Error(_ResponseModel):
 
 class Export(_ResponseModel):
     """Detailed information about the export."""
+
+    enums_in_requests__ = _MappingProxyType({"status": ExportStatus})
 
     error_message: str | None = _Field(default=None, validation_alias="errorMessage", serialization_alias="errorMessage")
     """When the export generation fails, this attribute contains a description of the error."""
@@ -418,6 +421,8 @@ class InvoiceError(_ResponseModel):
 
 class GovernmentInvoiceStatusResponse(_ResponseModel):
     """Success."""
+
+    enums_in_requests__ = _MappingProxyType({"status": GovernmentInvoiceCreationStatus})
 
     invoice_errors: list[InvoiceError] | None = _Field(default=None, validation_alias="invoiceErrors", serialization_alias="invoiceErrors")
     """The errors that occurred during invoice creation."""

@@ -4,6 +4,7 @@
 """Models of the The Selling Partner API for External Fulfillment Inventory Management, version 2024-09-11."""
 
 from enum import Enum as _Enum
+from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
@@ -87,6 +88,8 @@ class ErrorList(_ResponseModel):
 
 class MarketplaceAttributes(_ResponseModel):
     """The channel name and marketplace ID. This is required only when multiple channels have the same location ID."""
+
+    enums_in_requests__ = _MappingProxyType({"channel_name": MarketplaceAttributesChannelName})
 
     channel_name: _OpenEnum[MarketplaceAttributesChannelName] | None = _Field(default=None, validation_alias="channelName", serialization_alias="channelName")
     """The name of the fulfillment channel in which to update inventory."""

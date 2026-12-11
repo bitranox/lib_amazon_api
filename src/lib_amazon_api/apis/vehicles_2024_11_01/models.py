@@ -4,6 +4,7 @@
 """Models of the The Selling Partner API for Automotive., version 2024-11-01."""
 
 from enum import Enum as _Enum
+from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
@@ -82,6 +83,7 @@ class EngineOutput(_ResponseModel):
     """Engine power output of vehicle."""
 
     required_in_requests__ = frozenset({"unit", "value"})
+    enums_in_requests__ = _MappingProxyType({"unit": EngineOutputUnit})
 
     value: float | None = None
     """Engine power value in specified unit.
@@ -110,6 +112,7 @@ class VehicleIdentifiers(_ResponseModel):
     """Combination of vehicle standard and id that can uniquely identify a vehicle from Amazon's catalog."""
 
     required_in_requests__ = frozenset({"standard", "value"})
+    enums_in_requests__ = _MappingProxyType({"standard": VehicleStandard})
 
     standard: _OpenEnum[VehicleStandard] | None = None
     """Vehicle standard used to uniquely identify a vehicle.
@@ -128,6 +131,7 @@ class Vehicle(_ResponseModel):
     """Combinations of attributes and unique identifier that represents a vehicle in vehicle list."""
 
     required_in_requests__ = frozenset({"identifiers", "make", "model"})
+    enums_in_requests__ = _MappingProxyType({"status": VehicleStatusInCatalog})
 
     make: str | None = None
     """Vehicle Brand.

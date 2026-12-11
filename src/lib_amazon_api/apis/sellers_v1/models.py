@@ -4,6 +4,7 @@
 """Models of the The Selling Partner API for Sellers, version v1."""
 
 from enum import Enum as _Enum
+from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
@@ -264,6 +265,7 @@ class Account(_ResponseModel):
     """The response schema for the `getAccount` operation."""
 
     required_in_requests__ = frozenset({"business_type", "marketplace_participation_list", "selling_plan"})
+    enums_in_requests__ = _MappingProxyType({"business_type": AccountBusinessType, "selling_plan": AccountSellingPlan})
 
     marketplace_participation_list: list[MarketplaceParticipation] | None = _Field(
         default=None, validation_alias="marketplaceParticipationList", serialization_alias="marketplaceParticipationList"

@@ -5,6 +5,7 @@
 
 import datetime as _dt
 from enum import Enum as _Enum
+from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
@@ -681,6 +682,8 @@ class AddressExtendedFields(_ResponseModel):
 class Address(_ResponseModel):
     """The shipping address for the order."""
 
+    enums_in_requests__ = _MappingProxyType({"address_type": AddressAddressType})
+
     name: str | None = _Field(default=None, validation_alias="Name", serialization_alias="Name")
     """The name."""
 
@@ -841,6 +844,17 @@ class Order(_ResponseModel):
     """Order information."""
 
     required_in_requests__ = frozenset({"amazon_order_id", "last_update_date", "order_status", "purchase_date"})
+    enums_in_requests__ = _MappingProxyType(
+        {
+            "order_status": OrderOrderStatus,
+            "fulfillment_channel": OrderFulfillmentChannel,
+            "payment_method": OrderPaymentMethod,
+            "easy_ship_shipment_status": EasyShipShipmentStatus,
+            "order_type": OrderOrderType,
+            "buyer_invoice_preference": OrderBuyerInvoicePreference,
+            "electronic_invoice_status": ElectronicInvoiceStatus,
+        }
+    )
 
     amazon_order_id: str | None = _Field(default=None, validation_alias="AmazonOrderId", serialization_alias="AmazonOrderId")
     """An Amazon-defined order identifier, in 3-7-7 format.
@@ -1166,6 +1180,7 @@ class RegulatedInformationField(_ResponseModel):
     """A field collected from the regulatory form."""
 
     required_in_requests__ = frozenset({"field_id", "field_label", "field_type", "field_value"})
+    enums_in_requests__ = _MappingProxyType({"field_type": RegulatedInformationFieldFieldType})
 
     field_id: str | None = _Field(default=None, validation_alias="FieldId", serialization_alias="FieldId")
     """The unique identifier of the field.
@@ -1231,6 +1246,7 @@ class ValidVerificationDetail(_ResponseModel):
     """
 
     required_in_requests__ = frozenset({"valid_verification_statuses", "verification_detail_type"})
+    enums_in_requests__ = _MappingProxyType({"valid_verification_statuses": VerificationStatus})
 
     verification_detail_type: str | None = _Field(default=None, validation_alias="VerificationDetailType", serialization_alias="VerificationDetailType")
     """A supported type of verification detail. The type indicates which verification detail could be shared while updating the regulated order. Valid
@@ -1274,6 +1290,7 @@ class RegulatedOrderVerificationStatus(_ResponseModel):
     """The verification status of the order, along with associated approval or rejection metadata."""
 
     required_in_requests__ = frozenset({"requires_merchant_action", "status", "valid_rejection_reasons"})
+    enums_in_requests__ = _MappingProxyType({"status": VerificationStatus})
 
     status: _OpenEnum[VerificationStatus] | None = _Field(default=None, validation_alias="Status", serialization_alias="Status")
     """The verification status of the order.
@@ -1384,6 +1401,8 @@ class OpenInterval(_ResponseModel):
 class BusinessHours(_ResponseModel):
     """Business days and hours when the destination is open for deliveries."""
 
+    enums_in_requests__ = _MappingProxyType({"day_of_week": BusinessHoursDayOfWeek})
+
     day_of_week: _OpenEnum[BusinessHoursDayOfWeek] | None = _Field(default=None, validation_alias="DayOfWeek", serialization_alias="DayOfWeek")
     """Day of the week."""
 
@@ -1416,6 +1435,8 @@ class PreferredDeliveryTime(_ResponseModel):
 
 class DeliveryPreferences(_ResponseModel):
     """Contains all of the delivery instructions provided by the customer for the shipping address."""
+
+    enums_in_requests__ = _MappingProxyType({"other_attributes": OtherDeliveryAttributes})
 
     drop_off_location: str | None = _Field(default=None, validation_alias="DropOffLocation", serialization_alias="DropOffLocation")
     """Drop-off location selected by the customer."""
@@ -1472,6 +1493,8 @@ class GetOrderAddressResponse(_ResponseModel):
 class AssociatedItem(_ResponseModel):
     """An item that is associated with an order item. For example, a tire installation service that is purchased with tires."""
 
+    enums_in_requests__ = _MappingProxyType({"association_type": AssociationType})
+
     order_id: str | None = _Field(default=None, validation_alias="OrderId", serialization_alias="OrderId")
     """The order item's order identifier, in 3-7-7 format."""
 
@@ -1501,6 +1524,8 @@ class PointsGrantedDetail(_ResponseModel):
 
 class TaxCollection(_ResponseModel):
     """Information about withheld taxes."""
+
+    enums_in_requests__ = _MappingProxyType({"model": TaxCollectionModel, "responsible_party": TaxCollectionResponsibleParty})
 
     model: _OpenEnum[TaxCollectionModel] | None = _Field(default=None, validation_alias="Model", serialization_alias="Model")
     """The tax collection model applied to the item."""
@@ -1562,6 +1587,7 @@ class Measurement(_ResponseModel):
     """Measurement information for an order item."""
 
     required_in_requests__ = frozenset({"unit", "value"})
+    enums_in_requests__ = _MappingProxyType({"unit": MeasurementUnit})
 
     unit: _OpenEnum[MeasurementUnit] | None = _Field(default=None, validation_alias="Unit", serialization_alias="Unit")
     """The unit of measure.
@@ -1599,6 +1625,7 @@ class SubstitutionPreferences(_ResponseModel):
     """Substitution preferences for an order item."""
 
     required_in_requests__ = frozenset({"substitution_type"})
+    enums_in_requests__ = _MappingProxyType({"substitution_type": SubstitutionPreferencesSubstitutionType})
 
     substitution_type: _OpenEnum[SubstitutionPreferencesSubstitutionType] | None = _Field(
         default=None, validation_alias="SubstitutionType", serialization_alias="SubstitutionType"
@@ -1616,6 +1643,15 @@ class SubstitutionPreferences(_ResponseModel):
 
 class ShippingConstraints(_ResponseModel):
     """Delivery constraints applicable to this order."""
+
+    enums_in_requests__ = _MappingProxyType(
+        {
+            "pallet_delivery": ConstraintType,
+            "signature_confirmation": ConstraintType,
+            "recipient_identity_verification": ConstraintType,
+            "recipient_age_verification": ConstraintType,
+        }
+    )
 
     pallet_delivery: _OpenEnum[ConstraintType] | None = _Field(default=None, validation_alias="PalletDelivery", serialization_alias="PalletDelivery")
     """Indicates if the line item needs to be delivered by pallet."""
@@ -1660,6 +1696,7 @@ class OrderItem(_ResponseModel):
     """A single order item."""
 
     required_in_requests__ = frozenset({"asin", "order_item_id", "quantity_ordered"})
+    enums_in_requests__ = _MappingProxyType({"deemed_reseller_category": OrderItemDeemedResellerCategory})
 
     asin: str | None = _Field(default=None, validation_alias="ASIN", serialization_alias="ASIN")
     """The item's Amazon Standard Identification Number (ASIN).

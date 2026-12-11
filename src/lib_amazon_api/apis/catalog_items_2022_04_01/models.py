@@ -5,6 +5,7 @@
 
 import datetime as _dt
 from enum import Enum as _Enum
+from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
@@ -367,6 +368,7 @@ class ItemImage(_ResponseModel):
     """Image for an item in the Amazon catalog."""
 
     required_in_requests__ = frozenset({"height", "link", "variant", "width"})
+    enums_in_requests__ = _MappingProxyType({"variant": ItemImageVariant})
 
     variant: _OpenEnum[ItemImageVariant] | None = None
     """Variant of the image, such as `MAIN` or `PT01`.
@@ -438,6 +440,7 @@ class ItemRelationship(_ResponseModel):
     """Relationship details for an Amazon catalog item."""
 
     required_in_requests__ = frozenset({"type_"})
+    enums_in_requests__ = _MappingProxyType({"type_": ItemRelationshipType})
 
     child_asins: list[str] | None = _Field(default=None, validation_alias="childAsins", serialization_alias="childAsins")
     """ASINs of the related items that are children of this item."""
@@ -588,6 +591,7 @@ class ItemSummaryByMarketplace(_ResponseModel):
     """Information about an Amazon catalog item for the indicated `marketplaceId`."""
 
     required_in_requests__ = frozenset({"marketplace_id"})
+    enums_in_requests__ = _MappingProxyType({"item_classification": ItemSummaryByMarketplaceItemClassification})
 
     marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
     """Amazon marketplace identifier. To find the ID for your marketplace, refer to [Marketplace
@@ -672,6 +676,7 @@ class ItemVendorDetailsByMarketplace(_ResponseModel):
     """The vendor details that are associated with an Amazon catalog item for the specified `marketplaceId`."""
 
     required_in_requests__ = frozenset({"marketplace_id"})
+    enums_in_requests__ = _MappingProxyType({"replenishment_category": ItemVendorDetailsByMarketplaceReplenishmentCategory})
 
     marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
     """Amazon marketplace identifier. To find the ID for your marketplace, refer to [Marketplace

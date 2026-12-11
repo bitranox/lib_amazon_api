@@ -5,6 +5,7 @@
 
 import datetime as _dt
 from enum import Enum as _Enum
+from types import MappingProxyType as _MappingProxyType
 
 from pydantic import Field as _Field
 
@@ -584,6 +585,8 @@ class Address(_ResponseModel):
 class CarrierCode(_ResponseModel):
     """Identifies the carrier that will deliver the shipment."""
 
+    enums_in_requests__ = _MappingProxyType({"carrier_code_type": CarrierCodeType})
+
     carrier_code_type: _OpenEnum[CarrierCodeType] | None = _Field(default=None, validation_alias="carrierCodeType", serialization_alias="carrierCodeType")
     """Denotes the carrier type."""
 
@@ -660,6 +663,8 @@ class ProductAttribute(_ResponseModel):
 class PrepInstruction(_ResponseModel):
     """Information pertaining to the preparation of inbound products."""
 
+    enums_in_requests__ = _MappingProxyType({"prep_owner": PrepOwner})
+
     prep_owner: _OpenEnum[PrepOwner] | None = _Field(default=None, validation_alias="prepOwner", serialization_alias="prepOwner")
     """The owner of the preparations, if special preparations are required. `AMAZON` is not an accepted value in the US marketplace."""
 
@@ -673,6 +678,8 @@ class PrepDetails(_ResponseModel):
     """The preparation details for a product. This contains the prep category, prep owner, and label owner.
     Prep instructions are generated based on the specified category.
     """
+
+    enums_in_requests__ = _MappingProxyType({"label_owner": LabelOwner, "prep_category": PrepCategory, "prep_owner": PrepOwner})
 
     label_owner: _OpenEnum[LabelOwner] | None = _Field(default=None, validation_alias="labelOwner", serialization_alias="labelOwner")
     """The entity that labels the products. `AMAZON` is not an accepted value in the US marketplace."""
@@ -735,6 +742,7 @@ class PackageDimensions(_ResponseModel):
     """Dimensions of the package."""
 
     required_in_requests__ = frozenset({"height", "length", "unit_of_measurement", "width"})
+    enums_in_requests__ = _MappingProxyType({"unit_of_measurement": DimensionUnitOfMeasurement})
 
     height: float | None = None
     """Height of the package.
@@ -767,6 +775,7 @@ class PackageVolume(_ResponseModel):
     """Represents the volume of the package with a unit of measurement."""
 
     required_in_requests__ = frozenset({"unit_of_measurement", "volume"})
+    enums_in_requests__ = _MappingProxyType({"unit_of_measurement": VolumeUnitOfMeasurement})
 
     unit_of_measurement: _OpenEnum[VolumeUnitOfMeasurement] | None = _Field(
         default=None, validation_alias="unitOfMeasurement", serialization_alias="unitOfMeasurement"
@@ -787,6 +796,7 @@ class PackageWeight(_ResponseModel):
     """Represents the weight of the package with a unit of measurement."""
 
     required_in_requests__ = frozenset({"unit_of_measurement", "weight"})
+    enums_in_requests__ = _MappingProxyType({"unit_of_measurement": WeightUnitOfMeasurement})
 
     unit_of_measurement: _OpenEnum[WeightUnitOfMeasurement] | None = _Field(
         default=None, validation_alias="unitOfMeasurement", serialization_alias="unitOfMeasurement"
@@ -825,6 +835,7 @@ class DistributionPackage(_ResponseModel):
     """Represents an AWD distribution package."""
 
     required_in_requests__ = frozenset({"contents", "measurements", "type_"})
+    enums_in_requests__ = _MappingProxyType({"type_": DistributionPackageType})
 
     contents: DistributionPackageContents | None = None
     """The contents appropriate for the type.
@@ -941,6 +952,7 @@ class SkuEligibility(_ResponseModel):
     """Represents eligibility of one SKU."""
 
     required_in_requests__ = frozenset({"package_quantity", "status"})
+    enums_in_requests__ = _MappingProxyType({"status": InboundEligibilityStatus})
 
     ineligibility_reasons: list[SkuIneligibilityReason] | None = _Field(
         default=None, validation_alias="ineligibilityReasons", serialization_alias="ineligibilityReasons"
@@ -964,6 +976,7 @@ class InboundEligibility(_ResponseModel):
     """Represents the eligibility status of the inbound packages."""
 
     required_in_requests__ = frozenset({"packages_to_inbound", "previewed_at", "status"})
+    enums_in_requests__ = _MappingProxyType({"status": InboundEligibilityStatus})
 
     ineligibility_reasons: list[OrderIneligibilityReason] | None = _Field(
         default=None, validation_alias="ineligibilityReasons", serialization_alias="ineligibilityReasons"
@@ -1003,6 +1016,7 @@ class InboundOrder(_ResponseModel):
     """Represents an AWD inbound order."""
 
     required_in_requests__ = frozenset({"created_at", "order_id", "order_status", "origin_address", "packages_to_inbound"})
+    enums_in_requests__ = _MappingProxyType({"order_status": InboundStatus})
 
     created_at: _dt.datetime | None = _Field(default=None, validation_alias="createdAt", serialization_alias="createdAt")
     """Date when this order was created.
@@ -1088,6 +1102,7 @@ class InventoryQuantity(_ResponseModel):
     """Quantity of inventory with an associated measurement unit context."""
 
     required_in_requests__ = frozenset({"quantity", "unit_of_measurement"})
+    enums_in_requests__ = _MappingProxyType({"unit_of_measurement": InventoryUnitOfMeasurement})
 
     quantity: float | None = None
     """Quantity of the respective inventory.
@@ -1129,6 +1144,7 @@ class InboundShipment(_ResponseModel):
     """Represents an AWD inbound shipment."""
 
     required_in_requests__ = frozenset({"destination_address", "order_id", "origin_address", "shipment_container_quantities", "shipment_id", "shipment_status"})
+    enums_in_requests__ = _MappingProxyType({"shipment_status": InboundShipmentStatus})
 
     carrier_code: CarrierCode | None = _Field(default=None, validation_alias="carrierCode", serialization_alias="carrierCode")
     """The shipment carrier code."""
@@ -1213,6 +1229,7 @@ class InboundShipmentSummary(_ResponseModel):
     """Summary for an AWD inbound shipment containing the shipment ID, which can be used to retrieve the actual shipment."""
 
     required_in_requests__ = frozenset({"order_id", "shipment_id", "shipment_status"})
+    enums_in_requests__ = _MappingProxyType({"shipment_status": InboundShipmentStatus})
 
     created_at: _dt.datetime | None = _Field(default=None, validation_alias="createdAt", serialization_alias="createdAt")
     """Timestamp when the shipment was created."""
@@ -1317,6 +1334,7 @@ class OrderAttribute(_ResponseModel):
     """Consists of the order preference and corresponding preference value."""
 
     required_in_requests__ = frozenset({"order_preference", "order_preference_value"})
+    enums_in_requests__ = _MappingProxyType({"order_preference": OrderPreference, "order_preference_value": OrderPreferenceValue})
 
     order_preference: _OpenEnum[OrderPreference] | None = _Field(default=None, validation_alias="orderPreference", serialization_alias="orderPreference")
     """Preference for the distribution order.
@@ -1358,6 +1376,7 @@ class OutboundShipment(_ResponseModel):
     """Represents an AWD outbound shipment."""
 
     required_in_requests__ = frozenset({"destination_address", "order_id", "origin_address", "shipment_id", "shipment_status"})
+    enums_in_requests__ = _MappingProxyType({"shipment_status": OutboundShipmentStatus})
 
     created_at: _dt.datetime | None = _Field(default=None, validation_alias="createdAt", serialization_alias="createdAt")
     """Timestamp when the shipment was created."""
@@ -1410,6 +1429,7 @@ class OutboundOrder(_ResponseModel):
     """Represents an AWD outbound order."""
 
     required_in_requests__ = frozenset({"order_id", "order_status", "outbound_shipments"})
+    enums_in_requests__ = _MappingProxyType({"order_status": OutboundStatus})
 
     confirmed_on: _dt.datetime | None = _Field(default=None, validation_alias="confirmedOn", serialization_alias="confirmedOn")
     """Date on which this outbound order was confirmed."""
@@ -1519,6 +1539,7 @@ class OutboundShipmentSummary(_ResponseModel):
     """
 
     required_in_requests__ = frozenset({"order_id", "shipment_id", "shipment_status"})
+    enums_in_requests__ = _MappingProxyType({"shipment_status": OutboundShipmentStatus})
 
     created_at: _dt.datetime | None = _Field(default=None, validation_alias="createdAt", serialization_alias="createdAt")
     """Timestamp denoting when the shipment was created"""
@@ -1549,6 +1570,7 @@ class ReplenishmentOrder(_ResponseModel):
     """Represents an AWD replenishment order."""
 
     required_in_requests__ = frozenset({"order_id", "outbound_shipments", "status"})
+    enums_in_requests__ = _MappingProxyType({"status": ReplenishmentOrderStatus})
 
     confirmed_on: _dt.datetime | None = _Field(default=None, validation_alias="confirmedOn", serialization_alias="confirmedOn")
     """Date on which this replenishment order was confirmed."""
@@ -1644,6 +1666,7 @@ class ShipmentLabelPageTypes(_ResponseModel):
     """Shipment label page types."""
 
     required_in_requests__ = frozenset({"label_status"})
+    enums_in_requests__ = _MappingProxyType({"label_status": LabelStatus, "page_types": PageType})
 
     label_status: _OpenEnum[LabelStatus] | None = _Field(default=None, validation_alias="labelStatus", serialization_alias="labelStatus")
     """Status of label page types.
@@ -1659,6 +1682,7 @@ class ShipmentLabels(_ResponseModel):
     """Shipment labels."""
 
     required_in_requests__ = frozenset({"label_status"})
+    enums_in_requests__ = _MappingProxyType({"label_status": LabelStatus})
 
     label_download_url: str | None = _Field(default=None, validation_alias="labelDownloadURL", serialization_alias="labelDownloadURL")
     """The URL to download shipment labels. The URL is active for 600 seconds from generation."""

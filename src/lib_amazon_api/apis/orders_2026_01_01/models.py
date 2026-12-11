@@ -5,6 +5,7 @@
 
 import datetime as _dt
 from enum import Enum as _Enum
+from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
@@ -490,6 +491,8 @@ class TimeWindow(_ResponseModel):
 class BusinessHour(_ResponseModel):
     """Business days and hours when the destination is open for deliveries."""
 
+    enums_in_requests__ = _MappingProxyType({"day_of_week": BusinessHourDayOfWeek})
+
     day_of_week: _OpenEnum[BusinessHourDayOfWeek] | None = _Field(default=None, validation_alias="dayOfWeek", serialization_alias="dayOfWeek")
     """Specific day of the week for which operating hours are being defined."""
 
@@ -499,6 +502,8 @@ class BusinessHour(_ResponseModel):
 
 class ExceptionDate(_ResponseModel):
     """Special dates when normal business hours are modified or suspended, requiring different delivery scheduling."""
+
+    enums_in_requests__ = _MappingProxyType({"exception_date_type": ExceptionDateExceptionDateType})
 
     exception_date: _dt.date | None = _Field(default=None, validation_alias="exceptionDate", serialization_alias="exceptionDate")
     """Specific calendar date when normal operating hours do not apply. In [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) format at day
@@ -773,6 +778,7 @@ class OrderFulfillment(_ResponseModel):
     """Information about how the order is being processed, packed, and shipped to the customer."""
 
     required_in_requests__ = frozenset({"fulfillment_status"})
+    enums_in_requests__ = _MappingProxyType({"fulfillment_status": FulfillmentStatus})
 
     fulfillment_status: _OpenEnum[FulfillmentStatus] | None = _Field(
         default=None, validation_alias="fulfillmentStatus", serialization_alias="fulfillmentStatus"
@@ -817,6 +823,7 @@ class Measurement(_ResponseModel):
     """Specifies the unit of measure and quantity for items that are sold by weight, volume, length, or other measurements rather than simple count."""
 
     required_in_requests__ = frozenset({"unit", "value"})
+    enums_in_requests__ = _MappingProxyType({"unit": MeasurementUnit})
 
     unit: _OpenEnum[MeasurementUnit] | None = None
     """The specific unit of measurement used to quantify this item.
@@ -1072,6 +1079,7 @@ class ItemSubstitutionPreference(_ResponseModel):
     """Substitution preference for an order item when it becomes unavailable during fulfillment."""
 
     required_in_requests__ = frozenset({"substitution_type"})
+    enums_in_requests__ = _MappingProxyType({"substitution_type": ItemSubstitutionPreferenceSubstitutionType})
 
     substitution_type: _OpenEnum[ItemSubstitutionPreferenceSubstitutionType] | None = _Field(
         default=None, validation_alias="substitutionType", serialization_alias="substitutionType"
@@ -1130,6 +1138,16 @@ class ItemPacking(_ResponseModel):
 
 class ItemShippingConstraints(_ResponseModel):
     """Special shipping requirements and restrictions that must be observed when shipping an order item."""
+
+    enums_in_requests__ = _MappingProxyType(
+        {
+            "pallet_delivery": ConstraintType,
+            "cash_on_delivery": ConstraintType,
+            "signature_confirmation": ConstraintType,
+            "recipient_identity_verification": ConstraintType,
+            "recipient_age_verification": ConstraintType,
+        }
+    )
 
     pallet_delivery: _OpenEnum[ConstraintType] | None = _Field(default=None, validation_alias="palletDelivery", serialization_alias="palletDelivery")
     """The line item must be delivered by pallet."""
@@ -1300,6 +1318,7 @@ class PackageStatus(_ResponseModel):
     """Current status and detailed tracking information for a shipping package throughout the delivery process."""
 
     required_in_requests__ = frozenset({"status"})
+    enums_in_requests__ = _MappingProxyType({"status": PackageStatusStatus})
 
     status: _OpenEnum[PackageStatusStatus] | None = None
     """Primary status classification of the package in the shipping workflow.

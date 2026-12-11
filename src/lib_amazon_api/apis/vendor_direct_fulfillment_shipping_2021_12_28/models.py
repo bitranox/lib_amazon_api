@@ -5,6 +5,7 @@
 
 import datetime as _dt
 from enum import Enum as _Enum
+from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
@@ -174,6 +175,7 @@ class PackingSlip(_ResponseModel):
     """Packing slip information."""
 
     required_in_requests__ = frozenset({"content", "purchase_order_number"})
+    enums_in_requests__ = _MappingProxyType({"content_type": PackingSlipContentType})
 
     purchase_order_number: str | None = _Field(default=None, validation_alias="purchaseOrderNumber", serialization_alias="purchaseOrderNumber")
     """Purchase order number of the shipment that the packing slip is for.
@@ -263,6 +265,7 @@ class TaxRegistrationDetails(_ResponseModel):
     """Tax registration details of the entity."""
 
     required_in_requests__ = frozenset({"tax_registration_number"})
+    enums_in_requests__ = _MappingProxyType({"tax_registration_type": TaxRegistrationDetailsTaxRegistrationType})
 
     tax_registration_type: _OpenEnum[TaxRegistrationDetailsTaxRegistrationType] | None = _Field(
         default=None, validation_alias="taxRegistrationType", serialization_alias="taxRegistrationType"
@@ -569,6 +572,7 @@ class ShippingLabel(_ResponseModel):
     """Shipping label information for an order, including the purchase order number, selling party, ship from party, label format, and package details."""
 
     required_in_requests__ = frozenset({"label_data", "label_format", "purchase_order_number", "selling_party", "ship_from_party"})
+    enums_in_requests__ = _MappingProxyType({"label_format": ShippingLabelLabelFormat})
 
     purchase_order_number: str | None = _Field(default=None, validation_alias="purchaseOrderNumber", serialization_alias="purchaseOrderNumber")
     """This field will contain the Purchase Order Number for this order.
@@ -773,6 +777,7 @@ class ContainerLabel(_ResponseModel):
     """The details of the container label."""
 
     required_in_requests__ = frozenset({"content", "format_"})
+    enums_in_requests__ = _MappingProxyType({"format_": ContainerLabelFormat})
 
     container_tracking_number: str | None = _Field(default=None, validation_alias="containerTrackingNumber", serialization_alias="containerTrackingNumber")
     """The container (pallet) tracking identifier from the shipping carrier."""

@@ -5,6 +5,7 @@
 
 import datetime as _dt
 from enum import Enum as _Enum
+from types import MappingProxyType as _MappingProxyType
 
 from pydantic import Field as _Field
 
@@ -398,6 +399,7 @@ class Issue(_ResponseModel):
     """Issue information with code, message, and severity."""
 
     required_in_requests__ = frozenset({"code", "message", "severity"})
+    enums_in_requests__ = _MappingProxyType({"severity": IssueSeverity})
 
     code: str | None = None
     """Issue code identifier.
@@ -422,6 +424,7 @@ class PromotionIssue(_ResponseModel):
     """A promotion-level validation issue."""
 
     required_in_requests__ = frozenset({"code", "message", "severity"})
+    enums_in_requests__ = _MappingProxyType({"severity": PromotionIssueSeverity})
 
     code: str | None = None
     """Issue code identifier.
@@ -446,6 +449,7 @@ class ItemIssue(_ResponseModel):
     """An item-level validation issue."""
 
     required_in_requests__ = frozenset({"code", "identifier", "message", "severity"})
+    enums_in_requests__ = _MappingProxyType({"severity": ItemIssueSeverity})
 
     code: str | None = None
     """Issue code identifier.
@@ -476,6 +480,7 @@ class Discount(_ResponseModel):
     """The discount configuration shared across benefit types."""
 
     required_in_requests__ = frozenset({"type_"})
+    enums_in_requests__ = _MappingProxyType({"type_": DiscountType})
 
     type_: _OpenEnum[DiscountType] | None = _Field(default=None, validation_alias="type", serialization_alias="type")
     """The method used to calculate the discount amount.
@@ -499,6 +504,7 @@ class ItemBenefit(_ResponseModel):
     """
 
     required_in_requests__ = frozenset({"type_"})
+    enums_in_requests__ = _MappingProxyType({"type_": ItemBenefitType})
 
     type_: _OpenEnum[ItemBenefitType] | None = _Field(default=None, validation_alias="type", serialization_alias="type")
     """The benefit type for item-level pricing.
@@ -522,6 +528,7 @@ class Budget(_ResponseModel):
     """
 
     required_in_requests__ = frozenset({"type_", "value"})
+    enums_in_requests__ = _MappingProxyType({"type_": BudgetType})
 
     type_: _OpenEnum[BudgetType] | None = _Field(default=None, validation_alias="type", serialization_alias="type")
     """The budget type, either monetary or unit-based.
@@ -592,6 +599,7 @@ class Selection(_ResponseModel):
     """Defines which products qualify for a benefit, allowing either specific items to be selected by ASIN or the entire catalog with optional exclusions."""
 
     required_in_requests__ = frozenset({"type_"})
+    enums_in_requests__ = _MappingProxyType({"type_": SelectionType})
 
     selection_id: str | None = _Field(default=None, validation_alias="selectionId", serialization_alias="selectionId")
     """The unique identifier for this selection configuration. **Note:** This field is absent when `type` is `CATALOG`."""
@@ -652,6 +660,7 @@ class CustomerSegment(_ResponseModel):
     """
 
     required_in_requests__ = frozenset({"segment_id", "segment_type"})
+    enums_in_requests__ = _MappingProxyType({"segment_type": CustomerSegmentType})
 
     segment_type: _OpenEnum[CustomerSegmentType] | None = _Field(default=None, validation_alias="segmentType", serialization_alias="segmentType")
     """Top-level segment type.
@@ -674,6 +683,7 @@ class QuantityThreshold(_ResponseModel):
     """Quantity-based purchase conditions for basket building promotions."""
 
     required_in_requests__ = frozenset({"quantity", "type_"})
+    enums_in_requests__ = _MappingProxyType({"type_": QuantityThresholdType})
 
     type_: _OpenEnum[QuantityThresholdType] | None = _Field(default=None, validation_alias="type", serialization_alias="type")
     """How the quantity requirement is evaluated.
@@ -692,6 +702,7 @@ class AmountThreshold(_ResponseModel):
     """Amount-based purchase conditions for basket building promotions. Customers must spend a minimum dollar amount."""
 
     required_in_requests__ = frozenset({"currency", "type_"})
+    enums_in_requests__ = _MappingProxyType({"type_": AmountThresholdType})
 
     type_: _OpenEnum[AmountThresholdType] | None = _Field(default=None, validation_alias="type", serialization_alias="type")
     """The type of amount requirement. Only `AT_LEAST` is supported for spend-based conditions.
@@ -722,6 +733,7 @@ class ClaimCode(_ResponseModel):
     """Claim code configuration for accessing the promotion."""
 
     required_in_requests__ = frozenset({"type_"})
+    enums_in_requests__ = _MappingProxyType({"type_": ClaimCodeType})
 
     type_: _OpenEnum[ClaimCodeType] | None = _Field(default=None, validation_alias="type", serialization_alias="type")
     """The type of claim code.
@@ -784,6 +796,8 @@ class BenefitTier(_ResponseModel):
 class Merchandising(_ResponseModel):
     """The merchandising configuration for displaying promotions on the retail website."""
 
+    enums_in_requests__ = _MappingProxyType({"display_on_website": MerchandisingDisplayOnWebsite})
+
     display_on_website: _OpenEnum[MerchandisingDisplayOnWebsite] | None = _Field(
         default=None, validation_alias="displayOnWebsite", serialization_alias="displayOnWebsite"
     )
@@ -795,6 +809,8 @@ class PromotionBenefit(_ResponseModel):
     items in the promotion. For `DEAL` and `PRICE_DISCOUNT` promotion types, benefits are configured at the item level within each item in the
     selection.
     """
+
+    enums_in_requests__ = _MappingProxyType({"stacking": PromotionBenefitStacking})
 
     discount: Discount | None = None
     """The discount configuration for the promotion. For multi-tier `BASKET_BUILDING` promotions, this represents the first tier discount. Additional tier
@@ -823,6 +839,7 @@ class UpfrontFee(_ResponseModel):
     """Upfront fee (or a flat fee) for each promotion submitted."""
 
     required_in_requests__ = frozenset({"frequency", "rate"})
+    enums_in_requests__ = _MappingProxyType({"frequency": FeeFrequency})
 
     rate: Currency | None = None
     """Currency amount with ISO 4217 currency code.
@@ -891,6 +908,7 @@ class LatestRevision(_ResponseModel):
             "tracking_id",
         }
     )
+    enums_in_requests__ = _MappingProxyType({"promotion_type": PromotionType, "coupon_type": CouponType, "revision_status": LatestRevisionRevisionStatus})
 
     issues: list[PromotionIssue] | None = None
     """Promotion-level validation issues found during processing."""
@@ -1008,6 +1026,7 @@ class PromotionSummary(_ResponseModel):
             "tracking_id",
         }
     )
+    enums_in_requests__ = _MappingProxyType({"promotion_type": PromotionType, "coupon_type": CouponType, "status": PromotionSummaryStatus})
 
     issues: list[PromotionIssue] | None = None
     """Promotion-level validation issues found during processing."""
@@ -1153,6 +1172,7 @@ class GetPromotionResponse(_ResponseModel):
             "tracking_id",
         }
     )
+    enums_in_requests__ = _MappingProxyType({"promotion_type": PromotionType, "coupon_type": CouponType, "status": GetPromotionResponseStatus})
 
     issues: list[PromotionIssue] | None = None
     """Promotion-level validation issues found during processing."""
@@ -1274,6 +1294,7 @@ class PromotionRevisionAttributes(_ResponseModel):
     required_in_requests__ = frozenset(
         {"created_date", "last_updated_date", "marketplace_id", "promotion_id", "promotion_title", "promotion_type", "schedule", "selection", "tracking_id"}
     )
+    enums_in_requests__ = _MappingProxyType({"promotion_type": PromotionType, "coupon_type": CouponType})
 
     issues: list[PromotionIssue] | None = None
     """Promotion-level validation issues found during processing."""

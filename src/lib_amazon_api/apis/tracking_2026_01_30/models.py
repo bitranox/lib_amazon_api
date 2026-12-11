@@ -4,6 +4,7 @@
 """Models of the The Selling Partner API for tracking services provided by Amazon., version 2026-01-30."""
 
 from enum import Enum as _Enum
+from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
@@ -517,6 +518,7 @@ class TrackingMilestoneStatus(_ResponseModel):
     """The status codes and description of the milestone event."""
 
     required_in_requests__ = frozenset({"code", "description"})
+    enums_in_requests__ = _MappingProxyType({"code": TrackingMilestoneStatusCode, "sub_code": TrackingMilestoneStatusSubCode})
 
     code: _OpenEnum[TrackingMilestoneStatusCode] | None = None
     """A status code that identifies the milestone event (for example, `DELIVERED`, `CUSTOMS_CLEARED`, `DEPARTED`).

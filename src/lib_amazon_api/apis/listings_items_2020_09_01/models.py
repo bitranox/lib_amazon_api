@@ -4,6 +4,7 @@
 """Models of the Selling Partner API for Listings Items, version 2020-09-01."""
 
 from enum import Enum as _Enum
+from types import MappingProxyType as _MappingProxyType
 
 from pydantic import Field as _Field
 from pydantic import JsonValue as _JsonValue
@@ -103,6 +104,7 @@ class Issue(_ResponseModel):
     """An issue with a listings item."""
 
     required_in_requests__ = frozenset({"code", "message", "severity"})
+    enums_in_requests__ = _MappingProxyType({"severity": IssueSeverity})
 
     code: str | None = None
     """An issue code that identifies the type of issue.
@@ -166,6 +168,7 @@ class ListingsItemSubmissionResponse(_ResponseModel):
     """Response containing the results of a submission to the Selling Partner API for Listings Items."""
 
     required_in_requests__ = frozenset({"sku", "status", "submission_id"})
+    enums_in_requests__ = _MappingProxyType({"status": ListingsItemSubmissionResponseStatus})
 
     sku: str | None = None
     """A selling partner provided identifier for an Amazon listing.

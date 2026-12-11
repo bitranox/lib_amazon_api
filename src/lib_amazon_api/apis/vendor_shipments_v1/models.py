@@ -5,6 +5,7 @@
 
 import datetime as _dt
 from enum import Enum as _Enum
+from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
@@ -501,6 +502,7 @@ class TaxRegistrationDetails(_ResponseModel):
     """Tax registration details of the entity."""
 
     required_in_requests__ = frozenset({"tax_registration_number", "tax_registration_type"})
+    enums_in_requests__ = _MappingProxyType({"tax_registration_type": TaxRegistrationDetailsTaxRegistrationType})
 
     tax_registration_type: _OpenEnum[TaxRegistrationDetailsTaxRegistrationType] | None = _Field(
         default=None, validation_alias="taxRegistrationType", serialization_alias="taxRegistrationType"
@@ -541,6 +543,7 @@ class Weight(_ResponseModel):
     """The weight of the shipment."""
 
     required_in_requests__ = frozenset({"unit_of_measure", "value"})
+    enums_in_requests__ = _MappingProxyType({"unit_of_measure": WeightUnitOfMeasure})
 
     unit_of_measure: _OpenEnum[WeightUnitOfMeasure] | None = _Field(default=None, validation_alias="unitOfMeasure", serialization_alias="unitOfMeasure")
     """The unit of measurement.
@@ -559,6 +562,7 @@ class Volume(_ResponseModel):
     """The volume of the shipment."""
 
     required_in_requests__ = frozenset({"unit_of_measure", "value"})
+    enums_in_requests__ = _MappingProxyType({"unit_of_measure": VolumeUnitOfMeasure})
 
     unit_of_measure: _OpenEnum[VolumeUnitOfMeasure] | None = _Field(default=None, validation_alias="unitOfMeasure", serialization_alias="unitOfMeasure")
     """The unit of measurement.
@@ -606,6 +610,7 @@ class Stop(_ResponseModel):
     """Contractual or operational port or point relevant to the movement of the cargo."""
 
     required_in_requests__ = frozenset({"function_code"})
+    enums_in_requests__ = _MappingProxyType({"function_code": StopFunctionCode})
 
     function_code: _OpenEnum[StopFunctionCode] | None = _Field(default=None, validation_alias="functionCode", serialization_alias="functionCode")
     """Provide the function code.
@@ -638,6 +643,8 @@ class Route(_ResponseModel):
 class ImportDetails(_ResponseModel):
     """Provide these fields only if this shipment is a direct import."""
 
+    enums_in_requests__ = _MappingProxyType({"method_of_payment": ImportDetailsMethodOfPayment, "handling_instructions": ImportDetailsHandlingInstructions})
+
     method_of_payment: _OpenEnum[ImportDetailsMethodOfPayment] | None = _Field(
         default=None, validation_alias="methodOfPayment", serialization_alias="methodOfPayment"
     )
@@ -668,6 +675,7 @@ class TotalWeight(_ResponseModel):
     """The total weight of units that are sold by weight in a shipment."""
 
     required_in_requests__ = frozenset({"amount", "unit_of_measure"})
+    enums_in_requests__ = _MappingProxyType({"unit_of_measure": TotalWeightUnitOfMeasure})
 
     unit_of_measure: _OpenEnum[TotalWeightUnitOfMeasure] | None = _Field(default=None, validation_alias="unitOfMeasure", serialization_alias="unitOfMeasure")
     """The unit of measure for the weight of items that are ordered by cases and support pricing by weight.
@@ -687,6 +695,7 @@ class ItemQuantity(_ResponseModel):
     """Details of item quantity."""
 
     required_in_requests__ = frozenset({"amount", "unit_of_measure"})
+    enums_in_requests__ = _MappingProxyType({"unit_of_measure": ItemQuantityUnitOfMeasure})
 
     amount: int | None = None
     """Amount of units shipped for a specific item at a shipment level. If the item is present only in certain cartons or pallets within the shipment,
@@ -734,6 +743,7 @@ class Duration(_ResponseModel):
     """Duration after manufacturing date during which the product is valid for consumption."""
 
     required_in_requests__ = frozenset({"duration_unit", "duration_value"})
+    enums_in_requests__ = _MappingProxyType({"duration_unit": DurationDurationUnit})
 
     duration_unit: _OpenEnum[DurationDurationUnit] | None = _Field(default=None, validation_alias="durationUnit", serialization_alias="durationUnit")
     """Unit for duration.
@@ -852,6 +862,7 @@ class ContainerIdentification(_ResponseModel):
     """A list of carton identifiers."""
 
     required_in_requests__ = frozenset({"container_identification_number", "container_identification_type"})
+    enums_in_requests__ = _MappingProxyType({"container_identification_type": ContainerIdentificationContainerIdentificationType})
 
     container_identification_type: _OpenEnum[ContainerIdentificationContainerIdentificationType] | None = _Field(
         default=None, validation_alias="containerIdentificationType", serialization_alias="containerIdentificationType"
@@ -874,6 +885,7 @@ class Dimensions(_ResponseModel):
     """Physical dimensional measurements of a container."""
 
     required_in_requests__ = frozenset({"height", "length", "unit_of_measure", "width"})
+    enums_in_requests__ = _MappingProxyType({"unit_of_measure": DimensionsUnitOfMeasure})
 
     length: str | None = None
     """The length of the container.
@@ -1065,6 +1077,8 @@ class SubmitShipmentConfirmationsRequest(_RequestModel):
 class ShipmentStatusDetails(_ResponseModel):
     """Shipment Status details."""
 
+    enums_in_requests__ = _MappingProxyType({"shipment_status": ShipmentStatusDetailsShipmentStatus})
+
     shipment_status: _OpenEnum[ShipmentStatusDetailsShipmentStatus] | None = _Field(
         default=None, validation_alias="shipmentStatus", serialization_alias="shipmentStatus"
     )
@@ -1214,6 +1228,7 @@ class Containers(_ResponseModel):
     """
 
     required_in_requests__ = frozenset({"container_identifiers", "container_type"})
+    enums_in_requests__ = _MappingProxyType({"container_type": ContainersContainerType})
 
     container_type: _OpenEnum[ContainersContainerType] | None = _Field(default=None, validation_alias="containerType", serialization_alias="containerType")
     """The type of container.
@@ -1282,6 +1297,8 @@ class CarrierDetails(_ResponseModel):
 class TransportationDetails(_ResponseModel):
     """Transportation details for this shipment."""
 
+    enums_in_requests__ = _MappingProxyType({"ship_mode": TransportationDetailsShipMode, "transportation_mode": TransportationDetailsTransportationMode})
+
     ship_mode: _OpenEnum[TransportationDetailsShipMode] | None = _Field(default=None, validation_alias="shipMode", serialization_alias="shipMode")
     """The type of shipment."""
 
@@ -1315,6 +1332,13 @@ class Shipment(_ResponseModel):
 
     required_in_requests__ = frozenset(
         {"selling_party", "ship_from_party", "ship_to_party", "transaction_date", "transaction_type", "vendor_shipment_identifier"}
+    )
+    enums_in_requests__ = _MappingProxyType(
+        {
+            "transaction_type": ShipmentTransactionType,
+            "current_shipment_status": ShipmentCurrentShipmentStatus,
+            "shipment_freight_term": ShipmentShipmentFreightTerm,
+        }
     )
 
     vendor_shipment_identifier: str | None = _Field(default=None, validation_alias="vendorShipmentIdentifier", serialization_alias="vendorShipmentIdentifier")
@@ -1501,6 +1525,8 @@ class VendorDetails(_ResponseModel):
 class ShipmentInformation(_ResponseModel):
     """Shipment Information details for Label request."""
 
+    enums_in_requests__ = _MappingProxyType({"ship_mode": ShipmentInformationShipMode})
+
     vendor_details: VendorDetails | None = _Field(default=None, validation_alias="vendorDetails", serialization_alias="vendorDetails")
     """Vendor Details requesting for Shipment Label"""
 
@@ -1528,6 +1554,8 @@ class ShipmentInformation(_ResponseModel):
 
 class LabelData(_ResponseModel):
     """Label details as part of the transport label response"""
+
+    enums_in_requests__ = _MappingProxyType({"label_format": LabelDataLabelFormat})
 
     label_sequence_number: int | None = _Field(default=None, validation_alias="labelSequenceNumber", serialization_alias="labelSequenceNumber")
     """A sequential number assigned to each label within a shipment."""

@@ -4,6 +4,7 @@
 """Models of the The Selling Partner API for Amazon External Fulfillment Return Item Processing, version 2024-09-11."""
 
 from enum import Enum as _Enum
+from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
@@ -308,6 +309,9 @@ class Return(_ResponseModel):
             "return_type",
             "status",
         }
+    )
+    enums_in_requests__ = _MappingProxyType(
+        {"return_type": ReturnReturnType, "return_sub_type": ReturnReturnSubType, "status": ReturnStatus, "package_delivery_mode": ReturnPackageDeliveryMode}
     )
 
     id_: str | None = _Field(default=None, validation_alias="id", serialization_alias="id")

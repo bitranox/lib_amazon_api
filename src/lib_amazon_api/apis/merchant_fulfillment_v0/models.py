@@ -5,6 +5,7 @@
 
 import datetime as _dt
 from enum import Enum as _Enum
+from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
@@ -476,6 +477,8 @@ class LabelFormatOptionRequest(_RequestModel):
 class LabelFormatOption(_ResponseModel):
     """The label format details and whether to include a packing slip."""
 
+    enums_in_requests__ = _MappingProxyType({"label_format": LabelFormat})
+
     include_packing_slip_with_label: bool | None = _Field(
         default=None, validation_alias="IncludePackingSlipWithLabel", serialization_alias="IncludePackingSlipWithLabel"
     )
@@ -507,6 +510,7 @@ class AvailableCarrierWillPickUpOption(_ResponseModel):
     """Indicates whether the carrier will pick up the package, and what fee is charged, if any."""
 
     required_in_requests__ = frozenset({"carrier_will_pick_up_option", "charge"})
+    enums_in_requests__ = _MappingProxyType({"carrier_will_pick_up_option": CarrierWillPickUpOption})
 
     carrier_will_pick_up_option: _OpenEnum[CarrierWillPickUpOption] | None = _Field(
         default=None, validation_alias="CarrierWillPickUpOption", serialization_alias="CarrierWillPickUpOption"
@@ -527,6 +531,7 @@ class AvailableDeliveryExperienceOption(_ResponseModel):
     """The available delivery confirmation options, and the fee charged, if any."""
 
     required_in_requests__ = frozenset({"charge", "delivery_experience_option"})
+    enums_in_requests__ = _MappingProxyType({"delivery_experience_option": DeliveryExperienceOption})
 
     delivery_experience_option: _OpenEnum[DeliveryExperienceOption] | None = _Field(
         default=None, validation_alias="DeliveryExperienceOption", serialization_alias="DeliveryExperienceOption"
@@ -644,6 +649,7 @@ class Weight(_ResponseModel):
     """The weight."""
 
     required_in_requests__ = frozenset({"unit", "value"})
+    enums_in_requests__ = _MappingProxyType({"unit": UnitOfWeight})
 
     value: float | None = _Field(default=None, validation_alias="Value", serialization_alias="Value")
     """The weight value.
@@ -660,6 +666,8 @@ class Weight(_ResponseModel):
 
 class Length(_ResponseModel):
     """The length."""
+
+    enums_in_requests__ = _MappingProxyType({"unit": UnitOfLength})
 
     value: float | None = None
     """The value in units."""
@@ -703,6 +711,7 @@ class SellerInputDefinition(_ResponseModel):
     """Specifies characteristics that apply to a seller input."""
 
     required_in_requests__ = frozenset({"constraints", "data_type", "input_display_text", "is_required", "stored_value"})
+    enums_in_requests__ = _MappingProxyType({"input_target": InputTargetType})
 
     is_required: bool | None = _Field(default=None, validation_alias="IsRequired", serialization_alias="IsRequired")
     """When `true`, the additional input field is required.
@@ -799,6 +808,7 @@ class LiquidVolume(_ResponseModel):
     """Liquid volume."""
 
     required_in_requests__ = frozenset({"unit", "value"})
+    enums_in_requests__ = _MappingProxyType({"unit": LiquidVolumeUnit})
 
     unit: _OpenEnum[LiquidVolumeUnit] | None = _Field(default=None, validation_alias="Unit", serialization_alias="Unit")
     """The unit of measurement.
@@ -815,6 +825,10 @@ class LiquidVolume(_ResponseModel):
 
 class DangerousGoodsDetails(_ResponseModel):
     """Details related to any dangerous goods or items that are shipped."""
+
+    enums_in_requests__ = _MappingProxyType(
+        {"packing_group": DangerousGoodsDetailsPackingGroup, "packing_instruction": DangerousGoodsDetailsPackingInstruction}
+    )
 
     united_nations_regulatory_id: str | None = _Field(
         default=None, validation_alias="UnitedNationsRegulatoryId", serialization_alias="UnitedNationsRegulatoryId"
@@ -883,6 +897,8 @@ class Item(_ResponseModel):
 class PackageDimensions(_ResponseModel):
     """The dimensions of a package contained in a shipment."""
 
+    enums_in_requests__ = _MappingProxyType({"unit": UnitOfLength, "predefined_package_dimensions": PredefinedPackageDimensions})
+
     length: float | None = _Field(default=None, validation_alias="Length", serialization_alias="Length")
     """The length dimension. If you don't specify `PredefinedPackageDimensions`, you must specify the length."""
 
@@ -910,6 +926,7 @@ class RateItem(_ResponseModel):
     """Rate item for shipping costs and adjustments."""
 
     required_in_requests__ = frozenset({"rate_item_id"})
+    enums_in_requests__ = _MappingProxyType({"rate_item_id": RateItemID, "rate_item_type": RateItemType})
 
     rate_item_id: _OpenEnum[RateItemID] | None = _Field(default=None, validation_alias="RateItemID", serialization_alias="RateItemID")
     """Unique identifier for the RateItem.
@@ -931,6 +948,9 @@ class ShippingServiceOptions(_ResponseModel):
     """Extra services provided by a carrier."""
 
     required_in_requests__ = frozenset({"carrier_will_pick_up", "delivery_experience"})
+    enums_in_requests__ = _MappingProxyType(
+        {"delivery_experience": DeliveryExperienceType, "carrier_will_pick_up_option": CarrierWillPickUpOption, "label_format": LabelFormat}
+    )
 
     delivery_experience: _OpenEnum[DeliveryExperienceType] | None = _Field(
         default=None, validation_alias="DeliveryExperience", serialization_alias="DeliveryExperience"
@@ -978,6 +998,7 @@ class ShippingService(_ResponseModel):
             "shipping_service_options",
         }
     )
+    enums_in_requests__ = _MappingProxyType({"available_label_formats": LabelFormat})
 
     shipping_service_name: str | None = _Field(default=None, validation_alias="ShippingServiceName", serialization_alias="ShippingServiceName")
     """The carrier's shipping service name, such as "UPS Ground" or "FedEx Standard Overnight".
@@ -1075,6 +1096,7 @@ class LabelDimensions(_ResponseModel):
     """Dimensions for printing a shipping label."""
 
     required_in_requests__ = frozenset({"length", "unit", "width"})
+    enums_in_requests__ = _MappingProxyType({"unit": UnitOfLength})
 
     length: float | None = _Field(default=None, validation_alias="Length", serialization_alias="Length")
     """The length dimension.
@@ -1099,6 +1121,7 @@ class FileContents(_ResponseModel):
     """The document data and checksum."""
 
     required_in_requests__ = frozenset({"checksum", "contents", "file_type"})
+    enums_in_requests__ = _MappingProxyType({"file_type": FileType})
 
     contents: str | None = _Field(default=None, validation_alias="Contents", serialization_alias="Contents")
     """Data for printing labels encoded into a Base64, GZip-compressed string.
@@ -1123,6 +1146,7 @@ class Label(_ResponseModel):
     """Data for creating a shipping label and dimensions for printing the label."""
 
     required_in_requests__ = frozenset({"dimensions", "file_contents"})
+    enums_in_requests__ = _MappingProxyType({"label_format": LabelFormat, "standard_id_for_label": StandardIdForLabel})
 
     custom_text_for_label: str | None = _Field(default=None, validation_alias="CustomTextForLabel", serialization_alias="CustomTextForLabel")
     """Custom text to print on the label. Note: Custom text is only included on labels that are in ZPL format (ZPL203). FedEx does not support
@@ -1169,6 +1193,7 @@ class Shipment(_ResponseModel):
             "weight",
         }
     )
+    enums_in_requests__ = _MappingProxyType({"status": ShipmentStatus})
 
     shipment_id: str | None = _Field(default=None, validation_alias="ShipmentId", serialization_alias="ShipmentId")
     """An Amazon-defined shipment identifier.

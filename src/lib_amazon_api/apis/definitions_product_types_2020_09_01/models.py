@@ -4,6 +4,7 @@
 """Models of the Selling Partner API for Product Type Definitions, version 2020-09-01."""
 
 from enum import Enum as _Enum
+from types import MappingProxyType as _MappingProxyType
 
 from pydantic import Field as _Field
 
@@ -208,6 +209,7 @@ class SchemaLinkLink(_ResponseModel):
     """Link to retrieve the schema."""
 
     required_in_requests__ = frozenset({"resource", "verb"})
+    enums_in_requests__ = _MappingProxyType({"verb": SchemaLinkLinkVerb})
 
     resource: str | None = None
     """URI resource for the link.
@@ -292,6 +294,9 @@ class ProductTypeDefinition(_ResponseModel):
             "requirements_enforced",
             "schema_",
         }
+    )
+    enums_in_requests__ = _MappingProxyType(
+        {"requirements": ProductTypeDefinitionRequirements, "requirements_enforced": ProductTypeDefinitionRequirementsEnforced}
     )
 
     meta_schema: SchemaLink | None = _Field(default=None, validation_alias="metaSchema", serialization_alias="metaSchema")

@@ -10,10 +10,12 @@ Direction decides the base class and how strict the fields are. A model any answ
 a ``ResponseModel``: unknown fields are kept, enum fields stay open to values added later, and
 every field is optional (None when the answer leaves it out), because Amazon's answers do not
 always carry the fields the model marks required; the field's docstring still says when the
-model requires it, and the class names its required fields in ``required_in_requests__``, so a
-request body that carries the model (a model requests and answers share) is refused when it
-leaves one out. A model only requests carry is a ``RequestModel``: unknown fields are refused,
-enum fields are strict, and a required field must be given.
+model requires it. A model only requests carry is a ``RequestModel``: unknown fields are refused,
+enum fields are strict, and a required field must be given. A model requests and answers share is
+held to those three rules in a request body: the class names its required fields in
+``required_in_requests__``, its enum fields with their enums in ``enums_in_requests__``, and sets
+``extra_in_requests__`` when its model allows undeclared fields, and the request builder refuses a
+body that breaks one of them.
 """
 
 from __future__ import annotations
@@ -26,6 +28,7 @@ from .text import docstring_lines
 
 __all__ = [
     "ModelsModule",
+    "enum_ref",
     "model_refs",
     "render_models",
     "render_type",
@@ -39,6 +42,7 @@ _REQUIRED_NOTE = "Required in the model; None when an answer leaves it out."
 _IMPORT_LINES = {
     "datetime": "import datetime as _dt",
     "enum": "from enum import Enum as _Enum",
+    "mapping_proxy": "from types import MappingProxyType as _MappingProxyType",
     "type_alias": "from typing import TypeAlias as _TypeAlias",
     "field": "from pydantic import Field as _Field",
     "json_value": "from pydantic import JsonValue as _JsonValue",
@@ -83,6 +87,22 @@ def model_refs(type_expr: TypeExpr) -> set[str]:
     if isinstance(type_expr, MapOf):
         return model_refs(type_expr.value)
     return set()
+
+
+def enum_ref(type_expr: TypeExpr) -> str | None:
+    """Return the enum class name a type expression holds (as a value, or in a list or map), or None.
+
+    Examples:
+        >>> enum_ref(MapOf(ListOf(Named("Kind", NamedKind.ENUM)))), enum_ref(ListOf(Named("Item", NamedKind.MODEL)))
+        ('Kind', None)
+    """
+    if isinstance(type_expr, Named):
+        return type_expr.name if type_expr.kind is NamedKind.ENUM else None
+    if isinstance(type_expr, ListOf):
+        return enum_ref(type_expr.item)
+    if isinstance(type_expr, MapOf):
+        return enum_ref(type_expr.value)
+    return None
 
 
 def render_type(type_expr: TypeExpr, *, open_enums: bool, needs: set[str]) -> str:
@@ -168,16 +188,32 @@ def _field_lines(decl: FieldDecl, *, lenient: bool, defined: set[str], needs: se
     return lines
 
 
+def _request_rules(decl: ModelDecl, needs: set[str]) -> list[str]:
+    """The class constants that hold a response model to a request model's rules in a request body.
+
+    Read by ``RequestBuilder.json_body``; each is a ClassVar on the base, so pydantic takes no field from it.
+    """
+    lines: list[str] = []
+    required = sorted(item.py_name for item in decl.fields if item.required)
+    if required:
+        lines.append(f"    required_in_requests__ = frozenset({{{', '.join(repr(name) for name in required)}}})")
+    enums = [(item.py_name, enum) for item in decl.fields if (enum := enum_ref(item.type)) is not None]
+    if enums:
+        needs.add("mapping_proxy")
+        lines.append(f"    enums_in_requests__ = _MappingProxyType({{{', '.join(f'{name!r}: {enum}' for name, enum in enums)}}})")
+    if decl.extra_allowed:
+        lines.append("    extra_in_requests__ = True")
+    return ["", *lines] if lines else []
+
+
 def _render_model(decl: ModelDecl, *, request_only: bool, defined: set[str], needs: set[str]) -> list[str]:
     base = "_RequestModel" if request_only else "_ResponseModel"
     needs.add("request_model" if request_only else "response_model")
     keyword = ', extra="allow"' if request_only and decl.extra_allowed else ""
     lines = [f"class {decl.name}({base}{keyword}):"]
     _docstring(lines, decl.doc or f"The {decl.name} object.", indent="    ")
-    required = sorted(item.py_name for item in decl.fields if item.required)
-    if not request_only and required:
-        # Read by RequestBuilder.json_body; a ClassVar on the base, so pydantic takes no field from it.
-        lines += ["", f"    required_in_requests__ = frozenset({{{', '.join(repr(name) for name in required)}}})"]
+    if not request_only:
+        lines += _request_rules(decl, needs)
     for item in decl.fields:
         lines.append("")
         lines.extend(_field_lines(item, lenient=not request_only, defined=defined, needs=needs))
@@ -240,7 +276,7 @@ def render_models(module: ModelsModule) -> str:
     lines = [module.header]
     _docstring(lines, module.doc, indent="")
     lines.append("")
-    lines += [_IMPORT_LINES[key] for key in ("datetime", "enum", "type_alias") if key in needs]
+    lines += [_IMPORT_LINES[key] for key in ("datetime", "enum", "mapping_proxy", "type_alias") if key in needs]
     lines.append("")
     lines += [_IMPORT_LINES[key] for key in ("field", "json_value") if key in needs]
     lines.append("")

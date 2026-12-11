@@ -5,6 +5,7 @@
 
 import datetime as _dt
 from enum import Enum as _Enum
+from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
@@ -157,6 +158,7 @@ class Report(_ResponseModel):
     """Detailed information about the report."""
 
     required_in_requests__ = frozenset({"created_time", "processing_status", "report_id", "report_type"})
+    enums_in_requests__ = _MappingProxyType({"processing_status": ReportProcessingStatus})
 
     marketplace_ids: list[str] | None = _Field(default=None, validation_alias="marketplaceIds", serialization_alias="marketplaceIds")
     """A list of marketplace identifiers for the report."""
@@ -358,6 +360,7 @@ class ReportDocument(_ResponseModel):
     """Information required for the report document."""
 
     required_in_requests__ = frozenset({"report_document_id", "url"})
+    enums_in_requests__ = _MappingProxyType({"compression_algorithm": ReportDocumentCompressionAlgorithm})
 
     report_document_id: str | None = _Field(default=None, validation_alias="reportDocumentId", serialization_alias="reportDocumentId")
     """The identifier for the report document. This identifier is unique only in combination with a seller ID.

@@ -5,6 +5,7 @@
 
 import datetime as _dt
 from enum import Enum as _Enum
+from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
@@ -366,6 +367,8 @@ class Technician(_ResponseModel):
 class Poa(_ResponseModel):
     """Proof of Appointment (POA) details."""
 
+    enums_in_requests__ = _MappingProxyType({"poa_type": PoaPoaType})
+
     appointment_time: AppointmentTime | None = _Field(default=None, validation_alias="appointmentTime", serialization_alias="appointmentTime")
     """The time of the appointment window."""
 
@@ -384,6 +387,8 @@ class Poa(_ResponseModel):
 
 class Appointment(_ResponseModel):
     """The details of an appointment."""
+
+    enums_in_requests__ = _MappingProxyType({"appointment_status": AppointmentAppointmentStatus})
 
     appointment_id: str | None = _Field(default=None, validation_alias="appointmentId", serialization_alias="appointmentId")
     """The appointment identifier."""
@@ -458,6 +463,8 @@ class LinkedAsset(_ResponseModel):
 class AssociatedItem(_ResponseModel):
     """Information about an item associated with the service job."""
 
+    enums_in_requests__ = _MappingProxyType({"item_status": AssociatedItemItemStatus})
+
     asin: str | None = None
     """The Amazon Standard Identification Number (ASIN) of the item."""
 
@@ -531,6 +538,8 @@ class Address(_ResponseModel):
 class ServiceLocation(_ResponseModel):
     """Information about the location of the service job."""
 
+    enums_in_requests__ = _MappingProxyType({"service_location_type": ServiceLocationServiceLocationType})
+
     service_location_type: _OpenEnum[ServiceLocationServiceLocationType] | None = _Field(
         default=None, validation_alias="serviceLocationType", serialization_alias="serviceLocationType"
     )
@@ -570,6 +579,8 @@ class Payment(_ResponseModel):
 
 class ServiceJob(_ResponseModel):
     """The job details of a service."""
+
+    enums_in_requests__ = _MappingProxyType({"service_job_status": ServiceJobServiceJobStatus})
 
     create_time: _dt.datetime | None = _Field(default=None, validation_alias="createTime", serialization_alias="createTime")
     """The date and time of the creation of the job in ISO 8601 format."""
@@ -631,6 +642,7 @@ class Error(_ResponseModel):
     """Error response returned when the request is unsuccessful."""
 
     required_in_requests__ = frozenset({"code", "message"})
+    enums_in_requests__ = _MappingProxyType({"error_level": ErrorErrorLevel})
 
     code: str | None = None
     """An error code that identifies the type of error that occurred.
@@ -822,6 +834,8 @@ class RangeSlot(_ResponseModel):
 class RangeCapacity(_ResponseModel):
     """Range capacity entity where each entry has a capacity type and corresponding slots."""
 
+    enums_in_requests__ = _MappingProxyType({"capacity_type": CapacityType})
+
     capacity_type: _OpenEnum[CapacityType] | None = _Field(default=None, validation_alias="capacityType", serialization_alias="capacityType")
     """Capacity type corresponding to the slots."""
 
@@ -888,6 +902,7 @@ class Recurrence(_ResponseModel):
     """Repeated occurrence of an event in a time range."""
 
     required_in_requests__ = frozenset({"end_time"})
+    enums_in_requests__ = _MappingProxyType({"days_of_week": DayOfWeek})
 
     end_time: _dt.datetime | None = _Field(default=None, validation_alias="endTime", serialization_alias="endTime")
     """End time of the recurrence.
@@ -1003,6 +1018,7 @@ class Reservation(_ResponseModel):
     """Reservation object reduces the capacity of a resource."""
 
     required_in_requests__ = frozenset({"availability", "type_"})
+    enums_in_requests__ = _MappingProxyType({"type_": ReservationType})
 
     reservation_id: str | None = _Field(default=None, validation_alias="reservationId", serialization_alias="reservationId")
     """Unique identifier for a reservation. If present, it is treated as an update reservation request and will update the corresponding reservation.
@@ -1157,6 +1173,8 @@ class AppointmentSlot(_ResponseModel):
 class AppointmentSlotReport(_ResponseModel):
     """Availability information as per the service context queried."""
 
+    enums_in_requests__ = _MappingProxyType({"scheduling_type": AppointmentSlotReportSchedulingType})
+
     scheduling_type: _OpenEnum[AppointmentSlotReportSchedulingType] | None = _Field(
         default=None, validation_alias="schedulingType", serialization_alias="schedulingType"
     )
@@ -1201,6 +1219,7 @@ class EncryptionDetails(_ResponseModel):
     """Encryption details for required client-side encryption and decryption of document contents."""
 
     required_in_requests__ = frozenset({"initialization_vector", "key", "standard"})
+    enums_in_requests__ = _MappingProxyType({"standard": EncryptionDetailsStandard})
 
     standard: _OpenEnum[EncryptionDetailsStandard] | None = None
     """The encryption standard required to encrypt or decrypt the document contents.
