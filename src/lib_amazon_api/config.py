@@ -61,6 +61,14 @@ def _blank_to_none(value: object) -> object:
     return None if isinstance(value, str) and not value.strip() else value
 
 
+def _is_marketplace(text: str) -> bool:
+    try:
+        resolve_marketplace(text)
+    except ValueError:
+        return False
+    return True
+
+
 class _Section(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
@@ -87,7 +95,8 @@ class HttpSettings(_Section):
     Attributes:
         request_timeout: Hard deadline of one SP-API exchange, in seconds.
         lwa_timeout: Hard deadline of one Login with Amazon exchange, in seconds.
-        max_retries: Retries after a 429 (and after a 5xx for idempotent calls).
+        max_retries: Retries after a 429; for GET, HEAD, OPTIONS, PUT and DELETE also after a 5xx
+            or a connection that failed before an answer arrived.
         backoff_base: First backoff step, in seconds.
         backoff_cap: Longest backoff step, in seconds.
     """
@@ -128,7 +137,8 @@ class AmazonSettings(_Section):
         region: NA, EU or FE.
         marketplace_ids: Stores by code (``DE``) or marketplace id; empty means none chosen.
         seller_id: The selling partner id (used by some operations, and to key rate limits).
-        sandbox: Call the sandbox hosts.
+        sandbox: Call the sandbox hosts; a Restricted Data Token is still requested from the
+            region's production host.
         application: ``Name/Version`` of the application, put in front of the user agent.
         token_cache: ``[amazon.token_cache]``.
         http: ``[amazon.http]``.
@@ -155,8 +165,11 @@ class AmazonSettings(_Section):
     @field_validator("marketplace_ids")
     @classmethod
     def _known_marketplaces(cls, value: tuple[str, ...]) -> tuple[str, ...]:
-        for item in value:
-            resolve_marketplace(item)
+        # The refusal names the entry by position: a value pasted into the wrong key (a secret,
+        # say) must not reach a log through the ConfigurationError.
+        unknown = next((position for position, item in enumerate(value, start=1) if not _is_marketplace(item)), None)
+        if unknown is not None:
+            raise ValueError(f"entry {unknown} names no known marketplace: give a code such as DE or a marketplace id")
         return value
 
     def credentials(self) -> LwaCredentials:

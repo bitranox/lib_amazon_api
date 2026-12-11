@@ -200,7 +200,8 @@ sandbox the token is requested from the region's production host.
 
 **Documents:** a document whose `compressionAlgorithm` is GZIP is decompressed on the fly; `save`
 writes to a file beside the target with a random name (`.<name>.<random>.part`, created exclusively,
-mode 0600) and replaces the target only when complete.
+mode 0600 on POSIX, which the replaced target then has too; on Windows the file takes its folder's
+access list) and replaces the target only when complete.
 
 **Generator:** `build_file` renders the three modules of one model file; all modules are formatted
 by one `ruff check --select I,RUF022 --fix` and one `ruff format` run over a temporary copy of the

@@ -49,7 +49,8 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
 - Feed and report documents (`lib_amazon_api.documents`): `FeedDocuments` uploads a file, bytes or an
   iterable of bytes to the presigned URL and reads the processing report; `ReportDocuments` downloads a
   report. Content streams in pieces, GZIP is decompressed on the way, and `save` replaces the target
-  file only when the document is complete.
+  file only when the document is complete. On POSIX the saved file is mode 0600 (owner only), also
+  when it replaces a file that had another mode; on Windows it takes its folder's access list.
 - Command line: `health` (getMarketplaceParticipations), `call <api> <operation> --param name=value`
   for any generated operation, `asin-for-sku <sku>` and `catalog-search --identifier <ean>` (both
   ask each marketplace in its own call, as the operations take one at a time). Each

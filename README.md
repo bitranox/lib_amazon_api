@@ -22,7 +22,8 @@ What it does:
   pydantic models for every request and answer.
 - **The transport the SP-API needs.** Login with Amazon access tokens, refreshed before they expire
   and shared between processes through a file cache; client-side rate limits per operation and
-  selling partner; retries with backoff after a 429; a hard deadline per exchange; typed errors.
+  selling partner; retries with backoff after a 429, and after a 5xx or a failed connection for an
+  idempotent method; a hard deadline per exchange; typed errors.
 - **Restricted Data Tokens without extra code.** An operation that returns buyer names or addresses is
   sent with a Restricted Data Token, requested from the Tokens API when needed and reused until
   shortly before it expires.
@@ -120,7 +121,7 @@ refresh_token = "Atzr|example-refresh-token"
 region = "EU"                        # NA, EU or FE
 marketplace_ids = ["DE", "FR"]       # store codes or marketplace ids
 seller_id = "A2EXAMPLESELLER"        # needed by asin-for-sku
-sandbox = false                      # true sends every call to the sandbox hosts
+sandbox = false                      # true: calls go to the sandbox hosts; a Restricted Data Token still comes from production
 application = "my-tool/1.0"          # added to the user-agent
 
 [amazon.token_cache]
@@ -130,7 +131,7 @@ refresh_margin = 60.0                # seconds before expiry a token is replaced
 [amazon.http]
 request_timeout = 30.0               # hard deadline of one SP-API exchange, seconds
 lwa_timeout = 15.0                   # hard deadline of one Login with Amazon exchange
-max_retries = 4                      # after a 429, and after a 5xx for an idempotent call
+max_retries = 4                      # after a 429; after a 5xx or a failed connection for GET, HEAD, OPTIONS, PUT, DELETE
 backoff_base = 1.0
 backoff_cap = 30.0
 
@@ -195,7 +196,10 @@ Input that cannot be sent is refused before anything is sent, and none of these 
   that is empty, `.` or `..` (it would name another resource) or a datetime without a timezone.
 
 Once the request is built, every failure is an `AmazonApiError` (in `lib_amazon_api.domain.errors`):
-`AuthenticationError` for a refused token, `ApiError` with Amazon's `errors` list for any other
+`AuthenticationError` when Login with Amazon refuses the credentials, when the SP-API refuses a call
+twice (the second time with a freshly fetched token: the credentials, or the application's role
+for the operation, such as one with personal data), or when a token answer gives a lifetime that
+is not above zero or longer than one day; `ApiError` with Amazon's `errors` list for any other
 refusal, `ThrottledError` when the retries after a 429 ran out, `RequestTimeoutError` and
 `NetworkError` for the connection. Each generated method's docstring lists what it raises.
 Operations that take no selling partner authorization (notifications destinations, for example) take
@@ -248,7 +252,9 @@ with create_transport(settings) as transport, create_document_transfer(settings)
 
 `upload` takes a file, bytes or an iterable of bytes. `save` writes to a temporary file beside the
 target and replaces the target only when the document is complete; `chunks` hands the content over
-piece by piece instead. GZIP content is decompressed; any other compression, damaged content or a
+piece by piece instead. On POSIX the saved file is mode 0600, readable by its owner only (a report
+can carry personal data), also when it replaces a file that had another mode; on Windows it takes
+the access list of its folder. GZIP content is decompressed; any other compression, damaged content or a
 refusal by the storage service raises `DocumentError`.
 
 ## Command line

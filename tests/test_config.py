@@ -122,6 +122,16 @@ def test_a_refusal_never_repeats_a_secret_value() -> None:
 
 
 @pytest.mark.os_agnostic
+def test_an_unknown_marketplace_is_refused_by_its_position_without_its_value() -> None:
+    with pytest.raises(ConfigurationError) as caught:
+        settings_from_section({"marketplace_ids": ["DE", "VALUE-PASTED-INTO-THE-WRONG-KEY"]})
+
+    message = str(caught.value)
+    assert "VALUE-PASTED-INTO-THE-WRONG-KEY" not in message
+    assert "amazon.marketplace_ids: Value error, entry 2 names no known marketplace: give a code such as DE or a marketplace id" in message
+
+
+@pytest.mark.os_agnostic
 def test_secrets_are_redacted_in_the_settings_repr() -> None:
     settings = AmazonSettings.model_validate({"client_id": "app", "client_secret": SECRET, "refresh_token": "refresh-value"})
 

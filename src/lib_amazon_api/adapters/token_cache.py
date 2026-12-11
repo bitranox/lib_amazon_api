@@ -3,9 +3,10 @@
 Implements :class:`~lib_amazon_api.application.ports.TokenCache` as in lib_shopify_graphql
 (adapters/cache_json.py), with two changes: the file is written to a temporary file with a
 random name, created exclusively (never through a link someone planted) with mode 0600, and
-renamed into place, so it is never readable by others, not even for the moment between a write
-and a chmod; and a storage failure of any kind is a cache miss, never an error, because the
-token can always be fetched again.
+renamed into place, so on POSIX it is never readable by others, not even for the moment between
+a write and a chmod (on Windows the mode sets no access list: the file takes its folder's, and
+the default folder under ``%LOCALAPPDATA%`` is the user's own); and a storage failure of any
+kind is a cache miss, never an error, because the token can always be fetched again.
 """
 
 from __future__ import annotations

@@ -143,6 +143,9 @@ class TokensApiIssuer:
         lifetime = answer.expires_in if answer.expires_in is not None else _RDT_DOCUMENTED_LIFETIME
         # Zero or less would cache a token already expired (a new request per call against a
         # one-per-second limit); a huge value overflows the expiry or keeps the token forever.
+        # A lifetime at or below [amazon.token_cache] refresh_margin passes this check and has
+        # the same effect: the token is cached already due for renewal. Amazon documents an hour,
+        # above the largest margin the setting allows (3000 seconds), so the bound stays at one second.
         if not 0 < lifetime <= MAX_TOKEN_LIFETIME:
             raise AuthenticationError(
                 f"createRestrictedDataToken answered with expiresIn {lifetime}, outside 1 to {MAX_TOKEN_LIFETIME} seconds", status=_HTTP_OK

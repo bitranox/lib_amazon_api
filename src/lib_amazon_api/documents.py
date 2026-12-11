@@ -111,8 +111,10 @@ def _decoded(chunks: Iterable[bytes], compression: object, *, what: str) -> Iter
 def _write(chunks: Iterable[bytes], target: Path) -> int:
     """Write ``chunks`` to ``target`` through a temporary file beside it; return the byte count.
 
-    The temporary file gets a fresh random name, is created exclusively (never through a link
-    someone planted) and is readable by its owner only, as a report can carry personal data.
+    The temporary file gets a fresh random name and is created exclusively (never through a link
+    someone planted). On POSIX it is mode 0600, readable by its owner only, as a report can carry
+    personal data; the replaced target takes that mode. On Windows the mode sets no access list:
+    the file takes its folder's, on every Python release.
     Two saves of one target never mix their bytes; on Windows, a save whose replace meets
     another save's replace of the same target raises ``PermissionError`` and leaves the other's
     complete file in place.
@@ -176,8 +178,9 @@ class ReportDocuments:
         """Write the report's content, decompressed, to ``target``.
 
         The content goes to a temporary file beside ``target`` first and replaces it only when
-        complete, so a failed download leaves an existing file as it was. The saved file is
-        readable by its owner only (mode 0600 on POSIX).
+        complete, so a failed download leaves an existing file as it was. On POSIX the saved file
+        is mode 0600, readable by its owner only, also when it replaces a file with another mode;
+        on Windows it takes its folder's access list.
 
         Args:
             report_document_id: The id ``getReport`` returned as ``reportDocumentId``.

@@ -43,7 +43,9 @@ marketplace_ids = []
 # Shell:  LIB_AMAZON_API___AMAZON__SELLER_ID
 seller_id = ""
 
-# Call the SP-API sandbox hosts instead of production.
+# Call the SP-API sandbox hosts instead of production. A Restricted Data Token is still
+# requested from the region's production host (the sandbox Tokens API answers only its
+# examples), with the same access token.
 # .env:   AMAZON__SANDBOX
 # Shell:  LIB_AMAZON_API___AMAZON__SANDBOX
 sandbox = false
@@ -88,7 +90,8 @@ request_timeout = 30.0
 # Shell:  LIB_AMAZON_API___AMAZON__HTTP__LWA_TIMEOUT
 lwa_timeout = 15.0
 
-# Retries after a 429 (throttled) answer, and after a 5xx answer for GET, PUT and DELETE.
+# Retries after a 429 (throttled) answer; for GET, HEAD, OPTIONS, PUT and DELETE also after a 5xx
+# answer or a connection that failed before an answer arrived.
 # .env:   AMAZON__HTTP__MAX_RETRIES
 # Shell:  LIB_AMAZON_API___AMAZON__HTTP__MAX_RETRIES
 max_retries = 4
