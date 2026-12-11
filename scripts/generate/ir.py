@@ -29,6 +29,7 @@ __all__ = [
     "ParamDecl",
     "ParamLocation",
     "Prim",
+    "SuccessResponse",
     "TypeExpr",
 ]
 
@@ -231,6 +232,19 @@ class PaginationDecl:
 
 
 @dataclass(frozen=True, slots=True)
+class SuccessResponse:
+    """One 2xx answer of an operation.
+
+    Attributes:
+        status: The HTTP status.
+        body: Its body type, or None when the model gives it no schema.
+    """
+
+    status: int
+    body: TypeExpr | None
+
+
+@dataclass(frozen=True, slots=True)
 class OperationDecl:
     """One operation and the method that calls it.
 
@@ -242,7 +256,6 @@ class OperationDecl:
         summary: The first sentence or summary.
         description: The description with the usage-plan table.
         params: The parameters, required first.
-        return_type: The body type of the first 2xx answer that has a schema, or None.
         rate: The effective usage plan.
         success: Every 2xx status with its body type (None: no schema), in model order.
         accept: The ``accept`` header value (the media types the model says it produces).
@@ -258,9 +271,8 @@ class OperationDecl:
     summary: str
     description: str
     params: tuple[ParamDecl, ...]
-    return_type: TypeExpr | None
     rate: RateDecision
-    success: tuple[tuple[int, TypeExpr | None], ...] = ()
+    success: tuple[SuccessResponse, ...] = ()
     accept: str = "application/json"
     deprecated: bool = False
     sandbox_only: bool = False
@@ -270,12 +282,18 @@ class OperationDecl:
     def return_types(self) -> tuple[TypeExpr, ...]:
         """The distinct 2xx body types, in model order."""
         found: list[TypeExpr] = []
-        for _, response_type in self.success:
-            if response_type is not None and response_type not in found:
-                found.append(response_type)
+        for response in self.success:
+            if response.body is not None and response.body not in found:
+                found.append(response.body)
         return tuple(found)
+
+    @property
+    def branches(self) -> tuple[SuccessResponse, ...]:
+        """The 2xx answers decoded apart from the first body type, each by its own status, in model order."""
+        primary = self.return_types[0] if self.return_types else None
+        return tuple(response for response in self.success if response.body is None or response.body != primary)
 
     @property
     def may_return_none(self) -> bool:
         """True when a 2xx answer without a body schema exists beside one with a schema."""
-        return bool(self.return_types) and any(response_type is None for _, response_type in self.success)
+        return bool(self.return_types) and any(response.body is None for response in self.success)

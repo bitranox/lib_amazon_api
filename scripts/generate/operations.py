@@ -24,7 +24,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING
 
-from .ir import ListOf, OperationDecl, ParamDecl, ParamLocation, TypeExpr
+from .ir import ListOf, OperationDecl, ParamDecl, ParamLocation, SuccessResponse, TypeExpr
 from .jsonutil import JsonMap, UnhandledConstructError, as_map, check_keys, get_bool, get_list, get_map, get_str, opt_str
 from .naming import pascal_case, safe_identifier, snake_case
 from .pagination import derive_pagination
@@ -205,10 +205,10 @@ def _params(path_item: JsonMap, operation: JsonMap, ctx: _Context, *, owner: str
     return tuple([param for param in params if param.required] + [param for param in params if not param.required])
 
 
-def _responses(operation: JsonMap, ctx: _Context, *, owner: str, where: str) -> tuple[tuple[int, TypeExpr | None], ...]:
+def _responses(operation: JsonMap, ctx: _Context, *, owner: str, where: str) -> tuple[SuccessResponse, ...]:
     """Return every 2xx status with its body type (None: no schema), in model order."""
     responses = get_map(operation, "responses", where)
-    success: list[tuple[int, TypeExpr | None]] = []
+    success: list[SuccessResponse] = []
     for code, raw in responses.items():
         response_where = f"{where}/responses/{code}"
         response = as_map(raw, response_where)
@@ -226,7 +226,7 @@ def _responses(operation: JsonMap, ctx: _Context, *, owner: str, where: str) -> 
             )
             ctx.result.response_roots.append(response_type)
         if is_success:
-            success.append((int(code), response_type))
+            success.append(SuccessResponse(status=int(code), body=response_type))
     return tuple(success)
 
 
@@ -248,14 +248,14 @@ def _operation(path: str, method: str, path_item: JsonMap, ctx: _Context, *, whe
     params = _params(path_item, operation, ctx, owner=owner, where=op_where)
     ctx.result.request_roots.extend(param.type for param in params if param.location is ParamLocation.BODY)
     success = _responses(operation, ctx, owner=owner, where=op_where)
-    return_type = next((response_type for _, response_type in success if response_type is not None), None)
+    first_body = next((response.body for response in success if response.body is not None), None)
     description = opt_str(operation, "description", op_where) or ""
     try:
         model_rate = parse_model_rate(description)
     except ValueError as exc:
         raise UnhandledConstructError(op_where, str(exc)) from None
-    probe = derive_pagination(operation_id, params, return_type, ctx.converter.models, where=op_where)
-    if probe.pagination is not None and len({response_type for _, response_type in success}) > 1:
+    probe = derive_pagination(operation_id, params, first_body, ctx.converter.models, where=op_where)
+    if probe.pagination is not None and len({response.body for response in success}) > 1:
         raise UnhandledConstructError(op_where, "an operation that pages and answers in more than one shape")
     if probe.half is not None:
         ctx.result.half_pagination.append(probe.half)
@@ -267,7 +267,6 @@ def _operation(path: str, method: str, path_item: JsonMap, ctx: _Context, *, whe
         summary=_summary(operation, description, op_where),
         description=description,
         params=params,
-        return_type=return_type,
         success=success,
         accept=", ".join(produces),
         rate=decide_rate(model_rate, OVERRIDES.get((ctx.file_name, operation_id))),

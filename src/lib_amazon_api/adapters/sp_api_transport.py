@@ -32,6 +32,7 @@ from __future__ import annotations
 import platform
 import random
 from dataclasses import dataclass, field
+from http import HTTPStatus
 from typing import TYPE_CHECKING
 
 from ..application.operations import HttpRequest
@@ -58,8 +59,6 @@ __all__ = [
 
 _DATE_FORMAT = "%Y%m%dT%H%M%SZ"
 _USER_AGENT_LIMIT = 500
-_HTTP_REQUEST_TIMEOUT = 408
-_HTTP_THROTTLED = 429
 _HTTP_SERVER_ERROR = 500
 _HTTP_SUCCESS_RANGE = range(200, 300)
 _AUTH_STATUSES = frozenset({401, 403})
@@ -168,7 +167,7 @@ def _sent_again(error: NetworkError | ApiError) -> bool:
     if isinstance(error, ThrottledError):
         # The Tokens API's own 429 was already retried by the transport it went through.
         return error.operation == LWA_OPERATION
-    return error.status >= _HTTP_SERVER_ERROR or error.status == _HTTP_REQUEST_TIMEOUT
+    return error.status >= _HTTP_SERVER_ERROR or error.status == HTTPStatus.REQUEST_TIMEOUT
 
 
 class _TokenUnavailableError(Exception):
@@ -339,7 +338,7 @@ class SpApiTransport:
                 errors=errors,
                 operation=spec.operation_id,
             )
-        if response.status == _HTTP_THROTTLED:
+        if response.status == HTTPStatus.TOO_MANY_REQUESTS:
             self._limiter.throttled(self._identity, spec)
             if self._backoff(attempts):
                 return

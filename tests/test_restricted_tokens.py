@@ -11,7 +11,7 @@ import importlib
 import json
 import threading
 from datetime import UTC, datetime
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
 import pytest
 from sp_api_fakes import FakeClock, FakeServer, Recorded, Reply, running_server
@@ -22,11 +22,12 @@ from lib_amazon_api.apis.merchant_fulfillment_v0 import MerchantFulfillmentClien
 from lib_amazon_api.apis.orders_2026_01_01 import Orders20260101Client
 from lib_amazon_api.apis.orders_v0 import OrdersV0Client
 from lib_amazon_api.apis.reports_2021_06_30 import ReportsClient
+from lib_amazon_api.apis.tokens_2021_03_01.models import RestrictedResourceMethod
 from lib_amazon_api.application.operations import OperationSpec
 from lib_amazon_api.composition import TransportOverrides, create_transport
 from lib_amazon_api.config import AmazonSettings, ConfigurationError
 from lib_amazon_api.domain import AccessToken, AuthenticationError, GrantlessScope
-from lib_amazon_api.domain.restricted import RESTRICTED_OPERATIONS, RestrictedResource
+from lib_amazon_api.domain.restricted import RESTRICTED_OPERATIONS, OperationKey, RestrictedResource
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -360,16 +361,27 @@ def _operation_specs(api: str) -> dict[str, OperationSpec]:
 
 
 @pytest.mark.os_agnostic
-@pytest.mark.parametrize("key", sorted(RESTRICTED_OPERATIONS), ids=lambda key: f"{key[0]}.{key[1]}")
-def test_every_restricted_row_names_a_generated_operation(key: tuple[str, str]) -> None:
-    api, operation_id = key
-    assert operation_id in _operation_specs(api)
+@pytest.mark.parametrize("key", sorted(RESTRICTED_OPERATIONS), ids=lambda key: f"{key.api}.{key.operation_id}")
+def test_every_restricted_row_names_a_generated_operation_whose_method_the_tokens_api_takes(key: OperationKey) -> None:
+    spec = _operation_specs(key.api)[key.operation_id]
+
+    assert spec.method in {member.value for member in RestrictedResourceMethod}
+
+
+@pytest.mark.os_agnostic
+def test_the_restricted_operations_table_cannot_be_changed_at_run_time() -> None:
+    table = cast("dict[OperationKey, object]", RESTRICTED_OPERATIONS)
+
+    with pytest.raises(TypeError):
+        table[OperationKey("orders_2026_01_01", "getOrder")] = RESTRICTED_OPERATIONS[OperationKey("orders_v0", "getOrder")]
+    with pytest.raises(AttributeError):
+        table.clear()
 
 
 @pytest.mark.os_agnostic
 def test_the_table_holds_every_operation_of_amazon_s_list_that_a_model_has() -> None:
     assert len(RESTRICTED_OPERATIONS) == 29
-    assert {api for api, _ in RESTRICTED_OPERATIONS} == {
+    assert {key.api for key in RESTRICTED_OPERATIONS} == {
         "easy_ship_2022_03_23",
         "merchant_fulfillment_v0",
         "orders_v0",

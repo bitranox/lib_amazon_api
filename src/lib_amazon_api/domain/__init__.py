@@ -20,7 +20,7 @@ from .errors import (
 )
 from .marketplaces import MARKETPLACES, Marketplace, Region, resolve_marketplace
 from .rate_limit import RateLimitSpec, RateSource, TokenBucket
-from .restricted import RESTRICTED_OPERATIONS, DataElement, RestrictedOperation, RestrictedResource, restricted_operation
+from .restricted import RESTRICTED_OPERATIONS, DataElement, OperationKey, RestrictedOperation, RestrictedResource, restricted_operation
 
 __all__ = [
     "MARKETPLACES",
@@ -37,6 +37,7 @@ __all__ = [
     "LwaGrant",
     "Marketplace",
     "NetworkError",
+    "OperationKey",
     "ParameterValueError",
     "RateLimitSpec",
     "RateSource",

@@ -14,10 +14,16 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import StrEnum
+from types import MappingProxyType
+from typing import TYPE_CHECKING, Final, NamedTuple
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
 
 __all__ = [
     "RESTRICTED_OPERATIONS",
     "DataElement",
+    "OperationKey",
     "RestrictedOperation",
     "RestrictedResource",
     "restricted_operation",
@@ -32,6 +38,18 @@ class DataElement(StrEnum):
     BUYER_INFO = "buyerInfo"
     SHIPPING_ADDRESS = "shippingAddress"
     BUYER_TAX_INFORMATION = "buyerTaxInformation"
+
+
+class OperationKey(NamedTuple):
+    """Names one generated operation: its package and Amazon's operation id.
+
+    Attributes:
+        api: The generated package name, for example ``orders_v0``.
+        operation_id: Amazon's operation id.
+    """
+
+    api: str
+    operation_id: str
 
 
 @dataclass(frozen=True, slots=True)
@@ -71,44 +89,47 @@ class RestrictedResource:
     data_elements: tuple[DataElement, ...] = ()
 
 
-def _rows(api: str, *operations: str, takes_data_elements: bool = False, automatic: bool = True) -> dict[tuple[str, str], RestrictedOperation]:
+def _rows(api: str, *operations: str, takes_data_elements: bool = False, automatic: bool = True) -> dict[OperationKey, RestrictedOperation]:
     return {
-        (api, operation): RestrictedOperation(api=api, operation_id=operation, takes_data_elements=takes_data_elements, automatic=automatic)
+        OperationKey(api, operation): RestrictedOperation(api=api, operation_id=operation, takes_data_elements=takes_data_elements, automatic=automatic)
         for operation in operations
     }
 
 
 #: Amazon's list of restricted operations, keyed by (generated package, operationId). Page rows
 #: with no operation in any model file (Direct Fulfillment Shipping v1 createShippingLabels,
-#: Merchant Fulfillment cancelShipmentOld) have no entry.
-RESTRICTED_OPERATIONS: dict[tuple[str, str], RestrictedOperation] = {
-    **_rows("vendor_direct_fulfillment_orders_v1", "getOrders", "getOrder"),
-    **_rows("vendor_direct_fulfillment_orders_2021_12_28", "getOrders", "getOrder"),
-    **_rows(
-        "vendor_direct_fulfillment_shipping_v1",
-        "getShippingLabel",
-        "getShippingLabels",
-        "getPackingSlip",
-        "getPackingSlips",
-        "getCustomerInvoice",
-        "getCustomerInvoices",
-    ),
-    **_rows(
-        "vendor_direct_fulfillment_shipping_2021_12_28",
-        "getShippingLabel",
-        "getCustomerInvoices",
-        "getCustomerInvoice",
-        "getPackingSlips",
-        "getPackingSlip",
-    ),
-    **_rows("easy_ship_2022_03_23", "createScheduledPackageBulk"),
-    **_rows("merchant_fulfillment_v0", "getShipment", "cancelShipment", "createShipment"),
-    **_rows("orders_v0", "getOrders", "getOrder", "getOrderItems", takes_data_elements=True),
-    **_rows("orders_v0", "getOrderRegulatedInfo", "getOrderAddress", "getOrderBuyerInfo", "getOrderItemsBuyerInfo"),
-    **_rows("reports_2021_06_30", "getReportDocument", automatic=False),
-    **_rows("shipment_invoicing_v0", "getShipmentDetails"),
-    **_rows("shipping_v1", "getShipment"),
-}
+#: Merchant Fulfillment cancelShipmentOld) have no entry. Read-only: a row added or removed at
+#: run time would switch Restricted Data Tokens on or off for every caller in the process.
+RESTRICTED_OPERATIONS: Final[Mapping[OperationKey, RestrictedOperation]] = MappingProxyType(
+    {
+        **_rows("vendor_direct_fulfillment_orders_v1", "getOrders", "getOrder"),
+        **_rows("vendor_direct_fulfillment_orders_2021_12_28", "getOrders", "getOrder"),
+        **_rows(
+            "vendor_direct_fulfillment_shipping_v1",
+            "getShippingLabel",
+            "getShippingLabels",
+            "getPackingSlip",
+            "getPackingSlips",
+            "getCustomerInvoice",
+            "getCustomerInvoices",
+        ),
+        **_rows(
+            "vendor_direct_fulfillment_shipping_2021_12_28",
+            "getShippingLabel",
+            "getCustomerInvoices",
+            "getCustomerInvoice",
+            "getPackingSlips",
+            "getPackingSlip",
+        ),
+        **_rows("easy_ship_2022_03_23", "createScheduledPackageBulk"),
+        **_rows("merchant_fulfillment_v0", "getShipment", "cancelShipment", "createShipment"),
+        **_rows("orders_v0", "getOrders", "getOrder", "getOrderItems", takes_data_elements=True),
+        **_rows("orders_v0", "getOrderRegulatedInfo", "getOrderAddress", "getOrderBuyerInfo", "getOrderItemsBuyerInfo"),
+        **_rows("reports_2021_06_30", "getReportDocument", automatic=False),
+        **_rows("shipment_invoicing_v0", "getShipmentDetails"),
+        **_rows("shipping_v1", "getShipment"),
+    }
+)
 
 
 def restricted_operation(api: str, operation_id: str) -> RestrictedOperation | None:
@@ -127,4 +148,4 @@ def restricted_operation(api: str, operation_id: str) -> RestrictedOperation | N
         >>> restricted_operation("orders_2026_01_01", "getOrder") is None
         True
     """
-    return RESTRICTED_OPERATIONS.get((api, operation_id))
+    return RESTRICTED_OPERATIONS.get(OperationKey(api, operation_id))

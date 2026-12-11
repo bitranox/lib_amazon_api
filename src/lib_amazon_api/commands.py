@@ -17,6 +17,7 @@ from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from decimal import Decimal
 from functools import lru_cache
+from http import HTTPStatus
 from typing import TYPE_CHECKING, Any, ForwardRef, NamedTuple, NotRequired, TypeVar, cast, get_args, get_origin
 
 from pydantic import TypeAdapter, ValidationError
@@ -57,7 +58,6 @@ __all__ = [
 ]
 
 _T = TypeVar("_T")
-_HTTP_NOT_FOUND = 404
 _API_NAME = re.compile(r"[a-z][a-z0-9_]*")
 _UNPACKED_PARAMS = re.compile(r"Unpack\[(\w+)\]")
 # A number given as text must be written the way JSON writes one: pydantic's lax mode would also
@@ -252,7 +252,7 @@ def asins_for_sku(transport: OperationTransport, *, seller_id: str, sku: str, ma
                 )
             )
         except ApiError as exc:
-            if exc.status == _HTTP_NOT_FOUND:
+            if exc.status == HTTPStatus.NOT_FOUND:
                 continue
             raise
         listed = True
@@ -360,9 +360,13 @@ def _squashed(name: str) -> str:
 def _method_name(client: object, operation: str) -> str:
     candidates = sorted(name for name in dir(type(client)) if not name.startswith(("_", "iter_")) and callable(getattr(client, name)))
     found = [name for name in candidates if _squashed(name) == _squashed(operation)]
-    if len(found) != 1:
-        raise CommandError(f"unknown operation {operation!r}; this API has: {', '.join(candidates)}")
-    return found[0]
+    if len(found) == 1:
+        return found[0]
+    # An operation id the model gives two HTTP methods has one method each, named <id>_<method>.
+    per_method = [name for name in candidates if name.rsplit("_", 1)[0].replace("_", "") == _squashed(operation)]
+    if per_method:
+        raise CommandError(f"operation {operation!r} has one method per HTTP method; name one of: {', '.join(per_method)}")
+    raise CommandError(f"unknown operation {operation!r}; this API has: {', '.join(candidates)}")
 
 
 def _parameter_types(module: ModuleType, models: ModuleType, method: object) -> dict[str, Any]:
@@ -382,7 +386,12 @@ def _parameter_types(module: ModuleType, models: ModuleType, method: object) -> 
     types: dict[str, Any] = {}
     for name, value in raw.items():
         text = value.__forward_arg__ if isinstance(value, ForwardRef) else value
-        evaluated: Any = evaluate_forward_ref(ForwardRef(text), globals=namespace) if isinstance(text, str) else text
+        try:
+            evaluated: Any = evaluate_forward_ref(ForwardRef(text), globals=namespace) if isinstance(text, str) else text
+        except NameError as exc:
+            # A name the generator imports only for type checking and this table lacks: a defect
+            # here, reported as one instead of a traceback.
+            raise CommandError(f"cannot read the type of parameter {name!r} ({text}): {exc}") from None
         types[name] = get_args(evaluated)[0] if get_origin(evaluated) is NotRequired else evaluated
     return types
 

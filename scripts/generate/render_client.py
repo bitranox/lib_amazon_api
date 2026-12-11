@@ -179,12 +179,11 @@ def _return_annotation(operation: OperationDecl, imports: _Imports) -> str:
 
 
 def _decoded_types(operation: OperationDecl) -> list[tuple[int | None, TypeExpr]]:
-    """The types the method decodes: (None, the first type), then (status, type) for each other one."""
+    """The types the method decodes: (None, the first type), then (status, type) for each branch with a body."""
     if not operation.return_types:
         return []
-    primary = operation.return_types[0]
-    decoded: list[tuple[int | None, TypeExpr]] = [(None, primary)]
-    decoded += [(status, kind) for status, kind in operation.success if kind is not None and kind != primary]
+    decoded: list[tuple[int | None, TypeExpr]] = [(None, operation.return_types[0])]
+    decoded += [(branch.status, branch.body) for branch in operation.branches if branch.body is not None]
     return decoded
 
 
@@ -205,14 +204,11 @@ def _decode_lines(operation: OperationDecl, imports: _Imports) -> list[str]:
     if not decoded:
         return ["        self._transport.call(builder.build())"]
     lines = ["        response = self._transport.call(builder.build())"]
-    primary = decoded[0][1]
-    for status, response_type in operation.success:
-        if response_type is not None and response_type == primary:
-            continue
+    for branch in operation.branches:
         imports.needs.add("http_status")
-        lines.append(f"        if response.status == HTTPStatus.{HTTPStatus(status).name}:")
-        lines.append("            return None" if response_type is None else f"            return {_decode_call(operation, response_type, status, imports)}")
-    lines.append(f"        return {_decode_call(operation, primary, None, imports)}")
+        lines.append(f"        if response.status == HTTPStatus.{HTTPStatus(branch.status).name}:")
+        lines.append("            return None" if branch.body is None else f"            return {_decode_call(operation, branch.body, branch.status, imports)}")
+    lines.append(f"        return {_decode_call(operation, decoded[0][1], None, imports)}")
     return lines
 
 
@@ -227,7 +223,8 @@ def _args_doc(operation: OperationDecl) -> str:
 
 
 def _status_list(operation: OperationDecl) -> str:
-    return ", ".join(f"{status}: {render_type(kind, open_enums=False, needs=set())}" for status, kind in operation.success if kind is not None)
+    typed = [response for response in operation.success if response.body is not None]
+    return ", ".join(f"{response.status}: {render_type(response.body, open_enums=False, needs=set())}" for response in typed if response.body is not None)
 
 
 def _holds_datetime(type_expr: TypeExpr) -> bool:
@@ -279,7 +276,7 @@ def _method_doc(operation: OperationDecl) -> str:
     if len(operation.return_types) > 1:
         returns = "The decoded 2xx answer; its type follows the HTTP status (" + _status_list(operation) + ")."
     if operation.may_return_none:
-        statuses = ", ".join(str(status) for status, kind in operation.success if kind is None)
+        statuses = ", ".join(str(response.status) for response in operation.success if response.body is None)
         returns += f" None for HTTP {statuses}, which has no body."
     parts.append(f"Returns:\n    {returns}")
     parts.append(_raises_doc(operation))

@@ -18,6 +18,7 @@ import random
 import threading
 from dataclasses import dataclass, replace
 from datetime import timedelta
+from http import HTTPStatus
 from typing import TYPE_CHECKING
 
 from . import __init__conf__
@@ -54,7 +55,6 @@ __all__ = [
 #: Seconds an RDT lives when the answer leaves ``expiresIn`` out: "remains valid for one hour"
 #: (sp-api-facts.md, section 3).
 _RDT_DOCUMENTED_LIFETIME = 3600
-_HTTP_OK = 200
 _TOKENS_OPERATION = "createRestrictedDataToken"
 _limiters: dict[bool, RateLimiter] = {}
 _limiters_lock = threading.Lock()
@@ -148,7 +148,7 @@ class TokensApiIssuer:
                 raise
             raise AuthenticationError(_refused_rdt_message(resource, exc), status=exc.status, errors=exc.errors, operation=_TOKENS_OPERATION) from None
         if not answer.restricted_data_token:
-            raise AuthenticationError("createRestrictedDataToken answered without a restrictedDataToken", status=_HTTP_OK)
+            raise AuthenticationError("createRestrictedDataToken answered without a restrictedDataToken", status=HTTPStatus.OK.value)
         lifetime = answer.expires_in if answer.expires_in is not None else _RDT_DOCUMENTED_LIFETIME
         # Zero or less would cache a token already expired (a new request per call against a
         # one-per-second limit); a huge value overflows the expiry or keeps the token forever.
@@ -157,7 +157,7 @@ class TokensApiIssuer:
         # above the largest margin the setting allows (3000 seconds), so the bound stays at one second.
         if not 0 < lifetime <= MAX_TOKEN_LIFETIME:
             raise AuthenticationError(
-                f"createRestrictedDataToken answered with expiresIn {lifetime}, outside 1 to {MAX_TOKEN_LIFETIME} seconds", status=_HTTP_OK
+                f"createRestrictedDataToken answered with expiresIn {lifetime}, outside 1 to {MAX_TOKEN_LIFETIME} seconds", status=HTTPStatus.OK.value
             )
         return AccessToken(value=answer.restricted_data_token, expires_at=sent_at + timedelta(seconds=lifetime))
 

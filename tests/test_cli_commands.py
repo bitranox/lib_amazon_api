@@ -8,15 +8,18 @@ exit codes) is the production path.
 from __future__ import annotations
 
 import gc
+import importlib
 import json
 import warnings
 from typing import TYPE_CHECKING, Any
 
 import pytest
+from generator_harness import RecordingTransport
 from sp_api_fakes import FakeClock, FakeServer, Recorded, Reply, running_server
 
 from lib_amazon_api.adapters.rate_limiter import RateLimiter
 from lib_amazon_api.cli import EXIT_ERROR, EXIT_NO, EXIT_YES, CliEnvironment, main
+from lib_amazon_api.commands import CommandError, CommandParam, api_names, call_operation
 from lib_amazon_api.composition import TransportOverrides, create_transport
 from lib_amazon_api.config import AmazonSettings
 
@@ -205,9 +208,13 @@ def test_call_takes_the_method_name_and_a_json_body(sp: FakeServer, capsys: pyte
         (["call", "no_such_api", "getThing"], "unknown api 'no_such_api'"),
         (["call", "../composition", "getThing"], "unknown api '../composition'"),
         (["call", "orders_v0", "getNothing"], "unknown operation 'getNothing'"),
+        (
+            ["call", "shipping_v2", "linkCarrierAccount"],
+            "operation 'linkCarrierAccount' has one method per HTTP method; name one of: link_carrier_account_post, link_carrier_account_put",
+        ),
         (["call", "catalog_items_2022_04_01", "getCatalogItem", "-p", "colour=red"], "unknown parameter 'colour' for get_catalog_item"),
         (["call", "catalog_items_2022_04_01", "searchCatalogItems", "-p", "marketplace_ids=X", "-p", "page_size=many"], "'many' is not a valid int"),
-        (["call", "catalog_items_2022_04_01", "getCatalogItem", "-p", "asin=B000TEST01"], "marketplace_ids"),
+        (["call", "catalog_items_2022_04_01", "getCatalogItem", "-p", "asin=B000TEST01"], "missing required keyword argument 'marketplace_ids'"),
         (["call", "catalog_items_2022_04_01", "searchCatalogItems", "-p", "marketplace_ids=X", "-p", "page_size=1_0"], "'1_0' is not a number as JSON writes"),
         (["call", "catalog_items_2022_04_01", "searchCatalogItems", "-p", "marketplace_ids=X", "-p", "page_size=+5"], "'+5' is not a number as JSON writes"),
         (["call", "catalog_items_2022_04_01", "searchCatalogItems", "-p", "marketplace_ids=X", "-p", "page_size=007"], "'007' is not a number as JSON writes"),
@@ -216,6 +223,7 @@ def test_call_takes_the_method_name_and_a_json_body(sp: FakeServer, capsys: pyte
         "unknown-api",
         "path-like-api",
         "unknown-operation",
+        "operation-with-two-methods",
         "unknown-parameter",
         "wrong-type",
         "missing-required",
@@ -589,3 +597,28 @@ def test_a_usage_error_without_json_stays_click_s_usage_text(sp: FakeServer, cap
 
     assert (code, out) == (EXIT_ERROR, "")
     assert "Usage:" in err
+
+
+def _every_method() -> list[tuple[str, str]]:
+    found: list[tuple[str, str]] = []
+    for api in api_names():
+        client = vars(importlib.import_module(f"lib_amazon_api.apis.{api}.client"))
+        classes = [value for name, value in client.items() if name.endswith("Client") and isinstance(value, type)]
+        found += sorted((api, name) for cls in classes for name in vars(cls) if not name.startswith(("_", "iter_")))
+    return found
+
+
+@pytest.mark.os_agnostic
+def test_call_resolves_the_parameters_of_every_generated_operation() -> None:
+    """Each operation's parameter types are read from generated annotations; none may fail to resolve."""
+    methods = _every_method()
+    unresolved: list[str] = []
+    for api, method in methods:
+        try:
+            call_operation(RecordingTransport(answers=[]), api=api, operation=method, params=[CommandParam(name="_probe", text="")])
+        except CommandError as exc:
+            if not str(exc).startswith("unknown parameter '_probe' for "):
+                unresolved.append(f"{api}.{method}: {exc}")
+
+    assert len(methods) == 394
+    assert unresolved == []

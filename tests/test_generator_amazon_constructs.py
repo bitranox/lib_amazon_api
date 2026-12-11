@@ -371,7 +371,7 @@ def test_an_all_of_typing_one_property_as_text_and_as_enum_takes_any_text(genera
 
 @pytest.mark.os_agnostic
 def test_a_request_body_model_is_still_strict(generated: ModuleType) -> None:
-    with pytest.raises(ValidationError):
+    with pytest.raises(ValidationError, match=r"colour\n  Extra inputs are not permitted"):
         _models(generated).CreateOrderRequest(sku="s", colour="red")
 
 

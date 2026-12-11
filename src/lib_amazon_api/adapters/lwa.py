@@ -16,6 +16,7 @@ from __future__ import annotations
 import threading
 import urllib.parse
 from datetime import timedelta
+from http import HTTPStatus
 from typing import TYPE_CHECKING
 
 from ..application.operations import HttpRequest
@@ -41,9 +42,6 @@ LWA_AUTH_URL = "https://api.amazon.com/auth/o2/token"
 #: The operation name a timeout, network or server error of a token request carries.
 LWA_OPERATION = "lwa-token"
 _FORM_HEADERS = {"content-type": "application/x-www-form-urlencoded;charset=UTF-8", "accept": "application/json"}
-_HTTP_OK = 200
-_HTTP_REQUEST_TIMEOUT = 408
-_HTTP_THROTTLED = 429
 _HTTP_SERVER_ERROR = 500
 
 
@@ -60,9 +58,9 @@ def _form(grant: LwaGrant) -> bytes:
 def _refusal(status: int, body: bytes) -> Exception:
     # A throttle, a request timeout or a server error says nothing about the credentials: the
     # transport may ask again. Any other refusal is about them.
-    if status == _HTTP_THROTTLED:
+    if status == HTTPStatus.TOO_MANY_REQUESTS:
         return ThrottledError(operation=LWA_OPERATION, attempts=1)
-    if status >= _HTTP_SERVER_ERROR or status == _HTTP_REQUEST_TIMEOUT:
+    if status >= _HTTP_SERVER_ERROR or status == HTTPStatus.REQUEST_TIMEOUT:
         return ApiError(status=status, operation=LWA_OPERATION)
     answer = parse_or_none(LwaAnswer, body)
     parts = (answer.error, answer.error_description) if answer is not None else ()
@@ -106,11 +104,13 @@ class LwaTokenClient:
         """
         request = HttpRequest(method="POST", url=self._url, headers=_FORM_HEADERS, body=_form(grant))
         response = self._sender.send(request, operation=LWA_OPERATION)
-        if response.status != _HTTP_OK:
+        if response.status != HTTPStatus.OK:
             raise _refusal(response.status, response.body)
         answer = parse_or_none(LwaAnswer, response.body)
         if answer is None or not answer.access_token or answer.expires_in is None:
-            raise AuthenticationError("Login with Amazon answered without a usable access_token and expires_in", status=_HTTP_OK, operation=LWA_OPERATION)
+            raise AuthenticationError(
+                "Login with Amazon answered without a usable access_token and expires_in", status=HTTPStatus.OK.value, operation=LWA_OPERATION
+            )
         return AccessToken(value=answer.access_token, expires_at=now + timedelta(seconds=answer.expires_in))
 
 
