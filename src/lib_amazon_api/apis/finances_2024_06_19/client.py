@@ -279,8 +279,9 @@ class Finances20240619Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("list_transactions", params, allowed=_LIST_TRANSACTIONS_NAMES, required=_LIST_TRANSACTIONS_REQUIRED)
         builder = RequestBuilder(_LIST_TRANSACTIONS)
@@ -306,7 +307,9 @@ class Finances20240619Client:
             One decoded answer per page.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: A call failed.
+            TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
         while True:
@@ -354,8 +357,8 @@ class Finances20240619Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("list_balances", params, allowed=_LIST_BALANCES_NAMES, required=_LIST_BALANCES_REQUIRED)
         builder = RequestBuilder(_LIST_BALANCES)
@@ -379,7 +382,8 @@ class Finances20240619Client:
             One decoded answer per page.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: A call failed.
+            TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
         while True:
@@ -430,8 +434,8 @@ class Finances20240619Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("list_summary", params, allowed=_LIST_SUMMARY_NAMES, required=_LIST_SUMMARY_REQUIRED)
         builder = RequestBuilder(_LIST_SUMMARY)
@@ -457,7 +461,8 @@ class Finances20240619Client:
             One decoded answer per page.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: A call failed.
+            TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
         while True:

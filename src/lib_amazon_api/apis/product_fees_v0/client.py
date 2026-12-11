@@ -156,8 +156,10 @@ class ProductFeesClient:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_my_fees_estimate_for_sku", params, allowed=_GET_MY_FEES_ESTIMATE_FOR_SKU_NAMES, required=_GET_MY_FEES_ESTIMATE_FOR_SKU_REQUIRED)
         builder = RequestBuilder(_GET_MY_FEES_ESTIMATE_FOR_SKU)
@@ -202,8 +204,10 @@ class ProductFeesClient:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_my_fees_estimate_for_asin", params, allowed=_GET_MY_FEES_ESTIMATE_FOR_ASIN_NAMES, required=_GET_MY_FEES_ESTIMATE_FOR_ASIN_REQUIRED)
         builder = RequestBuilder(_GET_MY_FEES_ESTIMATE_FOR_ASIN)
@@ -237,8 +241,9 @@ class ProductFeesClient:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_my_fees_estimates", params, allowed=_GET_MY_FEES_ESTIMATES_NAMES, required=_GET_MY_FEES_ESTIMATES_REQUIRED)
         builder = RequestBuilder(_GET_MY_FEES_ESTIMATES)

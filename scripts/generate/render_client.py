@@ -11,10 +11,11 @@ into the token parameter until the answer carries none.
 
 from __future__ import annotations
 
+import textwrap
 from dataclasses import dataclass, field
 from http import HTTPStatus
 
-from .ir import ListOf, MapOf, Named, NamedKind, OperationDecl, PaginationDecl, ParamDecl, ParamLocation, TypeExpr
+from .ir import ListOf, MapOf, Named, NamedKind, OperationDecl, PaginationDecl, ParamDecl, ParamLocation, Prim, TypeExpr
 from .render_models import model_refs, render_type
 from .text import docstring_lines, one_paragraph
 
@@ -228,6 +229,38 @@ def _status_list(operation: OperationDecl) -> str:
     return ", ".join(f"{status}: {render_type(kind, open_enums=False, needs=set())}" for status, kind in operation.success if kind is not None)
 
 
+def _holds_datetime(type_expr: TypeExpr) -> bool:
+    """True when a parameter type is a datetime or a list of them (a naive one cannot be sent)."""
+    if isinstance(type_expr, Prim):
+        return type_expr.text == "_dt.datetime"
+    return isinstance(type_expr, ListOf) and _holds_datetime(type_expr.item)
+
+
+def _raises_doc(operation: OperationDecl) -> str:
+    """The ``Raises:`` section: what refuses the input before sending, then what a failed call raises."""
+    type_error = "TypeError: An unknown or a missing required keyword argument."
+    if any(param.location is ParamLocation.BODY for param in operation.params):
+        type_error = (
+            "TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too "
+            "leaves out a field its model requires, carries a field its model does not declare, or holds a value its enum does not have."
+        )
+    lines = [type_error]
+    paths = [param for param in operation.params if param.location is ParamLocation.PATH]
+    checks = (
+        ('a path value that is empty, "." or ".."', any(not param.greedy for param in paths)),
+        ('a path-valued parameter with an empty, "." or ".." segment', any(param.greedy for param in paths)),
+        ("a datetime without a timezone", any(_holds_datetime(param.type) for param in operation.params)),
+    )
+    cases = [text for text, applies in checks if applies]
+    if cases:
+        lines.append(f"lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): {'; '.join(cases)}.")
+    lines.append("lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.")
+    # Wrapped here, with the hanging indent a Google-style entry needs; the method docstring sits 8 columns in.
+    width = _LINE - 16
+    wrapped = [text for line in lines for text in textwrap.wrap(line, width=width, initial_indent="    ", subsequent_indent="        ", break_on_hyphens=False)]
+    return "Raises:\n" + "\n".join(wrapped)
+
+
 def _method_doc(operation: OperationDecl) -> str:
     parts = [operation.description.strip() or operation.summary, _rate_sentence(operation)]
     if operation.deprecated:
@@ -247,11 +280,7 @@ def _method_doc(operation: OperationDecl) -> str:
         statuses = ", ".join(str(status) for status, kind in operation.success if kind is None)
         returns += f" None for HTTP {statuses}, which has no body."
     parts.append(f"Returns:\n    {returns}")
-    parts.append(
-        "Raises:\n"
-        "    lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.\n"
-        "    TypeError: An unknown or a missing required keyword argument."
-    )
+    parts.append(_raises_doc(operation))
     return "\n\n".join(parts)
 
 
@@ -287,7 +316,7 @@ def _render_pages_method(operation: OperationDecl, pagination: PaginationDecl, r
         f"next-page token (or repeats the one just sent).{alone}\n\n"
         "Args:\n    **params: The parameters of the first call, without the page token.\n\n"
         "Yields:\n    One decoded answer per page.\n\n"
-        "Raises:\n    lib_amazon_api.domain.errors.AmazonApiError: A call failed."
+        f"{_raises_doc(operation)}"
     )
     _doc_block(lines, doc, indent="        ")
     lines += [

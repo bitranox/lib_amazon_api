@@ -214,8 +214,9 @@ class FbaInventoryClient:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_inventory_summaries", params, allowed=_GET_INVENTORY_SUMMARIES_NAMES, required=_GET_INVENTORY_SUMMARIES_REQUIRED)
         builder = RequestBuilder(_GET_INVENTORY_SUMMARIES)
@@ -242,7 +243,9 @@ class FbaInventoryClient:
             One decoded answer per page.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: A call failed.
+            TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
         while True:
@@ -272,8 +275,9 @@ class FbaInventoryClient:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("create_inventory_item", params, allowed=_CREATE_INVENTORY_ITEM_NAMES, required=_CREATE_INVENTORY_ITEM_REQUIRED)
         builder = RequestBuilder(_CREATE_INVENTORY_ITEM)
@@ -301,8 +305,9 @@ class FbaInventoryClient:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("delete_inventory_item", params, allowed=_DELETE_INVENTORY_ITEM_NAMES, required=_DELETE_INVENTORY_ITEM_REQUIRED)
         builder = RequestBuilder(_DELETE_INVENTORY_ITEM)
@@ -331,8 +336,9 @@ class FbaInventoryClient:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("add_inventory", params, allowed=_ADD_INVENTORY_NAMES, required=_ADD_INVENTORY_REQUIRED)
         builder = RequestBuilder(_ADD_INVENTORY)

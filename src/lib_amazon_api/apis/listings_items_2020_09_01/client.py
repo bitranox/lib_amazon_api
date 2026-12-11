@@ -187,8 +187,10 @@ class ListingsItems20200901Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("put_listings_item", params, allowed=_PUT_LISTINGS_ITEM_NAMES, required=_PUT_LISTINGS_ITEM_REQUIRED)
         builder = RequestBuilder(_PUT_LISTINGS_ITEM)
@@ -233,8 +235,9 @@ class ListingsItems20200901Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("delete_listings_item", params, allowed=_DELETE_LISTINGS_ITEM_NAMES, required=_DELETE_LISTINGS_ITEM_REQUIRED)
         builder = RequestBuilder(_DELETE_LISTINGS_ITEM)
@@ -280,8 +283,10 @@ class ListingsItems20200901Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("patch_listings_item", params, allowed=_PATCH_LISTINGS_ITEM_NAMES, required=_PATCH_LISTINGS_ITEM_REQUIRED)
         builder = RequestBuilder(_PATCH_LISTINGS_ITEM)

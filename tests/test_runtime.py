@@ -9,7 +9,6 @@ import pytest
 from pydantic import TypeAdapter
 
 from lib_amazon_api.apis._runtime import (
-    ParameterValueError,
     RequestBuilder,
     RequestModel,
     ResponseModel,
@@ -20,6 +19,7 @@ from lib_amazon_api.apis._runtime import (
     encode_scalar,
 )
 from lib_amazon_api.application.operations import OperationSpec, RawResponse
+from lib_amazon_api.domain.errors import ParameterValueError
 from lib_amazon_api.domain.rate_limit import RateLimitSpec, RateSource
 
 SPEC = OperationSpec(

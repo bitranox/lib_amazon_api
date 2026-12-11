@@ -122,8 +122,8 @@ class ListingsRestrictionsClient:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_listings_restrictions", params, allowed=_GET_LISTINGS_RESTRICTIONS_NAMES, required=_GET_LISTINGS_RESTRICTIONS_REQUIRED)
         builder = RequestBuilder(_GET_LISTINGS_RESTRICTIONS)

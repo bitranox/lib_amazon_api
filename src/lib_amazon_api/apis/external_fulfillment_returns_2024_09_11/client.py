@@ -193,8 +193,9 @@ class ExternalFulfillmentReturnsClient:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("list_returns", params, allowed=_LIST_RETURNS_NAMES, required=_LIST_RETURNS_REQUIRED)
         builder = RequestBuilder(_LIST_RETURNS)
@@ -225,7 +226,9 @@ class ExternalFulfillmentReturnsClient:
             One decoded answer per page.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: A call failed.
+            TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
         while True:
@@ -250,8 +253,9 @@ class ExternalFulfillmentReturnsClient:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_return", params, allowed=_GET_RETURN_NAMES, required=_GET_RETURN_REQUIRED)
         builder = RequestBuilder(_GET_RETURN)

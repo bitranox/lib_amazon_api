@@ -392,8 +392,9 @@ class MessagingV1Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
             "get_messaging_actions_for_order", params, allowed=_GET_MESSAGING_ACTIONS_FOR_ORDER_NAMES, required=_GET_MESSAGING_ACTIONS_FOR_ORDER_REQUIRED
@@ -432,8 +433,10 @@ class MessagingV1Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("confirm_customization_details", params, allowed=_CONFIRM_CUSTOMIZATION_DETAILS_NAMES, required=_CONFIRM_CUSTOMIZATION_DETAILS_REQUIRED)
         builder = RequestBuilder(_CONFIRM_CUSTOMIZATION_DETAILS)
@@ -471,8 +474,10 @@ class MessagingV1Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
             "create_confirm_delivery_details", params, allowed=_CREATE_CONFIRM_DELIVERY_DETAILS_NAMES, required=_CREATE_CONFIRM_DELIVERY_DETAILS_REQUIRED
@@ -513,8 +518,10 @@ class MessagingV1Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("create_legal_disclosure", params, allowed=_CREATE_LEGAL_DISCLOSURE_NAMES, required=_CREATE_LEGAL_DISCLOSURE_REQUIRED)
         builder = RequestBuilder(_CREATE_LEGAL_DISCLOSURE)
@@ -552,8 +559,10 @@ class MessagingV1Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("create_confirm_order_details", params, allowed=_CREATE_CONFIRM_ORDER_DETAILS_NAMES, required=_CREATE_CONFIRM_ORDER_DETAILS_REQUIRED)
         builder = RequestBuilder(_CREATE_CONFIRM_ORDER_DETAILS)
@@ -591,8 +600,10 @@ class MessagingV1Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("create_confirm_service_details", params, allowed=_CREATE_CONFIRM_SERVICE_DETAILS_NAMES, required=_CREATE_CONFIRM_SERVICE_DETAILS_REQUIRED)
         builder = RequestBuilder(_CREATE_CONFIRM_SERVICE_DETAILS)
@@ -630,8 +641,10 @@ class MessagingV1Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("create_warranty", params, allowed=_CREATE_WARRANTY_NAMES, required=_CREATE_WARRANTY_REQUIRED)
         builder = RequestBuilder(_CREATE_WARRANTY)
@@ -663,8 +676,9 @@ class MessagingV1Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_attributes", params, allowed=_GET_ATTRIBUTES_NAMES, required=_GET_ATTRIBUTES_REQUIRED)
         builder = RequestBuilder(_GET_ATTRIBUTES)
@@ -701,8 +715,10 @@ class MessagingV1Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("create_digital_access_key", params, allowed=_CREATE_DIGITAL_ACCESS_KEY_NAMES, required=_CREATE_DIGITAL_ACCESS_KEY_REQUIRED)
         builder = RequestBuilder(_CREATE_DIGITAL_ACCESS_KEY)
@@ -740,8 +756,10 @@ class MessagingV1Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("create_unexpected_problem", params, allowed=_CREATE_UNEXPECTED_PROBLEM_NAMES, required=_CREATE_UNEXPECTED_PROBLEM_REQUIRED)
         builder = RequestBuilder(_CREATE_UNEXPECTED_PROBLEM)
@@ -768,8 +786,10 @@ class MessagingV1Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("send_invoice", params, allowed=_SEND_INVOICE_NAMES, required=_SEND_INVOICE_REQUIRED)
         builder = RequestBuilder(_SEND_INVOICE)

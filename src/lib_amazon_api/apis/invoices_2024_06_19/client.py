@@ -444,8 +444,8 @@ class InvoicesClient:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_invoices_attributes", params, allowed=_GET_INVOICES_ATTRIBUTES_NAMES, required=_GET_INVOICES_ATTRIBUTES_REQUIRED)
         builder = RequestBuilder(_GET_INVOICES_ATTRIBUTES)
@@ -471,8 +471,9 @@ class InvoicesClient:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_invoices_document", params, allowed=_GET_INVOICES_DOCUMENT_NAMES, required=_GET_INVOICES_DOCUMENT_REQUIRED)
         builder = RequestBuilder(_GET_INVOICES_DOCUMENT)
@@ -506,8 +507,9 @@ class InvoicesClient:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_invoices_exports", params, allowed=_GET_INVOICES_EXPORTS_NAMES, required=_GET_INVOICES_EXPORTS_REQUIRED)
         builder = RequestBuilder(_GET_INVOICES_EXPORTS)
@@ -533,7 +535,9 @@ class InvoicesClient:
             One decoded answer per page.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: A call failed.
+            TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
         while True:
@@ -558,8 +562,9 @@ class InvoicesClient:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("create_invoices_export", params, allowed=_CREATE_INVOICES_EXPORT_NAMES, required=_CREATE_INVOICES_EXPORT_REQUIRED)
         builder = RequestBuilder(_CREATE_INVOICES_EXPORT)
@@ -583,8 +588,9 @@ class InvoicesClient:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_invoices_export", params, allowed=_GET_INVOICES_EXPORT_NAMES, required=_GET_INVOICES_EXPORT_REQUIRED)
         builder = RequestBuilder(_GET_INVOICES_EXPORT)
@@ -613,8 +619,8 @@ class InvoicesClient:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_government_invoice_status", params, allowed=_GET_GOVERNMENT_INVOICE_STATUS_NAMES, required=_GET_GOVERNMENT_INVOICE_STATUS_REQUIRED)
         builder = RequestBuilder(_GET_GOVERNMENT_INVOICE_STATUS)
@@ -640,8 +646,9 @@ class InvoicesClient:
             None: the 2xx answer has no body schema.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("create_government_invoice", params, allowed=_CREATE_GOVERNMENT_INVOICE_NAMES, required=_CREATE_GOVERNMENT_INVOICE_REQUIRED)
         builder = RequestBuilder(_CREATE_GOVERNMENT_INVOICE)
@@ -669,8 +676,9 @@ class InvoicesClient:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
             "get_government_invoice_document", params, allowed=_GET_GOVERNMENT_INVOICE_DOCUMENT_NAMES, required=_GET_GOVERNMENT_INVOICE_DOCUMENT_REQUIRED
@@ -725,8 +733,9 @@ class InvoicesClient:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_invoices", params, allowed=_GET_INVOICES_NAMES, required=_GET_INVOICES_REQUIRED)
         builder = RequestBuilder(_GET_INVOICES)
@@ -760,7 +769,9 @@ class InvoicesClient:
             One decoded answer per page.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: A call failed.
+            TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
         while True:
@@ -790,8 +801,9 @@ class InvoicesClient:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_invoice", params, allowed=_GET_INVOICE_NAMES, required=_GET_INVOICE_REQUIRED)
         builder = RequestBuilder(_GET_INVOICE)

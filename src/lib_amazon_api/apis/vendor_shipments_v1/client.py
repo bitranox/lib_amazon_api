@@ -327,8 +327,9 @@ class VendorShipmentsClient:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("submit_shipment_confirmations", params, allowed=_SUBMIT_SHIPMENT_CONFIRMATIONS_NAMES, required=_SUBMIT_SHIPMENT_CONFIRMATIONS_REQUIRED)
         builder = RequestBuilder(_SUBMIT_SHIPMENT_CONFIRMATIONS)
@@ -403,8 +404,9 @@ class VendorShipmentsClient:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_shipment_details", params, allowed=_GET_SHIPMENT_DETAILS_NAMES, required=_GET_SHIPMENT_DETAILS_REQUIRED)
         builder = RequestBuilder(_GET_SHIPMENT_DETAILS)
@@ -447,7 +449,9 @@ class VendorShipmentsClient:
             One decoded answer per page.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: A call failed.
+            TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
         while True:
@@ -483,8 +487,9 @@ class VendorShipmentsClient:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("submit_shipments", params, allowed=_SUBMIT_SHIPMENTS_NAMES, required=_SUBMIT_SHIPMENTS_REQUIRED)
         builder = RequestBuilder(_SUBMIT_SHIPMENTS)
@@ -530,8 +535,9 @@ class VendorShipmentsClient:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_shipment_labels", params, allowed=_GET_SHIPMENT_LABELS_NAMES, required=_GET_SHIPMENT_LABELS_REQUIRED)
         builder = RequestBuilder(_GET_SHIPMENT_LABELS)
@@ -558,7 +564,9 @@ class VendorShipmentsClient:
             One decoded answer per page.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: A call failed.
+            TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
         while True:

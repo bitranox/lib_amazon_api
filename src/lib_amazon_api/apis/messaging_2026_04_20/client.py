@@ -214,8 +214,8 @@ class Messaging20260420Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("list_automation_configurations", params, allowed=_LIST_AUTOMATION_CONFIGURATIONS_NAMES, required=_LIST_AUTOMATION_CONFIGURATIONS_REQUIRED)
         builder = RequestBuilder(_LIST_AUTOMATION_CONFIGURATIONS)
@@ -240,7 +240,8 @@ class Messaging20260420Client:
             One decoded answer per page.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: A call failed.
+            TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
         while True:
@@ -269,8 +270,9 @@ class Messaging20260420Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
             "create_automation_configuration", params, allowed=_CREATE_AUTOMATION_CONFIGURATION_NAMES, required=_CREATE_AUTOMATION_CONFIGURATION_REQUIRED
@@ -299,8 +301,9 @@ class Messaging20260420Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_automation_configuration", params, allowed=_GET_AUTOMATION_CONFIGURATION_NAMES, required=_GET_AUTOMATION_CONFIGURATION_REQUIRED)
         builder = RequestBuilder(_GET_AUTOMATION_CONFIGURATION)
@@ -330,8 +333,10 @@ class Messaging20260420Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
             "update_automation_configuration", params, allowed=_UPDATE_AUTOMATION_CONFIGURATION_NAMES, required=_UPDATE_AUTOMATION_CONFIGURATION_REQUIRED

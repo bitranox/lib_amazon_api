@@ -315,8 +315,8 @@ class FulfillmentInboundV0Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_prep_instructions", params, allowed=_GET_PREP_INSTRUCTIONS_NAMES, required=_GET_PREP_INSTRUCTIONS_REQUIRED)
         builder = RequestBuilder(_GET_PREP_INSTRUCTIONS)
@@ -367,8 +367,9 @@ class FulfillmentInboundV0Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_labels", params, allowed=_GET_LABELS_NAMES, required=_GET_LABELS_REQUIRED)
         builder = RequestBuilder(_GET_LABELS)
@@ -409,8 +410,9 @@ class FulfillmentInboundV0Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_bill_of_lading", params, allowed=_GET_BILL_OF_LADING_NAMES, required=_GET_BILL_OF_LADING_REQUIRED)
         builder = RequestBuilder(_GET_BILL_OF_LADING)
@@ -455,8 +457,9 @@ class FulfillmentInboundV0Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_shipments", params, allowed=_GET_SHIPMENTS_NAMES, required=_GET_SHIPMENTS_REQUIRED)
         builder = RequestBuilder(_GET_SHIPMENTS)
@@ -482,7 +485,9 @@ class FulfillmentInboundV0Client:
             One decoded answer per page.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: A call failed.
+            TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
         while True:
@@ -519,8 +524,9 @@ class FulfillmentInboundV0Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
             "get_shipment_items_by_shipment_id", params, allowed=_GET_SHIPMENT_ITEMS_BY_SHIPMENT_ID_NAMES, required=_GET_SHIPMENT_ITEMS_BY_SHIPMENT_ID_REQUIRED
@@ -563,8 +569,9 @@ class FulfillmentInboundV0Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_shipment_items", params, allowed=_GET_SHIPMENT_ITEMS_NAMES, required=_GET_SHIPMENT_ITEMS_REQUIRED)
         builder = RequestBuilder(_GET_SHIPMENT_ITEMS)
@@ -588,7 +595,9 @@ class FulfillmentInboundV0Client:
             One decoded answer per page.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: A call failed.
+            TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
         while True:

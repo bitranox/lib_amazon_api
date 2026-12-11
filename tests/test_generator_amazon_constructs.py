@@ -487,6 +487,39 @@ def test_a_shared_model_in_a_request_body_sends_known_enum_values_and_the_extra_
     }
 
 
+def _raises(generated: ModuleType, method: str) -> str:
+    """Return the ``Raises:`` section of a generated method's docstring, on one line."""
+    doc = getattr(generated.QuirksApiClient, method).__doc__ or ""
+    return " ".join(doc.split("Raises:", 1)[1].split())
+
+
+_PATH_VALUE = 'ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".'
+_BODY_TYPE_ERROR = (
+    "TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field "
+    "its model requires, carries a field its model does not declare, or holds a value its enum does not have."
+)
+
+
+@pytest.mark.os_agnostic
+@pytest.mark.parametrize(
+    ("method", "present", "absent"),
+    [
+        ("set_address", [_BODY_TYPE_ERROR], ["ParameterValueError"]),
+        ("get_blob", ["TypeError: An unknown or a missing required keyword argument.", _PATH_VALUE], ["request body"]),
+        ("create_upload_destination", ['a path-valued parameter with an empty, "." or ".." segment.'], ["a path value that is empty"]),
+        ("get_messaging_actions", ["TypeError: An unknown or a missing required keyword argument."], ["ParameterValueError", "request body"]),
+        ("get_topics", ["AmazonApiError: The call was built and failed"], ["ParameterValueError"]),
+    ],
+    ids=["body", "path", "greedy-path", "no-parameters", "query-only"],
+)
+def test_a_method_docstring_names_exactly_what_it_raises(generated: ModuleType, method: str, present: list[str], absent: list[str]) -> None:
+    section = _raises(generated, method)
+
+    assert [text for text in present if text not in section] == []
+    assert [text for text in absent if text in section] == []
+    assert section.endswith("lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.")
+
+
 def _variant(path: list[str | int], value: object) -> dict[str, Any]:
     document = copy.deepcopy(FIXTURE)
     node: Any = document

@@ -559,8 +559,8 @@ class OrdersV0Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         _warnings.warn("getOrders is deprecated in the model", DeprecationWarning, stacklevel=2)
         check_params("get_orders", params, allowed=_GET_ORDERS_NAMES, required=_GET_ORDERS_REQUIRED)
@@ -602,7 +602,8 @@ class OrdersV0Client:
             One decoded answer per page.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: A call failed.
+            TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
         while True:
@@ -640,8 +641,9 @@ class OrdersV0Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         _warnings.warn("getOrder is deprecated in the model", DeprecationWarning, stacklevel=2)
         check_params("get_order", params, allowed=_GET_ORDER_NAMES, required=_GET_ORDER_REQUIRED)
@@ -677,8 +679,9 @@ class OrdersV0Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         _warnings.warn("getOrderBuyerInfo is deprecated in the model", DeprecationWarning, stacklevel=2)
         check_params("get_order_buyer_info", params, allowed=_GET_ORDER_BUYER_INFO_NAMES, required=_GET_ORDER_BUYER_INFO_REQUIRED)
@@ -714,8 +717,9 @@ class OrdersV0Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         _warnings.warn("getOrderAddress is deprecated in the model", DeprecationWarning, stacklevel=2)
         check_params("get_order_address", params, allowed=_GET_ORDER_ADDRESS_NAMES, required=_GET_ORDER_ADDRESS_REQUIRED)
@@ -758,8 +762,9 @@ class OrdersV0Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         _warnings.warn("getOrderItems is deprecated in the model", DeprecationWarning, stacklevel=2)
         check_params("get_order_items", params, allowed=_GET_ORDER_ITEMS_NAMES, required=_GET_ORDER_ITEMS_REQUIRED)
@@ -781,7 +786,9 @@ class OrdersV0Client:
             One decoded answer per page.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: A call failed.
+            TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
         while True:
@@ -820,8 +827,9 @@ class OrdersV0Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         _warnings.warn("getOrderItemsBuyerInfo is deprecated in the model", DeprecationWarning, stacklevel=2)
         check_params("get_order_items_buyer_info", params, allowed=_GET_ORDER_ITEMS_BUYER_INFO_NAMES, required=_GET_ORDER_ITEMS_BUYER_INFO_REQUIRED)
@@ -843,7 +851,9 @@ class OrdersV0Client:
             One decoded answer per page.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: A call failed.
+            TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
         while True:
@@ -880,8 +890,10 @@ class OrdersV0Client:
             None: the 2xx answer has no body schema.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("update_shipment_status", params, allowed=_UPDATE_SHIPMENT_STATUS_NAMES, required=_UPDATE_SHIPMENT_STATUS_REQUIRED)
         builder = RequestBuilder(_UPDATE_SHIPMENT_STATUS)
@@ -914,8 +926,9 @@ class OrdersV0Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_order_regulated_info", params, allowed=_GET_ORDER_REGULATED_INFO_NAMES, required=_GET_ORDER_REGULATED_INFO_REQUIRED)
         builder = RequestBuilder(_GET_ORDER_REGULATED_INFO)
@@ -949,8 +962,10 @@ class OrdersV0Client:
             None: the 2xx answer has no body schema.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("update_verification_status", params, allowed=_UPDATE_VERIFICATION_STATUS_NAMES, required=_UPDATE_VERIFICATION_STATUS_REQUIRED)
         builder = RequestBuilder(_UPDATE_VERIFICATION_STATUS)
@@ -984,8 +999,10 @@ class OrdersV0Client:
             None: the 2xx answer has no body schema.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("confirm_shipment", params, allowed=_CONFIRM_SHIPMENT_NAMES, required=_CONFIRM_SHIPMENT_REQUIRED)
         builder = RequestBuilder(_CONFIRM_SHIPMENT)

@@ -96,7 +96,8 @@ the fields the model requires, `enums_in_requests__` maps each enum field to its
 `extra_in_requests__` says whether the model allows undeclared fields), `OpenEnum`, `RequestBuilder`
 (`json_body` refuses a body in which a `ResponseModel` lacks a required field, carries an unknown
 field, or holds a value its enum does not have, at any depth),
-`check_params`, `decode_model`, `ParameterValueError` and `UnexpectedResponseError`.
+`check_params`, `decode_model` and `UnexpectedResponseError`. It raises
+`lib_amazon_api.domain.errors.ParameterValueError` for a value it cannot send.
 
 ---
 
@@ -175,7 +176,8 @@ and the ports: `OperationTransport`, `HttpSender`, `AccessTokenSource`, `TokenCa
 
 ### `domain`
 
-**Purpose:** framework-free types: the error family (`AmazonApiError` and its subclasses), credentials
+**Purpose:** framework-free types: the error family (`AmazonApiError` and its subclasses, plus
+`ParameterValueError`, a `ValueError` for input refused before sending), credentials
 (`LwaCredentials`, `LwaGrant`, `AccessToken`, `GrantlessScope`), marketplaces (`Region`,
 `Marketplace`, `MARKETPLACES`, `resolve_marketplace`), rate limits (`RateLimitSpec`, `TokenBucket`)
 and the restricted operations (`RESTRICTED_OPERATIONS`, `DataElement`, `restricted_operation`).

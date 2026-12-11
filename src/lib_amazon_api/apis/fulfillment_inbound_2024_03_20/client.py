@@ -1376,8 +1376,8 @@ class FulfillmentInbound20240320Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("list_inbound_plans", params, allowed=_LIST_INBOUND_PLANS_NAMES, required=_LIST_INBOUND_PLANS_REQUIRED)
         builder = RequestBuilder(_LIST_INBOUND_PLANS)
@@ -1401,7 +1401,8 @@ class FulfillmentInbound20240320Client:
             One decoded answer per page.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: A call failed.
+            TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
         while True:
@@ -1437,8 +1438,9 @@ class FulfillmentInbound20240320Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("create_inbound_plan", params, allowed=_CREATE_INBOUND_PLAN_NAMES, required=_CREATE_INBOUND_PLAN_REQUIRED)
         builder = RequestBuilder(_CREATE_INBOUND_PLAN)
@@ -1471,8 +1473,9 @@ class FulfillmentInbound20240320Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_inbound_plan", params, allowed=_GET_INBOUND_PLAN_NAMES, required=_GET_INBOUND_PLAN_REQUIRED)
         builder = RequestBuilder(_GET_INBOUND_PLAN)
@@ -1509,8 +1512,9 @@ class FulfillmentInbound20240320Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("list_inbound_plan_boxes", params, allowed=_LIST_INBOUND_PLAN_BOXES_NAMES, required=_LIST_INBOUND_PLAN_BOXES_REQUIRED)
         builder = RequestBuilder(_LIST_INBOUND_PLAN_BOXES)
@@ -1532,7 +1536,9 @@ class FulfillmentInbound20240320Client:
             One decoded answer per page.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: A call failed.
+            TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
         while True:
@@ -1569,8 +1575,9 @@ class FulfillmentInbound20240320Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("cancel_inbound_plan", params, allowed=_CANCEL_INBOUND_PLAN_NAMES, required=_CANCEL_INBOUND_PLAN_REQUIRED)
         builder = RequestBuilder(_CANCEL_INBOUND_PLAN)
@@ -1607,8 +1614,9 @@ class FulfillmentInbound20240320Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("list_inbound_plan_items", params, allowed=_LIST_INBOUND_PLAN_ITEMS_NAMES, required=_LIST_INBOUND_PLAN_ITEMS_REQUIRED)
         builder = RequestBuilder(_LIST_INBOUND_PLAN_ITEMS)
@@ -1630,7 +1638,9 @@ class FulfillmentInbound20240320Client:
             One decoded answer per page.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: A call failed.
+            TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
         while True:
@@ -1667,8 +1677,10 @@ class FulfillmentInbound20240320Client:
             None: the 2xx answer has no body schema.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("update_inbound_plan_name", params, allowed=_UPDATE_INBOUND_PLAN_NAME_NAMES, required=_UPDATE_INBOUND_PLAN_NAME_REQUIRED)
         builder = RequestBuilder(_UPDATE_INBOUND_PLAN_NAME)
@@ -1707,8 +1719,9 @@ class FulfillmentInbound20240320Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("list_packing_group_boxes", params, allowed=_LIST_PACKING_GROUP_BOXES_NAMES, required=_LIST_PACKING_GROUP_BOXES_REQUIRED)
         builder = RequestBuilder(_LIST_PACKING_GROUP_BOXES)
@@ -1731,7 +1744,9 @@ class FulfillmentInbound20240320Client:
             One decoded answer per page.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: A call failed.
+            TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
         while True:
@@ -1773,8 +1788,9 @@ class FulfillmentInbound20240320Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("list_packing_group_items", params, allowed=_LIST_PACKING_GROUP_ITEMS_NAMES, required=_LIST_PACKING_GROUP_ITEMS_REQUIRED)
         builder = RequestBuilder(_LIST_PACKING_GROUP_ITEMS)
@@ -1797,7 +1813,9 @@ class FulfillmentInbound20240320Client:
             One decoded answer per page.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: A call failed.
+            TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
         while True:
@@ -1835,8 +1853,10 @@ class FulfillmentInbound20240320Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("set_packing_information", params, allowed=_SET_PACKING_INFORMATION_NAMES, required=_SET_PACKING_INFORMATION_REQUIRED)
         builder = RequestBuilder(_SET_PACKING_INFORMATION)
@@ -1875,8 +1895,9 @@ class FulfillmentInbound20240320Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("list_packing_options", params, allowed=_LIST_PACKING_OPTIONS_NAMES, required=_LIST_PACKING_OPTIONS_REQUIRED)
         builder = RequestBuilder(_LIST_PACKING_OPTIONS)
@@ -1898,7 +1919,9 @@ class FulfillmentInbound20240320Client:
             One decoded answer per page.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: A call failed.
+            TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
         while True:
@@ -1934,8 +1957,9 @@ class FulfillmentInbound20240320Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("generate_packing_options", params, allowed=_GENERATE_PACKING_OPTIONS_NAMES, required=_GENERATE_PACKING_OPTIONS_REQUIRED)
         builder = RequestBuilder(_GENERATE_PACKING_OPTIONS)
@@ -1969,8 +1993,9 @@ class FulfillmentInbound20240320Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("confirm_packing_option", params, allowed=_CONFIRM_PACKING_OPTION_NAMES, required=_CONFIRM_PACKING_OPTION_REQUIRED)
         builder = RequestBuilder(_CONFIRM_PACKING_OPTION)
@@ -2009,8 +2034,9 @@ class FulfillmentInbound20240320Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("list_inbound_plan_pallets", params, allowed=_LIST_INBOUND_PLAN_PALLETS_NAMES, required=_LIST_INBOUND_PLAN_PALLETS_REQUIRED)
         builder = RequestBuilder(_LIST_INBOUND_PLAN_PALLETS)
@@ -2032,7 +2058,9 @@ class FulfillmentInbound20240320Client:
             One decoded answer per page.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: A call failed.
+            TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
         while True:
@@ -2073,8 +2101,9 @@ class FulfillmentInbound20240320Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("list_placement_options", params, allowed=_LIST_PLACEMENT_OPTIONS_NAMES, required=_LIST_PLACEMENT_OPTIONS_REQUIRED)
         builder = RequestBuilder(_LIST_PLACEMENT_OPTIONS)
@@ -2096,7 +2125,9 @@ class FulfillmentInbound20240320Client:
             One decoded answer per page.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: A call failed.
+            TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
         while True:
@@ -2133,8 +2164,10 @@ class FulfillmentInbound20240320Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("generate_placement_options", params, allowed=_GENERATE_PLACEMENT_OPTIONS_NAMES, required=_GENERATE_PLACEMENT_OPTIONS_REQUIRED)
         builder = RequestBuilder(_GENERATE_PLACEMENT_OPTIONS)
@@ -2170,8 +2203,9 @@ class FulfillmentInbound20240320Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("confirm_placement_option", params, allowed=_CONFIRM_PLACEMENT_OPTION_NAMES, required=_CONFIRM_PLACEMENT_OPTION_REQUIRED)
         builder = RequestBuilder(_CONFIRM_PLACEMENT_OPTION)
@@ -2207,8 +2241,9 @@ class FulfillmentInbound20240320Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_shipment", params, allowed=_GET_SHIPMENT_NAMES, required=_GET_SHIPMENT_REQUIRED)
         builder = RequestBuilder(_GET_SHIPMENT)
@@ -2247,8 +2282,9 @@ class FulfillmentInbound20240320Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("list_shipment_boxes", params, allowed=_LIST_SHIPMENT_BOXES_NAMES, required=_LIST_SHIPMENT_BOXES_REQUIRED)
         builder = RequestBuilder(_LIST_SHIPMENT_BOXES)
@@ -2271,7 +2307,9 @@ class FulfillmentInbound20240320Client:
             One decoded answer per page.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: A call failed.
+            TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
         while True:
@@ -2314,8 +2352,9 @@ class FulfillmentInbound20240320Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
             "list_shipment_content_update_previews",
@@ -2345,7 +2384,9 @@ class FulfillmentInbound20240320Client:
             One decoded answer per page.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: A call failed.
+            TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
         while True:
@@ -2390,8 +2431,10 @@ class FulfillmentInbound20240320Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
             "generate_shipment_content_update_previews",
@@ -2434,8 +2477,9 @@ class FulfillmentInbound20240320Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
             "get_shipment_content_update_preview",
@@ -2479,8 +2523,9 @@ class FulfillmentInbound20240320Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
             "confirm_shipment_content_update_preview",
@@ -2521,8 +2566,9 @@ class FulfillmentInbound20240320Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_delivery_challan_document", params, allowed=_GET_DELIVERY_CHALLAN_DOCUMENT_NAMES, required=_GET_DELIVERY_CHALLAN_DOCUMENT_REQUIRED)
         builder = RequestBuilder(_GET_DELIVERY_CHALLAN_DOCUMENT)
@@ -2562,8 +2608,9 @@ class FulfillmentInbound20240320Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("list_delivery_window_options", params, allowed=_LIST_DELIVERY_WINDOW_OPTIONS_NAMES, required=_LIST_DELIVERY_WINDOW_OPTIONS_REQUIRED)
         builder = RequestBuilder(_LIST_DELIVERY_WINDOW_OPTIONS)
@@ -2586,7 +2633,9 @@ class FulfillmentInbound20240320Client:
             One decoded answer per page.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: A call failed.
+            TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
         while True:
@@ -2623,8 +2672,9 @@ class FulfillmentInbound20240320Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
             "generate_delivery_window_options", params, allowed=_GENERATE_DELIVERY_WINDOW_OPTIONS_NAMES, required=_GENERATE_DELIVERY_WINDOW_OPTIONS_REQUIRED
@@ -2665,8 +2715,9 @@ class FulfillmentInbound20240320Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
             "confirm_delivery_window_options", params, allowed=_CONFIRM_DELIVERY_WINDOW_OPTIONS_NAMES, required=_CONFIRM_DELIVERY_WINDOW_OPTIONS_REQUIRED
@@ -2708,8 +2759,9 @@ class FulfillmentInbound20240320Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("list_shipment_items", params, allowed=_LIST_SHIPMENT_ITEMS_NAMES, required=_LIST_SHIPMENT_ITEMS_REQUIRED)
         builder = RequestBuilder(_LIST_SHIPMENT_ITEMS)
@@ -2732,7 +2784,9 @@ class FulfillmentInbound20240320Client:
             One decoded answer per page.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: A call failed.
+            TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
         while True:
@@ -2770,8 +2824,10 @@ class FulfillmentInbound20240320Client:
             None: the 2xx answer has no body schema.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("update_shipment_name", params, allowed=_UPDATE_SHIPMENT_NAME_NAMES, required=_UPDATE_SHIPMENT_NAME_REQUIRED)
         builder = RequestBuilder(_UPDATE_SHIPMENT_NAME)
@@ -2811,8 +2867,9 @@ class FulfillmentInbound20240320Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("list_shipment_pallets", params, allowed=_LIST_SHIPMENT_PALLETS_NAMES, required=_LIST_SHIPMENT_PALLETS_REQUIRED)
         builder = RequestBuilder(_LIST_SHIPMENT_PALLETS)
@@ -2835,7 +2892,9 @@ class FulfillmentInbound20240320Client:
             One decoded answer per page.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: A call failed.
+            TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
         while True:
@@ -2874,8 +2933,10 @@ class FulfillmentInbound20240320Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("cancel_self_ship_appointment", params, allowed=_CANCEL_SELF_SHIP_APPOINTMENT_NAMES, required=_CANCEL_SELF_SHIP_APPOINTMENT_REQUIRED)
         builder = RequestBuilder(_CANCEL_SELF_SHIP_APPOINTMENT)
@@ -2916,8 +2977,9 @@ class FulfillmentInbound20240320Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
             "get_self_ship_appointment_slots", params, allowed=_GET_SELF_SHIP_APPOINTMENT_SLOTS_NAMES, required=_GET_SELF_SHIP_APPOINTMENT_SLOTS_REQUIRED
@@ -2944,7 +3006,9 @@ class FulfillmentInbound20240320Client:
             One decoded answer per page.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: A call failed.
+            TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
         while True:
@@ -2983,8 +3047,10 @@ class FulfillmentInbound20240320Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
             "generate_self_ship_appointment_slots",
@@ -3028,8 +3094,10 @@ class FulfillmentInbound20240320Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("schedule_self_ship_appointment", params, allowed=_SCHEDULE_SELF_SHIP_APPOINTMENT_NAMES, required=_SCHEDULE_SELF_SHIP_APPOINTMENT_REQUIRED)
         builder = RequestBuilder(_SCHEDULE_SELF_SHIP_APPOINTMENT)
@@ -3069,8 +3137,10 @@ class FulfillmentInbound20240320Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("update_shipment_source_address", params, allowed=_UPDATE_SHIPMENT_SOURCE_ADDRESS_NAMES, required=_UPDATE_SHIPMENT_SOURCE_ADDRESS_REQUIRED)
         builder = RequestBuilder(_UPDATE_SHIPMENT_SOURCE_ADDRESS)
@@ -3107,8 +3177,10 @@ class FulfillmentInbound20240320Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
             "update_shipment_tracking_details", params, allowed=_UPDATE_SHIPMENT_TRACKING_DETAILS_NAMES, required=_UPDATE_SHIPMENT_TRACKING_DETAILS_REQUIRED
@@ -3153,8 +3225,9 @@ class FulfillmentInbound20240320Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("list_transportation_options", params, allowed=_LIST_TRANSPORTATION_OPTIONS_NAMES, required=_LIST_TRANSPORTATION_OPTIONS_REQUIRED)
         builder = RequestBuilder(_LIST_TRANSPORTATION_OPTIONS)
@@ -3178,7 +3251,9 @@ class FulfillmentInbound20240320Client:
             One decoded answer per page.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: A call failed.
+            TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
         while True:
@@ -3215,8 +3290,10 @@ class FulfillmentInbound20240320Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
             "generate_transportation_options", params, allowed=_GENERATE_TRANSPORTATION_OPTIONS_NAMES, required=_GENERATE_TRANSPORTATION_OPTIONS_REQUIRED
@@ -3254,8 +3331,10 @@ class FulfillmentInbound20240320Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("confirm_transportation_options", params, allowed=_CONFIRM_TRANSPORTATION_OPTIONS_NAMES, required=_CONFIRM_TRANSPORTATION_OPTIONS_REQUIRED)
         builder = RequestBuilder(_CONFIRM_TRANSPORTATION_OPTIONS)
@@ -3302,8 +3381,8 @@ class FulfillmentInbound20240320Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("list_item_compliance_details", params, allowed=_LIST_ITEM_COMPLIANCE_DETAILS_NAMES, required=_LIST_ITEM_COMPLIANCE_DETAILS_REQUIRED)
         builder = RequestBuilder(_LIST_ITEM_COMPLIANCE_DETAILS)
@@ -3340,8 +3419,9 @@ class FulfillmentInbound20240320Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("update_item_compliance_details", params, allowed=_UPDATE_ITEM_COMPLIANCE_DETAILS_NAMES, required=_UPDATE_ITEM_COMPLIANCE_DETAILS_REQUIRED)
         builder = RequestBuilder(_UPDATE_ITEM_COMPLIANCE_DETAILS)
@@ -3375,8 +3455,9 @@ class FulfillmentInbound20240320Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("create_marketplace_item_labels", params, allowed=_CREATE_MARKETPLACE_ITEM_LABELS_NAMES, required=_CREATE_MARKETPLACE_ITEM_LABELS_REQUIRED)
         builder = RequestBuilder(_CREATE_MARKETPLACE_ITEM_LABELS)
@@ -3422,8 +3503,8 @@ class FulfillmentInbound20240320Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("list_prep_details", params, allowed=_LIST_PREP_DETAILS_NAMES, required=_LIST_PREP_DETAILS_REQUIRED)
         builder = RequestBuilder(_LIST_PREP_DETAILS)
@@ -3457,8 +3538,9 @@ class FulfillmentInbound20240320Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("set_prep_details", params, allowed=_SET_PREP_DETAILS_NAMES, required=_SET_PREP_DETAILS_REQUIRED)
         builder = RequestBuilder(_SET_PREP_DETAILS)
@@ -3491,8 +3573,9 @@ class FulfillmentInbound20240320Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_inbound_operation_status", params, allowed=_GET_INBOUND_OPERATION_STATUS_NAMES, required=_GET_INBOUND_OPERATION_STATUS_REQUIRED)
         builder = RequestBuilder(_GET_INBOUND_OPERATION_STATUS)

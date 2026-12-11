@@ -1,7 +1,7 @@
 """Typed errors raised by the Selling Partner API client.
 
-Every error the library raises for a failed call derives from :class:`AmazonApiError`, so a
-caller can catch them all at once or tell them apart:
+Every error the library raises for a call that was built and then failed derives from
+:class:`AmazonApiError`, so a caller can catch them all at once or tell them apart:
 
 - :class:`AuthenticationError`: Login with Amazon refused the credentials, or the SP-API
   answered 401 or 403.
@@ -10,6 +10,9 @@ caller can catch them all at once or tell them apart:
 - :class:`ThrottledError`: the SP-API kept answering 429 until the retry budget ran out.
 - :class:`RequestTimeoutError`: no complete answer arrived within the per-call deadline.
 - :class:`NetworkError`: the connection failed before an answer arrived.
+
+Input refused before anything is sent is not an :class:`AmazonApiError`:
+:class:`ParameterValueError` (a ``ValueError``) is a parameter value that cannot be sent as given.
 
 No message carries an access token, a refresh token or a client secret: messages are built
 only from the status, the operation name and the error codes and messages Amazon returned.
@@ -26,10 +29,22 @@ __all__ = [
     "AuthenticationError",
     "DocumentError",
     "NetworkError",
+    "ParameterValueError",
     "RequestTimeoutError",
     "SandboxOnlyOperationError",
     "ThrottledError",
 ]
+
+
+class ParameterValueError(ValueError):
+    """A parameter value cannot be sent as given: a naive datetime, or a path value that would name another resource.
+
+    Raised before anything is sent; it is a ``ValueError``, not an :class:`AmazonApiError`.
+
+    Examples:
+        >>> issubclass(ParameterValueError, ValueError), issubclass(ParameterValueError, AmazonApiError)
+        (True, False)
+    """
 
 
 @dataclass(frozen=True, slots=True)

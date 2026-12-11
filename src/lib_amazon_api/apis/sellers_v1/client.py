@@ -112,8 +112,8 @@ class SellersClient:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_marketplace_participations", params, allowed=_GET_MARKETPLACE_PARTICIPATIONS_NAMES, required=_GET_MARKETPLACE_PARTICIPATIONS_REQUIRED)
         builder = RequestBuilder(_GET_MARKETPLACE_PARTICIPATIONS)
@@ -140,8 +140,8 @@ class SellersClient:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_account", params, allowed=_GET_ACCOUNT_NAMES, required=_GET_ACCOUNT_REQUIRED)
         builder = RequestBuilder(_GET_ACCOUNT)

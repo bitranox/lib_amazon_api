@@ -122,8 +122,8 @@ class TrackingClient:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_shipment_tracking", params, allowed=_GET_SHIPMENT_TRACKING_NAMES, required=_GET_SHIPMENT_TRACKING_REQUIRED)
         builder = RequestBuilder(_GET_SHIPMENT_TRACKING)

@@ -23,13 +23,12 @@ from pydantic_core import to_jsonable_python
 from typing_extensions import Format, NotRequired, Unpack, evaluate_forward_ref, get_annotations
 
 from . import apis
-from .apis._runtime import ParameterValueError
 from .apis.catalog_items_2022_04_01 import CatalogItems20220401Client
 from .apis.catalog_items_2022_04_01.models import Item, SearchCatalogItemsIdentifiersType, SearchCatalogItemsIncludedData
 from .apis.listings_items_2021_08_01 import ListingsItems20210801Client
 from .apis.listings_items_2021_08_01.models import GetListingsItemIncludedData
 from .apis.sellers_v1 import SellersClient
-from .domain.errors import ApiError
+from .domain.errors import ApiError, ParameterValueError
 
 if TYPE_CHECKING:
     from collections.abc import Callable

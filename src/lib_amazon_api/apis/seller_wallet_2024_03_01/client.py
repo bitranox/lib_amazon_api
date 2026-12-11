@@ -433,8 +433,8 @@ class SellerWalletClient:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("list_accounts", params, allowed=_LIST_ACCOUNTS_NAMES, required=_LIST_ACCOUNTS_REQUIRED)
         builder = RequestBuilder(_LIST_ACCOUNTS)
@@ -459,8 +459,9 @@ class SellerWalletClient:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_account", params, allowed=_GET_ACCOUNT_NAMES, required=_GET_ACCOUNT_REQUIRED)
         builder = RequestBuilder(_GET_ACCOUNT)
@@ -486,8 +487,9 @@ class SellerWalletClient:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("list_account_balances", params, allowed=_LIST_ACCOUNT_BALANCES_NAMES, required=_LIST_ACCOUNT_BALANCES_REQUIRED)
         builder = RequestBuilder(_LIST_ACCOUNT_BALANCES)
@@ -517,8 +519,8 @@ class SellerWalletClient:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_transfer_preview", params, allowed=_GET_TRANSFER_PREVIEW_NAMES, required=_GET_TRANSFER_PREVIEW_REQUIRED)
         builder = RequestBuilder(_GET_TRANSFER_PREVIEW)
@@ -552,8 +554,8 @@ class SellerWalletClient:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("list_account_transactions", params, allowed=_LIST_ACCOUNT_TRANSACTIONS_NAMES, required=_LIST_ACCOUNT_TRANSACTIONS_REQUIRED)
         builder = RequestBuilder(_LIST_ACCOUNT_TRANSACTIONS)
@@ -575,7 +577,8 @@ class SellerWalletClient:
             One decoded answer per page.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: A call failed.
+            TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
         while True:
@@ -608,8 +611,9 @@ class SellerWalletClient:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("create_transaction", params, allowed=_CREATE_TRANSACTION_NAMES, required=_CREATE_TRANSACTION_REQUIRED)
         builder = RequestBuilder(_CREATE_TRANSACTION)
@@ -637,8 +641,9 @@ class SellerWalletClient:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_transaction", params, allowed=_GET_TRANSACTION_NAMES, required=_GET_TRANSACTION_REQUIRED)
         builder = RequestBuilder(_GET_TRANSACTION)
@@ -668,8 +673,8 @@ class SellerWalletClient:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("list_transfer_schedules", params, allowed=_LIST_TRANSFER_SCHEDULES_NAMES, required=_LIST_TRANSFER_SCHEDULES_REQUIRED)
         builder = RequestBuilder(_LIST_TRANSFER_SCHEDULES)
@@ -691,7 +696,8 @@ class SellerWalletClient:
             One decoded answer per page.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: A call failed.
+            TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
         while True:
@@ -721,8 +727,9 @@ class SellerWalletClient:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("update_transfer_schedule", params, allowed=_UPDATE_TRANSFER_SCHEDULE_NAMES, required=_UPDATE_TRANSFER_SCHEDULE_REQUIRED)
         builder = RequestBuilder(_UPDATE_TRANSFER_SCHEDULE)
@@ -752,8 +759,9 @@ class SellerWalletClient:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("create_transfer_schedule", params, allowed=_CREATE_TRANSFER_SCHEDULE_NAMES, required=_CREATE_TRANSFER_SCHEDULE_REQUIRED)
         builder = RequestBuilder(_CREATE_TRANSFER_SCHEDULE)
@@ -781,8 +789,9 @@ class SellerWalletClient:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_transfer_schedule", params, allowed=_GET_TRANSFER_SCHEDULE_NAMES, required=_GET_TRANSFER_SCHEDULE_REQUIRED)
         builder = RequestBuilder(_GET_TRANSFER_SCHEDULE)
@@ -808,8 +817,9 @@ class SellerWalletClient:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("delete_schedule_transaction", params, allowed=_DELETE_SCHEDULE_TRANSACTION_NAMES, required=_DELETE_SCHEDULE_TRANSACTION_REQUIRED)
         builder = RequestBuilder(_DELETE_SCHEDULE_TRANSACTION)

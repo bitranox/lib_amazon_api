@@ -325,8 +325,9 @@ class FulfillmentOutbound20260704Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_order_preview", params, allowed=_GET_ORDER_PREVIEW_NAMES, required=_GET_ORDER_PREVIEW_REQUIRED)
         builder = RequestBuilder(_GET_ORDER_PREVIEW)
@@ -361,8 +362,9 @@ class FulfillmentOutbound20260704Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_offers", params, allowed=_GET_OFFERS_NAMES, required=_GET_OFFERS_REQUIRED)
         builder = RequestBuilder(_GET_OFFERS)
@@ -397,8 +399,9 @@ class FulfillmentOutbound20260704Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("cancel_order", params, allowed=_CANCEL_ORDER_NAMES, required=_CANCEL_ORDER_REQUIRED)
         builder = RequestBuilder(_CANCEL_ORDER)
@@ -429,8 +432,10 @@ class FulfillmentOutbound20260704Client:
             None: the 2xx answer has no body schema.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("update_order_status", params, allowed=_UPDATE_ORDER_STATUS_NAMES, required=_UPDATE_ORDER_STATUS_REQUIRED)
         builder = RequestBuilder(_UPDATE_ORDER_STATUS)
@@ -462,8 +467,10 @@ class FulfillmentOutbound20260704Client:
             None: the 2xx answer has no body schema.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("update_package", params, allowed=_UPDATE_PACKAGE_NAMES, required=_UPDATE_PACKAGE_REQUIRED)
         builder = RequestBuilder(_UPDATE_PACKAGE)
@@ -500,8 +507,9 @@ class FulfillmentOutbound20260704Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_order", params, allowed=_GET_ORDER_NAMES, required=_GET_ORDER_REQUIRED)
         builder = RequestBuilder(_GET_ORDER)
@@ -538,8 +546,10 @@ class FulfillmentOutbound20260704Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("update_order", params, allowed=_UPDATE_ORDER_NAMES, required=_UPDATE_ORDER_REQUIRED)
         builder = RequestBuilder(_UPDATE_ORDER)
@@ -580,8 +590,9 @@ class FulfillmentOutbound20260704Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("list_orders", params, allowed=_LIST_ORDERS_NAMES, required=_LIST_ORDERS_REQUIRED)
         builder = RequestBuilder(_LIST_ORDERS)
@@ -604,7 +615,9 @@ class FulfillmentOutbound20260704Client:
             One decoded answer per page.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: A call failed.
+            TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
         while True:
@@ -641,8 +654,9 @@ class FulfillmentOutbound20260704Client:
             The decoded 2xx answer; its type follows the HTTP status (200: CreateOrderResponse, 202: CreateOrderAcceptedResponse).
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("create_order", params, allowed=_CREATE_ORDER_NAMES, required=_CREATE_ORDER_REQUIRED)
         builder = RequestBuilder(_CREATE_ORDER)

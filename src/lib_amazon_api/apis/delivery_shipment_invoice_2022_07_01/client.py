@@ -135,8 +135,9 @@ class DeliveryShipmentInvoiceClient:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("submit_invoice", params, allowed=_SUBMIT_INVOICE_NAMES, required=_SUBMIT_INVOICE_REQUIRED)
         builder = RequestBuilder(_SUBMIT_INVOICE)
@@ -178,8 +179,8 @@ class DeliveryShipmentInvoiceClient:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_invoice_status", params, allowed=_GET_INVOICE_STATUS_NAMES, required=_GET_INVOICE_STATUS_REQUIRED)
         builder = RequestBuilder(_GET_INVOICE_STATUS)

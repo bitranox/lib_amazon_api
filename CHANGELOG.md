@@ -24,6 +24,11 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
   is refused with a `TypeError` naming `<Model>.<field>` when it leaves out a field the model
   requires, adds a field the model does not declare (unless the model allows undeclared fields), or
   holds a value its enum does not have.
+- Input refused before sending is not an `AmazonApiError`: a `TypeError` for an unknown or missing
+  parameter and for such a request body, a `ValueError` for a value that cannot be sent (pydantic's
+  `ValidationError` when a request-only model is built, `ParameterValueError` from
+  `lib_amazon_api.domain.errors` for a path value that is empty, `.` or `..` and for a datetime
+  without a timezone). Each generated method's docstring names the exceptions it raises.
 - The `[amazon]` configuration section (credentials, region, marketplaces, seller id, sandbox) with
   `[amazon.token_cache]`, `[amazon.http]` and `[amazon.restricted_data]`, loaded through
   lib_layered_config and overridable from the environment.

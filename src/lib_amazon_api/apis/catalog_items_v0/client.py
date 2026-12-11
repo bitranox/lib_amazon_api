@@ -98,8 +98,8 @@ class CatalogItemsV0Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("list_catalog_categories", params, allowed=_LIST_CATALOG_CATEGORIES_NAMES, required=_LIST_CATALOG_CATEGORIES_REQUIRED)
         builder = RequestBuilder(_LIST_CATALOG_CATEGORIES)

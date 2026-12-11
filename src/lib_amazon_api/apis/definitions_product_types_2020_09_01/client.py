@@ -173,8 +173,8 @@ class DefinitionsProductTypesClient:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
             "search_definitions_product_types", params, allowed=_SEARCH_DEFINITIONS_PRODUCT_TYPES_NAMES, required=_SEARCH_DEFINITIONS_PRODUCT_TYPES_REQUIRED
@@ -228,8 +228,9 @@ class DefinitionsProductTypesClient:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_definitions_product_type", params, allowed=_GET_DEFINITIONS_PRODUCT_TYPE_NAMES, required=_GET_DEFINITIONS_PRODUCT_TYPE_REQUIRED)
         builder = RequestBuilder(_GET_DEFINITIONS_PRODUCT_TYPE)

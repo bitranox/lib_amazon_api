@@ -100,8 +100,8 @@ class VehiclesClient:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_vehicles", params, allowed=_GET_VEHICLES_NAMES, required=_GET_VEHICLES_REQUIRED)
         builder = RequestBuilder(_GET_VEHICLES)
@@ -124,7 +124,8 @@ class VehiclesClient:
             One decoded answer per page.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: A call failed.
+            TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
         while True:

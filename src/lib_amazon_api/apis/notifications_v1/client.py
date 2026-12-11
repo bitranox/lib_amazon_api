@@ -353,8 +353,8 @@ class NotificationsClient:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_subscriptions", params, allowed=_GET_SUBSCRIPTIONS_NAMES, required=_GET_SUBSCRIPTIONS_REQUIRED)
         builder = RequestBuilder(_GET_SUBSCRIPTIONS)
@@ -377,7 +377,8 @@ class NotificationsClient:
             One decoded answer per page.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: A call failed.
+            TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
         while True:
@@ -417,8 +418,9 @@ class NotificationsClient:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_subscription", params, allowed=_GET_SUBSCRIPTION_NAMES, required=_GET_SUBSCRIPTION_REQUIRED)
         builder = RequestBuilder(_GET_SUBSCRIPTION)
@@ -457,8 +459,10 @@ class NotificationsClient:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("create_subscription", params, allowed=_CREATE_SUBSCRIPTION_NAMES, required=_CREATE_SUBSCRIPTION_REQUIRED)
         builder = RequestBuilder(_CREATE_SUBSCRIPTION)
@@ -496,8 +500,9 @@ class NotificationsClient:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_subscription_by_id", params, allowed=_GET_SUBSCRIPTION_BY_ID_NAMES, required=_GET_SUBSCRIPTION_BY_ID_REQUIRED)
         builder = RequestBuilder(_GET_SUBSCRIPTION_BY_ID)
@@ -536,8 +541,9 @@ class NotificationsClient:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("delete_subscription_by_id", params, allowed=_DELETE_SUBSCRIPTION_BY_ID_NAMES, required=_DELETE_SUBSCRIPTION_BY_ID_REQUIRED)
         builder = RequestBuilder(_DELETE_SUBSCRIPTION_BY_ID)
@@ -576,8 +582,10 @@ class NotificationsClient:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("send_test_notification", params, allowed=_SEND_TEST_NOTIFICATION_NAMES, required=_SEND_TEST_NOTIFICATION_REQUIRED)
         builder = RequestBuilder(_SEND_TEST_NOTIFICATION)
@@ -607,8 +615,8 @@ class NotificationsClient:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_destinations", params, allowed=_GET_DESTINATIONS_NAMES, required=_GET_DESTINATIONS_REQUIRED)
         builder = RequestBuilder(_GET_DESTINATIONS)
@@ -641,8 +649,9 @@ class NotificationsClient:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("create_destination", params, allowed=_CREATE_DESTINATION_NAMES, required=_CREATE_DESTINATION_REQUIRED)
         builder = RequestBuilder(_CREATE_DESTINATION)
@@ -676,8 +685,9 @@ class NotificationsClient:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_destination", params, allowed=_GET_DESTINATION_NAMES, required=_GET_DESTINATION_REQUIRED)
         builder = RequestBuilder(_GET_DESTINATION)
@@ -711,8 +721,9 @@ class NotificationsClient:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("delete_destination", params, allowed=_DELETE_DESTINATION_NAMES, required=_DELETE_DESTINATION_REQUIRED)
         builder = RequestBuilder(_DELETE_DESTINATION)

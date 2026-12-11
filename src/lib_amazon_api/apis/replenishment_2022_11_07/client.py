@@ -137,8 +137,9 @@ class ReplenishmentClient:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_selling_partner_metrics", params, allowed=_GET_SELLING_PARTNER_METRICS_NAMES, required=_GET_SELLING_PARTNER_METRICS_REQUIRED)
         builder = RequestBuilder(_GET_SELLING_PARTNER_METRICS)
@@ -172,8 +173,9 @@ class ReplenishmentClient:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("list_offer_metrics", params, allowed=_LIST_OFFER_METRICS_NAMES, required=_LIST_OFFER_METRICS_REQUIRED)
         builder = RequestBuilder(_LIST_OFFER_METRICS)
@@ -207,8 +209,9 @@ class ReplenishmentClient:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("list_offers", params, allowed=_LIST_OFFERS_NAMES, required=_LIST_OFFERS_REQUIRED)
         builder = RequestBuilder(_LIST_OFFERS)

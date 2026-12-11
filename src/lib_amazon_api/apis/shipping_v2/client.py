@@ -631,8 +631,9 @@ class ShippingV2Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_rates", params, allowed=_GET_RATES_NAMES, required=_GET_RATES_REQUIRED)
         builder = RequestBuilder(_GET_RATES)
@@ -671,8 +672,9 @@ class ShippingV2Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("direct_purchase_shipment", params, allowed=_DIRECT_PURCHASE_SHIPMENT_NAMES, required=_DIRECT_PURCHASE_SHIPMENT_REQUIRED)
         builder = RequestBuilder(_DIRECT_PURCHASE_SHIPMENT)
@@ -714,8 +716,9 @@ class ShippingV2Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("purchase_shipment", params, allowed=_PURCHASE_SHIPMENT_NAMES, required=_PURCHASE_SHIPMENT_REQUIRED)
         builder = RequestBuilder(_PURCHASE_SHIPMENT)
@@ -751,8 +754,9 @@ class ShippingV2Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("one_click_shipment", params, allowed=_ONE_CLICK_SHIPMENT_NAMES, required=_ONE_CLICK_SHIPMENT_REQUIRED)
         builder = RequestBuilder(_ONE_CLICK_SHIPMENT)
@@ -788,8 +792,8 @@ class ShippingV2Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_tracking", params, allowed=_GET_TRACKING_NAMES, required=_GET_TRACKING_REQUIRED)
         builder = RequestBuilder(_GET_TRACKING)
@@ -830,8 +834,9 @@ class ShippingV2Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_shipment_documents", params, allowed=_GET_SHIPMENT_DOCUMENTS_NAMES, required=_GET_SHIPMENT_DOCUMENTS_REQUIRED)
         builder = RequestBuilder(_GET_SHIPMENT_DOCUMENTS)
@@ -869,8 +874,9 @@ class ShippingV2Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("cancel_shipment", params, allowed=_CANCEL_SHIPMENT_NAMES, required=_CANCEL_SHIPMENT_REQUIRED)
         builder = RequestBuilder(_CANCEL_SHIPMENT)
@@ -908,8 +914,8 @@ class ShippingV2Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_additional_inputs", params, allowed=_GET_ADDITIONAL_INPUTS_NAMES, required=_GET_ADDITIONAL_INPUTS_REQUIRED)
         builder = RequestBuilder(_GET_ADDITIONAL_INPUTS)
@@ -944,8 +950,8 @@ class ShippingV2Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
             "get_carrier_account_form_inputs", params, allowed=_GET_CARRIER_ACCOUNT_FORM_INPUTS_NAMES, required=_GET_CARRIER_ACCOUNT_FORM_INPUTS_REQUIRED
@@ -981,8 +987,9 @@ class ShippingV2Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_carrier_accounts", params, allowed=_GET_CARRIER_ACCOUNTS_NAMES, required=_GET_CARRIER_ACCOUNTS_REQUIRED)
         builder = RequestBuilder(_GET_CARRIER_ACCOUNTS)
@@ -1018,8 +1025,10 @@ class ShippingV2Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("link_carrier_account_put", params, allowed=_LINK_CARRIER_ACCOUNT_PUT_NAMES, required=_LINK_CARRIER_ACCOUNT_PUT_REQUIRED)
         builder = RequestBuilder(_LINK_CARRIER_ACCOUNT_PUT)
@@ -1056,8 +1065,10 @@ class ShippingV2Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("link_carrier_account_post", params, allowed=_LINK_CARRIER_ACCOUNT_POST_NAMES, required=_LINK_CARRIER_ACCOUNT_POST_REQUIRED)
         builder = RequestBuilder(_LINK_CARRIER_ACCOUNT_POST)
@@ -1094,8 +1105,10 @@ class ShippingV2Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("unlink_carrier_account", params, allowed=_UNLINK_CARRIER_ACCOUNT_NAMES, required=_UNLINK_CARRIER_ACCOUNT_REQUIRED)
         builder = RequestBuilder(_UNLINK_CARRIER_ACCOUNT)
@@ -1132,8 +1145,9 @@ class ShippingV2Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("generate_collection_form", params, allowed=_GENERATE_COLLECTION_FORM_NAMES, required=_GENERATE_COLLECTION_FORM_REQUIRED)
         builder = RequestBuilder(_GENERATE_COLLECTION_FORM)
@@ -1169,8 +1183,9 @@ class ShippingV2Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_collection_form_history", params, allowed=_GET_COLLECTION_FORM_HISTORY_NAMES, required=_GET_COLLECTION_FORM_HISTORY_REQUIRED)
         builder = RequestBuilder(_GET_COLLECTION_FORM_HISTORY)
@@ -1206,8 +1221,9 @@ class ShippingV2Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_unmanifested_shipments", params, allowed=_GET_UNMANIFESTED_SHIPMENTS_NAMES, required=_GET_UNMANIFESTED_SHIPMENTS_REQUIRED)
         builder = RequestBuilder(_GET_UNMANIFESTED_SHIPMENTS)
@@ -1242,8 +1258,9 @@ class ShippingV2Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_collection_form", params, allowed=_GET_COLLECTION_FORM_NAMES, required=_GET_COLLECTION_FORM_REQUIRED)
         builder = RequestBuilder(_GET_COLLECTION_FORM)
@@ -1280,8 +1297,8 @@ class ShippingV2Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_access_points", params, allowed=_GET_ACCESS_POINTS_NAMES, required=_GET_ACCESS_POINTS_REQUIRED)
         builder = RequestBuilder(_GET_ACCESS_POINTS)
@@ -1318,8 +1335,9 @@ class ShippingV2Client:
             None: the 2xx answer has no body schema.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("submit_ndr_feedback", params, allowed=_SUBMIT_NDR_FEEDBACK_NAMES, required=_SUBMIT_NDR_FEEDBACK_REQUIRED)
         builder = RequestBuilder(_SUBMIT_NDR_FEEDBACK)
@@ -1353,8 +1371,9 @@ class ShippingV2Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("create_claim", params, allowed=_CREATE_CLAIM_NAMES, required=_CREATE_CLAIM_REQUIRED)
         builder = RequestBuilder(_CREATE_CLAIM)

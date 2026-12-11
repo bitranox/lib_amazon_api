@@ -185,9 +185,19 @@ its enum. A model only requests carry checks them when you build it (pydantic's 
 A model answers carry too, such as an `Address`, accepts any of them when built, as an answer needs;
 the call then refuses the body with a `TypeError` naming `<Model>.<field>` before anything is sent.
 
-Every failure is an `AmazonApiError` (in `lib_amazon_api.domain.errors`): `AuthenticationError` for a
-refused token, `ApiError` with Amazon's `errors` list for any other refusal, `ThrottledError` when
-the retries after a 429 ran out, `RequestTimeoutError` and `NetworkError` for the connection.
+Input that cannot be sent is refused before anything is sent, and none of these is an
+`AmazonApiError`:
+
+- `TypeError`: an unknown or missing parameter, or a request body that breaks one of the three rules
+  above in a model answers carry too.
+- `ValueError`: pydantic's `ValidationError` when you build a request-only model from values that
+  break those rules, and `ParameterValueError` (in `lib_amazon_api.domain.errors`) for a path value
+  that is empty, `.` or `..` (it would name another resource) or a datetime without a timezone.
+
+Once the request is built, every failure is an `AmazonApiError` (in `lib_amazon_api.domain.errors`):
+`AuthenticationError` for a refused token, `ApiError` with Amazon's `errors` list for any other
+refusal, `ThrottledError` when the retries after a 429 ran out, `RequestTimeoutError` and
+`NetworkError` for the connection. Each generated method's docstring lists what it raises.
 Operations that take no selling partner authorization (notifications destinations, for example) take
 a grantless scope: `create_transport(settings, scope=GrantlessScope.NOTIFICATIONS)`.
 

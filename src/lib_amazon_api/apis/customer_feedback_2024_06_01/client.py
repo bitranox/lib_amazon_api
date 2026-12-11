@@ -260,8 +260,9 @@ class CustomerFeedbackClient:
             The decoded 2xx answer. None for HTTP 204, which has no body.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_item_review_topics", params, allowed=_GET_ITEM_REVIEW_TOPICS_NAMES, required=_GET_ITEM_REVIEW_TOPICS_REQUIRED)
         builder = RequestBuilder(_GET_ITEM_REVIEW_TOPICS)
@@ -290,8 +291,9 @@ class CustomerFeedbackClient:
             The decoded 2xx answer. None for HTTP 204, which has no body.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_item_browse_node", params, allowed=_GET_ITEM_BROWSE_NODE_NAMES, required=_GET_ITEM_BROWSE_NODE_REQUIRED)
         builder = RequestBuilder(_GET_ITEM_BROWSE_NODE)
@@ -320,8 +322,9 @@ class CustomerFeedbackClient:
             The decoded 2xx answer. None for HTTP 204, which has no body.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_browse_node_review_topics", params, allowed=_GET_BROWSE_NODE_REVIEW_TOPICS_NAMES, required=_GET_BROWSE_NODE_REVIEW_TOPICS_REQUIRED)
         builder = RequestBuilder(_GET_BROWSE_NODE_REVIEW_TOPICS)
@@ -350,8 +353,9 @@ class CustomerFeedbackClient:
             The decoded 2xx answer. None for HTTP 204, which has no body.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_item_review_trends", params, allowed=_GET_ITEM_REVIEW_TRENDS_NAMES, required=_GET_ITEM_REVIEW_TRENDS_REQUIRED)
         builder = RequestBuilder(_GET_ITEM_REVIEW_TRENDS)
@@ -379,8 +383,9 @@ class CustomerFeedbackClient:
             The decoded 2xx answer. None for HTTP 204, which has no body.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_browse_node_review_trends", params, allowed=_GET_BROWSE_NODE_REVIEW_TRENDS_NAMES, required=_GET_BROWSE_NODE_REVIEW_TRENDS_REQUIRED)
         builder = RequestBuilder(_GET_BROWSE_NODE_REVIEW_TRENDS)
@@ -408,8 +413,9 @@ class CustomerFeedbackClient:
             The decoded 2xx answer. None for HTTP 204, which has no body.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_browse_node_return_topics", params, allowed=_GET_BROWSE_NODE_RETURN_TOPICS_NAMES, required=_GET_BROWSE_NODE_RETURN_TOPICS_REQUIRED)
         builder = RequestBuilder(_GET_BROWSE_NODE_RETURN_TOPICS)
@@ -437,8 +443,9 @@ class CustomerFeedbackClient:
             The decoded 2xx answer. None for HTTP 204, which has no body.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_browse_node_return_trends", params, allowed=_GET_BROWSE_NODE_RETURN_TRENDS_NAMES, required=_GET_BROWSE_NODE_RETURN_TRENDS_REQUIRED)
         builder = RequestBuilder(_GET_BROWSE_NODE_RETURN_TRENDS)

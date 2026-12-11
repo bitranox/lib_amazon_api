@@ -184,8 +184,9 @@ class EasyShipClient:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("list_handover_slots", params, allowed=_LIST_HANDOVER_SLOTS_NAMES, required=_LIST_HANDOVER_SLOTS_REQUIRED)
         builder = RequestBuilder(_LIST_HANDOVER_SLOTS)
@@ -221,8 +222,8 @@ class EasyShipClient:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_scheduled_package", params, allowed=_GET_SCHEDULED_PACKAGE_NAMES, required=_GET_SCHEDULED_PACKAGE_REQUIRED)
         builder = RequestBuilder(_GET_SCHEDULED_PACKAGE)
@@ -271,8 +272,9 @@ class EasyShipClient:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("create_scheduled_package", params, allowed=_CREATE_SCHEDULED_PACKAGE_NAMES, required=_CREATE_SCHEDULED_PACKAGE_REQUIRED)
         builder = RequestBuilder(_CREATE_SCHEDULED_PACKAGE)
@@ -309,8 +311,9 @@ class EasyShipClient:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("update_scheduled_packages", params, allowed=_UPDATE_SCHEDULED_PACKAGES_NAMES, required=_UPDATE_SCHEDULED_PACKAGES_REQUIRED)
         builder = RequestBuilder(_UPDATE_SCHEDULED_PACKAGES)
@@ -360,8 +363,9 @@ class EasyShipClient:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("create_scheduled_package_bulk", params, allowed=_CREATE_SCHEDULED_PACKAGE_BULK_NAMES, required=_CREATE_SCHEDULED_PACKAGE_BULK_REQUIRED)
         builder = RequestBuilder(_CREATE_SCHEDULED_PACKAGE_BULK)

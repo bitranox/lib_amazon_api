@@ -397,8 +397,9 @@ class VendorDirectFulfillmentShipping20211228Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_shipping_labels", params, allowed=_GET_SHIPPING_LABELS_NAMES, required=_GET_SHIPPING_LABELS_REQUIRED)
         builder = RequestBuilder(_GET_SHIPPING_LABELS)
@@ -423,7 +424,9 @@ class VendorDirectFulfillmentShipping20211228Client:
             One decoded answer per page.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: A call failed.
+            TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
         while True:
@@ -459,8 +462,9 @@ class VendorDirectFulfillmentShipping20211228Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("submit_shipping_label_request", params, allowed=_SUBMIT_SHIPPING_LABEL_REQUEST_NAMES, required=_SUBMIT_SHIPPING_LABEL_REQUEST_REQUIRED)
         builder = RequestBuilder(_SUBMIT_SHIPPING_LABEL_REQUEST)
@@ -494,8 +498,9 @@ class VendorDirectFulfillmentShipping20211228Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_shipping_label", params, allowed=_GET_SHIPPING_LABEL_NAMES, required=_GET_SHIPPING_LABEL_REQUIRED)
         builder = RequestBuilder(_GET_SHIPPING_LABEL)
@@ -530,8 +535,10 @@ class VendorDirectFulfillmentShipping20211228Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("create_shipping_labels", params, allowed=_CREATE_SHIPPING_LABELS_NAMES, required=_CREATE_SHIPPING_LABELS_REQUIRED)
         builder = RequestBuilder(_CREATE_SHIPPING_LABELS)
@@ -565,8 +572,9 @@ class VendorDirectFulfillmentShipping20211228Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("submit_shipment_confirmations", params, allowed=_SUBMIT_SHIPMENT_CONFIRMATIONS_NAMES, required=_SUBMIT_SHIPMENT_CONFIRMATIONS_REQUIRED)
         builder = RequestBuilder(_SUBMIT_SHIPMENT_CONFIRMATIONS)
@@ -600,8 +608,9 @@ class VendorDirectFulfillmentShipping20211228Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("submit_shipment_status_updates", params, allowed=_SUBMIT_SHIPMENT_STATUS_UPDATES_NAMES, required=_SUBMIT_SHIPMENT_STATUS_UPDATES_REQUIRED)
         builder = RequestBuilder(_SUBMIT_SHIPMENT_STATUS_UPDATES)
@@ -644,8 +653,9 @@ class VendorDirectFulfillmentShipping20211228Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_customer_invoices", params, allowed=_GET_CUSTOMER_INVOICES_NAMES, required=_GET_CUSTOMER_INVOICES_REQUIRED)
         builder = RequestBuilder(_GET_CUSTOMER_INVOICES)
@@ -670,7 +680,9 @@ class VendorDirectFulfillmentShipping20211228Client:
             One decoded answer per page.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: A call failed.
+            TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
         while True:
@@ -706,8 +718,9 @@ class VendorDirectFulfillmentShipping20211228Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_customer_invoice", params, allowed=_GET_CUSTOMER_INVOICE_NAMES, required=_GET_CUSTOMER_INVOICE_REQUIRED)
         builder = RequestBuilder(_GET_CUSTOMER_INVOICE)
@@ -749,8 +762,9 @@ class VendorDirectFulfillmentShipping20211228Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_packing_slips", params, allowed=_GET_PACKING_SLIPS_NAMES, required=_GET_PACKING_SLIPS_REQUIRED)
         builder = RequestBuilder(_GET_PACKING_SLIPS)
@@ -775,7 +789,9 @@ class VendorDirectFulfillmentShipping20211228Client:
             One decoded answer per page.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: A call failed.
+            TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
         while True:
@@ -811,8 +827,9 @@ class VendorDirectFulfillmentShipping20211228Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_packing_slip", params, allowed=_GET_PACKING_SLIP_NAMES, required=_GET_PACKING_SLIP_REQUIRED)
         builder = RequestBuilder(_GET_PACKING_SLIP)
@@ -845,8 +862,9 @@ class VendorDirectFulfillmentShipping20211228Client:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("create_container_label", params, allowed=_CREATE_CONTAINER_LABEL_NAMES, required=_CREATE_CONTAINER_LABEL_REQUIRED)
         builder = RequestBuilder(_CREATE_CONTAINER_LABEL)

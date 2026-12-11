@@ -220,8 +220,9 @@ class TransfersClient:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("list_payouts", params, allowed=_LIST_PAYOUTS_NAMES, required=_LIST_PAYOUTS_REQUIRED)
         builder = RequestBuilder(_LIST_PAYOUTS)
@@ -246,7 +247,9 @@ class TransfersClient:
             One decoded answer per page.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: A call failed.
+            TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
         while True:
@@ -283,8 +286,9 @@ class TransfersClient:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
-            TypeError: An unknown or a missing required keyword argument.
+            TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
+                model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("initiate_payout", params, allowed=_INITIATE_PAYOUT_NAMES, required=_INITIATE_PAYOUT_REQUIRED)
         builder = RequestBuilder(_INITIATE_PAYOUT)
@@ -319,8 +323,8 @@ class TransfersClient:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_payment_methods", params, allowed=_GET_PAYMENT_METHODS_NAMES, required=_GET_PAYMENT_METHODS_REQUIRED)
         builder = RequestBuilder(_GET_PAYMENT_METHODS)
@@ -360,8 +364,8 @@ class TransfersClient:
             The decoded 2xx answer.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("list_expected_payouts", params, allowed=_LIST_EXPECTED_PAYOUTS_NAMES, required=_LIST_EXPECTED_PAYOUTS_REQUIRED)
         builder = RequestBuilder(_LIST_EXPECTED_PAYOUTS)
@@ -383,7 +387,8 @@ class TransfersClient:
             One decoded answer per page.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: A call failed.
+            TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
         while True:

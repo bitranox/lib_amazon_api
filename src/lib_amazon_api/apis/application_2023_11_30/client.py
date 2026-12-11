@@ -80,8 +80,8 @@ class ApplicationClient:
             None: the 2xx answer has no body schema.
 
         Raises:
-            lib_amazon_api.domain.errors.AmazonApiError: The call failed; the subclass says how.
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
             "rotate_application_client_secret", params, allowed=_ROTATE_APPLICATION_CLIENT_SECRET_NAMES, required=_ROTATE_APPLICATION_CLIENT_SECRET_REQUIRED

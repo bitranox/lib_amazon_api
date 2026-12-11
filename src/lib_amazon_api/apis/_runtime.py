@@ -31,14 +31,13 @@ import pydantic_core
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, ValidationError
 
 from ..application.operations import OperationRequest, OperationSpec, RawResponse
-from ..domain.errors import AmazonApiError
+from ..domain.errors import AmazonApiError, ParameterValueError
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping, Sequence
 
 __all__ = [
     "OpenEnum",
-    "ParameterValueError",
     "RequestBuilder",
     "RequestModel",
     "ResponseModel",
@@ -102,10 +101,6 @@ class RequestModel(BaseModel):
         serialize_by_alias=True,
         use_attribute_docstrings=True,
     )
-
-
-class ParameterValueError(ValueError):
-    """A parameter value cannot be sent as given: a naive datetime, or a path value that would name another resource."""
 
 
 class UnexpectedResponseError(AmazonApiError):
