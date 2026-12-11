@@ -11,6 +11,7 @@ from typing import TypeAlias as _TypeAlias
 from pydantic import Field as _Field
 
 from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime
+from lib_amazon_api.apis._runtime import Limits as _Limits
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import RequestModel as _RequestModel
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
@@ -218,6 +219,8 @@ class Report(_ResponseModel):
 class CreateReportScheduleSpecification(_RequestModel):
     """Information required to create the report schedule."""
 
+    limits_in_requests__ = _MappingProxyType({"marketplace_ids": _Limits(min_items=1, max_items=25)})
+
     report_type: str = _Field(validation_alias="reportType", serialization_alias="reportType")
     """The report type. Refer to [Report Type Values](https://developer-docs.amazon.com/sp-api/docs/report-type-values) for more information."""
 
@@ -245,6 +248,8 @@ class CreateReportScheduleSpecification(_RequestModel):
 
 class CreateReportSpecification(_RequestModel):
     """Information required to create the report."""
+
+    limits_in_requests__ = _MappingProxyType({"marketplace_ids": _Limits(min_items=1, max_items=25)})
 
     report_options: dict[str, str] | None = _Field(default=None, validation_alias="reportOptions", serialization_alias="reportOptions")
     """Additional information passed to reports. This varies by report type."""

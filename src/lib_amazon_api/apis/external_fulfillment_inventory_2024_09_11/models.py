@@ -9,6 +9,7 @@ from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
 
+from lib_amazon_api.apis._runtime import Limits as _Limits
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import RequestModel as _RequestModel
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
@@ -135,8 +136,13 @@ class InventoryRequest(_RequestModel):
 class BatchInventoryRequest(_RequestModel):
     """A list of inventory requests."""
 
+    limits_in_requests__ = _MappingProxyType({"requests": _Limits(min_items=1, max_items=10)})
+
     requests: list[InventoryRequest] | None = None
-    """A list of inventory requests."""
+    """A list of inventory requests.
+
+    Limits in the model: at least 1 item; at most 10 items.
+    """
 
 
 class HttpStatusLine(_ResponseModel):
@@ -220,7 +226,10 @@ class BatchInventoryResponse(_ResponseModel):
     """The response of the `batchInventory` operation."""
 
     responses: list[InventoryResponse] | None = None
-    """A list of inventory request responses."""
+    """A list of inventory request responses.
+
+    Limits in the model: at least 1 item; at most 25 items.
+    """
 
 
 MarketplaceId: _TypeAlias = str

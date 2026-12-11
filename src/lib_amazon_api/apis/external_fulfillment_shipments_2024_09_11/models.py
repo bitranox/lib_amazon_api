@@ -11,6 +11,7 @@ from typing import TypeAlias as _TypeAlias
 from pydantic import Field as _Field
 
 from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime
+from lib_amazon_api.apis._runtime import Limits as _Limits
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import RequestModel as _RequestModel
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
@@ -990,7 +991,10 @@ class MarketplaceAttributes(_ResponseModel):
     custom_attributes: list[_OpenEnum[CustomChannelAttributeItem]] | None = _Field(
         default=None, validation_alias="customAttributes", serialization_alias="customAttributes"
     )
-    """Marketplace channel-specific custom attributes for the order. These attributes are not mandatory and each channel can provide them differently."""
+    """Marketplace channel-specific custom attributes for the order. These attributes are not mandatory and each channel can provide them differently.
+
+    Limits in the model: at least 0 items.
+    """
 
 
 class PackageDimensions(_ResponseModel):
@@ -1021,6 +1025,9 @@ class TrackingDetails(_ResponseModel):
     """The carrier and tracking details of a package."""
 
     required_in_requests__ = frozenset({"carrier"})
+    limits_in_requests__ = _MappingProxyType(
+        {"tracking_id": _Limits(min_length=1), "carrier": _Limits(min_length=1), "shipping_service": _Limits(min_length=1)}
+    )
 
     tracking_id: str | None = _Field(default=None, validation_alias="trackingId", serialization_alias="trackingId")
     """The carrier-provided tracking number that customers can use to monitor the package's delivery progress.
@@ -1047,6 +1054,7 @@ class PackageLineItem(_ResponseModel):
     """A line item in a package."""
 
     required_in_requests__ = frozenset({"package_line_item_id", "quantity"})
+    limits_in_requests__ = _MappingProxyType({"serial_numbers": _Limits(min_items=0), "pieces": _Limits(minimum=1)})
 
     package_line_item_id: str | None = _Field(default=None, validation_alias="packageLineItemId", serialization_alias="packageLineItemId")
     """The line item ID.
@@ -1088,6 +1096,7 @@ class Package(_ResponseModel):
 
     required_in_requests__ = frozenset({"dimensions", "id_", "package_line_items", "weight"})
     enums_in_requests__ = _MappingProxyType({"status": PackageStatusInline, "package_handling_requirements": PackagePackageHandlingRequirements})
+    limits_in_requests__ = _MappingProxyType({"hazmat_labels": _Limits(min_items=0)})
 
     id_: str | None = _Field(default=None, validation_alias="id", serialization_alias="id")
     """The ID of the package whose information you want to update.
@@ -1168,6 +1177,8 @@ class RecommendedPackage(_ResponseModel):
     line_items: list[RecommendedPackageLineItem] | None = _Field(default=None, validation_alias="lineItems", serialization_alias="lineItems")
     """A list of line items to be contained in a recommended package. This attribute is only for orders that come with specific recommendations for
     line-item distribution.
+
+    Limits in the model: at most 50 items.
     """
 
 
@@ -1352,11 +1363,16 @@ class ShipmentLineItem(_ResponseModel):
     charges: list[Charge] | None = None
     """The charges associated with the line item. The charge amount does not include the tax amount.
 
+    Limits in the model: at least 1 item.
+
     Required in the model; None when an answer leaves it out.
     """
 
     cancellations: list[Cancellation] | None = None
-    """A list of cancellations for the given line item."""
+    """A list of cancellations for the given line item.
+
+    Limits in the model: at least 0 items.
+    """
 
     hsn_code: str | None = _Field(default=None, validation_alias="hsnCode", serialization_alias="hsnCode")
     """The HSN code of SKU in this line item."""
@@ -1411,6 +1427,8 @@ class OriginalLineItem(_ResponseModel):
     charges: list[Charge] | None = None
     """The charge details at the shipment level.
 
+    Limits in the model: at least 1 item.
+
     Required in the model; None when an answer leaves it out.
     """
 
@@ -1441,7 +1459,10 @@ class ReplacedShipmentInfo(_ResponseModel):
     """
 
     original_line_items: list[OriginalLineItem] | None = _Field(default=None, validation_alias="originalLineItems", serialization_alias="originalLineItems")
-    """The line items from the original shipment that corresponds to this shipment."""
+    """The line items from the original shipment that corresponds to this shipment.
+
+    Limits in the model: at least 1 item.
+    """
 
 
 class ShipmentInfo(_ResponseModel):
@@ -1635,7 +1656,10 @@ class ShippingInfo(_ResponseModel):
     recommended_packages: list[RecommendedPackage] | None = _Field(
         default=None, validation_alias="recommendedPackages", serialization_alias="recommendedPackages"
     )
-    """Recommendations for the packages in an order."""
+    """Recommendations for the packages in an order.
+
+    Limits in the model: at least 1 item.
+    """
 
 
 class Shipment(_ResponseModel):
@@ -1700,6 +1724,8 @@ class Shipment(_ResponseModel):
 
     charges: list[Charge] | None = None
     """The charges associated with the shipment. The charge amount does not include the tax amount.
+
+    Limits in the model: at least 1 item.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -1777,6 +1803,8 @@ class ShipmentsResponse(_ResponseModel):
 
 class PackageDeliveryStatus(_RequestModel):
     """The delivery status of the package."""
+
+    limits_in_requests__ = _MappingProxyType({"reason": _Limits(max_length=128)})
 
     status: PackageStatus | None = None
     """The status of the package."""
@@ -1877,6 +1905,8 @@ class CourierSupportedAttributes(_RequestModel):
 
 class ShipLabelsInput(_RequestModel):
     """Tracking details for multiple packages."""
+
+    limits_in_requests__ = _MappingProxyType({"package_ids": _Limits(max_items=50)})
 
     package_ids: list[str] = _Field(validation_alias="packageIds", serialization_alias="packageIds")
     """The subset of package IDs used to generate a label.
@@ -2013,6 +2043,8 @@ class LineItemWithReason(_RequestModel):
 class ShipmentAcknowledgementRequest(_RequestModel):
     """Information about the shipment and its line items, used to confirm or reject line items."""
 
+    limits_in_requests__ = _MappingProxyType({"line_items": _Limits(min_items=0)})
+
     reference_id: str | None = _Field(default=None, validation_alias="referenceId", serialization_alias="referenceId")
     """A unique identifier for every shipment rejection."""
 
@@ -2026,6 +2058,8 @@ class ShipmentAcknowledgementRequest(_RequestModel):
 class Packages(_RequestModel):
     """The request schema of the `createPackages` operation."""
 
+    limits_in_requests__ = _MappingProxyType({"packages": _Limits(min_items=1)})
+
     packages: list[Package]
     """A list of packages.
 
@@ -2035,6 +2069,8 @@ class Packages(_RequestModel):
 
 class CreateSandboxShipmentRequest(_RequestModel):
     """The request object for creating a sandbox shipment."""
+
+    limits_in_requests__ = _MappingProxyType({"location_id": _Limits(min_length=1, max_length=36), "order_type": _Limits(min_items=1)})
 
     location_id: str = _Field(validation_alias="locationId", serialization_alias="locationId")
     """The location identifier for the shipment.

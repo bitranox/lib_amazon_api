@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
 
-from lib_amazon_api.apis._runtime import RequestBuilder, check_params, decode_model
+from lib_amazon_api.apis._runtime import Limits, RequestBuilder, check_params, decode_model
 from lib_amazon_api.application.operations import OperationSpec
 from lib_amazon_api.domain.rate_limit import RateLimitSpec, RateSource
 
@@ -78,6 +78,7 @@ _GET_MESSAGING_ACTIONS_FOR_ORDER = OperationSpec(
 )
 _GET_MESSAGING_ACTIONS_FOR_ORDER_NAMES: frozenset[str] = frozenset(["amazon_order_id", "marketplace_ids"])
 _GET_MESSAGING_ACTIONS_FOR_ORDER_REQUIRED: frozenset[str] = frozenset(["amazon_order_id", "marketplace_ids"])
+_GET_MESSAGING_ACTIONS_FOR_ORDER_LIMITS: dict[str, Limits] = {"marketplaceIds": Limits(max_items=1)}
 
 _CONFIRM_CUSTOMIZATION_DETAILS = OperationSpec(
     api="messaging_v1",
@@ -91,6 +92,7 @@ _CONFIRM_CUSTOMIZATION_DETAILS = OperationSpec(
 )
 _CONFIRM_CUSTOMIZATION_DETAILS_NAMES: frozenset[str] = frozenset(["amazon_order_id", "body", "marketplace_ids"])
 _CONFIRM_CUSTOMIZATION_DETAILS_REQUIRED: frozenset[str] = frozenset(["amazon_order_id", "body", "marketplace_ids"])
+_CONFIRM_CUSTOMIZATION_DETAILS_LIMITS: dict[str, Limits] = {"marketplaceIds": Limits(max_items=1)}
 
 _CREATE_CONFIRM_DELIVERY_DETAILS = OperationSpec(
     api="messaging_v1",
@@ -104,6 +106,7 @@ _CREATE_CONFIRM_DELIVERY_DETAILS = OperationSpec(
 )
 _CREATE_CONFIRM_DELIVERY_DETAILS_NAMES: frozenset[str] = frozenset(["amazon_order_id", "body", "marketplace_ids"])
 _CREATE_CONFIRM_DELIVERY_DETAILS_REQUIRED: frozenset[str] = frozenset(["amazon_order_id", "body", "marketplace_ids"])
+_CREATE_CONFIRM_DELIVERY_DETAILS_LIMITS: dict[str, Limits] = {"marketplaceIds": Limits(max_items=1)}
 
 _CREATE_LEGAL_DISCLOSURE = OperationSpec(
     api="messaging_v1",
@@ -117,6 +120,7 @@ _CREATE_LEGAL_DISCLOSURE = OperationSpec(
 )
 _CREATE_LEGAL_DISCLOSURE_NAMES: frozenset[str] = frozenset(["amazon_order_id", "body", "marketplace_ids"])
 _CREATE_LEGAL_DISCLOSURE_REQUIRED: frozenset[str] = frozenset(["amazon_order_id", "body", "marketplace_ids"])
+_CREATE_LEGAL_DISCLOSURE_LIMITS: dict[str, Limits] = {"marketplaceIds": Limits(max_items=1)}
 
 _CREATE_CONFIRM_ORDER_DETAILS = OperationSpec(
     api="messaging_v1",
@@ -130,6 +134,7 @@ _CREATE_CONFIRM_ORDER_DETAILS = OperationSpec(
 )
 _CREATE_CONFIRM_ORDER_DETAILS_NAMES: frozenset[str] = frozenset(["amazon_order_id", "body", "marketplace_ids"])
 _CREATE_CONFIRM_ORDER_DETAILS_REQUIRED: frozenset[str] = frozenset(["amazon_order_id", "body", "marketplace_ids"])
+_CREATE_CONFIRM_ORDER_DETAILS_LIMITS: dict[str, Limits] = {"marketplaceIds": Limits(max_items=1)}
 
 _CREATE_CONFIRM_SERVICE_DETAILS = OperationSpec(
     api="messaging_v1",
@@ -143,6 +148,7 @@ _CREATE_CONFIRM_SERVICE_DETAILS = OperationSpec(
 )
 _CREATE_CONFIRM_SERVICE_DETAILS_NAMES: frozenset[str] = frozenset(["amazon_order_id", "body", "marketplace_ids"])
 _CREATE_CONFIRM_SERVICE_DETAILS_REQUIRED: frozenset[str] = frozenset(["amazon_order_id", "body", "marketplace_ids"])
+_CREATE_CONFIRM_SERVICE_DETAILS_LIMITS: dict[str, Limits] = {"marketplaceIds": Limits(max_items=1)}
 
 _CREATE_WARRANTY = OperationSpec(
     api="messaging_v1",
@@ -156,6 +162,7 @@ _CREATE_WARRANTY = OperationSpec(
 )
 _CREATE_WARRANTY_NAMES: frozenset[str] = frozenset(["amazon_order_id", "body", "marketplace_ids"])
 _CREATE_WARRANTY_REQUIRED: frozenset[str] = frozenset(["amazon_order_id", "body", "marketplace_ids"])
+_CREATE_WARRANTY_LIMITS: dict[str, Limits] = {"marketplaceIds": Limits(max_items=1)}
 
 _GET_ATTRIBUTES = OperationSpec(
     api="messaging_v1",
@@ -169,6 +176,7 @@ _GET_ATTRIBUTES = OperationSpec(
 )
 _GET_ATTRIBUTES_NAMES: frozenset[str] = frozenset(["amazon_order_id", "marketplace_ids"])
 _GET_ATTRIBUTES_REQUIRED: frozenset[str] = frozenset(["amazon_order_id", "marketplace_ids"])
+_GET_ATTRIBUTES_LIMITS: dict[str, Limits] = {"marketplaceIds": Limits(max_items=1)}
 
 _CREATE_DIGITAL_ACCESS_KEY = OperationSpec(
     api="messaging_v1",
@@ -182,6 +190,7 @@ _CREATE_DIGITAL_ACCESS_KEY = OperationSpec(
 )
 _CREATE_DIGITAL_ACCESS_KEY_NAMES: frozenset[str] = frozenset(["amazon_order_id", "body", "marketplace_ids"])
 _CREATE_DIGITAL_ACCESS_KEY_REQUIRED: frozenset[str] = frozenset(["amazon_order_id", "body", "marketplace_ids"])
+_CREATE_DIGITAL_ACCESS_KEY_LIMITS: dict[str, Limits] = {"marketplaceIds": Limits(max_items=1)}
 
 _CREATE_UNEXPECTED_PROBLEM = OperationSpec(
     api="messaging_v1",
@@ -195,6 +204,7 @@ _CREATE_UNEXPECTED_PROBLEM = OperationSpec(
 )
 _CREATE_UNEXPECTED_PROBLEM_NAMES: frozenset[str] = frozenset(["amazon_order_id", "body", "marketplace_ids"])
 _CREATE_UNEXPECTED_PROBLEM_REQUIRED: frozenset[str] = frozenset(["amazon_order_id", "body", "marketplace_ids"])
+_CREATE_UNEXPECTED_PROBLEM_LIMITS: dict[str, Limits] = {"marketplaceIds": Limits(max_items=1)}
 
 _SEND_INVOICE = OperationSpec(
     api="messaging_v1",
@@ -208,6 +218,7 @@ _SEND_INVOICE = OperationSpec(
 )
 _SEND_INVOICE_NAMES: frozenset[str] = frozenset(["amazon_order_id", "body", "marketplace_ids"])
 _SEND_INVOICE_REQUIRED: frozenset[str] = frozenset(["amazon_order_id", "body", "marketplace_ids"])
+_SEND_INVOICE_LIMITS: dict[str, Limits] = {"marketplaceIds": Limits(max_items=1)}
 
 
 class GetMessagingActionsForOrderParams(TypedDict):
@@ -427,7 +438,7 @@ class MessagingV1Client:
         Raises:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
-                comma-separated list value that holds a comma.
+                comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
@@ -435,7 +446,7 @@ class MessagingV1Client:
         )
         builder = RequestBuilder(_GET_MESSAGING_ACTIONS_FOR_ORDER)
         builder.path("amazonOrderId", params["amazon_order_id"])
-        builder.query_csv("marketplaceIds", params["marketplace_ids"])
+        builder.query_csv("marketplaceIds", params["marketplace_ids"], limits=_GET_MESSAGING_ACTIONS_FOR_ORDER_LIMITS["marketplaceIds"])
         response = self._transport.call(builder.build())
         return decode_model(GetMessagingActionsForOrderResponse, response, operation="getMessagingActionsForOrder")
 
@@ -470,13 +481,13 @@ class MessagingV1Client:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
-                comma-separated list value that holds a comma.
+                comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("confirm_customization_details", params, allowed=_CONFIRM_CUSTOMIZATION_DETAILS_NAMES, required=_CONFIRM_CUSTOMIZATION_DETAILS_REQUIRED)
         builder = RequestBuilder(_CONFIRM_CUSTOMIZATION_DETAILS)
         builder.path("amazonOrderId", params["amazon_order_id"])
-        builder.query_csv("marketplaceIds", params["marketplace_ids"])
+        builder.query_csv("marketplaceIds", params["marketplace_ids"], limits=_CONFIRM_CUSTOMIZATION_DETAILS_LIMITS["marketplaceIds"])
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
         return decode_model(CreateConfirmCustomizationDetailsResponse, response, operation="confirmCustomizationDetails")
@@ -512,7 +523,7 @@ class MessagingV1Client:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
-                comma-separated list value that holds a comma.
+                comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
@@ -520,7 +531,7 @@ class MessagingV1Client:
         )
         builder = RequestBuilder(_CREATE_CONFIRM_DELIVERY_DETAILS)
         builder.path("amazonOrderId", params["amazon_order_id"])
-        builder.query_csv("marketplaceIds", params["marketplace_ids"])
+        builder.query_csv("marketplaceIds", params["marketplace_ids"], limits=_CREATE_CONFIRM_DELIVERY_DETAILS_LIMITS["marketplaceIds"])
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
         return decode_model(CreateConfirmDeliveryDetailsResponse, response, operation="createConfirmDeliveryDetails")
@@ -557,13 +568,13 @@ class MessagingV1Client:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
-                comma-separated list value that holds a comma.
+                comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("create_legal_disclosure", params, allowed=_CREATE_LEGAL_DISCLOSURE_NAMES, required=_CREATE_LEGAL_DISCLOSURE_REQUIRED)
         builder = RequestBuilder(_CREATE_LEGAL_DISCLOSURE)
         builder.path("amazonOrderId", params["amazon_order_id"])
-        builder.query_csv("marketplaceIds", params["marketplace_ids"])
+        builder.query_csv("marketplaceIds", params["marketplace_ids"], limits=_CREATE_LEGAL_DISCLOSURE_LIMITS["marketplaceIds"])
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
         return decode_model(CreateLegalDisclosureResponse, response, operation="createLegalDisclosure")
@@ -599,13 +610,13 @@ class MessagingV1Client:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
-                comma-separated list value that holds a comma.
+                comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("create_confirm_order_details", params, allowed=_CREATE_CONFIRM_ORDER_DETAILS_NAMES, required=_CREATE_CONFIRM_ORDER_DETAILS_REQUIRED)
         builder = RequestBuilder(_CREATE_CONFIRM_ORDER_DETAILS)
         builder.path("amazonOrderId", params["amazon_order_id"])
-        builder.query_csv("marketplaceIds", params["marketplace_ids"])
+        builder.query_csv("marketplaceIds", params["marketplace_ids"], limits=_CREATE_CONFIRM_ORDER_DETAILS_LIMITS["marketplaceIds"])
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
         return decode_model(CreateConfirmOrderDetailsResponse, response, operation="createConfirmOrderDetails")
@@ -641,13 +652,13 @@ class MessagingV1Client:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
-                comma-separated list value that holds a comma.
+                comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("create_confirm_service_details", params, allowed=_CREATE_CONFIRM_SERVICE_DETAILS_NAMES, required=_CREATE_CONFIRM_SERVICE_DETAILS_REQUIRED)
         builder = RequestBuilder(_CREATE_CONFIRM_SERVICE_DETAILS)
         builder.path("amazonOrderId", params["amazon_order_id"])
-        builder.query_csv("marketplaceIds", params["marketplace_ids"])
+        builder.query_csv("marketplaceIds", params["marketplace_ids"], limits=_CREATE_CONFIRM_SERVICE_DETAILS_LIMITS["marketplaceIds"])
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
         return decode_model(CreateConfirmServiceDetailsResponse, response, operation="createConfirmServiceDetails")
@@ -683,13 +694,13 @@ class MessagingV1Client:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
-                comma-separated list value that holds a comma.
+                comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("create_warranty", params, allowed=_CREATE_WARRANTY_NAMES, required=_CREATE_WARRANTY_REQUIRED)
         builder = RequestBuilder(_CREATE_WARRANTY)
         builder.path("amazonOrderId", params["amazon_order_id"])
-        builder.query_csv("marketplaceIds", params["marketplace_ids"])
+        builder.query_csv("marketplaceIds", params["marketplace_ids"], limits=_CREATE_WARRANTY_LIMITS["marketplaceIds"])
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
         return decode_model(CreateWarrantyResponse, response, operation="CreateWarranty")
@@ -718,13 +729,13 @@ class MessagingV1Client:
         Raises:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
-                comma-separated list value that holds a comma.
+                comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_attributes", params, allowed=_GET_ATTRIBUTES_NAMES, required=_GET_ATTRIBUTES_REQUIRED)
         builder = RequestBuilder(_GET_ATTRIBUTES)
         builder.path("amazonOrderId", params["amazon_order_id"])
-        builder.query_csv("marketplaceIds", params["marketplace_ids"])
+        builder.query_csv("marketplaceIds", params["marketplace_ids"], limits=_GET_ATTRIBUTES_LIMITS["marketplaceIds"])
         response = self._transport.call(builder.build())
         return decode_model(GetAttributesResponse, response, operation="GetAttributes")
 
@@ -759,13 +770,13 @@ class MessagingV1Client:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
-                comma-separated list value that holds a comma.
+                comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("create_digital_access_key", params, allowed=_CREATE_DIGITAL_ACCESS_KEY_NAMES, required=_CREATE_DIGITAL_ACCESS_KEY_REQUIRED)
         builder = RequestBuilder(_CREATE_DIGITAL_ACCESS_KEY)
         builder.path("amazonOrderId", params["amazon_order_id"])
-        builder.query_csv("marketplaceIds", params["marketplace_ids"])
+        builder.query_csv("marketplaceIds", params["marketplace_ids"], limits=_CREATE_DIGITAL_ACCESS_KEY_LIMITS["marketplaceIds"])
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
         return decode_model(CreateDigitalAccessKeyResponse, response, operation="createDigitalAccessKey")
@@ -801,13 +812,13 @@ class MessagingV1Client:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
-                comma-separated list value that holds a comma.
+                comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("create_unexpected_problem", params, allowed=_CREATE_UNEXPECTED_PROBLEM_NAMES, required=_CREATE_UNEXPECTED_PROBLEM_REQUIRED)
         builder = RequestBuilder(_CREATE_UNEXPECTED_PROBLEM)
         builder.path("amazonOrderId", params["amazon_order_id"])
-        builder.query_csv("marketplaceIds", params["marketplace_ids"])
+        builder.query_csv("marketplaceIds", params["marketplace_ids"], limits=_CREATE_UNEXPECTED_PROBLEM_LIMITS["marketplaceIds"])
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
         return decode_model(CreateUnexpectedProblemResponse, response, operation="createUnexpectedProblem")
@@ -832,13 +843,13 @@ class MessagingV1Client:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
-                comma-separated list value that holds a comma.
+                comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("send_invoice", params, allowed=_SEND_INVOICE_NAMES, required=_SEND_INVOICE_REQUIRED)
         builder = RequestBuilder(_SEND_INVOICE)
         builder.path("amazonOrderId", params["amazon_order_id"])
-        builder.query_csv("marketplaceIds", params["marketplace_ids"])
+        builder.query_csv("marketplaceIds", params["marketplace_ids"], limits=_SEND_INVOICE_LIMITS["marketplaceIds"])
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
         return decode_model(InvoiceResponse, response, operation="sendInvoice")

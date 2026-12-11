@@ -9,6 +9,7 @@ from types import MappingProxyType as _MappingProxyType
 from pydantic import Field as _Field
 
 from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime
+from lib_amazon_api.apis._runtime import Limits as _Limits
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import RequestModel as _RequestModel
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
@@ -120,6 +121,7 @@ class AutomationDetails(_ResponseModel):
     """The details of the automated action."""
 
     required_in_requests__ = frozenset({"auto_response_text"})
+    limits_in_requests__ = _MappingProxyType({"auto_response_text": _Limits(max_length=4000)})
 
     auto_response_text: str | None = _Field(default=None, validation_alias="autoResponseText", serialization_alias="autoResponseText")
     """The auto-response message text sent to the buyer. Required for `AUTO_RESPONSE` automation configurations.
@@ -146,6 +148,9 @@ class TriggerConditions(_ResponseModel):
     required_in_requests__ = frozenset({"asin_list", "buyer_contact_topics", "buyer_contact_type"})
     enums_in_requests__ = _MappingProxyType(
         {"buyer_contact_topics": TriggerConditionsBuyerContactTopics, "buyer_contact_type": TriggerConditionsBuyerContactType}
+    )
+    limits_in_requests__ = _MappingProxyType(
+        {"asin_list": _Limits(min_items=1, max_items=100, items=_Limits(pattern="^[a-zA-Z0-9]{10}$")), "buyer_contact_topics": _Limits(min_items=1)}
     )
 
     asin_list: list[str] | None = _Field(default=None, validation_alias="asinList", serialization_alias="asinList")
@@ -321,6 +326,10 @@ class CreateAutomationConfigRequest(_RequestModel):
     configurations.
     """
 
+    limits_in_requests__ = _MappingProxyType(
+        {"automation_display_name": _Limits(min_length=1, max_length=500, pattern="^[\\p{L}\\p{N}\\s_-]+$"), "marketplace_automations": _Limits(min_items=1)}
+    )
+
     automation_display_name: str = _Field(validation_alias="automationDisplayName", serialization_alias="automationDisplayName")
     """A display name for the automation configuration. The name must be unique (case-insensitive) among the seller's automation configurations.
 
@@ -344,6 +353,10 @@ class CreateAutomationConfigRequest(_RequestModel):
 
 class UpdateAutomationConfigRequest(_RequestModel):
     """The request body for updating an existing automation configuration."""
+
+    limits_in_requests__ = _MappingProxyType(
+        {"automation_display_name": _Limits(min_length=1, max_length=500, pattern="^[\\p{L}\\p{N}\\s_-]+$"), "marketplace_automations": _Limits(min_items=1)}
+    )
 
     automation_display_name: str = _Field(validation_alias="automationDisplayName", serialization_alias="automationDisplayName")
     """An updated display name for the automation configuration. To keep the current name, provide the existing value.

@@ -10,6 +10,7 @@ from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
 
+from lib_amazon_api.apis._runtime import Limits as _Limits
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import RequestModel as _RequestModel
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
@@ -457,6 +458,10 @@ class PrescriptionDetail(_RequestModel):
     """Information about the prescription that is used to verify a regulated product. This must be provided once per order and reflect the seller's own
     records. Only approved orders can have prescriptions.
     """
+
+    limits_in_requests__ = _MappingProxyType(
+        {"written_quantity": _Limits(minimum=1), "total_refills_authorized": _Limits(minimum=0), "refills_remaining": _Limits(minimum=0)}
+    )
 
     prescription_id: str = _Field(validation_alias="prescriptionId", serialization_alias="prescriptionId")
     """The identifier for the prescription used to verify the regulated product."""

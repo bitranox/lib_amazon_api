@@ -11,6 +11,7 @@ from pydantic import Field as _Field
 from pydantic import JsonValue as _JsonValue
 
 from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime
+from lib_amazon_api.apis._runtime import Limits as _Limits
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import RequestModel as _RequestModel
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
@@ -326,8 +327,13 @@ class ItemOffersRequest(_RequestModel):
 class GetItemOffersBatchRequest(_RequestModel):
     """The request associated with the `getItemOffersBatch` API call."""
 
+    limits_in_requests__ = _MappingProxyType({"requests": _Limits(min_items=1, max_items=20)})
+
     requests: list[ItemOffersRequest] | None = None
-    """A list of `getListingOffers` batched requests to run."""
+    """A list of `getListingOffers` batched requests to run.
+
+    Limits in the model: at least 1 item; at most 20 items.
+    """
 
 
 class ListingOffersRequest(_RequestModel):
@@ -364,8 +370,13 @@ class ListingOffersRequest(_RequestModel):
 class GetListingOffersBatchRequest(_RequestModel):
     """The request associated with the `getListingOffersBatch` API call."""
 
+    limits_in_requests__ = _MappingProxyType({"requests": _Limits(min_items=1, max_items=20)})
+
     requests: list[ListingOffersRequest] | None = None
-    """A list of `getListingOffers` batched requests to run."""
+    """A list of `getListingOffers` batched requests to run.
+
+    Limits in the model: at least 1 item; at most 20 items.
+    """
 
 
 class BatchOffersRequestParams(_ResponseModel):
@@ -861,6 +872,8 @@ class GetOffersResult(_ResponseModel):
     offers: list[OfferDetail] | None = _Field(default=None, validation_alias="Offers", serialization_alias="Offers")
     """A list of offer details. The list is the same length as the TotalOfferCount in the Summary or 20, whichever is less.
 
+    Limits in the model: at most 20 items.
+
     Required in the model; None when an answer leaves it out.
     """
 
@@ -951,7 +964,10 @@ class GetItemOffersBatchResponse(_ResponseModel):
     """The response associated with the `getItemOffersBatch` API call."""
 
     responses: list[ItemOffersResponse] | None = None
-    """A list of `getItemOffers` batched responses."""
+    """A list of `getItemOffers` batched responses.
+
+    Limits in the model: at least 1 item; at most 20 items.
+    """
 
 
 class ListingOffersRequestParams(_ResponseModel):
@@ -1009,7 +1025,10 @@ class GetListingOffersBatchResponse(_ResponseModel):
     """The response associated with the `getListingOffersBatch` API call."""
 
     responses: list[ListingOffersResponse] | None = None
-    """A list of `getListingOffers` batched responses."""
+    """A list of `getListingOffers` batched responses.
+
+    Limits in the model: at least 1 item; at most 20 items.
+    """
 
 
 class BatchOffersResponse(_ResponseModel):
@@ -1329,7 +1348,10 @@ class GetPricingResponse(_ResponseModel):
     """The response schema for the `getPricing` and `getCompetitivePricing` operations."""
 
     payload: list[Price] | None = None
-    """The payload for the getPricing and getCompetitivePricing operations."""
+    """The payload for the getPricing and getCompetitivePricing operations.
+
+    Limits in the model: at most 20 items.
+    """
 
     errors: list[Error] | None = None
     """One or more unexpected errors occurred during the operation."""

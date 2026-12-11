@@ -10,6 +10,7 @@ from typing import TypeAlias as _TypeAlias
 from pydantic import Field as _Field
 
 from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime
+from lib_amazon_api.apis._runtime import Limits as _Limits
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import RequestModel as _RequestModel
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
@@ -301,6 +302,16 @@ class GetSellingPartnerMetricsRequestFilters(_RequestModel):
     returns results that match at least one value in the array.
     """
 
+    limits_in_requests__ = _MappingProxyType(
+        {
+            "asins": _Limits(min_items=1, max_items=20),
+            "skus": _Limits(min_items=1, max_items=20),
+            "fulfillment_channel_types": _Limits(min_items=1, max_items=2),
+            "brand_names": _Limits(min_items=1, max_items=20),
+            "product_groups": _Limits(min_items=1, max_items=20),
+        }
+    )
+
     asins: list[str] | None = None
     """A list of Amazon Standard Identification Numbers (ASINs) to filter by. ASIN filter is supported for these metrics: SHIPPED_SUBSCRIPTION_UNITS,
     TOTAL_SUBSCRIPTIONS_REVENUE, ACTIVE_SUBSCRIPTIONS, NOT_DELIVERED_DUE_TO_OOS, LOST_REVENUE_DUE_TO_OOS, COUPONS_REVENUE_PENETRATION,
@@ -349,6 +360,8 @@ class GetSellingPartnerMetricsRequestFilters(_RequestModel):
 class GetSellingPartnerMetricsRequest(_RequestModel):
     """The request body for the `getSellingPartnerMetrics` operation."""
 
+    limits_in_requests__ = _MappingProxyType({"metrics": _Limits(min_items=1), "program_types": _Limits(min_items=1)})
+
     aggregation_frequency: AggregationFrequency | None = _Field(
         default=None, validation_alias="aggregationFrequency", serialization_alias="aggregationFrequency"
     )
@@ -378,11 +391,16 @@ class GetSellingPartnerMetricsRequest(_RequestModel):
     """
 
     program_types: list[ProgramType] = _Field(validation_alias="programTypes", serialization_alias="programTypes")
-    """The list of replenishment program types for which to return metrics."""
+    """The list of replenishment program types for which to return metrics.
+
+    Limits in the model: at least 1 item; no item twice.
+    """
 
 
 class ListOfferMetricsRequestPagination(_RequestModel):
     """Use these parameters to paginate through the response."""
+
+    limits_in_requests__ = _MappingProxyType({"limit": _Limits(minimum=1, maximum=500), "offset": _Limits(minimum=0, maximum=9000)})
 
     limit: int
     """The maximum number of results to return in the response.
@@ -412,6 +430,17 @@ class ListOfferMetricsRequestFilters(_RequestModel):
     returns results that match at least one value in the array.
     """
 
+    limits_in_requests__ = _MappingProxyType(
+        {
+            "program_types": _Limits(min_items=1),
+            "asins": _Limits(min_items=1, max_items=20),
+            "skus": _Limits(min_items=1, max_items=20),
+            "fulfillment_channel_types": _Limits(min_items=1, max_items=2),
+            "brand_names": _Limits(min_items=1, max_items=20),
+            "product_groups": _Limits(min_items=1, max_items=20),
+        }
+    )
+
     aggregation_frequency: AggregationFrequency | None = _Field(
         default=None, validation_alias="aggregationFrequency", serialization_alias="aggregationFrequency"
     )
@@ -430,7 +459,10 @@ class ListOfferMetricsRequestFilters(_RequestModel):
     """
 
     program_types: list[ProgramType] = _Field(validation_alias="programTypes", serialization_alias="programTypes")
-    """A list of replenishment program types."""
+    """A list of replenishment program types.
+
+    Limits in the model: at least 1 item; no item twice.
+    """
 
     asins: list[str] | None = None
     """A list of Amazon Standard Identification Numbers (ASINs) to filter by.
@@ -483,6 +515,8 @@ class ListOfferMetricsRequest(_RequestModel):
 class ListOffersRequestPagination(_RequestModel):
     """Use these parameters to paginate through the response."""
 
+    limits_in_requests__ = _MappingProxyType({"limit": _Limits(minimum=1, maximum=100), "offset": _Limits(minimum=0, maximum=9000)})
+
     limit: int
     """The maximum number of results to return in the response.
 
@@ -499,6 +533,8 @@ class ListOffersRequestPagination(_RequestModel):
 class Preference(_RequestModel):
     """Offer preferences that you can include in the result filter criteria."""
 
+    limits_in_requests__ = _MappingProxyType({"auto_enrollment": _Limits(min_items=1)})
+
     auto_enrollment: list[AutoEnrollmentPreference] | None = _Field(default=None, validation_alias="autoEnrollment", serialization_alias="autoEnrollment")
     """Filters the results to only include offers with the auto-enrollment preference specified.
 
@@ -508,6 +544,8 @@ class Preference(_RequestModel):
 
 class DiscountFunding(_RequestModel):
     """The discount funding on the offer."""
+
+    limits_in_requests__ = _MappingProxyType({"percentage": _Limits(min_items=1, max_items=10, items=_Limits(minimum=0, maximum=100))})
 
     percentage: list[float] | None = None
     """Filters the results to only include offers with the percentage specified.
@@ -545,6 +583,16 @@ class ListOffersRequestFilters(_RequestModel):
     returns results that match at least one value in the array.
     """
 
+    limits_in_requests__ = _MappingProxyType(
+        {
+            "skus": _Limits(min_items=1, max_items=20),
+            "asins": _Limits(min_items=1, max_items=20),
+            "eligibilities": _Limits(min_items=1),
+            "program_types": _Limits(min_items=1),
+            "deliveries_conditions": _Limits(min_items=1),
+        }
+    )
+
     marketplace_id: str = _Field(validation_alias="marketplaceId", serialization_alias="marketplaceId")
     """The marketplace identifier. The supported marketplaces for both sellers and vendors are US, CA, ES, UK, FR, IT, IN, DE, and JP. The supported
     marketplaces for vendors only are BR, AU, MX, AE, and NL. Refer to [Marketplace IDs](https://developer-docs.amazon.com/sp-api/docs/marketplace-ids)
@@ -576,7 +624,10 @@ class ListOffersRequestFilters(_RequestModel):
     """Offer promotions to include in the result filter criteria."""
 
     program_types: list[ProgramType] = _Field(validation_alias="programTypes", serialization_alias="programTypes")
-    """A list of replenishment program types."""
+    """A list of replenishment program types.
+
+    Limits in the model: at least 1 item; no item twice.
+    """
 
     deliveries_conditions: list[ListOffersRequestFiltersDeliveriesConditions] | None = _Field(
         default=None, validation_alias="deliveriesConditions", serialization_alias="deliveriesConditions"

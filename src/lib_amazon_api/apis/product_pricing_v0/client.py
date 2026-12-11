@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
 
-from lib_amazon_api.apis._runtime import RequestBuilder, check_params, decode_model
+from lib_amazon_api.apis._runtime import Limits, RequestBuilder, check_params, decode_model
 from lib_amazon_api.application.operations import OperationSpec
 from lib_amazon_api.domain.rate_limit import RateLimitSpec, RateSource
 
@@ -61,6 +61,7 @@ _GET_PRICING = OperationSpec(
 )
 _GET_PRICING_NAMES: frozenset[str] = frozenset(["asins", "item_condition", "item_type", "marketplace_id", "offer_type", "skus"])
 _GET_PRICING_REQUIRED: frozenset[str] = frozenset(["item_type", "marketplace_id"])
+_GET_PRICING_LIMITS: dict[str, Limits] = {"Asins": Limits(max_items=20), "Skus": Limits(max_items=20)}
 
 _GET_COMPETITIVE_PRICING = OperationSpec(
     api="product_pricing_v0",
@@ -73,6 +74,7 @@ _GET_COMPETITIVE_PRICING = OperationSpec(
 )
 _GET_COMPETITIVE_PRICING_NAMES: frozenset[str] = frozenset(["asins", "customer_type", "item_type", "marketplace_id", "skus"])
 _GET_COMPETITIVE_PRICING_REQUIRED: frozenset[str] = frozenset(["item_type", "marketplace_id"])
+_GET_COMPETITIVE_PRICING_LIMITS: dict[str, Limits] = {"Asins": Limits(max_items=20), "Skus": Limits(max_items=20)}
 
 _GET_LISTING_OFFERS = OperationSpec(
     api="product_pricing_v0",
@@ -283,15 +285,15 @@ class ProductPricingV0Client:
         Raises:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a comma-separated list value that holds a
-                comma.
+                comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_pricing", params, allowed=_GET_PRICING_NAMES, required=_GET_PRICING_REQUIRED)
         builder = RequestBuilder(_GET_PRICING)
         builder.query("MarketplaceId", params["marketplace_id"])
         builder.query("ItemType", params["item_type"])
-        builder.query_csv("Asins", params.get("asins"))
-        builder.query_csv("Skus", params.get("skus"))
+        builder.query_csv("Asins", params.get("asins"), limits=_GET_PRICING_LIMITS["Asins"])
+        builder.query_csv("Skus", params.get("skus"), limits=_GET_PRICING_LIMITS["Skus"])
         builder.query("ItemCondition", params.get("item_condition"))
         builder.query("OfferType", params.get("offer_type"))
         response = self._transport.call(builder.build())
@@ -336,15 +338,15 @@ class ProductPricingV0Client:
         Raises:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a comma-separated list value that holds a
-                comma.
+                comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_competitive_pricing", params, allowed=_GET_COMPETITIVE_PRICING_NAMES, required=_GET_COMPETITIVE_PRICING_REQUIRED)
         builder = RequestBuilder(_GET_COMPETITIVE_PRICING)
         builder.query("MarketplaceId", params["marketplace_id"])
         builder.query("ItemType", params["item_type"])
-        builder.query_csv("Asins", params.get("asins"))
-        builder.query_csv("Skus", params.get("skus"))
+        builder.query_csv("Asins", params.get("asins"), limits=_GET_COMPETITIVE_PRICING_LIMITS["Asins"])
+        builder.query_csv("Skus", params.get("skus"), limits=_GET_COMPETITIVE_PRICING_LIMITS["Skus"])
         builder.query("CustomerType", params.get("customer_type"))
         response = self._transport.call(builder.build())
         return decode_model(GetPricingResponse, response, operation="getCompetitivePricing")
@@ -464,6 +466,8 @@ class ProductPricingV0Client:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a value outside a limit the model declares (a
+                RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_item_offers_batch", params, allowed=_GET_ITEM_OFFERS_BATCH_NAMES, required=_GET_ITEM_OFFERS_BATCH_REQUIRED)
@@ -499,6 +503,8 @@ class ProductPricingV0Client:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a value outside a limit the model declares (a
+                RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_listing_offers_batch", params, allowed=_GET_LISTING_OFFERS_BATCH_NAMES, required=_GET_LISTING_OFFERS_BATCH_REQUIRED)

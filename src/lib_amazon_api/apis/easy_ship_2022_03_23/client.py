@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
 
-from lib_amazon_api.apis._runtime import RequestBuilder, check_params, decode_model
+from lib_amazon_api.apis._runtime import Limits, RequestBuilder, check_params, decode_model
 from lib_amazon_api.application.operations import OperationSpec
 from lib_amazon_api.domain.rate_limit import RateLimitSpec, RateSource
 
@@ -62,6 +62,10 @@ _GET_SCHEDULED_PACKAGE = OperationSpec(
 )
 _GET_SCHEDULED_PACKAGE_NAMES: frozenset[str] = frozenset(["amazon_order_id", "marketplace_id"])
 _GET_SCHEDULED_PACKAGE_REQUIRED: frozenset[str] = frozenset(["amazon_order_id", "marketplace_id"])
+_GET_SCHEDULED_PACKAGE_LIMITS: dict[str, Limits] = {
+    "amazonOrderId": Limits(min_length=1, max_length=255),
+    "marketplaceId": Limits(min_length=1, max_length=255),
+}
 
 _CREATE_SCHEDULED_PACKAGE = OperationSpec(
     api="easy_ship_2022_03_23",
@@ -194,6 +198,8 @@ class EasyShipClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a value outside a limit the model declares (a
+                RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("list_handover_slots", params, allowed=_LIST_HANDOVER_SLOTS_NAMES, required=_LIST_HANDOVER_SLOTS_REQUIRED)
@@ -232,12 +238,14 @@ class EasyShipClient:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a value outside a limit the model declares (a
+                RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_scheduled_package", params, allowed=_GET_SCHEDULED_PACKAGE_NAMES, required=_GET_SCHEDULED_PACKAGE_REQUIRED)
         builder = RequestBuilder(_GET_SCHEDULED_PACKAGE)
-        builder.query("amazonOrderId", params["amazon_order_id"])
-        builder.query("marketplaceId", params["marketplace_id"])
+        builder.query("amazonOrderId", params["amazon_order_id"], limits=_GET_SCHEDULED_PACKAGE_LIMITS["amazonOrderId"])
+        builder.query("marketplaceId", params["marketplace_id"], limits=_GET_SCHEDULED_PACKAGE_LIMITS["marketplaceId"])
         response = self._transport.call(builder.build())
         return decode_model(Package, response, operation="getScheduledPackage")
 
@@ -283,6 +291,8 @@ class EasyShipClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a value outside a limit the model declares (a
+                RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("create_scheduled_package", params, allowed=_CREATE_SCHEDULED_PACKAGE_NAMES, required=_CREATE_SCHEDULED_PACKAGE_REQUIRED)
@@ -322,6 +332,8 @@ class EasyShipClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a value outside a limit the model declares (a
+                RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("update_scheduled_packages", params, allowed=_UPDATE_SCHEDULED_PACKAGES_NAMES, required=_UPDATE_SCHEDULED_PACKAGES_REQUIRED)
@@ -374,6 +386,8 @@ class EasyShipClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a value outside a limit the model declares (a
+                RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("create_scheduled_package_bulk", params, allowed=_CREATE_SCHEDULED_PACKAGE_BULK_NAMES, required=_CREATE_SCHEDULED_PACKAGE_BULK_REQUIRED)

@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
 
-from lib_amazon_api.apis._runtime import RequestBuilder, check_params, decode_model
+from lib_amazon_api.apis._runtime import Limits, RequestBuilder, check_params, decode_model
 from lib_amazon_api.application.operations import OperationSpec
 from lib_amazon_api.domain.rate_limit import RateLimitSpec, RateSource
 
@@ -72,6 +72,7 @@ _LIST_ACTION_ITEMS_NAMES: frozenset[str] = frozenset(
     ]
 )
 _LIST_ACTION_ITEMS_REQUIRED: frozenset[str] = frozenset([])
+_LIST_ACTION_ITEMS_LIMITS: dict[str, Limits] = {"pageSize": Limits(minimum=1, maximum=20)}
 
 _GET_ACTION_ITEM = OperationSpec(
     api="action_items_2026_06_01",
@@ -213,7 +214,7 @@ class ActionItemsClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone; a
-                comma-separated list value that holds a comma.
+                comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("list_action_items", params, allowed=_LIST_ACTION_ITEMS_NAMES, required=_LIST_ACTION_ITEMS_REQUIRED)
@@ -227,7 +228,7 @@ class ActionItemsClient:
         builder.query_csv("includedData", params.get("included_data"))
         builder.query("sortBy", params.get("sort_by"))
         builder.query("sortOrder", params.get("sort_order"))
-        builder.query("pageSize", params.get("page_size"))
+        builder.query("pageSize", params.get("page_size"), limits=_LIST_ACTION_ITEMS_LIMITS["pageSize"])
         builder.query("pageToken", params.get("page_token"))
         builder.query("locale", params.get("locale"))
         response = self._transport.call(builder.build())
@@ -247,7 +248,7 @@ class ActionItemsClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone; a
-                comma-separated list value that holds a comma.
+                comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
@@ -305,7 +306,8 @@ class ActionItemsClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("dismiss_action_item", params, allowed=_DISMISS_ACTION_ITEM_NAMES, required=_DISMISS_ACTION_ITEM_REQUIRED)

@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
 
-from lib_amazon_api.apis._runtime import RequestBuilder, check_params, decode_model
+from lib_amazon_api.apis._runtime import Limits, RequestBuilder, check_params, decode_model
 from lib_amazon_api.application.operations import OperationSpec
 from lib_amazon_api.domain.rate_limit import RateLimitSpec, RateSource
 
@@ -43,6 +43,7 @@ _CREATE_UPLOAD_DESTINATION_FOR_RESOURCE = OperationSpec(
 )
 _CREATE_UPLOAD_DESTINATION_FOR_RESOURCE_NAMES: frozenset[str] = frozenset(["content_md5", "content_type", "marketplace_ids", "resource"])
 _CREATE_UPLOAD_DESTINATION_FOR_RESOURCE_REQUIRED: frozenset[str] = frozenset(["content_md5", "marketplace_ids", "resource"])
+_CREATE_UPLOAD_DESTINATION_FOR_RESOURCE_LIMITS: dict[str, Limits] = {"marketplaceIds": Limits(max_items=1)}
 
 
 class CreateUploadDestinationForResourceParams(TypedDict):
@@ -125,7 +126,7 @@ class UploadsClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path-valued parameter with an empty, "." or
-                ".." segment; a comma-separated list value that holds a comma.
+                ".." segment; a comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
@@ -135,7 +136,7 @@ class UploadsClient:
             required=_CREATE_UPLOAD_DESTINATION_FOR_RESOURCE_REQUIRED,
         )
         builder = RequestBuilder(_CREATE_UPLOAD_DESTINATION_FOR_RESOURCE)
-        builder.query_csv("marketplaceIds", params["marketplace_ids"])
+        builder.query_csv("marketplaceIds", params["marketplace_ids"], limits=_CREATE_UPLOAD_DESTINATION_FOR_RESOURCE_LIMITS["marketplaceIds"])
         builder.query("contentMD5", params["content_md5"])
         builder.greedy_path("resource", params["resource"])
         builder.query("contentType", params.get("content_type"))

@@ -4,11 +4,13 @@
 """Models of the Selling Partner API for Messaging, version v1."""
 
 import datetime as _dt
+from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
 from pydantic import JsonValue as _JsonValue
 
+from lib_amazon_api.apis._runtime import Limits as _Limits
 from lib_amazon_api.apis._runtime import RequestModel as _RequestModel
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
 
@@ -228,10 +230,7 @@ class InvoiceRequest(_RequestModel):
     """The request schema for the `sendInvoice` operation."""
 
     attachments: list[Attachment] | None = None
-    """Attachments to include in the message to the buyer.
-
-    Limits in the model: at least 1 character; at most 5 characters.
-    """
+    """Attachments to include in the message to the buyer."""
 
 
 class InvoiceResponse(_ResponseModel):
@@ -244,6 +243,8 @@ class InvoiceResponse(_ResponseModel):
 class CreateConfirmCustomizationDetailsRequest(_RequestModel):
     """The request schema for the confirmCustomizationDetails operation."""
 
+    limits_in_requests__ = _MappingProxyType({"text": _Limits(min_length=1, max_length=800)})
+
     text: str | None = None
     """The text to be sent to the buyer. Only links related to customization details are allowed. Do not include HTML or email addresses. The text must be
     written in the buyer's language of preference, which can be retrieved from the GetAttributes operation.
@@ -252,10 +253,7 @@ class CreateConfirmCustomizationDetailsRequest(_RequestModel):
     """
 
     attachments: list[Attachment] | None = None
-    """Attachments to include in the message to the buyer.
-
-    Limits in the model: at most 5 characters.
-    """
+    """Attachments to include in the message to the buyer."""
 
 
 class CreateConfirmCustomizationDetailsResponse(_ResponseModel):
@@ -267,6 +265,8 @@ class CreateConfirmCustomizationDetailsResponse(_ResponseModel):
 
 class CreateConfirmDeliveryDetailsRequest(_RequestModel):
     """The request schema for the createConfirmDeliveryDetails operation."""
+
+    limits_in_requests__ = _MappingProxyType({"text": _Limits(min_length=1, max_length=2000)})
 
     text: str | None = None
     """The text to be sent to the buyer. Only links related to order delivery are allowed. Do not include HTML or email addresses. The text must be written
@@ -289,8 +289,6 @@ class CreateLegalDisclosureRequest(_RequestModel):
     attachments: list[Attachment] | None = None
     """Attachments to include in the message to the buyer. If any text is included in the attachment, the text must be written in the buyer's language of
     preference, which can be retrieved from the GetAttributes operation.
-
-    Limits in the model: at most 5 characters.
     """
 
 
@@ -303,6 +301,8 @@ class CreateLegalDisclosureResponse(_ResponseModel):
 
 class CreateConfirmOrderDetailsRequest(_RequestModel):
     """The request schema for the createConfirmOrderDetails operation."""
+
+    limits_in_requests__ = _MappingProxyType({"text": _Limits(min_length=1, max_length=2000)})
 
     text: str | None = None
     """The text to be sent to the buyer. Only links related to order completion are allowed. Do not include HTML or email addresses. The text must be
@@ -321,6 +321,8 @@ class CreateConfirmOrderDetailsResponse(_ResponseModel):
 
 class CreateConfirmServiceDetailsRequest(_RequestModel):
     """The request schema for the createConfirmServiceDetails operation."""
+
+    limits_in_requests__ = _MappingProxyType({"text": _Limits(min_length=1, max_length=2000)})
 
     text: str | None = None
     """The text to be sent to the buyer. Only links related to Home Service calls are allowed. Do not include HTML or email addresses. The text must be
@@ -343,8 +345,6 @@ class CreateWarrantyRequest(_RequestModel):
     attachments: list[Attachment] | None = None
     """Attachments to include in the message to the buyer. If any text is included in the attachment, the text must be written in the buyer's language of
     preference, which can be retrieved from the GetAttributes operation.
-
-    Limits in the model: at least 1 character; at most 5 characters.
     """
 
     coverage_start_date: _dt.datetime | None = _Field(default=None, validation_alias="coverageStartDate", serialization_alias="coverageStartDate")
@@ -381,6 +381,8 @@ class GetAttributesResponse(_ResponseModel):
 class CreateDigitalAccessKeyRequest(_RequestModel):
     """The request schema for the `createDigitalAccessKey` operation."""
 
+    limits_in_requests__ = _MappingProxyType({"text": _Limits(min_length=1, max_length=400)})
+
     text: str | None = None
     """The text that is sent to the buyer. Only links that are related to the digital access key are allowed. Do not include HTML or email addresses. The
     text must be written in the buyer's preferred language, which you can retrieve from the `GetAttributes` operation.
@@ -389,10 +391,7 @@ class CreateDigitalAccessKeyRequest(_RequestModel):
     """
 
     attachments: list[Attachment] | None = None
-    """Attachments that you want to include in the message to the buyer.
-
-    Limits in the model: at most 5 characters.
-    """
+    """Attachments that you want to include in the message to the buyer."""
 
 
 class CreateDigitalAccessKeyResponse(_ResponseModel):
@@ -404,6 +403,8 @@ class CreateDigitalAccessKeyResponse(_ResponseModel):
 
 class CreateUnexpectedProblemRequest(_RequestModel):
     """The request schema for the createUnexpectedProblem operation."""
+
+    limits_in_requests__ = _MappingProxyType({"text": _Limits(min_length=1, max_length=2000)})
 
     text: str | None = None
     """The text to be sent to the buyer. Only links related to unexpected problem calls are allowed. Do not include HTML or email addresses. The text must

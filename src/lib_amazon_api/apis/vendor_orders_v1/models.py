@@ -11,6 +11,7 @@ from typing import TypeAlias as _TypeAlias
 from pydantic import Field as _Field
 
 from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime
+from lib_amazon_api.apis._runtime import Limits as _Limits
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import RequestModel as _RequestModel
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
@@ -377,6 +378,7 @@ class Address(_ResponseModel):
     """Address of the party."""
 
     required_in_requests__ = frozenset({"address_line1", "country_code", "name"})
+    limits_in_requests__ = _MappingProxyType({"country_code": _Limits(max_length=2)})
 
     name: str | None = None
     """The name of the person, business or institution at that address.
@@ -481,6 +483,7 @@ class Money(_ResponseModel):
     """An amount of money. Includes the currency code and an optional unit of measure for items priced by weight."""
 
     enums_in_requests__ = _MappingProxyType({"unit_of_measure": MoneyUnitOfMeasure})
+    limits_in_requests__ = _MappingProxyType({"currency_code": _Limits(max_length=3)})
 
     currency_code: str | None = _Field(default=None, validation_alias="currencyCode", serialization_alias="currencyCode")
     """Three digit currency code in ISO 4217 format. String of length 3.

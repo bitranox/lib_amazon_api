@@ -124,7 +124,7 @@ def test_an_orders_v0_call_goes_with_a_restricted_data_token(sp: FakeServer, lwa
 
 @pytest.mark.os_agnostic
 def test_a_restricted_operation_without_data_elements_names_none(sp: FakeServer, lwa: FakeServer, clock: FakeClock) -> None:
-    MerchantFulfillmentClient(_transport(sp, lwa, clock)).get_shipment(shipment_id="FBA1234ABC5D")
+    MerchantFulfillmentClient(_transport(sp, lwa, clock)).get_shipment(shipment_id="11111111-2222-4333-8444-555555555555")
 
     assert json.loads(_token_requests(sp)[0].body) == {"restrictedResources": [{"method": "GET", "path": "/mfn/v0/shipments/{shipmentId}"}]}
     assert _calls(sp)[0].headers["x-amz-access-token"] == "Atz.sprdt|rdt-1"
@@ -300,7 +300,7 @@ def test_without_data_elements_only_the_three_orders_operations_go_without_a_tok
 
 @pytest.mark.os_agnostic
 def test_a_grantless_transport_never_requests_a_token(sp: FakeServer, lwa: FakeServer, clock: FakeClock) -> None:
-    MerchantFulfillmentClient(_transport(sp, lwa, clock, scope=GrantlessScope.NOTIFICATIONS)).get_shipment(shipment_id="FBA1234ABC5D")
+    MerchantFulfillmentClient(_transport(sp, lwa, clock, scope=GrantlessScope.NOTIFICATIONS)).get_shipment(shipment_id="11111111-2222-4333-8444-555555555555")
 
     assert _token_requests(sp) == []
 

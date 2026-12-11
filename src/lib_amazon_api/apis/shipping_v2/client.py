@@ -634,6 +634,8 @@ class ShippingV2Client:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a value outside a limit the model declares (a
+                RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_rates", params, allowed=_GET_RATES_NAMES, required=_GET_RATES_REQUIRED)
@@ -675,6 +677,8 @@ class ShippingV2Client:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a value outside a limit the model declares (a
+                RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("direct_purchase_shipment", params, allowed=_DIRECT_PURCHASE_SHIPMENT_NAMES, required=_DIRECT_PURCHASE_SHIPMENT_REQUIRED)
@@ -757,6 +761,8 @@ class ShippingV2Client:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a value outside a limit the model declares (a
+                RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("one_click_shipment", params, allowed=_ONE_CLICK_SHIPMENT_NAMES, required=_ONE_CLICK_SHIPMENT_REQUIRED)
@@ -1148,6 +1154,8 @@ class ShippingV2Client:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a value outside a limit the model declares (a
+                RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("generate_collection_form", params, allowed=_GENERATE_COLLECTION_FORM_NAMES, required=_GENERATE_COLLECTION_FORM_REQUIRED)
@@ -1186,6 +1194,8 @@ class ShippingV2Client:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a value outside a limit the model declares (a
+                RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_collection_form_history", params, allowed=_GET_COLLECTION_FORM_HISTORY_NAMES, required=_GET_COLLECTION_FORM_HISTORY_REQUIRED)
@@ -1340,6 +1350,8 @@ class ShippingV2Client:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a value outside a limit the model declares (a
+                RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("submit_ndr_feedback", params, allowed=_SUBMIT_NDR_FEEDBACK_NAMES, required=_SUBMIT_NDR_FEEDBACK_REQUIRED)
@@ -1376,6 +1388,8 @@ class ShippingV2Client:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a value outside a limit the model declares (a
+                RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("create_claim", params, allowed=_CREATE_CLAIM_NAMES, required=_CREATE_CLAIM_REQUIRED)

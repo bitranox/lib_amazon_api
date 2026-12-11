@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
 
-from lib_amazon_api.apis._runtime import RequestBuilder, check_params, decode_model
+from lib_amazon_api.apis._runtime import Limits, RequestBuilder, check_params, decode_model
 from lib_amazon_api.application.operations import OperationSpec
 from lib_amazon_api.domain.rate_limit import RateLimitSpec, RateSource
 
@@ -68,6 +68,7 @@ _GET_SUBSCRIPTIONS = OperationSpec(
 )
 _GET_SUBSCRIPTIONS_NAMES: frozenset[str] = frozenset(["next_token", "notification_types", "page_size", "payload_version"])
 _GET_SUBSCRIPTIONS_REQUIRED: frozenset[str] = frozenset(["notification_types"])
+_GET_SUBSCRIPTIONS_LIMITS: dict[str, Limits] = {"notificationTypes": Limits(min_items=1, max_items=1), "pageSize": Limits(minimum=30, maximum=100)}
 
 _GET_SUBSCRIPTION = OperationSpec(
     api="notifications_v1",
@@ -362,14 +363,14 @@ class NotificationsClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a comma-separated list value that holds a
-                comma.
+                comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_subscriptions", params, allowed=_GET_SUBSCRIPTIONS_NAMES, required=_GET_SUBSCRIPTIONS_REQUIRED)
         builder = RequestBuilder(_GET_SUBSCRIPTIONS)
-        builder.query_csv("notificationTypes", params["notification_types"])
+        builder.query_csv("notificationTypes", params["notification_types"], limits=_GET_SUBSCRIPTIONS_LIMITS["notificationTypes"])
         builder.query("payloadVersion", params.get("payload_version"))
-        builder.query("pageSize", params.get("page_size"))
+        builder.query("pageSize", params.get("page_size"), limits=_GET_SUBSCRIPTIONS_LIMITS["pageSize"])
         builder.query("nextToken", params.get("next_token"))
         response = self._transport.call(builder.build())
         return decode_model(GetSubscriptionsResponse, response, operation="getSubscriptions")
@@ -388,7 +389,7 @@ class NotificationsClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a comma-separated list value that holds a
-                comma.
+                comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
@@ -472,7 +473,8 @@ class NotificationsClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("create_subscription", params, allowed=_CREATE_SUBSCRIPTION_NAMES, required=_CREATE_SUBSCRIPTION_REQUIRED)
@@ -662,6 +664,8 @@ class NotificationsClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a value outside a limit the model declares (a
+                RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("create_destination", params, allowed=_CREATE_DESTINATION_NAMES, required=_CREATE_DESTINATION_REQUIRED)

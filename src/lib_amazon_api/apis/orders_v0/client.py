@@ -16,7 +16,7 @@ from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
 
-from lib_amazon_api.apis._runtime import RequestBuilder, check_params, decode_model, pager_warned, warn_deprecated
+from lib_amazon_api.apis._runtime import Limits, RequestBuilder, check_params, decode_model, pager_warned, warn_deprecated
 from lib_amazon_api.application.operations import OperationSpec
 from lib_amazon_api.domain.rate_limit import RateLimitSpec, RateSource
 
@@ -93,6 +93,7 @@ _GET_ORDERS_NAMES: frozenset[str] = frozenset(
     ]
 )
 _GET_ORDERS_REQUIRED: frozenset[str] = frozenset(["marketplace_ids"])
+_GET_ORDERS_LIMITS: dict[str, Limits] = {"MarketplaceIds": Limits(max_items=50), "AmazonOrderIds": Limits(max_items=50)}
 
 _GET_ORDER = OperationSpec(
     api="orders_v0",
@@ -567,13 +568,13 @@ class OrdersV0Client:
         Raises:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a comma-separated list value that holds a
-                comma.
+                comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         warn_deprecated("getOrders")
         check_params("get_orders", params, allowed=_GET_ORDERS_NAMES, required=_GET_ORDERS_REQUIRED)
         builder = RequestBuilder(_GET_ORDERS)
-        builder.query_csv("MarketplaceIds", params["marketplace_ids"])
+        builder.query_csv("MarketplaceIds", params["marketplace_ids"], limits=_GET_ORDERS_LIMITS["MarketplaceIds"])
         builder.query("CreatedAfter", params.get("created_after"))
         builder.query("CreatedBefore", params.get("created_before"))
         builder.query("LastUpdatedAfter", params.get("last_updated_after"))
@@ -587,7 +588,7 @@ class OrdersV0Client:
         builder.query_csv("EasyShipShipmentStatuses", params.get("easy_ship_shipment_statuses"))
         builder.query_csv("ElectronicInvoiceStatuses", params.get("electronic_invoice_statuses"))
         builder.query("NextToken", params.get("next_token"))
-        builder.query_csv("AmazonOrderIds", params.get("amazon_order_ids"))
+        builder.query_csv("AmazonOrderIds", params.get("amazon_order_ids"), limits=_GET_ORDERS_LIMITS["AmazonOrderIds"])
         builder.query("ActualFulfillmentSupplySourceId", params.get("actual_fulfillment_supply_source_id"))
         builder.query("IsISPU", params.get("is_ispu"))
         builder.query("StoreChainStoreId", params.get("store_chain_store_id"))
@@ -612,7 +613,7 @@ class OrdersV0Client:
         Raises:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a comma-separated list value that holds a
-                comma.
+                comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         warn_deprecated("getOrders")
@@ -980,7 +981,8 @@ class OrdersV0Client:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("update_verification_status", params, allowed=_UPDATE_VERIFICATION_STATUS_NAMES, required=_UPDATE_VERIFICATION_STATUS_REQUIRED)

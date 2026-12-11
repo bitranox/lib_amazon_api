@@ -12,6 +12,7 @@ from pydantic import Field as _Field
 from pydantic import JsonValue as _JsonValue
 
 from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime
+from lib_amazon_api.apis._runtime import Limits as _Limits
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import RequestModel as _RequestModel
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
@@ -1353,6 +1354,7 @@ class Currency(_ResponseModel):
     """The monetary value in the currency indicated, in ISO 4217 standard format."""
 
     required_in_requests__ = frozenset({"unit", "value"})
+    limits_in_requests__ = _MappingProxyType({"unit": _Limits(min_length=3, max_length=3)})
 
     value: float | None = None
     """The monetary value.
@@ -1417,6 +1419,8 @@ class TrackingDetailCodes(_ResponseModel):
 class ShipperInstruction(_RequestModel):
     """The shipper instruction."""
 
+    limits_in_requests__ = _MappingProxyType({"delivery_notes": _Limits(max_length=256)})
+
     delivery_notes: str | None = _Field(default=None, validation_alias="deliveryNotes", serialization_alias="deliveryNotes")
     """The delivery notes for the shipment
 
@@ -1438,6 +1442,16 @@ class Address(_ResponseModel):
     """The address."""
 
     required_in_requests__ = frozenset({"address_line1", "city", "country_code", "name", "postal_code", "state_or_region"})
+    limits_in_requests__ = _MappingProxyType(
+        {
+            "name": _Limits(min_length=1, max_length=50),
+            "address_line1": _Limits(min_length=1, max_length=60),
+            "address_line2": _Limits(min_length=1, max_length=60),
+            "address_line3": _Limits(min_length=1, max_length=60),
+            "email": _Limits(max_length=64),
+            "phone_number": _Limits(min_length=1, max_length=20),
+        }
+    )
 
     name: str | None = None
     """The name of the person, business or institution at the address.
@@ -1689,6 +1703,10 @@ class SupportedDocumentSpecification(_ResponseModel):
 
 class DangerousGoodsDetails(_RequestModel):
     """Details related to any dangerous goods/items that are being shipped."""
+
+    limits_in_requests__ = _MappingProxyType(
+        {"united_nations_regulatory_id": _Limits(pattern="^(UN|ID|NA)[0-9]{4}$"), "transportation_regulatory_class": _Limits(pattern="^[1-9](\\.[1-9])?$")}
+    )
 
     united_nations_regulatory_id: str | None = _Field(
         default=None, validation_alias="unitedNationsRegulatoryId", serialization_alias="unitedNationsRegulatoryId"
@@ -2032,7 +2050,10 @@ class ExcludedBenefit(_ResponseModel):
     """
 
     reason_codes: list[str] | None = _Field(default=None, validation_alias="reasonCodes", serialization_alias="reasonCodes")
-    """List of reasons (eg. LATE_DELIVERY_RISK, etc.) indicating why a benefit is excluded for a shipping offer."""
+    """List of reasons (eg. LATE_DELIVERY_RISK, etc.) indicating why a benefit is excluded for a shipping offer.
+
+    Limits in the model: at least 1 item.
+    """
 
 
 class Benefits(_ResponseModel):
@@ -2295,11 +2316,16 @@ class NdrRequestData(_RequestModel):
     Otherwise, if the NDR Action is REATTEMPT, additionalAddressNotes is a required field.
     """
 
+    limits_in_requests__ = _MappingProxyType({"additional_address_notes": _Limits(max_length=256)})
+
     reschedule_date: _dt.datetime | None = _Field(default=None, validation_alias="rescheduleDate", serialization_alias="rescheduleDate")
     """The date on which the Seller wants to reschedule shipment delivery, in ISO-8601 date/time format"""
 
     additional_address_notes: str | None = _Field(default=None, validation_alias="additionalAddressNotes", serialization_alias="additionalAddressNotes")
-    """Address notes to re-attempt delivery with."""
+    """Address notes to re-attempt delivery with.
+
+    Limits in the model: at most 256 characters.
+    """
 
 
 class GetRatesResult(_ResponseModel):

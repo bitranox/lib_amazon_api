@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
 
-from lib_amazon_api.apis._runtime import RequestBuilder, check_params, decode_model
+from lib_amazon_api.apis._runtime import Limits, RequestBuilder, check_params, decode_model
 from lib_amazon_api.application.operations import OperationSpec
 from lib_amazon_api.domain.rate_limit import RateLimitSpec, RateSource
 
@@ -54,6 +54,7 @@ _GET_SHIPMENT_TRACKING_NAMES: frozenset[str] = frozenset(
     ]
 )
 _GET_SHIPMENT_TRACKING_REQUIRED: frozenset[str] = frozenset([])
+_GET_SHIPMENT_TRACKING_LIMITS: dict[str, Limits] = {"aftn": Limits(pattern="^AFTN\\d+$")}
 
 
 class GetShipmentTrackingParams(TypedDict):
@@ -128,13 +129,15 @@ class TrackingClient:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a value outside a limit the model declares (a
+                RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_shipment_tracking", params, allowed=_GET_SHIPMENT_TRACKING_NAMES, required=_GET_SHIPMENT_TRACKING_REQUIRED)
         builder = RequestBuilder(_GET_SHIPMENT_TRACKING)
         builder.query("id", params.get("id_"))
         builder.query("acsin", params.get("acsin"))
-        builder.query("aftn", params.get("aftn"))
+        builder.query("aftn", params.get("aftn"), limits=_GET_SHIPMENT_TRACKING_LIMITS["aftn"])
         builder.query("containerNumber", params.get("container_number"))
         builder.query("houseBillOfLadingNumber", params.get("house_bill_of_lading_number"))
         builder.query("proNumber", params.get("pro_number"))

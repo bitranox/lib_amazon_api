@@ -14,7 +14,7 @@ import pytest
 from generate import GENERATED_FILES, main
 from generate.driver import ProjectRuff
 
-from lib_amazon_api.apis._runtime import ResponseModel
+from lib_amazon_api.apis._runtime import Limits, RequestModel, ResponseModel
 from lib_amazon_api.apis.data_kiosk_2023_11_15.models import CreateQuerySpecification
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -73,6 +73,24 @@ def test_every_enum_field_table_maps_fields_of_its_model_to_enum_classes_and_is_
 
     assert checked > 0
     assert open_models > 0
+
+
+@pytest.mark.os_agnostic
+def test_every_limits_table_maps_fields_of_its_model_to_checked_limits_and_is_no_field_itself() -> None:
+    counts = {"request-only": 0, "shared": 0}
+    for package in sorted(_client_classes()):
+        models = importlib.import_module(f"lib_amazon_api.apis.{package}.models")
+        for value in vars(models).values():
+            if not (isinstance(value, type) and issubclass(value, (RequestModel, ResponseModel)) and value not in (RequestModel, ResponseModel)):
+                continue
+            table = value.limits_in_requests__
+            assert "limits_in_requests__" not in value.model_fields, value.__name__
+            assert set(table) <= set(value.model_fields), value.__name__
+            assert all(isinstance(limits, Limits) and limits != Limits() for limits in table.values()), value.__name__
+            counts["request-only" if issubclass(value, RequestModel) else "shared"] += bool(table)
+
+    assert counts["request-only"] > 0
+    assert counts["shared"] > 0
 
 
 _SOURCE_LINE = "# Read from spec/models/"

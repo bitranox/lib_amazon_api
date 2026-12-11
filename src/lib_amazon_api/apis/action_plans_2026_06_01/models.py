@@ -192,6 +192,8 @@ class ActionItemType(_ResponseModel):
     classifications: list[_OpenEnum[ActionItemTypeClassification]] | None = None
     """One or more classifications for this action item.
 
+    Limits in the model: at least 1 item.
+
     Required in the model; None when an answer leaves it out.
     """
 
@@ -413,7 +415,10 @@ class PlanStep(_ResponseModel):
     """Step identifiers (UUIDs) that must complete before this step runs."""
 
     status: list[_OpenEnum[StepStatus]] | None = None
-    """The current state of the step. A step can take up to 7 days to complete."""
+    """The current state of the step. A step can take up to 7 days to complete.
+
+    Limits in the model: at least 1 item.
+    """
 
     last_updated_date: _AmazonDatetime | None = _Field(default=None, validation_alias="lastUpdatedDate", serialization_alias="lastUpdatedDate")
     """When the step was last updated, in ISO 8601 format."""
@@ -451,6 +456,8 @@ class ActionPlan(_ResponseModel):
 
     status: list[_OpenEnum[PlanStatus]] | None = None
     """Current lifecycle state of the plan.
+
+    Limits in the model: at least 1 item.
 
     Required in the model; None when an answer leaves it out.
     """

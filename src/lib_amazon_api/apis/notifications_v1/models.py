@@ -10,6 +10,7 @@ from typing import TypeAlias as _TypeAlias
 from pydantic import Field as _Field
 from pydantic import JsonValue as _JsonValue
 
+from lib_amazon_api.apis._runtime import Limits as _Limits
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import RequestModel as _RequestModel
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
@@ -192,6 +193,8 @@ class ProcessingDirective(_ResponseModel):
     notifications (for example, you can set a limit of one notification every five minutes for high frequency notifications). You can also use
     `filterExpression` to filter events based on notification payload. The specific features available can vary by the `notificationType`.
     """
+
+    limits_in_requests__ = _MappingProxyType({"filter_expression": _Limits(min_length=1, max_length=256)})
 
     event_filter: EventFilter | None = _Field(default=None, validation_alias="eventFilter", serialization_alias="eventFilter")
     """A `notificationType` filter. Note: eventFilter and filterExpression are mutually exclusive, meaning if eventFilter is provided, filterExpression
@@ -414,6 +417,7 @@ class SqsResource(_ResponseModel):
     """The information required to create an Amazon Simple Queue Service (Amazon SQS) queue destination."""
 
     required_in_requests__ = frozenset({"arn"})
+    limits_in_requests__ = _MappingProxyType({"arn": _Limits(max_length=1000, pattern="^arn:aws:sqs:\\S+:\\S+:\\S+")})
 
     arn: str | None = None
     """The Amazon Resource Name (ARN) associated with the SQS queue.

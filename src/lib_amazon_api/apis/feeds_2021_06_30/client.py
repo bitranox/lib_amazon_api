@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
 
-from lib_amazon_api.apis._runtime import RequestBuilder, check_params, decode_model
+from lib_amazon_api.apis._runtime import Limits, RequestBuilder, check_params, decode_model
 from lib_amazon_api.application.operations import OperationSpec
 from lib_amazon_api.domain.rate_limit import RateLimitSpec, RateSource
 
@@ -53,6 +53,12 @@ _GET_FEEDS_NAMES: frozenset[str] = frozenset(
     ["created_since", "created_until", "feed_types", "marketplace_ids", "next_token", "page_size", "processing_statuses"]
 )
 _GET_FEEDS_REQUIRED: frozenset[str] = frozenset([])
+_GET_FEEDS_LIMITS: dict[str, Limits] = {
+    "feedTypes": Limits(min_items=1, max_items=10),
+    "marketplaceIds": Limits(min_items=1, max_items=10),
+    "pageSize": Limits(minimum=1, maximum=100),
+    "processingStatuses": Limits(min_items=1),
+}
 
 _CREATE_FEED = OperationSpec(
     api="feeds_2021_06_30",
@@ -255,15 +261,15 @@ class FeedsClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone; a
-                comma-separated list value that holds a comma.
+                comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_feeds", params, allowed=_GET_FEEDS_NAMES, required=_GET_FEEDS_REQUIRED)
         builder = RequestBuilder(_GET_FEEDS)
-        builder.query_csv("feedTypes", params.get("feed_types"))
-        builder.query_csv("marketplaceIds", params.get("marketplace_ids"))
-        builder.query("pageSize", params.get("page_size"))
-        builder.query_csv("processingStatuses", params.get("processing_statuses"))
+        builder.query_csv("feedTypes", params.get("feed_types"), limits=_GET_FEEDS_LIMITS["feedTypes"])
+        builder.query_csv("marketplaceIds", params.get("marketplace_ids"), limits=_GET_FEEDS_LIMITS["marketplaceIds"])
+        builder.query("pageSize", params.get("page_size"), limits=_GET_FEEDS_LIMITS["pageSize"])
+        builder.query_csv("processingStatuses", params.get("processing_statuses"), limits=_GET_FEEDS_LIMITS["processingStatuses"])
         builder.query("createdSince", params.get("created_since"))
         builder.query("createdUntil", params.get("created_until"))
         builder.query("nextToken", params.get("next_token"))
@@ -285,7 +291,7 @@ class FeedsClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone; a
-                comma-separated list value that holds a comma.
+                comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
@@ -329,6 +335,8 @@ class FeedsClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a value outside a limit the model declares (a
+                RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("create_feed", params, allowed=_CREATE_FEED_NAMES, required=_CREATE_FEED_REQUIRED)

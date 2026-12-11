@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
 
-from lib_amazon_api.apis._runtime import RequestBuilder, check_params, decode_model
+from lib_amazon_api.apis._runtime import Limits, RequestBuilder, check_params, decode_model
 from lib_amazon_api.application.operations import OperationSpec
 from lib_amazon_api.domain.rate_limit import RateLimitSpec, RateSource
 
@@ -75,6 +75,13 @@ _SEARCH_PROMOTIONS_NAMES: frozenset[str] = frozenset(
     ]
 )
 _SEARCH_PROMOTIONS_REQUIRED: frozenset[str] = frozenset(["marketplace_ids"])
+_SEARCH_PROMOTIONS_LIMITS: dict[str, Limits] = {
+    "marketplaceIds": Limits(max_items=1),
+    "locale": Limits(pattern="^[a-z]{2}_[A-Z]{2}$"),
+    "asins": Limits(max_items=10),
+    "skus": Limits(max_items=10),
+    "limit": Limits(minimum=1, maximum=100),
+}
 
 _GET_PROMOTION = OperationSpec(
     api="promotions_2025_12_01",
@@ -87,6 +94,7 @@ _GET_PROMOTION = OperationSpec(
 )
 _GET_PROMOTION_NAMES: frozenset[str] = frozenset(["included_data", "locale", "promotion_id"])
 _GET_PROMOTION_REQUIRED: frozenset[str] = frozenset(["promotion_id"])
+_GET_PROMOTION_LIMITS: dict[str, Limits] = {"locale": Limits(pattern="^[a-z]{2}_[A-Z]{2}$")}
 
 _GET_SELECTION = OperationSpec(
     api="promotions_2025_12_01",
@@ -99,6 +107,11 @@ _GET_SELECTION = OperationSpec(
 )
 _GET_SELECTION_NAMES: frozenset[str] = frozenset(["included_data", "limit", "locale", "pagination_token", "promotion_id", "revision_id", "selection_id"])
 _GET_SELECTION_REQUIRED: frozenset[str] = frozenset(["promotion_id", "revision_id", "selection_id"])
+_GET_SELECTION_LIMITS: dict[str, Limits] = {
+    "revisionId": Limits(minimum=1),
+    "locale": Limits(pattern="^[a-z]{2}_[A-Z]{2}$"),
+    "limit": Limits(minimum=1, maximum=100),
+}
 
 
 class SearchPromotionsPageParams(TypedDict):
@@ -308,16 +321,16 @@ class PromotionsClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone; a
-                comma-separated list value that holds a comma.
+                comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("search_promotions", params, allowed=_SEARCH_PROMOTIONS_NAMES, required=_SEARCH_PROMOTIONS_REQUIRED)
         builder = RequestBuilder(_SEARCH_PROMOTIONS)
-        builder.query_csv("marketplaceIds", params["marketplace_ids"])
-        builder.query("locale", params.get("locale"))
+        builder.query_csv("marketplaceIds", params["marketplace_ids"], limits=_SEARCH_PROMOTIONS_LIMITS["marketplaceIds"])
+        builder.query("locale", params.get("locale"), limits=_SEARCH_PROMOTIONS_LIMITS["locale"])
         builder.query_csv("statuses", params.get("statuses"))
-        builder.query_csv("asins", params.get("asins"))
-        builder.query_csv("skus", params.get("skus"))
+        builder.query_csv("asins", params.get("asins"), limits=_SEARCH_PROMOTIONS_LIMITS["asins"])
+        builder.query_csv("skus", params.get("skus"), limits=_SEARCH_PROMOTIONS_LIMITS["skus"])
         builder.query_csv("promotionTypes", params.get("promotion_types"))
         builder.query("startDateBefore", params.get("start_date_before"))
         builder.query("startDateAfter", params.get("start_date_after"))
@@ -327,7 +340,7 @@ class PromotionsClient:
         builder.query("updateDateBefore", params.get("update_date_before"))
         builder.query("paginationToken", params.get("pagination_token"))
         builder.query("revision", params.get("revision"))
-        builder.query("limit", params.get("limit"))
+        builder.query("limit", params.get("limit"), limits=_SEARCH_PROMOTIONS_LIMITS["limit"])
         builder.query_csv("includedData", params.get("included_data"))
         response = self._transport.call(builder.build())
         return decode_model(SearchPromotionsResponse, response, operation="searchPromotions")
@@ -346,7 +359,7 @@ class PromotionsClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone; a
-                comma-separated list value that holds a comma.
+                comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
@@ -388,14 +401,14 @@ class PromotionsClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
-                comma-separated list value that holds a comma.
+                comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_promotion", params, allowed=_GET_PROMOTION_NAMES, required=_GET_PROMOTION_REQUIRED)
         builder = RequestBuilder(_GET_PROMOTION)
         builder.path("promotionId", params["promotion_id"])
         builder.query_csv("includedData", params.get("included_data"))
-        builder.query("locale", params.get("locale"))
+        builder.query("locale", params.get("locale"), limits=_GET_PROMOTION_LIMITS["locale"])
         response = self._transport.call(builder.build())
         return decode_model(GetPromotionResponse, response, operation="getPromotion")
 
@@ -440,17 +453,17 @@ class PromotionsClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
-                comma-separated list value that holds a comma.
+                comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_selection", params, allowed=_GET_SELECTION_NAMES, required=_GET_SELECTION_REQUIRED)
         builder = RequestBuilder(_GET_SELECTION)
         builder.path("promotionId", params["promotion_id"])
         builder.path("selectionId", params["selection_id"])
-        builder.query("revisionId", params["revision_id"])
-        builder.query("locale", params.get("locale"))
+        builder.query("revisionId", params["revision_id"], limits=_GET_SELECTION_LIMITS["revisionId"])
+        builder.query("locale", params.get("locale"), limits=_GET_SELECTION_LIMITS["locale"])
         builder.query("paginationToken", params.get("pagination_token"))
-        builder.query("limit", params.get("limit"))
+        builder.query("limit", params.get("limit"), limits=_GET_SELECTION_LIMITS["limit"])
         builder.query_csv("includedData", params.get("included_data"))
         response = self._transport.call(builder.build())
         return decode_model(GetSelectionResponse, response, operation="getSelection")
@@ -469,7 +482,7 @@ class PromotionsClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
-                comma-separated list value that holds a comma.
+                comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None

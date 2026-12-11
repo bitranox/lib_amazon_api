@@ -11,6 +11,7 @@ from typing import TypeAlias as _TypeAlias
 from pydantic import Field as _Field
 
 from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime
+from lib_amazon_api.apis._runtime import Limits as _Limits
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import RequestModel as _RequestModel
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
@@ -170,13 +171,22 @@ class Location(_ResponseModel):
     """The state or region where the person, business or institution is located."""
 
     city: str | None = None
-    """The city where the person, business or institution is located."""
+    """The city where the person, business or institution is located.
+
+    Limits in the model: at least 1 character; at most 50 characters.
+    """
 
     country_code: str | None = _Field(default=None, validation_alias="countryCode", serialization_alias="countryCode")
-    """The two digit country code. In ISO 3166-1 alpha-2 format."""
+    """The two digit country code. In ISO 3166-1 alpha-2 format.
+
+    Limits in the model: exactly 2 characters.
+    """
 
     postal_code: str | None = _Field(default=None, validation_alias="postalCode", serialization_alias="postalCode")
-    """The postal code of that address. It contains a series of letters or digits or both, sometimes including spaces or punctuation."""
+    """The postal code of that address. It contains a series of letters or digits or both, sometimes including spaces or punctuation.
+
+    Limits in the model: at least 1 character; at most 20 characters.
+    """
 
 
 class Event(_ResponseModel):
@@ -186,6 +196,8 @@ class Event(_ResponseModel):
 
     event_code: str | None = _Field(default=None, validation_alias="eventCode", serialization_alias="eventCode")
     """The event code of a shipment, such as Departed, Received, and ReadyForReceive.
+
+    Limits in the model: at least 1 character; at most 60 characters.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -214,6 +226,20 @@ class Address(_ResponseModel):
     """The address."""
 
     required_in_requests__ = frozenset({"address_line1", "city", "country_code", "name", "postal_code", "state_or_region"})
+    limits_in_requests__ = _MappingProxyType(
+        {
+            "name": _Limits(min_length=1, max_length=50),
+            "address_line1": _Limits(min_length=1, max_length=60),
+            "address_line2": _Limits(min_length=1, max_length=60),
+            "address_line3": _Limits(min_length=1, max_length=60),
+            "city": _Limits(min_length=1, max_length=50),
+            "country_code": _Limits(min_length=2, max_length=2),
+            "postal_code": _Limits(min_length=1, max_length=20),
+            "email": _Limits(max_length=64),
+            "copy_emails": _Limits(max_items=2, items=_Limits(max_length=64)),
+            "phone_number": _Limits(min_length=1, max_length=20),
+        }
+    )
 
     name: str | None = None
     """The name of the person, business or institution at that address.
@@ -252,17 +278,23 @@ class Address(_ResponseModel):
     city: str | None = None
     """The city where the person, business or institution is located.
 
+    Limits in the model: at least 1 character; at most 50 characters.
+
     Required in the model; None when an answer leaves it out.
     """
 
     country_code: str | None = _Field(default=None, validation_alias="countryCode", serialization_alias="countryCode")
     """The two digit country code. In ISO 3166-1 alpha-2 format.
 
+    Limits in the model: exactly 2 characters.
+
     Required in the model; None when an answer leaves it out.
     """
 
     postal_code: str | None = _Field(default=None, validation_alias="postalCode", serialization_alias="postalCode")
     """The postal code of that address. It contains a series of letters or digits or both, sometimes including spaces or punctuation.
+
+    Limits in the model: at least 1 character; at most 20 characters.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -310,6 +342,7 @@ class Currency(_ResponseModel):
     """The total value of all items in the container."""
 
     required_in_requests__ = frozenset({"unit", "value"})
+    limits_in_requests__ = _MappingProxyType({"unit": _Limits(min_length=3, max_length=3)})
 
     value: float | None = None
     """The amount of currency.
@@ -422,7 +455,10 @@ class Party(_ResponseModel):
     """The account related with the shipment."""
 
     account_id: str | None = _Field(default=None, validation_alias="accountId", serialization_alias="accountId")
-    """This is the Amazon Shipping account id generated during the Amazon Shipping onboarding process."""
+    """This is the Amazon Shipping account id generated during the Amazon Shipping onboarding process.
+
+    Limits in the model: at most 10 characters.
+    """
 
 
 class Dimensions(_ResponseModel):
@@ -460,6 +496,7 @@ class ContainerItem(_ResponseModel):
     """Item in the container."""
 
     required_in_requests__ = frozenset({"quantity", "title", "unit_price", "unit_weight"})
+    limits_in_requests__ = _MappingProxyType({"title": _Limits(max_length=30)})
 
     quantity: float | None = None
     """The quantity of the items of this type in the container.
@@ -493,12 +530,15 @@ class Container(_ResponseModel):
 
     required_in_requests__ = frozenset({"container_reference_id", "dimensions", "items", "value", "weight"})
     enums_in_requests__ = _MappingProxyType({"container_type": ContainerContainerType})
+    limits_in_requests__ = _MappingProxyType({"container_reference_id": _Limits(max_length=40)})
 
     container_type: _OpenEnum[ContainerContainerType] | None = _Field(default=None, validation_alias="containerType", serialization_alias="containerType")
     """The type of physical container being used. (always 'PACKAGE')"""
 
     container_reference_id: str | None = _Field(default=None, validation_alias="containerReferenceId", serialization_alias="containerReferenceId")
     """An identifier for the container. This must be unique within all the containers in the same shipment.
+
+    Limits in the model: at most 40 characters.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -573,7 +613,10 @@ class LabelResult(_ResponseModel):
     """Label details including label stream, format, size."""
 
     container_reference_id: str | None = _Field(default=None, validation_alias="containerReferenceId", serialization_alias="containerReferenceId")
-    """An identifier for the container. This must be unique within all the containers in the same shipment."""
+    """An identifier for the container. This must be unique within all the containers in the same shipment.
+
+    Limits in the model: at most 40 characters.
+    """
 
     tracking_id: str | None = _Field(default=None, validation_alias="trackingId", serialization_alias="trackingId")
     """The tracking identifier assigned to the container."""
@@ -585,8 +628,13 @@ class LabelResult(_ResponseModel):
 class CreateShipmentRequest(_RequestModel):
     """The request schema for the createShipment operation."""
 
+    limits_in_requests__ = _MappingProxyType({"client_reference_id": _Limits(max_length=40)})
+
     client_reference_id: str = _Field(validation_alias="clientReferenceId", serialization_alias="clientReferenceId")
-    """Client reference id."""
+    """Client reference id.
+
+    Limits in the model: at most 40 characters.
+    """
 
     ship_to: Address = _Field(validation_alias="shipTo", serialization_alias="shipTo")
     """The address."""
@@ -637,8 +685,13 @@ class GetRatesRequest(_RequestModel):
 class PurchaseShipmentRequest(_RequestModel):
     """The payload schema for the purchaseShipment operation."""
 
+    limits_in_requests__ = _MappingProxyType({"client_reference_id": _Limits(max_length=40)})
+
     client_reference_id: str = _Field(validation_alias="clientReferenceId", serialization_alias="clientReferenceId")
-    """Client reference id."""
+    """Client reference id.
+
+    Limits in the model: at most 40 characters.
+    """
 
     ship_to: Address = _Field(validation_alias="shipTo", serialization_alias="shipTo")
     """The address."""
@@ -691,6 +744,8 @@ class Shipment(_ResponseModel):
     client_reference_id: str | None = _Field(default=None, validation_alias="clientReferenceId", serialization_alias="clientReferenceId")
     """Client reference id.
 
+    Limits in the model: at most 40 characters.
+
     Required in the model; None when an answer leaves it out.
     """
 
@@ -731,7 +786,10 @@ class PurchaseLabelsResult(_ResponseModel):
     """
 
     client_reference_id: str | None = _Field(default=None, validation_alias="clientReferenceId", serialization_alias="clientReferenceId")
-    """Client reference id."""
+    """Client reference id.
+
+    Limits in the model: at most 40 characters.
+    """
 
     accepted_rate: AcceptedRate | None = _Field(default=None, validation_alias="acceptedRate", serialization_alias="acceptedRate")
     """The specific rate purchased for the shipment, or null if unpurchased.
@@ -771,6 +829,8 @@ class Account(_ResponseModel):
 
     account_id: str | None = _Field(default=None, validation_alias="accountId", serialization_alias="accountId")
     """This is the Amazon Shipping account id generated during the Amazon Shipping onboarding process.
+
+    Limits in the model: at most 10 characters.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -819,6 +879,8 @@ class TrackingInformation(_ResponseModel):
 
     tracking_id: str | None = _Field(default=None, validation_alias="trackingId", serialization_alias="trackingId")
     """The tracking id generated to each shipment. It contains a series of letters or digits or both.
+
+    Limits in the model: at least 1 character; at most 60 characters.
 
     Required in the model; None when an answer leaves it out.
     """

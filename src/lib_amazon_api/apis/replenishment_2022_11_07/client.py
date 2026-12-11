@@ -141,6 +141,8 @@ class ReplenishmentClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a value outside a limit the model declares (a
+                RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_selling_partner_metrics", params, allowed=_GET_SELLING_PARTNER_METRICS_NAMES, required=_GET_SELLING_PARTNER_METRICS_REQUIRED)
@@ -177,6 +179,8 @@ class ReplenishmentClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a value outside a limit the model declares (a
+                RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("list_offer_metrics", params, allowed=_LIST_OFFER_METRICS_NAMES, required=_LIST_OFFER_METRICS_REQUIRED)
@@ -213,6 +217,8 @@ class ReplenishmentClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a value outside a limit the model declares (a
+                RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("list_offers", params, allowed=_LIST_OFFERS_NAMES, required=_LIST_OFFERS_REQUIRED)

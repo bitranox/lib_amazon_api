@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
 
-from lib_amazon_api.apis._runtime import RequestBuilder, check_params, decode_model
+from lib_amazon_api.apis._runtime import Limits, RequestBuilder, check_params, decode_model
 from lib_amazon_api.application.operations import OperationSpec
 from lib_amazon_api.domain.rate_limit import RateLimitSpec, RateSource
 
@@ -73,6 +73,7 @@ _GET_SHIPPING_LABELS = OperationSpec(
 )
 _GET_SHIPPING_LABELS_NAMES: frozenset[str] = frozenset(["created_after", "created_before", "limit", "next_token", "ship_from_party_id", "sort_order"])
 _GET_SHIPPING_LABELS_REQUIRED: frozenset[str] = frozenset(["created_after", "created_before"])
+_GET_SHIPPING_LABELS_LIMITS: dict[str, Limits] = {"limit": Limits(minimum=1, maximum=100)}
 
 _SUBMIT_SHIPPING_LABEL_REQUEST = OperationSpec(
     api="vendor_direct_fulfillment_shipping_v1",
@@ -97,6 +98,7 @@ _GET_SHIPPING_LABEL = OperationSpec(
 )
 _GET_SHIPPING_LABEL_NAMES: frozenset[str] = frozenset(["purchase_order_number"])
 _GET_SHIPPING_LABEL_REQUIRED: frozenset[str] = frozenset(["purchase_order_number"])
+_GET_SHIPPING_LABEL_LIMITS: dict[str, Limits] = {"purchaseOrderNumber": Limits(pattern="^[a-zA-Z0-9]+$")}
 
 _SUBMIT_SHIPMENT_CONFIRMATIONS = OperationSpec(
     api="vendor_direct_fulfillment_shipping_v1",
@@ -133,6 +135,7 @@ _GET_CUSTOMER_INVOICES = OperationSpec(
 )
 _GET_CUSTOMER_INVOICES_NAMES: frozenset[str] = frozenset(["created_after", "created_before", "limit", "next_token", "ship_from_party_id", "sort_order"])
 _GET_CUSTOMER_INVOICES_REQUIRED: frozenset[str] = frozenset(["created_after", "created_before"])
+_GET_CUSTOMER_INVOICES_LIMITS: dict[str, Limits] = {"limit": Limits(minimum=1, maximum=100)}
 
 _GET_CUSTOMER_INVOICE = OperationSpec(
     api="vendor_direct_fulfillment_shipping_v1",
@@ -145,6 +148,7 @@ _GET_CUSTOMER_INVOICE = OperationSpec(
 )
 _GET_CUSTOMER_INVOICE_NAMES: frozenset[str] = frozenset(["purchase_order_number"])
 _GET_CUSTOMER_INVOICE_REQUIRED: frozenset[str] = frozenset(["purchase_order_number"])
+_GET_CUSTOMER_INVOICE_LIMITS: dict[str, Limits] = {"purchaseOrderNumber": Limits(pattern="^[a-zA-Z0-9]+$")}
 
 _GET_PACKING_SLIPS = OperationSpec(
     api="vendor_direct_fulfillment_shipping_v1",
@@ -157,6 +161,7 @@ _GET_PACKING_SLIPS = OperationSpec(
 )
 _GET_PACKING_SLIPS_NAMES: frozenset[str] = frozenset(["created_after", "created_before", "limit", "next_token", "ship_from_party_id", "sort_order"])
 _GET_PACKING_SLIPS_REQUIRED: frozenset[str] = frozenset(["created_after", "created_before"])
+_GET_PACKING_SLIPS_LIMITS: dict[str, Limits] = {"limit": Limits(minimum=1, maximum=100)}
 
 _GET_PACKING_SLIP = OperationSpec(
     api="vendor_direct_fulfillment_shipping_v1",
@@ -169,6 +174,7 @@ _GET_PACKING_SLIP = OperationSpec(
 )
 _GET_PACKING_SLIP_NAMES: frozenset[str] = frozenset(["purchase_order_number"])
 _GET_PACKING_SLIP_REQUIRED: frozenset[str] = frozenset(["purchase_order_number"])
+_GET_PACKING_SLIP_LIMITS: dict[str, Limits] = {"purchaseOrderNumber": Limits(pattern="^[a-zA-Z0-9]+$")}
 
 
 class GetShippingLabelsPageParams(TypedDict):
@@ -359,7 +365,8 @@ class VendorDirectFulfillmentShippingV1Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone; a value outside
+                a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_shipping_labels", params, allowed=_GET_SHIPPING_LABELS_NAMES, required=_GET_SHIPPING_LABELS_REQUIRED)
@@ -367,7 +374,7 @@ class VendorDirectFulfillmentShippingV1Client:
         builder.query("createdAfter", params["created_after"])
         builder.query("createdBefore", params["created_before"])
         builder.query("shipFromPartyId", params.get("ship_from_party_id"))
-        builder.query("limit", params.get("limit"))
+        builder.query("limit", params.get("limit"), limits=_GET_SHIPPING_LABELS_LIMITS["limit"])
         builder.query("sortOrder", params.get("sort_order"))
         builder.query("nextToken", params.get("next_token"))
         response = self._transport.call(builder.build())
@@ -386,7 +393,8 @@ class VendorDirectFulfillmentShippingV1Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone; a value outside
+                a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
@@ -425,6 +433,8 @@ class VendorDirectFulfillmentShippingV1Client:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a value outside a limit the model declares (a
+                RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("submit_shipping_label_request", params, allowed=_SUBMIT_SHIPPING_LABEL_REQUEST_NAMES, required=_SUBMIT_SHIPPING_LABEL_REQUEST_REQUIRED)
@@ -460,12 +470,13 @@ class VendorDirectFulfillmentShippingV1Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_shipping_label", params, allowed=_GET_SHIPPING_LABEL_NAMES, required=_GET_SHIPPING_LABEL_REQUIRED)
         builder = RequestBuilder(_GET_SHIPPING_LABEL)
-        builder.path("purchaseOrderNumber", params["purchase_order_number"])
+        builder.path("purchaseOrderNumber", params["purchase_order_number"], limits=_GET_SHIPPING_LABEL_LIMITS["purchaseOrderNumber"])
         response = self._transport.call(builder.build())
         return decode_model(GetShippingLabelResponse, response, operation="getShippingLabel")
 
@@ -496,6 +507,8 @@ class VendorDirectFulfillmentShippingV1Client:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a value outside a limit the model declares (a
+                RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("submit_shipment_confirmations", params, allowed=_SUBMIT_SHIPMENT_CONFIRMATIONS_NAMES, required=_SUBMIT_SHIPMENT_CONFIRMATIONS_REQUIRED)
@@ -532,6 +545,8 @@ class VendorDirectFulfillmentShippingV1Client:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a value outside a limit the model declares (a
+                RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("submit_shipment_status_updates", params, allowed=_SUBMIT_SHIPMENT_STATUS_UPDATES_NAMES, required=_SUBMIT_SHIPMENT_STATUS_UPDATES_REQUIRED)
@@ -576,7 +591,8 @@ class VendorDirectFulfillmentShippingV1Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone; a value outside
+                a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_customer_invoices", params, allowed=_GET_CUSTOMER_INVOICES_NAMES, required=_GET_CUSTOMER_INVOICES_REQUIRED)
@@ -584,7 +600,7 @@ class VendorDirectFulfillmentShippingV1Client:
         builder.query("createdAfter", params["created_after"])
         builder.query("createdBefore", params["created_before"])
         builder.query("shipFromPartyId", params.get("ship_from_party_id"))
-        builder.query("limit", params.get("limit"))
+        builder.query("limit", params.get("limit"), limits=_GET_CUSTOMER_INVOICES_LIMITS["limit"])
         builder.query("sortOrder", params.get("sort_order"))
         builder.query("nextToken", params.get("next_token"))
         response = self._transport.call(builder.build())
@@ -603,7 +619,8 @@ class VendorDirectFulfillmentShippingV1Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone; a value outside
+                a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
@@ -642,12 +659,13 @@ class VendorDirectFulfillmentShippingV1Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_customer_invoice", params, allowed=_GET_CUSTOMER_INVOICE_NAMES, required=_GET_CUSTOMER_INVOICE_REQUIRED)
         builder = RequestBuilder(_GET_CUSTOMER_INVOICE)
-        builder.path("purchaseOrderNumber", params["purchase_order_number"])
+        builder.path("purchaseOrderNumber", params["purchase_order_number"], limits=_GET_CUSTOMER_INVOICE_LIMITS["purchaseOrderNumber"])
         response = self._transport.call(builder.build())
         return decode_model(GetCustomerInvoiceResponse, response, operation="getCustomerInvoice")
 
@@ -686,7 +704,8 @@ class VendorDirectFulfillmentShippingV1Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone; a value outside
+                a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_packing_slips", params, allowed=_GET_PACKING_SLIPS_NAMES, required=_GET_PACKING_SLIPS_REQUIRED)
@@ -694,7 +713,7 @@ class VendorDirectFulfillmentShippingV1Client:
         builder.query("createdAfter", params["created_after"])
         builder.query("createdBefore", params["created_before"])
         builder.query("shipFromPartyId", params.get("ship_from_party_id"))
-        builder.query("limit", params.get("limit"))
+        builder.query("limit", params.get("limit"), limits=_GET_PACKING_SLIPS_LIMITS["limit"])
         builder.query("sortOrder", params.get("sort_order"))
         builder.query("nextToken", params.get("next_token"))
         response = self._transport.call(builder.build())
@@ -713,7 +732,8 @@ class VendorDirectFulfillmentShippingV1Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone; a value outside
+                a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
@@ -752,12 +772,13 @@ class VendorDirectFulfillmentShippingV1Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_packing_slip", params, allowed=_GET_PACKING_SLIP_NAMES, required=_GET_PACKING_SLIP_REQUIRED)
         builder = RequestBuilder(_GET_PACKING_SLIP)
-        builder.path("purchaseOrderNumber", params["purchase_order_number"])
+        builder.path("purchaseOrderNumber", params["purchase_order_number"], limits=_GET_PACKING_SLIP_LIMITS["purchaseOrderNumber"])
         response = self._transport.call(builder.build())
         return decode_model(GetPackingSlipResponse, response, operation="getPackingSlip")
 

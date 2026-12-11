@@ -9,6 +9,7 @@ from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
 
+from lib_amazon_api.apis._runtime import Limits as _Limits
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import RequestModel as _RequestModel
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
@@ -255,8 +256,13 @@ class CreateSupplySourceResponse(_ResponseModel):
 class ContactDetailsPrimary(_ResponseModel):
     """The ContactDetailsPrimary object."""
 
+    limits_in_requests__ = _MappingProxyType({"email": _Limits(pattern="^([a-zA-Z0-9_\\-\\.]+)@([a-zA-Z0-9_\\-\\.]+)\\.([a-zA-Z]{2,5})$")})
+
     email: str | None = None
-    """The email address to which email messages are delivered."""
+    """The email address to which email messages are delivered.
+
+    Limits in the model: matching the pattern ``^([a-zA-Z0-9_\\-\\.]+)@([a-zA-Z0-9_\\-\\.]+)\\.([a-zA-Z]{2,5})$``.
+    """
 
     phone: str | None = None
     """The phone number of the person, business or institution."""
@@ -272,9 +278,13 @@ class ThroughputCap(_ResponseModel):
     """The throughput capacity"""
 
     enums_in_requests__ = _MappingProxyType({"time_unit": TimeUnit})
+    limits_in_requests__ = _MappingProxyType({"value": _Limits(minimum=0)})
 
     value: int | None = None
-    """An unsigned integer that can be only positive or zero."""
+    """An unsigned integer that can be only positive or zero.
+
+    Limits in the model: at least 0.
+    """
 
     time_unit: _OpenEnum[TimeUnit] | None = _Field(default=None, validation_alias="timeUnit", serialization_alias="timeUnit")
     """The time unit"""
@@ -335,9 +345,13 @@ class Duration(_ResponseModel):
     """The duration of time."""
 
     enums_in_requests__ = _MappingProxyType({"time_unit": TimeUnit})
+    limits_in_requests__ = _MappingProxyType({"value": _Limits(minimum=0)})
 
     value: int | None = None
-    """An unsigned integer that can be only positive or zero."""
+    """An unsigned integer that can be only positive or zero.
+
+    Limits in the model: at least 0.
+    """
 
     time_unit: _OpenEnum[TimeUnit] | None = _Field(default=None, validation_alias="timeUnit", serialization_alias="timeUnit")
     """The time unit"""
@@ -406,6 +420,7 @@ class ParkingConfiguration(_ResponseModel):
     """The parking configuration."""
 
     enums_in_requests__ = _MappingProxyType({"parking_cost_type": ParkingCostType, "parking_spot_identification_type": ParkingSpotIdentificationType})
+    limits_in_requests__ = _MappingProxyType({"number_of_parking_spots": _Limits(minimum=0)})
 
     parking_cost_type: _OpenEnum[ParkingCostType] | None = _Field(default=None, validation_alias="parkingCostType", serialization_alias="parkingCostType")
     """The type of cost at parking location."""
@@ -416,7 +431,10 @@ class ParkingConfiguration(_ResponseModel):
     """The type of parking spot identification used at parking location."""
 
     number_of_parking_spots: int | None = _Field(default=None, validation_alias="numberOfParkingSpots", serialization_alias="numberOfParkingSpots")
-    """The number of parking spots."""
+    """The number of parking spots.
+
+    Limits in the model: at least 0.
+    """
 
 
 class InStorePickupConfiguration(_ResponseModel):
@@ -435,6 +453,7 @@ class ParkingWithAddressConfiguration(_ResponseModel):
     """The parking configuration with the address."""
 
     enums_in_requests__ = _MappingProxyType({"parking_cost_type": ParkingCostType, "parking_spot_identification_type": ParkingSpotIdentificationType})
+    limits_in_requests__ = _MappingProxyType({"number_of_parking_spots": _Limits(minimum=0)})
 
     parking_cost_type: _OpenEnum[ParkingCostType] | None = _Field(default=None, validation_alias="parkingCostType", serialization_alias="parkingCostType")
     """The type of cost at parking location."""
@@ -445,7 +464,10 @@ class ParkingWithAddressConfiguration(_ResponseModel):
     """The type of parking spot identification used at parking location."""
 
     number_of_parking_spots: int | None = _Field(default=None, validation_alias="numberOfParkingSpots", serialization_alias="numberOfParkingSpots")
-    """The number of parking spots."""
+    """The number of parking spots.
+
+    Limits in the model: at least 0.
+    """
 
     address: Address | None = None
     """The address of the parking location."""

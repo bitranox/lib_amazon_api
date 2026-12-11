@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
 
-from lib_amazon_api.apis._runtime import RequestBuilder, check_params, decode_model
+from lib_amazon_api.apis._runtime import Limits, RequestBuilder, check_params, decode_model
 from lib_amazon_api.application.operations import OperationSpec
 from lib_amazon_api.domain.rate_limit import RateLimitSpec, RateSource
 
@@ -89,6 +89,7 @@ _GET_SHIPMENT_DETAILS_NAMES: frozenset[str] = frozenset(
     ]
 )
 _GET_SHIPMENT_DETAILS_REQUIRED: frozenset[str] = frozenset([])
+_GET_SHIPMENT_DETAILS_LIMITS: dict[str, Limits] = {"limit": Limits(minimum=1, maximum=50)}
 
 _SUBMIT_SHIPMENTS = OperationSpec(
     api="vendor_shipments_v1",
@@ -124,6 +125,7 @@ _GET_SHIPMENT_LABELS_NAMES: frozenset[str] = frozenset(
     ]
 )
 _GET_SHIPMENT_LABELS_REQUIRED: frozenset[str] = frozenset([])
+_GET_SHIPMENT_LABELS_LIMITS: dict[str, Limits] = {"limit": Limits(minimum=1, maximum=50)}
 
 
 class SubmitShipmentConfirmationsParams(TypedDict):
@@ -336,6 +338,8 @@ class VendorShipmentsClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a value outside a limit the model declares (a
+                RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("submit_shipment_confirmations", params, allowed=_SUBMIT_SHIPMENT_CONFIRMATIONS_NAMES, required=_SUBMIT_SHIPMENT_CONFIRMATIONS_REQUIRED)
@@ -412,12 +416,13 @@ class VendorShipmentsClient:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone; a value outside
+                a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_shipment_details", params, allowed=_GET_SHIPMENT_DETAILS_NAMES, required=_GET_SHIPMENT_DETAILS_REQUIRED)
         builder = RequestBuilder(_GET_SHIPMENT_DETAILS)
-        builder.query("limit", params.get("limit"))
+        builder.query("limit", params.get("limit"), limits=_GET_SHIPMENT_DETAILS_LIMITS["limit"])
         builder.query("sortOrder", params.get("sort_order"))
         builder.query("nextToken", params.get("next_token"))
         builder.query("createdAfter", params.get("created_after"))
@@ -457,7 +462,8 @@ class VendorShipmentsClient:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone; a value outside
+                a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
@@ -496,6 +502,8 @@ class VendorShipmentsClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a value outside a limit the model declares (a
+                RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("submit_shipments", params, allowed=_SUBMIT_SHIPMENTS_NAMES, required=_SUBMIT_SHIPMENTS_REQUIRED)
@@ -543,12 +551,13 @@ class VendorShipmentsClient:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone; a value outside
+                a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_shipment_labels", params, allowed=_GET_SHIPMENT_LABELS_NAMES, required=_GET_SHIPMENT_LABELS_REQUIRED)
         builder = RequestBuilder(_GET_SHIPMENT_LABELS)
-        builder.query("limit", params.get("limit"))
+        builder.query("limit", params.get("limit"), limits=_GET_SHIPMENT_LABELS_LIMITS["limit"])
         builder.query("sortOrder", params.get("sort_order"))
         builder.query("nextToken", params.get("next_token"))
         builder.query("labelCreatedAfter", params.get("label_created_after"))
@@ -572,7 +581,8 @@ class VendorShipmentsClient:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone; a value outside
+                a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None

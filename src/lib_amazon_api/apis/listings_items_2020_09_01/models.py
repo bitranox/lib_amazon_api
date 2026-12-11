@@ -9,6 +9,7 @@ from types import MappingProxyType as _MappingProxyType
 from pydantic import Field as _Field
 from pydantic import JsonValue as _JsonValue
 
+from lib_amazon_api.apis._runtime import Limits as _Limits
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import RequestModel as _RequestModel
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
@@ -143,6 +144,8 @@ class PatchOperation(_RequestModel):
 
 class ListingsItemPatchRequest(_RequestModel):
     """The request body schema for the patchListingsItem operation."""
+
+    limits_in_requests__ = _MappingProxyType({"patches": _Limits(min_items=1)})
 
     product_type: str = _Field(validation_alias="productType", serialization_alias="productType")
     """The Amazon product type of the listings item."""

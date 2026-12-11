@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
 
-from lib_amazon_api.apis._runtime import RequestBuilder, check_params, decode_model
+from lib_amazon_api.apis._runtime import Limits, RequestBuilder, check_params, decode_model
 from lib_amazon_api.application.operations import OperationSpec
 from lib_amazon_api.domain.rate_limit import RateLimitSpec, RateSource
 
@@ -50,6 +50,7 @@ _GET_ORDERS_NAMES: frozenset[str] = frozenset(
     ["created_after", "created_before", "include_details", "limit", "next_token", "ship_from_party_id", "sort_order", "status"]
 )
 _GET_ORDERS_REQUIRED: frozenset[str] = frozenset(["created_after", "created_before"])
+_GET_ORDERS_LIMITS: dict[str, Limits] = {"limit": Limits(minimum=1, maximum=100)}
 
 _GET_ORDER = OperationSpec(
     api="vendor_direct_fulfillment_orders_2021_12_28",
@@ -180,7 +181,8 @@ class VendorDirectFulfillmentOrders20211228Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone; a value outside
+                a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_orders", params, allowed=_GET_ORDERS_NAMES, required=_GET_ORDERS_REQUIRED)
@@ -189,7 +191,7 @@ class VendorDirectFulfillmentOrders20211228Client:
         builder.query("createdBefore", params["created_before"])
         builder.query("shipFromPartyId", params.get("ship_from_party_id"))
         builder.query("status", params.get("status"))
-        builder.query("limit", params.get("limit"))
+        builder.query("limit", params.get("limit"), limits=_GET_ORDERS_LIMITS["limit"])
         builder.query("sortOrder", params.get("sort_order"))
         builder.query("nextToken", params.get("next_token"))
         builder.query("includeDetails", params.get("include_details"))
@@ -209,7 +211,8 @@ class VendorDirectFulfillmentOrders20211228Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone; a value outside
+                a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None

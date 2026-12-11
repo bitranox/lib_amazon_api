@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
 
-from lib_amazon_api.apis._runtime import RequestBuilder, check_params, decode_model
+from lib_amazon_api.apis._runtime import Limits, RequestBuilder, check_params, decode_model
 from lib_amazon_api.application.operations import OperationSpec
 from lib_amazon_api.domain.rate_limit import RateLimitSpec, RateSource
 
@@ -50,6 +50,7 @@ _GET_QUERIES = OperationSpec(
 )
 _GET_QUERIES_NAMES: frozenset[str] = frozenset(["created_since", "created_until", "page_size", "pagination_token", "processing_statuses"])
 _GET_QUERIES_REQUIRED: frozenset[str] = frozenset([])
+_GET_QUERIES_LIMITS: dict[str, Limits] = {"processingStatuses": Limits(min_items=1), "pageSize": Limits(minimum=1, maximum=100)}
 
 _CREATE_QUERY = OperationSpec(
     api="data_kiosk_2023_11_15",
@@ -213,13 +214,13 @@ class DataKioskClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone; a
-                comma-separated list value that holds a comma.
+                comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_queries", params, allowed=_GET_QUERIES_NAMES, required=_GET_QUERIES_REQUIRED)
         builder = RequestBuilder(_GET_QUERIES)
-        builder.query_csv("processingStatuses", params.get("processing_statuses"))
-        builder.query("pageSize", params.get("page_size"))
+        builder.query_csv("processingStatuses", params.get("processing_statuses"), limits=_GET_QUERIES_LIMITS["processingStatuses"])
+        builder.query("pageSize", params.get("page_size"), limits=_GET_QUERIES_LIMITS["pageSize"])
         builder.query("createdSince", params.get("created_since"))
         builder.query("createdUntil", params.get("created_until"))
         builder.query("paginationToken", params.get("pagination_token"))
@@ -240,7 +241,7 @@ class DataKioskClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone; a
-                comma-separated list value that holds a comma.
+                comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None

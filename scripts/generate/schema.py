@@ -1,8 +1,14 @@
 """Swagger 2.0 schemas to the generator's type expressions, models, enums and aliases.
 
 One :class:`SchemaConverter` reads the ``definitions`` of one model file. Every schema keyword
-is either handled, deliberately ignored (the validation keywords: Amazon validates requests, and
-a response model must not refuse what Amazon sends), or refused:
+is either handled, deliberately ignored, or refused. The validation keywords (item counts,
+lengths, ranges, patterns) become :class:`~generate.ir.Limits` beside the type, never part of it:
+a response model must not refuse what Amazon sends, and the generated client checks requests
+against them before sending. :meth:`SchemaConverter.limits_of` adds the limits of a referenced
+alias and of an array's items; a keyword written on a kind of value it does not apply to is left
+out and listed in :attr:`SchemaConverter.ignored_limits`.
+
+Constructs:
 
 - ``$ref`` to ``#/definitions/...``; a definition becomes a model (it has ``properties`` or
   ``allOf``), an enum (it has ``enum``) or an alias (anything else, expanded where it is used).
@@ -18,10 +24,11 @@ a response model must not refuse what Amazon sends), or refused:
 from __future__ import annotations
 
 import itertools
+from dataclasses import replace
 
-from .ir import AliasDecl, EnumDecl, EnumMember, FieldDecl, ListOf, MapOf, ModelDecl, Named, NamedKind, Prim, TypeExpr
+from .ir import AliasDecl, EnumDecl, EnumMember, FieldDecl, Limits, ListOf, MapOf, ModelDecl, Named, NamedKind, Prim, TypeExpr
 from .jsonutil import JsonMap, UnhandledConstructError, as_map, check_keys, get_list, get_map, opt_map, opt_str
-from .limits import with_limits
+from .limits import read_limits, with_limits
 from .naming import class_name, enum_member_name, pascal_case, safe_identifier, snake_case
 
 __all__ = [
@@ -111,6 +118,8 @@ class SchemaConverter:
         models: Generated models by class name, in the order they were first reached.
         enums: Generated enums by class name.
         aliases: Alias definitions by name.
+        ignored_limits: One line per limit keyword written on a kind of value it does not apply
+            to (``maxLength`` on an array), each pointer once.
     """
 
     def __init__(self, document: JsonMap, *, where: str) -> None:
@@ -131,6 +140,12 @@ class SchemaConverter:
         self.models: dict[str, ModelDecl] = {}
         self.enums: dict[str, EnumDecl] = {}
         self.aliases: dict[str, AliasDecl] = {}
+        self._ignored: dict[str, None] = {}
+
+    @property
+    def ignored_limits(self) -> list[str]:
+        """The ignored limit keywords, in the order they were met."""
+        return list(self._ignored)
 
     def convert_definitions(self) -> None:
         """Read every definition, reachable or not."""
@@ -188,6 +203,46 @@ class SchemaConverter:
         if "enum" in schema:
             return self._enum(self._inline_name(owner, prop, where), schema, where)
         return self._plain(schema, owner=owner, prop=prop, where=where)
+
+    def limits_of(self, schema: JsonMap, type_expr: TypeExpr, *, where: str) -> Limits | None:
+        """Return the limits a schema states for a value of ``type_expr`` (the type :meth:`type_of` gave it).
+
+        A reference to an alias or an enum brings the limits of its definition; one to a model
+        brings none (a model's fields carry their own). An array adds its items' limits.
+
+        Args:
+            schema: The schema.
+            type_expr: Its type.
+            where: The schema's JSON pointer.
+
+        Returns:
+            The limits, or None when there are none.
+
+        Raises:
+            UnhandledConstructError: A limit keyword with a value of the wrong JSON type, or limits
+                on the values of a map (the generated client could not check them).
+        """
+        ref = opt_str(schema, "$ref", where)
+        if ref is not None:
+            name = ref.removeprefix(_DEFINITION_PREFIX)
+            target = as_map(self._definitions[name], ref)
+            if "properties" in target or "allOf" in target:
+                return None
+            return self.limits_of(target, type_expr, where=f"{self._where}#/definitions/{name}")
+        kind, what = _kind(type_expr)
+        ignored: list[str] = []
+        own = read_limits(schema, kind=kind, what=what, where=where, ignored=ignored)
+        self._ignored.update(dict.fromkeys(ignored))
+        if isinstance(type_expr, MapOf) and isinstance(schema.get("additionalProperties"), dict):
+            value_where = f"{where}/additionalProperties"
+            if self.limits_of(get_map(schema, "additionalProperties", where), type_expr.value, where=value_where) is not None:
+                raise UnhandledConstructError(value_where, "limits on the values of a map")
+        if not isinstance(type_expr, ListOf) or "items" not in schema:
+            return own
+        items = self.limits_of(get_map(schema, "items", where), type_expr.item, where=f"{where}/items")
+        if items is None:
+            return own
+        return replace(own or Limits(), items=items)
 
     def description_of(self, schema: JsonMap) -> str:
         """Return a schema's description, or the description of the definition it refers to."""
@@ -318,11 +373,9 @@ class SchemaConverter:
                 raise UnhandledConstructError(prop_where, f"{json_name!r} and {seen[py_name]!r} both become the attribute {py_name!r}")
             seen[py_name] = json_name
             field_type = self.type_of(schema, owner=owner, prop=json_name, where=prop_where)
-            fields.append(
-                FieldDecl(
-                    py_name=py_name, json_name=json_name, type=field_type, required=json_name in required, doc=with_limits(self.description_of(schema), schema)
-                )
-            )
+            limits = self.limits_of(schema, field_type, where=prop_where)
+            doc = with_limits(self.description_of(schema), limits)
+            fields.append(FieldDecl(py_name=py_name, json_name=json_name, type=field_type, required=json_name in required, doc=doc, limits=limits))
         return tuple(fields)
 
     def _enum(self, name: str, schema: JsonMap, where: str) -> Named:
@@ -380,6 +433,19 @@ def _enum_docs(schema: JsonMap, where: str) -> dict[str, str]:
         if isinstance(value, str) and isinstance(text, str):
             docs[value] = text
     return docs
+
+
+def _kind(type_expr: TypeExpr) -> tuple[str | None, str]:
+    """The kind of value a type holds, as the limit keywords name it (``array``, ``string``, ``number``), and in words."""
+    if isinstance(type_expr, ListOf):
+        return "array", "a list"
+    if type_expr == STR or (isinstance(type_expr, Named) and type_expr.kind is NamedKind.ENUM):
+        return "string", "a string"
+    if type_expr in (INT, FLOAT):
+        return "number", "a number"
+    if isinstance(type_expr, Prim):
+        return None, f"a {type_expr.text.removeprefix('_dt.').removeprefix('_')}"
+    return None, "a model or a map"
 
 
 def _scalar(kind: str, fmt: str | None, where: str) -> Prim:

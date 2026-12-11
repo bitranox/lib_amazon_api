@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
 
-from lib_amazon_api.apis._runtime import RequestBuilder, check_params, decode_model
+from lib_amazon_api.apis._runtime import Limits, RequestBuilder, check_params, decode_model
 from lib_amazon_api.application.operations import OperationSpec
 from lib_amazon_api.domain.rate_limit import RateLimitSpec, RateSource
 
@@ -50,6 +50,7 @@ _SEARCH_CATALOG_ITEMS_NAMES: frozenset[str] = frozenset(
     ["brand_names", "classification_ids", "included_data", "keywords", "keywords_locale", "locale", "marketplace_ids", "page_size", "page_token"]
 )
 _SEARCH_CATALOG_ITEMS_REQUIRED: frozenset[str] = frozenset(["keywords", "marketplace_ids"])
+_SEARCH_CATALOG_ITEMS_LIMITS: dict[str, Limits] = {"marketplaceIds": Limits(max_items=1), "pageSize": Limits(maximum=20)}
 
 _GET_CATALOG_ITEM = OperationSpec(
     api="catalog_items_2020_12_01",
@@ -173,17 +174,17 @@ class CatalogItems20201201Client:
         Raises:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a comma-separated list value that holds a
-                comma.
+                comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("search_catalog_items", params, allowed=_SEARCH_CATALOG_ITEMS_NAMES, required=_SEARCH_CATALOG_ITEMS_REQUIRED)
         builder = RequestBuilder(_SEARCH_CATALOG_ITEMS)
         builder.query_csv("keywords", params["keywords"])
-        builder.query_csv("marketplaceIds", params["marketplace_ids"])
+        builder.query_csv("marketplaceIds", params["marketplace_ids"], limits=_SEARCH_CATALOG_ITEMS_LIMITS["marketplaceIds"])
         builder.query_csv("includedData", params.get("included_data"))
         builder.query_csv("brandNames", params.get("brand_names"))
         builder.query_csv("classificationIds", params.get("classification_ids"))
-        builder.query("pageSize", params.get("page_size"))
+        builder.query("pageSize", params.get("page_size"), limits=_SEARCH_CATALOG_ITEMS_LIMITS["pageSize"])
         builder.query("pageToken", params.get("page_token"))
         builder.query("keywordsLocale", params.get("keywords_locale"))
         builder.query("locale", params.get("locale"))
@@ -204,7 +205,7 @@ class CatalogItems20201201Client:
         Raises:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a comma-separated list value that holds a
-                comma.
+                comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None

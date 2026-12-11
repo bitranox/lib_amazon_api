@@ -2,7 +2,9 @@
 
 ``build_file`` reads one Swagger 2.0 model file and returns the three module texts of its
 package (``__init__.py``, ``models.py``, ``client.py``), not yet formatted, plus a report:
-counts, operations on the default rate, operations with only half a pagination pair.
+counts, operations on the default rate, operations with only half a pagination pair, limit
+keywords written on a kind of value they do not apply to. Every pattern a request is checked
+against must compile in the client's regex engine; a file with one that does not is refused.
 ``format_sources`` formats any number of module texts with one ``ruff check`` and one ``ruff
 format`` run; ``generate_file`` is the two together for one file. ``main`` builds the packages
 of :data:`GENERATED_FILES` (or of the files named on the command line), formats all of them in
@@ -21,12 +23,14 @@ import shutil
 import subprocess
 import sys
 import tempfile
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import lru_cache
 from pathlib import Path
 from typing import TYPE_CHECKING, Protocol
 
+from .ir import ParamLocation
 from .jsonutil import JsonMap, UnhandledConstructError, as_map, get_map, get_str
+from .limits import check_pattern
 from .naming import api_name, client_class_name, package_name
 from .operations import OperationsResult, convert_operations
 from .render_client import ClientModule, render_client
@@ -37,7 +41,7 @@ from .text import escape_docstring
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
-    from .ir import ModelDecl, TypeExpr
+    from .ir import Limits, ModelDecl, OperationDecl, TypeExpr
 
 __all__ = [
     "GENERATED_FILES",
@@ -163,6 +167,8 @@ class GenerationReport:
         half_pagination: Operations with only one side of a pagination pair.
         token_alone: Operations whose model says the next-page token goes alone: their pager
             sends later pages with the token and the required parameters only.
+        ignored_limits: Limit keywords written on a kind of value they do not apply to (left
+            out of the checks and the docstrings).
     """
 
     file: str
@@ -178,6 +184,7 @@ class GenerationReport:
     override_rate: list[str] = field(default_factory=list[str])
     half_pagination: list[str] = field(default_factory=list[str])
     token_alone: list[str] = field(default_factory=list[str])
+    ignored_limits: list[str] = field(default_factory=list[str])
 
     def lines(self) -> list[str]:
         """Return the report as text lines."""
@@ -189,6 +196,7 @@ class GenerationReport:
         lines += [f"  override rate: {name}" for name in self.override_rate]
         lines += [f"  half pagination: {note}" for note in self.half_pagination]
         lines += [f"  token alone on later pages: {name}" for name in self.token_alone]
+        lines += [f"  ignored limit: {note}" for note in self.ignored_limits]
         return lines
 
 
@@ -324,7 +332,35 @@ def _report(relative: str, package: str, converter: SchemaConverter, result: Ope
     report.override_rate = [op.operation_id for op in result.operations if op.rate.source == "override" or op.rate.application_rate is not None]
     report.half_pagination = list(result.half_pagination)
     report.token_alone = [op.operation_id for op in result.operations if op.pagination is not None and op.pagination.token_alone]
+    report.ignored_limits = converter.ignored_limits
     return report
+
+
+def _patterns(limits: Limits | None) -> list[str]:
+    if limits is None:
+        return []
+    return ([limits.pattern] if limits.pattern is not None else []) + _patterns(limits.items)
+
+
+def _check_request_patterns(models: dict[str, ModelDecl], request_side: set[str], operations: list[OperationDecl], file_name: str) -> None:
+    """Refuse a pattern a request is checked against that the client's regex engine cannot compile."""
+    for name in sorted(request_side):
+        model = models[name]
+        for item in model.fields:
+            for pattern in _patterns(item.limits):
+                check_pattern(pattern, where=f"{model.origin}/properties/{item.json_name}")
+    for operation in operations:
+        for param in operation.params:
+            for pattern in _patterns(param.limits):
+                check_pattern(pattern, where=f"{file_name}: parameter {param.wire_name!r} of {operation.operation_id}")
+
+
+def _with_limit_flag(operation: OperationDecl, models: dict[str, ModelDecl]) -> OperationDecl:
+    """Mark an operation whose request is checked against a limit: a parameter's, the body's, or a field's of a model the body can carry."""
+    limited = any(param.limits is not None and param.limits.checked for param in operation.params)
+    bodies = [param.type for param in operation.params if param.location is ParamLocation.BODY]
+    limited = limited or any(item.limits is not None and item.limits.checked for name in _closure(bodies, models) for item in models[name].fields)
+    return replace(operation, checks_limits=limited)
 
 
 @lru_cache(maxsize=4)
@@ -361,7 +397,10 @@ def build_file(spec_models: Path, relative: str, *, commit: str) -> GeneratedPac
     converter = SchemaConverter(document, where=path.name)
     converter.convert_definitions()
     result = convert_operations(document, converter, file_name=path.name)
-    request_only = _closure(result.request_roots, converter.models) - _closure(result.response_roots, converter.models)
+    request_side = _closure(result.request_roots, converter.models)
+    request_only = request_side - _closure(result.response_roots, converter.models)
+    _check_request_patterns(converter.models, request_side, result.operations, path.name)
+    operations = tuple(_with_limit_flag(operation, converter.models) for operation in result.operations)
     header = _header(relative, commit)
     models = ModelsModule(
         header=header,
@@ -370,11 +409,12 @@ def build_file(spec_models: Path, relative: str, *, commit: str) -> GeneratedPac
         models=list(converter.models.values()),
         aliases=list(converter.aliases.values()),
         request_only=frozenset(request_only),
+        request_side=frozenset(request_side),
     )
     versioned = _api_versions(spec_models).get(api_name(path.stem, version), 0) > 1
     class_name = client_class_name(path.stem, version, versioned=versioned)
     client_doc = f"Client of the {title}, version {version}.\n\n{description.strip()}".strip()
-    client = ClientModule(header=header, doc=client_doc, api=package, class_name=class_name, operations=tuple(result.operations))
+    client = ClientModule(header=header, doc=client_doc, api=package, class_name=class_name, operations=operations)
     init_doc = f"{escape_docstring(title)}, version {escape_docstring(version)}: the client and its models."
     init = f'{header}\n"""{init_doc}"""\n\nfrom .client import {class_name}\n\n__all__ = ["{class_name}"]\n'
     modules = {"__init__.py": init, "models.py": render_models(models), "client.py": render_client(client)}

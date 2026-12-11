@@ -9,6 +9,7 @@ from types import MappingProxyType as _MappingProxyType
 from pydantic import Field as _Field
 
 from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime
+from lib_amazon_api.apis._runtime import Limits as _Limits
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import RequestModel as _RequestModel
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
@@ -131,6 +132,8 @@ class ListContactsSortOrder(_StrEnum):
 
 class ListCasesRequest(_RequestModel):
     """The request body for the listCases operation."""
+
+    limits_in_requests__ = _MappingProxyType({"max_results": _Limits(minimum=1, maximum=50)})
 
     sort_order: ListCasesRequestSortOrder | None = _Field(default=None, validation_alias="sortOrder", serialization_alias="sortOrder")
     """The sort direction. Defaults to DESC when absent."""

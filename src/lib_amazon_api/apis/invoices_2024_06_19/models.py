@@ -10,6 +10,7 @@ from types import MappingProxyType as _MappingProxyType
 from pydantic import Field as _Field
 
 from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime
+from lib_amazon_api.apis._runtime import Limits as _Limits
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import RequestModel as _RequestModel
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
@@ -215,6 +216,8 @@ class TransactionIdentifier(_ResponseModel):
 
 class ExportInvoicesRequest(_RequestModel):
     """The information required to create the export request."""
+
+    limits_in_requests__ = _MappingProxyType({"statuses": _Limits(min_items=1)})
 
     date_end: _dt.date | None = _Field(default=None, validation_alias="dateEnd", serialization_alias="dateEnd")
     """The latest invoice creation date for invoices that you want to include in the response. Dates are in [ISO

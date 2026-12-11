@@ -10,6 +10,7 @@ from typing import TypeAlias as _TypeAlias
 from pydantic import Field as _Field
 
 from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime
+from lib_amazon_api.apis._runtime import Limits as _Limits
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import RequestModel as _RequestModel
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
@@ -209,6 +210,8 @@ class FeedDocument(_ResponseModel):
 
 class CreateFeedSpecification(_RequestModel):
     """Information required to create the feed."""
+
+    limits_in_requests__ = _MappingProxyType({"marketplace_ids": _Limits(min_items=1, max_items=25)})
 
     feed_type: str = _Field(validation_alias="feedType", serialization_alias="feedType")
     """The feed type."""

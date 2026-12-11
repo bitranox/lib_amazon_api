@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
 
-from lib_amazon_api.apis._runtime import RequestBuilder, check_params, decode_model
+from lib_amazon_api.apis._runtime import Limits, RequestBuilder, check_params, decode_model
 from lib_amazon_api.application.operations import OperationSpec
 from lib_amazon_api.domain.rate_limit import RateLimitSpec, RateSource
 
@@ -75,6 +75,7 @@ _GET_PAYMENT_METHODS = OperationSpec(
 )
 _GET_PAYMENT_METHODS_NAMES: frozenset[str] = frozenset(["marketplace_id", "payment_method_types"])
 _GET_PAYMENT_METHODS_REQUIRED: frozenset[str] = frozenset(["marketplace_id"])
+_GET_PAYMENT_METHODS_LIMITS: dict[str, Limits] = {"paymentMethodTypes": Limits(min_items=1)}
 
 _LIST_EXPECTED_PAYOUTS = OperationSpec(
     api="transfers_2024_06_01",
@@ -332,13 +333,13 @@ class TransfersClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a comma-separated list value that holds a
-                comma.
+                comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_payment_methods", params, allowed=_GET_PAYMENT_METHODS_NAMES, required=_GET_PAYMENT_METHODS_REQUIRED)
         builder = RequestBuilder(_GET_PAYMENT_METHODS)
         builder.query("marketplaceId", params["marketplace_id"])
-        builder.query_csv("paymentMethodTypes", params.get("payment_method_types"))
+        builder.query_csv("paymentMethodTypes", params.get("payment_method_types"), limits=_GET_PAYMENT_METHODS_LIMITS["paymentMethodTypes"])
         response = self._transport.call(builder.build())
         return decode_model(GetPaymentMethodsResponse, response, operation="getPaymentMethods")
 

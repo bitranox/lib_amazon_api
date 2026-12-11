@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
 
-from lib_amazon_api.apis._runtime import RequestBuilder, check_params, decode_model
+from lib_amazon_api.apis._runtime import Limits, RequestBuilder, check_params, decode_model
 from lib_amazon_api.application.operations import OperationSpec
 from lib_amazon_api.domain.rate_limit import RateLimitSpec, RateSource
 
@@ -53,6 +53,7 @@ _GET_PREP_INSTRUCTIONS = OperationSpec(
 )
 _GET_PREP_INSTRUCTIONS_NAMES: frozenset[str] = frozenset(["asin_list", "seller_sku_list", "ship_to_country_code"])
 _GET_PREP_INSTRUCTIONS_REQUIRED: frozenset[str] = frozenset(["ship_to_country_code"])
+_GET_PREP_INSTRUCTIONS_LIMITS: dict[str, Limits] = {"SellerSKUList": Limits(max_items=50), "ASINList": Limits(max_items=50)}
 
 _GET_LABELS = OperationSpec(
     api="fulfillment_inbound_v0",
@@ -93,6 +94,7 @@ _GET_SHIPMENTS_NAMES: frozenset[str] = frozenset(
     ["last_updated_after", "last_updated_before", "marketplace_id", "next_token", "query_type", "shipment_id_list", "shipment_status_list"]
 )
 _GET_SHIPMENTS_REQUIRED: frozenset[str] = frozenset(["marketplace_id", "query_type"])
+_GET_SHIPMENTS_LIMITS: dict[str, Limits] = {"ShipmentIdList": Limits(max_items=999)}
 
 _GET_SHIPMENT_ITEMS_BY_SHIPMENT_ID = OperationSpec(
     api="fulfillment_inbound_v0",
@@ -325,14 +327,14 @@ class FulfillmentInboundV0Client:
         Raises:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a comma-separated list value that holds a
-                comma.
+                comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_prep_instructions", params, allowed=_GET_PREP_INSTRUCTIONS_NAMES, required=_GET_PREP_INSTRUCTIONS_REQUIRED)
         builder = RequestBuilder(_GET_PREP_INSTRUCTIONS)
         builder.query("ShipToCountryCode", params["ship_to_country_code"])
-        builder.query_csv("SellerSKUList", params.get("seller_sku_list"))
-        builder.query_csv("ASINList", params.get("asin_list"))
+        builder.query_csv("SellerSKUList", params.get("seller_sku_list"), limits=_GET_PREP_INSTRUCTIONS_LIMITS["SellerSKUList"])
+        builder.query_csv("ASINList", params.get("asin_list"), limits=_GET_PREP_INSTRUCTIONS_LIMITS["ASINList"])
         response = self._transport.call(builder.build())
         return decode_model(GetPrepInstructionsResponse, response, operation="getPrepInstructions")
 
@@ -470,7 +472,7 @@ class FulfillmentInboundV0Client:
         Raises:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone; a
-                comma-separated list value that holds a comma.
+                comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_shipments", params, allowed=_GET_SHIPMENTS_NAMES, required=_GET_SHIPMENTS_REQUIRED)
@@ -478,7 +480,7 @@ class FulfillmentInboundV0Client:
         builder.query("QueryType", params["query_type"])
         builder.query("MarketplaceId", params["marketplace_id"])
         builder.query_csv("ShipmentStatusList", params.get("shipment_status_list"))
-        builder.query_csv("ShipmentIdList", params.get("shipment_id_list"))
+        builder.query_csv("ShipmentIdList", params.get("shipment_id_list"), limits=_GET_SHIPMENTS_LIMITS["ShipmentIdList"])
         builder.query("LastUpdatedAfter", params.get("last_updated_after"))
         builder.query("LastUpdatedBefore", params.get("last_updated_before"))
         builder.query("NextToken", params.get("next_token"))
@@ -499,7 +501,7 @@ class FulfillmentInboundV0Client:
         Raises:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone; a
-                comma-separated list value that holds a comma.
+                comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None

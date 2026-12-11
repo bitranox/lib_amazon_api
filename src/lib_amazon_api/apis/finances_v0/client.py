@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
 
-from lib_amazon_api.apis._runtime import RequestBuilder, check_params, decode_model
+from lib_amazon_api.apis._runtime import Limits, RequestBuilder, check_params, decode_model
 from lib_amazon_api.application.operations import OperationSpec
 from lib_amazon_api.domain.rate_limit import RateLimitSpec, RateSource
 
@@ -54,6 +54,7 @@ _LIST_FINANCIAL_EVENT_GROUPS_NAMES: frozenset[str] = frozenset(
     ["financial_event_group_started_after", "financial_event_group_started_before", "max_results_per_page", "next_token"]
 )
 _LIST_FINANCIAL_EVENT_GROUPS_REQUIRED: frozenset[str] = frozenset([])
+_LIST_FINANCIAL_EVENT_GROUPS_LIMITS: dict[str, Limits] = {"MaxResultsPerPage": Limits(minimum=1, maximum=100)}
 
 _LIST_FINANCIAL_EVENTS_BY_GROUP_ID = OperationSpec(
     api="finances_v0",
@@ -66,6 +67,7 @@ _LIST_FINANCIAL_EVENTS_BY_GROUP_ID = OperationSpec(
 )
 _LIST_FINANCIAL_EVENTS_BY_GROUP_ID_NAMES: frozenset[str] = frozenset(["event_group_id", "max_results_per_page", "next_token", "posted_after", "posted_before"])
 _LIST_FINANCIAL_EVENTS_BY_GROUP_ID_REQUIRED: frozenset[str] = frozenset(["event_group_id"])
+_LIST_FINANCIAL_EVENTS_BY_GROUP_ID_LIMITS: dict[str, Limits] = {"MaxResultsPerPage": Limits(minimum=1, maximum=100)}
 
 _LIST_FINANCIAL_EVENTS_BY_ORDER_ID = OperationSpec(
     api="finances_v0",
@@ -78,6 +80,7 @@ _LIST_FINANCIAL_EVENTS_BY_ORDER_ID = OperationSpec(
 )
 _LIST_FINANCIAL_EVENTS_BY_ORDER_ID_NAMES: frozenset[str] = frozenset(["max_results_per_page", "next_token", "order_id"])
 _LIST_FINANCIAL_EVENTS_BY_ORDER_ID_REQUIRED: frozenset[str] = frozenset(["order_id"])
+_LIST_FINANCIAL_EVENTS_BY_ORDER_ID_LIMITS: dict[str, Limits] = {"MaxResultsPerPage": Limits(minimum=1, maximum=100)}
 
 _LIST_FINANCIAL_EVENTS = OperationSpec(
     api="finances_v0",
@@ -90,6 +93,7 @@ _LIST_FINANCIAL_EVENTS = OperationSpec(
 )
 _LIST_FINANCIAL_EVENTS_NAMES: frozenset[str] = frozenset(["max_results_per_page", "next_token", "posted_after", "posted_before"])
 _LIST_FINANCIAL_EVENTS_REQUIRED: frozenset[str] = frozenset([])
+_LIST_FINANCIAL_EVENTS_LIMITS: dict[str, Limits] = {"MaxResultsPerPage": Limits(minimum=1, maximum=100)}
 
 
 class ListFinancialEventGroupsPageParams(TypedDict):
@@ -280,12 +284,13 @@ class FinancesV0Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone; a value outside
+                a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("list_financial_event_groups", params, allowed=_LIST_FINANCIAL_EVENT_GROUPS_NAMES, required=_LIST_FINANCIAL_EVENT_GROUPS_REQUIRED)
         builder = RequestBuilder(_LIST_FINANCIAL_EVENT_GROUPS)
-        builder.query("MaxResultsPerPage", params.get("max_results_per_page"))
+        builder.query("MaxResultsPerPage", params.get("max_results_per_page"), limits=_LIST_FINANCIAL_EVENT_GROUPS_LIMITS["MaxResultsPerPage"])
         builder.query("FinancialEventGroupStartedBefore", params.get("financial_event_group_started_before"))
         builder.query("FinancialEventGroupStartedAfter", params.get("financial_event_group_started_after"))
         builder.query("NextToken", params.get("next_token"))
@@ -305,7 +310,8 @@ class FinancesV0Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone; a value outside
+                a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
@@ -362,7 +368,7 @@ class FinancesV0Client:
         Raises:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
-                datetime without a timezone.
+                datetime without a timezone; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
@@ -370,7 +376,7 @@ class FinancesV0Client:
         )
         builder = RequestBuilder(_LIST_FINANCIAL_EVENTS_BY_GROUP_ID)
         builder.path("eventGroupId", params["event_group_id"])
-        builder.query("MaxResultsPerPage", params.get("max_results_per_page"))
+        builder.query("MaxResultsPerPage", params.get("max_results_per_page"), limits=_LIST_FINANCIAL_EVENTS_BY_GROUP_ID_LIMITS["MaxResultsPerPage"])
         builder.query("PostedAfter", params.get("posted_after"))
         builder.query("PostedBefore", params.get("posted_before"))
         builder.query("NextToken", params.get("next_token"))
@@ -391,7 +397,7 @@ class FinancesV0Client:
         Raises:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
-                datetime without a timezone.
+                datetime without a timezone; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
@@ -436,7 +442,8 @@ class FinancesV0Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
@@ -444,7 +451,7 @@ class FinancesV0Client:
         )
         builder = RequestBuilder(_LIST_FINANCIAL_EVENTS_BY_ORDER_ID)
         builder.path("orderId", params["order_id"])
-        builder.query("MaxResultsPerPage", params.get("max_results_per_page"))
+        builder.query("MaxResultsPerPage", params.get("max_results_per_page"), limits=_LIST_FINANCIAL_EVENTS_BY_ORDER_ID_LIMITS["MaxResultsPerPage"])
         builder.query("NextToken", params.get("next_token"))
         response = self._transport.call(builder.build())
         return decode_model(ListFinancialEventsResponse, response, operation="listFinancialEventsByOrderId")
@@ -462,7 +469,8 @@ class FinancesV0Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
@@ -514,12 +522,13 @@ class FinancesV0Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone; a value outside
+                a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("list_financial_events", params, allowed=_LIST_FINANCIAL_EVENTS_NAMES, required=_LIST_FINANCIAL_EVENTS_REQUIRED)
         builder = RequestBuilder(_LIST_FINANCIAL_EVENTS)
-        builder.query("MaxResultsPerPage", params.get("max_results_per_page"))
+        builder.query("MaxResultsPerPage", params.get("max_results_per_page"), limits=_LIST_FINANCIAL_EVENTS_LIMITS["MaxResultsPerPage"])
         builder.query("PostedAfter", params.get("posted_after"))
         builder.query("PostedBefore", params.get("posted_before"))
         builder.query("NextToken", params.get("next_token"))
@@ -539,7 +548,8 @@ class FinancesV0Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone; a value outside
+                a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None

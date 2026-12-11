@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
 
-from lib_amazon_api.apis._runtime import RequestBuilder, check_params, decode_model
+from lib_amazon_api.apis._runtime import Limits, RequestBuilder, check_params, decode_model
 from lib_amazon_api.application.operations import OperationSpec
 from lib_amazon_api.domain.rate_limit import RateLimitSpec, RateSource
 
@@ -72,6 +72,11 @@ _GET_SHIPMENTS_NAMES: frozenset[str] = frozenset(
     ["channel_name", "last_updated_after", "last_updated_before", "location_id", "marketplace_id", "max_results", "pagination_token", "status"]
 )
 _GET_SHIPMENTS_REQUIRED: frozenset[str] = frozenset(["status"])
+_GET_SHIPMENTS_LIMITS: dict[str, Limits] = {
+    "locationId": Limits(max_length=36),
+    "channelName": Limits(max_length=10),
+    "maxResults": Limits(minimum=1, maximum=100),
+}
 
 _CREATE_SANDBOX_SHIPMENT = OperationSpec(
     api="external_fulfillment_shipments_2024_09_11",
@@ -418,18 +423,19 @@ class ExternalFulfillmentShipmentsClient:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone; a value outside
+                a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_shipments", params, allowed=_GET_SHIPMENTS_NAMES, required=_GET_SHIPMENTS_REQUIRED)
         builder = RequestBuilder(_GET_SHIPMENTS)
         builder.query("status", params["status"])
-        builder.query("locationId", params.get("location_id"))
+        builder.query("locationId", params.get("location_id"), limits=_GET_SHIPMENTS_LIMITS["locationId"])
         builder.query("marketplaceId", params.get("marketplace_id"))
-        builder.query("channelName", params.get("channel_name"))
+        builder.query("channelName", params.get("channel_name"), limits=_GET_SHIPMENTS_LIMITS["channelName"])
         builder.query("lastUpdatedAfter", params.get("last_updated_after"))
         builder.query("lastUpdatedBefore", params.get("last_updated_before"))
-        builder.query("maxResults", params.get("max_results"))
+        builder.query("maxResults", params.get("max_results"), limits=_GET_SHIPMENTS_LIMITS["maxResults"])
         builder.query("paginationToken", params.get("pagination_token"))
         response = self._transport.call(builder.build())
         return decode_model(ShipmentsResponse, response, operation="getShipments")
@@ -447,7 +453,8 @@ class ExternalFulfillmentShipmentsClient:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone; a value outside
+                a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
@@ -479,6 +486,8 @@ class ExternalFulfillmentShipmentsClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a value outside a limit the model declares (a
+                RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("create_sandbox_shipment", params, allowed=_CREATE_SANDBOX_SHIPMENT_NAMES, required=_CREATE_SANDBOX_SHIPMENT_REQUIRED)
@@ -529,7 +538,8 @@ class ExternalFulfillmentShipmentsClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("process_shipment", params, allowed=_PROCESS_SHIPMENT_NAMES, required=_PROCESS_SHIPMENT_REQUIRED)
@@ -586,7 +596,8 @@ class ExternalFulfillmentShipmentsClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("create_packages", params, allowed=_CREATE_PACKAGES_NAMES, required=_CREATE_PACKAGES_REQUIRED)
@@ -613,7 +624,8 @@ class ExternalFulfillmentShipmentsClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("update_package", params, allowed=_UPDATE_PACKAGE_NAMES, required=_UPDATE_PACKAGE_REQUIRED)
@@ -643,7 +655,8 @@ class ExternalFulfillmentShipmentsClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("update_package_status", params, allowed=_UPDATE_PACKAGE_STATUS_NAMES, required=_UPDATE_PACKAGE_STATUS_REQUIRED)
@@ -750,7 +763,8 @@ class ExternalFulfillmentShipmentsClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("generate_ship_labels", params, allowed=_GENERATE_SHIP_LABELS_NAMES, required=_GENERATE_SHIP_LABELS_REQUIRED)

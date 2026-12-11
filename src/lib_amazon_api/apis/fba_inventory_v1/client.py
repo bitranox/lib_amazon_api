@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
 
-from lib_amazon_api.apis._runtime import RequestBuilder, check_params, decode_model
+from lib_amazon_api.apis._runtime import Limits, RequestBuilder, check_params, decode_model
 from lib_amazon_api.application.operations import OperationSpec
 from lib_amazon_api.domain.rate_limit import RateLimitSpec, RateSource
 
@@ -51,6 +51,7 @@ _GET_INVENTORY_SUMMARIES_NAMES: frozenset[str] = frozenset(
     ["details", "granularity_id", "granularity_type", "marketplace_ids", "next_token", "seller_sku", "seller_skus", "start_date_time"]
 )
 _GET_INVENTORY_SUMMARIES_REQUIRED: frozenset[str] = frozenset(["granularity_id", "granularity_type", "marketplace_ids"])
+_GET_INVENTORY_SUMMARIES_LIMITS: dict[str, Limits] = {"marketplaceIds": Limits(max_items=1), "sellerSkus": Limits(max_items=50)}
 
 _CREATE_INVENTORY_ITEM = OperationSpec(
     api="fba_inventory_v1",
@@ -225,17 +226,17 @@ class FbaInventoryClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone; a
-                comma-separated list value that holds a comma.
+                comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_inventory_summaries", params, allowed=_GET_INVENTORY_SUMMARIES_NAMES, required=_GET_INVENTORY_SUMMARIES_REQUIRED)
         builder = RequestBuilder(_GET_INVENTORY_SUMMARIES)
         builder.query("granularityType", params["granularity_type"])
         builder.query("granularityId", params["granularity_id"])
-        builder.query_csv("marketplaceIds", params["marketplace_ids"])
+        builder.query_csv("marketplaceIds", params["marketplace_ids"], limits=_GET_INVENTORY_SUMMARIES_LIMITS["marketplaceIds"])
         builder.query("details", params.get("details"))
         builder.query("startDateTime", params.get("start_date_time"))
-        builder.query_csv("sellerSkus", params.get("seller_skus"))
+        builder.query_csv("sellerSkus", params.get("seller_skus"), limits=_GET_INVENTORY_SUMMARIES_LIMITS["sellerSkus"])
         builder.query("sellerSku", params.get("seller_sku"))
         builder.query("nextToken", params.get("next_token"))
         response = self._transport.call(builder.build())
@@ -255,7 +256,7 @@ class FbaInventoryClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone; a
-                comma-separated list value that holds a comma.
+                comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None

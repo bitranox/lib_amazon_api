@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
 
-from lib_amazon_api.apis._runtime import RequestBuilder, check_params, decode_model
+from lib_amazon_api.apis._runtime import Limits, RequestBuilder, check_params, decode_model
 from lib_amazon_api.application.operations import OperationSpec
 from lib_amazon_api.domain.rate_limit import RateLimitSpec, RateSource
 
@@ -81,6 +81,7 @@ _SEARCH_CONTENT_DOCUMENTS = OperationSpec(
 )
 _SEARCH_CONTENT_DOCUMENTS_NAMES: frozenset[str] = frozenset(["marketplace_id", "page_token"])
 _SEARCH_CONTENT_DOCUMENTS_REQUIRED: frozenset[str] = frozenset(["marketplace_id"])
+_SEARCH_CONTENT_DOCUMENTS_LIMITS: dict[str, Limits] = {"marketplaceId": Limits(min_length=1), "pageToken": Limits(min_length=1)}
 
 _CREATE_CONTENT_DOCUMENT = OperationSpec(
     api="aplus_content_2020_11_01",
@@ -93,6 +94,7 @@ _CREATE_CONTENT_DOCUMENT = OperationSpec(
 )
 _CREATE_CONTENT_DOCUMENT_NAMES: frozenset[str] = frozenset(["marketplace_id", "post_content_document_request"])
 _CREATE_CONTENT_DOCUMENT_REQUIRED: frozenset[str] = frozenset(["marketplace_id", "post_content_document_request"])
+_CREATE_CONTENT_DOCUMENT_LIMITS: dict[str, Limits] = {"marketplaceId": Limits(min_length=1)}
 
 _GET_CONTENT_DOCUMENT = OperationSpec(
     api="aplus_content_2020_11_01",
@@ -105,6 +107,11 @@ _GET_CONTENT_DOCUMENT = OperationSpec(
 )
 _GET_CONTENT_DOCUMENT_NAMES: frozenset[str] = frozenset(["content_reference_key", "included_data_set", "marketplace_id"])
 _GET_CONTENT_DOCUMENT_REQUIRED: frozenset[str] = frozenset(["content_reference_key", "included_data_set", "marketplace_id"])
+_GET_CONTENT_DOCUMENT_LIMITS: dict[str, Limits] = {
+    "contentReferenceKey": Limits(min_length=1),
+    "marketplaceId": Limits(min_length=1),
+    "includedDataSet": Limits(min_items=1),
+}
 
 _UPDATE_CONTENT_DOCUMENT = OperationSpec(
     api="aplus_content_2020_11_01",
@@ -117,6 +124,7 @@ _UPDATE_CONTENT_DOCUMENT = OperationSpec(
 )
 _UPDATE_CONTENT_DOCUMENT_NAMES: frozenset[str] = frozenset(["content_reference_key", "marketplace_id", "post_content_document_request"])
 _UPDATE_CONTENT_DOCUMENT_REQUIRED: frozenset[str] = frozenset(["content_reference_key", "marketplace_id", "post_content_document_request"])
+_UPDATE_CONTENT_DOCUMENT_LIMITS: dict[str, Limits] = {"contentReferenceKey": Limits(min_length=1), "marketplaceId": Limits(min_length=1)}
 
 _LIST_CONTENT_DOCUMENT_ASIN_RELATIONS = OperationSpec(
     api="aplus_content_2020_11_01",
@@ -131,6 +139,13 @@ _LIST_CONTENT_DOCUMENT_ASIN_RELATIONS_NAMES: frozenset[str] = frozenset(
     ["asin_set", "content_reference_key", "included_data_set", "marketplace_id", "page_token"]
 )
 _LIST_CONTENT_DOCUMENT_ASIN_RELATIONS_REQUIRED: frozenset[str] = frozenset(["content_reference_key", "marketplace_id"])
+_LIST_CONTENT_DOCUMENT_ASIN_RELATIONS_LIMITS: dict[str, Limits] = {
+    "contentReferenceKey": Limits(min_length=1),
+    "marketplaceId": Limits(min_length=1),
+    "includedDataSet": Limits(min_items=0),
+    "asinSet": Limits(items=Limits(min_length=10)),
+    "pageToken": Limits(min_length=1),
+}
 
 _POST_CONTENT_DOCUMENT_ASIN_RELATIONS = OperationSpec(
     api="aplus_content_2020_11_01",
@@ -147,6 +162,7 @@ _POST_CONTENT_DOCUMENT_ASIN_RELATIONS_NAMES: frozenset[str] = frozenset(
 _POST_CONTENT_DOCUMENT_ASIN_RELATIONS_REQUIRED: frozenset[str] = frozenset(
     ["content_reference_key", "marketplace_id", "post_content_document_asin_relations_request"]
 )
+_POST_CONTENT_DOCUMENT_ASIN_RELATIONS_LIMITS: dict[str, Limits] = {"contentReferenceKey": Limits(min_length=1), "marketplaceId": Limits(min_length=1)}
 
 _VALIDATE_CONTENT_DOCUMENT_ASIN_RELATIONS = OperationSpec(
     api="aplus_content_2020_11_01",
@@ -159,6 +175,7 @@ _VALIDATE_CONTENT_DOCUMENT_ASIN_RELATIONS = OperationSpec(
 )
 _VALIDATE_CONTENT_DOCUMENT_ASIN_RELATIONS_NAMES: frozenset[str] = frozenset(["asin_set", "marketplace_id", "post_content_document_request"])
 _VALIDATE_CONTENT_DOCUMENT_ASIN_RELATIONS_REQUIRED: frozenset[str] = frozenset(["marketplace_id", "post_content_document_request"])
+_VALIDATE_CONTENT_DOCUMENT_ASIN_RELATIONS_LIMITS: dict[str, Limits] = {"marketplaceId": Limits(min_length=1), "asinSet": Limits(items=Limits(min_length=10))}
 
 _SEARCH_CONTENT_PUBLISH_RECORDS = OperationSpec(
     api="aplus_content_2020_11_01",
@@ -171,6 +188,11 @@ _SEARCH_CONTENT_PUBLISH_RECORDS = OperationSpec(
 )
 _SEARCH_CONTENT_PUBLISH_RECORDS_NAMES: frozenset[str] = frozenset(["asin", "marketplace_id", "page_token"])
 _SEARCH_CONTENT_PUBLISH_RECORDS_REQUIRED: frozenset[str] = frozenset(["asin", "marketplace_id"])
+_SEARCH_CONTENT_PUBLISH_RECORDS_LIMITS: dict[str, Limits] = {
+    "marketplaceId": Limits(min_length=1),
+    "asin": Limits(min_length=10),
+    "pageToken": Limits(min_length=1),
+}
 
 _POST_CONTENT_DOCUMENT_APPROVAL_SUBMISSION = OperationSpec(
     api="aplus_content_2020_11_01",
@@ -183,6 +205,7 @@ _POST_CONTENT_DOCUMENT_APPROVAL_SUBMISSION = OperationSpec(
 )
 _POST_CONTENT_DOCUMENT_APPROVAL_SUBMISSION_NAMES: frozenset[str] = frozenset(["content_reference_key", "marketplace_id"])
 _POST_CONTENT_DOCUMENT_APPROVAL_SUBMISSION_REQUIRED: frozenset[str] = frozenset(["content_reference_key", "marketplace_id"])
+_POST_CONTENT_DOCUMENT_APPROVAL_SUBMISSION_LIMITS: dict[str, Limits] = {"contentReferenceKey": Limits(min_length=1), "marketplaceId": Limits(min_length=1)}
 
 _POST_CONTENT_DOCUMENT_SUSPEND_SUBMISSION = OperationSpec(
     api="aplus_content_2020_11_01",
@@ -195,6 +218,7 @@ _POST_CONTENT_DOCUMENT_SUSPEND_SUBMISSION = OperationSpec(
 )
 _POST_CONTENT_DOCUMENT_SUSPEND_SUBMISSION_NAMES: frozenset[str] = frozenset(["content_reference_key", "marketplace_id"])
 _POST_CONTENT_DOCUMENT_SUSPEND_SUBMISSION_REQUIRED: frozenset[str] = frozenset(["content_reference_key", "marketplace_id"])
+_POST_CONTENT_DOCUMENT_SUSPEND_SUBMISSION_LIMITS: dict[str, Limits] = {"contentReferenceKey": Limits(min_length=1), "marketplaceId": Limits(min_length=1)}
 
 _CREATE_MEDIA = OperationSpec(
     api="aplus_content_2020_11_01",
@@ -536,12 +560,14 @@ class AplusContentClient:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a value outside a limit the model declares (a
+                RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("search_content_documents", params, allowed=_SEARCH_CONTENT_DOCUMENTS_NAMES, required=_SEARCH_CONTENT_DOCUMENTS_REQUIRED)
         builder = RequestBuilder(_SEARCH_CONTENT_DOCUMENTS)
-        builder.query("marketplaceId", params["marketplace_id"])
-        builder.query("pageToken", params.get("page_token"))
+        builder.query("marketplaceId", params["marketplace_id"], limits=_SEARCH_CONTENT_DOCUMENTS_LIMITS["marketplaceId"])
+        builder.query("pageToken", params.get("page_token"), limits=_SEARCH_CONTENT_DOCUMENTS_LIMITS["pageToken"])
         response = self._transport.call(builder.build())
         return decode_model(SearchContentDocumentsResponse, response, operation="searchContentDocuments")
 
@@ -559,6 +585,8 @@ class AplusContentClient:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a value outside a limit the model declares (a
+                RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
@@ -603,11 +631,13 @@ class AplusContentClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a value outside a limit the model declares (a
+                RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("create_content_document", params, allowed=_CREATE_CONTENT_DOCUMENT_NAMES, required=_CREATE_CONTENT_DOCUMENT_REQUIRED)
         builder = RequestBuilder(_CREATE_CONTENT_DOCUMENT)
-        builder.query("marketplaceId", params["marketplace_id"])
+        builder.query("marketplaceId", params["marketplace_id"], limits=_CREATE_CONTENT_DOCUMENT_LIMITS["marketplaceId"])
         builder.json_body(params["post_content_document_request"])
         response = self._transport.call(builder.build())
         return decode_model(PostContentDocumentResponse, response, operation="createContentDocument")
@@ -645,14 +675,14 @@ class AplusContentClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
-                comma-separated list value that holds a comma.
+                comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_content_document", params, allowed=_GET_CONTENT_DOCUMENT_NAMES, required=_GET_CONTENT_DOCUMENT_REQUIRED)
         builder = RequestBuilder(_GET_CONTENT_DOCUMENT)
-        builder.path("contentReferenceKey", params["content_reference_key"])
-        builder.query("marketplaceId", params["marketplace_id"])
-        builder.query_csv("includedDataSet", params["included_data_set"])
+        builder.path("contentReferenceKey", params["content_reference_key"], limits=_GET_CONTENT_DOCUMENT_LIMITS["contentReferenceKey"])
+        builder.query("marketplaceId", params["marketplace_id"], limits=_GET_CONTENT_DOCUMENT_LIMITS["marketplaceId"])
+        builder.query_csv("includedDataSet", params["included_data_set"], limits=_GET_CONTENT_DOCUMENT_LIMITS["includedDataSet"])
         response = self._transport.call(builder.build())
         return decode_model(GetContentDocumentResponse, response, operation="getContentDocument")
 
@@ -688,13 +718,14 @@ class AplusContentClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("update_content_document", params, allowed=_UPDATE_CONTENT_DOCUMENT_NAMES, required=_UPDATE_CONTENT_DOCUMENT_REQUIRED)
         builder = RequestBuilder(_UPDATE_CONTENT_DOCUMENT)
-        builder.path("contentReferenceKey", params["content_reference_key"])
-        builder.query("marketplaceId", params["marketplace_id"])
+        builder.path("contentReferenceKey", params["content_reference_key"], limits=_UPDATE_CONTENT_DOCUMENT_LIMITS["contentReferenceKey"])
+        builder.query("marketplaceId", params["marketplace_id"], limits=_UPDATE_CONTENT_DOCUMENT_LIMITS["marketplaceId"])
         builder.json_body(params["post_content_document_request"])
         response = self._transport.call(builder.build())
         return decode_model(PostContentDocumentResponse, response, operation="updateContentDocument")
@@ -739,7 +770,7 @@ class AplusContentClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
-                comma-separated list value that holds a comma.
+                comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
@@ -749,11 +780,11 @@ class AplusContentClient:
             required=_LIST_CONTENT_DOCUMENT_ASIN_RELATIONS_REQUIRED,
         )
         builder = RequestBuilder(_LIST_CONTENT_DOCUMENT_ASIN_RELATIONS)
-        builder.path("contentReferenceKey", params["content_reference_key"])
-        builder.query("marketplaceId", params["marketplace_id"])
-        builder.query_csv("includedDataSet", params.get("included_data_set"))
-        builder.query_csv("asinSet", params.get("asin_set"))
-        builder.query("pageToken", params.get("page_token"))
+        builder.path("contentReferenceKey", params["content_reference_key"], limits=_LIST_CONTENT_DOCUMENT_ASIN_RELATIONS_LIMITS["contentReferenceKey"])
+        builder.query("marketplaceId", params["marketplace_id"], limits=_LIST_CONTENT_DOCUMENT_ASIN_RELATIONS_LIMITS["marketplaceId"])
+        builder.query_csv("includedDataSet", params.get("included_data_set"), limits=_LIST_CONTENT_DOCUMENT_ASIN_RELATIONS_LIMITS["includedDataSet"])
+        builder.query_csv("asinSet", params.get("asin_set"), limits=_LIST_CONTENT_DOCUMENT_ASIN_RELATIONS_LIMITS["asinSet"])
+        builder.query("pageToken", params.get("page_token"), limits=_LIST_CONTENT_DOCUMENT_ASIN_RELATIONS_LIMITS["pageToken"])
         response = self._transport.call(builder.build())
         return decode_model(ListContentDocumentAsinRelationsResponse, response, operation="listContentDocumentAsinRelations")
 
@@ -774,7 +805,7 @@ class AplusContentClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
-                comma-separated list value that holds a comma.
+                comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
@@ -825,7 +856,8 @@ class AplusContentClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
@@ -835,8 +867,8 @@ class AplusContentClient:
             required=_POST_CONTENT_DOCUMENT_ASIN_RELATIONS_REQUIRED,
         )
         builder = RequestBuilder(_POST_CONTENT_DOCUMENT_ASIN_RELATIONS)
-        builder.path("contentReferenceKey", params["content_reference_key"])
-        builder.query("marketplaceId", params["marketplace_id"])
+        builder.path("contentReferenceKey", params["content_reference_key"], limits=_POST_CONTENT_DOCUMENT_ASIN_RELATIONS_LIMITS["contentReferenceKey"])
+        builder.query("marketplaceId", params["marketplace_id"], limits=_POST_CONTENT_DOCUMENT_ASIN_RELATIONS_LIMITS["marketplaceId"])
         builder.json_body(params["post_content_document_asin_relations_request"])
         response = self._transport.call(builder.build())
         return decode_model(PostContentDocumentAsinRelationsResponse, response, operation="postContentDocumentAsinRelations")
@@ -874,7 +906,7 @@ class AplusContentClient:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a comma-separated list value that holds a
-                comma.
+                comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
@@ -884,9 +916,9 @@ class AplusContentClient:
             required=_VALIDATE_CONTENT_DOCUMENT_ASIN_RELATIONS_REQUIRED,
         )
         builder = RequestBuilder(_VALIDATE_CONTENT_DOCUMENT_ASIN_RELATIONS)
-        builder.query("marketplaceId", params["marketplace_id"])
+        builder.query("marketplaceId", params["marketplace_id"], limits=_VALIDATE_CONTENT_DOCUMENT_ASIN_RELATIONS_LIMITS["marketplaceId"])
         builder.json_body(params["post_content_document_request"])
-        builder.query_csv("asinSet", params.get("asin_set"))
+        builder.query_csv("asinSet", params.get("asin_set"), limits=_VALIDATE_CONTENT_DOCUMENT_ASIN_RELATIONS_LIMITS["asinSet"])
         response = self._transport.call(builder.build())
         return decode_model(ValidateContentDocumentAsinRelationsResponse, response, operation="validateContentDocumentAsinRelations")
 
@@ -923,13 +955,15 @@ class AplusContentClient:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a value outside a limit the model declares (a
+                RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("search_content_publish_records", params, allowed=_SEARCH_CONTENT_PUBLISH_RECORDS_NAMES, required=_SEARCH_CONTENT_PUBLISH_RECORDS_REQUIRED)
         builder = RequestBuilder(_SEARCH_CONTENT_PUBLISH_RECORDS)
-        builder.query("marketplaceId", params["marketplace_id"])
-        builder.query("asin", params["asin"])
-        builder.query("pageToken", params.get("page_token"))
+        builder.query("marketplaceId", params["marketplace_id"], limits=_SEARCH_CONTENT_PUBLISH_RECORDS_LIMITS["marketplaceId"])
+        builder.query("asin", params["asin"], limits=_SEARCH_CONTENT_PUBLISH_RECORDS_LIMITS["asin"])
+        builder.query("pageToken", params.get("page_token"), limits=_SEARCH_CONTENT_PUBLISH_RECORDS_LIMITS["pageToken"])
         response = self._transport.call(builder.build())
         return decode_model(SearchContentPublishRecordsResponse, response, operation="searchContentPublishRecords")
 
@@ -949,6 +983,8 @@ class AplusContentClient:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a value outside a limit the model declares (a
+                RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
@@ -996,7 +1032,8 @@ class AplusContentClient:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
@@ -1006,8 +1043,8 @@ class AplusContentClient:
             required=_POST_CONTENT_DOCUMENT_APPROVAL_SUBMISSION_REQUIRED,
         )
         builder = RequestBuilder(_POST_CONTENT_DOCUMENT_APPROVAL_SUBMISSION)
-        builder.path("contentReferenceKey", params["content_reference_key"])
-        builder.query("marketplaceId", params["marketplace_id"])
+        builder.path("contentReferenceKey", params["content_reference_key"], limits=_POST_CONTENT_DOCUMENT_APPROVAL_SUBMISSION_LIMITS["contentReferenceKey"])
+        builder.query("marketplaceId", params["marketplace_id"], limits=_POST_CONTENT_DOCUMENT_APPROVAL_SUBMISSION_LIMITS["marketplaceId"])
         response = self._transport.call(builder.build())
         return decode_model(PostContentDocumentApprovalSubmissionResponse, response, operation="postContentDocumentApprovalSubmission")
 
@@ -1043,7 +1080,8 @@ class AplusContentClient:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
@@ -1053,8 +1091,8 @@ class AplusContentClient:
             required=_POST_CONTENT_DOCUMENT_SUSPEND_SUBMISSION_REQUIRED,
         )
         builder = RequestBuilder(_POST_CONTENT_DOCUMENT_SUSPEND_SUBMISSION)
-        builder.path("contentReferenceKey", params["content_reference_key"])
-        builder.query("marketplaceId", params["marketplace_id"])
+        builder.path("contentReferenceKey", params["content_reference_key"], limits=_POST_CONTENT_DOCUMENT_SUSPEND_SUBMISSION_LIMITS["contentReferenceKey"])
+        builder.query("marketplaceId", params["marketplace_id"], limits=_POST_CONTENT_DOCUMENT_SUSPEND_SUBMISSION_LIMITS["marketplaceId"])
         response = self._transport.call(builder.build())
         return decode_model(PostContentDocumentSuspendSubmissionResponse, response, operation="postContentDocumentSuspendSubmission")
 

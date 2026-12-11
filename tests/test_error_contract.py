@@ -126,10 +126,12 @@ def test_a_method_with_a_path_parameter_names_type_error_parameter_value_error_a
 
 @pytest.mark.os_agnostic
 def test_a_method_with_a_body_names_the_body_refusals() -> None:
-    section = _raises_section(FulfillmentOutbound20200701Client.create_fulfillment_order)
+    section = " ".join(_raises_section(FulfillmentOutbound20200701Client.create_fulfillment_order).split())
 
     assert "a request body in which a model answers carry too" in section
-    assert "ParameterValueError" not in section
+    # The body's models declare limits (displayableOrderComment at most 750 characters, for one), and
+    # that is the only value the method refuses as a ParameterValueError: it has no path parameter.
+    assert "ParameterValueError: A value that cannot be sent (a ValueError): a value outside a limit the model declares (a RequestLimitError)." in section
 
 
 @pytest.mark.os_agnostic

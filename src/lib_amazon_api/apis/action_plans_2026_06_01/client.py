@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
 
-from lib_amazon_api.apis._runtime import RequestBuilder, check_params, decode_model
+from lib_amazon_api.apis._runtime import Limits, RequestBuilder, check_params, decode_model
 from lib_amazon_api.application.operations import OperationSpec
 from lib_amazon_api.domain.rate_limit import RateLimitSpec, RateSource
 
@@ -62,6 +62,7 @@ _LIST_ACTION_PLANS_NAMES: frozenset[str] = frozenset(
     ["action_item_ids", "created_after", "created_before", "included_data", "locale", "page_size", "page_token", "plan_template_ids", "statuses"]
 )
 _LIST_ACTION_PLANS_REQUIRED: frozenset[str] = frozenset([])
+_LIST_ACTION_PLANS_LIMITS: dict[str, Limits] = {"pageSize": Limits(maximum=20)}
 
 _CREATE_ACTION_PLAN = OperationSpec(
     api="action_plans_2026_06_01",
@@ -218,7 +219,7 @@ class ActionPlansClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone; a
-                comma-separated list value that holds a comma.
+                comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("list_action_plans", params, allowed=_LIST_ACTION_PLANS_NAMES, required=_LIST_ACTION_PLANS_REQUIRED)
@@ -228,7 +229,7 @@ class ActionPlansClient:
         builder.query_csv("actionItemIds", params.get("action_item_ids"))
         builder.query("createdAfter", params.get("created_after"))
         builder.query("createdBefore", params.get("created_before"))
-        builder.query("pageSize", params.get("page_size"))
+        builder.query("pageSize", params.get("page_size"), limits=_LIST_ACTION_PLANS_LIMITS["pageSize"])
         builder.query("pageToken", params.get("page_token"))
         builder.query("locale", params.get("locale"))
         builder.query_csv("includedData", params.get("included_data"))
@@ -249,7 +250,7 @@ class ActionPlansClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone; a
-                comma-separated list value that holds a comma.
+                comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None

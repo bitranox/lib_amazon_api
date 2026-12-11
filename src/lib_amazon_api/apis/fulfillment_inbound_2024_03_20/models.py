@@ -10,6 +10,7 @@ from types import MappingProxyType as _MappingProxyType
 from pydantic import Field as _Field
 
 from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime
+from lib_amazon_api.apis._runtime import Limits as _Limits
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import RequestModel as _RequestModel
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
@@ -504,6 +505,22 @@ class Address(_ResponseModel):
 class AddressInput(_RequestModel):
     """Specific details to identify a place."""
 
+    limits_in_requests__ = _MappingProxyType(
+        {
+            "address_line1": _Limits(min_length=1, max_length=180),
+            "address_line2": _Limits(min_length=1, max_length=60),
+            "city": _Limits(min_length=1, max_length=30),
+            "company_name": _Limits(min_length=1, max_length=50),
+            "country_code": _Limits(min_length=2, max_length=2, pattern="^[A-Z]{2}$"),
+            "district_or_county": _Limits(min_length=1, max_length=50),
+            "email": _Limits(min_length=1, max_length=1024),
+            "name": _Limits(min_length=1, max_length=50),
+            "phone_number": _Limits(min_length=1, max_length=20),
+            "postal_code": _Limits(min_length=1, max_length=32),
+            "state_or_province_code": _Limits(min_length=1, max_length=64),
+        }
+    )
+
     address_line1: str = _Field(validation_alias="addressLine1", serialization_alias="addressLine1")
     """Street address information.
 
@@ -636,6 +653,9 @@ class Dimensions(_ResponseModel):
 
     required_in_requests__ = frozenset({"height", "length", "unit_of_measurement", "width"})
     enums_in_requests__ = _MappingProxyType({"unit_of_measurement": UnitOfMeasurement})
+    limits_in_requests__ = _MappingProxyType(
+        {"height": _Limits(minimum=0, maximum=100000), "length": _Limits(minimum=0, maximum=100000), "width": _Limits(minimum=0, maximum=100000)}
+    )
 
     height: float | None = None
     """The height of a package.
@@ -674,6 +694,7 @@ class Currency(_ResponseModel):
     """The type and amount of currency."""
 
     required_in_requests__ = frozenset({"amount", "code"})
+    limits_in_requests__ = _MappingProxyType({"code": _Limits(min_length=3, max_length=3)})
 
     amount: float | None = None
     """Decimal value of the currency.
@@ -784,6 +805,7 @@ class Weight(_ResponseModel):
 
     required_in_requests__ = frozenset({"unit", "value"})
     enums_in_requests__ = _MappingProxyType({"unit": UnitOfWeight})
+    limits_in_requests__ = _MappingProxyType({"value": _Limits(minimum=0, maximum=100000)})
 
     unit: _OpenEnum[UnitOfWeight] | None = None
     """Unit of the weight being measured.
@@ -872,6 +894,14 @@ class ItemInput(_ResponseModel):
 
     required_in_requests__ = frozenset({"label_owner", "msku", "prep_owner", "quantity"})
     enums_in_requests__ = _MappingProxyType({"label_owner": LabelOwner, "prep_owner": PrepOwner})
+    limits_in_requests__ = _MappingProxyType(
+        {
+            "expiration": _Limits(pattern="^([0-9]{4})-(0[1-9]|1[0-2])-(0[1-9]|[1-2][0-9]|3[0-1])$"),
+            "manufacturing_lot_code": _Limits(min_length=1, max_length=256),
+            "msku": _Limits(min_length=1, max_length=255),
+            "quantity": _Limits(minimum=1, maximum=500000),
+        }
+    )
 
     expiration: str | None = None
     """The expiration date of the MSKU. In [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) datetime format with pattern `YYYY-MM-DD`.
@@ -917,6 +947,8 @@ class ItemInput(_ResponseModel):
 
 class BoxInput(_RequestModel):
     """Input information for a given box."""
+
+    limits_in_requests__ = _MappingProxyType({"quantity": _Limits(minimum=1, maximum=10000)})
 
     content_information_source: BoxContentInformationSource = _Field(
         validation_alias="contentInformationSource", serialization_alias="contentInformationSource"
@@ -985,6 +1017,9 @@ class BoxUpdateInput(_ResponseModel):
 
     required_in_requests__ = frozenset({"content_information_source", "dimensions", "quantity", "weight"})
     enums_in_requests__ = _MappingProxyType({"content_information_source": BoxContentInformationSource})
+    limits_in_requests__ = _MappingProxyType(
+        {"package_id": _Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$"), "quantity": _Limits(minimum=1, maximum=10000)}
+    )
 
     content_information_source: _OpenEnum[BoxContentInformationSource] | None = _Field(
         default=None, validation_alias="contentInformationSource", serialization_alias="contentInformationSource"
@@ -1099,6 +1134,8 @@ class CarrierAppointment(_ResponseModel):
 class TaxRate(_ResponseModel):
     """Contains the type and rate of tax."""
 
+    limits_in_requests__ = _MappingProxyType({"tax_type": _Limits(min_length=1, max_length=1024)})
+
     cess_rate: float | None = _Field(default=None, validation_alias="cessRate", serialization_alias="cessRate")
     """Rate of cess tax."""
 
@@ -1114,6 +1151,8 @@ class TaxRate(_ResponseModel):
 
 class TaxDetails(_ResponseModel):
     """Information used to determine the tax compliance."""
+
+    limits_in_requests__ = _MappingProxyType({"hsn_code": _Limits(min_length=1, max_length=1024)})
 
     declared_value: Currency | None = _Field(default=None, validation_alias="declaredValue", serialization_alias="declaredValue")
     """The type and amount of currency."""
@@ -1213,6 +1252,9 @@ class ContactInformation(_ResponseModel):
     """The seller's contact information."""
 
     required_in_requests__ = frozenset({"name", "phone_number"})
+    limits_in_requests__ = _MappingProxyType(
+        {"email": _Limits(min_length=1, max_length=1024), "name": _Limits(min_length=1, max_length=50), "phone_number": _Limits(min_length=1, max_length=20)}
+    )
 
     email: str | None = None
     """The email address.
@@ -1240,6 +1282,13 @@ class ContactInformation(_ResponseModel):
 class TransportationSelection(_RequestModel):
     """The transportation option selected to confirm."""
 
+    limits_in_requests__ = _MappingProxyType(
+        {
+            "shipment_id": _Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$"),
+            "transportation_option_id": _Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$"),
+        }
+    )
+
     contact_information: ContactInformation | None = _Field(default=None, validation_alias="contactInformation", serialization_alias="contactInformation")
     """The seller's contact information."""
 
@@ -1258,6 +1307,8 @@ class TransportationSelection(_RequestModel):
 
 class ConfirmTransportationOptionsRequest(_RequestModel):
     """The `confirmTransportationOptions` request."""
+
+    limits_in_requests__ = _MappingProxyType({"transportation_selections": _Limits(min_items=1)})
 
     transportation_selections: list[TransportationSelection] = _Field(
         validation_alias="transportationSelections", serialization_alias="transportationSelections"
@@ -1411,6 +1462,14 @@ class ContentUpdatePreview(_ResponseModel):
 class CreateInboundPlanRequest(_RequestModel):
     """The `createInboundPlan` request."""
 
+    limits_in_requests__ = _MappingProxyType(
+        {
+            "destination_marketplaces": _Limits(min_items=1, max_items=1, items=_Limits(min_length=1, max_length=20)),
+            "items": _Limits(min_items=1, max_items=2000),
+            "name": _Limits(min_length=1, max_length=40),
+        }
+    )
+
     destination_marketplaces: list[str] = _Field(validation_alias="destinationMarketplaces", serialization_alias="destinationMarketplaces")
     """Marketplaces where the items need to be shipped to. Currently only one marketplace can be selected in this request.
 
@@ -1458,6 +1517,8 @@ class CreateInboundPlanResponse(_ResponseModel):
 class MskuQuantity(_RequestModel):
     """Represents an MSKU and the related quantity."""
 
+    limits_in_requests__ = _MappingProxyType({"msku": _Limits(min_length=1, max_length=255), "quantity": _Limits(minimum=1, maximum=10000)})
+
     msku: str
     """The merchant SKU, a merchant-supplied identifier for a specific SKU.
 
@@ -1473,6 +1534,16 @@ class MskuQuantity(_RequestModel):
 
 class CreateMarketplaceItemLabelsRequest(_RequestModel):
     """The `createMarketplaceItemLabels` request."""
+
+    limits_in_requests__ = _MappingProxyType(
+        {
+            "height": _Limits(minimum=25, maximum=100),
+            "locale_code": _Limits(pattern="^[a-z]{2}_[A-Z]{2}$"),
+            "marketplace_id": _Limits(min_length=1, max_length=20),
+            "msku_quantities": _Limits(min_items=1, max_items=100),
+            "width": _Limits(minimum=25, maximum=100),
+        }
+    )
 
     height: float | None = None
     """The height of the item label.
@@ -1550,6 +1621,8 @@ class CreateMarketplaceItemLabelsResponse(_ResponseModel):
 
 class CustomPlacementInput(_RequestModel):
     """Provide units going to the warehouse."""
+
+    limits_in_requests__ = _MappingProxyType({"items": _Limits(min_items=1, max_items=2000), "warehouse_id": _Limits(min_length=1, max_length=1024)})
 
     items: list[ItemInput]
     """Items included while creating Inbound Plan.
@@ -1720,6 +1793,8 @@ class FreightInformation(_ResponseModel):
     provided.
     """
 
+    limits_in_requests__ = _MappingProxyType({"freight_class": _Limits(min_length=1, max_length=1024)})
+
     declared_value: Currency | None = _Field(default=None, validation_alias="declaredValue", serialization_alias="declaredValue")
     """The type and amount of currency."""
 
@@ -1809,6 +1884,8 @@ class GenerateSelfShipAppointmentSlotsResponse(_ResponseModel):
 class GenerateShipmentContentUpdatePreviewsRequest(_RequestModel):
     """The `GenerateShipmentContentUpdatePreviews` request."""
 
+    limits_in_requests__ = _MappingProxyType({"boxes": _Limits(min_items=1, max_items=5000), "items": _Limits(min_items=1, max_items=2000)})
+
     boxes: list[BoxUpdateInput]
     """A list of boxes that will be present in the shipment after the update.
 
@@ -1839,6 +1916,8 @@ class GenerateShipmentContentUpdatePreviewsResponse(_ResponseModel):
 class PalletInput(_RequestModel):
     """Contains input information about a pallet to be used in the inbound plan."""
 
+    limits_in_requests__ = _MappingProxyType({"quantity": _Limits(minimum=1, maximum=10000)})
+
     dimensions: Dimensions | None = None
     """Measurement of a package's dimensions."""
 
@@ -1868,6 +1947,8 @@ class WindowInput(_RequestModel):
 class ShipmentTransportationConfiguration(_RequestModel):
     """Details needed to generate the transportation options."""
 
+    limits_in_requests__ = _MappingProxyType({"shipment_id": _Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$")})
+
     contact_information: ContactInformation | None = _Field(default=None, validation_alias="contactInformation", serialization_alias="contactInformation")
     """The seller's contact information."""
 
@@ -1893,6 +1974,13 @@ class ShipmentTransportationConfiguration(_RequestModel):
 
 class GenerateTransportationOptionsRequest(_RequestModel):
     """The `generateTransportationOptions` request."""
+
+    limits_in_requests__ = _MappingProxyType(
+        {
+            "placement_option_id": _Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$"),
+            "shipment_transportation_configurations": _Limits(min_items=1),
+        }
+    )
 
     placement_option_id: str = _Field(validation_alias="placementOptionId", serialization_alias="placementOptionId")
     """The placement option to generate transportation options for.
@@ -2750,6 +2838,13 @@ class LtlTrackingDetail(_ResponseModel):
 class LtlTrackingDetailInput(_RequestModel):
     """Contains input information to update Less-Than-Truckload (LTL) tracking information."""
 
+    limits_in_requests__ = _MappingProxyType(
+        {
+            "bill_of_lading_number": _Limits(min_length=1, max_length=1024),
+            "freight_bill_number": _Limits(min_items=1, max_items=1, items=_Limits(min_length=1, max_length=64, pattern="^[a-zA-Z0-9-._ ]*$")),
+        }
+    )
+
     bill_of_lading_number: str | None = _Field(default=None, validation_alias="billOfLadingNumber", serialization_alias="billOfLadingNumber")
     """The number of the carrier shipment acknowledgement document.
 
@@ -2766,6 +2861,8 @@ class LtlTrackingDetailInput(_RequestModel):
 class MskuPrepDetailInput(_RequestModel):
     """An MSKU and its related prep details."""
 
+    limits_in_requests__ = _MappingProxyType({"msku": _Limits(min_length=1, max_length=255)})
+
     msku: str
     """The merchant SKU, a merchant-supplied identifier for a specific SKU.
 
@@ -2781,6 +2878,14 @@ class MskuPrepDetailInput(_RequestModel):
 
 class PackageGroupingInput(_RequestModel):
     """Packing information for the inbound plan."""
+
+    limits_in_requests__ = _MappingProxyType(
+        {
+            "boxes": _Limits(min_items=1, max_items=5000),
+            "packing_group_id": _Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$"),
+            "shipment_id": _Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$"),
+        }
+    )
 
     boxes: list[BoxInput]
     """Box level information being provided.
@@ -2878,6 +2983,8 @@ class SelectedDeliveryWindow(_ResponseModel):
 class SetPackingInformationRequest(_RequestModel):
     """The `setPackingInformation` request."""
 
+    limits_in_requests__ = _MappingProxyType({"package_groupings": _Limits(min_items=1)})
+
     package_groupings: list[PackageGroupingInput] = _Field(validation_alias="packageGroupings", serialization_alias="packageGroupings")
     """List of packing information for the inbound plan.
 
@@ -2901,6 +3008,8 @@ class SetPackingInformationResponse(_ResponseModel):
 
 class SetPrepDetailsRequest(_RequestModel):
     """The `setPrepDetails` request."""
+
+    limits_in_requests__ = _MappingProxyType({"marketplace_id": _Limits(min_length=1, max_length=20), "msku_prep_details": _Limits(min_items=1, max_items=100)})
 
     marketplace_id: str = _Field(validation_alias="marketplaceId", serialization_alias="marketplaceId")
     """The marketplace ID. For a list of possible values, refer to [Marketplace IDs](https://developer-docs.amazon.com/sp-api/docs/marketplace-ids).
@@ -3108,6 +3217,8 @@ class Shipment(_ResponseModel):
 class SpdTrackingItemInput(_RequestModel):
     """Small Parcel Delivery (SPD) tracking items input information."""
 
+    limits_in_requests__ = _MappingProxyType({"box_id": _Limits(min_length=1, max_length=1024), "tracking_id": _Limits(min_length=1, max_length=64)})
+
     box_id: str = _Field(validation_alias="boxId", serialization_alias="boxId")
     """The ID provided by Amazon that identifies a given box. This ID is comprised of the external shipment ID (which is generated after transportation has
     been confirmed) and the index of the box.
@@ -3142,6 +3253,8 @@ class TrackingDetailsInput(_RequestModel):
 class UpdateInboundPlanNameRequest(_RequestModel):
     """The `updateInboundPlanName` request."""
 
+    limits_in_requests__ = _MappingProxyType({"name": _Limits(min_length=1, max_length=40)})
+
     name: str
     """A human-readable name to update the inbound plan name to.
 
@@ -3151,6 +3264,8 @@ class UpdateInboundPlanNameRequest(_RequestModel):
 
 class UpdateItemComplianceDetailsRequest(_RequestModel):
     """The `updateItemComplianceDetails` request."""
+
+    limits_in_requests__ = _MappingProxyType({"msku": _Limits(min_length=1, max_length=255)})
 
     msku: str
     """The merchant SKU, a merchant-supplied identifier for a specific SKU.
@@ -3178,6 +3293,8 @@ class UpdateItemComplianceDetailsResponse(_ResponseModel):
 
 class UpdateShipmentNameRequest(_RequestModel):
     """The `updateShipmentName` request."""
+
+    limits_in_requests__ = _MappingProxyType({"name": _Limits(min_length=1, max_length=100)})
 
     name: str
     """A human-readable name to update the shipment name to.

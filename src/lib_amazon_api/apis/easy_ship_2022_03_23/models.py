@@ -11,6 +11,7 @@ from typing import TypeAlias as _TypeAlias
 from pydantic import Field as _Field
 
 from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime
+from lib_amazon_api.apis._runtime import Limits as _Limits
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import RequestModel as _RequestModel
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
@@ -155,17 +156,30 @@ class TrackingDetails(_ResponseModel):
     """Representation of tracking metadata."""
 
     tracking_id: str | None = _Field(default=None, validation_alias="trackingId", serialization_alias="trackingId")
-    """The tracking identifier for the scheduled package."""
+    """The tracking identifier for the scheduled package.
+
+    Limits in the model: at least 1 character; at most 255 characters.
+    """
 
 
 class Item(_ResponseModel):
     """Item identifier and serial number information."""
 
+    limits_in_requests__ = _MappingProxyType(
+        {"order_item_id": _Limits(max_length=255), "order_item_serial_numbers": _Limits(max_items=100, items=_Limits(max_length=255))}
+    )
+
     order_item_id: str | None = _Field(default=None, validation_alias="orderItemId", serialization_alias="orderItemId")
-    """The Amazon-defined order item identifier."""
+    """The Amazon-defined order item identifier.
+
+    Limits in the model: at most 255 characters.
+    """
 
     order_item_serial_numbers: list[str] | None = _Field(default=None, validation_alias="orderItemSerialNumbers", serialization_alias="orderItemSerialNumbers")
-    """A list of serial numbers for the items associated with the `OrderItemId` value."""
+    """A list of serial numbers for the items associated with the `OrderItemId` value.
+
+    Limits in the model: at most 100 items; each item at most 255 characters.
+    """
 
 
 class TimeSlot(_ResponseModel):
@@ -173,9 +187,12 @@ class TimeSlot(_ResponseModel):
 
     required_in_requests__ = frozenset({"slot_id"})
     enums_in_requests__ = _MappingProxyType({"handover_method": HandoverMethod})
+    limits_in_requests__ = _MappingProxyType({"slot_id": _Limits(min_length=1, max_length=255)})
 
     slot_id: str | None = _Field(default=None, validation_alias="slotId", serialization_alias="slotId")
     """An Amazon-defined identifier for a time slot.
+
+    Limits in the model: at least 1 character; at most 255 characters.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -193,8 +210,13 @@ class TimeSlot(_ResponseModel):
 class PackageDetails(_RequestModel):
     """Package details. Includes `packageItems`, `packageTimeSlot`, and `packageIdentifier`."""
 
+    limits_in_requests__ = _MappingProxyType({"package_items": _Limits(max_items=500)})
+
     package_items: list[Item] | None = _Field(default=None, validation_alias="packageItems", serialization_alias="packageItems")
-    """A list of items contained in the package."""
+    """A list of items contained in the package.
+
+    Limits in the model: at most 500 items.
+    """
 
     package_time_slot: TimeSlot = _Field(validation_alias="packageTimeSlot", serialization_alias="packageTimeSlot")
     """A time window to hand over an Easy Ship package to Amazon Logistics."""
@@ -217,30 +239,49 @@ class Dimensions(_ResponseModel):
     """The dimensions of the scheduled package."""
 
     enums_in_requests__ = _MappingProxyType({"unit": UnitOfLength})
+    limits_in_requests__ = _MappingProxyType(
+        {"length": _Limits(minimum=0.01), "width": _Limits(minimum=0.01), "height": _Limits(minimum=0.01), "identifier": _Limits(min_length=1, max_length=255)}
+    )
 
     length: float | None = None
-    """The length dimension."""
+    """The length dimension.
+
+    Limits in the model: at least 0.01.
+    """
 
     width: float | None = None
-    """The width dimension."""
+    """The width dimension.
+
+    Limits in the model: at least 0.01.
+    """
 
     height: float | None = None
-    """The height dimension."""
+    """The height dimension.
+
+    Limits in the model: at least 0.01.
+    """
 
     unit: _OpenEnum[UnitOfLength] | None = None
     """The unit of measurement used to measure the length."""
 
     identifier: str | None = None
-    """Identifier for custom package dimensions."""
+    """Identifier for custom package dimensions.
+
+    Limits in the model: at least 1 character; at most 255 characters.
+    """
 
 
 class Weight(_ResponseModel):
     """The weight of the scheduled package"""
 
     enums_in_requests__ = _MappingProxyType({"unit": UnitOfWeight})
+    limits_in_requests__ = _MappingProxyType({"value": _Limits(minimum=11.0)})
 
     value: float | None = None
-    """The weight of the package."""
+    """The weight of the package.
+
+    Limits in the model: at least 11.0.
+    """
 
     unit: _OpenEnum[UnitOfWeight] | None = None
     """The unit of measurement used to measure the weight."""
@@ -249,8 +290,13 @@ class Weight(_ResponseModel):
 class ListHandoverSlotsRequest(_RequestModel):
     """The request schema for the `listHandoverSlots` operation."""
 
+    limits_in_requests__ = _MappingProxyType({"marketplace_id": _Limits(min_length=1, max_length=255)})
+
     marketplace_id: str = _Field(validation_alias="marketplaceId", serialization_alias="marketplaceId")
-    """A string of up to 255 characters."""
+    """A string of up to 255 characters.
+
+    Limits in the model: at least 1 character; at most 255 characters.
+    """
 
     amazon_order_id: str = _Field(validation_alias="amazonOrderId", serialization_alias="amazonOrderId")
     """An Amazon-defined order identifier. Identifies the order that the seller wants to deliver using Amazon Easy Ship."""
@@ -276,6 +322,8 @@ class ListHandoverSlotsResponse(_ResponseModel):
     time_slots: list[TimeSlot] | None = _Field(default=None, validation_alias="timeSlots", serialization_alias="timeSlots")
     """A list of time slots.
 
+    Limits in the model: at least 1 item; at most 500 items.
+
     Required in the model; None when an answer leaves it out.
     """
 
@@ -287,6 +335,8 @@ class InvoiceData(_ResponseModel):
 
     invoice_number: str | None = _Field(default=None, validation_alias="invoiceNumber", serialization_alias="invoiceNumber")
     """The invoice number.
+
+    Limits in the model: at least 1 character; at most 255 characters.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -335,7 +385,10 @@ class Package(_ResponseModel):
     """
 
     package_items: list[Item] | None = _Field(default=None, validation_alias="packageItems", serialization_alias="packageItems")
-    """A list of items contained in the package."""
+    """A list of items contained in the package.
+
+    Limits in the model: at most 500 items.
+    """
 
     package_time_slot: TimeSlot | None = _Field(default=None, validation_alias="packageTimeSlot", serialization_alias="packageTimeSlot")
     """A time window to hand over an Easy Ship package to Amazon Logistics.
@@ -409,11 +462,16 @@ class RejectedOrder(_ResponseModel):
 class CreateScheduledPackageRequest(_RequestModel):
     """The request schema for the `createScheduledPackage` operation."""
 
+    limits_in_requests__ = _MappingProxyType({"marketplace_id": _Limits(min_length=1, max_length=255)})
+
     amazon_order_id: str = _Field(validation_alias="amazonOrderId", serialization_alias="amazonOrderId")
     """An Amazon-defined order identifier. Identifies the order that the seller wants to deliver using Amazon Easy Ship."""
 
     marketplace_id: str = _Field(validation_alias="marketplaceId", serialization_alias="marketplaceId")
-    """A string of up to 255 characters."""
+    """A string of up to 255 characters.
+
+    Limits in the model: at least 1 character; at most 255 characters.
+    """
 
     package_details: PackageDetails = _Field(validation_alias="packageDetails", serialization_alias="packageDetails")
     """Package details. Includes `packageItems`, `packageTimeSlot`, and `packageIdentifier`."""
@@ -432,20 +490,35 @@ class UpdatePackageDetails(_RequestModel):
 class UpdateScheduledPackagesRequest(_RequestModel):
     """The request schema for the `updateScheduledPackages` operation."""
 
+    limits_in_requests__ = _MappingProxyType(
+        {"marketplace_id": _Limits(min_length=1, max_length=255), "update_package_details_list": _Limits(min_items=1, max_items=500)}
+    )
+
     marketplace_id: str = _Field(validation_alias="marketplaceId", serialization_alias="marketplaceId")
-    """A string of up to 255 characters."""
+    """A string of up to 255 characters.
+
+    Limits in the model: at least 1 character; at most 255 characters.
+    """
 
     update_package_details_list: list[UpdatePackageDetails] = _Field(
         validation_alias="updatePackageDetailsList", serialization_alias="updatePackageDetailsList"
     )
-    """A list of package update details."""
+    """A list of package update details.
+
+    Limits in the model: at least 1 item; at most 500 items.
+    """
 
 
 class CreateScheduledPackagesRequest(_RequestModel):
     """The request body for the POST /easyShip/2022-03-23/packages/bulk API."""
 
+    limits_in_requests__ = _MappingProxyType({"marketplace_id": _Limits(min_length=1, max_length=255), "order_schedule_details_list": _Limits(min_items=1)})
+
     marketplace_id: str = _Field(validation_alias="marketplaceId", serialization_alias="marketplaceId")
-    """A string of up to 255 characters."""
+    """A string of up to 255 characters.
+
+    Limits in the model: at least 1 character; at most 255 characters.
+    """
 
     order_schedule_details_list: list[OrderScheduleDetails] = _Field(
         validation_alias="orderScheduleDetailsList", serialization_alias="orderScheduleDetailsList"

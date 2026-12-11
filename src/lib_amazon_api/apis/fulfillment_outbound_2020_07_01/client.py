@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
 
-from lib_amazon_api.apis._runtime import RequestBuilder, check_params, decode_model
+from lib_amazon_api.apis._runtime import Limits, RequestBuilder, check_params, decode_model
 from lib_amazon_api.application.operations import OperationSpec
 from lib_amazon_api.domain.rate_limit import RateLimitSpec, RateSource
 
@@ -167,6 +167,7 @@ _GET_FULFILLMENT_ORDER = OperationSpec(
 )
 _GET_FULFILLMENT_ORDER_NAMES: frozenset[str] = frozenset(["seller_fulfillment_order_id"])
 _GET_FULFILLMENT_ORDER_REQUIRED: frozenset[str] = frozenset(["seller_fulfillment_order_id"])
+_GET_FULFILLMENT_ORDER_LIMITS: dict[str, Limits] = {"sellerFulfillmentOrderId": Limits(max_length=40)}
 
 _UPDATE_FULFILLMENT_ORDER = OperationSpec(
     api="fulfillment_outbound_2020_07_01",
@@ -179,6 +180,7 @@ _UPDATE_FULFILLMENT_ORDER = OperationSpec(
 )
 _UPDATE_FULFILLMENT_ORDER_NAMES: frozenset[str] = frozenset(["body", "seller_fulfillment_order_id"])
 _UPDATE_FULFILLMENT_ORDER_REQUIRED: frozenset[str] = frozenset(["body", "seller_fulfillment_order_id"])
+_UPDATE_FULFILLMENT_ORDER_LIMITS: dict[str, Limits] = {"sellerFulfillmentOrderId": Limits(max_length=40)}
 
 _CANCEL_FULFILLMENT_ORDER = OperationSpec(
     api="fulfillment_outbound_2020_07_01",
@@ -191,6 +193,7 @@ _CANCEL_FULFILLMENT_ORDER = OperationSpec(
 )
 _CANCEL_FULFILLMENT_ORDER_NAMES: frozenset[str] = frozenset(["seller_fulfillment_order_id"])
 _CANCEL_FULFILLMENT_ORDER_REQUIRED: frozenset[str] = frozenset(["seller_fulfillment_order_id"])
+_CANCEL_FULFILLMENT_ORDER_LIMITS: dict[str, Limits] = {"sellerFulfillmentOrderId": Limits(max_length=40)}
 
 _SUBMIT_FULFILLMENT_ORDER_STATUS_UPDATE = OperationSpec(
     api="fulfillment_outbound_2020_07_01",
@@ -203,6 +206,7 @@ _SUBMIT_FULFILLMENT_ORDER_STATUS_UPDATE = OperationSpec(
 )
 _SUBMIT_FULFILLMENT_ORDER_STATUS_UPDATE_NAMES: frozenset[str] = frozenset(["body", "seller_fulfillment_order_id"])
 _SUBMIT_FULFILLMENT_ORDER_STATUS_UPDATE_REQUIRED: frozenset[str] = frozenset(["body", "seller_fulfillment_order_id"])
+_SUBMIT_FULFILLMENT_ORDER_STATUS_UPDATE_LIMITS: dict[str, Limits] = {"sellerFulfillmentOrderId": Limits(max_length=40)}
 
 _GET_FEATURES = OperationSpec(
     api="fulfillment_outbound_2020_07_01",
@@ -449,6 +453,8 @@ class FulfillmentOutbound20200701Client:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a value outside a limit the model declares (a
+                RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_fulfillment_preview", params, allowed=_GET_FULFILLMENT_PREVIEW_NAMES, required=_GET_FULFILLMENT_PREVIEW_REQUIRED)
@@ -484,6 +490,8 @@ class FulfillmentOutbound20200701Client:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a value outside a limit the model declares (a
+                RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("delivery_offers", params, allowed=_DELIVERY_OFFERS_NAMES, required=_DELIVERY_OFFERS_REQUIRED)
@@ -582,6 +590,8 @@ class FulfillmentOutbound20200701Client:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a value outside a limit the model declares (a
+                RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("create_fulfillment_order", params, allowed=_CREATE_FULFILLMENT_ORDER_NAMES, required=_CREATE_FULFILLMENT_ORDER_REQUIRED)
@@ -697,7 +707,8 @@ class FulfillmentOutbound20200701Client:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("create_fulfillment_return", params, allowed=_CREATE_FULFILLMENT_RETURN_NAMES, required=_CREATE_FULFILLMENT_RETURN_REQUIRED)
@@ -734,12 +745,13 @@ class FulfillmentOutbound20200701Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_fulfillment_order", params, allowed=_GET_FULFILLMENT_ORDER_NAMES, required=_GET_FULFILLMENT_ORDER_REQUIRED)
         builder = RequestBuilder(_GET_FULFILLMENT_ORDER)
-        builder.path("sellerFulfillmentOrderId", params["seller_fulfillment_order_id"])
+        builder.path("sellerFulfillmentOrderId", params["seller_fulfillment_order_id"], limits=_GET_FULFILLMENT_ORDER_LIMITS["sellerFulfillmentOrderId"])
         response = self._transport.call(builder.build())
         return decode_model(GetFulfillmentOrderResponse, response, operation="getFulfillmentOrder")
 
@@ -772,13 +784,14 @@ class FulfillmentOutbound20200701Client:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("update_fulfillment_order", params, allowed=_UPDATE_FULFILLMENT_ORDER_NAMES, required=_UPDATE_FULFILLMENT_ORDER_REQUIRED)
         builder = RequestBuilder(_UPDATE_FULFILLMENT_ORDER)
         builder.json_body(params["body"])
-        builder.path("sellerFulfillmentOrderId", params["seller_fulfillment_order_id"])
+        builder.path("sellerFulfillmentOrderId", params["seller_fulfillment_order_id"], limits=_UPDATE_FULFILLMENT_ORDER_LIMITS["sellerFulfillmentOrderId"])
         response = self._transport.call(builder.build())
         return decode_model(UpdateFulfillmentOrderResponse, response, operation="updateFulfillmentOrder")
 
@@ -809,12 +822,13 @@ class FulfillmentOutbound20200701Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("cancel_fulfillment_order", params, allowed=_CANCEL_FULFILLMENT_ORDER_NAMES, required=_CANCEL_FULFILLMENT_ORDER_REQUIRED)
         builder = RequestBuilder(_CANCEL_FULFILLMENT_ORDER)
-        builder.path("sellerFulfillmentOrderId", params["seller_fulfillment_order_id"])
+        builder.path("sellerFulfillmentOrderId", params["seller_fulfillment_order_id"], limits=_CANCEL_FULFILLMENT_ORDER_LIMITS["sellerFulfillmentOrderId"])
         response = self._transport.call(builder.build())
         return decode_model(CancelFulfillmentOrderResponse, response, operation="cancelFulfillmentOrder")
 
@@ -842,7 +856,8 @@ class FulfillmentOutbound20200701Client:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
@@ -852,7 +867,9 @@ class FulfillmentOutbound20200701Client:
             required=_SUBMIT_FULFILLMENT_ORDER_STATUS_UPDATE_REQUIRED,
         )
         builder = RequestBuilder(_SUBMIT_FULFILLMENT_ORDER_STATUS_UPDATE)
-        builder.path("sellerFulfillmentOrderId", params["seller_fulfillment_order_id"])
+        builder.path(
+            "sellerFulfillmentOrderId", params["seller_fulfillment_order_id"], limits=_SUBMIT_FULFILLMENT_ORDER_STATUS_UPDATE_LIMITS["sellerFulfillmentOrderId"]
+        )
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
         return decode_model(SubmitFulfillmentOrderStatusUpdateResponse, response, operation="submitFulfillmentOrderStatusUpdate")

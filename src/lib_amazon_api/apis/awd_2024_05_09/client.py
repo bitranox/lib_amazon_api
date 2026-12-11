@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
 
-from lib_amazon_api.apis._runtime import RequestBuilder, check_params, decode_model
+from lib_amazon_api.apis._runtime import Limits, RequestBuilder, check_params, decode_model
 from lib_amazon_api.application.operations import OperationSpec
 from lib_amazon_api.domain.rate_limit import RateLimitSpec, RateSource
 
@@ -160,6 +160,7 @@ _GET_INBOUND_SHIPMENT = OperationSpec(
 )
 _GET_INBOUND_SHIPMENT_NAMES: frozenset[str] = frozenset(["shipment_id", "sku_quantities"])
 _GET_INBOUND_SHIPMENT_REQUIRED: frozenset[str] = frozenset(["shipment_id"])
+_GET_INBOUND_SHIPMENT_LIMITS: dict[str, Limits] = {"shipmentId": Limits(min_length=1)}
 
 _GET_INBOUND_SHIPMENT_LABELS = OperationSpec(
     api="awd_2024_05_09",
@@ -172,6 +173,7 @@ _GET_INBOUND_SHIPMENT_LABELS = OperationSpec(
 )
 _GET_INBOUND_SHIPMENT_LABELS_NAMES: frozenset[str] = frozenset(["format_type", "page_type", "shipment_id"])
 _GET_INBOUND_SHIPMENT_LABELS_REQUIRED: frozenset[str] = frozenset(["shipment_id"])
+_GET_INBOUND_SHIPMENT_LABELS_LIMITS: dict[str, Limits] = {"shipmentId": Limits(min_length=1)}
 
 _GET_LABEL_PAGE_TYPES = OperationSpec(
     api="awd_2024_05_09",
@@ -184,6 +186,7 @@ _GET_LABEL_PAGE_TYPES = OperationSpec(
 )
 _GET_LABEL_PAGE_TYPES_NAMES: frozenset[str] = frozenset(["shipment_id"])
 _GET_LABEL_PAGE_TYPES_REQUIRED: frozenset[str] = frozenset(["shipment_id"])
+_GET_LABEL_PAGE_TYPES_LIMITS: dict[str, Limits] = {"shipmentId": Limits(min_length=1)}
 
 _UPDATE_INBOUND_SHIPMENT_TRANSPORT_DETAILS = OperationSpec(
     api="awd_2024_05_09",
@@ -196,6 +199,7 @@ _UPDATE_INBOUND_SHIPMENT_TRANSPORT_DETAILS = OperationSpec(
 )
 _UPDATE_INBOUND_SHIPMENT_TRANSPORT_DETAILS_NAMES: frozenset[str] = frozenset(["body", "shipment_id"])
 _UPDATE_INBOUND_SHIPMENT_TRANSPORT_DETAILS_REQUIRED: frozenset[str] = frozenset(["body", "shipment_id"])
+_UPDATE_INBOUND_SHIPMENT_TRANSPORT_DETAILS_LIMITS: dict[str, Limits] = {"shipmentId": Limits(min_length=1)}
 
 _CHECK_INBOUND_ELIGIBILITY = OperationSpec(
     api="awd_2024_05_09",
@@ -222,6 +226,7 @@ _LIST_INBOUND_SHIPMENTS_NAMES: frozenset[str] = frozenset(
     ["max_results", "next_token", "shipment_status", "sort_by", "sort_order", "updated_after", "updated_before"]
 )
 _LIST_INBOUND_SHIPMENTS_REQUIRED: frozenset[str] = frozenset([])
+_LIST_INBOUND_SHIPMENTS_LIMITS: dict[str, Limits] = {"maxResults": Limits(minimum=1, maximum=200)}
 
 _LIST_INVENTORY = OperationSpec(
     api="awd_2024_05_09",
@@ -234,6 +239,7 @@ _LIST_INVENTORY = OperationSpec(
 )
 _LIST_INVENTORY_NAMES: frozenset[str] = frozenset(["details", "max_results", "next_token", "sku", "sort_order"])
 _LIST_INVENTORY_REQUIRED: frozenset[str] = frozenset([])
+_LIST_INVENTORY_LIMITS: dict[str, Limits] = {"maxResults": Limits(minimum=1, maximum=200)}
 
 _LIST_OUTBOUNDS = OperationSpec(
     api="awd_2024_05_09",
@@ -246,6 +252,7 @@ _LIST_OUTBOUNDS = OperationSpec(
 )
 _LIST_OUTBOUNDS_NAMES: frozenset[str] = frozenset(["max_results", "next_token", "sort_order", "updated_after", "updated_before"])
 _LIST_OUTBOUNDS_REQUIRED: frozenset[str] = frozenset([])
+_LIST_OUTBOUNDS_LIMITS: dict[str, Limits] = {"maxResults": Limits(minimum=1, maximum=100)}
 
 _CREATE_OUTBOUND = OperationSpec(
     api="awd_2024_05_09",
@@ -306,6 +313,7 @@ _LIST_REPLENISHMENT_ORDERS = OperationSpec(
 )
 _LIST_REPLENISHMENT_ORDERS_NAMES: frozenset[str] = frozenset(["max_results", "next_token", "sort_order", "updated_after", "updated_before"])
 _LIST_REPLENISHMENT_ORDERS_REQUIRED: frozenset[str] = frozenset([])
+_LIST_REPLENISHMENT_ORDERS_LIMITS: dict[str, Limits] = {"maxResults": Limits(minimum=1, maximum=100)}
 
 _CREATE_REPLENISHMENT_ORDER = OperationSpec(
     api="awd_2024_05_09",
@@ -671,6 +679,8 @@ class AwdClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a value outside a limit the model declares (a
+                RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("create_inbound", params, allowed=_CREATE_INBOUND_NAMES, required=_CREATE_INBOUND_REQUIRED)
@@ -743,7 +753,8 @@ class AwdClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("update_inbound", params, allowed=_UPDATE_INBOUND_NAMES, required=_UPDATE_INBOUND_REQUIRED)
@@ -849,12 +860,13 @@ class AwdClient:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_inbound_shipment", params, allowed=_GET_INBOUND_SHIPMENT_NAMES, required=_GET_INBOUND_SHIPMENT_REQUIRED)
         builder = RequestBuilder(_GET_INBOUND_SHIPMENT)
-        builder.path("shipmentId", params["shipment_id"])
+        builder.path("shipmentId", params["shipment_id"], limits=_GET_INBOUND_SHIPMENT_LIMITS["shipmentId"])
         builder.query("skuQuantities", params.get("sku_quantities"))
         response = self._transport.call(builder.build())
         return decode_model(InboundShipment, response, operation="getInboundShipment")
@@ -888,12 +900,13 @@ class AwdClient:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_inbound_shipment_labels", params, allowed=_GET_INBOUND_SHIPMENT_LABELS_NAMES, required=_GET_INBOUND_SHIPMENT_LABELS_REQUIRED)
         builder = RequestBuilder(_GET_INBOUND_SHIPMENT_LABELS)
-        builder.path("shipmentId", params["shipment_id"])
+        builder.path("shipmentId", params["shipment_id"], limits=_GET_INBOUND_SHIPMENT_LABELS_LIMITS["shipmentId"])
         builder.query("pageType", params.get("page_type"))
         builder.query("formatType", params.get("format_type"))
         response = self._transport.call(builder.build())
@@ -926,12 +939,13 @@ class AwdClient:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_label_page_types", params, allowed=_GET_LABEL_PAGE_TYPES_NAMES, required=_GET_LABEL_PAGE_TYPES_REQUIRED)
         builder = RequestBuilder(_GET_LABEL_PAGE_TYPES)
-        builder.path("shipmentId", params["shipment_id"])
+        builder.path("shipmentId", params["shipment_id"], limits=_GET_LABEL_PAGE_TYPES_LIMITS["shipmentId"])
         response = self._transport.call(builder.build())
         return decode_model(ShipmentLabelPageTypes, response, operation="getLabelPageTypes")
 
@@ -963,7 +977,8 @@ class AwdClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
@@ -973,7 +988,7 @@ class AwdClient:
             required=_UPDATE_INBOUND_SHIPMENT_TRANSPORT_DETAILS_REQUIRED,
         )
         builder = RequestBuilder(_UPDATE_INBOUND_SHIPMENT_TRANSPORT_DETAILS)
-        builder.path("shipmentId", params["shipment_id"])
+        builder.path("shipmentId", params["shipment_id"], limits=_UPDATE_INBOUND_SHIPMENT_TRANSPORT_DETAILS_LIMITS["shipmentId"])
         builder.json_body(params["body"])
         self._transport.call(builder.build())
 
@@ -1004,6 +1019,8 @@ class AwdClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a value outside a limit the model declares (a
+                RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("check_inbound_eligibility", params, allowed=_CHECK_INBOUND_ELIGIBILITY_NAMES, required=_CHECK_INBOUND_ELIGIBILITY_REQUIRED)
@@ -1049,7 +1066,8 @@ class AwdClient:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone; a value outside
+                a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("list_inbound_shipments", params, allowed=_LIST_INBOUND_SHIPMENTS_NAMES, required=_LIST_INBOUND_SHIPMENTS_REQUIRED)
@@ -1059,7 +1077,7 @@ class AwdClient:
         builder.query("shipmentStatus", params.get("shipment_status"))
         builder.query("updatedAfter", params.get("updated_after"))
         builder.query("updatedBefore", params.get("updated_before"))
-        builder.query("maxResults", params.get("max_results"))
+        builder.query("maxResults", params.get("max_results"), limits=_LIST_INBOUND_SHIPMENTS_LIMITS["maxResults"])
         builder.query("nextToken", params.get("next_token"))
         response = self._transport.call(builder.build())
         return decode_model(ShipmentListing, response, operation="listInboundShipments")
@@ -1077,7 +1095,8 @@ class AwdClient:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone; a value outside
+                a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
@@ -1123,6 +1142,8 @@ class AwdClient:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a value outside a limit the model declares (a
+                RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("list_inventory", params, allowed=_LIST_INVENTORY_NAMES, required=_LIST_INVENTORY_REQUIRED)
@@ -1131,7 +1152,7 @@ class AwdClient:
         builder.query("sortOrder", params.get("sort_order"))
         builder.query("details", params.get("details"))
         builder.query("nextToken", params.get("next_token"))
-        builder.query("maxResults", params.get("max_results"))
+        builder.query("maxResults", params.get("max_results"), limits=_LIST_INVENTORY_LIMITS["maxResults"])
         response = self._transport.call(builder.build())
         return decode_model(InventoryListing, response, operation="listInventory")
 
@@ -1148,6 +1169,8 @@ class AwdClient:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a value outside a limit the model declares (a
+                RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
@@ -1195,7 +1218,8 @@ class AwdClient:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone; a value outside
+                a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("list_outbounds", params, allowed=_LIST_OUTBOUNDS_NAMES, required=_LIST_OUTBOUNDS_REQUIRED)
@@ -1203,7 +1227,7 @@ class AwdClient:
         builder.query("updatedAfter", params.get("updated_after"))
         builder.query("updatedBefore", params.get("updated_before"))
         builder.query("sortOrder", params.get("sort_order"))
-        builder.query("maxResults", params.get("max_results"))
+        builder.query("maxResults", params.get("max_results"), limits=_LIST_OUTBOUNDS_LIMITS["maxResults"])
         builder.query("nextToken", params.get("next_token"))
         response = self._transport.call(builder.build())
         return decode_model(OutboundListing, response, operation="listOutbounds")
@@ -1221,7 +1245,8 @@ class AwdClient:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone; a value outside
+                a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
@@ -1406,7 +1431,8 @@ class AwdClient:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone; a value outside
+                a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("list_replenishment_orders", params, allowed=_LIST_REPLENISHMENT_ORDERS_NAMES, required=_LIST_REPLENISHMENT_ORDERS_REQUIRED)
@@ -1414,7 +1440,7 @@ class AwdClient:
         builder.query("updatedAfter", params.get("updated_after"))
         builder.query("updatedBefore", params.get("updated_before"))
         builder.query("sortOrder", params.get("sort_order"))
-        builder.query("maxResults", params.get("max_results"))
+        builder.query("maxResults", params.get("max_results"), limits=_LIST_REPLENISHMENT_ORDERS_LIMITS["maxResults"])
         builder.query("nextToken", params.get("next_token"))
         response = self._transport.call(builder.build())
         return decode_model(ReplenishmentOrderListing, response, operation="listReplenishmentOrders")
@@ -1432,7 +1458,8 @@ class AwdClient:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone; a value outside
+                a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None

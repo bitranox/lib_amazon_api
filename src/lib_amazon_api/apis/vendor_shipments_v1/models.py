@@ -11,6 +11,7 @@ from typing import TypeAlias as _TypeAlias
 from pydantic import Field as _Field
 
 from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime
+from lib_amazon_api.apis._runtime import Limits as _Limits
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import RequestModel as _RequestModel
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
@@ -645,6 +646,7 @@ class ImportDetails(_ResponseModel):
     """Provide these fields only if this shipment is a direct import."""
 
     enums_in_requests__ = _MappingProxyType({"method_of_payment": ImportDetailsMethodOfPayment, "handling_instructions": ImportDetailsHandlingInstructions})
+    limits_in_requests__ = _MappingProxyType({"import_containers": _Limits(max_length=64)})
 
     method_of_payment: _OpenEnum[ImportDetailsMethodOfPayment] | None = _Field(
         default=None, validation_alias="methodOfPayment", serialization_alias="methodOfPayment"
@@ -798,6 +800,8 @@ class Money(_ResponseModel):
 
 class ItemDetails(_RequestModel):
     """Item details for be provided for every item in shipment at either the item or carton or pallet level, whichever is appropriate."""
+
+    limits_in_requests__ = _MappingProxyType({"country_of_origin": _Limits(pattern="^[A-Z]{2}$")})
 
     purchase_order_number: str | None = _Field(default=None, validation_alias="purchaseOrderNumber", serialization_alias="purchaseOrderNumber")
     """The purchase order number for the shipment being confirmed. If the items in this shipment belong to multiple purchase order numbers that are in

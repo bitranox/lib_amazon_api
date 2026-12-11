@@ -10,6 +10,7 @@ from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
 
+from lib_amazon_api.apis._runtime import Limits as _Limits
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import RequestModel as _RequestModel
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
@@ -422,6 +423,8 @@ class ShippingLabelRequest(_RequestModel):
     containers or packages in the shipment.
     """
 
+    limits_in_requests__ = _MappingProxyType({"purchase_order_number": _Limits(pattern="^[a-zA-Z0-9]+$")})
+
     purchase_order_number: str = _Field(validation_alias="purchaseOrderNumber", serialization_alias="purchaseOrderNumber")
     """The purchase order number of the order for which to create a shipping label.
 
@@ -625,6 +628,8 @@ class ShippingLabelList(_ResponseModel):
 class ShipmentConfirmation(_RequestModel):
     """Represents the confirmation details of a shipment, including the purchase order number and other shipment details."""
 
+    limits_in_requests__ = _MappingProxyType({"purchase_order_number": _Limits(pattern="^[a-zA-Z0-9]+$")})
+
     purchase_order_number: str = _Field(validation_alias="purchaseOrderNumber", serialization_alias="purchaseOrderNumber")
     """Purchase order number corresponding to the shipment.
 
@@ -663,6 +668,8 @@ class SubmitShipmentConfirmationsRequest(_RequestModel):
 class ShipmentStatusUpdate(_RequestModel):
     """Represents an update to the status of a shipment."""
 
+    limits_in_requests__ = _MappingProxyType({"purchase_order_number": _Limits(pattern="^[a-zA-Z0-9]+$")})
+
     purchase_order_number: str = _Field(validation_alias="purchaseOrderNumber", serialization_alias="purchaseOrderNumber")
     """Purchase order number of the shipment for which to update the shipment status.
 
@@ -681,6 +688,8 @@ class ShipmentStatusUpdate(_RequestModel):
 
 class SubmitShipmentStatusUpdatesRequest(_RequestModel):
     """The request schema for the `submitShipmentStatusUpdates` operation."""
+
+    limits_in_requests__ = _MappingProxyType({"shipment_status_updates": _Limits(min_items=1)})
 
     shipment_status_updates: list[ShipmentStatusUpdate] | None = _Field(
         default=None, validation_alias="shipmentStatusUpdates", serialization_alias="shipmentStatusUpdates"

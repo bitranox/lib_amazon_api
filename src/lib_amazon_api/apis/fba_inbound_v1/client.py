@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
 
-from lib_amazon_api.apis._runtime import RequestBuilder, check_params, decode_model
+from lib_amazon_api.apis._runtime import Limits, RequestBuilder, check_params, decode_model
 from lib_amazon_api.application.operations import OperationSpec
 from lib_amazon_api.domain.rate_limit import RateLimitSpec, RateSource
 
@@ -47,6 +47,7 @@ _GET_ITEM_ELIGIBILITY_PREVIEW = OperationSpec(
 )
 _GET_ITEM_ELIGIBILITY_PREVIEW_NAMES: frozenset[str] = frozenset(["asin", "marketplace_ids", "program"])
 _GET_ITEM_ELIGIBILITY_PREVIEW_REQUIRED: frozenset[str] = frozenset(["asin", "program"])
+_GET_ITEM_ELIGIBILITY_PREVIEW_LIMITS: dict[str, Limits] = {"marketplaceIds": Limits(max_items=1)}
 
 
 class GetItemEligibilityPreviewParams(TypedDict):
@@ -113,13 +114,13 @@ class FbaInboundClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a comma-separated list value that holds a
-                comma.
+                comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_item_eligibility_preview", params, allowed=_GET_ITEM_ELIGIBILITY_PREVIEW_NAMES, required=_GET_ITEM_ELIGIBILITY_PREVIEW_REQUIRED)
         builder = RequestBuilder(_GET_ITEM_ELIGIBILITY_PREVIEW)
         builder.query("asin", params["asin"])
         builder.query("program", params["program"])
-        builder.query_csv("marketplaceIds", params.get("marketplace_ids"))
+        builder.query_csv("marketplaceIds", params.get("marketplace_ids"), limits=_GET_ITEM_ELIGIBILITY_PREVIEW_LIMITS["marketplaceIds"])
         response = self._transport.call(builder.build())
         return decode_model(GetItemEligibilityPreviewResponse, response, operation="getItemEligibilityPreview")

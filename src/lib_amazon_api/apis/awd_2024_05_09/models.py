@@ -9,6 +9,7 @@ from types import MappingProxyType as _MappingProxyType
 from pydantic import Field as _Field
 
 from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime
+from lib_amazon_api.apis._runtime import Limits as _Limits
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import RequestModel as _RequestModel
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
@@ -597,6 +598,8 @@ class CarrierCode(_ResponseModel):
 class DestinationDetails(_ResponseModel):
     """Destination details of an inbound order based on the assigned region and DC for the order."""
 
+    limits_in_requests__ = _MappingProxyType({"shipment_id": _Limits(min_length=1)})
+
     destination_address: Address | None = _Field(default=None, validation_alias="destinationAddress", serialization_alias="destinationAddress")
     """Destination address of the AWD facility where the shipment will be shipped to"""
 
@@ -1019,6 +1022,7 @@ class InboundOrder(_ResponseModel):
 
     required_in_requests__ = frozenset({"created_at", "order_id", "order_status", "origin_address", "packages_to_inbound"})
     enums_in_requests__ = _MappingProxyType({"order_status": InboundStatus})
+    limits_in_requests__ = _MappingProxyType({"packages_to_inbound": _Limits(min_items=1)})
 
     created_at: _AmazonDatetime | None = _Field(default=None, validation_alias="createdAt", serialization_alias="createdAt")
     """Date when this order was created.
@@ -1070,6 +1074,8 @@ class InboundOrder(_ResponseModel):
 class InboundOrderCreationData(_RequestModel):
     """Payload for creating an inbound order."""
 
+    limits_in_requests__ = _MappingProxyType({"packages_to_inbound": _Limits(min_items=1)})
+
     external_reference_id: str | None = _Field(default=None, validation_alias="externalReferenceId", serialization_alias="externalReferenceId")
     """Reference ID that can be used to correlate the order with partner resources."""
 
@@ -1100,6 +1106,8 @@ class InboundOrderReference(_ResponseModel):
 
 class InboundPackages(_RequestModel):
     """Represents the packages to inbound."""
+
+    limits_in_requests__ = _MappingProxyType({"packages_to_inbound": _Limits(min_items=1)})
 
     packages_to_inbound: list[DistributionPackageQuantity] = _Field(validation_alias="packagesToInbound", serialization_alias="packagesToInbound")
     """List of packages to be inbounded.
@@ -1736,6 +1744,8 @@ class TrackingDetails(_RequestModel):
     """Tracking details for the shipment. If using SPD transportation, this can be for each case. If not using SPD transportation, this is a single
     tracking entry for the entire shipment.
     """
+
+    limits_in_requests__ = _MappingProxyType({"booking_id": _Limits(min_length=1)})
 
     carrier_code: CarrierCode | None = _Field(default=None, validation_alias="carrierCode", serialization_alias="carrierCode")
     """Unique or identifying code for the carrier."""

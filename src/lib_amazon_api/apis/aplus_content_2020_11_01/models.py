@@ -10,6 +10,7 @@ from typing import TypeAlias as _TypeAlias
 from pydantic import Field as _Field
 
 from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime
+from lib_amazon_api.apis._runtime import Limits as _Limits
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import RequestModel as _RequestModel
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
@@ -454,7 +455,10 @@ class AplusResponse(_ResponseModel):
     """
 
     warnings: list[Error] | None = None
-    """A set of messages to the user, such as warnings or comments."""
+    """A set of messages to the user, such as warnings or comments.
+
+    Limits in the model: no item twice.
+    """
 
 
 class AplusPaginatedResponse(_ResponseModel):
@@ -463,11 +467,16 @@ class AplusPaginatedResponse(_ResponseModel):
     """
 
     warnings: list[Error] | None = None
-    """A set of messages to the user, such as warnings or comments."""
+    """A set of messages to the user, such as warnings or comments.
+
+    Limits in the model: no item twice.
+    """
 
     next_page_token: str | None = _Field(default=None, validation_alias="nextPageToken", serialization_alias="nextPageToken")
     """A page token that is returned when the results of the call exceed the page size. To get another page of results, call the operation again, passing
     in this value with the `pageToken` parameter.
+
+    Limits in the model: at least 1 character.
     """
 
 
@@ -500,6 +509,8 @@ class ContentMetadata(_ResponseModel):
     marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
     """The identifier for the Amazon store where the A+ Content is published.
 
+    Limits in the model: at least 1 character.
+
     Required in the model; None when an answer leaves it out.
     """
 
@@ -511,6 +522,8 @@ class ContentMetadata(_ResponseModel):
 
     badge_set: list[_OpenEnum[ContentBadge]] | None = _Field(default=None, validation_alias="badgeSet", serialization_alias="badgeSet")
     """The set of content badges.
+
+    Limits in the model: no item twice.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -530,6 +543,8 @@ class ContentMetadataRecord(_ResponseModel):
     content_reference_key: str | None = _Field(default=None, validation_alias="contentReferenceKey", serialization_alias="contentReferenceKey")
     """A unique reference key for the A+ Content document. A content reference key cannot form a permalink and may change in the future. A content
     reference key is not guaranteed to match any A+ Content identifier.
+
+    Limits in the model: at least 1 character.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -552,14 +567,22 @@ class AsinMetadata(_ResponseModel):
     asin: str | None = None
     """The Amazon Standard Identification Number (ASIN).
 
+    Limits in the model: at least 10 characters.
+
     Required in the model; None when an answer leaves it out.
     """
 
     badge_set: list[_OpenEnum[AsinBadge]] | None = _Field(default=None, validation_alias="badgeSet", serialization_alias="badgeSet")
-    """The set of ASIN badges."""
+    """The set of ASIN badges.
+
+    Limits in the model: no item twice.
+    """
 
     parent: str | None = None
-    """The Amazon Standard Identification Number (ASIN)."""
+    """The Amazon Standard Identification Number (ASIN).
+
+    Limits in the model: at least 10 characters.
+    """
 
     title: str | None = None
     """The title for the ASIN in the Amazon catalog.
@@ -574,7 +597,10 @@ class AsinMetadata(_ResponseModel):
     """
 
     content_reference_key_set: list[str] | None = _Field(default=None, validation_alias="contentReferenceKeySet", serialization_alias="contentReferenceKeySet")
-    """A set of content reference keys."""
+    """A set of content reference keys.
+
+    Limits in the model: no item twice; each item at least 1 character.
+    """
 
 
 class PublishRecord(_ResponseModel):
@@ -586,6 +612,8 @@ class PublishRecord(_ResponseModel):
     marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
     """The identifier for the Amazon store where the A+ Content is published.
 
+    Limits in the model: at least 1 character.
+
     Required in the model; None when an answer leaves it out.
     """
 
@@ -594,11 +622,15 @@ class PublishRecord(_ResponseModel):
     always a regional designation. This does not support additional subtags beyond the primary and secondary subtags.
     **Pattern:** `^[a-z]{2,}-[A-Z0-9]{2,}$`
 
+    Limits in the model: at least 5 characters.
+
     Required in the model; None when an answer leaves it out.
     """
 
     asin: str | None = None
     """The Amazon Standard Identification Number (ASIN).
+
+    Limits in the model: at least 10 characters.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -612,11 +644,15 @@ class PublishRecord(_ResponseModel):
     content_sub_type: str | None = _Field(default=None, validation_alias="contentSubType", serialization_alias="contentSubType")
     """The A+ Content document subtype. This represents a special-purpose type of an A+ Content document. Not every A+ Content document type will have a
     subtype, and subtypes may change at any time.
+
+    Limits in the model: at least 1 character.
     """
 
     content_reference_key: str | None = _Field(default=None, validation_alias="contentReferenceKey", serialization_alias="contentReferenceKey")
     """A unique reference key for the A+ Content document. A content reference key cannot form a permalink and may change in the future. A content
     reference key is not guaranteed to match any A+ Content identifier.
+
+    Limits in the model: at least 1 character.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -701,6 +737,7 @@ class ImageComponent(_ResponseModel):
     """A reference to an image, hosted in the A+ Content media library."""
 
     required_in_requests__ = frozenset({"alt_text", "image_crop_specification", "upload_destination_id"})
+    limits_in_requests__ = _MappingProxyType({"upload_destination_id": _Limits(min_length=1), "alt_text": _Limits(min_length=1, max_length=100)})
 
     upload_destination_id: str | None = _Field(default=None, validation_alias="uploadDestinationId", serialization_alias="uploadDestinationId")
     """This identifier is provided by the Selling Partner API for Uploads.
@@ -745,6 +782,7 @@ class PlainTextItem(_ResponseModel):
     """Plain positional text, used in collections of brief labels and descriptors."""
 
     required_in_requests__ = frozenset({"position", "value"})
+    limits_in_requests__ = _MappingProxyType({"position": _Limits(minimum=1, maximum=100), "value": _Limits(min_length=1, max_length=250)})
 
     position: int | None = None
     """The rank or index of this text item within the collection. Different items cannot occupy the same position within a single collection.
@@ -767,6 +805,14 @@ class StandardComparisonProductBlock(_ResponseModel):
     """The A+ Content standard comparison product block."""
 
     required_in_requests__ = frozenset({"position"})
+    limits_in_requests__ = _MappingProxyType(
+        {
+            "position": _Limits(minimum=1, maximum=6),
+            "title": _Limits(min_length=1, max_length=80),
+            "asin": _Limits(min_length=10),
+            "metrics": _Limits(min_items=0, max_items=10),
+        }
+    )
 
     position: int | None = None
     """The rank or index of this comparison product block within the module. Different blocks cannot occupy the same position within a single module.
@@ -786,7 +832,10 @@ class StandardComparisonProductBlock(_ResponseModel):
     """
 
     asin: str | None = None
-    """The Amazon Standard Identification Number (ASIN)."""
+    """The Amazon Standard Identification Number (ASIN).
+
+    Limits in the model: at least 10 characters.
+    """
 
     highlight: bool | None = None
     """Determines whether this block of content is visually highlighted."""
@@ -801,6 +850,8 @@ class StandardComparisonProductBlock(_ResponseModel):
 class StandardComparisonTableModule(_ResponseModel):
     """The standard product comparison table."""
 
+    limits_in_requests__ = _MappingProxyType({"product_columns": _Limits(min_items=0, max_items=6), "metric_row_labels": _Limits(min_items=0, max_items=10)})
+
     product_columns: list[StandardComparisonProductBlock] | None = _Field(default=None, validation_alias="productColumns", serialization_alias="productColumns")
     """Limits in the model: at least 0 items; at most 6 items."""
 
@@ -812,6 +863,9 @@ class Decorator(_ResponseModel):
     """A decorator applied to a content string value in order to create rich text."""
 
     enums_in_requests__ = _MappingProxyType({"type_": DecoratorType})
+    limits_in_requests__ = _MappingProxyType(
+        {"offset": _Limits(minimum=0, maximum=10000), "length": _Limits(minimum=0, maximum=10000), "depth": _Limits(minimum=0, maximum=100)}
+    )
 
     type_: _OpenEnum[DecoratorType] | None = _Field(default=None, validation_alias="type", serialization_alias="type")
     """The type of rich text decorator."""
@@ -839,6 +893,7 @@ class TextComponent(_ResponseModel):
     """Rich text content."""
 
     required_in_requests__ = frozenset({"value"})
+    limits_in_requests__ = _MappingProxyType({"value": _Limits(min_length=1, max_length=10000)})
 
     value: str | None = None
     """The actual plain text.
@@ -849,13 +904,17 @@ class TextComponent(_ResponseModel):
     """
 
     decorator_set: list[Decorator] | None = _Field(default=None, validation_alias="decoratorSet", serialization_alias="decoratorSet")
-    """A set of content decorators."""
+    """A set of content decorators.
+
+    Limits in the model: no item twice.
+    """
 
 
 class ParagraphComponent(_ResponseModel):
     """A list of rich text content, usually presented in a text box."""
 
     required_in_requests__ = frozenset({"text_list"})
+    limits_in_requests__ = _MappingProxyType({"text_list": _Limits(min_items=1, max_items=100)})
 
     text_list: list[TextComponent] | None = _Field(default=None, validation_alias="textList", serialization_alias="textList")
     """Limits in the model: at least 1 item; at most 100 items.
@@ -960,6 +1019,7 @@ class TextItem(_ResponseModel):
     """Rich positional text, usually presented as a collection of bullet points."""
 
     required_in_requests__ = frozenset({"position", "text"})
+    limits_in_requests__ = _MappingProxyType({"position": _Limits(minimum=1, maximum=100)})
 
     position: int | None = None
     """The rank or index of this text item within the collection. Different items cannot occupy the same position within a single collection.
@@ -980,6 +1040,7 @@ class StandardTextListBlock(_ResponseModel):
     """The A+ Content standard fixed length list of text, usually presented as bullet points."""
 
     required_in_requests__ = frozenset({"text_list"})
+    limits_in_requests__ = _MappingProxyType({"text_list": _Limits(min_items=0, max_items=8)})
 
     text_list: list[TextItem] | None = _Field(default=None, validation_alias="textList", serialization_alias="textList")
     """Limits in the model: at least 0 items; at most 8 items.
@@ -1154,6 +1215,7 @@ class StandardTechSpecsModule(_ResponseModel):
     """The standard table of technical feature names and definitions."""
 
     required_in_requests__ = frozenset({"specification_list"})
+    limits_in_requests__ = _MappingProxyType({"specification_list": _Limits(min_items=4, max_items=16), "table_count": _Limits(minimum=1, maximum=2)})
 
     headline: TextComponent | None = None
     """Rich text content."""
@@ -1322,6 +1384,7 @@ class ImageColumn(_ResponseModel):
     """A single column within a multi-column premium image module, containing an image, an optional headline, and an optional description."""
 
     required_in_requests__ = frozenset({"image", "position"})
+    limits_in_requests__ = _MappingProxyType({"position": _Limits(minimum=1)})
 
     position: int | None = None
     """Location of the column within the module.
@@ -1360,6 +1423,7 @@ class PremiumFourColumnImagesModule(_ResponseModel):
     """Four images displayed in a row with a single headline above. Each image has its own subheadline and body text."""
 
     required_in_requests__ = frozenset({"columns"})
+    limits_in_requests__ = _MappingProxyType({"columns": _Limits(min_items=3, max_items=4)})
 
     headline: TextComponent | None = None
     """Rich text content."""
@@ -1377,6 +1441,7 @@ class PremiumDualImageTextModule(_ResponseModel):
     """Two images displayed side by side with a single headline above. Each image has its own subheadline and body text."""
 
     required_in_requests__ = frozenset({"columns"})
+    limits_in_requests__ = _MappingProxyType({"columns": _Limits(min_items=2, max_items=2)})
 
     headline: TextComponent | None = None
     """Rich text content."""
@@ -1394,6 +1459,7 @@ class ImageCarouselPanel(_ResponseModel):
     """A single panel within the image carousel that features rich text elements, a direct link to a product ASIN, and an image."""
 
     required_in_requests__ = frozenset({"desktop_image", "mobile_image", "position"})
+    limits_in_requests__ = _MappingProxyType({"position": _Limits(minimum=1, maximum=6)})
 
     position: int | None = None
     """The position of the panel within the carousel. Must be a value between 1 and 6.
@@ -1444,6 +1510,7 @@ class PremiumImageCarouselModule(_ResponseModel):
     """A carousel of full-width image panels, each with its own headline and body text. Users swipe or click through panels."""
 
     required_in_requests__ = frozenset({"carousel_cards"})
+    limits_in_requests__ = _MappingProxyType({"carousel_cards": _Limits(min_items=2, max_items=6)})
 
     headline: TextComponent | None = None
     """Rich text content."""
@@ -1464,6 +1531,7 @@ class NavigationCarouselPanel(_ResponseModel):
     """A single panel within the navigation carousel that features rich text elements and an image."""
 
     required_in_requests__ = frozenset({"desktop_image", "mobile_image", "nav_text", "position"})
+    limits_in_requests__ = _MappingProxyType({"position": _Limits(minimum=1, maximum=5)})
 
     position: int | None = None
     """The position of this panel within the carousel. Must be a value between 1 and 5.
@@ -1517,6 +1585,7 @@ class PremiumNavigationCarouselModule(_ResponseModel):
     """A carousel of full-width image panels with clickable navigation tabs. Each panel has its own navigation text, subheadline, headline, and body text."""
 
     required_in_requests__ = frozenset({"carousel_cards"})
+    limits_in_requests__ = _MappingProxyType({"carousel_cards": _Limits(min_items=2, max_items=5)})
 
     carousel_cards: list[NavigationCarouselPanels] | None = _Field(default=None, validation_alias="carouselCards", serialization_alias="carouselCards")
     """The collection of navigation panels, which must contain between 2 and 5 panels.
@@ -1531,6 +1600,7 @@ class RegimenCarouselPanel(_ResponseModel):
     """A single panel within the regimen carousel that features rich text elements and an image."""
 
     required_in_requests__ = frozenset({"desktop_image", "mobile_image", "nav_text", "position"})
+    limits_in_requests__ = _MappingProxyType({"position": _Limits(minimum=1, maximum=5)})
 
     position: int | None = None
     """The position of the panel within the carousel. Must be a value between 1 and 5.
@@ -1583,6 +1653,7 @@ class PremiumRegimenCarouselModule(_ResponseModel):
     """
 
     required_in_requests__ = frozenset({"carousel_cards"})
+    limits_in_requests__ = _MappingProxyType({"carousel_cards": _Limits(min_items=2, max_items=5)})
 
     headline: TextComponent | None = None
     """Rich text content."""
@@ -1598,6 +1669,8 @@ class PremiumRegimenCarouselModule(_ResponseModel):
 
 class ThreeColumnComparisonProduct(_ResponseModel):
     """A product in the three-column comparison table."""
+
+    limits_in_requests__ = _MappingProxyType({"position": _Limits(minimum=1, maximum=3)})
 
     position: int | None = None
     """Location of the product within the comparison table. Must be a value between 1 and 3.
@@ -1628,6 +1701,8 @@ class MetricValueItem(_ResponseModel):
 class ThreeColumnComparisonRow(_ResponseModel):
     """A comparison row with metric values for each product."""
 
+    limits_in_requests__ = _MappingProxyType({"position": _Limits(minimum=1, maximum=5), "metric_values": _Limits(min_items=3, max_items=3)})
+
     position: int | None = None
     """Location of the row within the comparison table. Must be a value between 1 and 5.
 
@@ -1645,6 +1720,7 @@ class PremiumThreeColumnComparisonModule(_ResponseModel):
     """A comparison table displaying products side by side with features, tooltips, and detail rows."""
 
     required_in_requests__ = frozenset({"comparison_products", "comparison_rows", "headline"})
+    limits_in_requests__ = _MappingProxyType({"comparison_products": _Limits(min_items=3, max_items=3), "comparison_rows": _Limits(min_items=2, max_items=5)})
 
     headline: TextComponent | None = None
     """Rich text content.
@@ -1673,6 +1749,8 @@ class PremiumThreeColumnComparisonModule(_ResponseModel):
 
 class ComparisonProduct(_ResponseModel):
     """A product in the comparison table carousel modules."""
+
+    limits_in_requests__ = _MappingProxyType({"position": _Limits(minimum=1)})
 
     position: int | None = None
     """The position of the product in comparison display.
@@ -1720,6 +1798,8 @@ class ComparisonFields(_ResponseModel):
 class ComparisonRow(_ResponseModel):
     """Comparison row for table-based comparison modules."""
 
+    limits_in_requests__ = _MappingProxyType({"position": _Limits(minimum=1)})
+
     position: int | None = None
     """The position of the comparison row.
 
@@ -1755,6 +1835,9 @@ class PremiumComparisonCarouselModule(_ResponseModel):
     """A comparison table with product images, headline per product, and feature rows with text."""
 
     required_in_requests__ = frozenset({"comparison_metrics", "comparison_products", "headline"})
+    limits_in_requests__ = _MappingProxyType(
+        {"comparison_products": _Limits(min_items=3, max_items=5), "comparison_metrics": _Limits(min_items=3, max_items=7)}
+    )
 
     headline: TextComponent | None = None
     """Rich text content.
@@ -1783,6 +1866,7 @@ class PremiumComparisonScrollerModule(_ResponseModel):
     """A scrollable comparison view with full-height product images, chart headline, and feature rows with text per product."""
 
     required_in_requests__ = frozenset({"comparison_products", "comparison_rows", "headline"})
+    limits_in_requests__ = _MappingProxyType({"comparison_products": _Limits(min_items=3, max_items=7), "comparison_rows": _Limits(min_items=5, max_items=12)})
 
     headline: TextComponent | None = None
     """Rich text content.
@@ -1865,6 +1949,7 @@ class PremiumHotspotImageModule(_ResponseModel):
     """A full-width image with clickable hotspot markers that reveal headline and descriptive text for each point of interest."""
 
     required_in_requests__ = frozenset({"desktop_image", "hot_spots"})
+    limits_in_requests__ = _MappingProxyType({"hot_spots": _Limits(min_items=2, max_items=6)})
 
     desktop_image: ImageComponent | None = _Field(default=None, validation_alias="desktopImage", serialization_alias="desktopImage")
     """A reference to an image, hosted in the A+ Content media library.
@@ -1927,6 +2012,7 @@ class PremiumHotspotImageTextModule(_ResponseModel):
     """A full-width image with clickable hotspot markers, plus a module headline and body text above the image."""
 
     required_in_requests__ = frozenset({"desktop_image", "headline", "hot_spots"})
+    limits_in_requests__ = _MappingProxyType({"hot_spots": _Limits(min_items=2, max_items=6)})
 
     headline: TextComponent | None = None
     """Rich text content.
@@ -1987,6 +2073,7 @@ class PremiumFaqModule(_ResponseModel):
 
     required_in_requests__ = frozenset({"faqs"})
     enums_in_requests__ = _MappingProxyType({"color_type": ColorType})
+    limits_in_requests__ = _MappingProxyType({"faqs": _Limits(min_items=2, max_items=5)})
 
     color_type: _OpenEnum[ColorType] | None = _Field(default=None, validation_alias="colorType", serialization_alias="colorType")
     """The relative color scheme of content."""
@@ -2034,6 +2121,7 @@ class PremiumTechSpecsModule(_ResponseModel):
     """A structured list of specification-definition pairs with a headline, for presenting key technical details of your product."""
 
     required_in_requests__ = frozenset({"headline", "tech_specs"})
+    limits_in_requests__ = _MappingProxyType({"column_count": _Limits(minimum=1, maximum=2), "tech_specs": _Limits(min_items=4, max_items=16)})
 
     headline: TextComponent | None = None
     """Rich text content.
@@ -2060,6 +2148,7 @@ class VideoComponent(_ResponseModel):
     """A reference to a video asset hosted within A+, including metadata and a preview thumbnail image."""
 
     required_in_requests__ = frozenset({"image_crop_specification", "image_media_id", "video_media_id"})
+    limits_in_requests__ = _MappingProxyType({"video_media_id": _Limits(min_length=1), "image_media_id": _Limits(min_length=1)})
 
     video_media_id: str | None = _Field(default=None, validation_alias="videoMediaId", serialization_alias="videoMediaId")
     """This identifier is provided by the create media response, used to locate an uploaded video file.
@@ -2142,6 +2231,7 @@ class VideoImageCarouselPanel(_ResponseModel):
 
     required_in_requests__ = frozenset({"position"})
     enums_in_requests__ = _MappingProxyType({"position_type": PositionType})
+    limits_in_requests__ = _MappingProxyType({"position": _Limits(minimum=1, maximum=6)})
 
     position: int | None = None
     """The position of the panel within the carousel. Must be a value between 1 and 6.
@@ -2191,6 +2281,7 @@ class PremiumVideoImageCarouselModule(_ResponseModel):
     """
 
     required_in_requests__ = frozenset({"carousel_cards"})
+    limits_in_requests__ = _MappingProxyType({"carousel_cards": _Limits(min_items=2, max_items=6)})
 
     headline: TextComponent | None = None
     """Rich text content."""
@@ -2264,6 +2355,7 @@ class BrandStoryFourAsinModule(_ResponseModel):
     """A Brand Story card displaying up to four product ASINs with images, enabling cross-selling to other products in your catalog."""
 
     required_in_requests__ = frozenset({"asin_images", "title"})
+    limits_in_requests__ = _MappingProxyType({"asin_images": _Limits(min_items=4, max_items=4)})
 
     title: TextComponent | None = None
     """Rich text content.
@@ -2353,6 +2445,7 @@ class BrandStoryQuestionsModule(_ResponseModel):
     """A Brand Story card with question-and-answer pairs about your Brand."""
 
     required_in_requests__ = frozenset({"question_answer_pairs"})
+    limits_in_requests__ = _MappingProxyType({"question_answer_pairs": _Limits(min_items=3, max_items=3)})
 
     question_answer_pairs: list[QuestionAnswerPairs] | None = _Field(
         default=None, validation_alias="questionAnswerPairs", serialization_alias="questionAnswerPairs"
@@ -2574,6 +2667,14 @@ class ContentDocument(_ResponseModel):
 
     required_in_requests__ = frozenset({"content_module_list", "content_type", "locale", "name"})
     enums_in_requests__ = _MappingProxyType({"content_type": ContentType})
+    limits_in_requests__ = _MappingProxyType(
+        {
+            "name": _Limits(min_length=1, max_length=100),
+            "content_sub_type": _Limits(min_length=1),
+            "locale": _Limits(min_length=5),
+            "content_module_list": _Limits(min_items=1, max_items=100),
+        }
+    )
 
     name: str | None = None
     """The A+ Content document name.
@@ -2592,6 +2693,8 @@ class ContentDocument(_ResponseModel):
     content_sub_type: str | None = _Field(default=None, validation_alias="contentSubType", serialization_alias="contentSubType")
     """The A+ Content document subtype. This represents a special-purpose type of an A+ Content document. Not every A+ Content document type will have a
     subtype, and subtypes may change at any time.
+
+    Limits in the model: at least 1 character.
     """
 
     locale: str | None = None
@@ -2599,11 +2702,15 @@ class ContentDocument(_ResponseModel):
     always a regional designation. This does not support additional subtags beyond the primary and secondary subtags.
     **Pattern:** `^[a-z]{2,}-[A-Z0-9]{2,}$`
 
+    Limits in the model: at least 5 characters.
+
     Required in the model; None when an answer leaves it out.
     """
 
     content_module_list: list[ContentModule] | None = _Field(default=None, validation_alias="contentModuleList", serialization_alias="contentModuleList")
     """A list of A+ Content modules.
+
+    Limits in the model: at least 1 item; at most 100 items.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -2617,6 +2724,8 @@ class ContentRecord(_ResponseModel):
     content_reference_key: str | None = _Field(default=None, validation_alias="contentReferenceKey", serialization_alias="contentReferenceKey")
     """A unique reference key for the A+ Content document. A content reference key cannot form a permalink and may change in the future. A content
     reference key is not guaranteed to match any A+ Content identifier.
+
+    Limits in the model: at least 1 character.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -2634,11 +2743,16 @@ class SearchContentDocumentsResponse(_ResponseModel):
     required_in_requests__ = frozenset({"content_metadata_records"})
 
     warnings: list[Error] | None = None
-    """A set of messages to the user, such as warnings or comments."""
+    """A set of messages to the user, such as warnings or comments.
+
+    Limits in the model: no item twice.
+    """
 
     next_page_token: str | None = _Field(default=None, validation_alias="nextPageToken", serialization_alias="nextPageToken")
     """A page token that is returned when the results of the call exceed the page size. To get another page of results, call the operation again, passing
     in this value with the `pageToken` parameter.
+
+    Limits in the model: at least 1 character.
     """
 
     content_metadata_records: list[ContentMetadataRecord] | None = _Field(
@@ -2656,7 +2770,10 @@ class GetContentDocumentResponse(_ResponseModel):
     required_in_requests__ = frozenset({"content_record"})
 
     warnings: list[Error] | None = None
-    """A set of messages to the user, such as warnings or comments."""
+    """A set of messages to the user, such as warnings or comments.
+
+    Limits in the model: no item twice.
+    """
 
     content_record: ContentRecord | None = _Field(default=None, validation_alias="contentRecord", serialization_alias="contentRecord")
     """A content document with additional information for content management.
@@ -2678,11 +2795,16 @@ class PostContentDocumentResponse(_ResponseModel):
     required_in_requests__ = frozenset({"content_reference_key"})
 
     warnings: list[Error] | None = None
-    """A set of messages to the user, such as warnings or comments."""
+    """A set of messages to the user, such as warnings or comments.
+
+    Limits in the model: no item twice.
+    """
 
     content_reference_key: str | None = _Field(default=None, validation_alias="contentReferenceKey", serialization_alias="contentReferenceKey")
     """A unique reference key for the A+ Content document. A content reference key cannot form a permalink and may change in the future. A content
     reference key is not guaranteed to match any A+ Content identifier.
+
+    Limits in the model: at least 1 character.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -2694,15 +2816,22 @@ class ListContentDocumentAsinRelationsResponse(_ResponseModel):
     required_in_requests__ = frozenset({"asin_metadata_set"})
 
     warnings: list[Error] | None = None
-    """A set of messages to the user, such as warnings or comments."""
+    """A set of messages to the user, such as warnings or comments.
+
+    Limits in the model: no item twice.
+    """
 
     next_page_token: str | None = _Field(default=None, validation_alias="nextPageToken", serialization_alias="nextPageToken")
     """A page token that is returned when the results of the call exceed the page size. To get another page of results, call the operation again, passing
     in this value with the `pageToken` parameter.
+
+    Limits in the model: at least 1 character.
     """
 
     asin_metadata_set: list[AsinMetadata] | None = _Field(default=None, validation_alias="asinMetadataSet", serialization_alias="asinMetadataSet")
     """The set of ASIN metadata.
+
+    Limits in the model: no item twice.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -2711,15 +2840,23 @@ class ListContentDocumentAsinRelationsResponse(_ResponseModel):
 class PostContentDocumentAsinRelationsRequest(_RequestModel):
     """The PostContentDocumentAsinRelationsRequest object."""
 
+    limits_in_requests__ = _MappingProxyType({"asin_set": _Limits(items=_Limits(min_length=10))})
+
     asin_set: list[str] = _Field(validation_alias="asinSet", serialization_alias="asinSet")
-    """The set of ASINs."""
+    """The set of ASINs.
+
+    Limits in the model: no item twice; each item at least 10 characters.
+    """
 
 
 class PostContentDocumentAsinRelationsResponse(_ResponseModel):
     """The PostContentDocumentAsinRelationsResponse object."""
 
     warnings: list[Error] | None = None
-    """A set of messages to the user, such as warnings or comments."""
+    """A set of messages to the user, such as warnings or comments.
+
+    Limits in the model: no item twice.
+    """
 
 
 class ValidateContentDocumentAsinRelationsResponse(_ResponseModel):
@@ -2728,7 +2865,10 @@ class ValidateContentDocumentAsinRelationsResponse(_ResponseModel):
     required_in_requests__ = frozenset({"errors"})
 
     warnings: list[Error] | None = None
-    """A set of messages to the user, such as warnings or comments."""
+    """A set of messages to the user, such as warnings or comments.
+
+    Limits in the model: no item twice.
+    """
 
     errors: list[Error] | None = None
     """A list of error responses returned when a request is unsuccessful.
@@ -2743,11 +2883,16 @@ class SearchContentPublishRecordsResponse(_ResponseModel):
     required_in_requests__ = frozenset({"publish_record_list"})
 
     warnings: list[Error] | None = None
-    """A set of messages to the user, such as warnings or comments."""
+    """A set of messages to the user, such as warnings or comments.
+
+    Limits in the model: no item twice.
+    """
 
     next_page_token: str | None = _Field(default=None, validation_alias="nextPageToken", serialization_alias="nextPageToken")
     """A page token that is returned when the results of the call exceed the page size. To get another page of results, call the operation again, passing
     in this value with the `pageToken` parameter.
+
+    Limits in the model: at least 1 character.
     """
 
     publish_record_list: list[PublishRecord] | None = _Field(default=None, validation_alias="publishRecordList", serialization_alias="publishRecordList")
@@ -2761,14 +2906,20 @@ class PostContentDocumentApprovalSubmissionResponse(_ResponseModel):
     """The PostContentDocumentApprovalSubmissionResponse object."""
 
     warnings: list[Error] | None = None
-    """A set of messages to the user, such as warnings or comments."""
+    """A set of messages to the user, such as warnings or comments.
+
+    Limits in the model: no item twice.
+    """
 
 
 class PostContentDocumentSuspendSubmissionResponse(_ResponseModel):
     """The PostContentDocumentSuspendSubmissionResponse object."""
 
     warnings: list[Error] | None = None
-    """A set of messages to the user, such as warnings or comments."""
+    """A set of messages to the user, such as warnings or comments.
+
+    Limits in the model: no item twice.
+    """
 
 
 class Issue(_ResponseModel):
@@ -3034,7 +3185,10 @@ class CreateMediaResponse(_ResponseModel):
     enums_in_requests__ = _MappingProxyType({"media_type": MediaType, "status": MediaStatus})
 
     warnings: list[Error] | None = None
-    """A set of messages to the user, such as warnings or comments."""
+    """A set of messages to the user, such as warnings or comments.
+
+    Limits in the model: no item twice.
+    """
 
     media_id: str | None = _Field(default=None, validation_alias="mediaId", serialization_alias="mediaId")
     """The unique identifier for the media asset.
@@ -3084,7 +3238,10 @@ class GetMediaResponse(_ResponseModel):
     enums_in_requests__ = _MappingProxyType({"media_type": MediaType, "status": MediaStatus})
 
     warnings: list[Error] | None = None
-    """A set of messages to the user, such as warnings or comments."""
+    """A set of messages to the user, such as warnings or comments.
+
+    Limits in the model: no item twice.
+    """
 
     media_id: str | None = _Field(default=None, validation_alias="mediaId", serialization_alias="mediaId")
     """The unique identifier for the media asset.
@@ -3134,7 +3291,10 @@ class UpdateMediaResponse(_ResponseModel):
     enums_in_requests__ = _MappingProxyType({"media_type": MediaType, "status": MediaStatus})
 
     warnings: list[Error] | None = None
-    """A set of messages to the user, such as warnings or comments."""
+    """A set of messages to the user, such as warnings or comments.
+
+    Limits in the model: no item twice.
+    """
 
     media_id: str | None = _Field(default=None, validation_alias="mediaId", serialization_alias="mediaId")
     """The unique identifier for the media asset.

@@ -19,7 +19,7 @@ from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
 
-from lib_amazon_api.apis._runtime import RequestBuilder, check_params, decode_model
+from lib_amazon_api.apis._runtime import Limits, RequestBuilder, check_params, decode_model
 from lib_amazon_api.application.operations import OperationSpec
 from lib_amazon_api.domain.rate_limit import RateLimitSpec, RateSource
 
@@ -67,6 +67,7 @@ _SEARCH_ORDERS_NAMES: frozenset[str] = frozenset(
     ]
 )
 _SEARCH_ORDERS_REQUIRED: frozenset[str] = frozenset([])
+_SEARCH_ORDERS_LIMITS: dict[str, Limits] = {"marketplaceIds": Limits(max_items=50)}
 
 _GET_ORDER = OperationSpec(
     api="orders_2026_01_01",
@@ -233,7 +234,7 @@ class Orders20260101Client:
         Raises:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone; a
-                comma-separated list value that holds a comma.
+                comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("search_orders", params, allowed=_SEARCH_ORDERS_NAMES, required=_SEARCH_ORDERS_REQUIRED)
@@ -243,7 +244,7 @@ class Orders20260101Client:
         builder.query("lastUpdatedAfter", params.get("last_updated_after"))
         builder.query("lastUpdatedBefore", params.get("last_updated_before"))
         builder.query_csv("fulfillmentStatuses", params.get("fulfillment_statuses"))
-        builder.query_csv("marketplaceIds", params.get("marketplace_ids"))
+        builder.query_csv("marketplaceIds", params.get("marketplace_ids"), limits=_SEARCH_ORDERS_LIMITS["marketplaceIds"])
         builder.query_csv("fulfilledBy", params.get("fulfilled_by"))
         builder.query("maxResultsPerPage", params.get("max_results_per_page"))
         builder.query("paginationToken", params.get("pagination_token"))
@@ -265,7 +266,7 @@ class Orders20260101Client:
         Raises:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone; a
-                comma-separated list value that holds a comma.
+                comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None

@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
 
-from lib_amazon_api.apis._runtime import RequestBuilder, check_params, decode_model
+from lib_amazon_api.apis._runtime import Limits, RequestBuilder, check_params, decode_model
 from lib_amazon_api.application.operations import OperationSpec
 from lib_amazon_api.domain.rate_limit import RateLimitSpec, RateSource
 
@@ -168,6 +168,7 @@ _LIST_INBOUND_PLANS = OperationSpec(
 )
 _LIST_INBOUND_PLANS_NAMES: frozenset[str] = frozenset(["page_size", "pagination_token", "sort_by", "sort_order", "status"])
 _LIST_INBOUND_PLANS_REQUIRED: frozenset[str] = frozenset([])
+_LIST_INBOUND_PLANS_LIMITS: dict[str, Limits] = {"pageSize": Limits(minimum=1, maximum=30), "paginationToken": Limits(min_length=0, max_length=1024)}
 
 _CREATE_INBOUND_PLAN = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
@@ -192,6 +193,7 @@ _GET_INBOUND_PLAN = OperationSpec(
 )
 _GET_INBOUND_PLAN_NAMES: frozenset[str] = frozenset(["inbound_plan_id"])
 _GET_INBOUND_PLAN_REQUIRED: frozenset[str] = frozenset(["inbound_plan_id"])
+_GET_INBOUND_PLAN_LIMITS: dict[str, Limits] = {"inboundPlanId": Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$")}
 
 _LIST_INBOUND_PLAN_BOXES = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
@@ -204,6 +206,11 @@ _LIST_INBOUND_PLAN_BOXES = OperationSpec(
 )
 _LIST_INBOUND_PLAN_BOXES_NAMES: frozenset[str] = frozenset(["inbound_plan_id", "page_size", "pagination_token"])
 _LIST_INBOUND_PLAN_BOXES_REQUIRED: frozenset[str] = frozenset(["inbound_plan_id"])
+_LIST_INBOUND_PLAN_BOXES_LIMITS: dict[str, Limits] = {
+    "inboundPlanId": Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$"),
+    "pageSize": Limits(minimum=1, maximum=1000),
+    "paginationToken": Limits(min_length=0, max_length=1024),
+}
 
 _CANCEL_INBOUND_PLAN = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
@@ -216,6 +223,7 @@ _CANCEL_INBOUND_PLAN = OperationSpec(
 )
 _CANCEL_INBOUND_PLAN_NAMES: frozenset[str] = frozenset(["inbound_plan_id"])
 _CANCEL_INBOUND_PLAN_REQUIRED: frozenset[str] = frozenset(["inbound_plan_id"])
+_CANCEL_INBOUND_PLAN_LIMITS: dict[str, Limits] = {"inboundPlanId": Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$")}
 
 _LIST_INBOUND_PLAN_ITEMS = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
@@ -228,6 +236,11 @@ _LIST_INBOUND_PLAN_ITEMS = OperationSpec(
 )
 _LIST_INBOUND_PLAN_ITEMS_NAMES: frozenset[str] = frozenset(["inbound_plan_id", "page_size", "pagination_token"])
 _LIST_INBOUND_PLAN_ITEMS_REQUIRED: frozenset[str] = frozenset(["inbound_plan_id"])
+_LIST_INBOUND_PLAN_ITEMS_LIMITS: dict[str, Limits] = {
+    "inboundPlanId": Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$"),
+    "pageSize": Limits(minimum=1, maximum=1000),
+    "paginationToken": Limits(min_length=0, max_length=1024),
+}
 
 _UPDATE_INBOUND_PLAN_NAME = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
@@ -240,6 +253,7 @@ _UPDATE_INBOUND_PLAN_NAME = OperationSpec(
 )
 _UPDATE_INBOUND_PLAN_NAME_NAMES: frozenset[str] = frozenset(["body", "inbound_plan_id"])
 _UPDATE_INBOUND_PLAN_NAME_REQUIRED: frozenset[str] = frozenset(["body", "inbound_plan_id"])
+_UPDATE_INBOUND_PLAN_NAME_LIMITS: dict[str, Limits] = {"inboundPlanId": Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$")}
 
 _LIST_PACKING_GROUP_BOXES = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
@@ -252,6 +266,12 @@ _LIST_PACKING_GROUP_BOXES = OperationSpec(
 )
 _LIST_PACKING_GROUP_BOXES_NAMES: frozenset[str] = frozenset(["inbound_plan_id", "packing_group_id", "page_size", "pagination_token"])
 _LIST_PACKING_GROUP_BOXES_REQUIRED: frozenset[str] = frozenset(["inbound_plan_id", "packing_group_id"])
+_LIST_PACKING_GROUP_BOXES_LIMITS: dict[str, Limits] = {
+    "inboundPlanId": Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$"),
+    "packingGroupId": Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$"),
+    "pageSize": Limits(minimum=1, maximum=100),
+    "paginationToken": Limits(min_length=0, max_length=1024),
+}
 
 _LIST_PACKING_GROUP_ITEMS = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
@@ -264,6 +284,12 @@ _LIST_PACKING_GROUP_ITEMS = OperationSpec(
 )
 _LIST_PACKING_GROUP_ITEMS_NAMES: frozenset[str] = frozenset(["inbound_plan_id", "packing_group_id", "page_size", "pagination_token"])
 _LIST_PACKING_GROUP_ITEMS_REQUIRED: frozenset[str] = frozenset(["inbound_plan_id", "packing_group_id"])
+_LIST_PACKING_GROUP_ITEMS_LIMITS: dict[str, Limits] = {
+    "inboundPlanId": Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$"),
+    "packingGroupId": Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$"),
+    "pageSize": Limits(minimum=1, maximum=100),
+    "paginationToken": Limits(min_length=0, max_length=1024),
+}
 
 _SET_PACKING_INFORMATION = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
@@ -276,6 +302,7 @@ _SET_PACKING_INFORMATION = OperationSpec(
 )
 _SET_PACKING_INFORMATION_NAMES: frozenset[str] = frozenset(["body", "inbound_plan_id"])
 _SET_PACKING_INFORMATION_REQUIRED: frozenset[str] = frozenset(["body", "inbound_plan_id"])
+_SET_PACKING_INFORMATION_LIMITS: dict[str, Limits] = {"inboundPlanId": Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$")}
 
 _LIST_PACKING_OPTIONS = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
@@ -288,6 +315,11 @@ _LIST_PACKING_OPTIONS = OperationSpec(
 )
 _LIST_PACKING_OPTIONS_NAMES: frozenset[str] = frozenset(["inbound_plan_id", "page_size", "pagination_token"])
 _LIST_PACKING_OPTIONS_REQUIRED: frozenset[str] = frozenset(["inbound_plan_id"])
+_LIST_PACKING_OPTIONS_LIMITS: dict[str, Limits] = {
+    "inboundPlanId": Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$"),
+    "pageSize": Limits(minimum=1, maximum=20),
+    "paginationToken": Limits(min_length=0, max_length=1024),
+}
 
 _GENERATE_PACKING_OPTIONS = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
@@ -300,6 +332,7 @@ _GENERATE_PACKING_OPTIONS = OperationSpec(
 )
 _GENERATE_PACKING_OPTIONS_NAMES: frozenset[str] = frozenset(["inbound_plan_id"])
 _GENERATE_PACKING_OPTIONS_REQUIRED: frozenset[str] = frozenset(["inbound_plan_id"])
+_GENERATE_PACKING_OPTIONS_LIMITS: dict[str, Limits] = {"inboundPlanId": Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$")}
 
 _CONFIRM_PACKING_OPTION = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
@@ -312,6 +345,10 @@ _CONFIRM_PACKING_OPTION = OperationSpec(
 )
 _CONFIRM_PACKING_OPTION_NAMES: frozenset[str] = frozenset(["inbound_plan_id", "packing_option_id"])
 _CONFIRM_PACKING_OPTION_REQUIRED: frozenset[str] = frozenset(["inbound_plan_id", "packing_option_id"])
+_CONFIRM_PACKING_OPTION_LIMITS: dict[str, Limits] = {
+    "inboundPlanId": Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$"),
+    "packingOptionId": Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$"),
+}
 
 _LIST_INBOUND_PLAN_PALLETS = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
@@ -324,6 +361,11 @@ _LIST_INBOUND_PLAN_PALLETS = OperationSpec(
 )
 _LIST_INBOUND_PLAN_PALLETS_NAMES: frozenset[str] = frozenset(["inbound_plan_id", "page_size", "pagination_token"])
 _LIST_INBOUND_PLAN_PALLETS_REQUIRED: frozenset[str] = frozenset(["inbound_plan_id"])
+_LIST_INBOUND_PLAN_PALLETS_LIMITS: dict[str, Limits] = {
+    "inboundPlanId": Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$"),
+    "pageSize": Limits(minimum=1, maximum=1000),
+    "paginationToken": Limits(min_length=0, max_length=1024),
+}
 
 _LIST_PLACEMENT_OPTIONS = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
@@ -336,6 +378,11 @@ _LIST_PLACEMENT_OPTIONS = OperationSpec(
 )
 _LIST_PLACEMENT_OPTIONS_NAMES: frozenset[str] = frozenset(["inbound_plan_id", "page_size", "pagination_token"])
 _LIST_PLACEMENT_OPTIONS_REQUIRED: frozenset[str] = frozenset(["inbound_plan_id"])
+_LIST_PLACEMENT_OPTIONS_LIMITS: dict[str, Limits] = {
+    "inboundPlanId": Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$"),
+    "pageSize": Limits(minimum=1, maximum=20),
+    "paginationToken": Limits(min_length=0, max_length=1024),
+}
 
 _GENERATE_PLACEMENT_OPTIONS = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
@@ -348,6 +395,7 @@ _GENERATE_PLACEMENT_OPTIONS = OperationSpec(
 )
 _GENERATE_PLACEMENT_OPTIONS_NAMES: frozenset[str] = frozenset(["body", "inbound_plan_id"])
 _GENERATE_PLACEMENT_OPTIONS_REQUIRED: frozenset[str] = frozenset(["body", "inbound_plan_id"])
+_GENERATE_PLACEMENT_OPTIONS_LIMITS: dict[str, Limits] = {"inboundPlanId": Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$")}
 
 _CONFIRM_PLACEMENT_OPTION = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
@@ -360,6 +408,10 @@ _CONFIRM_PLACEMENT_OPTION = OperationSpec(
 )
 _CONFIRM_PLACEMENT_OPTION_NAMES: frozenset[str] = frozenset(["inbound_plan_id", "placement_option_id"])
 _CONFIRM_PLACEMENT_OPTION_REQUIRED: frozenset[str] = frozenset(["inbound_plan_id", "placement_option_id"])
+_CONFIRM_PLACEMENT_OPTION_LIMITS: dict[str, Limits] = {
+    "inboundPlanId": Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$"),
+    "placementOptionId": Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$"),
+}
 
 _GET_SHIPMENT = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
@@ -372,6 +424,10 @@ _GET_SHIPMENT = OperationSpec(
 )
 _GET_SHIPMENT_NAMES: frozenset[str] = frozenset(["inbound_plan_id", "shipment_id"])
 _GET_SHIPMENT_REQUIRED: frozenset[str] = frozenset(["inbound_plan_id", "shipment_id"])
+_GET_SHIPMENT_LIMITS: dict[str, Limits] = {
+    "inboundPlanId": Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$"),
+    "shipmentId": Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$"),
+}
 
 _LIST_SHIPMENT_BOXES = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
@@ -384,6 +440,12 @@ _LIST_SHIPMENT_BOXES = OperationSpec(
 )
 _LIST_SHIPMENT_BOXES_NAMES: frozenset[str] = frozenset(["inbound_plan_id", "page_size", "pagination_token", "shipment_id"])
 _LIST_SHIPMENT_BOXES_REQUIRED: frozenset[str] = frozenset(["inbound_plan_id", "shipment_id"])
+_LIST_SHIPMENT_BOXES_LIMITS: dict[str, Limits] = {
+    "inboundPlanId": Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$"),
+    "shipmentId": Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$"),
+    "pageSize": Limits(minimum=1, maximum=1000),
+    "paginationToken": Limits(min_length=0, max_length=1024),
+}
 
 _LIST_SHIPMENT_CONTENT_UPDATE_PREVIEWS = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
@@ -396,6 +458,12 @@ _LIST_SHIPMENT_CONTENT_UPDATE_PREVIEWS = OperationSpec(
 )
 _LIST_SHIPMENT_CONTENT_UPDATE_PREVIEWS_NAMES: frozenset[str] = frozenset(["inbound_plan_id", "page_size", "pagination_token", "shipment_id"])
 _LIST_SHIPMENT_CONTENT_UPDATE_PREVIEWS_REQUIRED: frozenset[str] = frozenset(["inbound_plan_id", "shipment_id"])
+_LIST_SHIPMENT_CONTENT_UPDATE_PREVIEWS_LIMITS: dict[str, Limits] = {
+    "inboundPlanId": Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$"),
+    "shipmentId": Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$"),
+    "pageSize": Limits(minimum=1, maximum=20),
+    "paginationToken": Limits(min_length=0, max_length=1024),
+}
 
 _GENERATE_SHIPMENT_CONTENT_UPDATE_PREVIEWS = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
@@ -408,6 +476,10 @@ _GENERATE_SHIPMENT_CONTENT_UPDATE_PREVIEWS = OperationSpec(
 )
 _GENERATE_SHIPMENT_CONTENT_UPDATE_PREVIEWS_NAMES: frozenset[str] = frozenset(["body", "inbound_plan_id", "shipment_id"])
 _GENERATE_SHIPMENT_CONTENT_UPDATE_PREVIEWS_REQUIRED: frozenset[str] = frozenset(["body", "inbound_plan_id", "shipment_id"])
+_GENERATE_SHIPMENT_CONTENT_UPDATE_PREVIEWS_LIMITS: dict[str, Limits] = {
+    "inboundPlanId": Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$"),
+    "shipmentId": Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$"),
+}
 
 _GET_SHIPMENT_CONTENT_UPDATE_PREVIEW = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
@@ -420,6 +492,11 @@ _GET_SHIPMENT_CONTENT_UPDATE_PREVIEW = OperationSpec(
 )
 _GET_SHIPMENT_CONTENT_UPDATE_PREVIEW_NAMES: frozenset[str] = frozenset(["content_update_preview_id", "inbound_plan_id", "shipment_id"])
 _GET_SHIPMENT_CONTENT_UPDATE_PREVIEW_REQUIRED: frozenset[str] = frozenset(["content_update_preview_id", "inbound_plan_id", "shipment_id"])
+_GET_SHIPMENT_CONTENT_UPDATE_PREVIEW_LIMITS: dict[str, Limits] = {
+    "inboundPlanId": Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$"),
+    "shipmentId": Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$"),
+    "contentUpdatePreviewId": Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$"),
+}
 
 _CONFIRM_SHIPMENT_CONTENT_UPDATE_PREVIEW = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
@@ -432,6 +509,11 @@ _CONFIRM_SHIPMENT_CONTENT_UPDATE_PREVIEW = OperationSpec(
 )
 _CONFIRM_SHIPMENT_CONTENT_UPDATE_PREVIEW_NAMES: frozenset[str] = frozenset(["content_update_preview_id", "inbound_plan_id", "shipment_id"])
 _CONFIRM_SHIPMENT_CONTENT_UPDATE_PREVIEW_REQUIRED: frozenset[str] = frozenset(["content_update_preview_id", "inbound_plan_id", "shipment_id"])
+_CONFIRM_SHIPMENT_CONTENT_UPDATE_PREVIEW_LIMITS: dict[str, Limits] = {
+    "inboundPlanId": Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$"),
+    "shipmentId": Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$"),
+    "contentUpdatePreviewId": Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$"),
+}
 
 _GET_DELIVERY_CHALLAN_DOCUMENT = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
@@ -444,6 +526,10 @@ _GET_DELIVERY_CHALLAN_DOCUMENT = OperationSpec(
 )
 _GET_DELIVERY_CHALLAN_DOCUMENT_NAMES: frozenset[str] = frozenset(["inbound_plan_id", "shipment_id"])
 _GET_DELIVERY_CHALLAN_DOCUMENT_REQUIRED: frozenset[str] = frozenset(["inbound_plan_id", "shipment_id"])
+_GET_DELIVERY_CHALLAN_DOCUMENT_LIMITS: dict[str, Limits] = {
+    "inboundPlanId": Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$"),
+    "shipmentId": Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$"),
+}
 
 _LIST_DELIVERY_WINDOW_OPTIONS = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
@@ -456,6 +542,12 @@ _LIST_DELIVERY_WINDOW_OPTIONS = OperationSpec(
 )
 _LIST_DELIVERY_WINDOW_OPTIONS_NAMES: frozenset[str] = frozenset(["inbound_plan_id", "page_size", "pagination_token", "shipment_id"])
 _LIST_DELIVERY_WINDOW_OPTIONS_REQUIRED: frozenset[str] = frozenset(["inbound_plan_id", "shipment_id"])
+_LIST_DELIVERY_WINDOW_OPTIONS_LIMITS: dict[str, Limits] = {
+    "inboundPlanId": Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$"),
+    "shipmentId": Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$"),
+    "pageSize": Limits(minimum=1, maximum=100),
+    "paginationToken": Limits(min_length=0, max_length=1024),
+}
 
 _GENERATE_DELIVERY_WINDOW_OPTIONS = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
@@ -468,6 +560,10 @@ _GENERATE_DELIVERY_WINDOW_OPTIONS = OperationSpec(
 )
 _GENERATE_DELIVERY_WINDOW_OPTIONS_NAMES: frozenset[str] = frozenset(["inbound_plan_id", "shipment_id"])
 _GENERATE_DELIVERY_WINDOW_OPTIONS_REQUIRED: frozenset[str] = frozenset(["inbound_plan_id", "shipment_id"])
+_GENERATE_DELIVERY_WINDOW_OPTIONS_LIMITS: dict[str, Limits] = {
+    "inboundPlanId": Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$"),
+    "shipmentId": Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$"),
+}
 
 _CONFIRM_DELIVERY_WINDOW_OPTIONS = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
@@ -480,6 +576,11 @@ _CONFIRM_DELIVERY_WINDOW_OPTIONS = OperationSpec(
 )
 _CONFIRM_DELIVERY_WINDOW_OPTIONS_NAMES: frozenset[str] = frozenset(["delivery_window_option_id", "inbound_plan_id", "shipment_id"])
 _CONFIRM_DELIVERY_WINDOW_OPTIONS_REQUIRED: frozenset[str] = frozenset(["delivery_window_option_id", "inbound_plan_id", "shipment_id"])
+_CONFIRM_DELIVERY_WINDOW_OPTIONS_LIMITS: dict[str, Limits] = {
+    "inboundPlanId": Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$"),
+    "shipmentId": Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$"),
+    "deliveryWindowOptionId": Limits(min_length=36, max_length=38, pattern="^[a-zA-Z0-9-]*$"),
+}
 
 _LIST_SHIPMENT_ITEMS = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
@@ -492,6 +593,12 @@ _LIST_SHIPMENT_ITEMS = OperationSpec(
 )
 _LIST_SHIPMENT_ITEMS_NAMES: frozenset[str] = frozenset(["inbound_plan_id", "page_size", "pagination_token", "shipment_id"])
 _LIST_SHIPMENT_ITEMS_REQUIRED: frozenset[str] = frozenset(["inbound_plan_id", "shipment_id"])
+_LIST_SHIPMENT_ITEMS_LIMITS: dict[str, Limits] = {
+    "inboundPlanId": Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$"),
+    "shipmentId": Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$"),
+    "pageSize": Limits(minimum=1, maximum=1000),
+    "paginationToken": Limits(min_length=0, max_length=1024),
+}
 
 _UPDATE_SHIPMENT_NAME = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
@@ -504,6 +611,10 @@ _UPDATE_SHIPMENT_NAME = OperationSpec(
 )
 _UPDATE_SHIPMENT_NAME_NAMES: frozenset[str] = frozenset(["body", "inbound_plan_id", "shipment_id"])
 _UPDATE_SHIPMENT_NAME_REQUIRED: frozenset[str] = frozenset(["body", "inbound_plan_id", "shipment_id"])
+_UPDATE_SHIPMENT_NAME_LIMITS: dict[str, Limits] = {
+    "inboundPlanId": Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$"),
+    "shipmentId": Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$"),
+}
 
 _LIST_SHIPMENT_PALLETS = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
@@ -516,6 +627,12 @@ _LIST_SHIPMENT_PALLETS = OperationSpec(
 )
 _LIST_SHIPMENT_PALLETS_NAMES: frozenset[str] = frozenset(["inbound_plan_id", "page_size", "pagination_token", "shipment_id"])
 _LIST_SHIPMENT_PALLETS_REQUIRED: frozenset[str] = frozenset(["inbound_plan_id", "shipment_id"])
+_LIST_SHIPMENT_PALLETS_LIMITS: dict[str, Limits] = {
+    "inboundPlanId": Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$"),
+    "shipmentId": Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$"),
+    "pageSize": Limits(minimum=1, maximum=1000),
+    "paginationToken": Limits(min_length=0, max_length=1024),
+}
 
 _CANCEL_SELF_SHIP_APPOINTMENT = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
@@ -528,6 +645,10 @@ _CANCEL_SELF_SHIP_APPOINTMENT = OperationSpec(
 )
 _CANCEL_SELF_SHIP_APPOINTMENT_NAMES: frozenset[str] = frozenset(["body", "inbound_plan_id", "shipment_id"])
 _CANCEL_SELF_SHIP_APPOINTMENT_REQUIRED: frozenset[str] = frozenset(["body", "inbound_plan_id", "shipment_id"])
+_CANCEL_SELF_SHIP_APPOINTMENT_LIMITS: dict[str, Limits] = {
+    "inboundPlanId": Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$"),
+    "shipmentId": Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$"),
+}
 
 _GET_SELF_SHIP_APPOINTMENT_SLOTS = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
@@ -540,6 +661,12 @@ _GET_SELF_SHIP_APPOINTMENT_SLOTS = OperationSpec(
 )
 _GET_SELF_SHIP_APPOINTMENT_SLOTS_NAMES: frozenset[str] = frozenset(["inbound_plan_id", "page_size", "pagination_token", "shipment_id"])
 _GET_SELF_SHIP_APPOINTMENT_SLOTS_REQUIRED: frozenset[str] = frozenset(["inbound_plan_id", "shipment_id"])
+_GET_SELF_SHIP_APPOINTMENT_SLOTS_LIMITS: dict[str, Limits] = {
+    "inboundPlanId": Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$"),
+    "shipmentId": Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$"),
+    "pageSize": Limits(minimum=1, maximum=100),
+    "paginationToken": Limits(min_length=0, max_length=1024),
+}
 
 _GENERATE_SELF_SHIP_APPOINTMENT_SLOTS = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
@@ -552,6 +679,10 @@ _GENERATE_SELF_SHIP_APPOINTMENT_SLOTS = OperationSpec(
 )
 _GENERATE_SELF_SHIP_APPOINTMENT_SLOTS_NAMES: frozenset[str] = frozenset(["body", "inbound_plan_id", "shipment_id"])
 _GENERATE_SELF_SHIP_APPOINTMENT_SLOTS_REQUIRED: frozenset[str] = frozenset(["body", "inbound_plan_id", "shipment_id"])
+_GENERATE_SELF_SHIP_APPOINTMENT_SLOTS_LIMITS: dict[str, Limits] = {
+    "inboundPlanId": Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$"),
+    "shipmentId": Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$"),
+}
 
 _SCHEDULE_SELF_SHIP_APPOINTMENT = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
@@ -564,6 +695,11 @@ _SCHEDULE_SELF_SHIP_APPOINTMENT = OperationSpec(
 )
 _SCHEDULE_SELF_SHIP_APPOINTMENT_NAMES: frozenset[str] = frozenset(["body", "inbound_plan_id", "shipment_id", "slot_id"])
 _SCHEDULE_SELF_SHIP_APPOINTMENT_REQUIRED: frozenset[str] = frozenset(["body", "inbound_plan_id", "shipment_id", "slot_id"])
+_SCHEDULE_SELF_SHIP_APPOINTMENT_LIMITS: dict[str, Limits] = {
+    "inboundPlanId": Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$"),
+    "shipmentId": Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$"),
+    "slotId": Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$"),
+}
 
 _UPDATE_SHIPMENT_SOURCE_ADDRESS = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
@@ -576,6 +712,10 @@ _UPDATE_SHIPMENT_SOURCE_ADDRESS = OperationSpec(
 )
 _UPDATE_SHIPMENT_SOURCE_ADDRESS_NAMES: frozenset[str] = frozenset(["body", "inbound_plan_id", "shipment_id"])
 _UPDATE_SHIPMENT_SOURCE_ADDRESS_REQUIRED: frozenset[str] = frozenset(["body", "inbound_plan_id", "shipment_id"])
+_UPDATE_SHIPMENT_SOURCE_ADDRESS_LIMITS: dict[str, Limits] = {
+    "inboundPlanId": Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$"),
+    "shipmentId": Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$"),
+}
 
 _UPDATE_SHIPMENT_TRACKING_DETAILS = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
@@ -588,6 +728,10 @@ _UPDATE_SHIPMENT_TRACKING_DETAILS = OperationSpec(
 )
 _UPDATE_SHIPMENT_TRACKING_DETAILS_NAMES: frozenset[str] = frozenset(["body", "inbound_plan_id", "shipment_id"])
 _UPDATE_SHIPMENT_TRACKING_DETAILS_REQUIRED: frozenset[str] = frozenset(["body", "inbound_plan_id", "shipment_id"])
+_UPDATE_SHIPMENT_TRACKING_DETAILS_LIMITS: dict[str, Limits] = {
+    "inboundPlanId": Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$"),
+    "shipmentId": Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$"),
+}
 
 _LIST_TRANSPORTATION_OPTIONS = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
@@ -600,6 +744,13 @@ _LIST_TRANSPORTATION_OPTIONS = OperationSpec(
 )
 _LIST_TRANSPORTATION_OPTIONS_NAMES: frozenset[str] = frozenset(["inbound_plan_id", "page_size", "pagination_token", "placement_option_id", "shipment_id"])
 _LIST_TRANSPORTATION_OPTIONS_REQUIRED: frozenset[str] = frozenset(["inbound_plan_id"])
+_LIST_TRANSPORTATION_OPTIONS_LIMITS: dict[str, Limits] = {
+    "inboundPlanId": Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$"),
+    "pageSize": Limits(minimum=1, maximum=20),
+    "paginationToken": Limits(min_length=0, max_length=1024),
+    "placementOptionId": Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$"),
+    "shipmentId": Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$"),
+}
 
 _GENERATE_TRANSPORTATION_OPTIONS = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
@@ -612,6 +763,7 @@ _GENERATE_TRANSPORTATION_OPTIONS = OperationSpec(
 )
 _GENERATE_TRANSPORTATION_OPTIONS_NAMES: frozenset[str] = frozenset(["body", "inbound_plan_id"])
 _GENERATE_TRANSPORTATION_OPTIONS_REQUIRED: frozenset[str] = frozenset(["body", "inbound_plan_id"])
+_GENERATE_TRANSPORTATION_OPTIONS_LIMITS: dict[str, Limits] = {"inboundPlanId": Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$")}
 
 _CONFIRM_TRANSPORTATION_OPTIONS = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
@@ -624,6 +776,7 @@ _CONFIRM_TRANSPORTATION_OPTIONS = OperationSpec(
 )
 _CONFIRM_TRANSPORTATION_OPTIONS_NAMES: frozenset[str] = frozenset(["body", "inbound_plan_id"])
 _CONFIRM_TRANSPORTATION_OPTIONS_REQUIRED: frozenset[str] = frozenset(["body", "inbound_plan_id"])
+_CONFIRM_TRANSPORTATION_OPTIONS_LIMITS: dict[str, Limits] = {"inboundPlanId": Limits(min_length=38, max_length=38, pattern="^[a-zA-Z0-9-]*$")}
 
 _LIST_ITEM_COMPLIANCE_DETAILS = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
@@ -636,6 +789,10 @@ _LIST_ITEM_COMPLIANCE_DETAILS = OperationSpec(
 )
 _LIST_ITEM_COMPLIANCE_DETAILS_NAMES: frozenset[str] = frozenset(["marketplace_id", "mskus"])
 _LIST_ITEM_COMPLIANCE_DETAILS_REQUIRED: frozenset[str] = frozenset(["marketplace_id", "mskus"])
+_LIST_ITEM_COMPLIANCE_DETAILS_LIMITS: dict[str, Limits] = {
+    "mskus": Limits(min_items=1, max_items=100, items=Limits(min_length=1, max_length=255)),
+    "marketplaceId": Limits(min_length=1, max_length=20),
+}
 
 _UPDATE_ITEM_COMPLIANCE_DETAILS = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
@@ -648,6 +805,7 @@ _UPDATE_ITEM_COMPLIANCE_DETAILS = OperationSpec(
 )
 _UPDATE_ITEM_COMPLIANCE_DETAILS_NAMES: frozenset[str] = frozenset(["body", "marketplace_id"])
 _UPDATE_ITEM_COMPLIANCE_DETAILS_REQUIRED: frozenset[str] = frozenset(["body", "marketplace_id"])
+_UPDATE_ITEM_COMPLIANCE_DETAILS_LIMITS: dict[str, Limits] = {"marketplaceId": Limits(min_length=1, max_length=20)}
 
 _CREATE_MARKETPLACE_ITEM_LABELS = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
@@ -672,6 +830,10 @@ _LIST_PREP_DETAILS = OperationSpec(
 )
 _LIST_PREP_DETAILS_NAMES: frozenset[str] = frozenset(["marketplace_id", "mskus"])
 _LIST_PREP_DETAILS_REQUIRED: frozenset[str] = frozenset(["marketplace_id", "mskus"])
+_LIST_PREP_DETAILS_LIMITS: dict[str, Limits] = {
+    "marketplaceId": Limits(min_length=1, max_length=20),
+    "mskus": Limits(min_items=1, max_items=100, items=Limits(min_length=1, max_length=255)),
+}
 
 _SET_PREP_DETAILS = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
@@ -696,6 +858,7 @@ _GET_INBOUND_OPERATION_STATUS = OperationSpec(
 )
 _GET_INBOUND_OPERATION_STATUS_NAMES: frozenset[str] = frozenset(["operation_id"])
 _GET_INBOUND_OPERATION_STATUS_REQUIRED: frozenset[str] = frozenset(["operation_id"])
+_GET_INBOUND_OPERATION_STATUS_LIMITS: dict[str, Limits] = {"operationId": Limits(min_length=36, max_length=38, pattern="^[a-zA-Z0-9-]*$")}
 
 
 class ListInboundPlansPageParams(TypedDict):
@@ -1670,12 +1833,14 @@ class FulfillmentInbound20240320Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a value outside a limit the model declares (a
+                RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("list_inbound_plans", params, allowed=_LIST_INBOUND_PLANS_NAMES, required=_LIST_INBOUND_PLANS_REQUIRED)
         builder = RequestBuilder(_LIST_INBOUND_PLANS)
-        builder.query("pageSize", params.get("page_size"))
-        builder.query("paginationToken", params.get("pagination_token"))
+        builder.query("pageSize", params.get("page_size"), limits=_LIST_INBOUND_PLANS_LIMITS["pageSize"])
+        builder.query("paginationToken", params.get("pagination_token"), limits=_LIST_INBOUND_PLANS_LIMITS["paginationToken"])
         builder.query("status", params.get("status"))
         builder.query("sortBy", params.get("sort_by"))
         builder.query("sortOrder", params.get("sort_order"))
@@ -1695,6 +1860,8 @@ class FulfillmentInbound20240320Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a value outside a limit the model declares (a
+                RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
@@ -1733,6 +1900,8 @@ class FulfillmentInbound20240320Client:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a value outside a limit the model declares (a
+                RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("create_inbound_plan", params, allowed=_CREATE_INBOUND_PLAN_NAMES, required=_CREATE_INBOUND_PLAN_REQUIRED)
@@ -1768,12 +1937,13 @@ class FulfillmentInbound20240320Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_inbound_plan", params, allowed=_GET_INBOUND_PLAN_NAMES, required=_GET_INBOUND_PLAN_REQUIRED)
         builder = RequestBuilder(_GET_INBOUND_PLAN)
-        builder.path("inboundPlanId", params["inbound_plan_id"])
+        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_GET_INBOUND_PLAN_LIMITS["inboundPlanId"])
         response = self._transport.call(builder.build())
         return decode_model(InboundPlan, response, operation="getInboundPlan")
 
@@ -1808,14 +1978,15 @@ class FulfillmentInbound20240320Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("list_inbound_plan_boxes", params, allowed=_LIST_INBOUND_PLAN_BOXES_NAMES, required=_LIST_INBOUND_PLAN_BOXES_REQUIRED)
         builder = RequestBuilder(_LIST_INBOUND_PLAN_BOXES)
-        builder.path("inboundPlanId", params["inbound_plan_id"])
-        builder.query("pageSize", params.get("page_size"))
-        builder.query("paginationToken", params.get("pagination_token"))
+        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_LIST_INBOUND_PLAN_BOXES_LIMITS["inboundPlanId"])
+        builder.query("pageSize", params.get("page_size"), limits=_LIST_INBOUND_PLAN_BOXES_LIMITS["pageSize"])
+        builder.query("paginationToken", params.get("pagination_token"), limits=_LIST_INBOUND_PLAN_BOXES_LIMITS["paginationToken"])
         response = self._transport.call(builder.build())
         return decode_model(ListInboundPlanBoxesResponse, response, operation="listInboundPlanBoxes")
 
@@ -1832,7 +2003,8 @@ class FulfillmentInbound20240320Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
@@ -1872,12 +2044,13 @@ class FulfillmentInbound20240320Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("cancel_inbound_plan", params, allowed=_CANCEL_INBOUND_PLAN_NAMES, required=_CANCEL_INBOUND_PLAN_REQUIRED)
         builder = RequestBuilder(_CANCEL_INBOUND_PLAN)
-        builder.path("inboundPlanId", params["inbound_plan_id"])
+        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_CANCEL_INBOUND_PLAN_LIMITS["inboundPlanId"])
         response = self._transport.call(builder.build())
         return decode_model(CancelInboundPlanResponse, response, operation="cancelInboundPlan")
 
@@ -1912,14 +2085,15 @@ class FulfillmentInbound20240320Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("list_inbound_plan_items", params, allowed=_LIST_INBOUND_PLAN_ITEMS_NAMES, required=_LIST_INBOUND_PLAN_ITEMS_REQUIRED)
         builder = RequestBuilder(_LIST_INBOUND_PLAN_ITEMS)
-        builder.path("inboundPlanId", params["inbound_plan_id"])
-        builder.query("pageSize", params.get("page_size"))
-        builder.query("paginationToken", params.get("pagination_token"))
+        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_LIST_INBOUND_PLAN_ITEMS_LIMITS["inboundPlanId"])
+        builder.query("pageSize", params.get("page_size"), limits=_LIST_INBOUND_PLAN_ITEMS_LIMITS["pageSize"])
+        builder.query("paginationToken", params.get("pagination_token"), limits=_LIST_INBOUND_PLAN_ITEMS_LIMITS["paginationToken"])
         response = self._transport.call(builder.build())
         return decode_model(ListInboundPlanItemsResponse, response, operation="listInboundPlanItems")
 
@@ -1936,7 +2110,8 @@ class FulfillmentInbound20240320Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
@@ -1977,12 +2152,13 @@ class FulfillmentInbound20240320Client:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("update_inbound_plan_name", params, allowed=_UPDATE_INBOUND_PLAN_NAME_NAMES, required=_UPDATE_INBOUND_PLAN_NAME_REQUIRED)
         builder = RequestBuilder(_UPDATE_INBOUND_PLAN_NAME)
-        builder.path("inboundPlanId", params["inbound_plan_id"])
+        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_UPDATE_INBOUND_PLAN_NAME_LIMITS["inboundPlanId"])
         builder.json_body(params["body"])
         self._transport.call(builder.build())
 
@@ -2021,15 +2197,16 @@ class FulfillmentInbound20240320Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("list_packing_group_boxes", params, allowed=_LIST_PACKING_GROUP_BOXES_NAMES, required=_LIST_PACKING_GROUP_BOXES_REQUIRED)
         builder = RequestBuilder(_LIST_PACKING_GROUP_BOXES)
-        builder.path("inboundPlanId", params["inbound_plan_id"])
-        builder.path("packingGroupId", params["packing_group_id"])
-        builder.query("pageSize", params.get("page_size"))
-        builder.query("paginationToken", params.get("pagination_token"))
+        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_LIST_PACKING_GROUP_BOXES_LIMITS["inboundPlanId"])
+        builder.path("packingGroupId", params["packing_group_id"], limits=_LIST_PACKING_GROUP_BOXES_LIMITS["packingGroupId"])
+        builder.query("pageSize", params.get("page_size"), limits=_LIST_PACKING_GROUP_BOXES_LIMITS["pageSize"])
+        builder.query("paginationToken", params.get("pagination_token"), limits=_LIST_PACKING_GROUP_BOXES_LIMITS["paginationToken"])
         response = self._transport.call(builder.build())
         return decode_model(ListPackingGroupBoxesResponse, response, operation="listPackingGroupBoxes")
 
@@ -2046,7 +2223,8 @@ class FulfillmentInbound20240320Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
@@ -2093,15 +2271,16 @@ class FulfillmentInbound20240320Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("list_packing_group_items", params, allowed=_LIST_PACKING_GROUP_ITEMS_NAMES, required=_LIST_PACKING_GROUP_ITEMS_REQUIRED)
         builder = RequestBuilder(_LIST_PACKING_GROUP_ITEMS)
-        builder.path("inboundPlanId", params["inbound_plan_id"])
-        builder.path("packingGroupId", params["packing_group_id"])
-        builder.query("pageSize", params.get("page_size"))
-        builder.query("paginationToken", params.get("pagination_token"))
+        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_LIST_PACKING_GROUP_ITEMS_LIMITS["inboundPlanId"])
+        builder.path("packingGroupId", params["packing_group_id"], limits=_LIST_PACKING_GROUP_ITEMS_LIMITS["packingGroupId"])
+        builder.query("pageSize", params.get("page_size"), limits=_LIST_PACKING_GROUP_ITEMS_LIMITS["pageSize"])
+        builder.query("paginationToken", params.get("pagination_token"), limits=_LIST_PACKING_GROUP_ITEMS_LIMITS["paginationToken"])
         response = self._transport.call(builder.build())
         return decode_model(ListPackingGroupItemsResponse, response, operation="listPackingGroupItems")
 
@@ -2118,7 +2297,8 @@ class FulfillmentInbound20240320Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
@@ -2160,12 +2340,13 @@ class FulfillmentInbound20240320Client:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("set_packing_information", params, allowed=_SET_PACKING_INFORMATION_NAMES, required=_SET_PACKING_INFORMATION_REQUIRED)
         builder = RequestBuilder(_SET_PACKING_INFORMATION)
-        builder.path("inboundPlanId", params["inbound_plan_id"])
+        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_SET_PACKING_INFORMATION_LIMITS["inboundPlanId"])
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
         return decode_model(SetPackingInformationResponse, response, operation="setPackingInformation")
@@ -2203,14 +2384,15 @@ class FulfillmentInbound20240320Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("list_packing_options", params, allowed=_LIST_PACKING_OPTIONS_NAMES, required=_LIST_PACKING_OPTIONS_REQUIRED)
         builder = RequestBuilder(_LIST_PACKING_OPTIONS)
-        builder.path("inboundPlanId", params["inbound_plan_id"])
-        builder.query("pageSize", params.get("page_size"))
-        builder.query("paginationToken", params.get("pagination_token"))
+        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_LIST_PACKING_OPTIONS_LIMITS["inboundPlanId"])
+        builder.query("pageSize", params.get("page_size"), limits=_LIST_PACKING_OPTIONS_LIMITS["pageSize"])
+        builder.query("paginationToken", params.get("pagination_token"), limits=_LIST_PACKING_OPTIONS_LIMITS["paginationToken"])
         response = self._transport.call(builder.build())
         return decode_model(ListPackingOptionsResponse, response, operation="listPackingOptions")
 
@@ -2227,7 +2409,8 @@ class FulfillmentInbound20240320Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
@@ -2266,12 +2449,13 @@ class FulfillmentInbound20240320Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("generate_packing_options", params, allowed=_GENERATE_PACKING_OPTIONS_NAMES, required=_GENERATE_PACKING_OPTIONS_REQUIRED)
         builder = RequestBuilder(_GENERATE_PACKING_OPTIONS)
-        builder.path("inboundPlanId", params["inbound_plan_id"])
+        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_GENERATE_PACKING_OPTIONS_LIMITS["inboundPlanId"])
         response = self._transport.call(builder.build())
         return decode_model(GeneratePackingOptionsResponse, response, operation="generatePackingOptions")
 
@@ -2304,13 +2488,14 @@ class FulfillmentInbound20240320Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("confirm_packing_option", params, allowed=_CONFIRM_PACKING_OPTION_NAMES, required=_CONFIRM_PACKING_OPTION_REQUIRED)
         builder = RequestBuilder(_CONFIRM_PACKING_OPTION)
-        builder.path("inboundPlanId", params["inbound_plan_id"])
-        builder.path("packingOptionId", params["packing_option_id"])
+        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_CONFIRM_PACKING_OPTION_LIMITS["inboundPlanId"])
+        builder.path("packingOptionId", params["packing_option_id"], limits=_CONFIRM_PACKING_OPTION_LIMITS["packingOptionId"])
         response = self._transport.call(builder.build())
         return decode_model(ConfirmPackingOptionResponse, response, operation="confirmPackingOption")
 
@@ -2347,14 +2532,15 @@ class FulfillmentInbound20240320Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("list_inbound_plan_pallets", params, allowed=_LIST_INBOUND_PLAN_PALLETS_NAMES, required=_LIST_INBOUND_PLAN_PALLETS_REQUIRED)
         builder = RequestBuilder(_LIST_INBOUND_PLAN_PALLETS)
-        builder.path("inboundPlanId", params["inbound_plan_id"])
-        builder.query("pageSize", params.get("page_size"))
-        builder.query("paginationToken", params.get("pagination_token"))
+        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_LIST_INBOUND_PLAN_PALLETS_LIMITS["inboundPlanId"])
+        builder.query("pageSize", params.get("page_size"), limits=_LIST_INBOUND_PLAN_PALLETS_LIMITS["pageSize"])
+        builder.query("paginationToken", params.get("pagination_token"), limits=_LIST_INBOUND_PLAN_PALLETS_LIMITS["paginationToken"])
         response = self._transport.call(builder.build())
         return decode_model(ListInboundPlanPalletsResponse, response, operation="listInboundPlanPallets")
 
@@ -2371,7 +2557,8 @@ class FulfillmentInbound20240320Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
@@ -2416,14 +2603,15 @@ class FulfillmentInbound20240320Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("list_placement_options", params, allowed=_LIST_PLACEMENT_OPTIONS_NAMES, required=_LIST_PLACEMENT_OPTIONS_REQUIRED)
         builder = RequestBuilder(_LIST_PLACEMENT_OPTIONS)
-        builder.path("inboundPlanId", params["inbound_plan_id"])
-        builder.query("pageSize", params.get("page_size"))
-        builder.query("paginationToken", params.get("pagination_token"))
+        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_LIST_PLACEMENT_OPTIONS_LIMITS["inboundPlanId"])
+        builder.query("pageSize", params.get("page_size"), limits=_LIST_PLACEMENT_OPTIONS_LIMITS["pageSize"])
+        builder.query("paginationToken", params.get("pagination_token"), limits=_LIST_PLACEMENT_OPTIONS_LIMITS["paginationToken"])
         response = self._transport.call(builder.build())
         return decode_model(ListPlacementOptionsResponse, response, operation="listPlacementOptions")
 
@@ -2440,7 +2628,8 @@ class FulfillmentInbound20240320Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
@@ -2481,12 +2670,13 @@ class FulfillmentInbound20240320Client:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("generate_placement_options", params, allowed=_GENERATE_PLACEMENT_OPTIONS_NAMES, required=_GENERATE_PLACEMENT_OPTIONS_REQUIRED)
         builder = RequestBuilder(_GENERATE_PLACEMENT_OPTIONS)
-        builder.path("inboundPlanId", params["inbound_plan_id"])
+        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_GENERATE_PLACEMENT_OPTIONS_LIMITS["inboundPlanId"])
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
         return decode_model(GeneratePlacementOptionsResponse, response, operation="generatePlacementOptions")
@@ -2520,13 +2710,14 @@ class FulfillmentInbound20240320Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("confirm_placement_option", params, allowed=_CONFIRM_PLACEMENT_OPTION_NAMES, required=_CONFIRM_PLACEMENT_OPTION_REQUIRED)
         builder = RequestBuilder(_CONFIRM_PLACEMENT_OPTION)
-        builder.path("inboundPlanId", params["inbound_plan_id"])
-        builder.path("placementOptionId", params["placement_option_id"])
+        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_CONFIRM_PLACEMENT_OPTION_LIMITS["inboundPlanId"])
+        builder.path("placementOptionId", params["placement_option_id"], limits=_CONFIRM_PLACEMENT_OPTION_LIMITS["placementOptionId"])
         response = self._transport.call(builder.build())
         return decode_model(ConfirmPlacementOptionResponse, response, operation="confirmPlacementOption")
 
@@ -2560,13 +2751,14 @@ class FulfillmentInbound20240320Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_shipment", params, allowed=_GET_SHIPMENT_NAMES, required=_GET_SHIPMENT_REQUIRED)
         builder = RequestBuilder(_GET_SHIPMENT)
-        builder.path("inboundPlanId", params["inbound_plan_id"])
-        builder.path("shipmentId", params["shipment_id"])
+        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_GET_SHIPMENT_LIMITS["inboundPlanId"])
+        builder.path("shipmentId", params["shipment_id"], limits=_GET_SHIPMENT_LIMITS["shipmentId"])
         response = self._transport.call(builder.build())
         return decode_model(Shipment, response, operation="getShipment")
 
@@ -2603,15 +2795,16 @@ class FulfillmentInbound20240320Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("list_shipment_boxes", params, allowed=_LIST_SHIPMENT_BOXES_NAMES, required=_LIST_SHIPMENT_BOXES_REQUIRED)
         builder = RequestBuilder(_LIST_SHIPMENT_BOXES)
-        builder.path("inboundPlanId", params["inbound_plan_id"])
-        builder.path("shipmentId", params["shipment_id"])
-        builder.query("pageSize", params.get("page_size"))
-        builder.query("paginationToken", params.get("pagination_token"))
+        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_LIST_SHIPMENT_BOXES_LIMITS["inboundPlanId"])
+        builder.path("shipmentId", params["shipment_id"], limits=_LIST_SHIPMENT_BOXES_LIMITS["shipmentId"])
+        builder.query("pageSize", params.get("page_size"), limits=_LIST_SHIPMENT_BOXES_LIMITS["pageSize"])
+        builder.query("paginationToken", params.get("pagination_token"), limits=_LIST_SHIPMENT_BOXES_LIMITS["paginationToken"])
         response = self._transport.call(builder.build())
         return decode_model(ListShipmentBoxesResponse, response, operation="listShipmentBoxes")
 
@@ -2628,7 +2821,8 @@ class FulfillmentInbound20240320Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
@@ -2675,7 +2869,8 @@ class FulfillmentInbound20240320Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
@@ -2685,10 +2880,10 @@ class FulfillmentInbound20240320Client:
             required=_LIST_SHIPMENT_CONTENT_UPDATE_PREVIEWS_REQUIRED,
         )
         builder = RequestBuilder(_LIST_SHIPMENT_CONTENT_UPDATE_PREVIEWS)
-        builder.path("inboundPlanId", params["inbound_plan_id"])
-        builder.path("shipmentId", params["shipment_id"])
-        builder.query("pageSize", params.get("page_size"))
-        builder.query("paginationToken", params.get("pagination_token"))
+        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_LIST_SHIPMENT_CONTENT_UPDATE_PREVIEWS_LIMITS["inboundPlanId"])
+        builder.path("shipmentId", params["shipment_id"], limits=_LIST_SHIPMENT_CONTENT_UPDATE_PREVIEWS_LIMITS["shipmentId"])
+        builder.query("pageSize", params.get("page_size"), limits=_LIST_SHIPMENT_CONTENT_UPDATE_PREVIEWS_LIMITS["pageSize"])
+        builder.query("paginationToken", params.get("pagination_token"), limits=_LIST_SHIPMENT_CONTENT_UPDATE_PREVIEWS_LIMITS["paginationToken"])
         response = self._transport.call(builder.build())
         return decode_model(ListShipmentContentUpdatePreviewsResponse, response, operation="listShipmentContentUpdatePreviews")
 
@@ -2707,7 +2902,8 @@ class FulfillmentInbound20240320Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
@@ -2757,7 +2953,8 @@ class FulfillmentInbound20240320Client:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
@@ -2767,8 +2964,8 @@ class FulfillmentInbound20240320Client:
             required=_GENERATE_SHIPMENT_CONTENT_UPDATE_PREVIEWS_REQUIRED,
         )
         builder = RequestBuilder(_GENERATE_SHIPMENT_CONTENT_UPDATE_PREVIEWS)
-        builder.path("inboundPlanId", params["inbound_plan_id"])
-        builder.path("shipmentId", params["shipment_id"])
+        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_GENERATE_SHIPMENT_CONTENT_UPDATE_PREVIEWS_LIMITS["inboundPlanId"])
+        builder.path("shipmentId", params["shipment_id"], limits=_GENERATE_SHIPMENT_CONTENT_UPDATE_PREVIEWS_LIMITS["shipmentId"])
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
         return decode_model(GenerateShipmentContentUpdatePreviewsResponse, response, operation="generateShipmentContentUpdatePreviews")
@@ -2805,7 +3002,8 @@ class FulfillmentInbound20240320Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
@@ -2815,9 +3013,11 @@ class FulfillmentInbound20240320Client:
             required=_GET_SHIPMENT_CONTENT_UPDATE_PREVIEW_REQUIRED,
         )
         builder = RequestBuilder(_GET_SHIPMENT_CONTENT_UPDATE_PREVIEW)
-        builder.path("inboundPlanId", params["inbound_plan_id"])
-        builder.path("shipmentId", params["shipment_id"])
-        builder.path("contentUpdatePreviewId", params["content_update_preview_id"])
+        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_GET_SHIPMENT_CONTENT_UPDATE_PREVIEW_LIMITS["inboundPlanId"])
+        builder.path("shipmentId", params["shipment_id"], limits=_GET_SHIPMENT_CONTENT_UPDATE_PREVIEW_LIMITS["shipmentId"])
+        builder.path(
+            "contentUpdatePreviewId", params["content_update_preview_id"], limits=_GET_SHIPMENT_CONTENT_UPDATE_PREVIEW_LIMITS["contentUpdatePreviewId"]
+        )
         response = self._transport.call(builder.build())
         return decode_model(ContentUpdatePreview, response, operation="getShipmentContentUpdatePreview")
 
@@ -2854,7 +3054,8 @@ class FulfillmentInbound20240320Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
@@ -2864,9 +3065,11 @@ class FulfillmentInbound20240320Client:
             required=_CONFIRM_SHIPMENT_CONTENT_UPDATE_PREVIEW_REQUIRED,
         )
         builder = RequestBuilder(_CONFIRM_SHIPMENT_CONTENT_UPDATE_PREVIEW)
-        builder.path("inboundPlanId", params["inbound_plan_id"])
-        builder.path("shipmentId", params["shipment_id"])
-        builder.path("contentUpdatePreviewId", params["content_update_preview_id"])
+        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_CONFIRM_SHIPMENT_CONTENT_UPDATE_PREVIEW_LIMITS["inboundPlanId"])
+        builder.path("shipmentId", params["shipment_id"], limits=_CONFIRM_SHIPMENT_CONTENT_UPDATE_PREVIEW_LIMITS["shipmentId"])
+        builder.path(
+            "contentUpdatePreviewId", params["content_update_preview_id"], limits=_CONFIRM_SHIPMENT_CONTENT_UPDATE_PREVIEW_LIMITS["contentUpdatePreviewId"]
+        )
         response = self._transport.call(builder.build())
         return decode_model(ConfirmShipmentContentUpdatePreviewResponse, response, operation="confirmShipmentContentUpdatePreview")
 
@@ -2899,13 +3102,14 @@ class FulfillmentInbound20240320Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_delivery_challan_document", params, allowed=_GET_DELIVERY_CHALLAN_DOCUMENT_NAMES, required=_GET_DELIVERY_CHALLAN_DOCUMENT_REQUIRED)
         builder = RequestBuilder(_GET_DELIVERY_CHALLAN_DOCUMENT)
-        builder.path("inboundPlanId", params["inbound_plan_id"])
-        builder.path("shipmentId", params["shipment_id"])
+        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_GET_DELIVERY_CHALLAN_DOCUMENT_LIMITS["inboundPlanId"])
+        builder.path("shipmentId", params["shipment_id"], limits=_GET_DELIVERY_CHALLAN_DOCUMENT_LIMITS["shipmentId"])
         response = self._transport.call(builder.build())
         return decode_model(GetDeliveryChallanDocumentResponse, response, operation="getDeliveryChallanDocument")
 
@@ -2944,15 +3148,16 @@ class FulfillmentInbound20240320Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("list_delivery_window_options", params, allowed=_LIST_DELIVERY_WINDOW_OPTIONS_NAMES, required=_LIST_DELIVERY_WINDOW_OPTIONS_REQUIRED)
         builder = RequestBuilder(_LIST_DELIVERY_WINDOW_OPTIONS)
-        builder.path("inboundPlanId", params["inbound_plan_id"])
-        builder.path("shipmentId", params["shipment_id"])
-        builder.query("pageSize", params.get("page_size"))
-        builder.query("paginationToken", params.get("pagination_token"))
+        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_LIST_DELIVERY_WINDOW_OPTIONS_LIMITS["inboundPlanId"])
+        builder.path("shipmentId", params["shipment_id"], limits=_LIST_DELIVERY_WINDOW_OPTIONS_LIMITS["shipmentId"])
+        builder.query("pageSize", params.get("page_size"), limits=_LIST_DELIVERY_WINDOW_OPTIONS_LIMITS["pageSize"])
+        builder.query("paginationToken", params.get("pagination_token"), limits=_LIST_DELIVERY_WINDOW_OPTIONS_LIMITS["paginationToken"])
         response = self._transport.call(builder.build())
         return decode_model(ListDeliveryWindowOptionsResponse, response, operation="listDeliveryWindowOptions")
 
@@ -2969,7 +3174,8 @@ class FulfillmentInbound20240320Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
@@ -3010,15 +3216,16 @@ class FulfillmentInbound20240320Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
             "generate_delivery_window_options", params, allowed=_GENERATE_DELIVERY_WINDOW_OPTIONS_NAMES, required=_GENERATE_DELIVERY_WINDOW_OPTIONS_REQUIRED
         )
         builder = RequestBuilder(_GENERATE_DELIVERY_WINDOW_OPTIONS)
-        builder.path("inboundPlanId", params["inbound_plan_id"])
-        builder.path("shipmentId", params["shipment_id"])
+        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_GENERATE_DELIVERY_WINDOW_OPTIONS_LIMITS["inboundPlanId"])
+        builder.path("shipmentId", params["shipment_id"], limits=_GENERATE_DELIVERY_WINDOW_OPTIONS_LIMITS["shipmentId"])
         response = self._transport.call(builder.build())
         return decode_model(GenerateDeliveryWindowOptionsResponse, response, operation="generateDeliveryWindowOptions")
 
@@ -3056,16 +3263,17 @@ class FulfillmentInbound20240320Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
             "confirm_delivery_window_options", params, allowed=_CONFIRM_DELIVERY_WINDOW_OPTIONS_NAMES, required=_CONFIRM_DELIVERY_WINDOW_OPTIONS_REQUIRED
         )
         builder = RequestBuilder(_CONFIRM_DELIVERY_WINDOW_OPTIONS)
-        builder.path("inboundPlanId", params["inbound_plan_id"])
-        builder.path("shipmentId", params["shipment_id"])
-        builder.path("deliveryWindowOptionId", params["delivery_window_option_id"])
+        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_CONFIRM_DELIVERY_WINDOW_OPTIONS_LIMITS["inboundPlanId"])
+        builder.path("shipmentId", params["shipment_id"], limits=_CONFIRM_DELIVERY_WINDOW_OPTIONS_LIMITS["shipmentId"])
+        builder.path("deliveryWindowOptionId", params["delivery_window_option_id"], limits=_CONFIRM_DELIVERY_WINDOW_OPTIONS_LIMITS["deliveryWindowOptionId"])
         response = self._transport.call(builder.build())
         return decode_model(ConfirmDeliveryWindowOptionsResponse, response, operation="confirmDeliveryWindowOptions")
 
@@ -3102,15 +3310,16 @@ class FulfillmentInbound20240320Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("list_shipment_items", params, allowed=_LIST_SHIPMENT_ITEMS_NAMES, required=_LIST_SHIPMENT_ITEMS_REQUIRED)
         builder = RequestBuilder(_LIST_SHIPMENT_ITEMS)
-        builder.path("inboundPlanId", params["inbound_plan_id"])
-        builder.path("shipmentId", params["shipment_id"])
-        builder.query("pageSize", params.get("page_size"))
-        builder.query("paginationToken", params.get("pagination_token"))
+        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_LIST_SHIPMENT_ITEMS_LIMITS["inboundPlanId"])
+        builder.path("shipmentId", params["shipment_id"], limits=_LIST_SHIPMENT_ITEMS_LIMITS["shipmentId"])
+        builder.query("pageSize", params.get("page_size"), limits=_LIST_SHIPMENT_ITEMS_LIMITS["pageSize"])
+        builder.query("paginationToken", params.get("pagination_token"), limits=_LIST_SHIPMENT_ITEMS_LIMITS["paginationToken"])
         response = self._transport.call(builder.build())
         return decode_model(ListShipmentItemsResponse, response, operation="listShipmentItems")
 
@@ -3127,7 +3336,8 @@ class FulfillmentInbound20240320Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
@@ -3170,13 +3380,14 @@ class FulfillmentInbound20240320Client:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("update_shipment_name", params, allowed=_UPDATE_SHIPMENT_NAME_NAMES, required=_UPDATE_SHIPMENT_NAME_REQUIRED)
         builder = RequestBuilder(_UPDATE_SHIPMENT_NAME)
-        builder.path("inboundPlanId", params["inbound_plan_id"])
-        builder.path("shipmentId", params["shipment_id"])
+        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_UPDATE_SHIPMENT_NAME_LIMITS["inboundPlanId"])
+        builder.path("shipmentId", params["shipment_id"], limits=_UPDATE_SHIPMENT_NAME_LIMITS["shipmentId"])
         builder.json_body(params["body"])
         self._transport.call(builder.build())
 
@@ -3215,15 +3426,16 @@ class FulfillmentInbound20240320Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("list_shipment_pallets", params, allowed=_LIST_SHIPMENT_PALLETS_NAMES, required=_LIST_SHIPMENT_PALLETS_REQUIRED)
         builder = RequestBuilder(_LIST_SHIPMENT_PALLETS)
-        builder.path("inboundPlanId", params["inbound_plan_id"])
-        builder.path("shipmentId", params["shipment_id"])
-        builder.query("pageSize", params.get("page_size"))
-        builder.query("paginationToken", params.get("pagination_token"))
+        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_LIST_SHIPMENT_PALLETS_LIMITS["inboundPlanId"])
+        builder.path("shipmentId", params["shipment_id"], limits=_LIST_SHIPMENT_PALLETS_LIMITS["shipmentId"])
+        builder.query("pageSize", params.get("page_size"), limits=_LIST_SHIPMENT_PALLETS_LIMITS["pageSize"])
+        builder.query("paginationToken", params.get("pagination_token"), limits=_LIST_SHIPMENT_PALLETS_LIMITS["paginationToken"])
         response = self._transport.call(builder.build())
         return decode_model(ListShipmentPalletsResponse, response, operation="listShipmentPallets")
 
@@ -3240,7 +3452,8 @@ class FulfillmentInbound20240320Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
@@ -3284,13 +3497,14 @@ class FulfillmentInbound20240320Client:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("cancel_self_ship_appointment", params, allowed=_CANCEL_SELF_SHIP_APPOINTMENT_NAMES, required=_CANCEL_SELF_SHIP_APPOINTMENT_REQUIRED)
         builder = RequestBuilder(_CANCEL_SELF_SHIP_APPOINTMENT)
-        builder.path("inboundPlanId", params["inbound_plan_id"])
-        builder.path("shipmentId", params["shipment_id"])
+        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_CANCEL_SELF_SHIP_APPOINTMENT_LIMITS["inboundPlanId"])
+        builder.path("shipmentId", params["shipment_id"], limits=_CANCEL_SELF_SHIP_APPOINTMENT_LIMITS["shipmentId"])
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
         return decode_model(CancelSelfShipAppointmentResponse, response, operation="cancelSelfShipAppointment")
@@ -3330,17 +3544,18 @@ class FulfillmentInbound20240320Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
             "get_self_ship_appointment_slots", params, allowed=_GET_SELF_SHIP_APPOINTMENT_SLOTS_NAMES, required=_GET_SELF_SHIP_APPOINTMENT_SLOTS_REQUIRED
         )
         builder = RequestBuilder(_GET_SELF_SHIP_APPOINTMENT_SLOTS)
-        builder.path("inboundPlanId", params["inbound_plan_id"])
-        builder.path("shipmentId", params["shipment_id"])
-        builder.query("pageSize", params.get("page_size"))
-        builder.query("paginationToken", params.get("pagination_token"))
+        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_GET_SELF_SHIP_APPOINTMENT_SLOTS_LIMITS["inboundPlanId"])
+        builder.path("shipmentId", params["shipment_id"], limits=_GET_SELF_SHIP_APPOINTMENT_SLOTS_LIMITS["shipmentId"])
+        builder.query("pageSize", params.get("page_size"), limits=_GET_SELF_SHIP_APPOINTMENT_SLOTS_LIMITS["pageSize"])
+        builder.query("paginationToken", params.get("pagination_token"), limits=_GET_SELF_SHIP_APPOINTMENT_SLOTS_LIMITS["paginationToken"])
         response = self._transport.call(builder.build())
         return decode_model(GetSelfShipAppointmentSlotsResponse, response, operation="getSelfShipAppointmentSlots")
 
@@ -3359,7 +3574,8 @@ class FulfillmentInbound20240320Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
@@ -3403,7 +3619,8 @@ class FulfillmentInbound20240320Client:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
@@ -3413,8 +3630,8 @@ class FulfillmentInbound20240320Client:
             required=_GENERATE_SELF_SHIP_APPOINTMENT_SLOTS_REQUIRED,
         )
         builder = RequestBuilder(_GENERATE_SELF_SHIP_APPOINTMENT_SLOTS)
-        builder.path("inboundPlanId", params["inbound_plan_id"])
-        builder.path("shipmentId", params["shipment_id"])
+        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_GENERATE_SELF_SHIP_APPOINTMENT_SLOTS_LIMITS["inboundPlanId"])
+        builder.path("shipmentId", params["shipment_id"], limits=_GENERATE_SELF_SHIP_APPOINTMENT_SLOTS_LIMITS["shipmentId"])
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
         return decode_model(GenerateSelfShipAppointmentSlotsResponse, response, operation="generateSelfShipAppointmentSlots")
@@ -3453,14 +3670,15 @@ class FulfillmentInbound20240320Client:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("schedule_self_ship_appointment", params, allowed=_SCHEDULE_SELF_SHIP_APPOINTMENT_NAMES, required=_SCHEDULE_SELF_SHIP_APPOINTMENT_REQUIRED)
         builder = RequestBuilder(_SCHEDULE_SELF_SHIP_APPOINTMENT)
-        builder.path("inboundPlanId", params["inbound_plan_id"])
-        builder.path("shipmentId", params["shipment_id"])
-        builder.path("slotId", params["slot_id"])
+        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_SCHEDULE_SELF_SHIP_APPOINTMENT_LIMITS["inboundPlanId"])
+        builder.path("shipmentId", params["shipment_id"], limits=_SCHEDULE_SELF_SHIP_APPOINTMENT_LIMITS["shipmentId"])
+        builder.path("slotId", params["slot_id"], limits=_SCHEDULE_SELF_SHIP_APPOINTMENT_LIMITS["slotId"])
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
         return decode_model(ScheduleSelfShipAppointmentResponse, response, operation="scheduleSelfShipAppointment")
@@ -3498,13 +3716,14 @@ class FulfillmentInbound20240320Client:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("update_shipment_source_address", params, allowed=_UPDATE_SHIPMENT_SOURCE_ADDRESS_NAMES, required=_UPDATE_SHIPMENT_SOURCE_ADDRESS_REQUIRED)
         builder = RequestBuilder(_UPDATE_SHIPMENT_SOURCE_ADDRESS)
-        builder.path("inboundPlanId", params["inbound_plan_id"])
-        builder.path("shipmentId", params["shipment_id"])
+        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_UPDATE_SHIPMENT_SOURCE_ADDRESS_LIMITS["inboundPlanId"])
+        builder.path("shipmentId", params["shipment_id"], limits=_UPDATE_SHIPMENT_SOURCE_ADDRESS_LIMITS["shipmentId"])
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
         return decode_model(UpdateShipmentSourceAddressResponse, response, operation="updateShipmentSourceAddress")
@@ -3540,15 +3759,16 @@ class FulfillmentInbound20240320Client:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
             "update_shipment_tracking_details", params, allowed=_UPDATE_SHIPMENT_TRACKING_DETAILS_NAMES, required=_UPDATE_SHIPMENT_TRACKING_DETAILS_REQUIRED
         )
         builder = RequestBuilder(_UPDATE_SHIPMENT_TRACKING_DETAILS)
-        builder.path("inboundPlanId", params["inbound_plan_id"])
-        builder.path("shipmentId", params["shipment_id"])
+        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_UPDATE_SHIPMENT_TRACKING_DETAILS_LIMITS["inboundPlanId"])
+        builder.path("shipmentId", params["shipment_id"], limits=_UPDATE_SHIPMENT_TRACKING_DETAILS_LIMITS["shipmentId"])
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
         return decode_model(UpdateShipmentTrackingDetailsResponse, response, operation="updateShipmentTrackingDetails")
@@ -3590,16 +3810,17 @@ class FulfillmentInbound20240320Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("list_transportation_options", params, allowed=_LIST_TRANSPORTATION_OPTIONS_NAMES, required=_LIST_TRANSPORTATION_OPTIONS_REQUIRED)
         builder = RequestBuilder(_LIST_TRANSPORTATION_OPTIONS)
-        builder.path("inboundPlanId", params["inbound_plan_id"])
-        builder.query("pageSize", params.get("page_size"))
-        builder.query("paginationToken", params.get("pagination_token"))
-        builder.query("placementOptionId", params.get("placement_option_id"))
-        builder.query("shipmentId", params.get("shipment_id"))
+        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_LIST_TRANSPORTATION_OPTIONS_LIMITS["inboundPlanId"])
+        builder.query("pageSize", params.get("page_size"), limits=_LIST_TRANSPORTATION_OPTIONS_LIMITS["pageSize"])
+        builder.query("paginationToken", params.get("pagination_token"), limits=_LIST_TRANSPORTATION_OPTIONS_LIMITS["paginationToken"])
+        builder.query("placementOptionId", params.get("placement_option_id"), limits=_LIST_TRANSPORTATION_OPTIONS_LIMITS["placementOptionId"])
+        builder.query("shipmentId", params.get("shipment_id"), limits=_LIST_TRANSPORTATION_OPTIONS_LIMITS["shipmentId"])
         response = self._transport.call(builder.build())
         return decode_model(ListTransportationOptionsResponse, response, operation="listTransportationOptions")
 
@@ -3616,7 +3837,8 @@ class FulfillmentInbound20240320Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
@@ -3657,14 +3879,15 @@ class FulfillmentInbound20240320Client:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
             "generate_transportation_options", params, allowed=_GENERATE_TRANSPORTATION_OPTIONS_NAMES, required=_GENERATE_TRANSPORTATION_OPTIONS_REQUIRED
         )
         builder = RequestBuilder(_GENERATE_TRANSPORTATION_OPTIONS)
-        builder.path("inboundPlanId", params["inbound_plan_id"])
+        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_GENERATE_TRANSPORTATION_OPTIONS_LIMITS["inboundPlanId"])
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
         return decode_model(GenerateTransportationOptionsResponse, response, operation="generateTransportationOptions")
@@ -3699,12 +3922,13 @@ class FulfillmentInbound20240320Client:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("confirm_transportation_options", params, allowed=_CONFIRM_TRANSPORTATION_OPTIONS_NAMES, required=_CONFIRM_TRANSPORTATION_OPTIONS_REQUIRED)
         builder = RequestBuilder(_CONFIRM_TRANSPORTATION_OPTIONS)
-        builder.path("inboundPlanId", params["inbound_plan_id"])
+        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_CONFIRM_TRANSPORTATION_OPTIONS_LIMITS["inboundPlanId"])
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
         return decode_model(ConfirmTransportationOptionsResponse, response, operation="confirmTransportationOptions")
@@ -3749,12 +3973,14 @@ class FulfillmentInbound20240320Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a value outside a limit the model declares (a
+                RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("list_item_compliance_details", params, allowed=_LIST_ITEM_COMPLIANCE_DETAILS_NAMES, required=_LIST_ITEM_COMPLIANCE_DETAILS_REQUIRED)
         builder = RequestBuilder(_LIST_ITEM_COMPLIANCE_DETAILS)
-        builder.query_multi("mskus", params["mskus"])
-        builder.query("marketplaceId", params["marketplace_id"])
+        builder.query_multi("mskus", params["mskus"], limits=_LIST_ITEM_COMPLIANCE_DETAILS_LIMITS["mskus"])
+        builder.query("marketplaceId", params["marketplace_id"], limits=_LIST_ITEM_COMPLIANCE_DETAILS_LIMITS["marketplaceId"])
         response = self._transport.call(builder.build())
         return decode_model(ListItemComplianceDetailsResponse, response, operation="listItemComplianceDetails")
 
@@ -3788,11 +4014,13 @@ class FulfillmentInbound20240320Client:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a value outside a limit the model declares (a
+                RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("update_item_compliance_details", params, allowed=_UPDATE_ITEM_COMPLIANCE_DETAILS_NAMES, required=_UPDATE_ITEM_COMPLIANCE_DETAILS_REQUIRED)
         builder = RequestBuilder(_UPDATE_ITEM_COMPLIANCE_DETAILS)
-        builder.query("marketplaceId", params["marketplace_id"])
+        builder.query("marketplaceId", params["marketplace_id"], limits=_UPDATE_ITEM_COMPLIANCE_DETAILS_LIMITS["marketplaceId"])
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
         return decode_model(UpdateItemComplianceDetailsResponse, response, operation="updateItemComplianceDetails")
@@ -3824,6 +4052,8 @@ class FulfillmentInbound20240320Client:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a value outside a limit the model declares (a
+                RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("create_marketplace_item_labels", params, allowed=_CREATE_MARKETPLACE_ITEM_LABELS_NAMES, required=_CREATE_MARKETPLACE_ITEM_LABELS_REQUIRED)
@@ -3872,12 +4102,14 @@ class FulfillmentInbound20240320Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a value outside a limit the model declares (a
+                RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("list_prep_details", params, allowed=_LIST_PREP_DETAILS_NAMES, required=_LIST_PREP_DETAILS_REQUIRED)
         builder = RequestBuilder(_LIST_PREP_DETAILS)
-        builder.query("marketplaceId", params["marketplace_id"])
-        builder.query_multi("mskus", params["mskus"])
+        builder.query("marketplaceId", params["marketplace_id"], limits=_LIST_PREP_DETAILS_LIMITS["marketplaceId"])
+        builder.query_multi("mskus", params["mskus"], limits=_LIST_PREP_DETAILS_LIMITS["mskus"])
         response = self._transport.call(builder.build())
         return decode_model(ListPrepDetailsResponse, response, operation="listPrepDetails")
 
@@ -3908,6 +4140,8 @@ class FulfillmentInbound20240320Client:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a value outside a limit the model declares (a
+                RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("set_prep_details", params, allowed=_SET_PREP_DETAILS_NAMES, required=_SET_PREP_DETAILS_REQUIRED)
@@ -3943,12 +4177,13 @@ class FulfillmentInbound20240320Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_inbound_operation_status", params, allowed=_GET_INBOUND_OPERATION_STATUS_NAMES, required=_GET_INBOUND_OPERATION_STATUS_REQUIRED)
         builder = RequestBuilder(_GET_INBOUND_OPERATION_STATUS)
-        builder.path("operationId", params["operation_id"])
+        builder.path("operationId", params["operation_id"], limits=_GET_INBOUND_OPERATION_STATUS_LIMITS["operationId"])
         response = self._transport.call(builder.build())
         return decode_model(InboundOperationStatus, response, operation="getInboundOperationStatus")
 

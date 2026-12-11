@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
 
-from lib_amazon_api.apis._runtime import RequestBuilder, check_params, decode_model
+from lib_amazon_api.apis._runtime import Limits, RequestBuilder, check_params, decode_model
 from lib_amazon_api.application.operations import OperationSpec
 from lib_amazon_api.domain.rate_limit import RateLimitSpec, RateSource
 
@@ -56,6 +56,12 @@ _GET_REPORTS_NAMES: frozenset[str] = frozenset(
     ["created_since", "created_until", "marketplace_ids", "next_token", "page_size", "processing_statuses", "report_types"]
 )
 _GET_REPORTS_REQUIRED: frozenset[str] = frozenset([])
+_GET_REPORTS_LIMITS: dict[str, Limits] = {
+    "reportTypes": Limits(min_items=1, max_items=10),
+    "processingStatuses": Limits(min_items=1),
+    "marketplaceIds": Limits(min_items=1, max_items=10),
+    "pageSize": Limits(minimum=1, maximum=100),
+}
 
 _CREATE_REPORT = OperationSpec(
     api="reports_2021_06_30",
@@ -104,6 +110,7 @@ _GET_REPORT_SCHEDULES = OperationSpec(
 )
 _GET_REPORT_SCHEDULES_NAMES: frozenset[str] = frozenset(["report_types"])
 _GET_REPORT_SCHEDULES_REQUIRED: frozenset[str] = frozenset(["report_types"])
+_GET_REPORT_SCHEDULES_LIMITS: dict[str, Limits] = {"reportTypes": Limits(min_items=1, max_items=10)}
 
 _CREATE_REPORT_SCHEDULE = OperationSpec(
     api="reports_2021_06_30",
@@ -326,15 +333,15 @@ class ReportsClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone; a
-                comma-separated list value that holds a comma.
+                comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_reports", params, allowed=_GET_REPORTS_NAMES, required=_GET_REPORTS_REQUIRED)
         builder = RequestBuilder(_GET_REPORTS)
-        builder.query_csv("reportTypes", params.get("report_types"))
-        builder.query_csv("processingStatuses", params.get("processing_statuses"))
-        builder.query_csv("marketplaceIds", params.get("marketplace_ids"))
-        builder.query("pageSize", params.get("page_size"))
+        builder.query_csv("reportTypes", params.get("report_types"), limits=_GET_REPORTS_LIMITS["reportTypes"])
+        builder.query_csv("processingStatuses", params.get("processing_statuses"), limits=_GET_REPORTS_LIMITS["processingStatuses"])
+        builder.query_csv("marketplaceIds", params.get("marketplace_ids"), limits=_GET_REPORTS_LIMITS["marketplaceIds"])
+        builder.query("pageSize", params.get("page_size"), limits=_GET_REPORTS_LIMITS["pageSize"])
         builder.query("createdSince", params.get("created_since"))
         builder.query("createdUntil", params.get("created_until"))
         builder.query("nextToken", params.get("next_token"))
@@ -356,7 +363,7 @@ class ReportsClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone; a
-                comma-separated list value that holds a comma.
+                comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
@@ -395,6 +402,8 @@ class ReportsClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a value outside a limit the model declares (a
+                RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("create_report", params, allowed=_CREATE_REPORT_NAMES, required=_CREATE_REPORT_REQUIRED)
@@ -502,12 +511,12 @@ class ReportsClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a comma-separated list value that holds a
-                comma.
+                comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_report_schedules", params, allowed=_GET_REPORT_SCHEDULES_NAMES, required=_GET_REPORT_SCHEDULES_REQUIRED)
         builder = RequestBuilder(_GET_REPORT_SCHEDULES)
-        builder.query_csv("reportTypes", params["report_types"])
+        builder.query_csv("reportTypes", params["report_types"], limits=_GET_REPORT_SCHEDULES_LIMITS["reportTypes"])
         response = self._transport.call(builder.build())
         return decode_model(ReportScheduleList, response, operation="getReportSchedules")
 
@@ -539,6 +548,8 @@ class ReportsClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a value outside a limit the model declares (a
+                RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("create_report_schedule", params, allowed=_CREATE_REPORT_SCHEDULE_NAMES, required=_CREATE_REPORT_SCHEDULE_REQUIRED)

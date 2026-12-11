@@ -17,6 +17,11 @@ held to those three rules in a request body: the class names its required fields
 ``required_in_requests__``, its enum fields with their enums in ``enums_in_requests__``, and sets
 ``extra_in_requests__`` when its model allows undeclared fields, and the request builder refuses a
 body that breaks one of them.
+
+Every model a request can carry, request-only or shared, names the limits its fields declare (item
+counts, lengths, ranges, patterns) in ``limits_in_requests__``; the request builder checks a body
+against them before sending. A model only answers carry gets no such table: answers are never
+checked against limits.
 """
 
 from __future__ import annotations
@@ -25,6 +30,7 @@ import re
 from dataclasses import dataclass, field
 
 from .ir import AliasDecl, EnumDecl, FieldDecl, ListOf, MapOf, ModelDecl, Named, NamedKind, Prim, TypeExpr
+from .limits import render_limits
 from .text import docstring_lines
 
 __all__ = [
@@ -48,6 +54,7 @@ _IMPORT_LINES = {
     "field": "from pydantic import Field as _Field",
     "json_value": "from pydantic import JsonValue as _JsonValue",
     "amazon_datetime": "from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime",
+    "limits": "from lib_amazon_api.apis._runtime import Limits as _Limits",
     "open_enum": "from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum",
     "request_model": "from lib_amazon_api.apis._runtime import RequestModel as _RequestModel",
     "response_model": "from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel",
@@ -65,6 +72,7 @@ class ModelsModule:
         models: Model classes.
         aliases: Alias definitions.
         request_only: Names of the models only requests carry.
+        request_side: Names of the models a request can carry (request-only and shared).
     """
 
     header: str
@@ -73,6 +81,7 @@ class ModelsModule:
     models: list[ModelDecl] = field(default_factory=list[ModelDecl])
     aliases: list[AliasDecl] = field(default_factory=list[AliasDecl])
     request_only: frozenset[str] = frozenset()
+    request_side: frozenset[str] = frozenset()
 
 
 def model_refs(type_expr: TypeExpr) -> set[str]:
@@ -209,17 +218,27 @@ def _request_rules(decl: ModelDecl, needs: set[str]) -> list[str]:
         lines.append(f"    enums_in_requests__ = _MappingProxyType({{{', '.join(f'{name!r}: {enum}' for name, enum in enums)}}})")
     if decl.extra_allowed:
         lines.append("    extra_in_requests__ = True")
-    return ["", *lines] if lines else []
+    return lines
 
 
-def _render_model(decl: ModelDecl, *, request_only: bool, defined: set[str], needs: set[str]) -> list[str]:
+def _limits_table(decl: ModelDecl, needs: set[str]) -> list[str]:
+    """The ``limits_in_requests__`` constant: each field with limits a request is checked against. Read by ``RequestBuilder.json_body``."""
+    entries = [f"{item.py_name!r}: {render_limits(item.limits, name='_Limits')}" for item in decl.fields if item.limits is not None and item.limits.checked]
+    if not entries:
+        return []
+    needs.update({"mapping_proxy", "limits"})
+    return [f"    limits_in_requests__ = _MappingProxyType({{{', '.join(entries)}}})"]
+
+
+def _render_model(decl: ModelDecl, *, request_only: bool, request_side: bool, defined: set[str], needs: set[str]) -> list[str]:
     base = "_RequestModel" if request_only else "_ResponseModel"
     needs.add("request_model" if request_only else "response_model")
     keyword = ', extra="allow"' if request_only and decl.extra_allowed else ""
     lines = [f"class {decl.name}({base}{keyword}):"]
     _docstring(lines, decl.doc or f"The {decl.name} object.", indent="    ")
-    if not request_only:
-        lines += _request_rules(decl, needs)
+    constants = ([] if request_only else _request_rules(decl, needs)) + (_limits_table(decl, needs) if request_side else [])
+    if constants:
+        lines += ["", *constants]
     for item in decl.fields:
         lines.append("")
         lines.extend(_field_lines(item, lenient=not request_only, defined=defined, needs=needs))
@@ -258,7 +277,9 @@ def _body(module: ModelsModule, needs: set[str]) -> list[str]:
     defined: set[str] = set()
     for model in _dependency_order(module.models):
         # Added after rendering: inside its own body the class name is not bound yet.
-        blocks.append(_render_model(model, request_only=model.name in module.request_only, defined=defined, needs=needs))
+        blocks.append(
+            _render_model(model, request_only=model.name in module.request_only, request_side=model.name in module.request_side, defined=defined, needs=needs)
+        )
         defined.add(model.name)
     blocks.extend(_render_alias(decl, needs) for decl in module.aliases)
     lines: list[str] = []
@@ -286,7 +307,7 @@ def render_models(module: ModelsModule) -> str:
     lines.append("")
     lines += [_IMPORT_LINES[key] for key in ("field", "json_value") if key in needs]
     lines.append("")
-    lines += [_IMPORT_LINES[key] for key in ("amazon_datetime", "open_enum", "request_model", "response_model") if key in needs]
+    lines += [_IMPORT_LINES[key] for key in ("amazon_datetime", "limits", "open_enum", "request_model", "response_model") if key in needs]
     lines += ["", "__all__ = [", *(f"    {name!r}," for name in names), "]"]
     lines += body
     return "\n".join(lines) + "\n"

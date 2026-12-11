@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
 
-from lib_amazon_api.apis._runtime import RequestBuilder, check_params, decode_model
+from lib_amazon_api.apis._runtime import Limits, RequestBuilder, check_params, decode_model
 from lib_amazon_api.application.operations import OperationSpec
 from lib_amazon_api.domain.rate_limit import RateLimitSpec, RateSource
 
@@ -58,6 +58,7 @@ _GET_SHIPMENT = OperationSpec(
 )
 _GET_SHIPMENT_NAMES: frozenset[str] = frozenset(["shipment_id"])
 _GET_SHIPMENT_REQUIRED: frozenset[str] = frozenset(["shipment_id"])
+_GET_SHIPMENT_LIMITS: dict[str, Limits] = {"shipmentId": Limits(pattern="[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")}
 
 _CANCEL_SHIPMENT = OperationSpec(
     api="merchant_fulfillment_v0",
@@ -70,6 +71,7 @@ _CANCEL_SHIPMENT = OperationSpec(
 )
 _CANCEL_SHIPMENT_NAMES: frozenset[str] = frozenset(["shipment_id"])
 _CANCEL_SHIPMENT_REQUIRED: frozenset[str] = frozenset(["shipment_id"])
+_CANCEL_SHIPMENT_LIMITS: dict[str, Limits] = {"shipmentId": Limits(pattern="[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")}
 
 _CREATE_SHIPMENT = OperationSpec(
     api="merchant_fulfillment_v0",
@@ -179,6 +181,8 @@ class MerchantFulfillmentClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a value outside a limit the model declares (a
+                RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_eligible_shipment_services", params, allowed=_GET_ELIGIBLE_SHIPMENT_SERVICES_NAMES, required=_GET_ELIGIBLE_SHIPMENT_SERVICES_REQUIRED)
@@ -214,12 +218,13 @@ class MerchantFulfillmentClient:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_shipment", params, allowed=_GET_SHIPMENT_NAMES, required=_GET_SHIPMENT_REQUIRED)
         builder = RequestBuilder(_GET_SHIPMENT)
-        builder.path("shipmentId", params["shipment_id"])
+        builder.path("shipmentId", params["shipment_id"], limits=_GET_SHIPMENT_LIMITS["shipmentId"])
         response = self._transport.call(builder.build())
         return decode_model(GetShipmentResponse, response, operation="getShipment")
 
@@ -250,12 +255,13 @@ class MerchantFulfillmentClient:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("cancel_shipment", params, allowed=_CANCEL_SHIPMENT_NAMES, required=_CANCEL_SHIPMENT_REQUIRED)
         builder = RequestBuilder(_CANCEL_SHIPMENT)
-        builder.path("shipmentId", params["shipment_id"])
+        builder.path("shipmentId", params["shipment_id"], limits=_CANCEL_SHIPMENT_LIMITS["shipmentId"])
         response = self._transport.call(builder.build())
         return decode_model(CancelShipmentResponse, response, operation="cancelShipment")
 
@@ -286,6 +292,8 @@ class MerchantFulfillmentClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a value outside a limit the model declares (a
+                RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("create_shipment", params, allowed=_CREATE_SHIPMENT_NAMES, required=_CREATE_SHIPMENT_REQUIRED)
@@ -321,6 +329,8 @@ class MerchantFulfillmentClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a value outside a limit the model declares (a
+                RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_additional_seller_inputs", params, allowed=_GET_ADDITIONAL_SELLER_INPUTS_NAMES, required=_GET_ADDITIONAL_SELLER_INPUTS_REQUIRED)

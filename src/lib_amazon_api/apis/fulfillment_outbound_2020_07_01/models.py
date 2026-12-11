@@ -11,6 +11,7 @@ from typing import TypeAlias as _TypeAlias
 from pydantic import Field as _Field
 
 from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime
+from lib_amazon_api.apis._runtime import Limits as _Limits
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import RequestModel as _RequestModel
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
@@ -633,6 +634,15 @@ class CODSettings(_ResponseModel):
 class CreateFulfillmentOrderItem(_RequestModel):
     """Item information for creating a fulfillment order."""
 
+    limits_in_requests__ = _MappingProxyType(
+        {
+            "seller_sku": _Limits(max_length=50),
+            "seller_fulfillment_order_item_id": _Limits(max_length=50),
+            "gift_message": _Limits(max_length=512),
+            "displayable_comment": _Limits(max_length=250),
+        }
+    )
+
     seller_sku: str = _Field(validation_alias="sellerSku", serialization_alias="sellerSku")
     """The seller SKU of the item.
 
@@ -723,6 +733,8 @@ class DeliveryPreferences(_RequestModel):
     For eligible orders, the default delivery preference will be to deliver the package unattended at the front door, unless you specify otherwise.
     """
 
+    limits_in_requests__ = _MappingProxyType({"delivery_instructions": _Limits(max_length=250)})
+
     delivery_instructions: str | None = _Field(default=None, validation_alias="deliveryInstructions", serialization_alias="deliveryInstructions")
     """Additional delivery instructions. For example, this could be instructions on how to enter a building, nearby landmark or navigation instructions, or
     `Beware of dogs`.
@@ -794,6 +806,15 @@ class PaymentInformation(_ResponseModel):
 class CreateFulfillmentOrderRequest(_RequestModel):
     """The request body schema for the `createFulfillmentOrder` operation."""
 
+    limits_in_requests__ = _MappingProxyType(
+        {
+            "seller_fulfillment_order_id": _Limits(max_length=40),
+            "displayable_order_id": _Limits(max_length=40),
+            "displayable_order_comment": _Limits(max_length=750),
+            "notification_emails": _Limits(items=_Limits(max_length=64)),
+        }
+    )
+
     marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
     """The marketplace the fulfillment order is placed against."""
 
@@ -861,6 +882,8 @@ class CreateFulfillmentOrderRequest(_RequestModel):
     notification_emails: list[str] | None = _Field(default=None, validation_alias="notificationEmails", serialization_alias="notificationEmails")
     """A list of email addresses that the seller provides that are used by Amazon to send ship-complete notifications to recipients on behalf of the
     seller.
+
+    Limits in the model: each item at most 64 characters.
     """
 
     feature_constraints: list[FeatureSettings] | None = _Field(default=None, validation_alias="featureConstraints", serialization_alias="featureConstraints")
@@ -877,6 +900,8 @@ class CreateFulfillmentOrderRequest(_RequestModel):
 
 class CreateReturnItem(_RequestModel):
     """An item that Amazon accepted for return."""
+
+    limits_in_requests__ = _MappingProxyType({"seller_return_item_id": _Limits(max_length=80), "return_comment": _Limits(max_length=1000)})
 
     seller_return_item_id: str = _Field(validation_alias="sellerReturnItemId", serialization_alias="sellerReturnItemId")
     """An identifier the seller assigns to the return item.
@@ -1215,6 +1240,8 @@ class FulfillmentOrder(_ResponseModel):
     notification_emails: list[str] | None = _Field(default=None, validation_alias="notificationEmails", serialization_alias="notificationEmails")
     """A list of email addresses that the seller provides that are used by Amazon to send ship-complete notifications to recipients on behalf of the
     seller.
+
+    Limits in the model: each item at most 64 characters.
     """
 
     feature_constraints: list[FeatureSettings] | None = _Field(default=None, validation_alias="featureConstraints", serialization_alias="featureConstraints")
@@ -1723,6 +1750,8 @@ class GetFulfillmentOrderResponse(_ResponseModel):
 class GetFulfillmentPreviewItem(_RequestModel):
     """Item information for a fulfillment order preview."""
 
+    limits_in_requests__ = _MappingProxyType({"seller_sku": _Limits(max_length=50), "seller_fulfillment_order_item_id": _Limits(max_length=50)})
+
     seller_sku: str = _Field(validation_alias="sellerSku", serialization_alias="sellerSku")
     """The seller SKU of the item.
 
@@ -1810,6 +1839,8 @@ class GetFulfillmentPreviewResponse(_ResponseModel):
 class ProductIdentifier(_RequestModel):
     """Product identifier input that locates a product for MCF."""
 
+    limits_in_requests__ = _MappingProxyType({"merchant_sku": _Limits(max_length=50)})
+
     merchant_sku: str = _Field(validation_alias="merchantSku", serialization_alias="merchantSku")
     """The merchant SKU for the product.
 
@@ -1840,6 +1871,8 @@ class GetDeliveryOffersProduct(_RequestModel):
 class Origin(_RequestModel):
     """The origin for the delivery offer."""
 
+    limits_in_requests__ = _MappingProxyType({"country_code": _Limits(min_length=2, max_length=2)})
+
     country_code: str = _Field(validation_alias="countryCode", serialization_alias="countryCode")
     """The two-digit country code (in ISO 3166-1 alpha-2 format) for the country where the items will ship from.
 
@@ -1851,6 +1884,8 @@ class VariablePrecisionAddress(_RequestModel):
     """A physical address with varying degrees of precision. A more precise address can provide more accurate results than country code and postal code
     alone.
     """
+
+    limits_in_requests__ = _MappingProxyType({"country_code": _Limits(min_length=2, max_length=2)})
 
     address_line1: str | None = _Field(default=None, validation_alias="addressLine1", serialization_alias="addressLine1")
     """The first line of the address."""
@@ -2166,6 +2201,10 @@ class GetPackageTrackingDetailsResponse(_ResponseModel):
 class UpdateFulfillmentOrderItem(_RequestModel):
     """Item information for updating a fulfillment order."""
 
+    limits_in_requests__ = _MappingProxyType(
+        {"seller_fulfillment_order_item_id": _Limits(max_length=50), "gift_message": _Limits(max_length=512), "displayable_comment": _Limits(max_length=250)}
+    )
+
     seller_sku: str | None = _Field(default=None, validation_alias="sellerSku", serialization_alias="sellerSku")
     """The seller SKU of the item."""
 
@@ -2208,6 +2247,14 @@ class UpdateFulfillmentOrderItem(_RequestModel):
 
 class UpdateFulfillmentOrderRequest(_RequestModel):
     """The request body schema for the `updateFulfillmentOrder` operation."""
+
+    limits_in_requests__ = _MappingProxyType(
+        {
+            "displayable_order_id": _Limits(max_length=40),
+            "displayable_order_comment": _Limits(max_length=750),
+            "notification_emails": _Limits(items=_Limits(max_length=64)),
+        }
+    )
 
     marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
     """The marketplace the fulfillment order is placed against."""
@@ -2255,6 +2302,8 @@ class UpdateFulfillmentOrderRequest(_RequestModel):
     notification_emails: list[str] | None = _Field(default=None, validation_alias="notificationEmails", serialization_alias="notificationEmails")
     """A list of email addresses that the seller provides that are used by Amazon to send ship-complete notifications to recipients on behalf of the
     seller.
+
+    Limits in the model: each item at most 64 characters.
     """
 
     feature_constraints: list[FeatureSettings] | None = _Field(default=None, validation_alias="featureConstraints", serialization_alias="featureConstraints")

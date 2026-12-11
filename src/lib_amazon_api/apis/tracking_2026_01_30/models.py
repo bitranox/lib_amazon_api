@@ -480,11 +480,15 @@ class BoundedInterval(_ResponseModel):
     start_time: str | None = _Field(default=None, validation_alias="startTime", serialization_alias="startTime")
     """The inclusive start of the interval, in UTC RFC 3339 date-time format.
 
+    Limits in the model: matching the pattern ``^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,9})?Z$``.
+
     Required in the model; None when an answer leaves it out.
     """
 
     end_time: str | None = _Field(default=None, validation_alias="endTime", serialization_alias="endTime")
     """The inclusive end of the interval, in UTC RFC 3339 date-time format. Must not precede `startTime`.
+
+    Limits in the model: matching the pattern ``^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,9})?Z$``.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -509,6 +513,8 @@ class TrackingEstimate(_ResponseModel):
 
     last_updated_time: str | None = _Field(default=None, validation_alias="lastUpdatedTime", serialization_alias="lastUpdatedTime")
     """The timestamp when this estimate was last modified, in UTC RFC 3339 date-time format.
+
+    Limits in the model: matching the pattern ``^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,9})?Z$``.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -574,6 +580,8 @@ class TrackingMilestone(_ResponseModel):
 
     occurred_at: str | None = _Field(default=None, validation_alias="occurredAt", serialization_alias="occurredAt")
     """The timestamp when this milestone occurred, in UTC RFC 3339 date-time format.
+
+    Limits in the model: matching the pattern ``^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,9})?Z$``.
 
     Required in the model; None when an answer leaves it out.
     """

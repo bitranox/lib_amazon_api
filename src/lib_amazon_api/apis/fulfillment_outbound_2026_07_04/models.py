@@ -5,12 +5,14 @@
 
 import datetime as _dt
 from enum import StrEnum as _StrEnum
+from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
 from pydantic import JsonValue as _JsonValue
 
 from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime
+from lib_amazon_api.apis._runtime import Limits as _Limits
 from lib_amazon_api.apis._runtime import RequestModel as _RequestModel
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
 
@@ -225,6 +227,8 @@ class VariablePrecisionAddress(_RequestModel):
     alone.
     """
 
+    limits_in_requests__ = _MappingProxyType({"country_code": _Limits(min_length=2, max_length=2)})
+
     address_line1: str | None = _Field(default=None, validation_alias="addressLine1", serialization_alias="addressLine1")
     """The first line of the address."""
 
@@ -247,7 +251,10 @@ class VariablePrecisionAddress(_RequestModel):
     """The postal code of the address."""
 
     country_code: str = _Field(validation_alias="countryCode", serialization_alias="countryCode")
-    """The two-digit country code (in ISO 3166-1 alpha-2 format) for the country where the person, business or institution is located."""
+    """The two-digit country code (in ISO 3166-1 alpha-2 format) for the country where the person, business or institution is located.
+
+    Limits in the model: exactly 2 characters.
+    """
 
 
 class OfferDestination(_RequestModel):
@@ -266,6 +273,7 @@ class Address(_ResponseModel):
     """A physical address."""
 
     required_in_requests__ = frozenset({"address_line1", "country_code", "name", "postal_code"})
+    limits_in_requests__ = _MappingProxyType({"country_code": _Limits(min_length=2, max_length=2)})
 
     name: str | None = None
     """The name of the person, business or institution at the address.
@@ -304,6 +312,8 @@ class Address(_ResponseModel):
 
     country_code: str | None = _Field(default=None, validation_alias="countryCode", serialization_alias="countryCode")
     """The two-digit country code (in ISO 3166-1 alpha-2 format) for the country where the person, business or institution is located.
+
+    Limits in the model: exactly 2 characters.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -365,9 +375,12 @@ class OrderOrigin(_ResponseModel):
     """The origin of the fulfillment."""
 
     required_in_requests__ = frozenset({"country_code"})
+    limits_in_requests__ = _MappingProxyType({"country_code": _Limits(min_length=2, max_length=2)})
 
     country_code: str | None = _Field(default=None, validation_alias="countryCode", serialization_alias="countryCode")
     """The two-digit country code (in ISO 3166-1 alpha-2 format) for the country where the items ship from.
+
+    Limits in the model: exactly 2 characters.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -422,6 +435,8 @@ class PreviewLineItem(_RequestModel):
 
 class GetOrderPreviewRequest(_RequestModel):
     """The request body schema for `getOrderPreview`."""
+
+    limits_in_requests__ = _MappingProxyType({"channel": _Limits(max_length=50)})
 
     channel: str | None = None
     """The sales channel for the fulfillment request. This value is required if the channel has compliance requirements for accepted carriers or carrier
@@ -842,6 +857,8 @@ class CreateOrderLineItem(_RequestModel):
 
 class CreateOrderRequest(_RequestModel):
     """The request body schema for `createOrder`."""
+
+    limits_in_requests__ = _MappingProxyType({"channel": _Limits(max_length=50)})
 
     order_id: str = _Field(validation_alias="orderId", serialization_alias="orderId")
     """A fulfillment order identifier that the seller creates to track their fulfillment order. The `orderId` must be unique for each fulfillment order

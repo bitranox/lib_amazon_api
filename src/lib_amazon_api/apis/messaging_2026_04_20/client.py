@@ -16,7 +16,7 @@ from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
 
-from lib_amazon_api.apis._runtime import RequestBuilder, check_params, decode_model
+from lib_amazon_api.apis._runtime import Limits, RequestBuilder, check_params, decode_model
 from lib_amazon_api.application.operations import OperationSpec
 from lib_amazon_api.domain.rate_limit import RateLimitSpec, RateSource
 
@@ -60,6 +60,7 @@ _LIST_AUTOMATION_CONFIGURATIONS_NAMES: frozenset[str] = frozenset(
     ["automation_sub_type", "automation_type", "include_marketplace_automations", "marketplace_ids", "page_size", "pagination_token"]
 )
 _LIST_AUTOMATION_CONFIGURATIONS_REQUIRED: frozenset[str] = frozenset(["marketplace_ids"])
+_LIST_AUTOMATION_CONFIGURATIONS_LIMITS: dict[str, Limits] = {"pageSize": Limits(minimum=1, maximum=50)}
 
 _CREATE_AUTOMATION_CONFIGURATION = OperationSpec(
     api="messaging_2026_04_20",
@@ -221,7 +222,7 @@ class Messaging20260420Client:
         Raises:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a comma-separated list value that holds a
-                comma.
+                comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("list_automation_configurations", params, allowed=_LIST_AUTOMATION_CONFIGURATIONS_NAMES, required=_LIST_AUTOMATION_CONFIGURATIONS_REQUIRED)
@@ -230,7 +231,7 @@ class Messaging20260420Client:
         builder.query("automationType", params.get("automation_type"))
         builder.query("automationSubType", params.get("automation_sub_type"))
         builder.query("includeMarketplaceAutomations", params.get("include_marketplace_automations"))
-        builder.query("pageSize", params.get("page_size"))
+        builder.query("pageSize", params.get("page_size"), limits=_LIST_AUTOMATION_CONFIGURATIONS_LIMITS["pageSize"])
         builder.query("paginationToken", params.get("pagination_token"))
         response = self._transport.call(builder.build())
         return decode_model(ListAutomationConfigsResponse, response, operation="listAutomationConfigurations")
@@ -249,7 +250,7 @@ class Messaging20260420Client:
         Raises:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a comma-separated list value that holds a
-                comma.
+                comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
@@ -282,7 +283,7 @@ class Messaging20260420Client:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a comma-separated list value that holds a
-                comma.
+                comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
@@ -348,7 +349,7 @@ class Messaging20260420Client:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
-                comma-separated list value that holds a comma.
+                comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(

@@ -11,6 +11,7 @@ from typing import TypeAlias as _TypeAlias
 from pydantic import Field as _Field
 
 from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime
+from lib_amazon_api.apis._runtime import Limits as _Limits
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import RequestModel as _RequestModel
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
@@ -493,6 +494,7 @@ class CurrencyAmount(_ResponseModel):
     """Currency type and amount."""
 
     required_in_requests__ = frozenset({"amount", "currency_code"})
+    limits_in_requests__ = _MappingProxyType({"currency_code": _Limits(max_length=3)})
 
     currency_code: str | None = _Field(default=None, validation_alias="CurrencyCode", serialization_alias="CurrencyCode")
     """Three-digit currency code in ISO 4217 format.
@@ -592,9 +594,23 @@ class Address(_ResponseModel):
     """The postal address information."""
 
     required_in_requests__ = frozenset({"address_line1", "city", "country_code", "email", "name", "phone", "postal_code"})
+    limits_in_requests__ = _MappingProxyType(
+        {
+            "name": _Limits(max_length=30),
+            "address_line1": _Limits(max_length=180),
+            "address_line2": _Limits(max_length=60),
+            "address_line3": _Limits(max_length=60),
+            "city": _Limits(max_length=30),
+            "state_or_province_code": _Limits(max_length=30),
+            "postal_code": _Limits(max_length=30),
+            "phone": _Limits(max_length=30),
+        }
+    )
 
     name: str | None = _Field(default=None, validation_alias="Name", serialization_alias="Name")
     """The name of the addressee, or business name.
+
+    Limits in the model: at most 30 characters.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -602,14 +618,22 @@ class Address(_ResponseModel):
     address_line1: str | None = _Field(default=None, validation_alias="AddressLine1", serialization_alias="AddressLine1")
     """The street address information.
 
+    Limits in the model: at most 180 characters.
+
     Required in the model; None when an answer leaves it out.
     """
 
     address_line2: str | None = _Field(default=None, validation_alias="AddressLine2", serialization_alias="AddressLine2")
-    """Additional street address information."""
+    """Additional street address information.
+
+    Limits in the model: at most 60 characters.
+    """
 
     address_line3: str | None = _Field(default=None, validation_alias="AddressLine3", serialization_alias="AddressLine3")
-    """Additional street address information."""
+    """Additional street address information.
+
+    Limits in the model: at most 60 characters.
+    """
 
     district_or_county: str | None = _Field(default=None, validation_alias="DistrictOrCounty", serialization_alias="DistrictOrCounty")
     """The district or county."""
@@ -623,14 +647,21 @@ class Address(_ResponseModel):
     city: str | None = _Field(default=None, validation_alias="City", serialization_alias="City")
     """The city.
 
+    Limits in the model: at most 30 characters.
+
     Required in the model; None when an answer leaves it out.
     """
 
     state_or_province_code: str | None = _Field(default=None, validation_alias="StateOrProvinceCode", serialization_alias="StateOrProvinceCode")
-    """The state or province code. This is a required field in Amazon Canada, US, and UK stores, and for shipments that originate in China."""
+    """The state or province code. This is a required field in Amazon Canada, US, and UK stores, and for shipments that originate in China.
+
+    Limits in the model: at most 30 characters.
+    """
 
     postal_code: str | None = _Field(default=None, validation_alias="PostalCode", serialization_alias="PostalCode")
     """The zip code or postal code.
+
+    Limits in the model: at most 30 characters.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -643,6 +674,8 @@ class Address(_ResponseModel):
 
     phone: str | None = _Field(default=None, validation_alias="Phone", serialization_alias="Phone")
     """The phone number.
+
+    Limits in the model: at most 30 characters.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -831,6 +864,9 @@ class DangerousGoodsDetails(_ResponseModel):
 
     enums_in_requests__ = _MappingProxyType(
         {"packing_group": DangerousGoodsDetailsPackingGroup, "packing_instruction": DangerousGoodsDetailsPackingInstruction}
+    )
+    limits_in_requests__ = _MappingProxyType(
+        {"united_nations_regulatory_id": _Limits(pattern="^(UN|ID|NA)[0-9]{4}$"), "transportation_regulatory_class": _Limits(pattern="^[1-9](\\.[1-9])?$")}
     )
 
     united_nations_regulatory_id: str | None = _Field(
@@ -1160,6 +1196,8 @@ class Label(_ResponseModel):
     custom_text_for_label: str | None = _Field(default=None, validation_alias="CustomTextForLabel", serialization_alias="CustomTextForLabel")
     """Custom text to print on the label. Note: Custom text is only included on labels that are in ZPL format (ZPL203). FedEx does not support
     `CustomTextForLabel`.
+
+    Limits in the model: at most 14 characters.
     """
 
     dimensions: LabelDimensions | None = _Field(default=None, validation_alias="Dimensions", serialization_alias="Dimensions")
@@ -1217,7 +1255,10 @@ class Shipment(_ResponseModel):
     """
 
     seller_order_id: str | None = _Field(default=None, validation_alias="SellerOrderId", serialization_alias="SellerOrderId")
-    """A seller-defined order identifier."""
+    """A seller-defined order identifier.
+
+    Limits in the model: at most 64 characters.
+    """
 
     item_list: list[Item] | None = _Field(default=None, validation_alias="ItemList", serialization_alias="ItemList")
     """The list of items you want to include in a shipment.
@@ -1301,9 +1342,13 @@ class CancelShipmentResponse(_ResponseModel):
 class LabelCustomization(_RequestModel):
     """Custom text for shipping labels."""
 
+    limits_in_requests__ = _MappingProxyType({"custom_text_for_label": _Limits(max_length=14)})
+
     custom_text_for_label: str | None = _Field(default=None, validation_alias="CustomTextForLabel", serialization_alias="CustomTextForLabel")
     """Custom text to print on the label. Note: Custom text is only included on labels that are in ZPL format (ZPL203). FedEx does not support
     `CustomTextForLabel`.
+
+    Limits in the model: at most 14 characters.
     """
 
     standard_id_for_label: StandardIdForLabel | None = _Field(default=None, validation_alias="StandardIdForLabel", serialization_alias="StandardIdForLabel")
@@ -1313,11 +1358,16 @@ class LabelCustomization(_RequestModel):
 class ShipmentRequestDetails(_RequestModel):
     """Shipment information required for requesting shipping service offers or for creating a shipment."""
 
+    limits_in_requests__ = _MappingProxyType({"seller_order_id": _Limits(max_length=64)})
+
     amazon_order_id: str = _Field(validation_alias="AmazonOrderId", serialization_alias="AmazonOrderId")
     """An Amazon-defined order identifier in 3-7-7 format."""
 
     seller_order_id: str | None = _Field(default=None, validation_alias="SellerOrderId", serialization_alias="SellerOrderId")
-    """A seller-defined order identifier."""
+    """A seller-defined order identifier.
+
+    Limits in the model: at most 64 characters.
+    """
 
     item_list: list[Item] = _Field(validation_alias="ItemList", serialization_alias="ItemList")
     """The list of items you want to include in a shipment."""

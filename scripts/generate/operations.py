@@ -24,9 +24,9 @@ from __future__ import annotations
 from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING
 
-from .ir import ListOf, OperationDecl, ParamDecl, ParamLocation, SuccessResponse, TypeExpr
+from .ir import Limits, ListOf, OperationDecl, ParamDecl, ParamLocation, SuccessResponse, TypeExpr
 from .jsonutil import JsonMap, UnhandledConstructError, as_map, check_keys, get_bool, get_list, get_map, get_str, opt_str
-from .limits import with_limits
+from .limits import LIMIT_KEYS, with_limits
 from .naming import pascal_case, safe_identifier, snake_case
 from .pagination import derive_pagination
 from .rates import OVERRIDES, decide_rate, parse_model_rate
@@ -152,18 +152,30 @@ def _merged_params(path_item: JsonMap, operation: JsonMap, ctx: _Context, where:
     return list(merged.values())
 
 
-def _param_type(node: JsonMap, location: ParamLocation, ctx: _Context, *, owner: str, where: str) -> tuple[TypeExpr, str | None]:
+@dataclass(frozen=True, slots=True)
+class _ParamValue:
+    type: TypeExpr
+    limits: Limits | None
+    collection: str | None = None
+
+
+def _param_type(node: JsonMap, location: ParamLocation, ctx: _Context, *, owner: str, where: str) -> _ParamValue:
+    """The parameter's type, the limits the model declares for its value, and its collection format."""
     name = get_str(node, "name", where)
     if location is ParamLocation.BODY:
-        return ctx.converter.type_of(get_map(node, "schema", where), owner=owner, prop=name, where=f"{where}/schema"), None
-    schema = {key: node[key] for key in _PARAM_SCHEMA_KEYS if key in node}
+        schema_where = f"{where}/schema"
+        schema = get_map(node, "schema", where)
+        body_type = ctx.converter.type_of(schema, owner=owner, prop=name, where=schema_where)
+        return _ParamValue(body_type, ctx.converter.limits_of(schema, body_type, where=schema_where))
+    schema = {key: node[key] for key in (*_PARAM_SCHEMA_KEYS, *sorted(LIMIT_KEYS)) if key in node}
     param_type = ctx.converter.type_of(schema, owner=owner, prop=name, where=where)
+    limits = ctx.converter.limits_of(schema, param_type, where=where)
     if not isinstance(param_type, ListOf):
-        return param_type, None
+        return _ParamValue(param_type, limits)
     collection = opt_str(node, "collectionFormat", where) or "csv"
     if collection not in _COLLECTIONS or (location is not ParamLocation.QUERY and collection != "csv"):
         raise UnhandledConstructError(where, f"unhandled collectionFormat {collection!r} for a {location.value} parameter")
-    return param_type, collection
+    return _ParamValue(param_type, limits, collection)
 
 
 def _param(node: JsonMap, ctx: _Context, *, owner: str, where: str) -> ParamDecl:
@@ -176,24 +188,24 @@ def _param(node: JsonMap, ctx: _Context, *, owner: str, where: str) -> ParamDecl
     required = get_bool(node, "required", where)
     if location is ParamLocation.PATH and not required:
         raise UnhandledConstructError(where, "a path parameter that is not required")
-    param_type, collection = _param_type(node, location, ctx, owner=owner, where=where)
+    value = _param_type(node, location, ctx, owner=owner, where=where)
     greedy = get_bool(node, "x-amazon-spds-greedy-path-parameter", where)
     if greedy and location is not ParamLocation.PATH:
         raise UnhandledConstructError(where, "a greedy parameter that is not a path parameter")
     wire_name = get_str(node, "name", where)
-    description = opt_str(node, "description", where) or ""
-    if location is not ParamLocation.BODY:
-        # A body parameter's limits belong to its schema's fields, which name them there.
-        description = with_limits(description, node)
+    # A body model's limits are its fields', which name them there; the body's own (a list's item
+    # count) are named here like any parameter's.
+    description = with_limits(opt_str(node, "description", where) or "", value.limits)
     return ParamDecl(
         py_name=safe_identifier(snake_case(wire_name)),
         wire_name=wire_name,
         location=location,
-        type=param_type,
+        type=value.type,
         required=required,
         doc=description,
-        collection=collection,
+        collection=value.collection,
         greedy=greedy,
+        limits=value.limits,
     )
 
 

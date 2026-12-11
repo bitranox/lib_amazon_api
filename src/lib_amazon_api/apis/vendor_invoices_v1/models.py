@@ -5,10 +5,12 @@
 
 import datetime as _dt
 from enum import StrEnum as _StrEnum
+from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
 
+from lib_amazon_api.apis._runtime import Limits as _Limits
 from lib_amazon_api.apis._runtime import RequestModel as _RequestModel
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
 
@@ -265,6 +267,8 @@ class SubmitInvoicesResponse(_ResponseModel):
 
 class Address(_RequestModel):
     """A physical address."""
+
+    limits_in_requests__ = _MappingProxyType({"country_code": _Limits(max_length=2)})
 
     name: str
     """The name of the person, business or institution at that address."""

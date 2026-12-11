@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
 
-from lib_amazon_api.apis._runtime import RequestBuilder, check_params, decode_model
+from lib_amazon_api.apis._runtime import Limits, RequestBuilder, check_params, decode_model
 from lib_amazon_api.application.operations import OperationSpec
 from lib_amazon_api.domain.rate_limit import RateLimitSpec, RateSource
 
@@ -74,6 +74,7 @@ _GET_PURCHASE_ORDERS_NAMES: frozenset[str] = frozenset(
     ]
 )
 _GET_PURCHASE_ORDERS_REQUIRED: frozenset[str] = frozenset([])
+_GET_PURCHASE_ORDERS_LIMITS: dict[str, Limits] = {"limit": Limits(minimum=1, maximum=100)}
 
 _GET_PURCHASE_ORDER = OperationSpec(
     api="vendor_orders_v1",
@@ -126,6 +127,7 @@ _GET_PURCHASE_ORDERS_STATUS_NAMES: frozenset[str] = frozenset(
     ]
 )
 _GET_PURCHASE_ORDERS_STATUS_REQUIRED: frozenset[str] = frozenset([])
+_GET_PURCHASE_ORDERS_STATUS_LIMITS: dict[str, Limits] = {"limit": Limits(minimum=1, maximum=100)}
 
 
 class GetPurchaseOrdersPageParams(TypedDict):
@@ -324,12 +326,13 @@ class VendorOrdersClient:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone; a value outside
+                a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_purchase_orders", params, allowed=_GET_PURCHASE_ORDERS_NAMES, required=_GET_PURCHASE_ORDERS_REQUIRED)
         builder = RequestBuilder(_GET_PURCHASE_ORDERS)
-        builder.query("limit", params.get("limit"))
+        builder.query("limit", params.get("limit"), limits=_GET_PURCHASE_ORDERS_LIMITS["limit"])
         builder.query("createdAfter", params.get("created_after"))
         builder.query("createdBefore", params.get("created_before"))
         builder.query("sortOrder", params.get("sort_order"))
@@ -357,7 +360,8 @@ class VendorOrdersClient:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone; a value outside
+                a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
@@ -432,6 +436,8 @@ class VendorOrdersClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a value outside a limit the model declares (a
+                RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("submit_acknowledgement", params, allowed=_SUBMIT_ACKNOWLEDGEMENT_NAMES, required=_SUBMIT_ACKNOWLEDGEMENT_REQUIRED)
@@ -490,12 +496,13 @@ class VendorOrdersClient:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone; a value outside
+                a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_purchase_orders_status", params, allowed=_GET_PURCHASE_ORDERS_STATUS_NAMES, required=_GET_PURCHASE_ORDERS_STATUS_REQUIRED)
         builder = RequestBuilder(_GET_PURCHASE_ORDERS_STATUS)
-        builder.query("limit", params.get("limit"))
+        builder.query("limit", params.get("limit"), limits=_GET_PURCHASE_ORDERS_STATUS_LIMITS["limit"])
         builder.query("sortOrder", params.get("sort_order"))
         builder.query("nextToken", params.get("next_token"))
         builder.query("createdAfter", params.get("created_after"))
@@ -524,7 +531,8 @@ class VendorOrdersClient:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone; a value outside
+                a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None

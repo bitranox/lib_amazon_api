@@ -10,6 +10,7 @@ from typing import TypeAlias as _TypeAlias
 from pydantic import Field as _Field
 from pydantic import JsonValue as _JsonValue
 
+from lib_amazon_api.apis._runtime import Limits as _Limits
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import RequestModel as _RequestModel
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
@@ -320,8 +321,13 @@ class FeaturedOfferExpectedPriceRequest(_RequestModel):
 class GetFeaturedOfferExpectedPriceBatchRequest(_RequestModel):
     """The request body for the `getFeaturedOfferExpectedPriceBatch` operation."""
 
+    limits_in_requests__ = _MappingProxyType({"requests": _Limits(min_items=1)})
+
     requests: list[FeaturedOfferExpectedPriceRequest] | None = None
-    """A batched list of FOEP requests."""
+    """A batched list of FOEP requests.
+
+    Limits in the model: at least 1 item.
+    """
 
 
 class FeaturedOfferExpectedPriceRequestParams(_ResponseModel):
@@ -559,7 +565,10 @@ class GetFeaturedOfferExpectedPriceBatchResponse(_ResponseModel):
     """The response schema for the `getFeaturedOfferExpectedPriceBatch` operation."""
 
     responses: list[FeaturedOfferExpectedPriceResponse] | None = None
-    """A batched list of FOEP responses."""
+    """A batched list of FOEP responses.
+
+    Limits in the model: at least 1 item.
+    """
 
 
 class LowestPricedOffersInput(_ResponseModel):
@@ -585,6 +594,10 @@ class LowestPricedOffersInput(_ResponseModel):
 
 class CompetitiveSummaryRequest(_RequestModel):
     """An individual `competitiveSummary` request for an ASIN and `marketplaceId`."""
+
+    limits_in_requests__ = _MappingProxyType(
+        {"included_data": _Limits(min_items=1), "lowest_priced_offers_inputs": _Limits(min_items=0, max_items=5), "uri": _Limits(min_length=6, max_length=512)}
+    )
 
     asin: str
     """The Amazon Standard Identification Number for the item."""
@@ -613,14 +626,21 @@ class CompetitiveSummaryRequest(_RequestModel):
     uri: str
     """The URI associated with the individual APIs that are called as part of the batch request. For `getCompetitiveSummary`, this is
     `/products/pricing/2022-05-01/items/competitiveSummary`.
+
+    Limits in the model: at least 6 characters; at most 512 characters.
     """
 
 
 class CompetitiveSummaryBatchRequest(_RequestModel):
     """The `competitiveSummary` batch request data."""
 
+    limits_in_requests__ = _MappingProxyType({"requests": _Limits(min_items=1, max_items=20)})
+
     requests: list[CompetitiveSummaryRequest]
-    """A batched list of `competitiveSummary` requests."""
+    """A batched list of `competitiveSummary` requests.
+
+    Limits in the model: at least 1 item; at most 20 items.
+    """
 
 
 class ShippingOption(_ResponseModel):
@@ -1045,6 +1065,8 @@ class CompetitiveSummaryBatchResponse(_ResponseModel):
 
     responses: list[CompetitiveSummaryResponse] | None = None
     """The response list for the `competitiveSummaryBatch` operation.
+
+    Limits in the model: at least 1 item; at most 20 items.
 
     Required in the model; None when an answer leaves it out.
     """

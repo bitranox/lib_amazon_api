@@ -19,6 +19,7 @@ __all__ = [
     "EnumDecl",
     "EnumMember",
     "FieldDecl",
+    "Limits",
     "ListOf",
     "MapOf",
     "ModelDecl",
@@ -98,6 +99,48 @@ TypeExpr: TypeAlias = Prim | Named | ListOf | MapOf
 
 
 @dataclass(frozen=True, slots=True)
+class Limits:
+    """The limits a model declares for one value, each keyword only for the kind of value it applies to.
+
+    Every keyword but ``unique_items`` and ``multiple_of`` is checked on requests (see
+    :attr:`checked`); those two are only written into the docstring.
+
+    Attributes:
+        min_items: ``minItems`` of a list.
+        max_items: ``maxItems`` of a list.
+        unique_items: ``uniqueItems`` of a list.
+        min_length: ``minLength`` of a string.
+        max_length: ``maxLength`` of a string.
+        minimum: ``minimum`` of a number.
+        maximum: ``maximum`` of a number.
+        exclusive_minimum: ``exclusiveMinimum`` (Swagger 2.0's boolean form).
+        exclusive_maximum: ``exclusiveMaximum`` (Swagger 2.0's boolean form).
+        multiple_of: ``multipleOf`` of a number.
+        pattern: ``pattern`` of a string.
+        items: The limits of each item of a list, or None.
+    """
+
+    min_items: int | None = None
+    max_items: int | None = None
+    unique_items: bool = False
+    min_length: int | None = None
+    max_length: int | None = None
+    minimum: int | float | None = None
+    maximum: int | float | None = None
+    exclusive_minimum: bool = False
+    exclusive_maximum: bool = False
+    multiple_of: int | float | None = None
+    pattern: str | None = None
+    items: Limits | None = None
+
+    @property
+    def checked(self) -> bool:
+        """True when a request is checked against any of these limits, here or in the items."""
+        own = (self.min_items, self.max_items, self.min_length, self.max_length, self.minimum, self.maximum, self.pattern)
+        return any(value is not None for value in own) or (self.items is not None and self.items.checked)
+
+
+@dataclass(frozen=True, slots=True)
 class EnumMember:
     """One member of a generated enum.
 
@@ -139,6 +182,7 @@ class FieldDecl:
         type: The field type.
         required: True when the model lists the field as required.
         doc: Its description.
+        limits: The limits the model declares for its value, or None.
     """
 
     py_name: str
@@ -146,6 +190,7 @@ class FieldDecl:
     type: TypeExpr
     required: bool
     doc: str
+    limits: Limits | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -205,6 +250,8 @@ class ParamDecl:
         doc: Its description.
         collection: ``csv`` or ``multi`` for an array query parameter, else None.
         greedy: A path parameter whose value is itself a path (its slashes are kept).
+        limits: The limits the model declares for its value (for a body, for the body itself;
+            the fields of a body model name their own), or None.
     """
 
     py_name: str
@@ -215,6 +262,7 @@ class ParamDecl:
     doc: str
     collection: str | None = None
     greedy: bool = False
+    limits: Limits | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -267,6 +315,8 @@ class OperationDecl:
         deprecated: The model marks it deprecated.
         sandbox_only: The model marks it sandbox-only.
         pagination: How it pages, or None.
+        checks_limits: A request is checked against a limit the model declares: on a parameter,
+            on the body, or on a field of a model the body can carry.
     """
 
     operation_id: str
@@ -282,6 +332,7 @@ class OperationDecl:
     deprecated: bool = False
     sandbox_only: bool = False
     pagination: PaginationDecl | None = None
+    checks_limits: bool = False
 
     @property
     def return_types(self) -> tuple[TypeExpr, ...]:

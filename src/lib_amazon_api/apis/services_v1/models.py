@@ -11,6 +11,7 @@ from typing import TypeAlias as _TypeAlias
 from pydantic import Field as _Field
 
 from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime
+from lib_amazon_api.apis._runtime import Limits as _Limits
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import RequestModel as _RequestModel
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
@@ -409,7 +410,10 @@ class Appointment(_ResponseModel):
     enums_in_requests__ = _MappingProxyType({"appointment_status": AppointmentAppointmentStatus})
 
     appointment_id: str | None = _Field(default=None, validation_alias="appointmentId", serialization_alias="appointmentId")
-    """The appointment identifier."""
+    """The appointment identifier.
+
+    Limits in the model: at least 5 characters; at most 100 characters.
+    """
 
     appointment_status: _OpenEnum[AppointmentAppointmentStatus] | None = _Field(
         default=None, validation_alias="appointmentStatus", serialization_alias="appointmentStatus"
@@ -426,7 +430,10 @@ class Appointment(_ResponseModel):
     """
 
     rescheduled_appointment_id: str | None = _Field(default=None, validation_alias="rescheduledAppointmentId", serialization_alias="rescheduledAppointmentId")
-    """The identifier of a rescheduled appointment."""
+    """The identifier of a rescheduled appointment.
+
+    Limits in the model: at least 5 characters; at most 100 characters.
+    """
 
     poa: Poa | None = None
     """Proof of Appointment (POA) details."""
@@ -501,7 +508,10 @@ class AssociatedItem(_ResponseModel):
     """The total number of items included in the order."""
 
     order_id: str | None = _Field(default=None, validation_alias="orderId", serialization_alias="orderId")
-    """The Amazon-defined identifier for an order placed by the buyer in 3-7-7 format."""
+    """The Amazon-defined identifier for an order placed by the buyer in 3-7-7 format.
+
+    Limits in the model: at least 5 characters; at most 20 characters.
+    """
 
     item_status: _OpenEnum[AssociatedItemItemStatus] | None = _Field(default=None, validation_alias="itemStatus", serialization_alias="itemStatus")
     """The status of the item."""
@@ -612,7 +622,10 @@ class ServiceJob(_ResponseModel):
     """The date and time of the creation of the job in ISO 8601 format."""
 
     service_job_id: str | None = _Field(default=None, validation_alias="serviceJobId", serialization_alias="serviceJobId")
-    """The service job identifier."""
+    """The service job identifier.
+
+    Limits in the model: at least 1 character; at most 100 characters.
+    """
 
     service_job_status: _OpenEnum[ServiceJobServiceJobStatus] | None = _Field(
         default=None, validation_alias="serviceJobStatus", serialization_alias="serviceJobStatus"
@@ -637,7 +650,10 @@ class ServiceJob(_ResponseModel):
     """A list of appointments."""
 
     service_order_id: str | None = _Field(default=None, validation_alias="serviceOrderId", serialization_alias="serviceOrderId")
-    """The Amazon-defined identifier for an order placed by the buyer in 3-7-7 format."""
+    """The Amazon-defined identifier for an order placed by the buyer in 3-7-7 format.
+
+    Limits in the model: at least 5 characters; at most 20 characters.
+    """
 
     product_order_ids: list[str] | None = _Field(default=None, validation_alias="productOrderIds", serialization_alias="productOrderIds")
     """A list of associated product order IDs for the service job."""
@@ -776,6 +792,8 @@ class SetAppointmentResponse(_ResponseModel):
     appointment_id: str | None = _Field(default=None, validation_alias="appointmentId", serialization_alias="appointmentId")
     """New appointment identifier generated during the `addAppointmentForServiceJobByServiceJobId` or `rescheduleAppointmentForServiceJobByServiceJobId`
     operations.
+
+    Limits in the model: at least 5 characters; at most 100 characters.
     """
 
     warnings: list[WarningModel] | None = None
@@ -938,6 +956,7 @@ class Recurrence(_ResponseModel):
 
     required_in_requests__ = frozenset({"end_time"})
     enums_in_requests__ = _MappingProxyType({"days_of_week": DayOfWeek})
+    limits_in_requests__ = _MappingProxyType({"days_of_month": _Limits(items=_Limits(minimum=1, maximum=31))})
 
     end_time: _AmazonDatetime | None = _Field(default=None, validation_alias="endTime", serialization_alias="endTime")
     """End time of the recurrence.
@@ -959,6 +978,7 @@ class AvailabilityRecord(_ResponseModel):
     """`AvailabilityRecord` to represent the capacity of a resource over a time range."""
 
     required_in_requests__ = frozenset({"end_time", "start_time"})
+    limits_in_requests__ = _MappingProxyType({"capacity": _Limits(minimum=1)})
 
     start_time: _AmazonDatetime | None = _Field(default=None, validation_alias="startTime", serialization_alias="startTime")
     """Denotes the time from when the resource is available in a day in ISO-8601 format.
@@ -1249,6 +1269,10 @@ class GetAppointmentSlotsResponse(_ResponseModel):
 
 class ServiceUploadDocument(_RequestModel):
     """Input for to be uploaded document."""
+
+    limits_in_requests__ = _MappingProxyType(
+        {"content_length": _Limits(minimum=1, maximum=5242880), "content_md5": _Limits(pattern="^[A-Za-z0-9\\\\+/]{22}={2}$")}
+    )
 
     content_type: ServiceUploadDocumentContentType = _Field(validation_alias="contentType", serialization_alias="contentType")
     """The content type of the to-be-uploaded file"""

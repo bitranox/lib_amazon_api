@@ -17,7 +17,7 @@ from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
 
-from lib_amazon_api.apis._runtime import RequestBuilder, check_params, decode_model
+from lib_amazon_api.apis._runtime import Limits, RequestBuilder, check_params, decode_model
 from lib_amazon_api.application.operations import OperationSpec
 from lib_amazon_api.domain.rate_limit import RateLimitSpec, RateSource
 
@@ -82,6 +82,7 @@ _PUT_LISTINGS_ITEM = OperationSpec(
 )
 _PUT_LISTINGS_ITEM_NAMES: frozenset[str] = frozenset(["body", "included_data", "issue_locale", "marketplace_ids", "mode", "seller_id", "sku"])
 _PUT_LISTINGS_ITEM_REQUIRED: frozenset[str] = frozenset(["body", "marketplace_ids", "seller_id", "sku"])
+_PUT_LISTINGS_ITEM_LIMITS: dict[str, Limits] = {"marketplaceIds": Limits(max_items=1)}
 
 _DELETE_LISTINGS_ITEM = OperationSpec(
     api="listings_items_2021_08_01",
@@ -94,6 +95,7 @@ _DELETE_LISTINGS_ITEM = OperationSpec(
 )
 _DELETE_LISTINGS_ITEM_NAMES: frozenset[str] = frozenset(["issue_locale", "marketplace_ids", "seller_id", "sku"])
 _DELETE_LISTINGS_ITEM_REQUIRED: frozenset[str] = frozenset(["marketplace_ids", "seller_id", "sku"])
+_DELETE_LISTINGS_ITEM_LIMITS: dict[str, Limits] = {"marketplaceIds": Limits(max_items=1)}
 
 _PATCH_LISTINGS_ITEM = OperationSpec(
     api="listings_items_2021_08_01",
@@ -140,6 +142,7 @@ _SEARCH_LISTINGS_ITEMS_NAMES: frozenset[str] = frozenset(
     ]
 )
 _SEARCH_LISTINGS_ITEMS_REQUIRED: frozenset[str] = frozenset(["marketplace_ids", "seller_id"])
+_SEARCH_LISTINGS_ITEMS_LIMITS: dict[str, Limits] = {"identifiers": Limits(max_items=20), "pageSize": Limits(maximum=20)}
 
 
 class GetListingsItemParams(TypedDict):
@@ -438,14 +441,14 @@ class ListingsItems20210801Client:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
-                comma-separated list value that holds a comma.
+                comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("put_listings_item", params, allowed=_PUT_LISTINGS_ITEM_NAMES, required=_PUT_LISTINGS_ITEM_REQUIRED)
         builder = RequestBuilder(_PUT_LISTINGS_ITEM)
         builder.path("sellerId", params["seller_id"])
         builder.path("sku", params["sku"])
-        builder.query_csv("marketplaceIds", params["marketplace_ids"])
+        builder.query_csv("marketplaceIds", params["marketplace_ids"], limits=_PUT_LISTINGS_ITEM_LIMITS["marketplaceIds"])
         builder.json_body(params["body"])
         builder.query_csv("includedData", params.get("included_data"))
         builder.query("mode", params.get("mode"))
@@ -486,14 +489,14 @@ class ListingsItems20210801Client:
         Raises:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
-                comma-separated list value that holds a comma.
+                comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("delete_listings_item", params, allowed=_DELETE_LISTINGS_ITEM_NAMES, required=_DELETE_LISTINGS_ITEM_REQUIRED)
         builder = RequestBuilder(_DELETE_LISTINGS_ITEM)
         builder.path("sellerId", params["seller_id"])
         builder.path("sku", params["sku"])
-        builder.query_csv("marketplaceIds", params["marketplace_ids"])
+        builder.query_csv("marketplaceIds", params["marketplace_ids"], limits=_DELETE_LISTINGS_ITEM_LIMITS["marketplaceIds"])
         builder.query("issueLocale", params.get("issue_locale"))
         response = self._transport.call(builder.build())
         return decode_model(ListingsItemSubmissionResponse, response, operation="deleteListingsItem")
@@ -535,7 +538,7 @@ class ListingsItems20210801Client:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
-                comma-separated list value that holds a comma.
+                comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("patch_listings_item", params, allowed=_PATCH_LISTINGS_ITEM_NAMES, required=_PATCH_LISTINGS_ITEM_REQUIRED)
@@ -607,7 +610,8 @@ class ListingsItems20210801Client:
         Raises:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
-                datetime without a timezone; a comma-separated list value that holds a comma.
+                datetime without a timezone; a comma-separated list value that holds a comma; a value outside a limit the model declares (a
+                RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("search_listings_items", params, allowed=_SEARCH_LISTINGS_ITEMS_NAMES, required=_SEARCH_LISTINGS_ITEMS_REQUIRED)
@@ -616,7 +620,7 @@ class ListingsItems20210801Client:
         builder.query_csv("marketplaceIds", params["marketplace_ids"])
         builder.query("issueLocale", params.get("issue_locale"))
         builder.query_csv("includedData", params.get("included_data"))
-        builder.query_csv("identifiers", params.get("identifiers"))
+        builder.query_csv("identifiers", params.get("identifiers"), limits=_SEARCH_LISTINGS_ITEMS_LIMITS["identifiers"])
         builder.query("identifiersType", params.get("identifiers_type"))
         builder.query("variationParentSku", params.get("variation_parent_sku"))
         builder.query("packageHierarchySku", params.get("package_hierarchy_sku"))
@@ -629,7 +633,7 @@ class ListingsItems20210801Client:
         builder.query_csv("withoutStatus", params.get("without_status"))
         builder.query("sortBy", params.get("sort_by"))
         builder.query("sortOrder", params.get("sort_order"))
-        builder.query("pageSize", params.get("page_size"))
+        builder.query("pageSize", params.get("page_size"), limits=_SEARCH_LISTINGS_ITEMS_LIMITS["pageSize"])
         builder.query("pageToken", params.get("page_token"))
         response = self._transport.call(builder.build())
         return decode_model(ItemSearchResults, response, operation="searchListingsItems")
@@ -648,7 +652,8 @@ class ListingsItems20210801Client:
         Raises:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
-                datetime without a timezone; a comma-separated list value that holds a comma.
+                datetime without a timezone; a comma-separated list value that holds a comma; a value outside a limit the model declares (a
+                RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None

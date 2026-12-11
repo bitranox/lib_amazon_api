@@ -16,7 +16,7 @@ from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
 
-from lib_amazon_api.apis._runtime import RequestBuilder, check_params, decode_model
+from lib_amazon_api.apis._runtime import Limits, RequestBuilder, check_params, decode_model
 from lib_amazon_api.application.operations import OperationSpec
 from lib_amazon_api.domain.rate_limit import RateLimitSpec, RateSource
 
@@ -47,6 +47,7 @@ _GET_SOLICITATION_ACTIONS_FOR_ORDER = OperationSpec(
 )
 _GET_SOLICITATION_ACTIONS_FOR_ORDER_NAMES: frozenset[str] = frozenset(["amazon_order_id", "marketplace_ids"])
 _GET_SOLICITATION_ACTIONS_FOR_ORDER_REQUIRED: frozenset[str] = frozenset(["amazon_order_id", "marketplace_ids"])
+_GET_SOLICITATION_ACTIONS_FOR_ORDER_LIMITS: dict[str, Limits] = {"marketplaceIds": Limits(max_items=1)}
 
 _CREATE_PRODUCT_REVIEW_AND_SELLER_FEEDBACK_SOLICITATION = OperationSpec(
     api="solicitations_v1",
@@ -60,6 +61,7 @@ _CREATE_PRODUCT_REVIEW_AND_SELLER_FEEDBACK_SOLICITATION = OperationSpec(
 )
 _CREATE_PRODUCT_REVIEW_AND_SELLER_FEEDBACK_SOLICITATION_NAMES: frozenset[str] = frozenset(["amazon_order_id", "marketplace_ids"])
 _CREATE_PRODUCT_REVIEW_AND_SELLER_FEEDBACK_SOLICITATION_REQUIRED: frozenset[str] = frozenset(["amazon_order_id", "marketplace_ids"])
+_CREATE_PRODUCT_REVIEW_AND_SELLER_FEEDBACK_SOLICITATION_LIMITS: dict[str, Limits] = {"marketplaceIds": Limits(max_items=1)}
 
 
 class GetSolicitationActionsForOrderParams(TypedDict):
@@ -138,7 +140,7 @@ class SolicitationsClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
-                comma-separated list value that holds a comma.
+                comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
@@ -149,7 +151,7 @@ class SolicitationsClient:
         )
         builder = RequestBuilder(_GET_SOLICITATION_ACTIONS_FOR_ORDER)
         builder.path("amazonOrderId", params["amazon_order_id"])
-        builder.query_csv("marketplaceIds", params["marketplace_ids"])
+        builder.query_csv("marketplaceIds", params["marketplace_ids"], limits=_GET_SOLICITATION_ACTIONS_FOR_ORDER_LIMITS["marketplaceIds"])
         response = self._transport.call(builder.build())
         return decode_model(GetSolicitationActionsForOrderResponse, response, operation="getSolicitationActionsForOrder")
 
@@ -185,7 +187,7 @@ class SolicitationsClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
-                comma-separated list value that holds a comma.
+                comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
@@ -196,6 +198,6 @@ class SolicitationsClient:
         )
         builder = RequestBuilder(_CREATE_PRODUCT_REVIEW_AND_SELLER_FEEDBACK_SOLICITATION)
         builder.path("amazonOrderId", params["amazon_order_id"])
-        builder.query_csv("marketplaceIds", params["marketplace_ids"])
+        builder.query_csv("marketplaceIds", params["marketplace_ids"], limits=_CREATE_PRODUCT_REVIEW_AND_SELLER_FEEDBACK_SOLICITATION_LIMITS["marketplaceIds"])
         response = self._transport.call(builder.build())
         return decode_model(CreateProductReviewAndSellerFeedbackSolicitationResponse, response, operation="createProductReviewAndSellerFeedbackSolicitation")

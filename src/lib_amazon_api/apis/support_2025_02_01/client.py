@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
 
-from lib_amazon_api.apis._runtime import RequestBuilder, check_params, decode_model
+from lib_amazon_api.apis._runtime import Limits, RequestBuilder, check_params, decode_model
 from lib_amazon_api.application.operations import OperationSpec
 from lib_amazon_api.domain.rate_limit import RateLimitSpec, RateSource
 
@@ -71,6 +71,7 @@ _LIST_CONTACTS = OperationSpec(
 )
 _LIST_CONTACTS_NAMES: frozenset[str] = frozenset(["case_id", "max_results", "next_token", "sort_order"])
 _LIST_CONTACTS_REQUIRED: frozenset[str] = frozenset(["case_id"])
+_LIST_CONTACTS_LIMITS: dict[str, Limits] = {"maxResults": Limits(minimum=1, maximum=50)}
 
 
 class ListCasesParams(TypedDict):
@@ -154,6 +155,8 @@ class SupportClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a value outside a limit the model declares (a
+                RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("list_cases", params, allowed=_LIST_CASES_NAMES, required=_LIST_CASES_REQUIRED)
@@ -229,13 +232,14 @@ class SupportClient:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("list_contacts", params, allowed=_LIST_CONTACTS_NAMES, required=_LIST_CONTACTS_REQUIRED)
         builder = RequestBuilder(_LIST_CONTACTS)
         builder.path("caseId", params["case_id"])
-        builder.query("maxResults", params.get("max_results"))
+        builder.query("maxResults", params.get("max_results"), limits=_LIST_CONTACTS_LIMITS["maxResults"])
         builder.query("nextToken", params.get("next_token"))
         builder.query("sortOrder", params.get("sort_order"))
         response = self._transport.call(builder.build())
@@ -254,7 +258,8 @@ class SupportClient:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None

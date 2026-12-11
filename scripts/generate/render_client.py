@@ -7,6 +7,10 @@ keyword-only, and an operation with a dozen parameters needs no dozen-argument s
 
 An operation that pages also gets ``iter_<method>_pages``, which follows the next-page token
 into the token parameter until the answer carries none.
+
+The limits the model declares for a parameter (or for the body itself) go into one table per
+operation, ``_<METHOD>_LIMITS``, keyed by wire name; each builder call passes its entry, and the
+builder refuses a value outside it before sending.
 """
 
 from __future__ import annotations
@@ -17,6 +21,7 @@ from dataclasses import dataclass, field
 from http import HTTPStatus
 
 from .ir import ListOf, MapOf, Named, NamedKind, OperationDecl, PaginationDecl, ParamDecl, ParamLocation, Prim, TypeExpr
+from .limits import render_limits
 from .render_models import model_refs, render_type
 from .text import docstring_lines, one_paragraph
 
@@ -136,6 +141,18 @@ def _rate_sentence(operation: OperationDecl) -> str:
     return text
 
 
+def _limited(param: ParamDecl) -> bool:
+    return param.limits is not None and param.limits.checked
+
+
+def _limits_constant(operation: OperationDecl) -> list[str]:
+    limited = [(param.wire_name, param.limits) for param in operation.params if _limited(param)]
+    entries = [f"{wire_name!r}: {render_limits(limits, name='Limits')}" for wire_name, limits in limited if limits is not None]
+    if not entries:
+        return []
+    return [f"{_constant(operation)}_LIMITS: dict[str, Limits] = {{{', '.join(entries)}}}"]
+
+
 def _spec_constant(module: ClientModule, operation: OperationDecl) -> list[str]:
     rate = operation.rate
     return [
@@ -152,21 +169,23 @@ def _spec_constant(module: ClientModule, operation: OperationDecl) -> list[str]:
         ")",
         f"{_constant(operation)}_NAMES: frozenset[str] = frozenset({sorted(p.py_name for p in operation.params)!r})",
         f"{_constant(operation)}_REQUIRED: frozenset[str] = frozenset({sorted(p.py_name for p in operation.params if p.required)!r})",
+        *_limits_constant(operation),
     ]
 
 
-def _builder_line(param: ParamDecl) -> list[str]:
+def _builder_line(operation: OperationDecl, param: ParamDecl) -> list[str]:
     value = f'params["{param.py_name}"]' if param.required else f'params.get("{param.py_name}")'
+    limits = f", limits={_constant(operation)}_LIMITS[{param.wire_name!r}]" if _limited(param) else ""
     if param.location is ParamLocation.BODY:
         if param.required:
-            return [f"        builder.json_body({value})"]
-        return [f'        if "{param.py_name}" in params:', f'            builder.json_body(params["{param.py_name}"])']
+            return [f"        builder.json_body({value}{limits})"]
+        return [f'        if "{param.py_name}" in params:', f'            builder.json_body(params["{param.py_name}"]{limits})']
     call = _BUILDER_CALL[param.location]
     if param.collection is not None:
         call = f"query_{param.collection}"
     if param.greedy:
         call = "greedy_path"
-    return [f"        builder.{call}({param.wire_name!r}, {value})"]
+    return [f"        builder.{call}({param.wire_name!r}, {value}{limits})"]
 
 
 def _return_annotation(operation: OperationDecl, imports: _Imports) -> str:
@@ -250,6 +269,7 @@ def _raises_doc(operation: OperationDecl) -> str:
         ('a path-valued parameter with an empty, "." or ".." segment', any(param.greedy for param in paths)),
         ("a datetime without a timezone", any(_holds_datetime(param.type) for param in operation.params)),
         ("a comma-separated list value that holds a comma", any(param.collection == "csv" for param in operation.params)),
+        ("a value outside a limit the model declares (a RequestLimitError)", operation.checks_limits),
     )
     cases = [text for text, applies in checks if applies]
     if cases:
@@ -295,7 +315,7 @@ def _render_method(operation: OperationDecl, imports: _Imports) -> list[str]:
     lines.append(f"        check_params({operation.method_name!r}, params, allowed={constant}_NAMES, required={constant}_REQUIRED)")
     lines.append(f"        builder = RequestBuilder({constant})")
     for param in operation.params:
-        lines += _builder_line(param)
+        lines += _builder_line(operation, param)
     lines += _decode_lines(operation, imports)
     return lines
 
@@ -398,7 +418,7 @@ def _import_lines(imports: _Imports) -> list[str]:
         lines += [_SCALAR_IMPORTS[key] for key in sorted(_SCALAR_IMPORTS) if key in imports.runtime_needs]
     lines.append("from typing_extensions import TypedDict")
     lines.append("")
-    optional = ("decode_model", "decode_adapter", "warn_deprecated", "pager_warned")
+    optional = ("Limits", "decode_model", "decode_adapter", "warn_deprecated", "pager_warned")
     runtime = sorted({"RequestBuilder", "check_params"} | {name for name in optional if name in imports.needs})
     lines.append(f"from lib_amazon_api.apis._runtime import {', '.join(runtime)}")
     lines.append("from lib_amazon_api.application.operations import OperationSpec")
@@ -439,6 +459,8 @@ def render_client(module: ClientModule) -> str:
     constants: list[str] = []
     for operation in module.operations:
         constants += ["", *_spec_constant(module, operation)]
+        if any(_limited(param) for param in operation.params):
+            imports.needs.add("Limits")
     exported = sorted(
         [module.class_name]
         + [_params_class(op, pages=False) for op in module.operations]

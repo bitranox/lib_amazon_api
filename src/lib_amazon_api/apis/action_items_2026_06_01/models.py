@@ -10,6 +10,7 @@ from typing import TypeAlias as _TypeAlias
 from pydantic import Field as _Field
 
 from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime
+from lib_amazon_api.apis._runtime import Limits as _Limits
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import RequestModel as _RequestModel
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
@@ -223,6 +224,8 @@ class ActionItemType(_ResponseModel):
 
     classifications: list[_OpenEnum[ActionItemTypeClassification]] | None = None
     """One or more classifications for this action item.
+
+    Limits in the model: at least 1 item.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -452,6 +455,8 @@ class ActionItem(_ResponseModel):
     """The current state of the action item. A list that combines its lifecycle state with the capabilities currently available on it. For example,
     `AUTOMATABLE`, `DISMISSABLE`.
 
+    Limits in the model: at least 1 item.
+
     Required in the model; None when an answer leaves it out.
     """
 
@@ -579,6 +584,8 @@ class ListActionItemsResponse(_ResponseModel):
 class DismissalReason(_RequestModel):
     """The reason a selling partner is dismissing an action item."""
 
+    limits_in_requests__ = _MappingProxyType({"reason_types": _Limits(min_items=1)})
+
     reason_types: list[DismissalReasonReasonTypes] = _Field(validation_alias="reasonTypes", serialization_alias="reasonTypes")
     """One or more reasons for dismissing the action item.
 
@@ -607,6 +614,8 @@ class DismissActionItemResponse(_ResponseModel):
 
     status: list[_OpenEnum[ActionItemStatus]] | None = None
     """The action item's status after dismissal; contains `DISMISSED`.
+
+    Limits in the model: at least 1 item.
 
     Required in the model; None when an answer leaves it out.
     """

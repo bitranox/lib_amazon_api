@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
 
-from lib_amazon_api.apis._runtime import RequestBuilder, check_params, decode_model
+from lib_amazon_api.apis._runtime import Limits, RequestBuilder, check_params, decode_model
 from lib_amazon_api.application.operations import OperationSpec
 from lib_amazon_api.domain.rate_limit import RateLimitSpec, RateSource
 
@@ -91,6 +91,7 @@ _GET_SERVICE_JOB_BY_SERVICE_JOB_ID = OperationSpec(
 )
 _GET_SERVICE_JOB_BY_SERVICE_JOB_ID_NAMES: frozenset[str] = frozenset(["service_job_id"])
 _GET_SERVICE_JOB_BY_SERVICE_JOB_ID_REQUIRED: frozenset[str] = frozenset(["service_job_id"])
+_GET_SERVICE_JOB_BY_SERVICE_JOB_ID_LIMITS: dict[str, Limits] = {"serviceJobId": Limits(min_length=1, max_length=100)}
 
 _CANCEL_SERVICE_JOB_BY_SERVICE_JOB_ID = OperationSpec(
     api="services_v1",
@@ -103,6 +104,10 @@ _CANCEL_SERVICE_JOB_BY_SERVICE_JOB_ID = OperationSpec(
 )
 _CANCEL_SERVICE_JOB_BY_SERVICE_JOB_ID_NAMES: frozenset[str] = frozenset(["cancellation_reason_code", "service_job_id"])
 _CANCEL_SERVICE_JOB_BY_SERVICE_JOB_ID_REQUIRED: frozenset[str] = frozenset(["cancellation_reason_code", "service_job_id"])
+_CANCEL_SERVICE_JOB_BY_SERVICE_JOB_ID_LIMITS: dict[str, Limits] = {
+    "serviceJobId": Limits(min_length=1, max_length=100),
+    "cancellationReasonCode": Limits(min_length=1, max_length=100, pattern="^[A-Z0-9_]*$"),
+}
 
 _COMPLETE_SERVICE_JOB_BY_SERVICE_JOB_ID = OperationSpec(
     api="services_v1",
@@ -115,6 +120,7 @@ _COMPLETE_SERVICE_JOB_BY_SERVICE_JOB_ID = OperationSpec(
 )
 _COMPLETE_SERVICE_JOB_BY_SERVICE_JOB_ID_NAMES: frozenset[str] = frozenset(["service_job_id"])
 _COMPLETE_SERVICE_JOB_BY_SERVICE_JOB_ID_REQUIRED: frozenset[str] = frozenset(["service_job_id"])
+_COMPLETE_SERVICE_JOB_BY_SERVICE_JOB_ID_LIMITS: dict[str, Limits] = {"serviceJobId": Limits(min_length=1, max_length=100)}
 
 _GET_SERVICE_JOBS = OperationSpec(
     api="services_v1",
@@ -149,6 +155,17 @@ _GET_SERVICE_JOBS_NAMES: frozenset[str] = frozenset(
     ]
 )
 _GET_SERVICE_JOBS_REQUIRED: frozenset[str] = frozenset(["marketplace_ids"])
+_GET_SERVICE_JOBS_LIMITS: dict[str, Limits] = {
+    "marketplaceIds": Limits(max_items=1),
+    "serviceOrderIds": Limits(min_items=1, max_items=20, items=Limits(pattern="^[0-9\\-]+$")),
+    "productOrderIds": Limits(min_items=1, max_items=20, items=Limits(pattern="^[0-9\\-]+$")),
+    "trackingIds": Limits(min_items=1, max_items=20, items=Limits(pattern="^[A-Za-z0-9\\-]+$")),
+    "pageSize": Limits(minimum=1, maximum=20),
+    "asins": Limits(min_items=1, max_items=20, items=Limits(min_length=10, max_length=10)),
+    "requiredSkills": Limits(min_items=1, max_items=20, items=Limits(min_length=1, max_length=50)),
+    "storeIds": Limits(min_items=1, max_items=50, items=Limits(min_length=1, max_length=100)),
+    "providerServiceJobReferenceIds": Limits(min_items=1, max_items=20, items=Limits(min_length=1, max_length=255, pattern="^[A-Za-z0-9\\-_]+$")),
+}
 
 _ADD_APPOINTMENT_FOR_SERVICE_JOB_BY_SERVICE_JOB_ID = OperationSpec(
     api="services_v1",
@@ -161,6 +178,7 @@ _ADD_APPOINTMENT_FOR_SERVICE_JOB_BY_SERVICE_JOB_ID = OperationSpec(
 )
 _ADD_APPOINTMENT_FOR_SERVICE_JOB_BY_SERVICE_JOB_ID_NAMES: frozenset[str] = frozenset(["body", "service_job_id"])
 _ADD_APPOINTMENT_FOR_SERVICE_JOB_BY_SERVICE_JOB_ID_REQUIRED: frozenset[str] = frozenset(["body", "service_job_id"])
+_ADD_APPOINTMENT_FOR_SERVICE_JOB_BY_SERVICE_JOB_ID_LIMITS: dict[str, Limits] = {"serviceJobId": Limits(min_length=1, max_length=100)}
 
 _RESCHEDULE_APPOINTMENT_FOR_SERVICE_JOB_BY_SERVICE_JOB_ID = OperationSpec(
     api="services_v1",
@@ -173,6 +191,10 @@ _RESCHEDULE_APPOINTMENT_FOR_SERVICE_JOB_BY_SERVICE_JOB_ID = OperationSpec(
 )
 _RESCHEDULE_APPOINTMENT_FOR_SERVICE_JOB_BY_SERVICE_JOB_ID_NAMES: frozenset[str] = frozenset(["appointment_id", "body", "service_job_id"])
 _RESCHEDULE_APPOINTMENT_FOR_SERVICE_JOB_BY_SERVICE_JOB_ID_REQUIRED: frozenset[str] = frozenset(["appointment_id", "body", "service_job_id"])
+_RESCHEDULE_APPOINTMENT_FOR_SERVICE_JOB_BY_SERVICE_JOB_ID_LIMITS: dict[str, Limits] = {
+    "serviceJobId": Limits(min_length=1, max_length=100),
+    "appointmentId": Limits(min_length=1, max_length=100),
+}
 
 _ASSIGN_APPOINTMENT_RESOURCES = OperationSpec(
     api="services_v1",
@@ -185,6 +207,10 @@ _ASSIGN_APPOINTMENT_RESOURCES = OperationSpec(
 )
 _ASSIGN_APPOINTMENT_RESOURCES_NAMES: frozenset[str] = frozenset(["appointment_id", "body", "service_job_id"])
 _ASSIGN_APPOINTMENT_RESOURCES_REQUIRED: frozenset[str] = frozenset(["appointment_id", "body", "service_job_id"])
+_ASSIGN_APPOINTMENT_RESOURCES_LIMITS: dict[str, Limits] = {
+    "serviceJobId": Limits(min_length=1, max_length=100),
+    "appointmentId": Limits(min_length=1, max_length=100),
+}
 
 _SET_APPOINTMENT_FULFILLMENT_DATA = OperationSpec(
     api="services_v1",
@@ -197,6 +223,10 @@ _SET_APPOINTMENT_FULFILLMENT_DATA = OperationSpec(
 )
 _SET_APPOINTMENT_FULFILLMENT_DATA_NAMES: frozenset[str] = frozenset(["appointment_id", "body", "service_job_id"])
 _SET_APPOINTMENT_FULFILLMENT_DATA_REQUIRED: frozenset[str] = frozenset(["appointment_id", "body", "service_job_id"])
+_SET_APPOINTMENT_FULFILLMENT_DATA_LIMITS: dict[str, Limits] = {
+    "serviceJobId": Limits(min_length=1, max_length=100),
+    "appointmentId": Limits(min_length=1, max_length=100),
+}
 
 _GET_RANGE_SLOT_CAPACITY = OperationSpec(
     api="services_v1",
@@ -209,6 +239,7 @@ _GET_RANGE_SLOT_CAPACITY = OperationSpec(
 )
 _GET_RANGE_SLOT_CAPACITY_NAMES: frozenset[str] = frozenset(["body", "marketplace_ids", "next_page_token", "resource_id"])
 _GET_RANGE_SLOT_CAPACITY_REQUIRED: frozenset[str] = frozenset(["body", "marketplace_ids", "resource_id"])
+_GET_RANGE_SLOT_CAPACITY_LIMITS: dict[str, Limits] = {"resourceId": Limits(min_length=1, max_length=100), "marketplaceIds": Limits(max_items=1)}
 
 _GET_FIXED_SLOT_CAPACITY = OperationSpec(
     api="services_v1",
@@ -221,6 +252,7 @@ _GET_FIXED_SLOT_CAPACITY = OperationSpec(
 )
 _GET_FIXED_SLOT_CAPACITY_NAMES: frozenset[str] = frozenset(["body", "marketplace_ids", "next_page_token", "resource_id"])
 _GET_FIXED_SLOT_CAPACITY_REQUIRED: frozenset[str] = frozenset(["body", "marketplace_ids", "resource_id"])
+_GET_FIXED_SLOT_CAPACITY_LIMITS: dict[str, Limits] = {"resourceId": Limits(min_length=1, max_length=100), "marketplaceIds": Limits(max_items=1)}
 
 _UPDATE_SCHEDULE = OperationSpec(
     api="services_v1",
@@ -233,6 +265,7 @@ _UPDATE_SCHEDULE = OperationSpec(
 )
 _UPDATE_SCHEDULE_NAMES: frozenset[str] = frozenset(["body", "marketplace_ids", "resource_id"])
 _UPDATE_SCHEDULE_REQUIRED: frozenset[str] = frozenset(["body", "marketplace_ids", "resource_id"])
+_UPDATE_SCHEDULE_LIMITS: dict[str, Limits] = {"resourceId": Limits(min_length=1, max_length=100), "marketplaceIds": Limits(max_items=1)}
 
 _CREATE_RESERVATION = OperationSpec(
     api="services_v1",
@@ -245,6 +278,7 @@ _CREATE_RESERVATION = OperationSpec(
 )
 _CREATE_RESERVATION_NAMES: frozenset[str] = frozenset(["body", "marketplace_ids"])
 _CREATE_RESERVATION_REQUIRED: frozenset[str] = frozenset(["body", "marketplace_ids"])
+_CREATE_RESERVATION_LIMITS: dict[str, Limits] = {"marketplaceIds": Limits(max_items=1)}
 
 _UPDATE_RESERVATION = OperationSpec(
     api="services_v1",
@@ -257,6 +291,7 @@ _UPDATE_RESERVATION = OperationSpec(
 )
 _UPDATE_RESERVATION_NAMES: frozenset[str] = frozenset(["body", "marketplace_ids", "reservation_id"])
 _UPDATE_RESERVATION_REQUIRED: frozenset[str] = frozenset(["body", "marketplace_ids", "reservation_id"])
+_UPDATE_RESERVATION_LIMITS: dict[str, Limits] = {"reservationId": Limits(min_length=1, max_length=100), "marketplaceIds": Limits(max_items=1)}
 
 _CANCEL_RESERVATION = OperationSpec(
     api="services_v1",
@@ -269,6 +304,7 @@ _CANCEL_RESERVATION = OperationSpec(
 )
 _CANCEL_RESERVATION_NAMES: frozenset[str] = frozenset(["marketplace_ids", "reservation_id"])
 _CANCEL_RESERVATION_REQUIRED: frozenset[str] = frozenset(["marketplace_ids", "reservation_id"])
+_CANCEL_RESERVATION_LIMITS: dict[str, Limits] = {"reservationId": Limits(min_length=1, max_length=100), "marketplaceIds": Limits(max_items=1)}
 
 _GET_APPOINTMMENT_SLOTS_BY_JOB_ID = OperationSpec(
     api="services_v1",
@@ -281,6 +317,7 @@ _GET_APPOINTMMENT_SLOTS_BY_JOB_ID = OperationSpec(
 )
 _GET_APPOINTMMENT_SLOTS_BY_JOB_ID_NAMES: frozenset[str] = frozenset(["end_time", "marketplace_ids", "service_job_id", "start_time"])
 _GET_APPOINTMMENT_SLOTS_BY_JOB_ID_REQUIRED: frozenset[str] = frozenset(["marketplace_ids", "service_job_id"])
+_GET_APPOINTMMENT_SLOTS_BY_JOB_ID_LIMITS: dict[str, Limits] = {"serviceJobId": Limits(min_length=1, max_length=100), "marketplaceIds": Limits(max_items=1)}
 
 _GET_APPOINTMENT_SLOTS = OperationSpec(
     api="services_v1",
@@ -293,6 +330,7 @@ _GET_APPOINTMENT_SLOTS = OperationSpec(
 )
 _GET_APPOINTMENT_SLOTS_NAMES: frozenset[str] = frozenset(["asin", "end_time", "marketplace_ids", "start_time", "store_id"])
 _GET_APPOINTMENT_SLOTS_REQUIRED: frozenset[str] = frozenset(["asin", "marketplace_ids", "store_id"])
+_GET_APPOINTMENT_SLOTS_LIMITS: dict[str, Limits] = {"storeId": Limits(min_length=1, max_length=100), "marketplaceIds": Limits(max_items=1)}
 
 _CREATE_SERVICE_DOCUMENT_UPLOAD_DESTINATION = OperationSpec(
     api="services_v1",
@@ -736,14 +774,15 @@ class ServicesClient:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
             "get_service_job_by_service_job_id", params, allowed=_GET_SERVICE_JOB_BY_SERVICE_JOB_ID_NAMES, required=_GET_SERVICE_JOB_BY_SERVICE_JOB_ID_REQUIRED
         )
         builder = RequestBuilder(_GET_SERVICE_JOB_BY_SERVICE_JOB_ID)
-        builder.path("serviceJobId", params["service_job_id"])
+        builder.path("serviceJobId", params["service_job_id"], limits=_GET_SERVICE_JOB_BY_SERVICE_JOB_ID_LIMITS["serviceJobId"])
         response = self._transport.call(builder.build())
         return decode_model(GetServiceJobByServiceJobIdResponse, response, operation="getServiceJobByServiceJobId")
 
@@ -776,7 +815,8 @@ class ServicesClient:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
@@ -786,8 +826,10 @@ class ServicesClient:
             required=_CANCEL_SERVICE_JOB_BY_SERVICE_JOB_ID_REQUIRED,
         )
         builder = RequestBuilder(_CANCEL_SERVICE_JOB_BY_SERVICE_JOB_ID)
-        builder.path("serviceJobId", params["service_job_id"])
-        builder.query("cancellationReasonCode", params["cancellation_reason_code"])
+        builder.path("serviceJobId", params["service_job_id"], limits=_CANCEL_SERVICE_JOB_BY_SERVICE_JOB_ID_LIMITS["serviceJobId"])
+        builder.query(
+            "cancellationReasonCode", params["cancellation_reason_code"], limits=_CANCEL_SERVICE_JOB_BY_SERVICE_JOB_ID_LIMITS["cancellationReasonCode"]
+        )
         response = self._transport.call(builder.build())
         return decode_model(CancelServiceJobByServiceJobIdResponse, response, operation="cancelServiceJobByServiceJobId")
 
@@ -818,7 +860,8 @@ class ServicesClient:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
@@ -828,7 +871,7 @@ class ServicesClient:
             required=_COMPLETE_SERVICE_JOB_BY_SERVICE_JOB_ID_REQUIRED,
         )
         builder = RequestBuilder(_COMPLETE_SERVICE_JOB_BY_SERVICE_JOB_ID)
-        builder.path("serviceJobId", params["service_job_id"])
+        builder.path("serviceJobId", params["service_job_id"], limits=_COMPLETE_SERVICE_JOB_BY_SERVICE_JOB_ID_LIMITS["serviceJobId"])
         response = self._transport.call(builder.build())
         return decode_model(CompleteServiceJobByServiceJobIdResponse, response, operation="completeServiceJobByServiceJobId")
 
@@ -892,18 +935,18 @@ class ServicesClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a comma-separated list value that holds a
-                comma.
+                comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_service_jobs", params, allowed=_GET_SERVICE_JOBS_NAMES, required=_GET_SERVICE_JOBS_REQUIRED)
         builder = RequestBuilder(_GET_SERVICE_JOBS)
-        builder.query_csv("marketplaceIds", params["marketplace_ids"])
-        builder.query_csv("serviceOrderIds", params.get("service_order_ids"))
-        builder.query_csv("productOrderIds", params.get("product_order_ids"))
-        builder.query_csv("trackingIds", params.get("tracking_ids"))
+        builder.query_csv("marketplaceIds", params["marketplace_ids"], limits=_GET_SERVICE_JOBS_LIMITS["marketplaceIds"])
+        builder.query_csv("serviceOrderIds", params.get("service_order_ids"), limits=_GET_SERVICE_JOBS_LIMITS["serviceOrderIds"])
+        builder.query_csv("productOrderIds", params.get("product_order_ids"), limits=_GET_SERVICE_JOBS_LIMITS["productOrderIds"])
+        builder.query_csv("trackingIds", params.get("tracking_ids"), limits=_GET_SERVICE_JOBS_LIMITS["trackingIds"])
         builder.query_csv("serviceJobStatus", params.get("service_job_status"))
         builder.query("pageToken", params.get("page_token"))
-        builder.query("pageSize", params.get("page_size"))
+        builder.query("pageSize", params.get("page_size"), limits=_GET_SERVICE_JOBS_LIMITS["pageSize"])
         builder.query("sortField", params.get("sort_field"))
         builder.query("sortOrder", params.get("sort_order"))
         builder.query("createdAfter", params.get("created_after"))
@@ -912,10 +955,14 @@ class ServicesClient:
         builder.query("lastUpdatedBefore", params.get("last_updated_before"))
         builder.query("scheduleStartDate", params.get("schedule_start_date"))
         builder.query("scheduleEndDate", params.get("schedule_end_date"))
-        builder.query_csv("asins", params.get("asins"))
-        builder.query_csv("requiredSkills", params.get("required_skills"))
-        builder.query_csv("storeIds", params.get("store_ids"))
-        builder.query_csv("providerServiceJobReferenceIds", params.get("provider_service_job_reference_ids"))
+        builder.query_csv("asins", params.get("asins"), limits=_GET_SERVICE_JOBS_LIMITS["asins"])
+        builder.query_csv("requiredSkills", params.get("required_skills"), limits=_GET_SERVICE_JOBS_LIMITS["requiredSkills"])
+        builder.query_csv("storeIds", params.get("store_ids"), limits=_GET_SERVICE_JOBS_LIMITS["storeIds"])
+        builder.query_csv(
+            "providerServiceJobReferenceIds",
+            params.get("provider_service_job_reference_ids"),
+            limits=_GET_SERVICE_JOBS_LIMITS["providerServiceJobReferenceIds"],
+        )
         response = self._transport.call(builder.build())
         return decode_model(GetServiceJobsResponse, response, operation="getServiceJobs")
 
@@ -933,7 +980,7 @@ class ServicesClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a comma-separated list value that holds a
-                comma.
+                comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
@@ -974,7 +1021,8 @@ class ServicesClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
@@ -984,7 +1032,7 @@ class ServicesClient:
             required=_ADD_APPOINTMENT_FOR_SERVICE_JOB_BY_SERVICE_JOB_ID_REQUIRED,
         )
         builder = RequestBuilder(_ADD_APPOINTMENT_FOR_SERVICE_JOB_BY_SERVICE_JOB_ID)
-        builder.path("serviceJobId", params["service_job_id"])
+        builder.path("serviceJobId", params["service_job_id"], limits=_ADD_APPOINTMENT_FOR_SERVICE_JOB_BY_SERVICE_JOB_ID_LIMITS["serviceJobId"])
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
         return decode_model(SetAppointmentResponse, response, operation="addAppointmentForServiceJobByServiceJobId")
@@ -1022,7 +1070,8 @@ class ServicesClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
@@ -1032,8 +1081,8 @@ class ServicesClient:
             required=_RESCHEDULE_APPOINTMENT_FOR_SERVICE_JOB_BY_SERVICE_JOB_ID_REQUIRED,
         )
         builder = RequestBuilder(_RESCHEDULE_APPOINTMENT_FOR_SERVICE_JOB_BY_SERVICE_JOB_ID)
-        builder.path("serviceJobId", params["service_job_id"])
-        builder.path("appointmentId", params["appointment_id"])
+        builder.path("serviceJobId", params["service_job_id"], limits=_RESCHEDULE_APPOINTMENT_FOR_SERVICE_JOB_BY_SERVICE_JOB_ID_LIMITS["serviceJobId"])
+        builder.path("appointmentId", params["appointment_id"], limits=_RESCHEDULE_APPOINTMENT_FOR_SERVICE_JOB_BY_SERVICE_JOB_ID_LIMITS["appointmentId"])
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
         return decode_model(SetAppointmentResponse, response, operation="rescheduleAppointmentForServiceJobByServiceJobId")
@@ -1069,13 +1118,14 @@ class ServicesClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("assign_appointment_resources", params, allowed=_ASSIGN_APPOINTMENT_RESOURCES_NAMES, required=_ASSIGN_APPOINTMENT_RESOURCES_REQUIRED)
         builder = RequestBuilder(_ASSIGN_APPOINTMENT_RESOURCES)
-        builder.path("serviceJobId", params["service_job_id"])
-        builder.path("appointmentId", params["appointment_id"])
+        builder.path("serviceJobId", params["service_job_id"], limits=_ASSIGN_APPOINTMENT_RESOURCES_LIMITS["serviceJobId"])
+        builder.path("appointmentId", params["appointment_id"], limits=_ASSIGN_APPOINTMENT_RESOURCES_LIMITS["appointmentId"])
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
         return decode_model(AssignAppointmentResourcesResponse, response, operation="assignAppointmentResources")
@@ -1111,15 +1161,16 @@ class ServicesClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
             "set_appointment_fulfillment_data", params, allowed=_SET_APPOINTMENT_FULFILLMENT_DATA_NAMES, required=_SET_APPOINTMENT_FULFILLMENT_DATA_REQUIRED
         )
         builder = RequestBuilder(_SET_APPOINTMENT_FULFILLMENT_DATA)
-        builder.path("serviceJobId", params["service_job_id"])
-        builder.path("appointmentId", params["appointment_id"])
+        builder.path("serviceJobId", params["service_job_id"], limits=_SET_APPOINTMENT_FULFILLMENT_DATA_LIMITS["serviceJobId"])
+        builder.path("appointmentId", params["appointment_id"], limits=_SET_APPOINTMENT_FULFILLMENT_DATA_LIMITS["appointmentId"])
         builder.json_body(params["body"])
         self._transport.call(builder.build())
 
@@ -1154,14 +1205,14 @@ class ServicesClient:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
-                comma-separated list value that holds a comma.
+                comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_range_slot_capacity", params, allowed=_GET_RANGE_SLOT_CAPACITY_NAMES, required=_GET_RANGE_SLOT_CAPACITY_REQUIRED)
         builder = RequestBuilder(_GET_RANGE_SLOT_CAPACITY)
-        builder.path("resourceId", params["resource_id"])
+        builder.path("resourceId", params["resource_id"], limits=_GET_RANGE_SLOT_CAPACITY_LIMITS["resourceId"])
         builder.json_body(params["body"])
-        builder.query_csv("marketplaceIds", params["marketplace_ids"])
+        builder.query_csv("marketplaceIds", params["marketplace_ids"], limits=_GET_RANGE_SLOT_CAPACITY_LIMITS["marketplaceIds"])
         builder.query("nextPageToken", params.get("next_page_token"))
         response = self._transport.call(builder.build())
         return decode_model(RangeSlotCapacity, response, operation="getRangeSlotCapacity")
@@ -1181,7 +1232,7 @@ class ServicesClient:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
-                comma-separated list value that holds a comma.
+                comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
@@ -1224,14 +1275,14 @@ class ServicesClient:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
-                comma-separated list value that holds a comma.
+                comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_fixed_slot_capacity", params, allowed=_GET_FIXED_SLOT_CAPACITY_NAMES, required=_GET_FIXED_SLOT_CAPACITY_REQUIRED)
         builder = RequestBuilder(_GET_FIXED_SLOT_CAPACITY)
-        builder.path("resourceId", params["resource_id"])
+        builder.path("resourceId", params["resource_id"], limits=_GET_FIXED_SLOT_CAPACITY_LIMITS["resourceId"])
         builder.json_body(params["body"])
-        builder.query_csv("marketplaceIds", params["marketplace_ids"])
+        builder.query_csv("marketplaceIds", params["marketplace_ids"], limits=_GET_FIXED_SLOT_CAPACITY_LIMITS["marketplaceIds"])
         builder.query("nextPageToken", params.get("next_page_token"))
         response = self._transport.call(builder.build())
         return decode_model(FixedSlotCapacity, response, operation="getFixedSlotCapacity")
@@ -1251,7 +1302,7 @@ class ServicesClient:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
-                comma-separated list value that holds a comma.
+                comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
@@ -1293,14 +1344,14 @@ class ServicesClient:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
-                comma-separated list value that holds a comma.
+                comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("update_schedule", params, allowed=_UPDATE_SCHEDULE_NAMES, required=_UPDATE_SCHEDULE_REQUIRED)
         builder = RequestBuilder(_UPDATE_SCHEDULE)
-        builder.path("resourceId", params["resource_id"])
+        builder.path("resourceId", params["resource_id"], limits=_UPDATE_SCHEDULE_LIMITS["resourceId"])
         builder.json_body(params["body"])
-        builder.query_csv("marketplaceIds", params["marketplace_ids"])
+        builder.query_csv("marketplaceIds", params["marketplace_ids"], limits=_UPDATE_SCHEDULE_LIMITS["marketplaceIds"])
         response = self._transport.call(builder.build())
         return decode_model(UpdateScheduleResponse, response, operation="updateSchedule")
 
@@ -1333,13 +1384,13 @@ class ServicesClient:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a comma-separated list value that holds a
-                comma.
+                comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("create_reservation", params, allowed=_CREATE_RESERVATION_NAMES, required=_CREATE_RESERVATION_REQUIRED)
         builder = RequestBuilder(_CREATE_RESERVATION)
         builder.json_body(params["body"])
-        builder.query_csv("marketplaceIds", params["marketplace_ids"])
+        builder.query_csv("marketplaceIds", params["marketplace_ids"], limits=_CREATE_RESERVATION_LIMITS["marketplaceIds"])
         response = self._transport.call(builder.build())
         return decode_model(CreateReservationResponse, response, operation="createReservation")
 
@@ -1373,14 +1424,14 @@ class ServicesClient:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
-                comma-separated list value that holds a comma.
+                comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("update_reservation", params, allowed=_UPDATE_RESERVATION_NAMES, required=_UPDATE_RESERVATION_REQUIRED)
         builder = RequestBuilder(_UPDATE_RESERVATION)
-        builder.path("reservationId", params["reservation_id"])
+        builder.path("reservationId", params["reservation_id"], limits=_UPDATE_RESERVATION_LIMITS["reservationId"])
         builder.json_body(params["body"])
-        builder.query_csv("marketplaceIds", params["marketplace_ids"])
+        builder.query_csv("marketplaceIds", params["marketplace_ids"], limits=_UPDATE_RESERVATION_LIMITS["marketplaceIds"])
         response = self._transport.call(builder.build())
         return decode_model(UpdateReservationResponse, response, operation="updateReservation")
 
@@ -1412,13 +1463,13 @@ class ServicesClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
-                comma-separated list value that holds a comma.
+                comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("cancel_reservation", params, allowed=_CANCEL_RESERVATION_NAMES, required=_CANCEL_RESERVATION_REQUIRED)
         builder = RequestBuilder(_CANCEL_RESERVATION)
-        builder.path("reservationId", params["reservation_id"])
-        builder.query_csv("marketplaceIds", params["marketplace_ids"])
+        builder.path("reservationId", params["reservation_id"], limits=_CANCEL_RESERVATION_LIMITS["reservationId"])
+        builder.query_csv("marketplaceIds", params["marketplace_ids"], limits=_CANCEL_RESERVATION_LIMITS["marketplaceIds"])
         self._transport.call(builder.build())
 
     def get_appointmment_slots_by_job_id(self, **params: Unpack[GetAppointmmentSlotsByJobIdParams]) -> GetAppointmentSlotsResponse:
@@ -1455,15 +1506,15 @@ class ServicesClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
-                comma-separated list value that holds a comma.
+                comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
             "get_appointmment_slots_by_job_id", params, allowed=_GET_APPOINTMMENT_SLOTS_BY_JOB_ID_NAMES, required=_GET_APPOINTMMENT_SLOTS_BY_JOB_ID_REQUIRED
         )
         builder = RequestBuilder(_GET_APPOINTMMENT_SLOTS_BY_JOB_ID)
-        builder.path("serviceJobId", params["service_job_id"])
-        builder.query_csv("marketplaceIds", params["marketplace_ids"])
+        builder.path("serviceJobId", params["service_job_id"], limits=_GET_APPOINTMMENT_SLOTS_BY_JOB_ID_LIMITS["serviceJobId"])
+        builder.query_csv("marketplaceIds", params["marketplace_ids"], limits=_GET_APPOINTMMENT_SLOTS_BY_JOB_ID_LIMITS["marketplaceIds"])
         builder.query("startTime", params.get("start_time"))
         builder.query("endTime", params.get("end_time"))
         response = self._transport.call(builder.build())
@@ -1505,14 +1556,14 @@ class ServicesClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a comma-separated list value that holds a
-                comma.
+                comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_appointment_slots", params, allowed=_GET_APPOINTMENT_SLOTS_NAMES, required=_GET_APPOINTMENT_SLOTS_REQUIRED)
         builder = RequestBuilder(_GET_APPOINTMENT_SLOTS)
         builder.query("asin", params["asin"])
-        builder.query("storeId", params["store_id"])
-        builder.query_csv("marketplaceIds", params["marketplace_ids"])
+        builder.query("storeId", params["store_id"], limits=_GET_APPOINTMENT_SLOTS_LIMITS["storeId"])
+        builder.query_csv("marketplaceIds", params["marketplace_ids"], limits=_GET_APPOINTMENT_SLOTS_LIMITS["marketplaceIds"])
         builder.query("startTime", params.get("start_time"))
         builder.query("endTime", params.get("end_time"))
         response = self._transport.call(builder.build())
@@ -1547,6 +1598,8 @@ class ServicesClient:
         Raises:
             TypeError: An unknown or a missing required keyword argument, or a request body in which a model answers carry too leaves out a field its
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a value outside a limit the model declares (a
+                RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
