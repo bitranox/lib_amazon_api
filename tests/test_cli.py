@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, NoReturn
 
+import lib_cli_exit_tools
 import pytest
 import rich_click as click
 
@@ -130,10 +131,18 @@ def test_main_returns_zero_on_success() -> None:
 
 
 @pytest.mark.os_agnostic
-def test_main_returns_nonzero_on_failure() -> None:
-    """Main should return non-zero for failed commands."""
-    exit_code = cli_mod.main(["health"], environment=BROKEN)
+def test_main_returns_nonzero_on_failure(capsys: pytest.CaptureFixture[str]) -> None:
+    """Main returns the exit code of the failure the command met: here the injected settings source's.
+
+    The real settings fail too on a machine without SP-API credentials, but with a handled
+    ConfigurationError (exit 2) and another message, so only the injected failure passes.
+    """
+    exit_code = cli_mod.main(["--no-traceback", "health"], environment=BROKEN)
+
+    assert exit_code == lib_cli_exit_tools.get_system_exit_code(RuntimeError("the settings source broke"))
     assert exit_code != 0
+    captured = capsys.readouterr()
+    assert "RuntimeError: the settings source broke" in captured.out + captured.err
 
 
 @pytest.mark.os_agnostic
