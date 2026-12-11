@@ -210,8 +210,10 @@ def test_a_body_that_breaks_a_shared_model_rule_too_is_refused_for_that_rule_as_
     # The limit breach comes first in the walk; the missing required field still decides the refusal.
     body = Box(labels=[Label(text="long"), Label()], weight=1)
 
-    with pytest.raises(TypeError, match=r"^Label\.text is required in a request body$"):
+    with pytest.raises((TypeError, RequestLimitError)) as caught:
         RequestBuilder(SPEC).json_body(body)
+
+    assert (type(caught.value), str(caught.value)) == (TypeError, "Label.text is required in a request body")
 
 
 @pytest.mark.os_agnostic
