@@ -20,7 +20,7 @@ from pathlib import Path
 from typing import Annotated
 
 from lib_layered_config import Config, read_config
-from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, SecretStr, ValidationError, field_validator
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, SecretStr, ValidationError, ValidationInfo, field_validator
 
 from . import __init__conf__
 from .domain.credentials import GrantlessScope, LwaCredentials
@@ -164,12 +164,18 @@ class AmazonSettings(_Section):
 
     @field_validator("marketplace_ids")
     @classmethod
-    def _known_marketplaces(cls, value: tuple[str, ...]) -> tuple[str, ...]:
+    def _known_marketplaces(cls, value: tuple[str, ...], info: ValidationInfo) -> tuple[str, ...]:
         # The refusal names the entry by position: a value pasted into the wrong key (a secret,
         # say) must not reach a log through the ConfigurationError.
         unknown = next((position for position, item in enumerate(value, start=1) if not _is_marketplace(item)), None)
         if unknown is not None:
             raise ValueError(f"entry {unknown} names no known marketplace: give a code such as DE or a marketplace id")
+        # region is declared first, so it is validated (or missing, when invalid) by now. The
+        # region's host does not serve another region's store.
+        region = info.data.get("region")
+        foreign = next((position for position, item in enumerate(value, start=1) if region and resolve_marketplace(item).region is not region), None)
+        if foreign is not None:
+            raise ValueError(f"entry {foreign} is a store of another region than {region}")
         return value
 
     def credentials(self) -> LwaCredentials:

@@ -442,6 +442,9 @@ def test_catalog_search_refuses_an_unknown_identifier_type(sp: FakeServer, capsy
         ),
         (["asin-for-sku", "..", "-m", "DE"], "'sku' must not be empty, '.' or '..'"),
         (["call", "orders_2026_01_01", "getOrder", "-p", "order_id=.."], "'orderId' must not be empty, '.' or '..'"),
+        (["catalog-search", "-i", "111,222"], "'identifiers' values must not hold a comma, got '111,222'"),
+        (["catalog-search", "-i", " "], "the identifier must not be empty"),
+        (["catalog-search", "-i", "4006381333931", "-m", "US"], "marketplace 'US' is in region NA, not in the configured region EU"),
     ],
     ids=[
         "asin-for-sku-unknown-store",
@@ -451,6 +454,9 @@ def test_catalog_search_refuses_an_unknown_identifier_type(sp: FakeServer, capsy
         "greedy-path-dot-dot",
         "asin-for-sku-dot-dot",
         "path-dot-dot",
+        "catalog-search-comma",
+        "catalog-search-empty",
+        "catalog-search-foreign-region",
     ],
 )
 def test_a_bad_value_is_a_command_error_envelope_and_nothing_is_sent(sp: FakeServer, capsys: pytest.CaptureFixture[str], args: list[str], message: str) -> None:
@@ -464,3 +470,109 @@ def test_a_bad_value_is_a_command_error_envelope_and_nothing_is_sent(sp: FakeSer
     assert message in envelope["error"]["message"]
     assert err == ""
     assert _calls(sp) == []
+
+
+_HOSTILE = "\x1b]0;title\x07\x1b[2J\x9b2JWidget"
+
+
+@pytest.mark.os_agnostic
+def test_control_characters_from_an_answer_never_reach_the_terminal(answers: Answers, sp: FakeServer, capsys: pytest.CaptureFixture[str]) -> None:
+    answers["/catalog/2022-04-01/items"] = _json({"items": [{"asin": "B000TEST01", "summaries": [{"marketplaceId": "A1PA6795UKMFR9", "itemName": _HOSTILE}]}]})
+    answers["/catalog/2022-04-01/items/B000TEST01"] = Reply(status=400, body=json.dumps({"errors": [{"code": "InvalidInput", "message": _HOSTILE}]}).encode())
+
+    _, found, _ = _run(sp, ["catalog-search", "-i", "4006381333931"], capsys)
+    _, called, _ = _run(sp, ["call", "catalog_items_2022_04_01", "searchCatalogItems", "-p", "identifiers=1", "-p", "marketplace_ids=A1PA6795UKMFR9"], capsys)
+    _, _, refused = _run(sp, ["call", "catalog_items_2022_04_01", "getCatalogItem", "-p", "asin=B000TEST01", "-p", "marketplace_ids=A1PA6795UKMFR9"], capsys)
+
+    assert found == "A1PA6795UKMFR9  B000TEST01  ?]0;title??[2J?2JWidget\n"
+    assert json.loads(called)["items"][0]["summaries"][0]["itemName"] == _HOSTILE
+    assert refused.startswith("error: ApiError: ")
+    assert "?]0;title??[2J?2JWidget" in refused
+    for text in (found, called, refused):
+        assert all(char.isprintable() or char == "\n" for char in text), repr(text)
+
+
+@pytest.mark.os_agnostic
+def test_a_sku_search_sends_the_seller_id(sp: FakeServer, capsys: pytest.CaptureFixture[str]) -> None:
+    code, _, _ = _run(sp, ["catalog-search", "-i", "SKU-1", "-t", "SKU"], capsys)
+
+    (request,) = _calls(sp)
+    assert code == EXIT_YES
+    assert {("identifiersType", "SKU"), ("sellerId", "SELLER1")} <= set(request.query)
+
+
+@pytest.mark.os_agnostic
+def test_a_search_by_another_identifier_sends_no_seller_id(sp: FakeServer, capsys: pytest.CaptureFixture[str]) -> None:
+    _run(sp, ["catalog-search", "-i", "4006381333931"], capsys)
+
+    assert "sellerId" not in dict(_calls(sp)[0].query)
+
+
+@pytest.mark.os_agnostic
+def test_a_sku_search_without_a_seller_id_is_refused_before_sending(sp: FakeServer, capsys: pytest.CaptureFixture[str]) -> None:
+    code, _, err = _run(sp, ["catalog-search", "-i", "SKU-1", "-t", "SKU"], capsys, seller_id="")
+
+    assert (code, err) == (EXIT_ERROR, "error: ConfigurationError: [amazon] seller_id must be set for catalog-search --type SKU\n")
+    assert _calls(sp) == []
+
+
+def _two_pages(request: Recorded) -> Reply:
+    second = dict(request.query).get("pageToken") == "PAGE-2"
+    asin = "B000TEST02" if second else "B000TEST01"
+    page: dict[str, Any] = {"items": [{"asin": asin}]}
+    if not second:
+        page["pagination"] = {"nextToken": "PAGE-2"}
+    return _json(page)
+
+
+@pytest.mark.os_agnostic
+def test_catalog_search_reads_every_page(answers: Answers, sp: FakeServer, capsys: pytest.CaptureFixture[str]) -> None:
+    answers["/catalog/2022-04-01/items"] = _two_pages
+
+    code, out, _ = _run(sp, ["catalog-search", "-i", "4006381333931", "--json"], capsys)
+
+    assert code == EXIT_YES
+    assert [match["asin"] for match in json.loads(out)["data"]] == ["B000TEST01", "B000TEST02"]
+    assert [dict(request.query).get("pageToken") for request in _calls(sp)] == [None, "PAGE-2"]
+
+
+@pytest.mark.os_agnostic
+def test_asin_for_sku_names_the_marketplace_it_asked_when_the_summary_names_none(answers: Answers, sp: FakeServer, capsys: pytest.CaptureFixture[str]) -> None:
+    answers["/listings/2021-08-01/items/SELLER1/SKU-1"] = _json({"sku": "SKU-1", "summaries": [{"asin": "B000TEST01"}]})
+
+    code, out, _ = _run(sp, ["asin-for-sku", "SKU-1", "--json"], capsys)
+
+    assert code == EXIT_YES
+    assert json.loads(out)["data"] == [{"marketplace_id": "A1PA6795UKMFR9", "asin": "B000TEST01", "item_name": None}]
+
+
+@pytest.mark.os_agnostic
+@pytest.mark.parametrize(
+    ("args", "message"),
+    [
+        (["call", "orders_v0", "getOrder", "-p", "order_id"], "Invalid value for --param: 'order_id' is not NAME=VALUE"),
+        (["catalog-search", "-i", "1", "--type", "ean"], "Invalid value for '--type' / '-t': 'ean' is not one of"),
+        (["catalog-search"], "Missing option '--identifier' / '-i'"),
+    ],
+    ids=["bad-param", "bad-choice", "missing-option"],
+)
+def test_a_usage_error_under_json_is_an_envelope_on_stdout(sp: FakeServer, capsys: pytest.CaptureFixture[str], args: list[str], message: str) -> None:
+    code, out, err = _run(sp, [*args, "--json"], capsys)
+
+    lines = out.splitlines()
+    assert len(lines) == 1, "stdout must hold exactly one JSON envelope"
+    envelope = json.loads(lines[0])
+    assert code == EXIT_ERROR
+    assert (envelope["ok"], envelope["command"], envelope["data"], envelope["skipped"]) == (False, args[0], None, [])
+    assert envelope["error"]["type"] in {"BadParameter", "MissingParameter"}
+    assert envelope["error"]["message"].startswith(message)
+    assert err == ""
+    assert _calls(sp) == []
+
+
+@pytest.mark.os_agnostic
+def test_a_usage_error_without_json_stays_click_s_usage_text(sp: FakeServer, capsys: pytest.CaptureFixture[str]) -> None:
+    code, out, err = _run(sp, ["catalog-search", "-i", "1", "--type", "ean"], capsys)
+
+    assert (code, out) == (EXIT_ERROR, "")
+    assert "Usage:" in err

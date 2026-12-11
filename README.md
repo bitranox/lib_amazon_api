@@ -120,8 +120,8 @@ client_id = "amzn1.application-oa2-client.example"
 client_secret = "example-client-secret"
 refresh_token = "Atzr|example-refresh-token"
 region = "EU"                        # NA, EU or FE
-marketplace_ids = ["DE", "FR"]       # store codes or marketplace ids
-seller_id = "A2EXAMPLESELLER"        # needed by asin-for-sku
+marketplace_ids = ["DE", "FR"]       # store codes or marketplace ids, all of the region above
+seller_id = "A2EXAMPLESELLER"        # needed by asin-for-sku and catalog-search --type SKU
 sandbox = false                      # true: calls go to the sandbox hosts; a Restricted Data Token still comes from production
 application = "my-tool/1.0"          # added to the user-agent
 
@@ -264,9 +264,10 @@ refusal by the storage service raises `DocumentError`.
 ## Command line
 
 The commands read the same configuration. Each takes `--json`, which prints one envelope
-`{"ok", "command", "data", "skipped"}` on stdout, with an `error` object when `ok` is false. Errors
-and warnings go to stderr. The exit code is 0 when the answer is yes, 1 when the call worked and the
-answer is no, and 2 on an error.
+`{"ok", "command", "data", "skipped"}` on stdout, with an `error` object when `ok` is false, a usage
+error included; `skipped` is always empty, as these commands skip no check. Errors and warnings go
+to stderr; text from Amazon's answers is printed with its control characters replaced. The exit code
+is 0 when the answer is yes, 1 when the call worked and the answer is no, and 2 on an error.
 
 ```bash
 lib-amazon-api health                                    # marketplaces and participation
@@ -278,7 +279,9 @@ lib-amazon-api catalog-search --identifier 4006381333931 --type EAN -m DE
 
 `call` takes the API as its package name and the operation as Amazon's id (`getOrder`) or the method
 name (`get_order`); a `--param` value is read as JSON when it parses as the parameter's type, else as
-text, else as a comma-separated list. `lib-amazon-api <command> --help` lists every option.
+text, else as a comma-separated list. `asin-for-sku` lists only the marketplaces that have the
+listing; `catalog-search` reads every page of each marketplace's answer. A `-m` store must belong to
+the configured region. `lib-amazon-api <command> --help` lists every option.
 
 ## Architecture
 

@@ -250,6 +250,7 @@ def _raises_doc(operation: OperationDecl) -> str:
         ('a path value that is empty, "." or ".."', any(not param.greedy for param in paths)),
         ('a path-valued parameter with an empty, "." or ".." segment', any(param.greedy for param in paths)),
         ("a datetime without a timezone", any(_holds_datetime(param.type) for param in operation.params)),
+        ("a comma-separated list value that holds a comma", any(param.collection == "csv" for param in operation.params)),
     )
     cases = [text for text, applies in checks if applies]
     if cases:

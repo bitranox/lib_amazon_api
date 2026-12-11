@@ -175,6 +175,8 @@ class DefinitionsProductTypesClient:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a comma-separated list value that holds a
+                comma.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
@@ -230,7 +232,8 @@ class DefinitionsProductTypesClient:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or ".."; a
+                comma-separated list value that holds a comma.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_definitions_product_type", params, allowed=_GET_DEFINITIONS_PRODUCT_TYPE_NAMES, required=_GET_DEFINITIONS_PRODUCT_TYPE_REQUIRED)

@@ -4,7 +4,8 @@ The SP-API commands (``health``, ``call``, ``asin-for-sku``, ``catalog-search``)
 ``[amazon]`` settings, build a transport and hand the work to :mod:`lib_amazon_api.commands`;
 this module only parses and renders. Each takes ``--json``, which prints one envelope
 ``{"ok", "command", "data", "skipped"}`` (plus ``"error"`` when ``ok`` is false) on stdout,
-also on failure. Warnings and human-readable errors go to stderr.
+also on failure, a usage error included. ``skipped`` is always empty: these commands skip no
+check. Warnings and human-readable errors go to stderr.
 
 Exit codes of the SP-API commands: 0 the answer is yes (the call worked, something was found),
 1 the call worked and the answer is no (no marketplace, no listing, no catalog item), 2 an
@@ -37,7 +38,7 @@ import copy
 import json
 import warnings
 from dataclasses import asdict, dataclass, field
-from typing import TYPE_CHECKING, TypeVar
+from typing import TYPE_CHECKING, NoReturn, TypeVar
 
 import lib_cli_exit_tools
 import rich_click as click
@@ -45,11 +46,21 @@ import rich_click as click
 from . import __init__conf__
 from .apis.catalog_items_2022_04_01.models import SearchCatalogItemsIdentifiersType
 from .behaviors import emit_greeting, raise_intentional_failure
-from .commands import CatalogMatch, CommandError, ListingAsin, asins_for_sku, call_operation, catalog_search, health
+from .commands import (
+    CatalogMatch,
+    CommandError,
+    CommandParam,
+    ListingAsin,
+    asins_for_sku,
+    call_operation,
+    catalog_search,
+    health,
+    marketplace_ids,
+    seller_id,
+)
 from .composition import create_transport
 from .config import ConfigurationError, load_settings
-from .domain.errors import AmazonApiError
-from .domain.marketplaces import resolve_marketplace
+from .domain.errors import AmazonApiError, ApiError, AuthenticationError, DocumentError
 from .typed_click import argument, option, version_option
 
 if TYPE_CHECKING:
@@ -191,15 +202,104 @@ def cli_fail() -> None:
     raise_intentional_failure()
 
 
+def _shown(text: str) -> str:
+    """Return ``text`` with every non-printable character replaced by ``?``.
+
+    Item names, store names and Amazon's error messages come from the answer; a terminal would
+    act on an escape sequence among them (set its title, clear the screen).
+
+    Examples:
+        >>> _shown("Widget\x1b]0;title\x07 \x9b2J")
+        'Widget?]0;title? ?2J'
+    """
+    return "".join(char if char.isprintable() else "?" for char in text)
+
+
+def _shown_json(data: object) -> str:
+    """Return ``data`` as indented JSON in which every non-printable character is a ``\\uXXXX`` escape.
+
+    Outside its strings the text holds only spaces and newlines, so the result is still the same JSON.
+
+    Examples:
+        >>> print(_shown_json({"name": "a\x9bb"}))
+        {
+          "name": "a\\u009bb"
+        }
+    """
+    text = json.dumps(data, indent=2, ensure_ascii=False)
+    return "".join(char if char.isprintable() or char in " \n" else f"\\u{ord(char):04x}" for char in text)
+
+
+@dataclass(frozen=True, slots=True)
+class _ErrorDetail:
+    """The ``error`` member of a failed envelope."""
+
+    type: str
+    message: str
+    status: int | None = None
+
+    @classmethod
+    def of(cls, error: BaseException, *, message: str | None = None) -> _ErrorDetail:
+        status = error.status if isinstance(error, (ApiError, AuthenticationError, DocumentError)) else None
+        return cls(type=type(error).__name__, message=str(error) if message is None else message, status=status)
+
+
+@dataclass(frozen=True, slots=True)
+class _Envelope:
+    """The one JSON object a ``--json`` command prints: ``ok``, ``command``, ``data``, ``skipped``, and ``error`` on failure."""
+
+    command: str
+    data: object
+    error: _ErrorDetail | None = None
+    skipped: tuple[str, ...] = ()
+
+    def dumped(self) -> str:
+        envelope: dict[str, object] = {"ok": self.error is None, "command": self.command, "data": self.data, "skipped": list(self.skipped)}
+        if self.error is not None:
+            detail: dict[str, object] = {"type": self.error.type, "message": self.error.message}
+            if self.error.status is not None:
+                detail["status"] = self.error.status
+            envelope["error"] = detail
+        return json.dumps(envelope, ensure_ascii=False)
+
+
 def _envelope(command: str, *, data: object, error: BaseException | None = None) -> str:
-    envelope: dict[str, object] = {"ok": error is None, "command": command, "data": data, "skipped": []}
-    if error is not None:
-        detail: dict[str, object] = {"type": type(error).__name__, "message": str(error)}
-        status = getattr(error, "status", None)
-        if isinstance(status, int):
-            detail["status"] = status
-        envelope["error"] = detail
-    return json.dumps(envelope, ensure_ascii=False)
+    return _Envelope(command=command, data=data, error=None if error is None else _ErrorDetail.of(error)).dumped()
+
+
+class _JsonCommand(click.RichCommand):
+    """A command whose usage errors, under ``--json``, are an envelope on stdout like every other failure."""
+
+    def parse_args(self, ctx: click.Context, args: list[str]) -> list[str]:
+        """Parse ``args``; a usage error under ``--json`` prints an envelope and exits with :data:`EXIT_ERROR`."""
+        # click's parser consumes the list it is handed; the lenient re-read needs the whole line.
+        line = list(args)
+        try:
+            return super().parse_args(ctx, args)
+        except click.UsageError as exc:
+            if not self._wants_json(line):
+                raise
+            _usage_envelope(ctx, exc)
+
+    def invoke(self, ctx: click.Context) -> object:
+        """Run the callback; a usage error it raises under ``--json`` prints an envelope."""
+        try:
+            return super().invoke(ctx)
+        except click.UsageError as exc:
+            if not ctx.params.get("as_json"):
+                raise
+            _usage_envelope(ctx, exc)
+
+    def _wants_json(self, args: list[str]) -> bool:
+        # The line was refused, so its options are read again leniently: a "--json" that is the
+        # value of another option is not the flag.
+        probe = self.make_context(self.name, list(args), resilient_parsing=True)
+        return bool(probe.params.get("as_json"))
+
+
+def _usage_envelope(ctx: click.Context, error: click.UsageError) -> NoReturn:
+    click.echo(_Envelope(command=ctx.info_name or "", data=None, error=_ErrorDetail.of(error, message=error.format_message())).dumped())
+    ctx.exit(EXIT_ERROR)
 
 
 def _guarded(ctx: click.Context, *, as_json: bool, work: Callable[[AmazonSettings, SpApiTransport], _T]) -> _T:
@@ -220,25 +320,11 @@ def _guarded(ctx: click.Context, *, as_json: bool, work: Callable[[AmazonSetting
             if as_json:
                 click.echo(_envelope(ctx.info_name or "", data=None, error=exc))
             else:
-                click.echo(f"error: {type(exc).__name__}: {exc}", err=True)
+                click.echo(f"error: {type(exc).__name__}: {_shown(str(exc))}", err=True)
             ctx.exit(EXIT_ERROR)
         finally:
             for warning in caught:
-                click.echo(f"warning: {warning.message}", err=True)
-
-
-def _resolved(code_or_id: str) -> str:
-    try:
-        return resolve_marketplace(code_or_id).marketplace_id
-    except ValueError as exc:
-        raise CommandError(str(exc)) from None
-
-
-def _marketplace_ids(settings: AmazonSettings, given: Sequence[str]) -> list[str]:
-    ids = [_resolved(item) for item in given] if given else [item.marketplace_id for item in settings.marketplaces()]
-    if not ids:
-        raise ConfigurationError("no marketplace: pass --marketplace or set [amazon] marketplace_ids")
-    return ids
+                click.echo(f"warning: {_shown(str(warning.message))}", err=True)
 
 
 @dataclass(frozen=True, slots=True)
@@ -258,17 +344,19 @@ def _finish(ctx: click.Context, outcome: _Outcome, *, as_json: bool) -> None:
     ctx.exit(EXIT_YES if outcome.answer_is_yes else EXIT_NO)
 
 
-_json_option = option("--json", "as_json", is_flag=True, default=False, help="Print one JSON envelope {ok, command, data, skipped} on stdout")
+_json_option = option(
+    "--json", "as_json", is_flag=True, default=False, help="Print one JSON envelope {ok, command, data, skipped} on stdout; skipped is always empty"
+)
 _marketplace_option = option(
     "--marketplace",
     "-m",
     "marketplaces",
     multiple=True,
-    help="A store by code (DE) or marketplace id; repeat for several. Default: [amazon] marketplace_ids",
+    help="A store by code (DE) or marketplace id of the configured region; repeat for several. Default: [amazon] marketplace_ids",
 )
 
 
-@cli.command("health", context_settings=CLICK_CONTEXT_SETTINGS)
+@cli.command("health", cls=_JsonCommand, context_settings=CLICK_CONTEXT_SETTINGS)
 @_json_option
 @click.pass_context
 def cli_health(ctx: click.Context, *, as_json: bool) -> None:
@@ -281,20 +369,20 @@ def cli_health(ctx: click.Context, *, as_json: bool) -> None:
     def human() -> None:
         for status in statuses:
             state = "participating" if status.participating else "not participating"
-            click.echo(f"{status.marketplace_id or '-'}  {status.country_code or '-'}  {status.name or '-'}  {state}")
+            click.echo(_shown(f"{status.marketplace_id or '-'}  {status.country_code or '-'}  {status.name or '-'}  {state}"))
 
     data = [asdict(status) for status in statuses]
     _finish(ctx, _Outcome(data=data, answer_is_yes=any(status.participating for status in statuses), human=human), as_json=as_json)
 
 
-def _split_param(text: str) -> tuple[str, str]:
+def _split_param(text: str) -> CommandParam:
     name, separator, value = text.partition("=")
     if not separator or not name.strip():
         raise click.BadParameter(f"{text!r} is not NAME=VALUE", param_hint="--param")
-    return name.strip(), value
+    return CommandParam(name=name.strip(), text=value)
 
 
-@cli.command("call", context_settings=CLICK_CONTEXT_SETTINGS)
+@cli.command("call", cls=_JsonCommand, context_settings=CLICK_CONTEXT_SETTINGS)
 @argument("api")
 @argument("operation")
 @option("--param", "-p", "params", multiple=True, help="A parameter as NAME=VALUE (order_id=123-...); repeat for several")
@@ -308,10 +396,10 @@ def cli_call(ctx: click.Context, *, api: str, operation: str, params: tuple[str,
     """
     pairs = [_split_param(text) for text in params]
     data = _guarded(ctx, as_json=as_json, work=lambda _, transport: call_operation(transport, api=api, operation=operation, params=pairs))
-    _finish(ctx, _Outcome(data=data, answer_is_yes=True, human=lambda: click.echo(json.dumps(data, indent=2, ensure_ascii=False))), as_json=as_json)
+    _finish(ctx, _Outcome(data=data, answer_is_yes=True, human=lambda: click.echo(_shown_json(data))), as_json=as_json)
 
 
-@cli.command("asin-for-sku", context_settings=CLICK_CONTEXT_SETTINGS)
+@cli.command("asin-for-sku", cls=_JsonCommand, context_settings=CLICK_CONTEXT_SETTINGS)
 @argument("sku")
 @_marketplace_option
 @_json_option
@@ -319,54 +407,58 @@ def cli_call(ctx: click.Context, *, api: str, operation: str, params: tuple[str,
 def cli_asin_for_sku(ctx: click.Context, *, sku: str, marketplaces: tuple[str, ...], as_json: bool) -> None:
     """Print the ASIN of one of your SKUs in each marketplace (Listings Items getListingsItem; needs [amazon] seller_id).
 
+    Lists only the marketplaces that have the listing; one that answers "not found" is left out.
     Exit 0 when an ASIN is found, 1 when the listing is unknown or has none yet, 2 on an error.
     """
 
     def work(settings: AmazonSettings, transport: SpApiTransport) -> tuple[ListingAsin, ...] | None:
-        if not settings.seller_id:
-            raise ConfigurationError("[amazon] seller_id must be set for asin-for-sku")
-        return asins_for_sku(transport, seller_id=settings.seller_id, sku=sku, marketplace_ids=_marketplace_ids(settings, marketplaces))
+        seller = seller_id(settings, needed_by="asin-for-sku")
+        return asins_for_sku(transport, seller_id=seller, sku=sku, marketplace_ids=marketplace_ids(settings, marketplaces))
 
     found = _guarded(ctx, as_json=as_json, work=work)
     listings = found or ()
 
     def human() -> None:
         if found is None:
-            click.echo(f"no listing with SKU {sku}")
+            click.echo(_shown(f"no listing with SKU {sku}"))
         for listing in listings:
-            click.echo(f"{listing.marketplace_id or '-'}  {listing.asin or '(no ASIN yet)'}  {listing.item_name or ''}".rstrip())
+            click.echo(_shown(f"{listing.marketplace_id or '-'}  {listing.asin or '(no ASIN yet)'}  {listing.item_name or ''}".rstrip()))
 
     data = None if found is None else [asdict(listing) for listing in listings]
     _finish(ctx, _Outcome(data=data, answer_is_yes=any(listing.asin for listing in listings), human=human), as_json=as_json)
 
 
-@cli.command("catalog-search", context_settings=CLICK_CONTEXT_SETTINGS)
+@cli.command("catalog-search", cls=_JsonCommand, context_settings=CLICK_CONTEXT_SETTINGS)
 @option("--identifier", "-i", required=True, help="The identifier's value, for example an EAN")
 @option("--type", "-t", "identifier_type", type=click.Choice(_IDENTIFIER_TYPES), default="EAN", show_default=True, help="Which kind of identifier")
 @_marketplace_option
 @_json_option
 @click.pass_context
 def cli_catalog_search(ctx: click.Context, *, identifier: str, identifier_type: str, marketplaces: tuple[str, ...], as_json: bool) -> None:
-    """Find catalog items by an identifier such as an EAN (Catalog Items searchCatalogItems), one call per marketplace.
+    """Find catalog items by an identifier such as an EAN (Catalog Items searchCatalogItems), one search per marketplace.
 
+    Every page of each answer is read. A SKU search sends [amazon] seller_id, which it needs.
     Exit 0 when an item is found, 1 when none is, 2 on an error.
     """
 
     def work(settings: AmazonSettings, transport: SpApiTransport) -> tuple[CatalogMatch, ...]:
+        wanted = SearchCatalogItemsIdentifiersType(identifier_type)
+        seller = seller_id(settings, needed_by="catalog-search --type SKU") if wanted is SearchCatalogItemsIdentifiersType.SKU else None
         return catalog_search(
             transport,
             identifier=identifier,
-            identifier_type=SearchCatalogItemsIdentifiersType(identifier_type),
-            marketplace_ids=_marketplace_ids(settings, marketplaces),
+            identifier_type=wanted,
+            marketplace_ids=marketplace_ids(settings, marketplaces),
+            seller_id=seller,
         )
 
     matches = _guarded(ctx, as_json=as_json, work=work)
 
     def human() -> None:
         if not matches:
-            click.echo(f"no catalog item with {identifier_type} {identifier}")
+            click.echo(_shown(f"no catalog item with {identifier_type} {identifier}"))
         for match in matches:
-            click.echo(f"{match.marketplace_id}  {match.asin or '-'}  {match.item_name or ''}".rstrip())
+            click.echo(_shown(f"{match.marketplace_id}  {match.asin or '-'}  {match.item_name or ''}".rstrip()))
 
     _finish(ctx, _Outcome(data=[asdict(match) for match in matches], answer_is_yes=bool(matches), human=human), as_json=as_json)
 

@@ -561,6 +561,8 @@ class OrdersV0Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a comma-separated list value that holds a
+                comma.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         _warnings.warn("getOrders is deprecated in the model", DeprecationWarning, stacklevel=2)
@@ -604,6 +606,8 @@ class OrdersV0Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a comma-separated list value that holds a
+                comma.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None

@@ -222,7 +222,8 @@ class TransfersClient:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone; a
+                comma-separated list value that holds a comma.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("list_payouts", params, allowed=_LIST_PAYOUTS_NAMES, required=_LIST_PAYOUTS_REQUIRED)
@@ -249,7 +250,8 @@ class TransfersClient:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
-            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone; a
+                comma-separated list value that holds a comma.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
@@ -325,6 +327,8 @@ class TransfersClient:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a comma-separated list value that holds a
+                comma.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_payment_methods", params, allowed=_GET_PAYMENT_METHODS_NAMES, required=_GET_PAYMENT_METHODS_REQUIRED)
@@ -366,6 +370,8 @@ class TransfersClient:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a comma-separated list value that holds a
+                comma.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("list_expected_payouts", params, allowed=_LIST_EXPECTED_PAYOUTS_NAMES, required=_LIST_EXPECTED_PAYOUTS_REQUIRED)
@@ -389,6 +395,8 @@ class TransfersClient:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a comma-separated list value that holds a
+                comma.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None

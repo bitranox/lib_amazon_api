@@ -37,7 +37,10 @@ __all__ = [
 
 
 class ParameterValueError(ValueError):
-    """A parameter value cannot be sent as given: a naive datetime, or a path value that would name another resource.
+    """A parameter value cannot be sent as given.
+
+    A naive datetime, a path value that would name another resource, or a comma-separated list
+    value that holds a comma.
 
     Raised before anything is sent; it is a ``ValueError``, not an :class:`AmazonApiError`.
 

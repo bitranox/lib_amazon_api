@@ -109,6 +109,20 @@ def test_a_string_in_place_of_a_list_is_refused() -> None:
 
 
 @pytest.mark.os_agnostic
+def test_a_csv_value_holding_a_comma_is_refused_and_an_empty_one_sent() -> None:
+    builder = RequestBuilder(SPEC)
+
+    with pytest.raises(ParameterValueError, match="'ids' values must not hold a comma, got '1,2'"):
+        builder.query_csv("ids", ["x", "1,2"])
+    builder.query_multi("ids", ["x", "1,2"])
+    builder.query_csv("empty", [""])
+    builder.path("thingId", "t")
+    builder.path("partId", "p")
+
+    assert builder.build().query == (("ids", "x"), ("ids", "1,2"), ("empty", ""))
+
+
+@pytest.mark.os_agnostic
 def test_an_unknown_path_parameter_is_refused() -> None:
     with pytest.raises(ValueError, match="no path parameter 'other'"):
         RequestBuilder(SPEC).path("other", "1")

@@ -192,6 +192,8 @@ class SalesClient:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a comma-separated list value that holds a
+                comma.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_order_metrics", params, allowed=_GET_ORDER_METRICS_NAMES, required=_GET_ORDER_METRICS_REQUIRED)

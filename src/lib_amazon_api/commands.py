@@ -16,7 +16,7 @@ import re
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from functools import lru_cache
-from typing import TYPE_CHECKING, Any, ForwardRef, NotRequired, TypeVar, cast, get_args, get_origin
+from typing import TYPE_CHECKING, Any, ForwardRef, NamedTuple, NotRequired, TypeVar, cast, get_args, get_origin
 
 from pydantic import TypeAdapter, ValidationError
 from pydantic_core import to_jsonable_python
@@ -28,17 +28,22 @@ from .apis.catalog_items_2022_04_01.models import Item, SearchCatalogItemsIdenti
 from .apis.listings_items_2021_08_01 import ListingsItems20210801Client
 from .apis.listings_items_2021_08_01.models import GetListingsItemIncludedData
 from .apis.sellers_v1 import SellersClient
+from .config import ConfigurationError
 from .domain.errors import ApiError, ParameterValueError
+from .domain.marketplaces import resolve_marketplace
 
 if TYPE_CHECKING:
     from collections.abc import Callable
     from types import ModuleType
 
+    from .apis.catalog_items_2022_04_01.client import SearchCatalogItemsPageParams
     from .application.ports import OperationTransport
+    from .config import AmazonSettings
 
 __all__ = [
     "CatalogMatch",
     "CommandError",
+    "CommandParam",
     "ListingAsin",
     "MarketplaceStatus",
     "api_names",
@@ -46,6 +51,8 @@ __all__ = [
     "call_operation",
     "catalog_search",
     "health",
+    "marketplace_ids",
+    "seller_id",
 ]
 
 _T = TypeVar("_T")
@@ -65,6 +72,64 @@ _ANNOTATION_NAMES: dict[str, object] = {
 
 class CommandError(ValueError):
     """The command's input cannot be used: an unknown API, operation or parameter, or a value of the wrong type."""
+
+
+class CommandParam(NamedTuple):
+    """One ``NAME=VALUE`` parameter of :func:`call_operation`, the value still text.
+
+    Attributes:
+        name: The Python parameter name (``order_id``).
+        text: The value as given.
+    """
+
+    name: str
+    text: str
+
+
+def marketplace_ids(settings: AmazonSettings, given: Sequence[str]) -> list[str]:
+    """Return the marketplace ids a command asks about: the ones ``given``, else the configured ones.
+
+    Args:
+        settings: The ``[amazon]`` settings.
+        given: Stores by code (``DE``) or marketplace id; empty for the configured ones.
+
+    Returns:
+        The marketplace ids, in the order given.
+
+    Raises:
+        CommandError: A given store is unknown, or belongs to another region than the configured
+            one (the region's host would be asked about a store it does not serve).
+        ConfigurationError: Neither a store is given nor one configured.
+    """
+    ids: list[str] = []
+    for item in given:
+        try:
+            marketplace = resolve_marketplace(item)
+        except ValueError as exc:
+            raise CommandError(str(exc)) from None
+        if settings.region is not None and marketplace.region is not settings.region:
+            raise CommandError(f"marketplace {item!r} is in region {marketplace.region.value}, not in the configured region {settings.region.value}")
+        ids.append(marketplace.marketplace_id)
+    if not given:
+        ids = [item.marketplace_id for item in settings.marketplaces()]
+    if not ids:
+        raise ConfigurationError("no marketplace: pass --marketplace or set [amazon] marketplace_ids")
+    return ids
+
+
+def seller_id(settings: AmazonSettings, *, needed_by: str) -> str:
+    """Return the configured selling partner id.
+
+    Args:
+        settings: The ``[amazon]`` settings.
+        needed_by: What needs it, for the refusal (``asin-for-sku``).
+
+    Raises:
+        ConfigurationError: ``[amazon] seller_id`` is not set.
+    """
+    if not settings.seller_id:
+        raise ConfigurationError(f"[amazon] seller_id must be set for {needed_by}")
+    return settings.seller_id
 
 
 def _sent(call: Callable[[], _T]) -> _T:
@@ -165,8 +230,8 @@ def asins_for_sku(transport: OperationTransport, *, seller_id: str, sku: str, ma
         marketplace_ids: The marketplaces to ask about, each once.
 
     Returns:
-        One entry per marketplace summary, or None when Amazon knows no such listing in any of
-        the marketplaces (404 for every one).
+        One entry per summary, each under the marketplace it was asked for; a marketplace that
+        answers 404 (no such listing there) has none. None when every marketplace answers 404.
 
     Raises:
         CommandError: The SKU or the seller id cannot be sent as a path segment.
@@ -187,7 +252,7 @@ def asins_for_sku(transport: OperationTransport, *, seller_id: str, sku: str, ma
                 continue
             raise
         listed = True
-        found.extend(ListingAsin(marketplace_id=summary.marketplace_id, asin=summary.asin, item_name=summary.item_name) for summary in item.summaries or [])
+        found.extend(ListingAsin(marketplace_id=marketplace_id, asin=summary.asin, item_name=summary.item_name) for summary in item.summaries or [])
     return tuple(found) if listed else None
 
 
@@ -198,35 +263,57 @@ def _item_name(item: Item, marketplace_id: str) -> str | None:
 
 
 def catalog_search(
-    transport: OperationTransport, *, identifier: str, identifier_type: SearchCatalogItemsIdentifiersType, marketplace_ids: Sequence[str]
+    transport: OperationTransport,
+    *,
+    identifier: str,
+    identifier_type: SearchCatalogItemsIdentifiersType,
+    marketplace_ids: Sequence[str],
+    seller_id: str | None = None,
 ) -> tuple[CatalogMatch, ...]:
     """Ask Catalog Items ``searchCatalogItems`` for the items carrying one identifier (an EAN, a UPC ...).
 
     The operation takes one marketplace per call (``marketplaceIds`` has ``maxItems: 1`` in
-    Amazon's model), so each marketplace is searched on its own and the matches are merged.
+    Amazon's model), so each marketplace is searched on its own, page after page, and the matches
+    are merged.
 
     Args:
         transport: The transport.
         identifier: The identifier's value.
         identifier_type: Which kind of identifier it is.
         marketplace_ids: The marketplaces to search, each once.
+        seller_id: The selling partner id; Amazon requires it for a ``SKU`` search, which is
+            refused here without it.
 
     Returns:
-        Every item in the first page of each marketplace's answer, in the order of ``marketplace_ids``.
+        Every item of every page of each marketplace's answer, in the order of ``marketplace_ids``.
 
     Raises:
+        CommandError: The identifier is empty or holds a comma, which the comma-separated query
+            parameter would read as several identifiers, or a ``SKU`` search has no seller id.
         lib_amazon_api.domain.errors.AmazonApiError: A call failed.
     """
+    if not identifier.strip():
+        raise CommandError("the identifier must not be empty")
+    if identifier_type is SearchCatalogItemsIdentifiersType.SKU and not seller_id:
+        raise CommandError("a SKU search needs the seller id: set [amazon] seller_id")
     client = CatalogItems20220401Client(transport)
+
+    def search(marketplace_id: str) -> list[CatalogMatch]:
+        params: SearchCatalogItemsPageParams = {
+            "identifiers": [identifier],
+            "identifiers_type": identifier_type,
+            "marketplace_ids": [marketplace_id],
+            "included_data": [SearchCatalogItemsIncludedData.SUMMARIES],
+        }
+        if seller_id:
+            params["seller_id"] = seller_id
+        pages = client.iter_search_catalog_items_pages(**params)
+        items = [item for page in pages for item in page.items or []]
+        return [CatalogMatch(marketplace_id=marketplace_id, asin=item.asin, item_name=_item_name(item, marketplace_id)) for item in items]
+
     matches: list[CatalogMatch] = []
     for marketplace_id in dict.fromkeys(marketplace_ids):
-        results = client.search_catalog_items(
-            identifiers=[identifier],
-            identifiers_type=identifier_type,
-            marketplace_ids=[marketplace_id],
-            included_data=[SearchCatalogItemsIncludedData.SUMMARIES],
-        )
-        matches.extend(CatalogMatch(marketplace_id=marketplace_id, asin=item.asin, item_name=_item_name(item, marketplace_id)) for item in results.items or [])
+        matches.extend(_sent(lambda marketplace_id=marketplace_id: search(marketplace_id)))
     return tuple(matches)
 
 
@@ -241,14 +328,25 @@ def api_names() -> tuple[str, ...]:
     return tuple(sorted(module.name for module in pkgutil.iter_modules(apis.__path__) if not module.name.startswith("_")))
 
 
-def _client_of(api: str, transport: OperationTransport) -> tuple[ModuleType, ModuleType, object]:
+@dataclass(frozen=True, slots=True)
+class _ResolvedApi:
+    """One generated API package, found by name: its client and models modules and a client over the transport."""
+
+    client_module: ModuleType
+    models_module: ModuleType
+    client: object
+
+
+def _client_of(api: str, transport: OperationTransport) -> _ResolvedApi:
     if not _API_NAME.fullmatch(api) or api not in api_names():
         raise CommandError(f"unknown api {api!r}; the APIs are the package names under lib_amazon_api.apis, for example orders_v0")
     package = importlib.import_module(f"{apis.__name__}.{api}")
     client_class = next(getattr(package, name) for name in cast("list[str]", package.__all__) if name.endswith("Client"))
-    module = importlib.import_module(f"{apis.__name__}.{api}.client")
-    models = importlib.import_module(f"{apis.__name__}.{api}.models")
-    return module, models, cast("Callable[[OperationTransport], object]", client_class)(transport)
+    return _ResolvedApi(
+        client_module=importlib.import_module(f"{apis.__name__}.{api}.client"),
+        models_module=importlib.import_module(f"{apis.__name__}.{api}.models"),
+        client=cast("Callable[[OperationTransport], object]", client_class)(transport),
+    )
 
 
 def _squashed(name: str) -> str:
@@ -315,14 +413,14 @@ def _converted(name: str, text: str, wanted: Any) -> object:
     raise CommandError(f"parameter {name!r}: {text!r} is not a valid {getattr(wanted, '__name__', wanted)!s}")
 
 
-def call_operation(transport: OperationTransport, *, api: str, operation: str, params: Sequence[tuple[str, str]]) -> object:
+def call_operation(transport: OperationTransport, *, api: str, operation: str, params: Sequence[CommandParam]) -> object:
     """Call any generated operation by name, with its parameters given as text.
 
     Args:
         transport: The transport.
         api: The generated package, for example ``orders_v0``.
         operation: The operation, as Amazon's id (``getOrder``) or as the method (``get_order``).
-        params: ``(name, value)`` pairs; the name is the Python parameter name (``order_id``), the
+        params: The parameters; each name is the Python parameter name (``order_id``), each
             value text that is read as JSON when it parses as the parameter's type, else as plain
             text, else as a comma-separated list.
 
@@ -334,10 +432,10 @@ def call_operation(transport: OperationTransport, *, api: str, operation: str, p
             that cannot be sent (a date and time without a timezone, a path naming another resource).
         lib_amazon_api.domain.errors.AmazonApiError: The call failed.
     """
-    module, models, client = _client_of(api, transport)
-    method_name = _method_name(client, operation)
-    method = getattr(client, method_name)
-    types = _parameter_types(module, models, method)
+    resolved = _client_of(api, transport)
+    method_name = _method_name(resolved.client, operation)
+    method = getattr(resolved.client, method_name)
+    types = _parameter_types(resolved.client_module, resolved.models_module, method)
     arguments: dict[str, object] = {}
     for name, text in params:
         if name not in types:

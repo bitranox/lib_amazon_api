@@ -268,6 +268,8 @@ class ProductPricingV0Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a comma-separated list value that holds a
+                comma.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_pricing", params, allowed=_GET_PRICING_NAMES, required=_GET_PRICING_REQUIRED)
@@ -317,6 +319,8 @@ class ProductPricingV0Client:
 
         Raises:
             TypeError: An unknown or a missing required keyword argument.
+            lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a comma-separated list value that holds a
+                comma.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params("get_competitive_pricing", params, allowed=_GET_COMPETITIVE_PRICING_NAMES, required=_GET_COMPETITIVE_PRICING_REQUIRED)

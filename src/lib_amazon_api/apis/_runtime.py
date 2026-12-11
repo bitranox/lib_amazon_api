@@ -300,9 +300,20 @@ class RequestBuilder:
         Args:
             name: The wire name.
             values: The values, or None.
+
+        Raises:
+            ParameterValueError: A value holds a comma: the joined text would then name other
+                values than the ones given (``["1,2"]`` would be read as ``1`` and ``2``).
         """
-        if values is not None:
-            self._query.append((name, ",".join(_encode_sequence(name, values))))
+        if values is None:
+            return
+        texts = _encode_sequence(name, values)
+        # An empty value is sent: it changes no other value, Amazon refuses it, and the sandbox's
+        # own error examples rely on it (searchCatalogItems sends marketplaceIds="").
+        for text in texts:
+            if "," in text:
+                raise ParameterValueError(f"{self._spec.operation_id}: {name!r} values must not hold a comma, got {text!r}")
+        self._query.append((name, ",".join(texts)))
 
     def query_multi(self, name: str, values: Sequence[Scalar] | None) -> None:
         """Add an array parameter as one repeated parameter per value (``collectionFormat: multi``).

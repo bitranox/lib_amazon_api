@@ -122,6 +122,15 @@ def test_a_refusal_never_repeats_a_secret_value() -> None:
 
 
 @pytest.mark.os_agnostic
+def test_a_store_of_another_region_is_refused_by_its_position() -> None:
+    with pytest.raises(ConfigurationError, match=r"amazon\.marketplace_ids: Value error, entry 2 is a store of another region than EU"):
+        settings_from_section({"region": "EU", "marketplace_ids": ["DE", "US"]})
+
+    assert settings_from_section({"region": "NA", "marketplace_ids": ["US", "CA"]}).marketplace_ids == ("US", "CA")
+    assert settings_from_section({"marketplace_ids": ["DE", "US"]}).marketplace_ids == ("DE", "US")
+
+
+@pytest.mark.os_agnostic
 def test_an_unknown_marketplace_is_refused_by_its_position_without_its_value() -> None:
     with pytest.raises(ConfigurationError) as caught:
         settings_from_section({"marketplace_ids": ["DE", "VALUE-PASTED-INTO-THE-WRONG-KEY"]})
