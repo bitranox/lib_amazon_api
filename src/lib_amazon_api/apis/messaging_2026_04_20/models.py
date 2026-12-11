@@ -124,6 +124,8 @@ class AutomationDetails(_ResponseModel):
     auto_response_text: str | None = _Field(default=None, validation_alias="autoResponseText", serialization_alias="autoResponseText")
     """The auto-response message text sent to the buyer. Required for `AUTO_RESPONSE` automation configurations.
 
+    Limits in the model: at most 4000 characters.
+
     Required in the model; None when an answer leaves it out.
     """
 
@@ -150,6 +152,8 @@ class TriggerConditions(_ResponseModel):
     """The ASINs this automation configuration applies to. The configuration only triggers for buyer inquiries about these ASINs. ASINs are validated for
     format only (10 alphanumeric characters); they are not checked against the catalog. Non-existent ASINs won't match a buyer inquiry.
 
+    Limits in the model: at least 1 item; at most 100 items; each item matching the pattern ``^[a-zA-Z0-9]{10}$``.
+
     Required in the model; None when an answer leaves it out.
     """
 
@@ -157,6 +161,8 @@ class TriggerConditions(_ResponseModel):
         default=None, validation_alias="buyerContactTopics", serialization_alias="buyerContactTopics"
     )
     """The buyer contact topics that trigger this automation configuration.
+
+    Limits in the model: at least 1 item.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -243,6 +249,8 @@ class AutomationConfiguration(_ResponseModel):
     automation_display_name: str | None = _Field(default=None, validation_alias="automationDisplayName", serialization_alias="automationDisplayName")
     """The seller-provided display name for the automation configuration.
 
+    Limits in the model: at least 1 character; at most 500 characters; matching the pattern ``^[\\p{L}\\p{N}\\s_-]+$``.
+
     Required in the model; None when an answer leaves it out.
     """
 
@@ -314,7 +322,10 @@ class CreateAutomationConfigRequest(_RequestModel):
     """
 
     automation_display_name: str = _Field(validation_alias="automationDisplayName", serialization_alias="automationDisplayName")
-    """A display name for the automation configuration. The name must be unique (case-insensitive) among the seller's automation configurations."""
+    """A display name for the automation configuration. The name must be unique (case-insensitive) among the seller's automation configurations.
+
+    Limits in the model: at least 1 character; at most 500 characters; matching the pattern ``^[\\p{L}\\p{N}\\s_-]+$``.
+    """
 
     automation_type: AutomationType = _Field(validation_alias="automationType", serialization_alias="automationType")
     """The primary category of the automation configuration. Determines the kind of automated action performed when trigger conditions are met."""
@@ -325,14 +336,20 @@ class CreateAutomationConfigRequest(_RequestModel):
     """
 
     marketplace_automations: list[MarketplaceAutomation] = _Field(validation_alias="marketplaceAutomations", serialization_alias="marketplaceAutomations")
-    """A list of store-specific automation entries. Each entry specifies the store, the response content, and the trigger conditions for that store."""
+    """A list of store-specific automation entries. Each entry specifies the store, the response content, and the trigger conditions for that store.
+
+    Limits in the model: at least 1 item.
+    """
 
 
 class UpdateAutomationConfigRequest(_RequestModel):
     """The request body for updating an existing automation configuration."""
 
     automation_display_name: str = _Field(validation_alias="automationDisplayName", serialization_alias="automationDisplayName")
-    """An updated display name for the automation configuration. To keep the current name, provide the existing value."""
+    """An updated display name for the automation configuration. To keep the current name, provide the existing value.
+
+    Limits in the model: at least 1 character; at most 500 characters; matching the pattern ``^[\\p{L}\\p{N}\\s_-]+$``.
+    """
 
     automation_status: AutomationStatus = _Field(validation_alias="automationStatus", serialization_alias="automationStatus")
     """The current status of the automation configuration. A configuration is `ACTIVE` as soon as it is created. The auto-response text is validated when
@@ -343,6 +360,8 @@ class UpdateAutomationConfigRequest(_RequestModel):
     marketplace_automations: list[MarketplaceAutomation] = _Field(validation_alias="marketplaceAutomations", serialization_alias="marketplaceAutomations")
     """The complete list of store-specific automation entries for the configuration. This list replaces all existing entries; any store you omit is removed
     from the configuration.
+
+    Limits in the model: at least 1 item.
     """
 
 

@@ -496,6 +496,8 @@ class CurrencyAmount(_ResponseModel):
     currency_code: str | None = _Field(default=None, validation_alias="CurrencyCode", serialization_alias="CurrencyCode")
     """Three-digit currency code in ISO 4217 format.
 
+    Limits in the model: at most 3 characters.
+
     Required in the model; None when an answer leaves it out.
     """
 
@@ -833,12 +835,18 @@ class DangerousGoodsDetails(_ResponseModel):
     united_nations_regulatory_id: str | None = _Field(
         default=None, validation_alias="UnitedNationsRegulatoryId", serialization_alias="UnitedNationsRegulatoryId"
     )
-    """The specific UNID of the item being shipped."""
+    """The specific UNID of the item being shipped.
+
+    Limits in the model: matching the pattern ``^(UN|ID|NA)[0-9]{4}$``.
+    """
 
     transportation_regulatory_class: str | None = _Field(
         default=None, validation_alias="TransportationRegulatoryClass", serialization_alias="TransportationRegulatoryClass"
     )
-    """The specific regulatory class of the shipped item."""
+    """The specific regulatory class of the shipped item.
+
+    Limits in the model: matching the pattern ``^[1-9](\\.[1-9])?$``.
+    """
 
     packing_group: _OpenEnum[DangerousGoodsDetailsPackingGroup] | None = _Field(
         default=None, validation_alias="PackingGroup", serialization_alias="PackingGroup"

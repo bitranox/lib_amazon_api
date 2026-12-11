@@ -174,7 +174,10 @@ class GetOrderPreviewParams(TypedDict):
     """The request body schema for the `getOrderPreview` operation."""
 
     x_amzn_fulfillment_service_id: NotRequired[str]
-    """The identifier of the fulfillment service used for this operation."""
+    """The identifier of the fulfillment service used for this operation.
+
+    Limits in the model: at most 40 characters.
+    """
 
 
 class GetOffersParams(TypedDict):
@@ -184,37 +187,55 @@ class GetOffersParams(TypedDict):
     """The request body schema for the `getOffers` operation."""
 
     x_amzn_fulfillment_service_id: NotRequired[str]
-    """The identifier of the fulfillment service used for this operation."""
+    """The identifier of the fulfillment service used for this operation.
+
+    Limits in the model: at most 40 characters.
+    """
 
 
 class CancelOrderParams(TypedDict):
     """Keyword arguments of cancel_order() (cancelOrder)."""
 
     order_id: str
-    """The ID of the order that you want to cancel."""
+    """The ID of the order that you want to cancel.
+
+    Limits in the model: at most 40 characters.
+    """
 
     x_amzn_fulfillment_service_id: NotRequired[str]
-    """The identifier of the fulfillment service used for this operation."""
+    """The identifier of the fulfillment service used for this operation.
+
+    Limits in the model: at most 40 characters.
+    """
 
 
 class UpdateOrderStatusParams(TypedDict):
     """Keyword arguments of update_order_status() (updateOrderStatus)."""
 
     order_id: str
-    """The ID of the order that you want to update."""
+    """The ID of the order that you want to update.
+
+    Limits in the model: at most 40 characters.
+    """
 
     body: UpdateOrderStatusRequest
     """The new status of the fulfillment order."""
 
     x_amzn_fulfillment_service_id: NotRequired[str]
-    """The identifier of the fulfillment service used for this operation."""
+    """The identifier of the fulfillment service used for this operation.
+
+    Limits in the model: at most 40 characters.
+    """
 
 
 class UpdatePackageParams(TypedDict):
     """Keyword arguments of update_package() (updatePackage)."""
 
     order_id: str
-    """The ID of the order that contains the package that you want to update."""
+    """The ID of the order that contains the package that you want to update.
+
+    Limits in the model: at most 40 characters.
+    """
 
     package_id: str
     """The ID of the package that you want to update."""
@@ -223,17 +244,26 @@ class UpdatePackageParams(TypedDict):
     """The new package information."""
 
     x_amzn_fulfillment_service_id: NotRequired[str]
-    """The identifier of the fulfillment service used for this operation."""
+    """The identifier of the fulfillment service used for this operation.
+
+    Limits in the model: at most 40 characters.
+    """
 
 
 class GetOrderParams(TypedDict):
     """Keyword arguments of get_order() (getOrder)."""
 
     order_id: str
-    """The ID of the order you want to retrieve."""
+    """The ID of the order you want to retrieve.
+
+    Limits in the model: at most 40 characters.
+    """
 
     x_amzn_fulfillment_service_id: NotRequired[str]
-    """The identifier of the fulfillment service used for this operation."""
+    """The identifier of the fulfillment service used for this operation.
+
+    Limits in the model: at most 40 characters.
+    """
 
     shipments: NotRequired[GetOrderShipments]
     """Whether to include shipment data in the response. Included by default."""
@@ -243,20 +273,29 @@ class UpdateOrderParams(TypedDict):
     """Keyword arguments of update_order() (updateOrder)."""
 
     order_id: str
-    """The ID of the order that you want to update and/or request shipment of."""
+    """The ID of the order that you want to update and/or request shipment of.
+
+    Limits in the model: at most 40 characters.
+    """
 
     body: UpdateOrderRequest
     """The request body schema for the `updateOrder` operation."""
 
     x_amzn_fulfillment_service_id: NotRequired[str]
-    """The identifier of the fulfillment service used for this operation."""
+    """The identifier of the fulfillment service used for this operation.
+
+    Limits in the model: at most 40 characters.
+    """
 
 
 class ListOrdersPageParams(TypedDict):
     """Keyword arguments of list_orders() (listOrders)."""
 
     x_amzn_fulfillment_service_id: NotRequired[str]
-    """The identifier of the fulfillment service used for this operation."""
+    """The identifier of the fulfillment service used for this operation.
+
+    Limits in the model: at most 40 characters.
+    """
 
     updated_after: NotRequired[_dt.datetime]
     """The response includes orders updated after this time. Must be in [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) format."""
@@ -282,7 +321,10 @@ class CreateOrderParams(TypedDict):
     """The request body schema for the `createOrder` operation."""
 
     x_amzn_fulfillment_service_id: NotRequired[str]
-    """The identifier of the fulfillment service used for this operation."""
+    """The identifier of the fulfillment service used for this operation.
+
+    Limits in the model: at most 40 characters.
+    """
 
 
 class FulfillmentOutbound20260704Client:
@@ -320,7 +362,8 @@ class FulfillmentOutbound20260704Client:
             **params: The operation's parameters, by keyword:
 
                 * ``body`` (required): The request body schema for the `getOrderPreview` operation.
-                * ``x_amzn_fulfillment_service_id``: The identifier of the fulfillment service used for this operation.
+                * ``x_amzn_fulfillment_service_id``: The identifier of the fulfillment service used for this operation. Limits in the model: at most 40
+                  characters.
 
         Returns:
             The decoded 2xx answer.
@@ -357,7 +400,8 @@ class FulfillmentOutbound20260704Client:
             **params: The operation's parameters, by keyword:
 
                 * ``body`` (required): The request body schema for the `getOffers` operation.
-                * ``x_amzn_fulfillment_service_id``: The identifier of the fulfillment service used for this operation.
+                * ``x_amzn_fulfillment_service_id``: The identifier of the fulfillment service used for this operation. Limits in the model: at most 40
+                  characters.
 
         Returns:
             The decoded 2xx answer.
@@ -393,8 +437,9 @@ class FulfillmentOutbound20260704Client:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``order_id`` (required): The ID of the order that you want to cancel.
-                * ``x_amzn_fulfillment_service_id``: The identifier of the fulfillment service used for this operation.
+                * ``order_id`` (required): The ID of the order that you want to cancel. Limits in the model: at most 40 characters.
+                * ``x_amzn_fulfillment_service_id``: The identifier of the fulfillment service used for this operation. Limits in the model: at most 40
+                  characters.
 
         Returns:
             The decoded 2xx answer.
@@ -425,9 +470,10 @@ class FulfillmentOutbound20260704Client:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``order_id`` (required): The ID of the order that you want to update.
+                * ``order_id`` (required): The ID of the order that you want to update. Limits in the model: at most 40 characters.
                 * ``body`` (required): The new status of the fulfillment order.
-                * ``x_amzn_fulfillment_service_id``: The identifier of the fulfillment service used for this operation.
+                * ``x_amzn_fulfillment_service_id``: The identifier of the fulfillment service used for this operation. Limits in the model: at most 40
+                  characters.
 
         Returns:
             None: the 2xx answer has no body schema.
@@ -459,10 +505,12 @@ class FulfillmentOutbound20260704Client:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``order_id`` (required): The ID of the order that contains the package that you want to update.
+                * ``order_id`` (required): The ID of the order that contains the package that you want to update. Limits in the model: at most 40
+                  characters.
                 * ``package_id`` (required): The ID of the package that you want to update.
                 * ``body`` (required): The new package information.
-                * ``x_amzn_fulfillment_service_id``: The identifier of the fulfillment service used for this operation.
+                * ``x_amzn_fulfillment_service_id``: The identifier of the fulfillment service used for this operation. Limits in the model: at most 40
+                  characters.
 
         Returns:
             None: the 2xx answer has no body schema.
@@ -500,8 +548,9 @@ class FulfillmentOutbound20260704Client:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``order_id`` (required): The ID of the order you want to retrieve.
-                * ``x_amzn_fulfillment_service_id``: The identifier of the fulfillment service used for this operation.
+                * ``order_id`` (required): The ID of the order you want to retrieve. Limits in the model: at most 40 characters.
+                * ``x_amzn_fulfillment_service_id``: The identifier of the fulfillment service used for this operation. Limits in the model: at most 40
+                  characters.
                 * ``shipments``: Whether to include shipment data in the response. Included by default.
 
         Returns:
@@ -539,9 +588,11 @@ class FulfillmentOutbound20260704Client:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``order_id`` (required): The ID of the order that you want to update and/or request shipment of.
+                * ``order_id`` (required): The ID of the order that you want to update and/or request shipment of. Limits in the model: at most 40
+                  characters.
                 * ``body`` (required): The request body schema for the `updateOrder` operation.
-                * ``x_amzn_fulfillment_service_id``: The identifier of the fulfillment service used for this operation.
+                * ``x_amzn_fulfillment_service_id``: The identifier of the fulfillment service used for this operation. Limits in the model: at most 40
+                  characters.
 
         Returns:
             The decoded 2xx answer.
@@ -579,7 +630,8 @@ class FulfillmentOutbound20260704Client:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``x_amzn_fulfillment_service_id``: The identifier of the fulfillment service used for this operation.
+                * ``x_amzn_fulfillment_service_id``: The identifier of the fulfillment service used for this operation. Limits in the model: at most 40
+                  characters.
                 * ``updated_after``: The response includes orders updated after this time. Must be in [ISO
                   8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) format.
                 * ``page_token``: A token that you use to retrieve the next page of results. The response includes `pageToken` when the number of
@@ -649,7 +701,8 @@ class FulfillmentOutbound20260704Client:
             **params: The operation's parameters, by keyword:
 
                 * ``body`` (required): The request body schema for the `createOrder` operation.
-                * ``x_amzn_fulfillment_service_id``: The identifier of the fulfillment service used for this operation.
+                * ``x_amzn_fulfillment_service_id``: The identifier of the fulfillment service used for this operation. Limits in the model: at most 40
+                  characters.
 
         Returns:
             The decoded 2xx answer; its type follows the HTTP status (200: CreateOrderResponse, 202: CreateOrderAcceptedResponse).

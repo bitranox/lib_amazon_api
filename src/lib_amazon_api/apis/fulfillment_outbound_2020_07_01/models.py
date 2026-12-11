@@ -633,22 +633,33 @@ class CreateFulfillmentOrderItem(_RequestModel):
     """Item information for creating a fulfillment order."""
 
     seller_sku: str = _Field(validation_alias="sellerSku", serialization_alias="sellerSku")
-    """The seller SKU of the item."""
+    """The seller SKU of the item.
+
+    Limits in the model: at most 50 characters.
+    """
 
     seller_fulfillment_order_item_id: str = _Field(validation_alias="sellerFulfillmentOrderItemId", serialization_alias="sellerFulfillmentOrderItemId")
     """A fulfillment order item identifier that the seller creates to track fulfillment order items. Used to disambiguate multiple fulfillment items that
     have the same `sellerSku` value. For example, the seller might assign different `sellerFulfillmentOrderItemId` values to two items in a fulfillment
     order that share the same `sellerSku` value but have different `giftMessage` values.
+
+    Limits in the model: at most 50 characters.
     """
 
     quantity: int
     """The item quantity."""
 
     gift_message: str | None = _Field(default=None, validation_alias="giftMessage", serialization_alias="giftMessage")
-    """A message to the gift recipient, if applicable."""
+    """A message to the gift recipient, if applicable.
+
+    Limits in the model: at most 512 characters.
+    """
 
     displayable_comment: str | None = _Field(default=None, validation_alias="displayableComment", serialization_alias="displayableComment")
-    """Item-specific text that displays in recipient-facing materials such as the outbound shipment packing slip."""
+    """Item-specific text that displays in recipient-facing materials such as the outbound shipment packing slip.
+
+    Limits in the model: at most 250 characters.
+    """
 
     fulfillment_network_sku: str | None = _Field(default=None, validation_alias="fulfillmentNetworkSku", serialization_alias="fulfillmentNetworkSku")
     """Amazon's fulfillment network SKU of the item."""
@@ -714,6 +725,8 @@ class DeliveryPreferences(_RequestModel):
     delivery_instructions: str | None = _Field(default=None, validation_alias="deliveryInstructions", serialization_alias="deliveryInstructions")
     """Additional delivery instructions. For example, this could be instructions on how to enter a building, nearby landmark or navigation instructions, or
     `Beware of dogs`.
+
+    Limits in the model: at most 250 characters.
     """
 
     drop_off_location: DropOffLocation | None = _Field(default=None, validation_alias="dropOffLocation", serialization_alias="dropOffLocation")
@@ -787,6 +800,8 @@ class CreateFulfillmentOrderRequest(_RequestModel):
     """A fulfillment order identifier that the seller creates to track their fulfillment order. The `sellerFulfillmentOrderId` must be unique for each
     fulfillment order that a seller creates. If the seller's system already creates unique order identifiers, then these might be good values for them
     to use.
+
+    Limits in the model: at most 40 characters.
     """
 
     displayable_order_id: str = _Field(validation_alias="displayableOrderId", serialization_alias="displayableOrderId")
@@ -797,13 +812,18 @@ class CreateFulfillmentOrderRequest(_RequestModel):
 
     The value must be an alpha-numeric or ISO 8859-1 compliant string from one to 40 characters in length. Cannot contain two spaces in a row. Leading
     and trailing white space is removed.
+
+    Limits in the model: at most 40 characters.
     """
 
     displayable_order_date: _dt.datetime = _Field(validation_alias="displayableOrderDate", serialization_alias="displayableOrderDate")
     """The date and time of the fulfillment order. Displays as the order date in recipient-facing materials such as the outbound shipment packing slip."""
 
     displayable_order_comment: str = _Field(validation_alias="displayableOrderComment", serialization_alias="displayableOrderComment")
-    """Order-specific text that appears in recipient-facing materials such as the outbound shipment packing slip."""
+    """Order-specific text that appears in recipient-facing materials such as the outbound shipment packing slip.
+
+    Limits in the model: at most 750 characters.
+    """
 
     shipping_speed_category: ShippingSpeedCategory = _Field(validation_alias="shippingSpeedCategory", serialization_alias="shippingSpeedCategory")
     """The shipping method for the fulfillment order. When this value is `ScheduledDelivery`, choose Ship for the `fulfillmentAction`. Hold is not a valid
@@ -858,7 +878,10 @@ class CreateReturnItem(_RequestModel):
     """An item that Amazon accepted for return."""
 
     seller_return_item_id: str = _Field(validation_alias="sellerReturnItemId", serialization_alias="sellerReturnItemId")
-    """An identifier the seller assigns to the return item."""
+    """An identifier the seller assigns to the return item.
+
+    Limits in the model: at most 80 characters.
+    """
 
     seller_fulfillment_order_item_id: str = _Field(validation_alias="sellerFulfillmentOrderItemId", serialization_alias="sellerFulfillmentOrderItemId")
     """The identifier assigned to the item by the seller when the fulfillment order was created."""
@@ -870,7 +893,10 @@ class CreateReturnItem(_RequestModel):
     """The return reason code assigned to the return item by the seller."""
 
     return_comment: str | None = _Field(default=None, validation_alias="returnComment", serialization_alias="returnComment")
-    """An optional comment about the return item."""
+    """An optional comment about the return item.
+
+    Limits in the model: at most 1000 characters.
+    """
 
 
 class CreateFulfillmentReturnRequest(_RequestModel):
@@ -1372,6 +1398,8 @@ class UnfulfillablePreviewItem(_ResponseModel):
     seller_sku: str | None = _Field(default=None, validation_alias="sellerSku", serialization_alias="sellerSku")
     """The seller SKU of the item.
 
+    Limits in the model: at most 50 characters.
+
     Required in the model; None when an answer leaves it out.
     """
 
@@ -1385,6 +1413,8 @@ class UnfulfillablePreviewItem(_ResponseModel):
         default=None, validation_alias="sellerFulfillmentOrderItemId", serialization_alias="sellerFulfillmentOrderItemId"
     )
     """A fulfillment order item identifier created with a call to the `getFulfillmentPreview` operation.
+
+    Limits in the model: at most 50 characters.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -1693,7 +1723,10 @@ class GetFulfillmentPreviewItem(_RequestModel):
     """Item information for a fulfillment order preview."""
 
     seller_sku: str = _Field(validation_alias="sellerSku", serialization_alias="sellerSku")
-    """The seller SKU of the item."""
+    """The seller SKU of the item.
+
+    Limits in the model: at most 50 characters.
+    """
 
     quantity: int
     """The item quantity."""
@@ -1702,7 +1735,10 @@ class GetFulfillmentPreviewItem(_RequestModel):
     """The monetary value assigned by the seller to this item. This is a required field if this order is an export order or an India MCF order."""
 
     seller_fulfillment_order_item_id: str = _Field(validation_alias="sellerFulfillmentOrderItemId", serialization_alias="sellerFulfillmentOrderItemId")
-    """A fulfillment order item identifier that the seller creates to track items in the fulfillment preview."""
+    """A fulfillment order item identifier that the seller creates to track items in the fulfillment preview.
+
+    Limits in the model: at most 50 characters.
+    """
 
 
 class GetFulfillmentPreviewRequest(_RequestModel):
@@ -1774,7 +1810,10 @@ class ProductIdentifier(_RequestModel):
     """Product identifier input that locates a product for MCF."""
 
     merchant_sku: str = _Field(validation_alias="merchantSku", serialization_alias="merchantSku")
-    """The merchant SKU for the product."""
+    """The merchant SKU for the product.
+
+    Limits in the model: at most 50 characters.
+    """
 
 
 class Amount(_RequestModel):
@@ -1801,7 +1840,10 @@ class Origin(_RequestModel):
     """The origin for the delivery offer."""
 
     country_code: str = _Field(validation_alias="countryCode", serialization_alias="countryCode")
-    """The two-digit country code (in ISO 3166-1 alpha-2 format) for the country where the items will ship from."""
+    """The two-digit country code (in ISO 3166-1 alpha-2 format) for the country where the items will ship from.
+
+    Limits in the model: exactly 2 characters.
+    """
 
 
 class VariablePrecisionAddress(_RequestModel):
@@ -1831,7 +1873,10 @@ class VariablePrecisionAddress(_RequestModel):
     """The postal code of the address."""
 
     country_code: str = _Field(validation_alias="countryCode", serialization_alias="countryCode")
-    """The two digit country code. In ISO 3166-1 alpha-2 format."""
+    """The two digit country code. In ISO 3166-1 alpha-2 format.
+
+    Limits in the model: exactly 2 characters.
+    """
 
 
 class Destination(_RequestModel):
@@ -1997,17 +2042,23 @@ class TrackingAddress(_ResponseModel):
     city: str | None = None
     """The city.
 
+    Limits in the model: at most 150 characters.
+
     Required in the model; None when an answer leaves it out.
     """
 
     state: str | None = None
     """The state.
 
+    Limits in the model: at most 150 characters.
+
     Required in the model; None when an answer leaves it out.
     """
 
     country: str | None = None
     """The country.
+
+    Limits in the model: at most 6 characters.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -2118,16 +2169,25 @@ class UpdateFulfillmentOrderItem(_RequestModel):
     """The seller SKU of the item."""
 
     seller_fulfillment_order_item_id: str = _Field(validation_alias="sellerFulfillmentOrderItemId", serialization_alias="sellerFulfillmentOrderItemId")
-    """Identifies the fulfillment order item to update. Created with a previous call to the `createFulfillmentOrder` operation."""
+    """Identifies the fulfillment order item to update. Created with a previous call to the `createFulfillmentOrder` operation.
+
+    Limits in the model: at most 50 characters.
+    """
 
     quantity: int
     """The item quantity."""
 
     gift_message: str | None = _Field(default=None, validation_alias="giftMessage", serialization_alias="giftMessage")
-    """A message to the gift recipient, if applicable."""
+    """A message to the gift recipient, if applicable.
+
+    Limits in the model: at most 512 characters.
+    """
 
     displayable_comment: str | None = _Field(default=None, validation_alias="displayableComment", serialization_alias="displayableComment")
-    """Item-specific text that displays in recipient-facing materials such as the outbound shipment packing slip."""
+    """Item-specific text that displays in recipient-facing materials such as the outbound shipment packing slip.
+
+    Limits in the model: at most 250 characters.
+    """
 
     fulfillment_network_sku: str | None = _Field(default=None, validation_alias="fulfillmentNetworkSku", serialization_alias="fulfillmentNetworkSku")
     """Amazon's fulfillment network SKU of the item."""
@@ -2156,13 +2216,18 @@ class UpdateFulfillmentOrderRequest(_RequestModel):
     outbound shipment packing slip. The value of `DisplayableOrderId` should match the order identifier that the seller provides to the recipient. The
     seller can use the `SellerFulfillmentOrderId` for this value or they can specify an alternate value if they want the recipient to reference an
     alternate order identifier.
+
+    Limits in the model: at most 40 characters.
     """
 
     displayable_order_date: _dt.datetime | None = _Field(default=None, validation_alias="displayableOrderDate", serialization_alias="displayableOrderDate")
     """The date and time of the fulfillment order. Displays as the order date in recipient-facing materials such as the outbound shipment packing slip."""
 
     displayable_order_comment: str | None = _Field(default=None, validation_alias="displayableOrderComment", serialization_alias="displayableOrderComment")
-    """Order-specific text that appears in recipient-facing materials such as the outbound shipment packing slip."""
+    """Order-specific text that appears in recipient-facing materials such as the outbound shipment packing slip.
+
+    Limits in the model: at most 750 characters.
+    """
 
     shipping_speed_category: ShippingSpeedCategory | None = _Field(
         default=None, validation_alias="shippingSpeedCategory", serialization_alias="shippingSpeedCategory"

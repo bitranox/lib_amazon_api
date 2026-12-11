@@ -412,3 +412,17 @@ def test_spec_text_in_the_package_docstring_is_escaped(tmp_path: Path) -> None:
 
         assert (package.__doc__ or "").startswith('Fixture """quoted""" API \\ - ' + chr(0xE9) + ", version 2024-01-01")
     assert source.isascii()
+
+
+@pytest.mark.os_agnostic
+def test_the_limits_the_model_states_reach_the_parameter_and_field_docs(tmp_path: Path) -> None:
+    document = _variant([*_LIST_OP, "parameters", 0, "maxItems"], 1)
+    document["paths"]["/fixture/2024-01-01/things"]["get"]["parameters"][0]["items"]["maxLength"] = 13
+    document["definitions"]["Thing"]["properties"]["id"].update({"minLength": 1, "maxLength": 40})
+
+    with imported_package(tmp_path, "fixture-api-model/limitedApi_2024-01-01.json", document) as package:
+        method_doc = " ".join((package.LimitedApiClient.list_things.__doc__ or "").split())
+        models_source = " ".join((tmp_path / "out" / package.__name__ / "models.py").read_text(encoding="utf-8").split())
+
+    assert "``marketplace_ids`` (required): Limits in the model: at most 1 item; each item at most 13 characters." in method_doc
+    assert "Limits in the model: at least 1 character; at most 40 characters." in models_source

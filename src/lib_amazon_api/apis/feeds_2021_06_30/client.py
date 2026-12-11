@@ -121,16 +121,27 @@ class GetFeedsPageParams(TypedDict):
     feed_types: NotRequired[Sequence[str]]
     """A list of feed types used to filter feeds. When feedTypes is provided, the other filter parameters (processingStatuses, marketplaceIds,
     createdSince, createdUntil) and pageSize may also be provided. Either feedTypes or nextToken is required.
+
+    Limits in the model: at least 1 item; at most 10 items.
     """
 
     marketplace_ids: NotRequired[Sequence[str]]
-    """A list of marketplace identifiers used to filter feeds. The feeds returned will match at least one of the marketplaces that you specify."""
+    """A list of marketplace identifiers used to filter feeds. The feeds returned will match at least one of the marketplaces that you specify.
+
+    Limits in the model: at least 1 item; at most 10 items.
+    """
 
     page_size: NotRequired[int]
-    """The maximum number of feeds to return in a single call."""
+    """The maximum number of feeds to return in a single call.
+
+    Limits in the model: at least 1; at most 100.
+    """
 
     processing_statuses: NotRequired[Sequence[GetFeedsProcessingStatuses]]
-    """A list of processing statuses used to filter feeds."""
+    """A list of processing statuses used to filter feeds.
+
+    Limits in the model: at least 1 item.
+    """
 
     created_since: NotRequired[_dt.datetime]
     """The earliest feed creation date and time for feeds included in the response, in ISO 8601 format. The default is 90 days ago. Feeds are retained for
@@ -226,11 +237,11 @@ class FeedsClient:
 
                 * ``feed_types``: A list of feed types used to filter feeds. When feedTypes is provided, the other filter parameters
                   (processingStatuses, marketplaceIds, createdSince, createdUntil) and pageSize may also be provided. Either feedTypes or nextToken is
-                  required.
+                  required. Limits in the model: at least 1 item; at most 10 items.
                 * ``marketplace_ids``: A list of marketplace identifiers used to filter feeds. The feeds returned will match at least one of the
-                  marketplaces that you specify.
-                * ``page_size``: The maximum number of feeds to return in a single call.
-                * ``processing_statuses``: A list of processing statuses used to filter feeds.
+                  marketplaces that you specify. Limits in the model: at least 1 item; at most 10 items.
+                * ``page_size``: The maximum number of feeds to return in a single call. Limits in the model: at least 1; at most 100.
+                * ``processing_statuses``: A list of processing statuses used to filter feeds. Limits in the model: at least 1 item.
                 * ``created_since``: The earliest feed creation date and time for feeds included in the response, in ISO 8601 format. The default is 90
                   days ago. Feeds are retained for a maximum of 90 days.
                 * ``created_until``: The latest feed creation date and time for feeds included in the response, in ISO 8601 format. The default is now.

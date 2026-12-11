@@ -205,6 +205,8 @@ class ProcessingDirective(_ResponseModel):
     determine if filter Expression is supported for a Notification Type. Refer to CEL Operators
     (https://developer-docs.amazon.com/sp-api/docs/filter-notification-subscriptions) to see if a CEL operator is supported.
      Note: eventFilter and filterExpression are mutually exclusive. You can use filterExpression to replace existing eventFilter configurations.
+
+    Limits in the model: at least 1 character; at most 256 characters.
     """
 
 
@@ -416,6 +418,8 @@ class SqsResource(_ResponseModel):
     arn: str | None = None
     """The Amazon Resource Name (ARN) associated with the SQS queue.
 
+    Limits in the model: at most 1000 characters; matching the pattern ``^arn:aws:sqs:\\S+:\\S+:\\S+``.
+
     Required in the model; None when an answer leaves it out.
     """
 
@@ -427,6 +431,8 @@ class EventBridgeResource(_ResponseModel):
 
     name: str | None = None
     """The name of the partner event source associated with the destination.
+
+    Limits in the model: at most 256 characters.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -462,6 +468,8 @@ class Destination(_ResponseModel):
 
     name: str | None = None
     """The developer-defined name for this destination.
+
+    Limits in the model: at most 256 characters.
 
     Required in the model; None when an answer leaves it out.
     """

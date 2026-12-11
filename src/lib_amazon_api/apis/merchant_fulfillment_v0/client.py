@@ -107,14 +107,20 @@ class GetShipmentParams(TypedDict):
     """Keyword arguments of get_shipment() (getShipment)."""
 
     shipment_id: str
-    """The Amazon-defined shipment identifier for the shipment."""
+    """The Amazon-defined shipment identifier for the shipment.
+
+    Limits in the model: matching the pattern ``[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}``.
+    """
 
 
 class CancelShipmentParams(TypedDict):
     """Keyword arguments of cancel_shipment() (cancelShipment)."""
 
     shipment_id: str
-    """The Amazon-defined shipment identifier for the shipment to cancel."""
+    """The Amazon-defined shipment identifier for the shipment to cancel.
+
+    Limits in the model: matching the pattern ``[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}``.
+    """
 
 
 class CreateShipmentParams(TypedDict):
@@ -200,7 +206,8 @@ class MerchantFulfillmentClient:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``shipment_id`` (required): The Amazon-defined shipment identifier for the shipment.
+                * ``shipment_id`` (required): The Amazon-defined shipment identifier for the shipment. Limits in the model: matching the pattern
+                  ``[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}``.
 
         Returns:
             The decoded 2xx answer.
@@ -235,7 +242,8 @@ class MerchantFulfillmentClient:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``shipment_id`` (required): The Amazon-defined shipment identifier for the shipment to cancel.
+                * ``shipment_id`` (required): The Amazon-defined shipment identifier for the shipment to cancel. Limits in the model: matching the
+                  pattern ``[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}``.
 
         Returns:
             The decoded 2xx answer.

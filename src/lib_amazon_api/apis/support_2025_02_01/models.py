@@ -136,7 +136,10 @@ class ListCasesRequest(_RequestModel):
     """The sort direction. Defaults to DESC when absent."""
 
     max_results: int | None = _Field(default=None, validation_alias="maxResults", serialization_alias="maxResults")
-    """Maximum number of results to return."""
+    """Maximum number of results to return.
+
+    Limits in the model: at least 1; at most 50.
+    """
 
     next_token: str | None = _Field(default=None, validation_alias="nextToken", serialization_alias="nextToken")
     """A token to retrieve the next page of results. The response includes `nextToken` when the number of results exceeds the specified `maxResults` value.

@@ -107,21 +107,31 @@ class SearchPromotionsPageParams(TypedDict):
     marketplace_ids: Sequence[str]
     """The Amazon stores from which to retrieve promotions. Refer to [Store Identifiers](https://developer-docs.amazon/sp-api/docs/store-identifiers) for a
     list of Amazon store values.
+
+    Limits in the model: at most 1 item.
     """
 
     locale: NotRequired[str]
     """The locale from which to retrieve promotions. Formatted as an ISO 639 language code, followed by an underscore, followed by an ISO 3166-1 alpha-2
     country code.
+
+    Limits in the model: matching the pattern ``^[a-z]{2}_[A-Z]{2}$``.
     """
 
     statuses: NotRequired[Sequence[SearchPromotionsStatuses]]
     """The statuses of promotions to retrieve, formatted as a comma-delimited list."""
 
     asins: NotRequired[Sequence[str]]
-    """The ASINs to which promotions apply, formatted as a comma-delimited list."""
+    """The ASINs to which promotions apply, formatted as a comma-delimited list.
+
+    Limits in the model: at most 10 items.
+    """
 
     skus: NotRequired[Sequence[str]]
-    """The SKUs to which promotions apply, formatted as a comma-delimited list."""
+    """The SKUs to which promotions apply, formatted as a comma-delimited list.
+
+    Limits in the model: at most 10 items.
+    """
 
     promotion_types: NotRequired[Sequence[SearchPromotionsPromotionTypes]]
     """The promotion types to which promotions apply, formatted as a comma-delimited list."""
@@ -151,7 +161,10 @@ class SearchPromotionsPageParams(TypedDict):
     """
 
     limit: NotRequired[int]
-    """The maximum number of response results per page."""
+    """The maximum number of response results per page.
+
+    Limits in the model: at least 1; at most 100.
+    """
 
     included_data: NotRequired[Sequence[SearchPromotionsIncludedData]]
     """A comma-delimited list of datasets to include in the response."""
@@ -177,7 +190,10 @@ class GetPromotionParams(TypedDict):
     """A comma-delimited list of datasets to include in the response."""
 
     locale: NotRequired[str]
-    """The locale of the promotion. Formatted as an ISO 639 language code, followed by an underscore, followed by an ISO 3166-1 alpha-2 country code."""
+    """The locale of the promotion. Formatted as an ISO 639 language code, followed by an underscore, followed by an ISO 3166-1 alpha-2 country code.
+
+    Limits in the model: matching the pattern ``^[a-z]{2}_[A-Z]{2}$``.
+    """
 
 
 class GetSelectionPageParams(TypedDict):
@@ -192,13 +208,21 @@ class GetSelectionPageParams(TypedDict):
     revision_id: int
     """The revision identifier for the selection. Use the `revisionId` from the `getPromotion` response. A promotion may have multiple selection revisions
     when an update is in progress. Passing the correct `revisionId` ensures you retrieve the expected data.
+
+    Limits in the model: at least 1.
     """
 
     locale: NotRequired[str]
-    """The locale of the promotion. Formatted as an ISO 639 language code, followed by an underscore, followed by an ISO 3166-1 alpha-2 country code."""
+    """The locale of the promotion. Formatted as an ISO 639 language code, followed by an underscore, followed by an ISO 3166-1 alpha-2 country code.
+
+    Limits in the model: matching the pattern ``^[a-z]{2}_[A-Z]{2}$``.
+    """
 
     limit: NotRequired[int]
-    """The maximum number of response results per page."""
+    """The maximum number of response results per page.
+
+    Limits in the model: at least 1; at most 100.
+    """
 
     included_data: NotRequired[Sequence[GetSelectionIncludedData]]
     """A comma-delimited list of datasets to include in the response."""
@@ -248,12 +272,13 @@ class PromotionsClient:
             **params: The operation's parameters, by keyword:
 
                 * ``marketplace_ids`` (required): The Amazon stores from which to retrieve promotions. Refer to [Store
-                  Identifiers](https://developer-docs.amazon/sp-api/docs/store-identifiers) for a list of Amazon store values.
+                  Identifiers](https://developer-docs.amazon/sp-api/docs/store-identifiers) for a list of Amazon store values. Limits in the model: at
+                  most 1 item.
                 * ``locale``: The locale from which to retrieve promotions. Formatted as an ISO 639 language code, followed by an underscore, followed
-                  by an ISO 3166-1 alpha-2 country code.
+                  by an ISO 3166-1 alpha-2 country code. Limits in the model: matching the pattern ``^[a-z]{2}_[A-Z]{2}$``.
                 * ``statuses``: The statuses of promotions to retrieve, formatted as a comma-delimited list.
-                * ``asins``: The ASINs to which promotions apply, formatted as a comma-delimited list.
-                * ``skus``: The SKUs to which promotions apply, formatted as a comma-delimited list.
+                * ``asins``: The ASINs to which promotions apply, formatted as a comma-delimited list. Limits in the model: at most 10 items.
+                * ``skus``: The SKUs to which promotions apply, formatted as a comma-delimited list. Limits in the model: at most 10 items.
                 * ``promotion_types``: The promotion types to which promotions apply, formatted as a comma-delimited list.
                 * ``start_date_before``: Promotions that start before this date are returned. Formatted in ISO 8601 format, including the timezone. For
                   example: `1970-01-01T00:00:00-07:00`.
@@ -274,7 +299,7 @@ class PromotionsClient:
                 * ``revision``: Specifies which promotion revision or revisions to match against when filtering. This controls which promotions are
                   included in search results, not the shape of the response. The response always returns the published revision in the main body, with
                   `latestRevision` included when the latest revision diverges.
-                * ``limit``: The maximum number of response results per page.
+                * ``limit``: The maximum number of response results per page. Limits in the model: at least 1; at most 100.
                 * ``included_data``: A comma-delimited list of datasets to include in the response.
 
         Returns:
@@ -355,7 +380,7 @@ class PromotionsClient:
                 * ``promotion_id`` (required): The ID of the promotion.
                 * ``included_data``: A comma-delimited list of datasets to include in the response.
                 * ``locale``: The locale of the promotion. Formatted as an ISO 639 language code, followed by an underscore, followed by an ISO 3166-1
-                  alpha-2 country code.
+                  alpha-2 country code. Limits in the model: matching the pattern ``^[a-z]{2}_[A-Z]{2}$``.
 
         Returns:
             The decoded 2xx answer.
@@ -399,14 +424,14 @@ class PromotionsClient:
                 * ``selection_id`` (required): The ID of the selection.
                 * ``revision_id`` (required): The revision identifier for the selection. Use the `revisionId` from the `getPromotion` response. A
                   promotion may have multiple selection revisions when an update is in progress. Passing the correct `revisionId` ensures you retrieve
-                  the expected data.
+                  the expected data. Limits in the model: at least 1.
                 * ``locale``: The locale of the promotion. Formatted as an ISO 639 language code, followed by an underscore, followed by an ISO 3166-1
-                  alpha-2 country code.
+                  alpha-2 country code. Limits in the model: matching the pattern ``^[a-z]{2}_[A-Z]{2}$``.
                 * ``pagination_token``: A token that you use to retrieve the next page of results. The response includes `paginationToken` when the
                   number of results exceeds the specified `limit` value. To get the next page of results, call the operation with this token and include
                   the same arguments as the call that produced the token. To get a complete list, call this operation until `paginationToken` is null.
                   Note that this operation can return empty pages.
-                * ``limit``: The maximum number of response results per page.
+                * ``limit``: The maximum number of response results per page. Limits in the model: at least 1; at most 100.
                 * ``included_data``: A comma-delimited list of datasets to include in the response.
 
         Returns:

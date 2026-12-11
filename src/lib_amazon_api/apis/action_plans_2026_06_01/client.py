@@ -108,7 +108,10 @@ class ListActionPlansPageParams(TypedDict):
     """Plans created at or before this timestamp. Timestamp is in ISO 8601 format."""
 
     page_size: NotRequired[int]
-    """Maximum number of results per page."""
+    """Maximum number of results per page.
+
+    Limits in the model: at most 20.
+    """
 
     locale: NotRequired[str]
     """The locale for localized content, as an ISO 639 language code and ISO 3166 country code separated by a hyphen. Defaults to `en-US`."""
@@ -201,7 +204,7 @@ class ActionPlansClient:
                 * ``action_item_ids``: Filters by associated action item IDs. Multiple values allowed.
                 * ``created_after``: Plans created at or after this timestamp. Timestamp is in ISO 8601 format.
                 * ``created_before``: Plans created at or before this timestamp. Timestamp is in ISO 8601 format.
-                * ``page_size``: Maximum number of results per page.
+                * ``page_size``: Maximum number of results per page. Limits in the model: at most 20.
                 * ``page_token``: A token to retrieve a specific page of results. Pass the `nextToken` value from a previous response. **Note:** The
                   `previousToken` value is not yet supported.
                 * ``locale``: The locale for localized content, as an ISO 639 language code and ISO 3166 country code separated by a hyphen. Defaults to

@@ -355,6 +355,8 @@ class Error(_ResponseModel):
     message: str | None = None
     """A message that describes the error condition.
 
+    Limits in the model: at most 1024 characters.
+
     Required in the model; None when an answer leaves it out.
     """
 
@@ -385,11 +387,15 @@ class Currency(_ResponseModel):
     amount: float | None = None
     """Amount value.
 
+    Limits in the model: more than 0.
+
     Required in the model; None when an answer leaves it out.
     """
 
     currency_code: str | None = _Field(default=None, validation_alias="currencyCode", serialization_alias="currencyCode")
     """ISO 4217 currency code.
+
+    Limits in the model: exactly 3 characters.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -409,6 +415,8 @@ class Issue(_ResponseModel):
 
     message: str | None = None
     """Issue description.
+
+    Limits in the model: at most 1024 characters.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -435,6 +443,8 @@ class PromotionIssue(_ResponseModel):
     message: str | None = None
     """Issue description.
 
+    Limits in the model: at most 1024 characters.
+
     Required in the model; None when an answer leaves it out.
     """
 
@@ -459,6 +469,8 @@ class ItemIssue(_ResponseModel):
 
     message: str | None = None
     """Issue description.
+
+    Limits in the model: at most 1024 characters.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -489,13 +501,22 @@ class Discount(_ResponseModel):
     """
 
     percent_off: float | None = _Field(default=None, validation_alias="percentOff", serialization_alias="percentOff")
-    """The percentage discount value (1-100). Only valid when `type` is `PERCENTAGE_OFF`."""
+    """The percentage discount value (1-100). Only valid when `type` is `PERCENTAGE_OFF`.
+
+    Limits in the model: at least 1; at most 100.
+    """
 
     amount_off: float | None = _Field(default=None, validation_alias="amountOff", serialization_alias="amountOff")
-    """The amount off value. Only valid when `type` is `AMOUNT_OFF`."""
+    """The amount off value. Only valid when `type` is `AMOUNT_OFF`.
+
+    Limits in the model: more than 0.
+    """
 
     currency_code: str | None = _Field(default=None, validation_alias="currencyCode", serialization_alias="currencyCode")
-    """The currency code in ISO 4217 format. Required when `type` is `AMOUNT_OFF`."""
+    """The currency code in ISO 4217 format. Required when `type` is `AMOUNT_OFF`.
+
+    Limits in the model: exactly 3 characters.
+    """
 
 
 class ItemBenefit(_ResponseModel):
@@ -519,7 +540,10 @@ class ItemBenefit(_ResponseModel):
     """The discount configuration when using `DISCOUNTED_PRICE` type."""
 
     per_customer_uses: int | None = _Field(default=None, validation_alias="perCustomerUses", serialization_alias="perCustomerUses")
-    """The maximum number of uses per customer for this item benefit."""
+    """The maximum number of uses per customer for this item benefit.
+
+    Limits in the model: at least 1.
+    """
 
 
 class Budget(_ResponseModel):
@@ -539,11 +563,16 @@ class Budget(_ResponseModel):
     value: float | None = None
     """Budget value (amount or unit count).
 
+    Limits in the model: more than 0.
+
     Required in the model; None when an answer leaves it out.
     """
 
     currency_code: str | None = _Field(default=None, validation_alias="currencyCode", serialization_alias="currencyCode")
-    """The currency code in ISO 4217 format. Required when `type` is `AMOUNT`."""
+    """The currency code in ISO 4217 format. Required when `type` is `AMOUNT`.
+
+    Limits in the model: exactly 3 characters.
+    """
 
 
 class Item(_ResponseModel):
@@ -566,7 +595,10 @@ class SelectionRules(_ResponseModel):
     """Rules for catalog-based selections."""
 
     excluded_items: list[Item] | None = _Field(default=None, validation_alias="excludedItems", serialization_alias="excludedItems")
-    """Items to exclude from the catalog selection (maximum 100 items)."""
+    """Items to exclude from the catalog selection (maximum 100 items).
+
+    Limits in the model: at most 100 items.
+    """
 
 
 class Pagination(_ResponseModel):
@@ -589,7 +621,10 @@ class SelectionDetails(_ResponseModel):
     """Item-level validation issues for items in this selection. Only present when `ISSUES` is included in the `includedData` query parameter."""
 
     items: list[Item] | None = None
-    """List of specific items to include. Only valid when `type` is `ITEMS` (maximum 100 items)."""
+    """List of specific items to include. Only valid when `type` is `ITEMS` (maximum 100 items).
+
+    Limits in the model: at most 100 items.
+    """
 
     pagination: Pagination | None = None
     """Pagination metadata for navigating through pages of selection items."""
@@ -608,6 +643,8 @@ class Selection(_ResponseModel):
     """The revision identifier for the selection. Pass this value to the `getSelection` operation's `revisionId` query parameter to retrieve the correct
     version of the selection. A promotion may have multiple selection revisions when an update is in progress. **Note:** This field is absent when
     `type` is `CATALOG`.
+
+    Limits in the model: at least 1.
     """
 
     type_: _OpenEnum[SelectionType] | None = _Field(default=None, validation_alias="type", serialization_alias="type")
@@ -694,6 +731,8 @@ class QuantityThreshold(_ResponseModel):
     quantity: int | None = None
     """The number of items required to meet this purchase condition.
 
+    Limits in the model: at least 1.
+
     Required in the model; None when an answer leaves it out.
     """
 
@@ -742,7 +781,10 @@ class ClaimCode(_ResponseModel):
     """
 
     value: str | None = None
-    """The claim code (6-12 alphanumeric uppercase). Required when `type` is `GROUP`."""
+    """The claim code (6-12 alphanumeric uppercase). Required when `type` is `GROUP`.
+
+    Limits in the model: at least 6 characters; at most 12 characters; matching the pattern ``^[0-9A-Z]+$``.
+    """
 
 
 class PurchaseRequirements(_ResponseModel):
@@ -823,7 +865,10 @@ class PromotionBenefit(_ResponseModel):
     """
 
     per_customer_uses: int | None = _Field(default=None, validation_alias="perCustomerUses", serialization_alias="perCustomerUses")
-    """The maximum number of uses per customer for this promotion."""
+    """The maximum number of uses per customer for this promotion.
+
+    Limits in the model: at least 1.
+    """
 
     stacking: _OpenEnum[PromotionBenefitStacking] | None = None
     """Whether this benefit can be stacked with other promotions."""
@@ -832,6 +877,8 @@ class PromotionBenefit(_ResponseModel):
     """Progressive discount tiers offering increased benefits as customers purchase more. For example: buy 2 get 10% off, buy 3 get 15% off. For multi-tier
     `BASKET_BUILDING` promotions, each tier specifies additional purchase conditions and corresponding discounts beyond the first tier (defined in
     `benefit.discount` and `purchaseRequirements.condition`).
+
+    Limits in the model: at most 9 items.
     """
 
 
@@ -861,6 +908,8 @@ class VariableFee(_ResponseModel):
 
     sales_percentage: float | None = _Field(default=None, validation_alias="salesPercentage", serialization_alias="salesPercentage")
     """Sales Percentage
+
+    Limits in the model: at least 0; at most 1.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -1141,6 +1190,8 @@ class SearchPromotionsResponse(_ResponseModel):
     """The total number of promotions matching the search criteria, across all pages. This count remains consistent across paginated requests. **Note:** In
     rare cases, individual records cannot be returned and are omitted from the response. When this happens, a page may contain fewer items than
     expected, and the combined number of items across all pages may be less than `totalResults`. The request itself still completes successfully.
+
+    Limits in the model: at least 0.
 
     Required in the model; None when an answer leaves it out.
     """

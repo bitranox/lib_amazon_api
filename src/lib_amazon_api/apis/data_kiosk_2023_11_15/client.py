@@ -104,10 +104,16 @@ class GetQueriesPageParams(TypedDict):
     """Keyword arguments of get_queries() (getQueries)."""
 
     processing_statuses: NotRequired[Sequence[GetQueriesProcessingStatuses]]
-    """A list of processing statuses used to filter queries."""
+    """A list of processing statuses used to filter queries.
+
+    Limits in the model: at least 1 item.
+    """
 
     page_size: NotRequired[int]
-    """The maximum number of queries to return in a single call."""
+    """The maximum number of queries to return in a single call.
+
+    Limits in the model: at least 1; at most 100.
+    """
 
     created_since: NotRequired[_dt.datetime]
     """The earliest query creation date and time for queries to include in the response, in ISO 8601 date time format. The default is 90 days ago."""
@@ -190,8 +196,8 @@ class DataKioskClient:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``processing_statuses``: A list of processing statuses used to filter queries.
-                * ``page_size``: The maximum number of queries to return in a single call.
+                * ``processing_statuses``: A list of processing statuses used to filter queries. Limits in the model: at least 1 item.
+                * ``page_size``: The maximum number of queries to return in a single call. Limits in the model: at least 1; at most 100.
                 * ``created_since``: The earliest query creation date and time for queries to include in the response, in ISO 8601 date time format. The
                   default is 90 days ago.
                 * ``created_until``: The latest query creation date and time for queries to include in the response, in ISO 8601 date time format. The

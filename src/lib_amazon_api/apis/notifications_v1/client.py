@@ -186,13 +186,18 @@ class GetSubscriptionsPageParams(TypedDict):
 
      For more information about notification types, refer to the [Notifications API v1 Use Case
      Guide](https://developer-docs.amazon.com/sp-api/docs/notifications-api-v1-use-case-guide).
+
+    Limits in the model: exactly 1 item.
     """
 
     payload_version: NotRequired[str]
     """The version of the payload object to be used in the notification."""
 
     page_size: NotRequired[int]
-    """The maximum number of subscriptions to return per page. Minimum value is 30. Maximum value is 100. Default is 30."""
+    """The maximum number of subscriptions to return per page. Minimum value is 30. Maximum value is 100. Default is 30.
+
+    Limits in the model: at least 30; at most 100.
+    """
 
 
 class GetSubscriptionsParams(GetSubscriptionsPageParams):
@@ -344,9 +349,10 @@ class NotificationsClient:
 
                 * ``notification_types`` (required): A list of notification types to retrieve subscriptions for. Currently limited to a single
                   notification type per request. For more information about notification types, refer to the [Notifications API v1 Use Case
-                  Guide](https://developer-docs.amazon.com/sp-api/docs/notifications-api-v1-use-case-guide).
+                  Guide](https://developer-docs.amazon.com/sp-api/docs/notifications-api-v1-use-case-guide). Limits in the model: exactly 1 item.
                 * ``payload_version``: The version of the payload object to be used in the notification.
                 * ``page_size``: The maximum number of subscriptions to return per page. Minimum value is 30. Maximum value is 100. Default is 30.
+                  Limits in the model: at least 30; at most 100.
                 * ``next_token``: A token to retrieve the next page of results. If this field is not empty in a response, pass its value in the next
                   request to retrieve the next page.
 

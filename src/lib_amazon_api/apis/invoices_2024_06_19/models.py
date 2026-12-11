@@ -244,6 +244,8 @@ class ExportInvoicesRequest(_RequestModel):
     """A list of statuses that you can use to filter invoices. Use the `getInvoicesAttributes` operation to check invoice status options.
 
     Min count: 1
+
+    Limits in the model: at least 1 item.
     """
 
     transaction_identifier: TransactionIdentifier | None = _Field(
@@ -365,7 +367,10 @@ class GetInvoicesExportsResponse(_ResponseModel):
     """Success."""
 
     exports: list[Export] | None = None
-    """A list of exports."""
+    """A list of exports.
+
+    Limits in the model: at most 100 items.
+    """
 
     next_token: str | None = _Field(default=None, validation_alias="nextToken", serialization_alias="nextToken")
     """This token is returned when the number of results exceeds the specified `pageSize` value. To get the next page of results, call the `getInvoices`
@@ -377,7 +382,10 @@ class GetInvoicesResponse(_ResponseModel):
     """Success."""
 
     invoices: list[Invoice] | None = None
-    """A list of invoices."""
+    """A list of invoices.
+
+    Limits in the model: at most 100 items.
+    """
 
     next_token: str | None = _Field(default=None, validation_alias="nextToken", serialization_alias="nextToken")
     """This token is returned when the number of results exceeds the specified `pageSize` value. To get the next page of results, call the `getInvoices`

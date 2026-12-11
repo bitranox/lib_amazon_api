@@ -228,7 +228,10 @@ class InvoiceRequest(_RequestModel):
     """The request schema for the `sendInvoice` operation."""
 
     attachments: list[Attachment] | None = None
-    """Attachments to include in the message to the buyer."""
+    """Attachments to include in the message to the buyer.
+
+    Limits in the model: at least 1 character; at most 5 characters.
+    """
 
 
 class InvoiceResponse(_ResponseModel):
@@ -244,10 +247,15 @@ class CreateConfirmCustomizationDetailsRequest(_RequestModel):
     text: str | None = None
     """The text to be sent to the buyer. Only links related to customization details are allowed. Do not include HTML or email addresses. The text must be
     written in the buyer's language of preference, which can be retrieved from the GetAttributes operation.
+
+    Limits in the model: at least 1 character; at most 800 characters.
     """
 
     attachments: list[Attachment] | None = None
-    """Attachments to include in the message to the buyer."""
+    """Attachments to include in the message to the buyer.
+
+    Limits in the model: at most 5 characters.
+    """
 
 
 class CreateConfirmCustomizationDetailsResponse(_ResponseModel):
@@ -263,6 +271,8 @@ class CreateConfirmDeliveryDetailsRequest(_RequestModel):
     text: str | None = None
     """The text to be sent to the buyer. Only links related to order delivery are allowed. Do not include HTML or email addresses. The text must be written
     in the buyer's language of preference, which can be retrieved from the GetAttributes operation.
+
+    Limits in the model: at least 1 character; at most 2000 characters.
     """
 
 
@@ -279,6 +289,8 @@ class CreateLegalDisclosureRequest(_RequestModel):
     attachments: list[Attachment] | None = None
     """Attachments to include in the message to the buyer. If any text is included in the attachment, the text must be written in the buyer's language of
     preference, which can be retrieved from the GetAttributes operation.
+
+    Limits in the model: at most 5 characters.
     """
 
 
@@ -295,6 +307,8 @@ class CreateConfirmOrderDetailsRequest(_RequestModel):
     text: str | None = None
     """The text to be sent to the buyer. Only links related to order completion are allowed. Do not include HTML or email addresses. The text must be
     written in the buyer's language of preference, which can be retrieved from the GetAttributes operation.
+
+    Limits in the model: at least 1 character; at most 2000 characters.
     """
 
 
@@ -311,6 +325,8 @@ class CreateConfirmServiceDetailsRequest(_RequestModel):
     text: str | None = None
     """The text to be sent to the buyer. Only links related to Home Service calls are allowed. Do not include HTML or email addresses. The text must be
     written in the buyer's language of preference, which can be retrieved from the GetAttributes operation.
+
+    Limits in the model: at least 1 character; at most 2000 characters.
     """
 
 
@@ -327,6 +343,8 @@ class CreateWarrantyRequest(_RequestModel):
     attachments: list[Attachment] | None = None
     """Attachments to include in the message to the buyer. If any text is included in the attachment, the text must be written in the buyer's language of
     preference, which can be retrieved from the GetAttributes operation.
+
+    Limits in the model: at least 1 character; at most 5 characters.
     """
 
     coverage_start_date: _dt.datetime | None = _Field(default=None, validation_alias="coverageStartDate", serialization_alias="coverageStartDate")
@@ -366,10 +384,15 @@ class CreateDigitalAccessKeyRequest(_RequestModel):
     text: str | None = None
     """The text that is sent to the buyer. Only links that are related to the digital access key are allowed. Do not include HTML or email addresses. The
     text must be written in the buyer's preferred language, which you can retrieve from the `GetAttributes` operation.
+
+    Limits in the model: at least 1 character; at most 400 characters.
     """
 
     attachments: list[Attachment] | None = None
-    """Attachments that you want to include in the message to the buyer."""
+    """Attachments that you want to include in the message to the buyer.
+
+    Limits in the model: at most 5 characters.
+    """
 
 
 class CreateDigitalAccessKeyResponse(_ResponseModel):
@@ -385,6 +408,8 @@ class CreateUnexpectedProblemRequest(_RequestModel):
     text: str | None = None
     """The text to be sent to the buyer. Only links related to unexpected problem calls are allowed. Do not include HTML or email addresses. The text must
     be written in the buyer's language of preference, which can be retrieved from the GetAttributes operation.
+
+    Limits in the model: at least 1 character; at most 2000 characters.
     """
 
 

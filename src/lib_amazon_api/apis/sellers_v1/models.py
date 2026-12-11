@@ -101,6 +101,8 @@ class Marketplace(_ResponseModel):
     country_code: str | None = _Field(default=None, validation_alias="countryCode", serialization_alias="countryCode")
     """The ISO 3166-1 alpha-2 format country code of the marketplace.
 
+    Limits in the model: matching the pattern ``^([A-Z]{2})$``.
+
     Required in the model; None when an answer leaves it out.
     """
 

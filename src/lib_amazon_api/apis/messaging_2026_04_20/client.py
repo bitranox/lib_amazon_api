@@ -120,7 +120,10 @@ class ListAutomationConfigurationsPageParams(TypedDict):
     """
 
     page_size: NotRequired[int]
-    """The number of results to return per page. Minimum: 1. Maximum: 50. Default: 10."""
+    """The number of results to return per page. Minimum: 1. Maximum: 50. Default: 10.
+
+    Limits in the model: at least 1; at most 50.
+    """
 
 
 class ListAutomationConfigurationsParams(ListAutomationConfigurationsPageParams):
@@ -207,7 +210,8 @@ class Messaging20260420Client:
                 * ``include_marketplace_automations``: When set to `true`, the response includes the full, store-level automation details for each
                   configuration, including response text, attachment URL, and the trigger conditions that define when the automation activates for that
                   store. When false or omitted, only the top-level configuration metadata (identifier, status, display name, timestamps) is returned.
-                * ``page_size``: The number of results to return per page. Minimum: 1. Maximum: 50. Default: 10.
+                * ``page_size``: The number of results to return per page. Minimum: 1. Maximum: 50. Default: 10. Limits in the model: at least 1; at
+                  most 50.
                 * ``pagination_token``: A token to fetch the next page of results. Use the `nextToken` value returned in the previous response's
                   `pagination` object.
 

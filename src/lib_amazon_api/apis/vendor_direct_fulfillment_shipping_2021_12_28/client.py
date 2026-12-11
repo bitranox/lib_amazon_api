@@ -215,7 +215,10 @@ class GetShippingLabelsPageParams(TypedDict):
     """The vendor `warehouseId` for order fulfillment. If not specified, the result contains orders for all warehouses."""
 
     limit: NotRequired[int]
-    """The limit to the number of records returned."""
+    """The limit to the number of records returned.
+
+    Limits in the model: at least 1; at most 100.
+    """
 
     sort_order: NotRequired[GetShippingLabelsSortOrder]
     """The sort order creation date. You can choose between ascending (`ASC`) or descending (`DESC`) sort order."""
@@ -241,6 +244,8 @@ class GetShippingLabelParams(TypedDict):
     purchase_order_number: str
     """The purchase order number for which you want to return the shipping label. It should be the same `purchaseOrderNumber` that you received in the
     order.
+
+    Limits in the model: matching the pattern ``^[a-zA-Z0-9]+$``.
     """
 
 
@@ -248,7 +253,10 @@ class CreateShippingLabelsParams(TypedDict):
     """Keyword arguments of create_shipping_labels() (createShippingLabels)."""
 
     purchase_order_number: str
-    """The purchase order number for which you want to return the shipping labels. It should be the same number as the `purchaseOrderNumber` in the order."""
+    """The purchase order number for which you want to return the shipping labels. It should be the same number as the `purchaseOrderNumber` in the order.
+
+    Limits in the model: matching the pattern ``^[a-zA-Z0-9]+$``.
+    """
 
     body: CreateShippingLabelsRequest
     """The request payload that contains the parameters for creating shipping labels."""
@@ -285,7 +293,10 @@ class GetCustomerInvoicesPageParams(TypedDict):
     """The vendor warehouseId for order fulfillment. If not specified, the result will contain orders for all warehouses."""
 
     limit: NotRequired[int]
-    """The limit to the number of records returned"""
+    """The limit to the number of records returned
+
+    Limits in the model: at least 1; at most 100.
+    """
 
     sort_order: NotRequired[GetCustomerInvoicesSortOrder]
     """Sort ASC or DESC by order creation date."""
@@ -302,7 +313,10 @@ class GetCustomerInvoiceParams(TypedDict):
     """Keyword arguments of get_customer_invoice() (getCustomerInvoice)."""
 
     purchase_order_number: str
-    """Purchase order number of the shipment for which to return the invoice."""
+    """Purchase order number of the shipment for which to return the invoice.
+
+    Limits in the model: matching the pattern ``^[a-zA-Z0-9]+$``.
+    """
 
 
 class GetPackingSlipsPageParams(TypedDict):
@@ -322,7 +336,10 @@ class GetPackingSlipsPageParams(TypedDict):
     """The vendor `warehouseId` for order fulfillment. If not specified, the result contains orders for all warehouses."""
 
     limit: NotRequired[int]
-    """The maximum number of records to return."""
+    """The maximum number of records to return.
+
+    Limits in the model: at least 1; at most 100.
+    """
 
     sort_order: NotRequired[GetPackingSlipsSortOrder]
     """The packing slip creation dates, which are sorted by ascending or descending order."""
@@ -339,7 +356,10 @@ class GetPackingSlipParams(TypedDict):
     """Keyword arguments of get_packing_slip() (getPackingSlip)."""
 
     purchase_order_number: str
-    """The `purchaseOrderNumber` for the packing slip that you want."""
+    """The `purchaseOrderNumber` for the packing slip that you want.
+
+    Limits in the model: matching the pattern ``^[a-zA-Z0-9]+$``.
+    """
 
 
 class CreateContainerLabelParams(TypedDict):
@@ -389,7 +409,7 @@ class VendorDirectFulfillmentShipping20211228Client:
                   are in [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) date-time format.
                 * ``ship_from_party_id``: The vendor `warehouseId` for order fulfillment. If not specified, the result contains orders for all
                   warehouses.
-                * ``limit``: The limit to the number of records returned.
+                * ``limit``: The limit to the number of records returned. Limits in the model: at least 1; at most 100.
                 * ``sort_order``: The sort order creation date. You can choose between ascending (`ASC`) or descending (`DESC`) sort order.
                 * ``next_token``: Used for pagination when there are more ship labels than the specified result size limit. The token value is returned
                   in the previous API call.
@@ -493,7 +513,7 @@ class VendorDirectFulfillmentShipping20211228Client:
             **params: The operation's parameters, by keyword:
 
                 * ``purchase_order_number`` (required): The purchase order number for which you want to return the shipping label. It should be the same
-                  `purchaseOrderNumber` that you received in the order.
+                  `purchaseOrderNumber` that you received in the order. Limits in the model: matching the pattern ``^[a-zA-Z0-9]+$``.
 
         Returns:
             The decoded 2xx answer.
@@ -529,7 +549,7 @@ class VendorDirectFulfillmentShipping20211228Client:
             **params: The operation's parameters, by keyword:
 
                 * ``purchase_order_number`` (required): The purchase order number for which you want to return the shipping labels. It should be the
-                  same number as the `purchaseOrderNumber` in the order.
+                  same number as the `purchaseOrderNumber` in the order. Limits in the model: matching the pattern ``^[a-zA-Z0-9]+$``.
                 * ``body`` (required): The request payload that contains the parameters for creating shipping labels.
 
         Returns:
@@ -645,7 +665,7 @@ class VendorDirectFulfillmentShipping20211228Client:
                   [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) date-time format.
                 * ``ship_from_party_id``: The vendor warehouseId for order fulfillment. If not specified, the result will contain orders for all
                   warehouses.
-                * ``limit``: The limit to the number of records returned
+                * ``limit``: The limit to the number of records returned Limits in the model: at least 1; at most 100.
                 * ``sort_order``: Sort ASC or DESC by order creation date.
                 * ``next_token``: Used for pagination when there are more orders than the specified result size limit. The token value is returned in
                   the previous API call.
@@ -713,7 +733,8 @@ class VendorDirectFulfillmentShipping20211228Client:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``purchase_order_number`` (required): Purchase order number of the shipment for which to return the invoice.
+                * ``purchase_order_number`` (required): Purchase order number of the shipment for which to return the invoice. Limits in the model:
+                  matching the pattern ``^[a-zA-Z0-9]+$``.
 
         Returns:
             The decoded 2xx answer.
@@ -754,7 +775,7 @@ class VendorDirectFulfillmentShipping20211228Client:
                   are in [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) date-time format.
                 * ``ship_from_party_id``: The vendor `warehouseId` for order fulfillment. If not specified, the result contains orders for all
                   warehouses.
-                * ``limit``: The maximum number of records to return.
+                * ``limit``: The maximum number of records to return. Limits in the model: at least 1; at most 100.
                 * ``sort_order``: The packing slip creation dates, which are sorted by ascending or descending order.
                 * ``next_token``: Used for pagination when there are more packing slips than the specified result size limit. The token value is
                   returned in the previous API call.
@@ -822,7 +843,8 @@ class VendorDirectFulfillmentShipping20211228Client:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``purchase_order_number`` (required): The `purchaseOrderNumber` for the packing slip that you want.
+                * ``purchase_order_number`` (required): The `purchaseOrderNumber` for the packing slip that you want. Limits in the model: matching the
+                  pattern ``^[a-zA-Z0-9]+$``.
 
         Returns:
             The decoded 2xx answer.

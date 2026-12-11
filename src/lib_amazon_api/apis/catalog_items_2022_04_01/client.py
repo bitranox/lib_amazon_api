@@ -84,11 +84,15 @@ class SearchCatalogItemsPageParams(TypedDict):
     marketplace_ids: Sequence[str]
     """A comma-delimited list of Amazon marketplace identifiers. To find the ID for your marketplace, refer to [Marketplace
     IDs](https://developer-docs.amazon.com/sp-api/docs/marketplace-ids).
+
+    Limits in the model: at most 1 item.
     """
 
     identifiers: NotRequired[Sequence[str]]
     """A comma-delimited list of product identifiers that you can use to search the Amazon catalog. **Note:** You cannot include `identifiers` and
     `keywords` in the same request.
+
+    Limits in the model: at most 20 items.
     """
 
     identifiers_type: NotRequired[SearchCatalogItemsIdentifiersType]
@@ -108,6 +112,8 @@ class SearchCatalogItemsPageParams(TypedDict):
     keywords: NotRequired[Sequence[str]]
     """A comma-delimited list of keywords that you can use to search the Amazon catalog. **Note:** You cannot include `keywords` and `identifiers` in the
     same request.
+
+    Limits in the model: at most 20 items.
     """
 
     brand_names: NotRequired[Sequence[str]]
@@ -121,7 +127,10 @@ class SearchCatalogItemsPageParams(TypedDict):
     """
 
     page_size: NotRequired[int]
-    """The number of results to include on each page."""
+    """The number of results to include on each page.
+
+    Limits in the model: at most 20.
+    """
 
     keywords_locale: NotRequired[str]
     """The language of the keywords that are included in queries based on `keywords`. Defaults to the primary locale of the marketplace. **Note:** Cannot
@@ -191,9 +200,9 @@ class CatalogItems20220401Client:
             **params: The operation's parameters, by keyword:
 
                 * ``marketplace_ids`` (required): A comma-delimited list of Amazon marketplace identifiers. To find the ID for your marketplace, refer
-                  to [Marketplace IDs](https://developer-docs.amazon.com/sp-api/docs/marketplace-ids).
+                  to [Marketplace IDs](https://developer-docs.amazon.com/sp-api/docs/marketplace-ids). Limits in the model: at most 1 item.
                 * ``identifiers``: A comma-delimited list of product identifiers that you can use to search the Amazon catalog. **Note:** You cannot
-                  include `identifiers` and `keywords` in the same request.
+                  include `identifiers` and `keywords` in the same request. Limits in the model: at most 20 items.
                 * ``identifiers_type``: The type of product identifiers that you can use to search the Amazon catalog. **Note:** `identifiersType` is
                   required when `identifiers` is in the request.
                 * ``included_data``: A comma-delimited list of datasets to include in the response.
@@ -201,12 +210,12 @@ class CatalogItems20220401Client:
                 * ``seller_id``: A selling partner identifier, such as a seller account or vendor code. **Note:** Required when `identifiersType` is
                   `SKU`.
                 * ``keywords``: A comma-delimited list of keywords that you can use to search the Amazon catalog. **Note:** You cannot include
-                  `keywords` and `identifiers` in the same request.
+                  `keywords` and `identifiers` in the same request. Limits in the model: at most 20 items.
                 * ``brand_names``: A comma-delimited list of brand names that you can use to limit the search in queries based on `keywords`. **Note:**
                   Cannot be used with `identifiers`.
                 * ``classification_ids``: A comma-delimited list of classification identifiers that you can use to limit the search in queries based on
                   `keywords`. **Note:** Cannot be used with `identifiers`.
-                * ``page_size``: The number of results to include on each page.
+                * ``page_size``: The number of results to include on each page. Limits in the model: at most 20.
                 * ``page_token``: A token that you can use to fetch a specific page when there are multiple pages of results.
                 * ``keywords_locale``: The language of the keywords that are included in queries based on `keywords`. Defaults to the primary locale of
                   the marketplace. **Note:** Cannot be used with `identifiers`.

@@ -591,7 +591,10 @@ class TrackingDetail(_ResponseModel):
     """
 
     tracking_url: str | None = _Field(default=None, validation_alias="trackingUrl", serialization_alias="trackingUrl")
-    """The URL to view the shipment's tracking information."""
+    """The URL to view the shipment's tracking information.
+
+    Limits in the model: matching the pattern ``^https?://.+``.
+    """
 
     tracking_estimates: list[TrackingEstimate] | None = _Field(default=None, validation_alias="trackingEstimates", serialization_alias="trackingEstimates")
     """A list of time-based estimated intervals for the shipment, such as estimated delivery date."""

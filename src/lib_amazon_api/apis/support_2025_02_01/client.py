@@ -94,7 +94,10 @@ class ListContactsPageParams(TypedDict):
     """The case identifier."""
 
     max_results: NotRequired[int]
-    """The maximum number of results to include in the response."""
+    """The maximum number of results to include in the response.
+
+    Limits in the model: at least 1; at most 50.
+    """
 
     sort_order: NotRequired[ListContactsSortOrder]
     """Sort the returned contacts by `createdDate` in either ascending or descending order."""
@@ -214,7 +217,7 @@ class SupportClient:
             **params: The operation's parameters, by keyword:
 
                 * ``case_id`` (required): The case identifier.
-                * ``max_results``: The maximum number of results to include in the response.
+                * ``max_results``: The maximum number of results to include in the response. Limits in the model: at least 1; at most 50.
                 * ``next_token``: A token to retrieve the next page of results. The response includes `nextToken` when the number of results exceeds the
                   specified `maxResults` value. To get the next page of results, call the operation with this token and include the same arguments as
                   the call that produced the token. To get a complete list, call this operation until `nextToken` is null. Note that this operation can

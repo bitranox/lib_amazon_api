@@ -69,7 +69,10 @@ class GetSolicitationActionsForOrderParams(TypedDict):
     """An Amazon order identifier. This specifies the order for which you want a list of available solicitation types."""
 
     marketplace_ids: Sequence[str]
-    """A marketplace identifier. This specifies the marketplace in which the order was placed. Only one marketplace can be specified."""
+    """A marketplace identifier. This specifies the marketplace in which the order was placed. Only one marketplace can be specified.
+
+    Limits in the model: at most 1 item.
+    """
 
 
 class CreateProductReviewAndSellerFeedbackSolicitationParams(TypedDict):
@@ -79,7 +82,10 @@ class CreateProductReviewAndSellerFeedbackSolicitationParams(TypedDict):
     """An Amazon order identifier. This specifies the order for which a solicitation is sent."""
 
     marketplace_ids: Sequence[str]
-    """A marketplace identifier. This specifies the marketplace in which the order was placed. Only one marketplace can be specified."""
+    """A marketplace identifier. This specifies the marketplace in which the order was placed. Only one marketplace can be specified.
+
+    Limits in the model: at most 1 item.
+    """
 
 
 class SolicitationsClient:
@@ -124,7 +130,7 @@ class SolicitationsClient:
                 * ``amazon_order_id`` (required): An Amazon order identifier. This specifies the order for which you want a list of available
                   solicitation types.
                 * ``marketplace_ids`` (required): A marketplace identifier. This specifies the marketplace in which the order was placed. Only one
-                  marketplace can be specified.
+                  marketplace can be specified. Limits in the model: at most 1 item.
 
         Returns:
             The decoded 2xx answer.
@@ -171,7 +177,7 @@ class SolicitationsClient:
 
                 * ``amazon_order_id`` (required): An Amazon order identifier. This specifies the order for which a solicitation is sent.
                 * ``marketplace_ids`` (required): A marketplace identifier. This specifies the marketplace in which the order was placed. Only one
-                  marketplace can be specified.
+                  marketplace can be specified. Limits in the model: at most 1 item.
 
         Returns:
             The decoded 2xx answer.

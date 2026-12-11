@@ -319,7 +319,10 @@ class GetFulfillmentOrderParams(TypedDict):
     """Keyword arguments of get_fulfillment_order() (getFulfillmentOrder)."""
 
     seller_fulfillment_order_id: str
-    """The identifier assigned to the item by the seller when the fulfillment order was created."""
+    """The identifier assigned to the item by the seller when the fulfillment order was created.
+
+    Limits in the model: at most 40 characters.
+    """
 
 
 class UpdateFulfillmentOrderParams(TypedDict):
@@ -329,21 +332,30 @@ class UpdateFulfillmentOrderParams(TypedDict):
     """The request body of the `updateFulfillmentOrder` operation."""
 
     seller_fulfillment_order_id: str
-    """The identifier assigned to the item by the seller when the fulfillment order was created."""
+    """The identifier assigned to the item by the seller when the fulfillment order was created.
+
+    Limits in the model: at most 40 characters.
+    """
 
 
 class CancelFulfillmentOrderParams(TypedDict):
     """Keyword arguments of cancel_fulfillment_order() (cancelFulfillmentOrder)."""
 
     seller_fulfillment_order_id: str
-    """The identifier assigned to the item by the seller when the fulfillment order was created."""
+    """The identifier assigned to the item by the seller when the fulfillment order was created.
+
+    Limits in the model: at most 40 characters.
+    """
 
 
 class SubmitFulfillmentOrderStatusUpdateParams(TypedDict):
     """Keyword arguments of submit_fulfillment_order_status_update() (submitFulfillmentOrderStatusUpdate)."""
 
     seller_fulfillment_order_id: str
-    """The identifier assigned to the item by the seller when the fulfillment order was created."""
+    """The identifier assigned to the item by the seller when the fulfillment order was created.
+
+    Limits in the model: at most 40 characters.
+    """
 
     body: SubmitFulfillmentOrderStatusUpdateRequest
     """The identifier assigned to the item by the seller when the fulfillment order was created."""
@@ -715,6 +727,7 @@ class FulfillmentOutbound20200701Client:
             **params: The operation's parameters, by keyword:
 
                 * ``seller_fulfillment_order_id`` (required): The identifier assigned to the item by the seller when the fulfillment order was created.
+                  Limits in the model: at most 40 characters.
 
         Returns:
             The decoded 2xx answer.
@@ -751,6 +764,7 @@ class FulfillmentOutbound20200701Client:
 
                 * ``body`` (required): The request body of the `updateFulfillmentOrder` operation.
                 * ``seller_fulfillment_order_id`` (required): The identifier assigned to the item by the seller when the fulfillment order was created.
+                  Limits in the model: at most 40 characters.
 
         Returns:
             The decoded 2xx answer.
@@ -788,6 +802,7 @@ class FulfillmentOutbound20200701Client:
             **params: The operation's parameters, by keyword:
 
                 * ``seller_fulfillment_order_id`` (required): The identifier assigned to the item by the seller when the fulfillment order was created.
+                  Limits in the model: at most 40 characters.
 
         Returns:
             The decoded 2xx answer.
@@ -818,6 +833,7 @@ class FulfillmentOutbound20200701Client:
             **params: The operation's parameters, by keyword:
 
                 * ``seller_fulfillment_order_id`` (required): The identifier assigned to the item by the seller when the fulfillment order was created.
+                  Limits in the model: at most 40 characters.
                 * ``body`` (required): The identifier assigned to the item by the seller when the fulfillment order was created.
 
         Returns:

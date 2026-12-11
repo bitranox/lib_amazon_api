@@ -96,7 +96,10 @@ class ListFinancialEventGroupsPageParams(TypedDict):
     """Keyword arguments of list_financial_event_groups() (listFinancialEventGroups)."""
 
     max_results_per_page: NotRequired[int]
-    """The maximum number of results per page. If the response exceeds the maximum number of transactions or 10 MB, the response is `InvalidInput`."""
+    """The maximum number of results per page. If the response exceeds the maximum number of transactions or 10 MB, the response is `InvalidInput`.
+
+    Limits in the model: at least 1; at most 100.
+    """
 
     financial_event_group_started_before: NotRequired[_dt.datetime]
     """A date that selects financial event groups that opened before (but not at) a specified date and time, in [ISO
@@ -130,6 +133,8 @@ class ListFinancialEventsByGroupIdPageParams(TypedDict):
     max_results_per_page: NotRequired[int]
     """The maximum number of results to return per page. If the response exceeds the maximum number of transactions or 10 MB, the response is
     `InvalidInput`.
+
+    Limits in the model: at least 1; at most 100.
     """
 
     posted_after: NotRequired[_dt.datetime]
@@ -169,6 +174,8 @@ class ListFinancialEventsByOrderIdPageParams(TypedDict):
     max_results_per_page: NotRequired[int]
     """The maximum number of results to return per page. If the response exceeds the maximum number of transactions or 10 MB, the response is
     `InvalidInput`.
+
+    Limits in the model: at least 1; at most 100.
     """
 
 
@@ -188,6 +195,8 @@ class ListFinancialEventsPageParams(TypedDict):
     max_results_per_page: NotRequired[int]
     """The maximum number of results to return per page. If the response exceeds the maximum number of transactions or 10 MB, the response is
     `InvalidInput`.
+
+    Limits in the model: at least 1; at most 100.
     """
 
     posted_after: NotRequired[_dt.datetime]
@@ -254,7 +263,7 @@ class FinancesV0Client:
             **params: The operation's parameters, by keyword:
 
                 * ``max_results_per_page``: The maximum number of results per page. If the response exceeds the maximum number of transactions or 10 MB,
-                  the response is `InvalidInput`.
+                  the response is `InvalidInput`. Limits in the model: at least 1; at most 100.
                 * ``financial_event_group_started_before``: A date that selects financial event groups that opened before (but not at) a specified date
                   and time, in [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) format. The date-time must be after
                   `FinancialEventGroupStartedAfter` and more than two minutes before the time of request. If `FinancialEventGroupStartedAfter` and
@@ -334,7 +343,7 @@ class FinancesV0Client:
 
                 * ``event_group_id`` (required): The identifier of the financial event group to which the events belong.
                 * ``max_results_per_page``: The maximum number of results to return per page. If the response exceeds the maximum number of transactions
-                  or 10 MB, the response is `InvalidInput`.
+                  or 10 MB, the response is `InvalidInput`. Limits in the model: at least 1; at most 100.
                 * ``posted_after``: The response includes financial events posted after (or on) this date. This date must be in [ISO
                   8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) date-time format. The date-time must be more than two minutes before the
                   time of the request.
@@ -417,7 +426,7 @@ class FinancesV0Client:
 
                 * ``order_id`` (required): An Amazon-defined order identifier, in 3-7-7 format.
                 * ``max_results_per_page``: The maximum number of results to return per page. If the response exceeds the maximum number of transactions
-                  or 10 MB, the response is `InvalidInput`.
+                  or 10 MB, the response is `InvalidInput`. Limits in the model: at least 1; at most 100.
                 * ``next_token``: The response includes `nextToken` when the number of results exceeds the specified `pageSize` value. To get the next
                   page of results, call the operation with this token and include the same arguments as the call that produced the token. To get a
                   complete list, call this operation until `nextToken` is null. Note that this operation can return empty pages.
@@ -487,7 +496,7 @@ class FinancesV0Client:
             **params: The operation's parameters, by keyword:
 
                 * ``max_results_per_page``: The maximum number of results to return per page. If the response exceeds the maximum number of transactions
-                  or 10 MB, the response is `InvalidInput`.
+                  or 10 MB, the response is `InvalidInput`. Limits in the model: at least 1; at most 100.
                 * ``posted_after``: The response includes financial events posted after (or on) this date. This date must be in [ISO
                   8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) date-time format. The date-time must be more than two minutes before the
                   time of the request.

@@ -132,7 +132,10 @@ class GetPurchaseOrdersPageParams(TypedDict):
     """Keyword arguments of get_purchase_orders() (getPurchaseOrders)."""
 
     limit: NotRequired[int]
-    """The limit to the number of records returned. Default value is 100 records."""
+    """The limit to the number of records returned. Default value is 100 records.
+
+    Limits in the model: at least 1; at most 100.
+    """
 
     created_after: NotRequired[_dt.datetime]
     """Purchase orders that became available after this time will be included in the result. Must be in ISO-8601 date/time format."""
@@ -197,7 +200,10 @@ class GetPurchaseOrdersStatusPageParams(TypedDict):
     """Keyword arguments of get_purchase_orders_status() (getPurchaseOrdersStatus)."""
 
     limit: NotRequired[int]
-    """The limit to the number of records returned. Default value is 100 records."""
+    """The limit to the number of records returned. Default value is 100 records.
+
+    Limits in the model: at least 1; at most 100.
+    """
 
     sort_order: NotRequired[GetPurchaseOrdersStatusSortOrder]
     """Sort in ascending or descending order by purchase order creation date."""
@@ -290,7 +296,7 @@ class VendorOrdersClient:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``limit``: The limit to the number of records returned. Default value is 100 records.
+                * ``limit``: The limit to the number of records returned. Default value is 100 records. Limits in the model: at least 1; at most 100.
                 * ``created_after``: Purchase orders that became available after this time will be included in the result. Must be in ISO-8601 date/time
                   format.
                 * ``created_before``: Purchase orders that became available before this time will be included in the result. Must be in ISO-8601
@@ -454,7 +460,7 @@ class VendorOrdersClient:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``limit``: The limit to the number of records returned. Default value is 100 records.
+                * ``limit``: The limit to the number of records returned. Default value is 100 records. Limits in the model: at least 1; at most 100.
                 * ``sort_order``: Sort in ascending or descending order by purchase order creation date.
                 * ``next_token``: Used for pagination when there are more purchase orders than the specified result size limit.
                 * ``created_after``: Purchase orders that became available after this timestamp will be included in the result. Must be in ISO-8601

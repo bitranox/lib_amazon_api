@@ -125,6 +125,8 @@ class ListReturnsPageParams(TypedDict):
     **Default:** 10
 
     **Maximum:** 100
+
+    Limits in the model: at most 100.
     """
 
 
@@ -184,7 +186,8 @@ class ExternalFulfillmentReturnsClient:
                   `returnLocationId` and `status`.
                 * ``last_updated_after``: DEPRECATED. Use the `createdSince` parameter.
                 * ``last_updated_before``: DEPRECATED. Use the `createdUntil` parameter.
-                * ``max_results``: The number of return items you want to include in the response. **Default:** 10 **Maximum:** 100
+                * ``max_results``: The number of return items you want to include in the response. **Default:** 10 **Maximum:** 100 Limits in the model:
+                  at most 100.
                 * ``next_token``: A token that you use to retrieve the next page of results. The response includes `nextToken` when there are multiple
                   pages of results. To get the next page of results, call the operation with this token and include the same arguments as the call that
                   produced the token. To get a complete list, call this operation until `nextToken` is null. Note that this operation can return empty

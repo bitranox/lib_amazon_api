@@ -51,6 +51,8 @@ class CreateUploadDestinationForResourceParams(TypedDict):
     marketplace_ids: Sequence[str]
     """The marketplace ID is the globally unique identifier of a marketplace. To find the ID for your marketplace, refer to [Marketplace
     IDs](https://developer-docs.amazon.com/sp-api/docs/marketplace-ids).
+
+    Limits in the model: at most 1 item.
     """
 
     content_md5: str
@@ -105,7 +107,8 @@ class UploadsClient:
             **params: The operation's parameters, by keyword:
 
                 * ``marketplace_ids`` (required): The marketplace ID is the globally unique identifier of a marketplace. To find the ID for your
-                  marketplace, refer to [Marketplace IDs](https://developer-docs.amazon.com/sp-api/docs/marketplace-ids).
+                  marketplace, refer to [Marketplace IDs](https://developer-docs.amazon.com/sp-api/docs/marketplace-ids). Limits in the model: at most 1
+                  item.
                 * ``content_md5`` (required): An MD5 hash of the content to be submitted to the upload destination. This value is used to determine if
                   the data has been corrupted or tampered with during transit.
                 * ``resource`` (required): The upload destination for your resource. For example, if you create an upload destination for the

@@ -213,7 +213,10 @@ class GetShipmentsPageParams(TypedDict):
     """The status of shipment you want to include in the response. To retrieve all new shipments, set this value to `ACCEPTED`."""
 
     location_id: NotRequired[str]
-    """The Amazon channel location identifier for the shipments you want to retrieve."""
+    """The Amazon channel location identifier for the shipments you want to retrieve.
+
+    Limits in the model: at most 36 characters.
+    """
 
     marketplace_id: NotRequired[str]
     """The marketplace ID associated with the location. To find the ID for your marketplace, refer to [Marketplace
@@ -221,7 +224,10 @@ class GetShipmentsPageParams(TypedDict):
     """
 
     channel_name: NotRequired[str]
-    """The channel name associated with the location."""
+    """The channel name associated with the location.
+
+    Limits in the model: at most 10 characters.
+    """
 
     last_updated_after: NotRequired[_dt.datetime]
     """The response includes shipments whose latest update is after the specified time. In [ISO
@@ -234,7 +240,10 @@ class GetShipmentsPageParams(TypedDict):
     """
 
     max_results: NotRequired[int]
-    """The maximum number of shipments to include in the response."""
+    """The maximum number of shipments to include in the response.
+
+    Limits in the model: at least 1; at most 100.
+    """
 
 
 class GetShipmentsParams(GetShipmentsPageParams):
@@ -389,15 +398,16 @@ class ExternalFulfillmentShipmentsClient:
 
                 * ``status`` (required): The status of shipment you want to include in the response. To retrieve all new shipments, set this value to
                   `ACCEPTED`.
-                * ``location_id``: The Amazon channel location identifier for the shipments you want to retrieve.
+                * ``location_id``: The Amazon channel location identifier for the shipments you want to retrieve. Limits in the model: at most 36
+                  characters.
                 * ``marketplace_id``: The marketplace ID associated with the location. To find the ID for your marketplace, refer to [Marketplace
                   IDs](https://developer-docs.amazon.com/sp-api/docs/marketplace-ids).
-                * ``channel_name``: The channel name associated with the location.
+                * ``channel_name``: The channel name associated with the location. Limits in the model: at most 10 characters.
                 * ``last_updated_after``: The response includes shipments whose latest update is after the specified time. In [ISO
                   8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) date-time format.
                 * ``last_updated_before``: The response includes shipments whose latest update is before the specified time. In [ISO
                   8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) date-time format.
-                * ``max_results``: The maximum number of shipments to include in the response.
+                * ``max_results``: The maximum number of shipments to include in the response. Limits in the model: at least 1; at most 100.
                 * ``pagination_token``: A token that you use to retrieve the next page of results. The response includes `nextToken` when there are
                   multiple pages of results. To get the next page of results, call the operation with this token and include the same arguments as the
                   call that produced the token. To get a complete list, call this operation until `nextToken` is null. Note that this operation can

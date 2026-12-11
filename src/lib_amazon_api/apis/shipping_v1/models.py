@@ -203,7 +203,10 @@ class TrackingSummary(_ResponseModel):
     """The tracking summary."""
 
     status: str | None = None
-    """The derived status based on the events in the eventHistory."""
+    """The derived status based on the events in the eventHistory.
+
+    Limits in the model: at least 1 character; at most 60 characters.
+    """
 
 
 class Address(_ResponseModel):
@@ -214,20 +217,30 @@ class Address(_ResponseModel):
     name: str | None = None
     """The name of the person, business or institution at that address.
 
+    Limits in the model: at least 1 character; at most 50 characters.
+
     Required in the model; None when an answer leaves it out.
     """
 
     address_line1: str | None = _Field(default=None, validation_alias="addressLine1", serialization_alias="addressLine1")
     """First line of that address.
 
+    Limits in the model: at least 1 character; at most 60 characters.
+
     Required in the model; None when an answer leaves it out.
     """
 
     address_line2: str | None = _Field(default=None, validation_alias="addressLine2", serialization_alias="addressLine2")
-    """Additional address information, if required."""
+    """Additional address information, if required.
+
+    Limits in the model: at least 1 character; at most 60 characters.
+    """
 
     address_line3: str | None = _Field(default=None, validation_alias="addressLine3", serialization_alias="addressLine3")
-    """Additional address information, if required."""
+    """Additional address information, if required.
+
+    Limits in the model: at least 1 character; at most 60 characters.
+    """
 
     state_or_region: str | None = _Field(default=None, validation_alias="stateOrRegion", serialization_alias="stateOrRegion")
     """The state or region where the person, business or institution is located.
@@ -254,13 +267,22 @@ class Address(_ResponseModel):
     """
 
     email: str | None = None
-    """The email address of the contact associated with the address."""
+    """The email address of the contact associated with the address.
+
+    Limits in the model: at most 64 characters.
+    """
 
     copy_emails: list[str] | None = _Field(default=None, validation_alias="copyEmails", serialization_alias="copyEmails")
-    """The email cc addresses of the contact associated with the address."""
+    """The email cc addresses of the contact associated with the address.
+
+    Limits in the model: at most 2 items; each item at most 64 characters.
+    """
 
     phone_number: str | None = _Field(default=None, validation_alias="phoneNumber", serialization_alias="phoneNumber")
-    """The phone number of the person, business or institution located at that address."""
+    """The phone number of the person, business or institution located at that address.
+
+    Limits in the model: at least 1 character; at most 20 characters.
+    """
 
 
 class TimeRange(_ResponseModel):
@@ -296,6 +318,8 @@ class Currency(_ResponseModel):
 
     unit: str | None = None
     """A 3-character currency code.
+
+    Limits in the model: exactly 3 characters.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -456,6 +480,8 @@ class ContainerItem(_ResponseModel):
 
     title: str | None = None
     """A descriptive title of the item.
+
+    Limits in the model: at most 30 characters.
 
     Required in the model; None when an answer leaves it out.
     """

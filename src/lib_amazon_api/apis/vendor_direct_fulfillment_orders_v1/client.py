@@ -92,7 +92,10 @@ class GetOrdersPageParams(TypedDict):
     """Returns only the purchase orders that match the specified status. If not specified, the result will contain orders that match any status."""
 
     limit: NotRequired[int]
-    """The limit to the number of purchase orders returned."""
+    """The limit to the number of purchase orders returned.
+
+    Limits in the model: at least 1; at most 100.
+    """
 
     sort_order: NotRequired[GetOrdersSortOrder]
     """Sort the list in ascending or descending order by order creation date."""
@@ -166,7 +169,7 @@ class VendorDirectFulfillmentOrdersV1Client:
                   orders for all warehouses.
                 * ``status``: Returns only the purchase orders that match the specified status. If not specified, the result will contain orders that
                   match any status.
-                * ``limit``: The limit to the number of purchase orders returned.
+                * ``limit``: The limit to the number of purchase orders returned. Limits in the model: at least 1; at most 100.
                 * ``sort_order``: Sort the list in ascending or descending order by order creation date.
                 * ``next_token``: Used for pagination when there are more orders than the specified result size limit. The token value is returned in
                   the previous API call.

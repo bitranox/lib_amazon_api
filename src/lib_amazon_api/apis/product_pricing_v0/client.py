@@ -136,10 +136,16 @@ class GetPricingParams(TypedDict):
     """
 
     asins: NotRequired[Sequence[str]]
-    """A list of up to twenty Amazon Standard Identification Number (ASIN) values used to identify items in the given marketplace."""
+    """A list of up to twenty Amazon Standard Identification Number (ASIN) values used to identify items in the given marketplace.
+
+    Limits in the model: at most 20 items.
+    """
 
     skus: NotRequired[Sequence[str]]
-    """A list of up to twenty seller SKU values used to identify items in the given marketplace."""
+    """A list of up to twenty seller SKU values used to identify items in the given marketplace.
+
+    Limits in the model: at most 20 items.
+    """
 
     item_condition: NotRequired[GetPricingItemCondition]
     """Filters the offer listings based on item condition. Possible values: New, Used, Collectible, Refurbished, Club."""
@@ -161,10 +167,16 @@ class GetCompetitivePricingParams(TypedDict):
     """
 
     asins: NotRequired[Sequence[str]]
-    """A list of up to twenty Amazon Standard Identification Number (ASIN) values used to identify items in the given marketplace."""
+    """A list of up to twenty Amazon Standard Identification Number (ASIN) values used to identify items in the given marketplace.
+
+    Limits in the model: at most 20 items.
+    """
 
     skus: NotRequired[Sequence[str]]
-    """A list of up to twenty seller SKU values used to identify items in the given marketplace."""
+    """A list of up to twenty seller SKU values used to identify items in the given marketplace.
+
+    Limits in the model: at most 20 items.
+    """
 
     customer_type: NotRequired[GetCompetitivePricingCustomerType]
     """Indicates whether to request pricing information from the point of view of Consumer or Business buyers. Default is Consumer."""
@@ -259,7 +271,9 @@ class ProductPricingV0Client:
                   information in the response will be dependent on the list of Asins you provide in the Asins parameter. If you specify Sku, the
                   information in the response will be dependent on the list of Skus you provide in the Skus parameter.
                 * ``asins``: A list of up to twenty Amazon Standard Identification Number (ASIN) values used to identify items in the given marketplace.
-                * ``skus``: A list of up to twenty seller SKU values used to identify items in the given marketplace.
+                  Limits in the model: at most 20 items.
+                * ``skus``: A list of up to twenty seller SKU values used to identify items in the given marketplace. Limits in the model: at most 20
+                  items.
                 * ``item_condition``: Filters the offer listings based on item condition. Possible values: New, Used, Collectible, Refurbished, Club.
                 * ``offer_type``: Indicates whether to request pricing information for the seller's B2C or B2B offers. Default is B2C.
 
@@ -310,7 +324,9 @@ class ProductPricingV0Client:
                   information in the response will be dependent on the list of Asins you provide in the Asins parameter. If you specify Sku, the
                   information in the response will be dependent on the list of Skus you provide in the Skus parameter. Possible values: Asin, Sku.
                 * ``asins``: A list of up to twenty Amazon Standard Identification Number (ASIN) values used to identify items in the given marketplace.
-                * ``skus``: A list of up to twenty seller SKU values used to identify items in the given marketplace.
+                  Limits in the model: at most 20 items.
+                * ``skus``: A list of up to twenty seller SKU values used to identify items in the given marketplace. Limits in the model: at most 20
+                  items.
                 * ``customer_type``: Indicates whether to request pricing information from the point of view of Consumer or Business buyers. Default is
                   Consumer.
 

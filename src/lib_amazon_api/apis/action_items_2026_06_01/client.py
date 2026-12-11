@@ -129,7 +129,10 @@ class ListActionItemsPageParams(TypedDict):
     """The sort order. Defaults to `DESC`."""
 
     page_size: NotRequired[int]
-    """Number of results per page."""
+    """Number of results per page.
+
+    Limits in the model: at least 1; at most 20.
+    """
 
     locale: NotRequired[str]
     """The BCP 47 locale for localized content. Defaults to `en-US`."""
@@ -200,7 +203,7 @@ class ActionItemsClient:
                 * ``included_data``: A list of optional datasets to include in the response. When omitted, only core action item fields are returned.
                 * ``sort_by``: How to sort results. Defaults to recommended.
                 * ``sort_order``: The sort order. Defaults to `DESC`.
-                * ``page_size``: Number of results per page.
+                * ``page_size``: Number of results per page. Limits in the model: at least 1; at most 20.
                 * ``page_token``: A token to retrieve a specific page of results. Pass the nextToken or previousToken value from a previous response.
                 * ``locale``: The BCP 47 locale for localized content. Defaults to `en-US`.
 

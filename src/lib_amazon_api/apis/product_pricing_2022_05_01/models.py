@@ -352,7 +352,10 @@ class HttpStatusLine(_ResponseModel):
     """
 
     status_code: int | None = _Field(default=None, validation_alias="statusCode", serialization_alias="statusCode")
-    """The HTTP response status code."""
+    """The HTTP response status code.
+
+    Limits in the model: at least 100; at most 599.
+    """
 
     reason_phrase: str | None = _Field(default=None, validation_alias="reasonPhrase", serialization_alias="reasonPhrase")
     """The HTTP response reason phrase."""
@@ -590,13 +593,18 @@ class CompetitiveSummaryRequest(_RequestModel):
     """An Amazon store identifier."""
 
     included_data: list[CompetitiveSummaryIncludedData] = _Field(validation_alias="includedData", serialization_alias="includedData")
-    """The list of requested competitive pricing data for the product."""
+    """The list of requested competitive pricing data for the product.
+
+    Limits in the model: at least 1 item.
+    """
 
     lowest_priced_offers_inputs: list[LowestPricedOffersInput] | None = _Field(
         default=None, validation_alias="lowestPricedOffersInputs", serialization_alias="lowestPricedOffersInputs"
     )
     """The list of `lowestPricedOffersInput` parameters that are used to build `lowestPricedOffers` in the response. This attribute is only valid if
     `lowestPricedOffers` is requested in `includedData`
+
+    Limits in the model: at least 0 items; at most 5 items.
     """
 
     method: HttpMethod
@@ -659,7 +667,10 @@ class PromotionDiscount(_ResponseModel):
     """The monetary amount discounted from the original price. Only valid when type is AMOUNT_OFF."""
 
     percent_off: float | None = _Field(default=None, validation_alias="percentOff", serialization_alias="percentOff")
-    """The percentage discount applied to the original price (1-100). Only valid when type is PERCENTAGE_OFF."""
+    """The percentage discount applied to the original price (1-100). Only valid when type is PERCENTAGE_OFF.
+
+    Limits in the model: at least 1; at most 100.
+    """
 
 
 class PromotionSavings(_ResponseModel):
@@ -689,6 +700,8 @@ class QuantityThreshold(_ResponseModel):
 
     quantity: int | None = None
     """Number of items required to meet this purchase condition.
+
+    Limits in the model: at least 1.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -857,6 +870,8 @@ class FeaturedBuyingOption(_ResponseModel):
     """A list of segmented featured offers for the current buying option type. A segment can be considered as a group of regional contexts that all have
     the same featured offer. A regional context is a combination of factors such as customer type, region, or postal code and buying option.
 
+    Limits in the model: at least 1 item.
+
     Required in the model; None when an answer leaves it out.
     """
 
@@ -924,6 +939,8 @@ class LowestPricedOffer(_ResponseModel):
 
     offers: list[Offer] | None = None
     """A list of up to 20 lowest priced offers that match the criteria specified in `lowestPricedOffersInput`.
+
+    Limits in the model: at least 1 item; at most 20 items.
 
     Required in the model; None when an answer leaves it out.
     """

@@ -141,7 +141,10 @@ class GetPaymentMethodsParams(TypedDict):
     """
 
     payment_method_types: NotRequired[Sequence[GetPaymentMethodsPaymentMethodTypes]]
-    """A comma-separated list of the payment method types you want to include in the response."""
+    """A comma-separated list of the payment method types you want to include in the response.
+
+    Limits in the model: at least 1 item; no item twice.
+    """
 
 
 class ListExpectedPayoutsPageParams(TypedDict):
@@ -320,7 +323,8 @@ class TransfersClient:
 
                 * ``marketplace_id`` (required): The identifier of the Amazon store from which you want to retrieve payment methods. For the list of
                   store identifiers, refer to [Store Identifiers](https://developer-docs.amazon.com/sp-api/docs/marketplace-ids).
-                * ``payment_method_types``: A comma-separated list of the payment method types you want to include in the response.
+                * ``payment_method_types``: A comma-separated list of the payment method types you want to include in the response. Limits in the model:
+                  at least 1 item; no item twice.
 
         Returns:
             The decoded 2xx answer.

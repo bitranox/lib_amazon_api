@@ -410,7 +410,10 @@ class GetOffersHttpStatusLine(_ResponseModel):
     """
 
     status_code: int | None = _Field(default=None, validation_alias="statusCode", serialization_alias="statusCode")
-    """The HTTP response Status Code."""
+    """The HTTP response Status Code.
+
+    Limits in the model: at least 100; at most 599.
+    """
 
     reason_phrase: str | None = _Field(default=None, validation_alias="reasonPhrase", serialization_alias="reasonPhrase")
     """The HTTP response Reason-Phase."""

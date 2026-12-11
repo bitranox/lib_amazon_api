@@ -71,7 +71,10 @@ class SearchCatalogItemsPageParams(TypedDict):
     """A comma-delimited list of words or item identifiers to search the Amazon catalog for."""
 
     marketplace_ids: Sequence[str]
-    """A comma-delimited list of Amazon marketplace identifiers for the request."""
+    """A comma-delimited list of Amazon marketplace identifiers for the request.
+
+    Limits in the model: at most 1 item.
+    """
 
     included_data: NotRequired[Sequence[SearchCatalogItemsIncludedData]]
     """A comma-delimited list of data sets to include in the response. Default: summaries."""
@@ -83,7 +86,10 @@ class SearchCatalogItemsPageParams(TypedDict):
     """A comma-delimited list of classification identifiers to limit the search to."""
 
     page_size: NotRequired[int]
-    """Number of results to be returned per page."""
+    """Number of results to be returned per page.
+
+    Limits in the model: at most 20.
+    """
 
     keywords_locale: NotRequired[str]
     """The language the keywords are provided in. Defaults to the primary locale of the marketplace."""
@@ -151,11 +157,12 @@ class CatalogItems20201201Client:
             **params: The operation's parameters, by keyword:
 
                 * ``keywords`` (required): A comma-delimited list of words or item identifiers to search the Amazon catalog for.
-                * ``marketplace_ids`` (required): A comma-delimited list of Amazon marketplace identifiers for the request.
+                * ``marketplace_ids`` (required): A comma-delimited list of Amazon marketplace identifiers for the request. Limits in the model: at most
+                  1 item.
                 * ``included_data``: A comma-delimited list of data sets to include in the response. Default: summaries.
                 * ``brand_names``: A comma-delimited list of brand names to limit the search to.
                 * ``classification_ids``: A comma-delimited list of classification identifiers to limit the search to.
-                * ``page_size``: Number of results to be returned per page.
+                * ``page_size``: Number of results to be returned per page. Limits in the model: at most 20.
                 * ``page_token``: A token to fetch a certain page when there are multiple pages worth of results.
                 * ``keywords_locale``: The language the keywords are provided in. Defaults to the primary locale of the marketplace.
                 * ``locale``: Locale for retrieving localized summaries. Defaults to the primary locale of the marketplace.

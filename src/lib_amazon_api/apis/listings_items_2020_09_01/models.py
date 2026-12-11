@@ -148,7 +148,10 @@ class ListingsItemPatchRequest(_RequestModel):
     """The Amazon product type of the listings item."""
 
     patches: list[PatchOperation]
-    """One or more JSON Patch operations to perform on the listings item."""
+    """One or more JSON Patch operations to perform on the listings item.
+
+    Limits in the model: at least 1 item.
+    """
 
 
 class ListingsItemPutRequest(_RequestModel):

@@ -427,6 +427,8 @@ class GetOrderPreviewRequest(_RequestModel):
     dispatch speed. Supported channels include the following: `TIKTOK`, `WALMART`, `TEMU`, `EBAY`, `SHEIN`, `ETSY`, `MACYS`, `LOWES`, `NORDSTROM`,
     `BESTBUY`, `BLOOMINGDALES`, `NEWEGG`, `ALIEXPRESS`, `SHOPIFY`. Other values are also accepted without special characters and are available for speed
     performance tracking in Seller Central or the ASCS console.
+
+    Limits in the model: at most 50 characters.
     """
 
     fulfillment_configuration: PreviewFulfillmentConfiguration | None = _Field(
@@ -850,6 +852,8 @@ class CreateOrderRequest(_RequestModel):
     dispatch speed. Supported channels include the following: `TIKTOK`, `WALMART`, `TEMU`, `EBAY`, `SHEIN`, `ETSY`, `MACYS`, `LOWES`, `NORDSTROM`,
     `BESTBUY`, `BLOOMINGDALES`, `NEWEGG`, `ALIEXPRESS`, `SHOPIFY`. Other values are also accepted without special characters and are available for speed
     performance tracking in Seller Central or the ASCS console.
+
+    Limits in the model: at most 50 characters.
     """
 
     fulfillment_configuration: OrderFulfillmentConfiguration | None = _Field(
@@ -929,6 +933,8 @@ class AmazonFacility(_ResponseModel):
     facility_id: str | None = _Field(default=None, validation_alias="facilityId", serialization_alias="facilityId")
     """An identifier for the Amazon facility from which the shipment is sent.
 
+    Limits in the model: at most 40 characters.
+
     Required in the model; None when an answer leaves it out.
     """
 
@@ -960,7 +966,10 @@ class ShipmentItem(_ResponseModel):
     """
 
     package_id: str | None = _Field(default=None, validation_alias="packageId", serialization_alias="packageId")
-    """An identifier for the package that contains the item quantity."""
+    """An identifier for the package that contains the item quantity.
+
+    Limits in the model: at most 40 characters.
+    """
 
     unit_identifiers: dict[str, list[str]] | None = _Field(default=None, validation_alias="unitIdentifiers", serialization_alias="unitIdentifiers")
     """The manufacturer lot codes of the shipped items."""
@@ -1030,6 +1039,8 @@ class Package(_ResponseModel):
 
     package_id: str | None = _Field(default=None, validation_alias="packageId", serialization_alias="packageId")
     """Identifies a package in a shipment.
+
+    Limits in the model: at most 40 characters.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -1129,6 +1140,8 @@ class FulfillmentOrder(_ResponseModel):
     dispatch speed. Supported channels include the following: `TIKTOK`, `WALMART`, `TEMU`, `EBAY`, `SHEIN`, `ETSY`, `MACYS`, `LOWES`, `NORDSTROM`,
     `BESTBUY`, `BLOOMINGDALES`, `NEWEGG`, `ALIEXPRESS`, `SHOPIFY`. Other values are also accepted without special characters and are available for speed
     performance tracking in Seller Central or the ASCS console.
+
+    Limits in the model: at most 50 characters.
     """
 
     receive_time: _dt.datetime | None = _Field(default=None, validation_alias="receiveTime", serialization_alias="receiveTime")

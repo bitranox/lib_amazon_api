@@ -702,7 +702,10 @@ class ListInboundPlansPageParams(TypedDict):
     """Keyword arguments of list_inbound_plans() (listInboundPlans)."""
 
     page_size: NotRequired[int]
-    """The number of inbound plans to return in the response matching the given query."""
+    """The number of inbound plans to return in the response matching the given query.
+
+    Limits in the model: at least 1; at most 30.
+    """
 
     status: NotRequired[ListInboundPlansStatus]
     """The status of an inbound plan."""
@@ -720,6 +723,8 @@ class ListInboundPlansParams(ListInboundPlansPageParams):
     pagination_token: NotRequired[str]
     """A token to fetch a certain page when there are multiple pages worth of results. The value of this token is fetched from the `pagination` returned in
     the API response. In the absence of the token value from the query parameter the API returns the first page of the result.
+
+    Limits in the model: at least 0 characters; at most 1024 characters.
     """
 
 
@@ -734,17 +739,26 @@ class GetInboundPlanParams(TypedDict):
     """Keyword arguments of get_inbound_plan() (getInboundPlan)."""
 
     inbound_plan_id: str
-    """Identifier of an inbound plan."""
+    """Identifier of an inbound plan.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
 
 class ListInboundPlanBoxesPageParams(TypedDict):
     """Keyword arguments of list_inbound_plan_boxes() (listInboundPlanBoxes)."""
 
     inbound_plan_id: str
-    """Identifier of an inbound plan."""
+    """Identifier of an inbound plan.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
     page_size: NotRequired[int]
-    """The number of boxes to return in the response matching the given query."""
+    """The number of boxes to return in the response matching the given query.
+
+    Limits in the model: at least 1; at most 1000.
+    """
 
 
 class ListInboundPlanBoxesParams(ListInboundPlanBoxesPageParams):
@@ -753,6 +767,8 @@ class ListInboundPlanBoxesParams(ListInboundPlanBoxesPageParams):
     pagination_token: NotRequired[str]
     """A token to fetch a certain page when there are multiple pages worth of results. The value of this token is fetched from the `pagination` returned in
     the API response. In the absence of the token value from the query parameter the API returns the first page of the result.
+
+    Limits in the model: at least 0 characters; at most 1024 characters.
     """
 
 
@@ -760,17 +776,26 @@ class CancelInboundPlanParams(TypedDict):
     """Keyword arguments of cancel_inbound_plan() (cancelInboundPlan)."""
 
     inbound_plan_id: str
-    """Identifier of an inbound plan."""
+    """Identifier of an inbound plan.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
 
 class ListInboundPlanItemsPageParams(TypedDict):
     """Keyword arguments of list_inbound_plan_items() (listInboundPlanItems)."""
 
     inbound_plan_id: str
-    """Identifier of an inbound plan."""
+    """Identifier of an inbound plan.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
     page_size: NotRequired[int]
-    """The number of items to return in the response matching the given query."""
+    """The number of items to return in the response matching the given query.
+
+    Limits in the model: at least 1; at most 1000.
+    """
 
 
 class ListInboundPlanItemsParams(ListInboundPlanItemsPageParams):
@@ -779,6 +804,8 @@ class ListInboundPlanItemsParams(ListInboundPlanItemsPageParams):
     pagination_token: NotRequired[str]
     """A token to fetch a certain page when there are multiple pages worth of results. The value of this token is fetched from the `pagination` returned in
     the API response. In the absence of the token value from the query parameter the API returns the first page of the result.
+
+    Limits in the model: at least 0 characters; at most 1024 characters.
     """
 
 
@@ -786,7 +813,10 @@ class UpdateInboundPlanNameParams(TypedDict):
     """Keyword arguments of update_inbound_plan_name() (updateInboundPlanName)."""
 
     inbound_plan_id: str
-    """Identifier of an inbound plan."""
+    """Identifier of an inbound plan.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
     body: UpdateInboundPlanNameRequest
     """The body of the request to `updateInboundPlanName`."""
@@ -796,13 +826,22 @@ class ListPackingGroupBoxesPageParams(TypedDict):
     """Keyword arguments of list_packing_group_boxes() (listPackingGroupBoxes)."""
 
     inbound_plan_id: str
-    """Identifier of an inbound plan."""
+    """Identifier of an inbound plan.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
     packing_group_id: str
-    """Identifier of a packing group."""
+    """Identifier of a packing group.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
     page_size: NotRequired[int]
-    """The number of packing group boxes to return in the response matching the given query."""
+    """The number of packing group boxes to return in the response matching the given query.
+
+    Limits in the model: at least 1; at most 100.
+    """
 
 
 class ListPackingGroupBoxesParams(ListPackingGroupBoxesPageParams):
@@ -811,6 +850,8 @@ class ListPackingGroupBoxesParams(ListPackingGroupBoxesPageParams):
     pagination_token: NotRequired[str]
     """A token to fetch a certain page when there are multiple pages worth of results. The value of this token is fetched from the `pagination` returned in
     the API response. In the absence of the token value from the query parameter the API returns the first page of the result.
+
+    Limits in the model: at least 0 characters; at most 1024 characters.
     """
 
 
@@ -818,13 +859,22 @@ class ListPackingGroupItemsPageParams(TypedDict):
     """Keyword arguments of list_packing_group_items() (listPackingGroupItems)."""
 
     inbound_plan_id: str
-    """Identifier of an inbound plan."""
+    """Identifier of an inbound plan.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
     packing_group_id: str
-    """Identifier of a packing group."""
+    """Identifier of a packing group.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
     page_size: NotRequired[int]
-    """The number of packing group items to return in the response matching the given query."""
+    """The number of packing group items to return in the response matching the given query.
+
+    Limits in the model: at least 1; at most 100.
+    """
 
 
 class ListPackingGroupItemsParams(ListPackingGroupItemsPageParams):
@@ -833,6 +883,8 @@ class ListPackingGroupItemsParams(ListPackingGroupItemsPageParams):
     pagination_token: NotRequired[str]
     """A token to fetch a certain page when there are multiple pages worth of results. The value of this token is fetched from the `pagination` returned in
     the API response. In the absence of the token value from the query parameter the API returns the first page of the result.
+
+    Limits in the model: at least 0 characters; at most 1024 characters.
     """
 
 
@@ -840,7 +892,10 @@ class SetPackingInformationParams(TypedDict):
     """Keyword arguments of set_packing_information() (setPackingInformation)."""
 
     inbound_plan_id: str
-    """Identifier of an inbound plan."""
+    """Identifier of an inbound plan.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
     body: SetPackingInformationRequest
     """The body of the request to `setPackingInformation`."""
@@ -850,10 +905,16 @@ class ListPackingOptionsPageParams(TypedDict):
     """Keyword arguments of list_packing_options() (listPackingOptions)."""
 
     inbound_plan_id: str
-    """Identifier of an inbound plan."""
+    """Identifier of an inbound plan.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
     page_size: NotRequired[int]
-    """The number of packing options to return in the response matching the given query."""
+    """The number of packing options to return in the response matching the given query.
+
+    Limits in the model: at least 1; at most 20.
+    """
 
 
 class ListPackingOptionsParams(ListPackingOptionsPageParams):
@@ -862,6 +923,8 @@ class ListPackingOptionsParams(ListPackingOptionsPageParams):
     pagination_token: NotRequired[str]
     """A token to fetch a certain page when there are multiple pages worth of results. The value of this token is fetched from the `pagination` returned in
     the API response. In the absence of the token value from the query parameter the API returns the first page of the result.
+
+    Limits in the model: at least 0 characters; at most 1024 characters.
     """
 
 
@@ -869,27 +932,42 @@ class GeneratePackingOptionsParams(TypedDict):
     """Keyword arguments of generate_packing_options() (generatePackingOptions)."""
 
     inbound_plan_id: str
-    """Identifier of an inbound plan."""
+    """Identifier of an inbound plan.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
 
 class ConfirmPackingOptionParams(TypedDict):
     """Keyword arguments of confirm_packing_option() (confirmPackingOption)."""
 
     inbound_plan_id: str
-    """Identifier of an inbound plan."""
+    """Identifier of an inbound plan.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
     packing_option_id: str
-    """Identifier of a packing option."""
+    """Identifier of a packing option.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
 
 class ListInboundPlanPalletsPageParams(TypedDict):
     """Keyword arguments of list_inbound_plan_pallets() (listInboundPlanPallets)."""
 
     inbound_plan_id: str
-    """Identifier of an inbound plan."""
+    """Identifier of an inbound plan.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
     page_size: NotRequired[int]
-    """The number of pallets to return in the response matching the given query."""
+    """The number of pallets to return in the response matching the given query.
+
+    Limits in the model: at least 1; at most 1000.
+    """
 
 
 class ListInboundPlanPalletsParams(ListInboundPlanPalletsPageParams):
@@ -898,6 +976,8 @@ class ListInboundPlanPalletsParams(ListInboundPlanPalletsPageParams):
     pagination_token: NotRequired[str]
     """A token to fetch a certain page when there are multiple pages worth of results. The value of this token is fetched from the `pagination` returned in
     the API response. In the absence of the token value from the query parameter the API returns the first page of the result.
+
+    Limits in the model: at least 0 characters; at most 1024 characters.
     """
 
 
@@ -905,10 +985,16 @@ class ListPlacementOptionsPageParams(TypedDict):
     """Keyword arguments of list_placement_options() (listPlacementOptions)."""
 
     inbound_plan_id: str
-    """Identifier of an inbound plan."""
+    """Identifier of an inbound plan.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
     page_size: NotRequired[int]
-    """The number of placement options to return in the response matching the given query."""
+    """The number of placement options to return in the response matching the given query.
+
+    Limits in the model: at least 1; at most 20.
+    """
 
 
 class ListPlacementOptionsParams(ListPlacementOptionsPageParams):
@@ -917,6 +1003,8 @@ class ListPlacementOptionsParams(ListPlacementOptionsPageParams):
     pagination_token: NotRequired[str]
     """A token to fetch a certain page when there are multiple pages worth of results. The value of this token is fetched from the `pagination` returned in
     the API response. In the absence of the token value from the query parameter the API returns the first page of the result.
+
+    Limits in the model: at least 0 characters; at most 1024 characters.
     """
 
 
@@ -924,7 +1012,10 @@ class GeneratePlacementOptionsParams(TypedDict):
     """Keyword arguments of generate_placement_options() (generatePlacementOptions)."""
 
     inbound_plan_id: str
-    """Identifier of an inbound plan."""
+    """Identifier of an inbound plan.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
     body: GeneratePlacementOptionsRequest
     """The body of the request to `generatePlacementOptions`."""
@@ -934,33 +1025,54 @@ class ConfirmPlacementOptionParams(TypedDict):
     """Keyword arguments of confirm_placement_option() (confirmPlacementOption)."""
 
     inbound_plan_id: str
-    """Identifier of an inbound plan."""
+    """Identifier of an inbound plan.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
     placement_option_id: str
-    """The identifier of a placement option. A placement option represents the shipment splits and destinations of SKUs."""
+    """The identifier of a placement option. A placement option represents the shipment splits and destinations of SKUs.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
 
 class GetShipmentParams(TypedDict):
     """Keyword arguments of get_shipment() (getShipment)."""
 
     inbound_plan_id: str
-    """Identifier of an inbound plan."""
+    """Identifier of an inbound plan.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
     shipment_id: str
-    """Identifier of a shipment. A shipment contains the boxes and units being inbounded."""
+    """Identifier of a shipment. A shipment contains the boxes and units being inbounded.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
 
 class ListShipmentBoxesPageParams(TypedDict):
     """Keyword arguments of list_shipment_boxes() (listShipmentBoxes)."""
 
     inbound_plan_id: str
-    """Identifier of an inbound plan."""
+    """Identifier of an inbound plan.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
     shipment_id: str
-    """Identifier of a shipment. A shipment contains the boxes and units being inbounded."""
+    """Identifier of a shipment. A shipment contains the boxes and units being inbounded.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
     page_size: NotRequired[int]
-    """The number of boxes to return in the response matching the given query."""
+    """The number of boxes to return in the response matching the given query.
+
+    Limits in the model: at least 1; at most 1000.
+    """
 
 
 class ListShipmentBoxesParams(ListShipmentBoxesPageParams):
@@ -969,6 +1081,8 @@ class ListShipmentBoxesParams(ListShipmentBoxesPageParams):
     pagination_token: NotRequired[str]
     """A token to fetch a certain page when there are multiple pages worth of results. The value of this token is fetched from the `pagination` returned in
     the API response. In the absence of the token value from the query parameter the API returns the first page of the result.
+
+    Limits in the model: at least 0 characters; at most 1024 characters.
     """
 
 
@@ -976,13 +1090,22 @@ class ListShipmentContentUpdatePreviewsPageParams(TypedDict):
     """Keyword arguments of list_shipment_content_update_previews() (listShipmentContentUpdatePreviews)."""
 
     inbound_plan_id: str
-    """Identifier of an inbound plan."""
+    """Identifier of an inbound plan.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
     shipment_id: str
-    """Identifier of a shipment. A shipment contains the boxes and units being inbounded."""
+    """Identifier of a shipment. A shipment contains the boxes and units being inbounded.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
     page_size: NotRequired[int]
-    """The number of content update previews to return."""
+    """The number of content update previews to return.
+
+    Limits in the model: at least 1; at most 20.
+    """
 
 
 class ListShipmentContentUpdatePreviewsParams(ListShipmentContentUpdatePreviewsPageParams):
@@ -991,6 +1114,8 @@ class ListShipmentContentUpdatePreviewsParams(ListShipmentContentUpdatePreviewsP
     pagination_token: NotRequired[str]
     """A token to fetch a certain page when there are multiple pages worth of results. The value of this token is fetched from the `pagination` returned in
     the API response. In the absence of the token value from the query parameter the API returns the first page of the result.
+
+    Limits in the model: at least 0 characters; at most 1024 characters.
     """
 
 
@@ -998,10 +1123,16 @@ class GenerateShipmentContentUpdatePreviewsParams(TypedDict):
     """Keyword arguments of generate_shipment_content_update_previews() (generateShipmentContentUpdatePreviews)."""
 
     inbound_plan_id: str
-    """Identifier of an inbound plan."""
+    """Identifier of an inbound plan.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
     shipment_id: str
-    """Identifier of a shipment. A shipment contains the boxes and units being inbounded."""
+    """Identifier of a shipment. A shipment contains the boxes and units being inbounded.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
     body: GenerateShipmentContentUpdatePreviewsRequest
     """The body of the request to `generateShipmentContentUpdatePreviews`."""
@@ -1011,49 +1142,82 @@ class GetShipmentContentUpdatePreviewParams(TypedDict):
     """Keyword arguments of get_shipment_content_update_preview() (getShipmentContentUpdatePreview)."""
 
     inbound_plan_id: str
-    """Identifier of an inbound plan."""
+    """Identifier of an inbound plan.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
     shipment_id: str
-    """Identifier of a shipment. A shipment contains the boxes and units being inbounded."""
+    """Identifier of a shipment. A shipment contains the boxes and units being inbounded.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
     content_update_preview_id: str
-    """Identifier of a content update preview."""
+    """Identifier of a content update preview.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
 
 class ConfirmShipmentContentUpdatePreviewParams(TypedDict):
     """Keyword arguments of confirm_shipment_content_update_preview() (confirmShipmentContentUpdatePreview)."""
 
     inbound_plan_id: str
-    """Identifier of an inbound plan."""
+    """Identifier of an inbound plan.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
     shipment_id: str
-    """Identifier of a shipment. A shipment contains the boxes and units being inbounded."""
+    """Identifier of a shipment. A shipment contains the boxes and units being inbounded.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
     content_update_preview_id: str
-    """Identifier of a content update preview."""
+    """Identifier of a content update preview.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
 
 class GetDeliveryChallanDocumentParams(TypedDict):
     """Keyword arguments of get_delivery_challan_document() (getDeliveryChallanDocument)."""
 
     inbound_plan_id: str
-    """Identifier of an inbound plan."""
+    """Identifier of an inbound plan.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
     shipment_id: str
-    """Identifier of a shipment. A shipment contains the boxes and units being inbounded."""
+    """Identifier of a shipment. A shipment contains the boxes and units being inbounded.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
 
 class ListDeliveryWindowOptionsPageParams(TypedDict):
     """Keyword arguments of list_delivery_window_options() (listDeliveryWindowOptions)."""
 
     inbound_plan_id: str
-    """Identifier of an inbound plan."""
+    """Identifier of an inbound plan.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
     shipment_id: str
-    """The shipment to get delivery window options for."""
+    """The shipment to get delivery window options for.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
     page_size: NotRequired[int]
-    """The number of delivery window options to return in the response matching the given query."""
+    """The number of delivery window options to return in the response matching the given query.
+
+    Limits in the model: at least 1; at most 100.
+    """
 
 
 class ListDeliveryWindowOptionsParams(ListDeliveryWindowOptionsPageParams):
@@ -1062,6 +1226,8 @@ class ListDeliveryWindowOptionsParams(ListDeliveryWindowOptionsPageParams):
     pagination_token: NotRequired[str]
     """A token to fetch a certain page when there are multiple pages worth of results. The value of this token is fetched from the `pagination` returned in
     the API response. In the absence of the token value from the query parameter the API returns the first page of the result.
+
+    Limits in the model: at least 0 characters; at most 1024 characters.
     """
 
 
@@ -1069,36 +1235,60 @@ class GenerateDeliveryWindowOptionsParams(TypedDict):
     """Keyword arguments of generate_delivery_window_options() (generateDeliveryWindowOptions)."""
 
     inbound_plan_id: str
-    """Identifier of an inbound plan."""
+    """Identifier of an inbound plan.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
     shipment_id: str
-    """The shipment to generate delivery window options for."""
+    """The shipment to generate delivery window options for.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
 
 class ConfirmDeliveryWindowOptionsParams(TypedDict):
     """Keyword arguments of confirm_delivery_window_options() (confirmDeliveryWindowOptions)."""
 
     inbound_plan_id: str
-    """Identifier of an inbound plan."""
+    """Identifier of an inbound plan.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
     shipment_id: str
-    """The shipment to confirm the delivery window option for."""
+    """The shipment to confirm the delivery window option for.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
     delivery_window_option_id: str
-    """The id of the delivery window option to be confirmed."""
+    """The id of the delivery window option to be confirmed.
+
+    Limits in the model: at least 36 characters; at most 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
 
 class ListShipmentItemsPageParams(TypedDict):
     """Keyword arguments of list_shipment_items() (listShipmentItems)."""
 
     inbound_plan_id: str
-    """Identifier of an inbound plan."""
+    """Identifier of an inbound plan.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
     shipment_id: str
-    """Identifier of a shipment. A shipment contains the boxes and units being inbounded."""
+    """Identifier of a shipment. A shipment contains the boxes and units being inbounded.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
     page_size: NotRequired[int]
-    """The number of items to return in the response matching the given query."""
+    """The number of items to return in the response matching the given query.
+
+    Limits in the model: at least 1; at most 1000.
+    """
 
 
 class ListShipmentItemsParams(ListShipmentItemsPageParams):
@@ -1107,6 +1297,8 @@ class ListShipmentItemsParams(ListShipmentItemsPageParams):
     pagination_token: NotRequired[str]
     """A token to fetch a certain page when there are multiple pages worth of results. The value of this token is fetched from the `pagination` returned in
     the API response. In the absence of the token value from the query parameter the API returns the first page of the result.
+
+    Limits in the model: at least 0 characters; at most 1024 characters.
     """
 
 
@@ -1114,10 +1306,16 @@ class UpdateShipmentNameParams(TypedDict):
     """Keyword arguments of update_shipment_name() (updateShipmentName)."""
 
     inbound_plan_id: str
-    """Identifier of an inbound plan."""
+    """Identifier of an inbound plan.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
     shipment_id: str
-    """Identifier of a shipment. A shipment contains the boxes and units being inbounded."""
+    """Identifier of a shipment. A shipment contains the boxes and units being inbounded.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
     body: UpdateShipmentNameRequest
     """The body of the request to `updateShipmentName`."""
@@ -1127,13 +1325,22 @@ class ListShipmentPalletsPageParams(TypedDict):
     """Keyword arguments of list_shipment_pallets() (listShipmentPallets)."""
 
     inbound_plan_id: str
-    """Identifier of an inbound plan."""
+    """Identifier of an inbound plan.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
     shipment_id: str
-    """Identifier of a shipment. A shipment contains the boxes and units being inbounded."""
+    """Identifier of a shipment. A shipment contains the boxes and units being inbounded.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
     page_size: NotRequired[int]
-    """The number of pallets to return in the response matching the given query."""
+    """The number of pallets to return in the response matching the given query.
+
+    Limits in the model: at least 1; at most 1000.
+    """
 
 
 class ListShipmentPalletsParams(ListShipmentPalletsPageParams):
@@ -1142,6 +1349,8 @@ class ListShipmentPalletsParams(ListShipmentPalletsPageParams):
     pagination_token: NotRequired[str]
     """A token to fetch a certain page when there are multiple pages worth of results. The value of this token is fetched from the `pagination` returned in
     the API response. In the absence of the token value from the query parameter the API returns the first page of the result.
+
+    Limits in the model: at least 0 characters; at most 1024 characters.
     """
 
 
@@ -1149,10 +1358,16 @@ class CancelSelfShipAppointmentParams(TypedDict):
     """Keyword arguments of cancel_self_ship_appointment() (cancelSelfShipAppointment)."""
 
     inbound_plan_id: str
-    """Identifier of an inbound plan."""
+    """Identifier of an inbound plan.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
     shipment_id: str
-    """Identifier of a shipment. A shipment contains the boxes and units being inbounded."""
+    """Identifier of a shipment. A shipment contains the boxes and units being inbounded.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
     body: CancelSelfShipAppointmentRequest
     """The body of the request to `cancelSelfShipAppointment`."""
@@ -1162,13 +1377,22 @@ class GetSelfShipAppointmentSlotsPageParams(TypedDict):
     """Keyword arguments of get_self_ship_appointment_slots() (getSelfShipAppointmentSlots)."""
 
     inbound_plan_id: str
-    """Identifier of an inbound plan."""
+    """Identifier of an inbound plan.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
     shipment_id: str
-    """Identifier of a shipment. A shipment contains the boxes and units being inbounded."""
+    """Identifier of a shipment. A shipment contains the boxes and units being inbounded.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
     page_size: NotRequired[int]
-    """The number of self ship appointment slots to return in the response matching the given query."""
+    """The number of self ship appointment slots to return in the response matching the given query.
+
+    Limits in the model: at least 1; at most 100.
+    """
 
 
 class GetSelfShipAppointmentSlotsParams(GetSelfShipAppointmentSlotsPageParams):
@@ -1177,6 +1401,8 @@ class GetSelfShipAppointmentSlotsParams(GetSelfShipAppointmentSlotsPageParams):
     pagination_token: NotRequired[str]
     """A token to fetch a certain page when there are multiple pages worth of results. The value of this token is fetched from the `pagination` returned in
     the API response. In the absence of the token value from the query parameter the API returns the first page of the result.
+
+    Limits in the model: at least 0 characters; at most 1024 characters.
     """
 
 
@@ -1184,10 +1410,16 @@ class GenerateSelfShipAppointmentSlotsParams(TypedDict):
     """Keyword arguments of generate_self_ship_appointment_slots() (generateSelfShipAppointmentSlots)."""
 
     inbound_plan_id: str
-    """Identifier of an inbound plan."""
+    """Identifier of an inbound plan.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
     shipment_id: str
-    """Identifier of a shipment. A shipment contains the boxes and units being inbounded."""
+    """Identifier of a shipment. A shipment contains the boxes and units being inbounded.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
     body: GenerateSelfShipAppointmentSlotsRequest
     """The body of the request to `generateSelfShipAppointmentSlots`."""
@@ -1197,13 +1429,22 @@ class ScheduleSelfShipAppointmentParams(TypedDict):
     """Keyword arguments of schedule_self_ship_appointment() (scheduleSelfShipAppointment)."""
 
     inbound_plan_id: str
-    """Identifier of an inbound plan."""
+    """Identifier of an inbound plan.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
     shipment_id: str
-    """Identifier of a shipment. A shipment contains the boxes and units being inbounded."""
+    """Identifier of a shipment. A shipment contains the boxes and units being inbounded.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
     slot_id: str
-    """An identifier to a self-ship appointment slot."""
+    """An identifier to a self-ship appointment slot.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
     body: ScheduleSelfShipAppointmentRequest
     """The body of the request to `scheduleSelfShipAppointment`."""
@@ -1213,10 +1454,16 @@ class UpdateShipmentSourceAddressParams(TypedDict):
     """Keyword arguments of update_shipment_source_address() (updateShipmentSourceAddress)."""
 
     inbound_plan_id: str
-    """Identifier of an inbound plan."""
+    """Identifier of an inbound plan.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
     shipment_id: str
-    """Identifier of a shipment. A shipment contains the boxes and units being inbounded."""
+    """Identifier of a shipment. A shipment contains the boxes and units being inbounded.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
     body: UpdateShipmentSourceAddressRequest
     """The body of the request to `updateShipmentSourceAddress`."""
@@ -1226,10 +1473,16 @@ class UpdateShipmentTrackingDetailsParams(TypedDict):
     """Keyword arguments of update_shipment_tracking_details() (updateShipmentTrackingDetails)."""
 
     inbound_plan_id: str
-    """Identifier of an inbound plan."""
+    """Identifier of an inbound plan.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
     shipment_id: str
-    """Identifier of a shipment. A shipment contains the boxes and units being inbounded."""
+    """Identifier of a shipment. A shipment contains the boxes and units being inbounded.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
     body: UpdateShipmentTrackingDetailsRequest
     """The body of the request to `updateShipmentTrackingDetails`."""
@@ -1239,16 +1492,28 @@ class ListTransportationOptionsPageParams(TypedDict):
     """Keyword arguments of list_transportation_options() (listTransportationOptions)."""
 
     inbound_plan_id: str
-    """Identifier of an inbound plan."""
+    """Identifier of an inbound plan.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
     page_size: NotRequired[int]
-    """The number of transportation options to return in the response matching the given query."""
+    """The number of transportation options to return in the response matching the given query.
+
+    Limits in the model: at least 1; at most 20.
+    """
 
     placement_option_id: NotRequired[str]
-    """The placement option to get transportation options for. Either `placementOptionId` or `shipmentId` must be specified."""
+    """The placement option to get transportation options for. Either `placementOptionId` or `shipmentId` must be specified.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
     shipment_id: NotRequired[str]
-    """The shipment to get transportation options for. Either `placementOptionId` or `shipmentId` must be specified."""
+    """The shipment to get transportation options for. Either `placementOptionId` or `shipmentId` must be specified.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
 
 class ListTransportationOptionsParams(ListTransportationOptionsPageParams):
@@ -1257,6 +1522,8 @@ class ListTransportationOptionsParams(ListTransportationOptionsPageParams):
     pagination_token: NotRequired[str]
     """A token to fetch a certain page when there are multiple pages worth of results. The value of this token is fetched from the `pagination` returned in
     the API response. In the absence of the token value from the query parameter the API returns the first page of the result.
+
+    Limits in the model: at least 0 characters; at most 1024 characters.
     """
 
 
@@ -1264,7 +1531,10 @@ class GenerateTransportationOptionsParams(TypedDict):
     """Keyword arguments of generate_transportation_options() (generateTransportationOptions)."""
 
     inbound_plan_id: str
-    """Identifier of an inbound plan."""
+    """Identifier of an inbound plan.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
     body: GenerateTransportationOptionsRequest
     """The body of the request to `generateTransportationOptions`."""
@@ -1274,7 +1544,10 @@ class ConfirmTransportationOptionsParams(TypedDict):
     """Keyword arguments of confirm_transportation_options() (confirmTransportationOptions)."""
 
     inbound_plan_id: str
-    """Identifier of an inbound plan."""
+    """Identifier of an inbound plan.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
     body: ConfirmTransportationOptionsRequest
     """The body of the request to `confirmTransportationOptions`."""
@@ -1284,17 +1557,26 @@ class ListItemComplianceDetailsParams(TypedDict):
     """Keyword arguments of list_item_compliance_details() (listItemComplianceDetails)."""
 
     mskus: Sequence[str]
-    """A list of merchant SKUs, a merchant-supplied identifier of a specific SKU."""
+    """A list of merchant SKUs, a merchant-supplied identifier of a specific SKU.
+
+    Limits in the model: at least 1 item; at most 100 items; each item at least 1 character, at most 255 characters.
+    """
 
     marketplace_id: str
-    """The Marketplace ID. For a list of possible values, refer to [Marketplace IDs](https://developer-docs.amazon.com/sp-api/docs/marketplace-ids)."""
+    """The Marketplace ID. For a list of possible values, refer to [Marketplace IDs](https://developer-docs.amazon.com/sp-api/docs/marketplace-ids).
+
+    Limits in the model: at least 1 character; at most 20 characters.
+    """
 
 
 class UpdateItemComplianceDetailsParams(TypedDict):
     """Keyword arguments of update_item_compliance_details() (updateItemComplianceDetails)."""
 
     marketplace_id: str
-    """The Marketplace ID. For a list of possible values, refer to [Marketplace IDs](https://developer-docs.amazon.com/sp-api/docs/marketplace-ids)."""
+    """The Marketplace ID. For a list of possible values, refer to [Marketplace IDs](https://developer-docs.amazon.com/sp-api/docs/marketplace-ids).
+
+    Limits in the model: at least 1 character; at most 20 characters.
+    """
 
     body: UpdateItemComplianceDetailsRequest
     """The body of the request to `updateItemComplianceDetails`."""
@@ -1311,10 +1593,16 @@ class ListPrepDetailsParams(TypedDict):
     """Keyword arguments of list_prep_details() (listPrepDetails)."""
 
     marketplace_id: str
-    """The marketplace ID. For a list of possible values, refer to [Marketplace IDs](https://developer-docs.amazon.com/sp-api/docs/marketplace-ids)."""
+    """The marketplace ID. For a list of possible values, refer to [Marketplace IDs](https://developer-docs.amazon.com/sp-api/docs/marketplace-ids).
+
+    Limits in the model: at least 1 character; at most 20 characters.
+    """
 
     mskus: Sequence[str]
-    """A list of merchant SKUs, a merchant-supplied identifier of a specific SKU."""
+    """A list of merchant SKUs, a merchant-supplied identifier of a specific SKU.
+
+    Limits in the model: at least 1 item; at most 100 items; each item at least 1 character, at most 255 characters.
+    """
 
 
 class SetPrepDetailsParams(TypedDict):
@@ -1328,7 +1616,10 @@ class GetInboundOperationStatusParams(TypedDict):
     """Keyword arguments of get_inbound_operation_status() (getInboundOperationStatus)."""
 
     operation_id: str
-    """Identifier of an asynchronous operation."""
+    """Identifier of an asynchronous operation.
+
+    Limits in the model: at least 36 characters; at most 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
 
 class FulfillmentInbound20240320Client:
@@ -1365,10 +1656,11 @@ class FulfillmentInbound20240320Client:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``page_size``: The number of inbound plans to return in the response matching the given query.
+                * ``page_size``: The number of inbound plans to return in the response matching the given query. Limits in the model: at least 1; at
+                  most 30.
                 * ``pagination_token``: A token to fetch a certain page when there are multiple pages worth of results. The value of this token is
                   fetched from the `pagination` returned in the API response. In the absence of the token value from the query parameter the API returns
-                  the first page of the result.
+                  the first page of the result. Limits in the model: at least 0 characters; at most 1024 characters.
                 * ``status``: The status of an inbound plan.
                 * ``sort_by``: Sort by field.
                 * ``sort_order``: The sort order.
@@ -1468,7 +1760,8 @@ class FulfillmentInbound20240320Client:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``inbound_plan_id`` (required): Identifier of an inbound plan.
+                * ``inbound_plan_id`` (required): Identifier of an inbound plan. Limits in the model: exactly 38 characters; matching the pattern
+                  ``^[a-zA-Z0-9-]*$``.
 
         Returns:
             The decoded 2xx answer.
@@ -1503,11 +1796,12 @@ class FulfillmentInbound20240320Client:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``inbound_plan_id`` (required): Identifier of an inbound plan.
-                * ``page_size``: The number of boxes to return in the response matching the given query.
+                * ``inbound_plan_id`` (required): Identifier of an inbound plan. Limits in the model: exactly 38 characters; matching the pattern
+                  ``^[a-zA-Z0-9-]*$``.
+                * ``page_size``: The number of boxes to return in the response matching the given query. Limits in the model: at least 1; at most 1000.
                 * ``pagination_token``: A token to fetch a certain page when there are multiple pages worth of results. The value of this token is
                   fetched from the `pagination` returned in the API response. In the absence of the token value from the query parameter the API returns
-                  the first page of the result.
+                  the first page of the result. Limits in the model: at least 0 characters; at most 1024 characters.
 
         Returns:
             The decoded 2xx answer.
@@ -1570,7 +1864,8 @@ class FulfillmentInbound20240320Client:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``inbound_plan_id`` (required): Identifier of an inbound plan.
+                * ``inbound_plan_id`` (required): Identifier of an inbound plan. Limits in the model: exactly 38 characters; matching the pattern
+                  ``^[a-zA-Z0-9-]*$``.
 
         Returns:
             The decoded 2xx answer.
@@ -1605,11 +1900,12 @@ class FulfillmentInbound20240320Client:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``inbound_plan_id`` (required): Identifier of an inbound plan.
-                * ``page_size``: The number of items to return in the response matching the given query.
+                * ``inbound_plan_id`` (required): Identifier of an inbound plan. Limits in the model: exactly 38 characters; matching the pattern
+                  ``^[a-zA-Z0-9-]*$``.
+                * ``page_size``: The number of items to return in the response matching the given query. Limits in the model: at least 1; at most 1000.
                 * ``pagination_token``: A token to fetch a certain page when there are multiple pages worth of results. The value of this token is
                   fetched from the `pagination` returned in the API response. In the absence of the token value from the query parameter the API returns
-                  the first page of the result.
+                  the first page of the result. Limits in the model: at least 0 characters; at most 1024 characters.
 
         Returns:
             The decoded 2xx answer.
@@ -1671,7 +1967,8 @@ class FulfillmentInbound20240320Client:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``inbound_plan_id`` (required): Identifier of an inbound plan.
+                * ``inbound_plan_id`` (required): Identifier of an inbound plan. Limits in the model: exactly 38 characters; matching the pattern
+                  ``^[a-zA-Z0-9-]*$``.
                 * ``body`` (required): The body of the request to `updateInboundPlanName`.
 
         Returns:
@@ -1709,12 +2006,15 @@ class FulfillmentInbound20240320Client:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``inbound_plan_id`` (required): Identifier of an inbound plan.
-                * ``packing_group_id`` (required): Identifier of a packing group.
-                * ``page_size``: The number of packing group boxes to return in the response matching the given query.
+                * ``inbound_plan_id`` (required): Identifier of an inbound plan. Limits in the model: exactly 38 characters; matching the pattern
+                  ``^[a-zA-Z0-9-]*$``.
+                * ``packing_group_id`` (required): Identifier of a packing group. Limits in the model: exactly 38 characters; matching the pattern
+                  ``^[a-zA-Z0-9-]*$``.
+                * ``page_size``: The number of packing group boxes to return in the response matching the given query. Limits in the model: at least 1;
+                  at most 100.
                 * ``pagination_token``: A token to fetch a certain page when there are multiple pages worth of results. The value of this token is
                   fetched from the `pagination` returned in the API response. In the absence of the token value from the query parameter the API returns
-                  the first page of the result.
+                  the first page of the result. Limits in the model: at least 0 characters; at most 1024 characters.
 
         Returns:
             The decoded 2xx answer.
@@ -1778,12 +2078,15 @@ class FulfillmentInbound20240320Client:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``inbound_plan_id`` (required): Identifier of an inbound plan.
-                * ``packing_group_id`` (required): Identifier of a packing group.
-                * ``page_size``: The number of packing group items to return in the response matching the given query.
+                * ``inbound_plan_id`` (required): Identifier of an inbound plan. Limits in the model: exactly 38 characters; matching the pattern
+                  ``^[a-zA-Z0-9-]*$``.
+                * ``packing_group_id`` (required): Identifier of a packing group. Limits in the model: exactly 38 characters; matching the pattern
+                  ``^[a-zA-Z0-9-]*$``.
+                * ``page_size``: The number of packing group items to return in the response matching the given query. Limits in the model: at least 1;
+                  at most 100.
                 * ``pagination_token``: A token to fetch a certain page when there are multiple pages worth of results. The value of this token is
                   fetched from the `pagination` returned in the API response. In the absence of the token value from the query parameter the API returns
-                  the first page of the result.
+                  the first page of the result. Limits in the model: at least 0 characters; at most 1024 characters.
 
         Returns:
             The decoded 2xx answer.
@@ -1847,7 +2150,8 @@ class FulfillmentInbound20240320Client:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``inbound_plan_id`` (required): Identifier of an inbound plan.
+                * ``inbound_plan_id`` (required): Identifier of an inbound plan. Limits in the model: exactly 38 characters; matching the pattern
+                  ``^[a-zA-Z0-9-]*$``.
                 * ``body`` (required): The body of the request to `setPackingInformation`.
 
         Returns:
@@ -1886,11 +2190,13 @@ class FulfillmentInbound20240320Client:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``inbound_plan_id`` (required): Identifier of an inbound plan.
-                * ``page_size``: The number of packing options to return in the response matching the given query.
+                * ``inbound_plan_id`` (required): Identifier of an inbound plan. Limits in the model: exactly 38 characters; matching the pattern
+                  ``^[a-zA-Z0-9-]*$``.
+                * ``page_size``: The number of packing options to return in the response matching the given query. Limits in the model: at least 1; at
+                  most 20.
                 * ``pagination_token``: A token to fetch a certain page when there are multiple pages worth of results. The value of this token is
                   fetched from the `pagination` returned in the API response. In the absence of the token value from the query parameter the API returns
-                  the first page of the result.
+                  the first page of the result. Limits in the model: at least 0 characters; at most 1024 characters.
 
         Returns:
             The decoded 2xx answer.
@@ -1952,7 +2258,8 @@ class FulfillmentInbound20240320Client:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``inbound_plan_id`` (required): Identifier of an inbound plan.
+                * ``inbound_plan_id`` (required): Identifier of an inbound plan. Limits in the model: exactly 38 characters; matching the pattern
+                  ``^[a-zA-Z0-9-]*$``.
 
         Returns:
             The decoded 2xx answer.
@@ -1987,8 +2294,10 @@ class FulfillmentInbound20240320Client:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``inbound_plan_id`` (required): Identifier of an inbound plan.
-                * ``packing_option_id`` (required): Identifier of a packing option.
+                * ``inbound_plan_id`` (required): Identifier of an inbound plan. Limits in the model: exactly 38 characters; matching the pattern
+                  ``^[a-zA-Z0-9-]*$``.
+                * ``packing_option_id`` (required): Identifier of a packing option. Limits in the model: exactly 38 characters; matching the pattern
+                  ``^[a-zA-Z0-9-]*$``.
 
         Returns:
             The decoded 2xx answer.
@@ -2025,11 +2334,13 @@ class FulfillmentInbound20240320Client:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``inbound_plan_id`` (required): Identifier of an inbound plan.
-                * ``page_size``: The number of pallets to return in the response matching the given query.
+                * ``inbound_plan_id`` (required): Identifier of an inbound plan. Limits in the model: exactly 38 characters; matching the pattern
+                  ``^[a-zA-Z0-9-]*$``.
+                * ``page_size``: The number of pallets to return in the response matching the given query. Limits in the model: at least 1; at most
+                  1000.
                 * ``pagination_token``: A token to fetch a certain page when there are multiple pages worth of results. The value of this token is
                   fetched from the `pagination` returned in the API response. In the absence of the token value from the query parameter the API returns
-                  the first page of the result.
+                  the first page of the result. Limits in the model: at least 0 characters; at most 1024 characters.
 
         Returns:
             The decoded 2xx answer.
@@ -2092,11 +2403,13 @@ class FulfillmentInbound20240320Client:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``inbound_plan_id`` (required): Identifier of an inbound plan.
-                * ``page_size``: The number of placement options to return in the response matching the given query.
+                * ``inbound_plan_id`` (required): Identifier of an inbound plan. Limits in the model: exactly 38 characters; matching the pattern
+                  ``^[a-zA-Z0-9-]*$``.
+                * ``page_size``: The number of placement options to return in the response matching the given query. Limits in the model: at least 1; at
+                  most 20.
                 * ``pagination_token``: A token to fetch a certain page when there are multiple pages worth of results. The value of this token is
                   fetched from the `pagination` returned in the API response. In the absence of the token value from the query parameter the API returns
-                  the first page of the result.
+                  the first page of the result. Limits in the model: at least 0 characters; at most 1024 characters.
 
         Returns:
             The decoded 2xx answer.
@@ -2158,7 +2471,8 @@ class FulfillmentInbound20240320Client:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``inbound_plan_id`` (required): Identifier of an inbound plan.
+                * ``inbound_plan_id`` (required): Identifier of an inbound plan. Limits in the model: exactly 38 characters; matching the pattern
+                  ``^[a-zA-Z0-9-]*$``.
                 * ``body`` (required): The body of the request to `generatePlacementOptions`.
 
         Returns:
@@ -2196,9 +2510,10 @@ class FulfillmentInbound20240320Client:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``inbound_plan_id`` (required): Identifier of an inbound plan.
+                * ``inbound_plan_id`` (required): Identifier of an inbound plan. Limits in the model: exactly 38 characters; matching the pattern
+                  ``^[a-zA-Z0-9-]*$``.
                 * ``placement_option_id`` (required): The identifier of a placement option. A placement option represents the shipment splits and
-                  destinations of SKUs.
+                  destinations of SKUs. Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
 
         Returns:
             The decoded 2xx answer.
@@ -2235,8 +2550,10 @@ class FulfillmentInbound20240320Client:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``inbound_plan_id`` (required): Identifier of an inbound plan.
-                * ``shipment_id`` (required): Identifier of a shipment. A shipment contains the boxes and units being inbounded.
+                * ``inbound_plan_id`` (required): Identifier of an inbound plan. Limits in the model: exactly 38 characters; matching the pattern
+                  ``^[a-zA-Z0-9-]*$``.
+                * ``shipment_id`` (required): Identifier of a shipment. A shipment contains the boxes and units being inbounded. Limits in the model:
+                  exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
 
         Returns:
             The decoded 2xx answer.
@@ -2272,12 +2589,14 @@ class FulfillmentInbound20240320Client:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``inbound_plan_id`` (required): Identifier of an inbound plan.
-                * ``shipment_id`` (required): Identifier of a shipment. A shipment contains the boxes and units being inbounded.
-                * ``page_size``: The number of boxes to return in the response matching the given query.
+                * ``inbound_plan_id`` (required): Identifier of an inbound plan. Limits in the model: exactly 38 characters; matching the pattern
+                  ``^[a-zA-Z0-9-]*$``.
+                * ``shipment_id`` (required): Identifier of a shipment. A shipment contains the boxes and units being inbounded. Limits in the model:
+                  exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+                * ``page_size``: The number of boxes to return in the response matching the given query. Limits in the model: at least 1; at most 1000.
                 * ``pagination_token``: A token to fetch a certain page when there are multiple pages worth of results. The value of this token is
                   fetched from the `pagination` returned in the API response. In the absence of the token value from the query parameter the API returns
-                  the first page of the result.
+                  the first page of the result. Limits in the model: at least 0 characters; at most 1024 characters.
 
         Returns:
             The decoded 2xx answer.
@@ -2342,12 +2661,14 @@ class FulfillmentInbound20240320Client:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``inbound_plan_id`` (required): Identifier of an inbound plan.
-                * ``shipment_id`` (required): Identifier of a shipment. A shipment contains the boxes and units being inbounded.
-                * ``page_size``: The number of content update previews to return.
+                * ``inbound_plan_id`` (required): Identifier of an inbound plan. Limits in the model: exactly 38 characters; matching the pattern
+                  ``^[a-zA-Z0-9-]*$``.
+                * ``shipment_id`` (required): Identifier of a shipment. A shipment contains the boxes and units being inbounded. Limits in the model:
+                  exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+                * ``page_size``: The number of content update previews to return. Limits in the model: at least 1; at most 20.
                 * ``pagination_token``: A token to fetch a certain page when there are multiple pages worth of results. The value of this token is
                   fetched from the `pagination` returned in the API response. In the absence of the token value from the query parameter the API returns
-                  the first page of the result.
+                  the first page of the result. Limits in the model: at least 0 characters; at most 1024 characters.
 
         Returns:
             The decoded 2xx answer.
@@ -2424,8 +2745,10 @@ class FulfillmentInbound20240320Client:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``inbound_plan_id`` (required): Identifier of an inbound plan.
-                * ``shipment_id`` (required): Identifier of a shipment. A shipment contains the boxes and units being inbounded.
+                * ``inbound_plan_id`` (required): Identifier of an inbound plan. Limits in the model: exactly 38 characters; matching the pattern
+                  ``^[a-zA-Z0-9-]*$``.
+                * ``shipment_id`` (required): Identifier of a shipment. A shipment contains the boxes and units being inbounded. Limits in the model:
+                  exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
                 * ``body`` (required): The body of the request to `generateShipmentContentUpdatePreviews`.
 
         Returns:
@@ -2470,9 +2793,12 @@ class FulfillmentInbound20240320Client:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``inbound_plan_id`` (required): Identifier of an inbound plan.
-                * ``shipment_id`` (required): Identifier of a shipment. A shipment contains the boxes and units being inbounded.
-                * ``content_update_preview_id`` (required): Identifier of a content update preview.
+                * ``inbound_plan_id`` (required): Identifier of an inbound plan. Limits in the model: exactly 38 characters; matching the pattern
+                  ``^[a-zA-Z0-9-]*$``.
+                * ``shipment_id`` (required): Identifier of a shipment. A shipment contains the boxes and units being inbounded. Limits in the model:
+                  exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+                * ``content_update_preview_id`` (required): Identifier of a content update preview. Limits in the model: exactly 38 characters; matching
+                  the pattern ``^[a-zA-Z0-9-]*$``.
 
         Returns:
             The decoded 2xx answer.
@@ -2516,9 +2842,12 @@ class FulfillmentInbound20240320Client:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``inbound_plan_id`` (required): Identifier of an inbound plan.
-                * ``shipment_id`` (required): Identifier of a shipment. A shipment contains the boxes and units being inbounded.
-                * ``content_update_preview_id`` (required): Identifier of a content update preview.
+                * ``inbound_plan_id`` (required): Identifier of an inbound plan. Limits in the model: exactly 38 characters; matching the pattern
+                  ``^[a-zA-Z0-9-]*$``.
+                * ``shipment_id`` (required): Identifier of a shipment. A shipment contains the boxes and units being inbounded. Limits in the model:
+                  exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+                * ``content_update_preview_id`` (required): Identifier of a content update preview. Limits in the model: exactly 38 characters; matching
+                  the pattern ``^[a-zA-Z0-9-]*$``.
 
         Returns:
             The decoded 2xx answer.
@@ -2560,8 +2889,10 @@ class FulfillmentInbound20240320Client:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``inbound_plan_id`` (required): Identifier of an inbound plan.
-                * ``shipment_id`` (required): Identifier of a shipment. A shipment contains the boxes and units being inbounded.
+                * ``inbound_plan_id`` (required): Identifier of an inbound plan. Limits in the model: exactly 38 characters; matching the pattern
+                  ``^[a-zA-Z0-9-]*$``.
+                * ``shipment_id`` (required): Identifier of a shipment. A shipment contains the boxes and units being inbounded. Limits in the model:
+                  exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
 
         Returns:
             The decoded 2xx answer.
@@ -2598,12 +2929,15 @@ class FulfillmentInbound20240320Client:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``inbound_plan_id`` (required): Identifier of an inbound plan.
-                * ``shipment_id`` (required): The shipment to get delivery window options for.
-                * ``page_size``: The number of delivery window options to return in the response matching the given query.
+                * ``inbound_plan_id`` (required): Identifier of an inbound plan. Limits in the model: exactly 38 characters; matching the pattern
+                  ``^[a-zA-Z0-9-]*$``.
+                * ``shipment_id`` (required): The shipment to get delivery window options for. Limits in the model: exactly 38 characters; matching the
+                  pattern ``^[a-zA-Z0-9-]*$``.
+                * ``page_size``: The number of delivery window options to return in the response matching the given query. Limits in the model: at least
+                  1; at most 100.
                 * ``pagination_token``: A token to fetch a certain page when there are multiple pages worth of results. The value of this token is
                   fetched from the `pagination` returned in the API response. In the absence of the token value from the query parameter the API returns
-                  the first page of the result.
+                  the first page of the result. Limits in the model: at least 0 characters; at most 1024 characters.
 
         Returns:
             The decoded 2xx answer.
@@ -2666,8 +3000,10 @@ class FulfillmentInbound20240320Client:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``inbound_plan_id`` (required): Identifier of an inbound plan.
-                * ``shipment_id`` (required): The shipment to generate delivery window options for.
+                * ``inbound_plan_id`` (required): Identifier of an inbound plan. Limits in the model: exactly 38 characters; matching the pattern
+                  ``^[a-zA-Z0-9-]*$``.
+                * ``shipment_id`` (required): The shipment to generate delivery window options for. Limits in the model: exactly 38 characters; matching
+                  the pattern ``^[a-zA-Z0-9-]*$``.
 
         Returns:
             The decoded 2xx answer.
@@ -2708,9 +3044,12 @@ class FulfillmentInbound20240320Client:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``inbound_plan_id`` (required): Identifier of an inbound plan.
-                * ``shipment_id`` (required): The shipment to confirm the delivery window option for.
-                * ``delivery_window_option_id`` (required): The id of the delivery window option to be confirmed.
+                * ``inbound_plan_id`` (required): Identifier of an inbound plan. Limits in the model: exactly 38 characters; matching the pattern
+                  ``^[a-zA-Z0-9-]*$``.
+                * ``shipment_id`` (required): The shipment to confirm the delivery window option for. Limits in the model: exactly 38 characters;
+                  matching the pattern ``^[a-zA-Z0-9-]*$``.
+                * ``delivery_window_option_id`` (required): The id of the delivery window option to be confirmed. Limits in the model: at least 36
+                  characters; at most 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
 
         Returns:
             The decoded 2xx answer.
@@ -2749,12 +3088,14 @@ class FulfillmentInbound20240320Client:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``inbound_plan_id`` (required): Identifier of an inbound plan.
-                * ``shipment_id`` (required): Identifier of a shipment. A shipment contains the boxes and units being inbounded.
-                * ``page_size``: The number of items to return in the response matching the given query.
+                * ``inbound_plan_id`` (required): Identifier of an inbound plan. Limits in the model: exactly 38 characters; matching the pattern
+                  ``^[a-zA-Z0-9-]*$``.
+                * ``shipment_id`` (required): Identifier of a shipment. A shipment contains the boxes and units being inbounded. Limits in the model:
+                  exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+                * ``page_size``: The number of items to return in the response matching the given query. Limits in the model: at least 1; at most 1000.
                 * ``pagination_token``: A token to fetch a certain page when there are multiple pages worth of results. The value of this token is
                   fetched from the `pagination` returned in the API response. In the absence of the token value from the query parameter the API returns
-                  the first page of the result.
+                  the first page of the result. Limits in the model: at least 0 characters; at most 1024 characters.
 
         Returns:
             The decoded 2xx answer.
@@ -2817,8 +3158,10 @@ class FulfillmentInbound20240320Client:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``inbound_plan_id`` (required): Identifier of an inbound plan.
-                * ``shipment_id`` (required): Identifier of a shipment. A shipment contains the boxes and units being inbounded.
+                * ``inbound_plan_id`` (required): Identifier of an inbound plan. Limits in the model: exactly 38 characters; matching the pattern
+                  ``^[a-zA-Z0-9-]*$``.
+                * ``shipment_id`` (required): Identifier of a shipment. A shipment contains the boxes and units being inbounded. Limits in the model:
+                  exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
                 * ``body`` (required): The body of the request to `updateShipmentName`.
 
         Returns:
@@ -2857,12 +3200,15 @@ class FulfillmentInbound20240320Client:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``inbound_plan_id`` (required): Identifier of an inbound plan.
-                * ``shipment_id`` (required): Identifier of a shipment. A shipment contains the boxes and units being inbounded.
-                * ``page_size``: The number of pallets to return in the response matching the given query.
+                * ``inbound_plan_id`` (required): Identifier of an inbound plan. Limits in the model: exactly 38 characters; matching the pattern
+                  ``^[a-zA-Z0-9-]*$``.
+                * ``shipment_id`` (required): Identifier of a shipment. A shipment contains the boxes and units being inbounded. Limits in the model:
+                  exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+                * ``page_size``: The number of pallets to return in the response matching the given query. Limits in the model: at least 1; at most
+                  1000.
                 * ``pagination_token``: A token to fetch a certain page when there are multiple pages worth of results. The value of this token is
                   fetched from the `pagination` returned in the API response. In the absence of the token value from the query parameter the API returns
-                  the first page of the result.
+                  the first page of the result. Limits in the model: at least 0 characters; at most 1024 characters.
 
         Returns:
             The decoded 2xx answer.
@@ -2926,8 +3272,10 @@ class FulfillmentInbound20240320Client:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``inbound_plan_id`` (required): Identifier of an inbound plan.
-                * ``shipment_id`` (required): Identifier of a shipment. A shipment contains the boxes and units being inbounded.
+                * ``inbound_plan_id`` (required): Identifier of an inbound plan. Limits in the model: exactly 38 characters; matching the pattern
+                  ``^[a-zA-Z0-9-]*$``.
+                * ``shipment_id`` (required): Identifier of a shipment. A shipment contains the boxes and units being inbounded. Limits in the model:
+                  exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
                 * ``body`` (required): The body of the request to `cancelSelfShipAppointment`.
 
         Returns:
@@ -2967,12 +3315,15 @@ class FulfillmentInbound20240320Client:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``inbound_plan_id`` (required): Identifier of an inbound plan.
-                * ``shipment_id`` (required): Identifier of a shipment. A shipment contains the boxes and units being inbounded.
-                * ``page_size``: The number of self ship appointment slots to return in the response matching the given query.
+                * ``inbound_plan_id`` (required): Identifier of an inbound plan. Limits in the model: exactly 38 characters; matching the pattern
+                  ``^[a-zA-Z0-9-]*$``.
+                * ``shipment_id`` (required): Identifier of a shipment. A shipment contains the boxes and units being inbounded. Limits in the model:
+                  exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+                * ``page_size``: The number of self ship appointment slots to return in the response matching the given query. Limits in the model: at
+                  least 1; at most 100.
                 * ``pagination_token``: A token to fetch a certain page when there are multiple pages worth of results. The value of this token is
                   fetched from the `pagination` returned in the API response. In the absence of the token value from the query parameter the API returns
-                  the first page of the result.
+                  the first page of the result. Limits in the model: at least 0 characters; at most 1024 characters.
 
         Returns:
             The decoded 2xx answer.
@@ -3040,8 +3391,10 @@ class FulfillmentInbound20240320Client:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``inbound_plan_id`` (required): Identifier of an inbound plan.
-                * ``shipment_id`` (required): Identifier of a shipment. A shipment contains the boxes and units being inbounded.
+                * ``inbound_plan_id`` (required): Identifier of an inbound plan. Limits in the model: exactly 38 characters; matching the pattern
+                  ``^[a-zA-Z0-9-]*$``.
+                * ``shipment_id`` (required): Identifier of a shipment. A shipment contains the boxes and units being inbounded. Limits in the model:
+                  exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
                 * ``body`` (required): The body of the request to `generateSelfShipAppointmentSlots`.
 
         Returns:
@@ -3086,9 +3439,12 @@ class FulfillmentInbound20240320Client:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``inbound_plan_id`` (required): Identifier of an inbound plan.
-                * ``shipment_id`` (required): Identifier of a shipment. A shipment contains the boxes and units being inbounded.
-                * ``slot_id`` (required): An identifier to a self-ship appointment slot.
+                * ``inbound_plan_id`` (required): Identifier of an inbound plan. Limits in the model: exactly 38 characters; matching the pattern
+                  ``^[a-zA-Z0-9-]*$``.
+                * ``shipment_id`` (required): Identifier of a shipment. A shipment contains the boxes and units being inbounded. Limits in the model:
+                  exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+                * ``slot_id`` (required): An identifier to a self-ship appointment slot. Limits in the model: exactly 38 characters; matching the
+                  pattern ``^[a-zA-Z0-9-]*$``.
                 * ``body`` (required): The body of the request to `scheduleSelfShipAppointment`.
 
         Returns:
@@ -3130,8 +3486,10 @@ class FulfillmentInbound20240320Client:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``inbound_plan_id`` (required): Identifier of an inbound plan.
-                * ``shipment_id`` (required): Identifier of a shipment. A shipment contains the boxes and units being inbounded.
+                * ``inbound_plan_id`` (required): Identifier of an inbound plan. Limits in the model: exactly 38 characters; matching the pattern
+                  ``^[a-zA-Z0-9-]*$``.
+                * ``shipment_id`` (required): Identifier of a shipment. A shipment contains the boxes and units being inbounded. Limits in the model:
+                  exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
                 * ``body`` (required): The body of the request to `updateShipmentSourceAddress`.
 
         Returns:
@@ -3170,8 +3528,10 @@ class FulfillmentInbound20240320Client:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``inbound_plan_id`` (required): Identifier of an inbound plan.
-                * ``shipment_id`` (required): Identifier of a shipment. A shipment contains the boxes and units being inbounded.
+                * ``inbound_plan_id`` (required): Identifier of an inbound plan. Limits in the model: exactly 38 characters; matching the pattern
+                  ``^[a-zA-Z0-9-]*$``.
+                * ``shipment_id`` (required): Identifier of a shipment. A shipment contains the boxes and units being inbounded. Limits in the model:
+                  exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
                 * ``body`` (required): The body of the request to `updateShipmentTrackingDetails`.
 
         Returns:
@@ -3213,14 +3573,17 @@ class FulfillmentInbound20240320Client:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``inbound_plan_id`` (required): Identifier of an inbound plan.
-                * ``page_size``: The number of transportation options to return in the response matching the given query.
+                * ``inbound_plan_id`` (required): Identifier of an inbound plan. Limits in the model: exactly 38 characters; matching the pattern
+                  ``^[a-zA-Z0-9-]*$``.
+                * ``page_size``: The number of transportation options to return in the response matching the given query. Limits in the model: at least
+                  1; at most 20.
                 * ``pagination_token``: A token to fetch a certain page when there are multiple pages worth of results. The value of this token is
                   fetched from the `pagination` returned in the API response. In the absence of the token value from the query parameter the API returns
-                  the first page of the result.
+                  the first page of the result. Limits in the model: at least 0 characters; at most 1024 characters.
                 * ``placement_option_id``: The placement option to get transportation options for. Either `placementOptionId` or `shipmentId` must be
-                  specified.
-                * ``shipment_id``: The shipment to get transportation options for. Either `placementOptionId` or `shipmentId` must be specified.
+                  specified. Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+                * ``shipment_id``: The shipment to get transportation options for. Either `placementOptionId` or `shipmentId` must be specified. Limits
+                  in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
 
         Returns:
             The decoded 2xx answer.
@@ -3284,7 +3647,8 @@ class FulfillmentInbound20240320Client:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``inbound_plan_id`` (required): Identifier of an inbound plan.
+                * ``inbound_plan_id`` (required): Identifier of an inbound plan. Limits in the model: exactly 38 characters; matching the pattern
+                  ``^[a-zA-Z0-9-]*$``.
                 * ``body`` (required): The body of the request to `generateTransportationOptions`.
 
         Returns:
@@ -3325,7 +3689,8 @@ class FulfillmentInbound20240320Client:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``inbound_plan_id`` (required): Identifier of an inbound plan.
+                * ``inbound_plan_id`` (required): Identifier of an inbound plan. Limits in the model: exactly 38 characters; matching the pattern
+                  ``^[a-zA-Z0-9-]*$``.
                 * ``body`` (required): The body of the request to `confirmTransportationOptions`.
 
         Returns:
@@ -3374,9 +3739,10 @@ class FulfillmentInbound20240320Client:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``mskus`` (required): A list of merchant SKUs, a merchant-supplied identifier of a specific SKU.
+                * ``mskus`` (required): A list of merchant SKUs, a merchant-supplied identifier of a specific SKU. Limits in the model: at least 1 item;
+                  at most 100 items; each item at least 1 character, at most 255 characters.
                 * ``marketplace_id`` (required): The Marketplace ID. For a list of possible values, refer to [Marketplace
-                  IDs](https://developer-docs.amazon.com/sp-api/docs/marketplace-ids).
+                  IDs](https://developer-docs.amazon.com/sp-api/docs/marketplace-ids). Limits in the model: at least 1 character; at most 20 characters.
 
         Returns:
             The decoded 2xx answer.
@@ -3413,7 +3779,7 @@ class FulfillmentInbound20240320Client:
             **params: The operation's parameters, by keyword:
 
                 * ``marketplace_id`` (required): The Marketplace ID. For a list of possible values, refer to [Marketplace
-                  IDs](https://developer-docs.amazon.com/sp-api/docs/marketplace-ids).
+                  IDs](https://developer-docs.amazon.com/sp-api/docs/marketplace-ids). Limits in the model: at least 1 character; at most 20 characters.
                 * ``body`` (required): The body of the request to `updateItemComplianceDetails`.
 
         Returns:
@@ -3497,8 +3863,9 @@ class FulfillmentInbound20240320Client:
             **params: The operation's parameters, by keyword:
 
                 * ``marketplace_id`` (required): The marketplace ID. For a list of possible values, refer to [Marketplace
-                  IDs](https://developer-docs.amazon.com/sp-api/docs/marketplace-ids).
-                * ``mskus`` (required): A list of merchant SKUs, a merchant-supplied identifier of a specific SKU.
+                  IDs](https://developer-docs.amazon.com/sp-api/docs/marketplace-ids). Limits in the model: at least 1 character; at most 20 characters.
+                * ``mskus`` (required): A list of merchant SKUs, a merchant-supplied identifier of a specific SKU. Limits in the model: at least 1 item;
+                  at most 100 items; each item at least 1 character, at most 255 characters.
 
         Returns:
             The decoded 2xx answer.
@@ -3568,7 +3935,8 @@ class FulfillmentInbound20240320Client:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``operation_id`` (required): Identifier of an asynchronous operation.
+                * ``operation_id`` (required): Identifier of an asynchronous operation. Limits in the model: at least 36 characters; at most 38
+                  characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
 
         Returns:
             The decoded 2xx answer.

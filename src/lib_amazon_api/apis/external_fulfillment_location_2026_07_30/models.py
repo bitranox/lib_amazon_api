@@ -35,6 +35,8 @@ class CreateSandboxLocationRequest(_RequestModel):
     merchant_ids: list[str] = _Field(validation_alias="merchantIds", serialization_alias="merchantIds")
     """The list of merchant identifiers to create the location for. This list will have more than one entry only in case of MSF (Multi-Seller Fulfillment)
     location creation. In other cases, only one merchant should be passed in.
+
+    Limits in the model: at least 1 item; each item at least 1 character, at most 64 characters.
     """
 
     marketplace_id: str = _Field(validation_alias="marketplaceId", serialization_alias="marketplaceId")
@@ -43,10 +45,16 @@ class CreateSandboxLocationRequest(_RequestModel):
     """
 
     channels: list[CreateSandboxLocationRequestChannels] | None = None
-    """The list of channels to enable for the location. Defaults to ["FBA", "MFN"] if not specified."""
+    """The list of channels to enable for the location. Defaults to ["FBA", "MFN"] if not specified.
+
+    Limits in the model: at least 1 item.
+    """
 
     location_name: str = _Field(validation_alias="locationName", serialization_alias="locationName")
-    """The name for the sandbox location. Idempotency is ensured on this field."""
+    """The name for the sandbox location. Idempotency is ensured on this field.
+
+    Limits in the model: at least 1 character; at most 60 characters.
+    """
 
 
 class LocationIdMap(_ResponseModel):

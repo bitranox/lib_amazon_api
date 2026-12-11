@@ -99,7 +99,10 @@ class GetInventorySummariesPageParams(TypedDict):
     """The granularity ID for the inventory aggregation level."""
 
     marketplace_ids: Sequence[str]
-    """The marketplace ID for the marketplace for which to return inventory summaries."""
+    """The marketplace ID for the marketplace for which to return inventory summaries.
+
+    Limits in the model: at most 1 item.
+    """
 
     details: NotRequired[bool]
     """true to return inventory summaries with additional summarized inventory details and quantities. Otherwise, returns inventory summaries only (default
@@ -113,7 +116,10 @@ class GetInventorySummariesPageParams(TypedDict):
     """
 
     seller_skus: NotRequired[Sequence[str]]
-    """A list of seller SKUs for which to return inventory summaries. You may specify up to 50 SKUs."""
+    """A list of seller SKUs for which to return inventory summaries. You may specify up to 50 SKUs.
+
+    Limits in the model: at most 50 items.
+    """
 
     seller_sku: NotRequired[str]
     """A single seller SKU used for querying the specified seller SKU inventory summaries."""
@@ -200,13 +206,15 @@ class FbaInventoryClient:
 
                 * ``granularity_type`` (required): The granularity type for the inventory aggregation level.
                 * ``granularity_id`` (required): The granularity ID for the inventory aggregation level.
-                * ``marketplace_ids`` (required): The marketplace ID for the marketplace for which to return inventory summaries.
+                * ``marketplace_ids`` (required): The marketplace ID for the marketplace for which to return inventory summaries. Limits in the model:
+                  at most 1 item.
                 * ``details``: true to return inventory summaries with additional summarized inventory details and quantities. Otherwise, returns
                   inventory summaries only (default value).
                 * ``start_date_time``: A start date and time in ISO8601 format. If specified, all inventory summaries that have changed since then are
                   returned. You must specify a date and time that is no earlier than 18 months prior to the date and time when you call the API. Note:
                   Changes in inboundWorkingQuantity, inboundShippedQuantity and inboundReceivingQuantity are not detected.
-                * ``seller_skus``: A list of seller SKUs for which to return inventory summaries. You may specify up to 50 SKUs.
+                * ``seller_skus``: A list of seller SKUs for which to return inventory summaries. You may specify up to 50 SKUs. Limits in the model: at
+                  most 50 items.
                 * ``seller_sku``: A single seller SKU used for querying the specified seller SKU inventory summaries.
                 * ``next_token``: String token returned in the response of your previous request. The string token will expire 30 seconds after being
                   created.

@@ -217,7 +217,10 @@ class GetMessagingActionsForOrderParams(TypedDict):
     """An Amazon order identifier. This specifies the order for which you want a list of available message types."""
 
     marketplace_ids: Sequence[str]
-    """A marketplace identifier. This identifies the marketplace in which the order was placed. You can only specify one marketplace."""
+    """A marketplace identifier. This identifies the marketplace in which the order was placed. You can only specify one marketplace.
+
+    Limits in the model: at most 1 item.
+    """
 
 
 class ConfirmCustomizationDetailsParams(TypedDict):
@@ -227,7 +230,10 @@ class ConfirmCustomizationDetailsParams(TypedDict):
     """An Amazon order identifier. This identifies the order for which a message is sent."""
 
     marketplace_ids: Sequence[str]
-    """A marketplace identifier. This identifies the marketplace in which the order was placed. You can only specify one marketplace."""
+    """A marketplace identifier. This identifies the marketplace in which the order was placed. You can only specify one marketplace.
+
+    Limits in the model: at most 1 item.
+    """
 
     body: CreateConfirmCustomizationDetailsRequest
     """This contains the message body for a message."""
@@ -240,7 +246,10 @@ class CreateConfirmDeliveryDetailsParams(TypedDict):
     """An Amazon order identifier. This identifies the order for which a message is sent."""
 
     marketplace_ids: Sequence[str]
-    """A marketplace identifier. This identifies the marketplace in which the order was placed. You can only specify one marketplace."""
+    """A marketplace identifier. This identifies the marketplace in which the order was placed. You can only specify one marketplace.
+
+    Limits in the model: at most 1 item.
+    """
 
     body: CreateConfirmDeliveryDetailsRequest
     """This contains the message body for a message."""
@@ -253,7 +262,10 @@ class CreateLegalDisclosureParams(TypedDict):
     """An Amazon order identifier. This identifies the order for which a message is sent."""
 
     marketplace_ids: Sequence[str]
-    """A marketplace identifier. This identifies the marketplace in which the order was placed. You can only specify one marketplace."""
+    """A marketplace identifier. This identifies the marketplace in which the order was placed. You can only specify one marketplace.
+
+    Limits in the model: at most 1 item.
+    """
 
     body: CreateLegalDisclosureRequest
     """This contains the message body for a message."""
@@ -266,7 +278,10 @@ class CreateConfirmOrderDetailsParams(TypedDict):
     """An Amazon order identifier. This identifies the order for which a message is sent."""
 
     marketplace_ids: Sequence[str]
-    """A marketplace identifier. This identifies the marketplace in which the order was placed. You can only specify one marketplace."""
+    """A marketplace identifier. This identifies the marketplace in which the order was placed. You can only specify one marketplace.
+
+    Limits in the model: at most 1 item.
+    """
 
     body: CreateConfirmOrderDetailsRequest
     """This contains the message body for a message."""
@@ -279,7 +294,10 @@ class CreateConfirmServiceDetailsParams(TypedDict):
     """An Amazon order identifier. This identifies the order for which a message is sent."""
 
     marketplace_ids: Sequence[str]
-    """A marketplace identifier. This identifies the marketplace in which the order was placed. You can only specify one marketplace."""
+    """A marketplace identifier. This identifies the marketplace in which the order was placed. You can only specify one marketplace.
+
+    Limits in the model: at most 1 item.
+    """
 
     body: CreateConfirmServiceDetailsRequest
     """This contains the message body for a message."""
@@ -292,7 +310,10 @@ class CreateWarrantyParams(TypedDict):
     """An Amazon order identifier. This identifies the order for which a message is sent."""
 
     marketplace_ids: Sequence[str]
-    """A marketplace identifier. This identifies the marketplace in which the order was placed. You can only specify one marketplace."""
+    """A marketplace identifier. This identifies the marketplace in which the order was placed. You can only specify one marketplace.
+
+    Limits in the model: at most 1 item.
+    """
 
     body: CreateWarrantyRequest
     """This contains the message body for a message."""
@@ -305,7 +326,10 @@ class GetAttributesParams(TypedDict):
     """An Amazon order identifier. This identifies the order for which a message is sent."""
 
     marketplace_ids: Sequence[str]
-    """A marketplace identifier. This identifies the marketplace in which the order was placed. You can only specify one marketplace."""
+    """A marketplace identifier. This identifies the marketplace in which the order was placed. You can only specify one marketplace.
+
+    Limits in the model: at most 1 item.
+    """
 
 
 class CreateDigitalAccessKeyParams(TypedDict):
@@ -315,7 +339,10 @@ class CreateDigitalAccessKeyParams(TypedDict):
     """An Amazon order identifier. This identifies the order for which a message is sent."""
 
     marketplace_ids: Sequence[str]
-    """A marketplace identifier. This identifies the marketplace in which the order was placed. You can only specify one marketplace."""
+    """A marketplace identifier. This identifies the marketplace in which the order was placed. You can only specify one marketplace.
+
+    Limits in the model: at most 1 item.
+    """
 
     body: CreateDigitalAccessKeyRequest
     """This contains the message body for a message."""
@@ -328,7 +355,10 @@ class CreateUnexpectedProblemParams(TypedDict):
     """An Amazon order identifier. This identifies the order for which a message is sent."""
 
     marketplace_ids: Sequence[str]
-    """A marketplace identifier. This identifies the marketplace in which the order was placed. You can only specify one marketplace."""
+    """A marketplace identifier. This identifies the marketplace in which the order was placed. You can only specify one marketplace.
+
+    Limits in the model: at most 1 item.
+    """
 
     body: CreateUnexpectedProblemRequest
     """This contains the message body for a message."""
@@ -341,7 +371,10 @@ class SendInvoiceParams(TypedDict):
     """An Amazon order identifier. This identifies the order for which a message is sent."""
 
     marketplace_ids: Sequence[str]
-    """A marketplace identifier. This identifies the marketplace in which the order was placed. You can only specify one marketplace."""
+    """A marketplace identifier. This identifies the marketplace in which the order was placed. You can only specify one marketplace.
+
+    Limits in the model: at most 1 item.
+    """
 
     body: InvoiceRequest
     """This contains the message body for a message."""
@@ -386,7 +419,7 @@ class MessagingV1Client:
                 * ``amazon_order_id`` (required): An Amazon order identifier. This specifies the order for which you want a list of available message
                   types.
                 * ``marketplace_ids`` (required): A marketplace identifier. This identifies the marketplace in which the order was placed. You can only
-                  specify one marketplace.
+                  specify one marketplace. Limits in the model: at most 1 item.
 
         Returns:
             The decoded 2xx answer.
@@ -427,7 +460,7 @@ class MessagingV1Client:
 
                 * ``amazon_order_id`` (required): An Amazon order identifier. This identifies the order for which a message is sent.
                 * ``marketplace_ids`` (required): A marketplace identifier. This identifies the marketplace in which the order was placed. You can only
-                  specify one marketplace.
+                  specify one marketplace. Limits in the model: at most 1 item.
                 * ``body`` (required): This contains the message body for a message.
 
         Returns:
@@ -469,7 +502,7 @@ class MessagingV1Client:
 
                 * ``amazon_order_id`` (required): An Amazon order identifier. This identifies the order for which a message is sent.
                 * ``marketplace_ids`` (required): A marketplace identifier. This identifies the marketplace in which the order was placed. You can only
-                  specify one marketplace.
+                  specify one marketplace. Limits in the model: at most 1 item.
                 * ``body`` (required): This contains the message body for a message.
 
         Returns:
@@ -514,7 +547,7 @@ class MessagingV1Client:
 
                 * ``amazon_order_id`` (required): An Amazon order identifier. This identifies the order for which a message is sent.
                 * ``marketplace_ids`` (required): A marketplace identifier. This identifies the marketplace in which the order was placed. You can only
-                  specify one marketplace.
+                  specify one marketplace. Limits in the model: at most 1 item.
                 * ``body`` (required): This contains the message body for a message.
 
         Returns:
@@ -556,7 +589,7 @@ class MessagingV1Client:
 
                 * ``amazon_order_id`` (required): An Amazon order identifier. This identifies the order for which a message is sent.
                 * ``marketplace_ids`` (required): A marketplace identifier. This identifies the marketplace in which the order was placed. You can only
-                  specify one marketplace.
+                  specify one marketplace. Limits in the model: at most 1 item.
                 * ``body`` (required): This contains the message body for a message.
 
         Returns:
@@ -598,7 +631,7 @@ class MessagingV1Client:
 
                 * ``amazon_order_id`` (required): An Amazon order identifier. This identifies the order for which a message is sent.
                 * ``marketplace_ids`` (required): A marketplace identifier. This identifies the marketplace in which the order was placed. You can only
-                  specify one marketplace.
+                  specify one marketplace. Limits in the model: at most 1 item.
                 * ``body`` (required): This contains the message body for a message.
 
         Returns:
@@ -640,7 +673,7 @@ class MessagingV1Client:
 
                 * ``amazon_order_id`` (required): An Amazon order identifier. This identifies the order for which a message is sent.
                 * ``marketplace_ids`` (required): A marketplace identifier. This identifies the marketplace in which the order was placed. You can only
-                  specify one marketplace.
+                  specify one marketplace. Limits in the model: at most 1 item.
                 * ``body`` (required): This contains the message body for a message.
 
         Returns:
@@ -677,7 +710,7 @@ class MessagingV1Client:
 
                 * ``amazon_order_id`` (required): An Amazon order identifier. This identifies the order for which a message is sent.
                 * ``marketplace_ids`` (required): A marketplace identifier. This identifies the marketplace in which the order was placed. You can only
-                  specify one marketplace.
+                  specify one marketplace. Limits in the model: at most 1 item.
 
         Returns:
             The decoded 2xx answer.
@@ -716,7 +749,7 @@ class MessagingV1Client:
 
                 * ``amazon_order_id`` (required): An Amazon order identifier. This identifies the order for which a message is sent.
                 * ``marketplace_ids`` (required): A marketplace identifier. This identifies the marketplace in which the order was placed. You can only
-                  specify one marketplace.
+                  specify one marketplace. Limits in the model: at most 1 item.
                 * ``body`` (required): This contains the message body for a message.
 
         Returns:
@@ -758,7 +791,7 @@ class MessagingV1Client:
 
                 * ``amazon_order_id`` (required): An Amazon order identifier. This identifies the order for which a message is sent.
                 * ``marketplace_ids`` (required): A marketplace identifier. This identifies the marketplace in which the order was placed. You can only
-                  specify one marketplace.
+                  specify one marketplace. Limits in the model: at most 1 item.
                 * ``body`` (required): This contains the message body for a message.
 
         Returns:
@@ -789,7 +822,7 @@ class MessagingV1Client:
 
                 * ``amazon_order_id`` (required): An Amazon order identifier. This identifies the order for which a message is sent.
                 * ``marketplace_ids`` (required): A marketplace identifier. This identifies the marketplace in which the order was placed. You can only
-                  specify one marketplace.
+                  specify one marketplace. Limits in the model: at most 1 item.
                 * ``body`` (required): This contains the message body for a message.
 
         Returns:

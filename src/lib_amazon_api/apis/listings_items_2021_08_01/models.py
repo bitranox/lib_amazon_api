@@ -749,7 +749,10 @@ class FulfillmentAvailability(_ResponseModel):
     """
 
     quantity: int | None = None
-    """The item quantity that you're making available for sale."""
+    """The item quantity that you're making available for sale.
+
+    Limits in the model: at least 0.
+    """
 
 
 class ItemProcurement(_ResponseModel):
@@ -926,7 +929,10 @@ class ListingsItemPatchRequest(_RequestModel):
     """The Amazon product type of the listings item."""
 
     patches: list[PatchOperation]
-    """One or more JSON Patch operations to perform on the listings item."""
+    """One or more JSON Patch operations to perform on the listings item.
+
+    Limits in the model: at least 1 item.
+    """
 
 
 class ListingsItemPutRequest(_RequestModel):

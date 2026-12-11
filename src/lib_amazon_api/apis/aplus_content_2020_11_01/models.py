@@ -428,17 +428,24 @@ class Error(_ResponseModel):
     code: str | None = None
     """An error code that identifies the type of error that occurred.
 
+    Limits in the model: at least 1 character.
+
     Required in the model; None when an answer leaves it out.
     """
 
     message: str | None = None
     """A message that describes the error condition.
 
+    Limits in the model: at least 1 character.
+
     Required in the model; None when an answer leaves it out.
     """
 
     details: str | None = None
-    """Additional details that can help the caller understand or fix the issue."""
+    """Additional details that can help the caller understand or fix the issue.
+
+    Limits in the model: at least 1 character.
+    """
 
 
 class AplusResponse(_ResponseModel):
@@ -484,6 +491,8 @@ class ContentMetadata(_ResponseModel):
 
     name: str | None = None
     """The A+ Content document name.
+
+    Limits in the model: at least 1 character; at most 100 characters.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -553,10 +562,16 @@ class AsinMetadata(_ResponseModel):
     """The Amazon Standard Identification Number (ASIN)."""
 
     title: str | None = None
-    """The title for the ASIN in the Amazon catalog."""
+    """The title for the ASIN in the Amazon catalog.
+
+    Limits in the model: at least 1 character.
+    """
 
     image_url: str | None = _Field(default=None, validation_alias="imageUrl", serialization_alias="imageUrl")
-    """The default image for the ASIN in the Amazon catalog."""
+    """The default image for the ASIN in the Amazon catalog.
+
+    Limits in the model: at least 1 character.
+    """
 
     content_reference_key_set: list[str] | None = _Field(default=None, validation_alias="contentReferenceKeySet", serialization_alias="contentReferenceKeySet")
     """A set of content reference keys."""
@@ -690,6 +705,8 @@ class ImageComponent(_ResponseModel):
     upload_destination_id: str | None = _Field(default=None, validation_alias="uploadDestinationId", serialization_alias="uploadDestinationId")
     """This identifier is provided by the Selling Partner API for Uploads.
 
+    Limits in the model: at least 1 character.
+
     Required in the model; None when an answer leaves it out.
     """
 
@@ -705,6 +722,8 @@ class ImageComponent(_ResponseModel):
 
     alt_text: str | None = _Field(default=None, validation_alias="altText", serialization_alias="altText")
     """The alternative text for the image.
+
+    Limits in the model: at least 1 character; at most 100 characters.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -730,11 +749,15 @@ class PlainTextItem(_ResponseModel):
     position: int | None = None
     """The rank or index of this text item within the collection. Different items cannot occupy the same position within a single collection.
 
+    Limits in the model: at least 1; at most 100.
+
     Required in the model; None when an answer leaves it out.
     """
 
     value: str | None = None
     """The actual plain text.
+
+    Limits in the model: at least 1 character; at most 250 characters.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -748,6 +771,8 @@ class StandardComparisonProductBlock(_ResponseModel):
     position: int | None = None
     """The rank or index of this comparison product block within the module. Different blocks cannot occupy the same position within a single module.
 
+    Limits in the model: at least 1; at most 6.
+
     Required in the model; None when an answer leaves it out.
     """
 
@@ -755,7 +780,10 @@ class StandardComparisonProductBlock(_ResponseModel):
     """A reference to an image, hosted in the A+ Content media library."""
 
     title: str | None = None
-    """The comparison product title."""
+    """The comparison product title.
+
+    Limits in the model: at least 1 character; at most 80 characters.
+    """
 
     asin: str | None = None
     """The Amazon Standard Identification Number (ASIN)."""
@@ -764,15 +792,20 @@ class StandardComparisonProductBlock(_ResponseModel):
     """Determines whether this block of content is visually highlighted."""
 
     metrics: list[PlainTextItem] | None = None
-    """Comparison metrics for the product."""
+    """Comparison metrics for the product.
+
+    Limits in the model: at least 0 items; at most 10 items.
+    """
 
 
 class StandardComparisonTableModule(_ResponseModel):
     """The standard product comparison table."""
 
     product_columns: list[StandardComparisonProductBlock] | None = _Field(default=None, validation_alias="productColumns", serialization_alias="productColumns")
+    """Limits in the model: at least 0 items; at most 6 items."""
 
     metric_row_labels: list[PlainTextItem] | None = _Field(default=None, validation_alias="metricRowLabels", serialization_alias="metricRowLabels")
+    """Limits in the model: at least 0 items; at most 10 items."""
 
 
 class Decorator(_ResponseModel):
@@ -784,13 +817,22 @@ class Decorator(_ResponseModel):
     """The type of rich text decorator."""
 
     offset: int | None = None
-    """The starting character of this decorator within the content string. Use zero for the first character."""
+    """The starting character of this decorator within the content string. Use zero for the first character.
+
+    Limits in the model: at least 0; at most 10000.
+    """
 
     length: int | None = None
-    """The number of content characters to alter with this decorator. Decorators such as line breaks can have zero length and fit between characters."""
+    """The number of content characters to alter with this decorator. Decorators such as line breaks can have zero length and fit between characters.
+
+    Limits in the model: at least 0; at most 10000.
+    """
 
     depth: int | None = None
-    """The relative intensity or variation of this decorator. Decorators such as bullet-points, for example, can have multiple indentation depths."""
+    """The relative intensity or variation of this decorator. Decorators such as bullet-points, for example, can have multiple indentation depths.
+
+    Limits in the model: at least 0; at most 100.
+    """
 
 
 class TextComponent(_ResponseModel):
@@ -800,6 +842,8 @@ class TextComponent(_ResponseModel):
 
     value: str | None = None
     """The actual plain text.
+
+    Limits in the model: at least 1 character; at most 10000 characters.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -814,7 +858,10 @@ class ParagraphComponent(_ResponseModel):
     required_in_requests__ = frozenset({"text_list"})
 
     text_list: list[TextComponent] | None = _Field(default=None, validation_alias="textList", serialization_alias="textList")
-    """Required in the model; None when an answer leaves it out."""
+    """Limits in the model: at least 1 item; at most 100 items.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class StandardImageTextBlock(_ResponseModel):
@@ -917,6 +964,8 @@ class TextItem(_ResponseModel):
     position: int | None = None
     """The rank or index of this text item within the collection. Different items cannot occupy the same position within a single collection.
 
+    Limits in the model: at least 1; at most 100.
+
     Required in the model; None when an answer leaves it out.
     """
 
@@ -933,7 +982,10 @@ class StandardTextListBlock(_ResponseModel):
     required_in_requests__ = frozenset({"text_list"})
 
     text_list: list[TextItem] | None = _Field(default=None, validation_alias="textList", serialization_alias="textList")
-    """Required in the model; None when an answer leaves it out."""
+    """Limits in the model: at least 0 items; at most 8 items.
+
+    Required in the model; None when an answer leaves it out.
+    """
 
 
 class StandardImageSidebarModule(_ResponseModel):
@@ -1109,11 +1161,16 @@ class StandardTechSpecsModule(_ResponseModel):
     specification_list: list[StandardTextPairBlock] | None = _Field(default=None, validation_alias="specificationList", serialization_alias="specificationList")
     """The specification list.
 
+    Limits in the model: at least 4 items; at most 16 items.
+
     Required in the model; None when an answer leaves it out.
     """
 
     table_count: int | None = _Field(default=None, validation_alias="tableCount", serialization_alias="tableCount")
-    """The number of tables to present. Features are evenly divided between the tables."""
+    """The number of tables to present. Features are evenly divided between the tables.
+
+    Limits in the model: at least 1; at most 2.
+    """
 
 
 class StandardTextModule(_ResponseModel):
@@ -1269,6 +1326,8 @@ class ImageColumn(_ResponseModel):
     position: int | None = None
     """Location of the column within the module.
 
+    Limits in the model: at least 1.
+
     Required in the model; None when an answer leaves it out.
     """
 
@@ -1308,6 +1367,8 @@ class PremiumFourColumnImagesModule(_ResponseModel):
     columns: list[ImageColumns] | None = None
     """The collection of image columns, which must contain between 3 and 4 columns.
 
+    Limits in the model: at least 3 items; at most 4 items.
+
     Required in the model; None when an answer leaves it out.
     """
 
@@ -1323,6 +1384,8 @@ class PremiumDualImageTextModule(_ResponseModel):
     columns: list[ImageColumns] | None = None
     """The collection of image columns, which must contain exactly 2 columns.
 
+    Limits in the model: exactly 2 items.
+
     Required in the model; None when an answer leaves it out.
     """
 
@@ -1334,6 +1397,8 @@ class ImageCarouselPanel(_ResponseModel):
 
     position: int | None = None
     """The position of the panel within the carousel. Must be a value between 1 and 6.
+
+    Limits in the model: at least 1; at most 6.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -1389,6 +1454,8 @@ class PremiumImageCarouselModule(_ResponseModel):
     carousel_cards: list[ImageCarouselPanels] | None = _Field(default=None, validation_alias="carouselCards", serialization_alias="carouselCards")
     """The collection of image panels, which must contain between 2 and 6 panels.
 
+    Limits in the model: at least 2 items; at most 6 items.
+
     Required in the model; None when an answer leaves it out.
     """
 
@@ -1400,6 +1467,8 @@ class NavigationCarouselPanel(_ResponseModel):
 
     position: int | None = None
     """The position of this panel within the carousel. Must be a value between 1 and 5.
+
+    Limits in the model: at least 1; at most 5.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -1452,6 +1521,8 @@ class PremiumNavigationCarouselModule(_ResponseModel):
     carousel_cards: list[NavigationCarouselPanels] | None = _Field(default=None, validation_alias="carouselCards", serialization_alias="carouselCards")
     """The collection of navigation panels, which must contain between 2 and 5 panels.
 
+    Limits in the model: at least 2 items; at most 5 items.
+
     Required in the model; None when an answer leaves it out.
     """
 
@@ -1463,6 +1534,8 @@ class RegimenCarouselPanel(_ResponseModel):
 
     position: int | None = None
     """The position of the panel within the carousel. Must be a value between 1 and 5.
+
+    Limits in the model: at least 1; at most 5.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -1517,6 +1590,8 @@ class PremiumRegimenCarouselModule(_ResponseModel):
     carousel_cards: list[RegimenCarouselPanels] | None = _Field(default=None, validation_alias="carouselCards", serialization_alias="carouselCards")
     """The collection of regimen panels, which must contain between 2 and 5 panels.
 
+    Limits in the model: at least 2 items; at most 5 items.
+
     Required in the model; None when an answer leaves it out.
     """
 
@@ -1525,7 +1600,10 @@ class ThreeColumnComparisonProduct(_ResponseModel):
     """A product in the three-column comparison table."""
 
     position: int | None = None
-    """Location of the product within the comparison table. Must be a value between 1 and 3."""
+    """Location of the product within the comparison table. Must be a value between 1 and 3.
+
+    Limits in the model: at least 1; at most 3.
+    """
 
     product_title: TextComponent | None = _Field(default=None, validation_alias="productTitle", serialization_alias="productTitle")
     """Rich text content."""
@@ -1551,10 +1629,16 @@ class ThreeColumnComparisonRow(_ResponseModel):
     """A comparison row with metric values for each product."""
 
     position: int | None = None
-    """Location of the row within the comparison table. Must be a value between 1 and 5."""
+    """Location of the row within the comparison table. Must be a value between 1 and 5.
+
+    Limits in the model: at least 1; at most 5.
+    """
 
     metric_values: list[MetricValueItem] | None = _Field(default=None, validation_alias="metricValues", serialization_alias="metricValues")
-    """The metric values for each of the three products in this row. Exactly three items are required."""
+    """The metric values for each of the three products in this row. Exactly three items are required.
+
+    Limits in the model: exactly 3 items.
+    """
 
 
 class PremiumThreeColumnComparisonModule(_ResponseModel):
@@ -1573,11 +1657,15 @@ class PremiumThreeColumnComparisonModule(_ResponseModel):
     )
     """The three products being compared. Exactly three products are required.
 
+    Limits in the model: exactly 3 items.
+
     Required in the model; None when an answer leaves it out.
     """
 
     comparison_rows: list[ThreeColumnComparisonRow] | None = _Field(default=None, validation_alias="comparisonRows", serialization_alias="comparisonRows")
     """The rows of the comparison table. Each row represents a metric compared across all three products.
+
+    Limits in the model: at least 2 items; at most 5 items.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -1587,7 +1675,10 @@ class ComparisonProduct(_ResponseModel):
     """A product in the comparison table carousel modules."""
 
     position: int | None = None
-    """The position of the product in comparison display."""
+    """The position of the product in comparison display.
+
+    Limits in the model: at least 1.
+    """
 
     product_title: TextComponent | None = _Field(default=None, validation_alias="productTitle", serialization_alias="productTitle")
     """Rich text content."""
@@ -1630,7 +1721,10 @@ class ComparisonRow(_ResponseModel):
     """Comparison row for table-based comparison modules."""
 
     position: int | None = None
-    """The position of the comparison row."""
+    """The position of the comparison row.
+
+    Limits in the model: at least 1.
+    """
 
     metric_name: TextComponent | None = _Field(default=None, validation_alias="metricName", serialization_alias="metricName")
     """Rich text content."""
@@ -1671,11 +1765,15 @@ class PremiumComparisonCarouselModule(_ResponseModel):
     comparison_products: list[ComparisonProducts] | None = _Field(default=None, validation_alias="comparisonProducts", serialization_alias="comparisonProducts")
     """The collection of comparison products, which must contain between 3 and 5 products.
 
+    Limits in the model: at least 3 items; at most 5 items.
+
     Required in the model; None when an answer leaves it out.
     """
 
     comparison_metrics: list[ComparisonMetrics] | None = _Field(default=None, validation_alias="comparisonMetrics", serialization_alias="comparisonMetrics")
     """The collection of comparison metrics, which must contain between 3 and 7 metrics.
+
+    Limits in the model: at least 3 items; at most 7 items.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -1704,11 +1802,15 @@ class PremiumComparisonScrollerModule(_ResponseModel):
     comparison_products: list[ComparisonProducts] | None = _Field(default=None, validation_alias="comparisonProducts", serialization_alias="comparisonProducts")
     """The collection of comparison products, which must contain between 3 and 7 products.
 
+    Limits in the model: at least 3 items; at most 7 items.
+
     Required in the model; None when an answer leaves it out.
     """
 
     comparison_rows: list[ComparisonMetrics] | None = _Field(default=None, validation_alias="comparisonRows", serialization_alias="comparisonRows")
     """The collection of comparison rows, which must contain between 5 and 12 rows.
+
+    Limits in the model: at least 5 items; at most 12 items.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -1772,6 +1874,8 @@ class PremiumHotspotImageModule(_ResponseModel):
 
     hot_spots: list[ImageHotSpots] | None = _Field(default=None, validation_alias="hotSpots", serialization_alias="hotSpots")
     """The collection of hotspots, which must contain between 2 and 6 hotspots.
+
+    Limits in the model: at least 2 items; at most 6 items.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -1842,6 +1946,8 @@ class PremiumHotspotImageTextModule(_ResponseModel):
     hot_spots: list[ImageTextHotSpots] | None = _Field(default=None, validation_alias="hotSpots", serialization_alias="hotSpots")
     """The collection of hotspots, which must contain between 2 and 6 hotspots.
 
+    Limits in the model: at least 2 items; at most 6 items.
+
     Required in the model; None when an answer leaves it out.
     """
 
@@ -1887,6 +1993,8 @@ class PremiumFaqModule(_ResponseModel):
 
     faqs: list[Faqs] | None = None
     """The collection of FAQ entries, which must contain between 2 and 5 FAQs.
+
+    Limits in the model: at least 2 items; at most 5 items.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -1934,10 +2042,15 @@ class PremiumTechSpecsModule(_ResponseModel):
     """
 
     column_count: int | None = _Field(default=None, validation_alias="columnCount", serialization_alias="columnCount")
-    """The number of columns to display in the technical specifications table, with options between 1 and 2 columns."""
+    """The number of columns to display in the technical specifications table, with options between 1 and 2 columns.
+
+    Limits in the model: at least 1; at most 2.
+    """
 
     tech_specs: list[TechSpecs] | None = _Field(default=None, validation_alias="techSpecs", serialization_alias="techSpecs")
     """The collection of technical specifications, which must contain between 4 and 16 technical specifications.
+
+    Limits in the model: at least 4 items; at most 16 items.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -1951,11 +2064,15 @@ class VideoComponent(_ResponseModel):
     video_media_id: str | None = _Field(default=None, validation_alias="videoMediaId", serialization_alias="videoMediaId")
     """This identifier is provided by the create media response, used to locate an uploaded video file.
 
+    Limits in the model: at least 1 character.
+
     Required in the model; None when an answer leaves it out.
     """
 
     image_media_id: str | None = _Field(default=None, validation_alias="imageMediaId", serialization_alias="imageMediaId")
     """This identifier is provided by the create media response, used to locate an uploaded image file.
+
+    Limits in the model: at least 1 character.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -2029,6 +2146,8 @@ class VideoImageCarouselPanel(_ResponseModel):
     position: int | None = None
     """The position of the panel within the carousel. Must be a value between 1 and 6.
 
+    Limits in the model: at least 1; at most 6.
+
     Required in the model; None when an answer leaves it out.
     """
 
@@ -2078,6 +2197,8 @@ class PremiumVideoImageCarouselModule(_ResponseModel):
 
     carousel_cards: list[VideoImageCarouselPanels] | None = _Field(default=None, validation_alias="carouselCards", serialization_alias="carouselCards")
     """The list of carousel panels, between 2 and 6 items.
+
+    Limits in the model: at least 2 items; at most 6 items.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -2155,6 +2276,8 @@ class BrandStoryFourAsinModule(_ResponseModel):
 
     asin_images: list[AsinImages] | None = _Field(default=None, validation_alias="asinImages", serialization_alias="asinImages")
     """Exactly 4 ASIN image entries.
+
+    Limits in the model: exactly 4 items.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -2235,6 +2358,8 @@ class BrandStoryQuestionsModule(_ResponseModel):
         default=None, validation_alias="questionAnswerPairs", serialization_alias="questionAnswerPairs"
     )
     """Exactly 3 question-answer pairs.
+
+    Limits in the model: exactly 3 items.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -2452,6 +2577,8 @@ class ContentDocument(_ResponseModel):
 
     name: str | None = None
     """The A+ Content document name.
+
+    Limits in the model: at least 1 character; at most 100 characters.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -2734,6 +2861,8 @@ class MediaInfo(_ResponseModel):
     status: list[_OpenEnum[MediaStatus]] | None = None
     """The composite status of the media asset. Multiple statuses can apply simultaneously to represent both the workflow stage and the responsible actor.
 
+    Limits in the model: at least 1 item; no item twice.
+
     Required in the model; None when an answer leaves it out.
     """
 
@@ -2766,6 +2895,8 @@ class RelatedMedia(_ResponseModel):
 
     status: list[_OpenEnum[MediaStatus]] | None = None
     """The composite status of this pairing. Multiple statuses can apply simultaneously to represent both the workflow stage and the responsible actor.
+
+    Limits in the model: at least 1 item; no item twice.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -2809,6 +2940,8 @@ class Media(_ResponseModel):
 
     status: list[_OpenEnum[MediaStatus]] | None = None
     """The composite status of the media asset. Multiple statuses can apply simultaneously to represent both the workflow stage and the responsible actor.
+
+    Limits in the model: at least 1 item; no item twice.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -2927,6 +3060,8 @@ class CreateMediaResponse(_ResponseModel):
     status: list[_OpenEnum[MediaStatus]] | None = None
     """The composite status of the media asset. Multiple statuses can apply simultaneously to represent both the workflow stage and the responsible actor.
 
+    Limits in the model: at least 1 item; no item twice.
+
     Required in the model; None when an answer leaves it out.
     """
 
@@ -2975,6 +3110,8 @@ class GetMediaResponse(_ResponseModel):
     status: list[_OpenEnum[MediaStatus]] | None = None
     """The composite status of the media asset. Multiple statuses can apply simultaneously to represent both the workflow stage and the responsible actor.
 
+    Limits in the model: at least 1 item; no item twice.
+
     Required in the model; None when an answer leaves it out.
     """
 
@@ -3022,6 +3159,8 @@ class UpdateMediaResponse(_ResponseModel):
 
     status: list[_OpenEnum[MediaStatus]] | None = None
     """The composite status of the media asset. Multiple statuses can apply simultaneously to represent both the workflow stage and the responsible actor.
+
+    Limits in the model: at least 1 item; no item twice.
 
     Required in the model; None when an answer leaves it out.
     """

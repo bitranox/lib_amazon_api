@@ -305,12 +305,16 @@ class GetSellingPartnerMetricsRequestFilters(_RequestModel):
     """A list of Amazon Standard Identification Numbers (ASINs) to filter by. ASIN filter is supported for these metrics: SHIPPED_SUBSCRIPTION_UNITS,
     TOTAL_SUBSCRIPTIONS_REVENUE, ACTIVE_SUBSCRIPTIONS, NOT_DELIVERED_DUE_TO_OOS, LOST_REVENUE_DUE_TO_OOS, COUPONS_REVENUE_PENETRATION,
     SHARE_OF_COUPON_SUBSCRIPTIONS and REVENUE_PENETRATION.
+
+    Limits in the model: at least 1 item; at most 20 items; no item twice.
     """
 
     skus: list[str] | None = None
     """[Applicable only for Sellers] A list of SKUs to filter by. SKU filter is supported for these metrics: SHIPPED_SUBSCRIPTION_UNITS,
     TOTAL_SUBSCRIPTIONS_REVENUE, ACTIVE_SUBSCRIPTIONS, NOT_DELIVERED_DUE_TO_OOS, LOST_REVENUE_DUE_TO_OOS, COUPONS_REVENUE_PENETRATION,
     SHARE_OF_COUPON_SUBSCRIPTIONS and REVENUE_PENETRATION.
+
+    Limits in the model: at least 1 item; at most 20 items; no item twice.
     """
 
     fulfillment_channel_types: list[FulfillmentChannelType] | None = _Field(
@@ -319,6 +323,8 @@ class GetSellingPartnerMetricsRequestFilters(_RequestModel):
     """[Applicable only for Sellers] The fulfillment channel types to filter by. Fulfillment channel type filter is supported for these metrics:
     SHIPPED_SUBSCRIPTION_UNITS, TOTAL_SUBSCRIPTIONS_REVENUE, ACTIVE_SUBSCRIPTIONS, NOT_DELIVERED_DUE_TO_OOS, LOST_REVENUE_DUE_TO_OOS,
     COUPONS_REVENUE_PENETRATION, SHARE_OF_COUPON_SUBSCRIPTIONS and REVENUE_PENETRATION.
+
+    Limits in the model: at least 1 item; at most 2 items; no item twice.
     """
 
     brand_names: list[str] | None = _Field(default=None, validation_alias="brandNames", serialization_alias="brandNames")
@@ -327,12 +333,16 @@ class GetSellingPartnerMetricsRequestFilters(_RequestModel):
     COUPONS_REVENUE_PENETRATION, SHARE_OF_COUPON_SUBSCRIPTIONS, REVENUE_PENETRATION, SUBSCRIBER_NON_SUBSCRIBER_AVERAGE_REVENUE,
     SUBSCRIBER_NON_SUBSCRIBER_AVERAGE_REORDERS, REVENUE_BY_DELIVERIES, SUBSCRIBER_RETENTION, REVENUE_PENETRATION_BY_SELLER_FUNDING,
     SUBSCRIBER_LIFETIME_VALUE_BY_CUSTOMER_SEGMENT and SIGNUP_CONVERSION_BY_SELLER_FUNDING.
+
+    Limits in the model: at least 1 item; at most 20 items; no item twice.
     """
 
     product_groups: list[str] | None = _Field(default=None, validation_alias="productGroups", serialization_alias="productGroups")
     """[Applicable only for Vendors] A list of product group names to filter by. Product group filter is supported for these metrics:
     SHIPPED_SUBSCRIPTION_UNITS, TOTAL_SUBSCRIPTIONS_REVENUE, ACTIVE_SUBSCRIPTIONS, NOT_DELIVERED_DUE_TO_OOS, LOST_REVENUE_DUE_TO_OOS,
     COUPONS_REVENUE_PENETRATION, SHARE_OF_COUPON_SUBSCRIPTIONS and REVENUE_PENETRATION.
+
+    Limits in the model: at least 1 item; at most 20 items; no item twice.
     """
 
 
@@ -348,7 +358,10 @@ class GetSellingPartnerMetricsRequest(_RequestModel):
     """A time interval used to compute metrics."""
 
     metrics: list[Metric] | None = None
-    """The list of metrics requested. If no metric value is provided, data for all metrics will be returned."""
+    """The list of metrics requested. If no metric value is provided, data for all metrics will be returned.
+
+    Limits in the model: at least 1 item; no item twice.
+    """
 
     filters: GetSellingPartnerMetricsRequestFilters | None = None
     """Use these parameters to filter results. Any result must match all provided parameters. For parameters that accept multiple values (arrays), the API
@@ -372,10 +385,16 @@ class ListOfferMetricsRequestPagination(_RequestModel):
     """Use these parameters to paginate through the response."""
 
     limit: int
-    """The maximum number of results to return in the response."""
+    """The maximum number of results to return in the response.
+
+    Limits in the model: at least 1; at most 500.
+    """
 
     offset: int
-    """The offset from which to retrieve the number of results specified by the `limit` value. The first result is at offset 0."""
+    """The offset from which to retrieve the number of results specified by the `limit` value. The first result is at offset 0.
+
+    Limits in the model: at least 0; at most 9000.
+    """
 
 
 class ListOfferMetricsRequestSort(_RequestModel):
@@ -414,21 +433,36 @@ class ListOfferMetricsRequestFilters(_RequestModel):
     """A list of replenishment program types."""
 
     asins: list[str] | None = None
-    """A list of Amazon Standard Identification Numbers (ASINs) to filter by."""
+    """A list of Amazon Standard Identification Numbers (ASINs) to filter by.
+
+    Limits in the model: at least 1 item; at most 20 items; no item twice.
+    """
 
     skus: list[str] | None = None
-    """[Applicable only for Sellers] A list of SKUs to filter by."""
+    """[Applicable only for Sellers] A list of SKUs to filter by.
+
+    Limits in the model: at least 1 item; at most 20 items; no item twice.
+    """
 
     fulfillment_channel_types: list[FulfillmentChannelType] | None = _Field(
         default=None, validation_alias="fulfillmentChannelTypes", serialization_alias="fulfillmentChannelTypes"
     )
-    """[Applicable only for Sellers] The fulfillment channel types to filter by."""
+    """[Applicable only for Sellers] The fulfillment channel types to filter by.
+
+    Limits in the model: at least 1 item; at most 2 items; no item twice.
+    """
 
     brand_names: list[str] | None = _Field(default=None, validation_alias="brandNames", serialization_alias="brandNames")
-    """[Applicable only for US marketplace] A list of brand names to filter by."""
+    """[Applicable only for US marketplace] A list of brand names to filter by.
+
+    Limits in the model: at least 1 item; at most 20 items; no item twice.
+    """
 
     product_groups: list[str] | None = _Field(default=None, validation_alias="productGroups", serialization_alias="productGroups")
-    """[Applicable only for Vendors] A list of product group names to filter by."""
+    """[Applicable only for Vendors] A list of product group names to filter by.
+
+    Limits in the model: at least 1 item; at most 20 items; no item twice.
+    """
 
 
 class ListOfferMetricsRequest(_RequestModel):
@@ -450,24 +484,36 @@ class ListOffersRequestPagination(_RequestModel):
     """Use these parameters to paginate through the response."""
 
     limit: int
-    """The maximum number of results to return in the response."""
+    """The maximum number of results to return in the response.
+
+    Limits in the model: at least 1; at most 100.
+    """
 
     offset: int
-    """The offset from which to retrieve the number of results specified by the `limit` value. The first result is at offset 0."""
+    """The offset from which to retrieve the number of results specified by the `limit` value. The first result is at offset 0.
+
+    Limits in the model: at least 0; at most 9000.
+    """
 
 
 class Preference(_RequestModel):
     """Offer preferences that you can include in the result filter criteria."""
 
     auto_enrollment: list[AutoEnrollmentPreference] | None = _Field(default=None, validation_alias="autoEnrollment", serialization_alias="autoEnrollment")
-    """Filters the results to only include offers with the auto-enrollment preference specified."""
+    """Filters the results to only include offers with the auto-enrollment preference specified.
+
+    Limits in the model: at least 1 item; no item twice.
+    """
 
 
 class DiscountFunding(_RequestModel):
     """The discount funding on the offer."""
 
     percentage: list[float] | None = None
-    """Filters the results to only include offers with the percentage specified."""
+    """Filters the results to only include offers with the percentage specified.
+
+    Limits in the model: at least 1 item; at most 10 items; no item twice; each item at least 0, at most 100.
+    """
 
 
 class Promotion(_RequestModel):
@@ -506,13 +552,22 @@ class ListOffersRequestFilters(_RequestModel):
     """
 
     skus: list[str] | None = None
-    """A list of SKUs to filter. This filter is only supported for sellers and not for vendors."""
+    """A list of SKUs to filter. This filter is only supported for sellers and not for vendors.
+
+    Limits in the model: at least 1 item; at most 20 items; no item twice.
+    """
 
     asins: list[str] | None = None
-    """A list of Amazon Standard Identification Numbers (ASINs)."""
+    """A list of Amazon Standard Identification Numbers (ASINs).
+
+    Limits in the model: at least 1 item; at most 20 items; no item twice.
+    """
 
     eligibilities: list[EligibilityStatus] | None = None
-    """A list of eligibilities associated with an offer."""
+    """A list of eligibilities associated with an offer.
+
+    Limits in the model: at least 1 item; no item twice.
+    """
 
     preferences: Preference | None = None
     """Offer preferences to include in the result filter criteria."""
@@ -526,7 +581,10 @@ class ListOffersRequestFilters(_RequestModel):
     deliveries_conditions: list[ListOffersRequestFiltersDeliveriesConditions] | None = _Field(
         default=None, validation_alias="deliveriesConditions", serialization_alias="deliveriesConditions"
     )
-    """A list of delivery condition types to filter the results by. Results are filtered to only include offers with the specified delivery conditions."""
+    """A list of delivery condition types to filter the results by. Results are filtered to only include offers with the specified delivery conditions.
+
+    Limits in the model: at least 1 item; no item twice.
+    """
 
 
 class ListOffersRequestSort(_RequestModel):
@@ -567,7 +625,10 @@ class OfferProgramConfigurationPromotionsDiscountFunding(_ResponseModel):
     """A promotional percentage discount applied to the offer."""
 
     percentage: float | None = None
-    """The percentage discount on the offer."""
+    """The percentage discount on the offer.
+
+    Limits in the model: at least 0; at most 100.
+    """
 
 
 class OfferProgramConfigurationPromotions(_ResponseModel):
@@ -615,22 +676,35 @@ class GetSellingPartnerMetricsResponseMetric(_ResponseModel):
     not_delivered_due_to_oos: float | None = _Field(default=None, validation_alias="notDeliveredDueToOOS", serialization_alias="notDeliveredDueToOOS")
     """The percentage of items that were not shipped out of the total shipped units over a period of time due to being out of stock. Applicable to
     `PERFORMANCE` `timePeriodType`.
+
+    Limits in the model: at least 0; at most 100.
     """
 
     total_subscriptions_revenue: float | None = _Field(
         default=None, validation_alias="totalSubscriptionsRevenue", serialization_alias="totalSubscriptionsRevenue"
     )
-    """The revenue generated from subscriptions over a period of time. Applicable for both the `PERFORMANCE` and `FORECAST` `timePeriodType`."""
+    """The revenue generated from subscriptions over a period of time. Applicable for both the `PERFORMANCE` and `FORECAST` `timePeriodType`.
+
+    Limits in the model: at least 0.
+    """
 
     shipped_subscription_units: float | None = _Field(default=None, validation_alias="shippedSubscriptionUnits", serialization_alias="shippedSubscriptionUnits")
-    """The number of units shipped to the subscribers over a period of time. Applicable for both the `PERFORMANCE` and `FORECAST` `timePeriodType`."""
+    """The number of units shipped to the subscribers over a period of time. Applicable for both the `PERFORMANCE` and `FORECAST` `timePeriodType`.
+
+    Limits in the model: at least 0.
+    """
 
     active_subscriptions: float | None = _Field(default=None, validation_alias="activeSubscriptions", serialization_alias="activeSubscriptions")
-    """The number of active subscriptions present at the end of the period. Applicable to `PERFORMANCE` `timePeriodType`."""
+    """The number of active subscriptions present at the end of the period. Applicable to `PERFORMANCE` `timePeriodType`.
+
+    Limits in the model: at least 0.
+    """
 
     subscriber_average_revenue: float | None = _Field(default=None, validation_alias="subscriberAverageRevenue", serialization_alias="subscriberAverageRevenue")
     """The average revenue per subscriber of the program over a period of past 12 months for sellers and 6 months for vendors. Applicable to `PERFORMANCE`
     `timePeriodType`.
+
+    Limits in the model: at least 0.
     """
 
     non_subscriber_average_revenue: float | None = _Field(
@@ -638,31 +712,47 @@ class GetSellingPartnerMetricsResponseMetric(_ResponseModel):
     )
     """The average revenue per non-subscriber of the program over a period of past 12 months for sellers and 6 months for vendors. Applicable to
     `PERFORMANCE` `timePeriodType`.
+
+    Limits in the model: at least 0.
     """
 
     lost_revenue_due_to_oos: float | None = _Field(default=None, validation_alias="lostRevenueDueToOOS", serialization_alias="lostRevenueDueToOOS")
-    """The revenue that would have been generated had there not been out of stock. Applicable to `PERFORMANCE` `timePeriodType`."""
+    """The revenue that would have been generated had there not been out of stock. Applicable to `PERFORMANCE` `timePeriodType`.
+
+    Limits in the model: at least 0.
+    """
 
     subscriber_average_reorders: float | None = _Field(
         default=None, validation_alias="subscriberAverageReorders", serialization_alias="subscriberAverageReorders"
     )
-    """The average reorders per subscriber of the program over a period of 12 months. Applicable to `PERFORMANCE` `timePeriodType`."""
+    """The average reorders per subscriber of the program over a period of 12 months. Applicable to `PERFORMANCE` `timePeriodType`.
+
+    Limits in the model: at least 0.
+    """
 
     non_subscriber_average_reorders: float | None = _Field(
         default=None, validation_alias="nonSubscriberAverageReorders", serialization_alias="nonSubscriberAverageReorders"
     )
-    """The average reorders per non-subscriber of the program over a period of past 12 months. Applicable to `PERFORMANCE` `timePeriodType`."""
+    """The average reorders per non-subscriber of the program over a period of past 12 months. Applicable to `PERFORMANCE` `timePeriodType`.
+
+    Limits in the model: at least 0.
+    """
 
     coupons_revenue_penetration: float | None = _Field(
         default=None, validation_alias="couponsRevenuePenetration", serialization_alias="couponsRevenuePenetration"
     )
-    """The percentage of revenue from ASINs with coupons out of total revenue from all ASINs. Applicable to `PERFORMANCE` `timePeriodType`."""
+    """The percentage of revenue from ASINs with coupons out of total revenue from all ASINs. Applicable to `PERFORMANCE` `timePeriodType`.
+
+    Limits in the model: at least 0; at most 100.
+    """
 
     revenue_from_subscriptions_with_multiple_deliveries: float | None = _Field(
         default=None, validation_alias="revenueFromSubscriptionsWithMultipleDeliveries", serialization_alias="revenueFromSubscriptionsWithMultipleDeliveries"
     )
     """The subscription revenue generated from subscriptions with over two deliveries over the past 12 months. Applicable to `PERFORMANCE`
     `timePeriodType`.
+
+    Limits in the model: at least 0.
     """
 
     revenue_from_active_subscriptions_with_single_delivery: float | None = _Field(
@@ -672,6 +762,8 @@ class GetSellingPartnerMetricsResponseMetric(_ResponseModel):
     )
     """The subscription revenue generated from active subscriptions with one delivery over the past 12 months. Applicable to `PERFORMANCE`
     `timePeriodType`.
+
+    Limits in the model: at least 0.
     """
 
     revenue_from_cancelled_subscriptions_after_single_delivery: float | None = _Field(
@@ -681,23 +773,33 @@ class GetSellingPartnerMetricsResponseMetric(_ResponseModel):
     )
     """The subscription revenue generated from subscriptions which are cancelled after one delivery over the past 12 months. Applicable to `PERFORMANCE`
     `timePeriodType`.
+
+    Limits in the model: at least 0.
     """
 
     subscriber_retention_for30_days: float | None = _Field(
         default=None, validation_alias="subscriberRetentionFor30Days", serialization_alias="subscriberRetentionFor30Days"
     )
-    """The percentage of subscriptions retained after 30 days of subscription creation. Applicable to `PERFORMANCE` `timePeriodType`."""
+    """The percentage of subscriptions retained after 30 days of subscription creation. Applicable to `PERFORMANCE` `timePeriodType`.
+
+    Limits in the model: at least 0; at most 100.
+    """
 
     subscriber_retention_for90_days: float | None = _Field(
         default=None, validation_alias="subscriberRetentionFor90Days", serialization_alias="subscriberRetentionFor90Days"
     )
-    """The percentage of subscriptions retained after 90 days of subscription creation. Applicable to `PERFORMANCE` `timePeriodType`."""
+    """The percentage of subscriptions retained after 90 days of subscription creation. Applicable to `PERFORMANCE` `timePeriodType`.
+
+    Limits in the model: at least 0; at most 100.
+    """
 
     revenue_penetration_for0_percent_seller_funding: float | None = _Field(
         default=None, validation_alias="revenuePenetrationFor0PercentSellerFunding", serialization_alias="revenuePenetrationFor0PercentSellerFunding"
     )
     """The percentage of subscription revenue generated by offers with 0% seller-funded discount over the last 12 months. Applicable to `PERFORMANCE`
     `timePeriodType`.
+
+    Limits in the model: at least 0; at most 100.
     """
 
     revenue_penetration_for5_percent_seller_funding: float | None = _Field(
@@ -705,6 +807,8 @@ class GetSellingPartnerMetricsResponseMetric(_ResponseModel):
     )
     """[Applicable only for Sellers] The percentage of subscription revenue generated by offers with 5% seller-funded discount over the last 12 months.
     Applicable to `PERFORMANCE` `timePeriodType`.
+
+    Limits in the model: at least 0; at most 100.
     """
 
     revenue_penetration_for10_percent_seller_funding: float | None = _Field(
@@ -712,6 +816,8 @@ class GetSellingPartnerMetricsResponseMetric(_ResponseModel):
     )
     """[Applicable only for Sellers] The percentage of subscription revenue generated by offers with 10% seller-funded discount over the last 12 months.
     Applicable to `PERFORMANCE` `timePeriodType`.
+
+    Limits in the model: at least 0; at most 100.
     """
 
     revenue_penetration_for5_plus_percent_seller_funding: float | None = _Field(
@@ -719,58 +825,89 @@ class GetSellingPartnerMetricsResponseMetric(_ResponseModel):
     )
     """[Applicable only for vendors] The percentage of subscription revenue generated by offers with 5% or above seller-funded discount over the last 12
     months. Applicable to `PERFORMANCE` `timePeriodType`.
+
+    Limits in the model: at least 0; at most 100.
     """
 
     share_of_coupon_subscriptions: float | None = _Field(
         default=None, validation_alias="shareOfCouponSubscriptions", serialization_alias="shareOfCouponSubscriptions"
     )
-    """The percentage of new subscriptions from coupons. Applicable to `PERFORMANCE` `timePeriodType`."""
+    """The percentage of new subscriptions from coupons. Applicable to `PERFORMANCE` `timePeriodType`.
+
+    Limits in the model: at least 0; at most 100.
+    """
 
     non_subscriber_life_time_value_from_otp: float | None = _Field(
         default=None, validation_alias="nonSubscriberLifeTimeValueFromOTP", serialization_alias="nonSubscriberLifeTimeValueFromOTP"
     )
-    """Total revenue from customers who have made purchases from your catalog but have never subscribed to any products."""
+    """Total revenue from customers who have made purchases from your catalog but have never subscribed to any products.
+
+    Limits in the model: at least 0.
+    """
 
     lost_subscriber_life_time_value_from_otp: float | None = _Field(
         default=None, validation_alias="lostSubscriberLifeTimeValueFromOTP", serialization_alias="lostSubscriberLifeTimeValueFromOTP"
     )
-    """Revenue from one-time purchase orders placed by customers who previously had subscriptions but currently have none active in your catalog."""
+    """Revenue from one-time purchase orders placed by customers who previously had subscriptions but currently have none active in your catalog.
+
+    Limits in the model: at least 0.
+    """
 
     lost_subscriber_life_time_value_from_sns: float | None = _Field(
         default=None, validation_alias="lostSubscriberLifeTimeValueFromSNS", serialization_alias="lostSubscriberLifeTimeValueFromSNS"
     )
-    """Revenue from Subscribe & Save orders placed by customers who previously had subscriptions but currently have none active in your catalog."""
+    """Revenue from Subscribe & Save orders placed by customers who previously had subscriptions but currently have none active in your catalog.
+
+    Limits in the model: at least 0.
+    """
 
     growing_subscriber_life_time_value_from_otp: float | None = _Field(
         default=None, validation_alias="growingSubscriberLifeTimeValueFromOTP", serialization_alias="growingSubscriberLifeTimeValueFromOTP"
     )
-    """Revenue from one-time purchase orders placed by customers who started their first subscription with your catalog within the past 12 months."""
+    """Revenue from one-time purchase orders placed by customers who started their first subscription with your catalog within the past 12 months.
+
+    Limits in the model: at least 0.
+    """
 
     growing_subscriber_life_time_value_from_sns: float | None = _Field(
         default=None, validation_alias="growingSubscriberLifeTimeValueFromSNS", serialization_alias="growingSubscriberLifeTimeValueFromSNS"
     )
-    """Revenue from Subscribe & Save orders placed by customers who started their first subscription with your catalog within the past 12 months."""
+    """Revenue from Subscribe & Save orders placed by customers who started their first subscription with your catalog within the past 12 months.
+
+    Limits in the model: at least 0.
+    """
 
     established_subscriber_life_time_value_from_otp: float | None = _Field(
         default=None, validation_alias="establishedSubscriberLifeTimeValueFromOTP", serialization_alias="establishedSubscriberLifeTimeValueFromOTP"
     )
-    """Revenue from one-time purchase orders placed by customers who have maintained an active subscription with your catalog for more than 12 months."""
+    """Revenue from one-time purchase orders placed by customers who have maintained an active subscription with your catalog for more than 12 months.
+
+    Limits in the model: at least 0.
+    """
 
     established_subscriber_life_time_value_from_sns: float | None = _Field(
         default=None, validation_alias="establishedSubscriberLifeTimeValueFromSNS", serialization_alias="establishedSubscriberLifeTimeValueFromSNS"
     )
-    """Revenue from Subscribe & Save orders placed by customers who have maintained an active subscription with your catalog for more than 12 months."""
+    """Revenue from Subscribe & Save orders placed by customers who have maintained an active subscription with your catalog for more than 12 months.
+
+    Limits in the model: at least 0.
+    """
 
     signup_conversion_for0_percent_seller_funding: float | None = _Field(
         default=None, validation_alias="signupConversionFor0PercentSellerFunding", serialization_alias="signupConversionFor0PercentSellerFunding"
     )
-    """Percentage of subscriptions from offers with 0% seller-funded discount out of the total number of new orders placed over the past 12 months."""
+    """Percentage of subscriptions from offers with 0% seller-funded discount out of the total number of new orders placed over the past 12 months.
+
+    Limits in the model: at least 0; at most 100.
+    """
 
     signup_conversion_for5_percent_seller_funding: float | None = _Field(
         default=None, validation_alias="signupConversionFor5PercentSellerFunding", serialization_alias="signupConversionFor5PercentSellerFunding"
     )
     """[Applicable only for Sellers] Percentage of subscriptions from offers with 5% seller-funded discount out of the total number of new orders placed
     over the past 12 months.
+
+    Limits in the model: at least 0; at most 100.
     """
 
     signup_conversion_for10_percent_seller_funding: float | None = _Field(
@@ -778,6 +915,8 @@ class GetSellingPartnerMetricsResponseMetric(_ResponseModel):
     )
     """[Applicable only for Sellers] Percentage of subscriptions from offers with 10% seller-funded discount out of the total number of new orders placed
     over the past 12 months.
+
+    Limits in the model: at least 0; at most 100.
     """
 
     signup_conversion_for5_plus_percent_seller_funding: float | None = _Field(
@@ -785,10 +924,15 @@ class GetSellingPartnerMetricsResponseMetric(_ResponseModel):
     )
     """[Applicable only for Vendors] Percentage of subscriptions from offers with 5% or above seller-funded discount out of the total number of new orders
     placed over the past 12 months.
+
+    Limits in the model: at least 0; at most 100.
     """
 
     revenue_penetration: float | None = _Field(default=None, validation_alias="revenuePenetration", serialization_alias="revenuePenetration")
-    """The percentage of total program revenue out of total product revenue over a period of time. Applicable to `PERFORMANCE` `timePeriodType`."""
+    """The percentage of total program revenue out of total product revenue over a period of time. Applicable to `PERFORMANCE` `timePeriodType`.
+
+    Limits in the model: at least 0; at most 100.
+    """
 
     time_interval: TimeInterval | None = _Field(default=None, validation_alias="timeInterval", serialization_alias="timeInterval")
     """A time interval used to compute metrics."""
@@ -829,64 +973,105 @@ class ListOfferMetricsResponseOffer(_ResponseModel):
     not_delivered_due_to_oos: float | None = _Field(default=None, validation_alias="notDeliveredDueToOOS", serialization_alias="notDeliveredDueToOOS")
     """The percentage of items that were not shipped out of the total shipped units over a period of time due to being out of stock. Applicable to
     `PERFORMANCE` `timePeriodType`.
+
+    Limits in the model: at least 0; at most 100.
     """
 
     total_subscriptions_revenue: float | None = _Field(
         default=None, validation_alias="totalSubscriptionsRevenue", serialization_alias="totalSubscriptionsRevenue"
     )
-    """The revenue generated from subscriptions over a period of time. Applicable to `PERFORMANCE` `timePeriodType`."""
+    """The revenue generated from subscriptions over a period of time. Applicable to `PERFORMANCE` `timePeriodType`.
+
+    Limits in the model: at least 0.
+    """
 
     shipped_subscription_units: float | None = _Field(default=None, validation_alias="shippedSubscriptionUnits", serialization_alias="shippedSubscriptionUnits")
-    """The number of units shipped to the subscribers over a period of time. Applicable to `PERFORMANCE` `timePeriodType`."""
+    """The number of units shipped to the subscribers over a period of time. Applicable to `PERFORMANCE` `timePeriodType`.
+
+    Limits in the model: at least 0.
+    """
 
     active_subscriptions: float | None = _Field(default=None, validation_alias="activeSubscriptions", serialization_alias="activeSubscriptions")
-    """The number of active subscriptions present at the end of the period. Applicable to `PERFORMANCE` `timePeriodType`."""
+    """The number of active subscriptions present at the end of the period. Applicable to `PERFORMANCE` `timePeriodType`.
+
+    Limits in the model: at least 0.
+    """
 
     revenue_penetration: float | None = _Field(default=None, validation_alias="revenuePenetration", serialization_alias="revenuePenetration")
-    """The percentage of total program revenue out of total product revenue. Applicable to `PERFORMANCE` `timePeriodType`."""
+    """The percentage of total program revenue out of total product revenue. Applicable to `PERFORMANCE` `timePeriodType`.
+
+    Limits in the model: at least 0; at most 100.
+    """
 
     lost_revenue_due_to_oos: float | None = _Field(default=None, validation_alias="lostRevenueDueToOOS", serialization_alias="lostRevenueDueToOOS")
-    """The revenue that would have been generated had there not been out of stock. Applicable to `PERFORMANCE` `timePeriodType`."""
+    """The revenue that would have been generated had there not been out of stock. Applicable to `PERFORMANCE` `timePeriodType`.
+
+    Limits in the model: at least 0.
+    """
 
     coupons_revenue_penetration: float | None = _Field(
         default=None, validation_alias="couponsRevenuePenetration", serialization_alias="couponsRevenuePenetration"
     )
-    """The percentage of revenue from ASINs with coupons out of total revenue from all ASINs. Applicable to `PERFORMANCE` `timePeriodType`."""
+    """The percentage of revenue from ASINs with coupons out of total revenue from all ASINs. Applicable to `PERFORMANCE` `timePeriodType`.
+
+    Limits in the model: at least 0; at most 100.
+    """
 
     share_of_coupon_subscriptions: float | None = _Field(
         default=None, validation_alias="shareOfCouponSubscriptions", serialization_alias="shareOfCouponSubscriptions"
     )
-    """The percentage of new subscriptions from coupons. Applicable to `PERFORMANCE` `timePeriodType`."""
+    """The percentage of new subscriptions from coupons. Applicable to `PERFORMANCE` `timePeriodType`.
+
+    Limits in the model: at least 0; at most 100.
+    """
 
     next30_day_total_subscriptions_revenue: float | None = _Field(
         default=None, validation_alias="next30DayTotalSubscriptionsRevenue", serialization_alias="next30DayTotalSubscriptionsRevenue"
     )
-    """The forecasted total subscription revenue for the next 30 days. Applicable to `FORECAST` `timePeriodType`."""
+    """The forecasted total subscription revenue for the next 30 days. Applicable to `FORECAST` `timePeriodType`.
+
+    Limits in the model: at least 0.
+    """
 
     next60_day_total_subscriptions_revenue: float | None = _Field(
         default=None, validation_alias="next60DayTotalSubscriptionsRevenue", serialization_alias="next60DayTotalSubscriptionsRevenue"
     )
-    """The forecasted total subscription revenue for the next 60 days. Applicable to `FORECAST` `timePeriodType`."""
+    """The forecasted total subscription revenue for the next 60 days. Applicable to `FORECAST` `timePeriodType`.
+
+    Limits in the model: at least 0.
+    """
 
     next90_day_total_subscriptions_revenue: float | None = _Field(
         default=None, validation_alias="next90DayTotalSubscriptionsRevenue", serialization_alias="next90DayTotalSubscriptionsRevenue"
     )
-    """The forecasted total subscription revenue for the next 90 days. Applicable to `FORECAST` `timePeriodType`."""
+    """The forecasted total subscription revenue for the next 90 days. Applicable to `FORECAST` `timePeriodType`.
+
+    Limits in the model: at least 0.
+    """
 
     next30_day_shipped_subscription_units: float | None = _Field(
         default=None, validation_alias="next30DayShippedSubscriptionUnits", serialization_alias="next30DayShippedSubscriptionUnits"
     )
-    """The forecasted shipped subscription units for the next 30 days. Applicable to `FORECAST` `timePeriodType`."""
+    """The forecasted shipped subscription units for the next 30 days. Applicable to `FORECAST` `timePeriodType`.
+
+    Limits in the model: at least 0.
+    """
 
     next60_day_shipped_subscription_units: float | None = _Field(
         default=None, validation_alias="next60DayShippedSubscriptionUnits", serialization_alias="next60DayShippedSubscriptionUnits"
     )
-    """The forecasted shipped subscription units for the next 60 days. Applicable to `FORECAST` `timePeriodType`."""
+    """The forecasted shipped subscription units for the next 60 days. Applicable to `FORECAST` `timePeriodType`.
+
+    Limits in the model: at least 0.
+    """
 
     next90_day_shipped_subscription_units: float | None = _Field(
         default=None, validation_alias="next90DayShippedSubscriptionUnits", serialization_alias="next90DayShippedSubscriptionUnits"
     )
-    """The forecasted shipped subscription units for the next 90 days. Applicable to `FORECAST` `timePeriodType`."""
+    """The forecasted shipped subscription units for the next 90 days. Applicable to `FORECAST` `timePeriodType`.
+
+    Limits in the model: at least 0.
+    """
 
     time_interval: TimeInterval | None = _Field(default=None, validation_alias="timeInterval", serialization_alias="timeInterval")
     """A time interval used to compute metrics."""
@@ -899,7 +1084,10 @@ class PaginationResponse(_ResponseModel):
     """Use these parameters to paginate through the response."""
 
     total_results: int | None = _Field(default=None, validation_alias="totalResults", serialization_alias="totalResults")
-    """Total number of results matching the given filter criteria."""
+    """Total number of results matching the given filter criteria.
+
+    Limits in the model: at least 0.
+    """
 
 
 class ListOfferMetricsResponse(_ResponseModel):
@@ -921,23 +1109,38 @@ class DeliveriesCondition(_ResponseModel):
     """The condition type of upcoming deliveries for the offer."""
 
     next30_days_deliveries: int | None = _Field(default=None, validation_alias="next30DaysDeliveries", serialization_alias="next30DaysDeliveries")
-    """The number of upcoming deliveries in the next 30 days associated with this delivery condition."""
+    """The number of upcoming deliveries in the next 30 days associated with this delivery condition.
+
+    Limits in the model: at least 0.
+    """
 
 
 class ForecastDeliveries(_ResponseModel):
     """An object which contains the projected subscriber demand for the offer over different time horizons."""
 
     next15_days_deliveries: int | None = _Field(default=None, validation_alias="next15DaysDeliveries", serialization_alias="next15DaysDeliveries")
-    """The projected number of subscriber deliveries in the next 15 days."""
+    """The projected number of subscriber deliveries in the next 15 days.
+
+    Limits in the model: at least 0.
+    """
 
     next30_days_deliveries: int | None = _Field(default=None, validation_alias="next30DaysDeliveries", serialization_alias="next30DaysDeliveries")
-    """The projected number of subscriber deliveries in the next 30 days."""
+    """The projected number of subscriber deliveries in the next 30 days.
+
+    Limits in the model: at least 0.
+    """
 
     next60_days_deliveries: int | None = _Field(default=None, validation_alias="next60DaysDeliveries", serialization_alias="next60DaysDeliveries")
-    """The projected number of subscriber deliveries in the next 60 days."""
+    """The projected number of subscriber deliveries in the next 60 days.
+
+    Limits in the model: at least 0.
+    """
 
     next90_days_deliveries: int | None = _Field(default=None, validation_alias="next90DaysDeliveries", serialization_alias="next90DaysDeliveries")
-    """The projected number of subscriber deliveries in the next 90 days."""
+    """The projected number of subscriber deliveries in the next 90 days.
+
+    Limits in the model: at least 0.
+    """
 
 
 class ListOffersResponseOffer(_ResponseModel):
@@ -972,13 +1175,19 @@ class ListOffersResponseOffer(_ResponseModel):
     """A list of vendor codes associated with the offer."""
 
     price: float | None = None
-    """The current price of the offer. This is the listed price amount for the item."""
+    """The current price of the offer. This is the listed price amount for the item.
+
+    Limits in the model: at least 0.
+    """
 
     price_currency_code: str | None = _Field(default=None, validation_alias="priceCurrencyCode", serialization_alias="priceCurrencyCode")
     """The currency code in ISO 4217 format for the price. For example, `USD` for US dollars."""
 
     inventory: int | None = None
-    """The available inventory count for the offer."""
+    """The available inventory count for the offer.
+
+    Limits in the model: at least 0.
+    """
 
     stock_risk: str | None = _Field(default=None, validation_alias="stockRisk", serialization_alias="stockRisk")
     """The stock risk level of the offer, indicating the risk of the offer going out of stock."""
@@ -991,7 +1200,10 @@ class ListOffersResponseOffer(_ResponseModel):
     """
 
     subscriptions: int | None = None
-    """The number of active subscriptions for the offer."""
+    """The number of active subscriptions for the offer.
+
+    Limits in the model: at least 0.
+    """
 
     fulfillment_network_id_type: str | None = _Field(default=None, validation_alias="fulfillmentNetworkIDType", serialization_alias="fulfillmentNetworkIDType")
     """The fulfillment network identifier type for the offer, indicating how the offer is fulfilled."""

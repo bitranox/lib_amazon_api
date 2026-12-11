@@ -426,87 +426,148 @@ class Address(_ResponseModel):
     address_line1: str | None = _Field(default=None, validation_alias="addressLine1", serialization_alias="addressLine1")
     """Street address information.
 
+    Limits in the model: at least 1 character; at most 180 characters.
+
     Required in the model; None when an answer leaves it out.
     """
 
     address_line2: str | None = _Field(default=None, validation_alias="addressLine2", serialization_alias="addressLine2")
-    """Additional street address information."""
+    """Additional street address information.
+
+    Limits in the model: at least 1 character; at most 60 characters.
+    """
 
     city: str | None = None
     """The city.
+
+    Limits in the model: at least 1 character; at most 30 characters.
 
     Required in the model; None when an answer leaves it out.
     """
 
     company_name: str | None = _Field(default=None, validation_alias="companyName", serialization_alias="companyName")
-    """The name of the business."""
+    """The name of the business.
+
+    Limits in the model: at least 1 character; at most 50 characters.
+    """
 
     country_code: str | None = _Field(default=None, validation_alias="countryCode", serialization_alias="countryCode")
     """The country code in two-character ISO 3166-1 alpha-2 format.
+
+    Limits in the model: exactly 2 characters; matching the pattern ``^[A-Z]{2}$``.
 
     Required in the model; None when an answer leaves it out.
     """
 
     district_or_county: str | None = _Field(default=None, validation_alias="districtOrCounty", serialization_alias="districtOrCounty")
-    """The district or county."""
+    """The district or county.
+
+    Limits in the model: at least 1 character; at most 50 characters.
+    """
 
     email: str | None = None
-    """The email address."""
+    """The email address.
+
+    Limits in the model: at least 1 character; at most 1024 characters.
+    """
 
     name: str | None = None
     """The name of the individual who is the primary contact.
+
+    Limits in the model: at least 1 character; at most 50 characters.
 
     Required in the model; None when an answer leaves it out.
     """
 
     phone_number: str | None = _Field(default=None, validation_alias="phoneNumber", serialization_alias="phoneNumber")
-    """The phone number."""
+    """The phone number.
+
+    Limits in the model: at least 1 character; at most 20 characters.
+    """
 
     postal_code: str | None = _Field(default=None, validation_alias="postalCode", serialization_alias="postalCode")
     """The postal code.
+
+    Limits in the model: at least 1 character; at most 32 characters.
 
     Required in the model; None when an answer leaves it out.
     """
 
     state_or_province_code: str | None = _Field(default=None, validation_alias="stateOrProvinceCode", serialization_alias="stateOrProvinceCode")
-    """The state or province code."""
+    """The state or province code.
+
+    Limits in the model: at least 1 character; at most 64 characters.
+    """
 
 
 class AddressInput(_RequestModel):
     """Specific details to identify a place."""
 
     address_line1: str = _Field(validation_alias="addressLine1", serialization_alias="addressLine1")
-    """Street address information."""
+    """Street address information.
+
+    Limits in the model: at least 1 character; at most 180 characters.
+    """
 
     address_line2: str | None = _Field(default=None, validation_alias="addressLine2", serialization_alias="addressLine2")
-    """Additional street address information."""
+    """Additional street address information.
+
+    Limits in the model: at least 1 character; at most 60 characters.
+    """
 
     city: str
-    """The city."""
+    """The city.
+
+    Limits in the model: at least 1 character; at most 30 characters.
+    """
 
     company_name: str | None = _Field(default=None, validation_alias="companyName", serialization_alias="companyName")
-    """The name of the business."""
+    """The name of the business.
+
+    Limits in the model: at least 1 character; at most 50 characters.
+    """
 
     country_code: str = _Field(validation_alias="countryCode", serialization_alias="countryCode")
-    """The country code in two-character ISO 3166-1 alpha-2 format."""
+    """The country code in two-character ISO 3166-1 alpha-2 format.
+
+    Limits in the model: exactly 2 characters; matching the pattern ``^[A-Z]{2}$``.
+    """
 
     district_or_county: str | None = _Field(default=None, validation_alias="districtOrCounty", serialization_alias="districtOrCounty")
-    """The district or county."""
+    """The district or county.
+
+    Limits in the model: at least 1 character; at most 50 characters.
+    """
 
     email: str | None = None
-    """The email address."""
+    """The email address.
+
+    Limits in the model: at least 1 character; at most 1024 characters.
+    """
 
     name: str
-    """The name of the individual who is the primary contact."""
+    """The name of the individual who is the primary contact.
+
+    Limits in the model: at least 1 character; at most 50 characters.
+    """
 
     phone_number: str = _Field(validation_alias="phoneNumber", serialization_alias="phoneNumber")
-    """The phone number."""
+    """The phone number.
+
+    Limits in the model: at least 1 character; at most 20 characters.
+    """
 
     postal_code: str = _Field(validation_alias="postalCode", serialization_alias="postalCode")
-    """The postal code."""
+    """The postal code.
+
+    Limits in the model: at least 1 character; at most 32 characters.
+    """
 
     state_or_province_code: str | None = _Field(default=None, validation_alias="stateOrProvinceCode", serialization_alias="stateOrProvinceCode")
-    """The state or province code."""
+    """The state or province code.
+
+    Limits in the model: at least 1 character; at most 64 characters.
+    """
 
 
 class AppointmentSlotTime(_ResponseModel):
@@ -535,6 +596,8 @@ class AppointmentSlot(_ResponseModel):
     slot_id: str | None = _Field(default=None, validation_alias="slotId", serialization_alias="slotId")
     """An identifier to a self-ship appointment slot.
 
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+
     Required in the model; None when an answer leaves it out.
     """
 
@@ -549,13 +612,22 @@ class Region(_ResponseModel):
     """Representation of a location used within the inbounding experience."""
 
     country_code: str | None = _Field(default=None, validation_alias="countryCode", serialization_alias="countryCode")
-    """ISO 3166 standard alpha-2 country code."""
+    """ISO 3166 standard alpha-2 country code.
+
+    Limits in the model: at least 1 character; at most 1024 characters.
+    """
 
     state: str | None = None
-    """State."""
+    """State.
+
+    Limits in the model: at least 1 character; at most 1024 characters.
+    """
 
     warehouse_id: str | None = _Field(default=None, validation_alias="warehouseId", serialization_alias="warehouseId")
-    """An identifier for a warehouse, such as a FC, IXD, upstream storage."""
+    """An identifier for a warehouse, such as a FC, IXD, upstream storage.
+
+    Limits in the model: at least 1 character; at most 1024 characters.
+    """
 
 
 class Dimensions(_ResponseModel):
@@ -567,11 +639,15 @@ class Dimensions(_ResponseModel):
     height: float | None = None
     """The height of a package.
 
+    Limits in the model: at least 0; at most 100000.
+
     Required in the model; None when an answer leaves it out.
     """
 
     length: float | None = None
     """The length of a package.
+
+    Limits in the model: at least 0; at most 100000.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -586,6 +662,8 @@ class Dimensions(_ResponseModel):
 
     width: float | None = None
     """The width of a package.
+
+    Limits in the model: at least 0; at most 100000.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -605,6 +683,8 @@ class Currency(_ResponseModel):
     code: str | None = None
     """ISO 4217 standard of a currency code.
 
+    Limits in the model: exactly 3 characters.
+
     Required in the model; None when an answer leaves it out.
     """
 
@@ -618,6 +698,8 @@ class PrepInstruction(_ResponseModel):
     prep_owner: str | None = _Field(default=None, validation_alias="prepOwner", serialization_alias="prepOwner")
     """In some situations, special preparations are required for items and this field reflects the owner of the preparations. Options include `AMAZON`,
     `SELLER` or `NONE`. `AMAZON` is not an accepted value in the US marketplace.
+
+    Limits in the model: at least 1 character; at most 1024 characters.
     """
 
     prep_type: str | None = _Field(default=None, validation_alias="prepType", serialization_alias="prepType")
@@ -626,6 +708,8 @@ class PrepInstruction(_ResponseModel):
     Possible values: `ITEM_LABELING`, `ITEM_BUBBLEWRAP`, `ITEM_POLYBAGGING`, `ITEM_TAPING`, `ITEM_BLACK_SHRINKWRAP`, `ITEM_HANG_GARMENT`, `ITEM_BOXING`,
     `ITEM_SETCREAT`, `ITEM_RMOVHANG`, `ITEM_SUFFOSTK`, `ITEM_CAP_SEALING`, `ITEM_DEBUNDLE`, `ITEM_SETSTK`, `ITEM_SIOC`, `ITEM_NO_PREP`, `ADULT`, `BABY`,
     `TEXTILE`, `HANGER`, `FRAGILE`, `LIQUID`, `SHARP`, `SMALL`, `PERFORATED`, `GRANULAR`, `SET`, `FC_PROVIDED`, `UNKNOWN`, `NONE`.
+
+    Limits in the model: at least 1 character; at most 1024 characters.
     """
 
 
@@ -637,16 +721,22 @@ class Item(_ResponseModel):
     asin: str | None = None
     """The Amazon Standard Identification Number (ASIN) of the item.
 
+    Limits in the model: at least 1 character; at most 10 characters.
+
     Required in the model; None when an answer leaves it out.
     """
 
     expiration: str | None = None
     """The expiration date of the MSKU. In [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) datetime format with pattern`YYYY-MM-DD`. The
     same MSKU with different expiration dates cannot go into the same box.
+
+    Limits in the model: matching the pattern ``^([0-9]{4})-(0[1-9]|1[0-2])-(0[1-9]|[1-2][0-9]|3[0-1])$``.
     """
 
     fnsku: str | None = None
     """A unique identifier assigned by Amazon to products stored in and fulfilled from an Amazon fulfillment center.
+
+    Limits in the model: at least 1 character; at most 10 characters.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -654,14 +744,21 @@ class Item(_ResponseModel):
     label_owner: str | None = _Field(default=None, validation_alias="labelOwner", serialization_alias="labelOwner")
     """Specifies who will label the items. Options include `AMAZON`, `SELLER`, and `NONE`. `AMAZON` is not an accepted value in the US marketplace.
 
+    Limits in the model: at least 1 character; at most 1024 characters.
+
     Required in the model; None when an answer leaves it out.
     """
 
     manufacturing_lot_code: str | None = _Field(default=None, validation_alias="manufacturingLotCode", serialization_alias="manufacturingLotCode")
-    """The manufacturing lot code."""
+    """The manufacturing lot code.
+
+    Limits in the model: at least 1 character; at most 256 characters.
+    """
 
     msku: str | None = None
     """The merchant-defined SKU ID.
+
+    Limits in the model: at least 1 character; at most 255 characters.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -674,6 +771,8 @@ class Item(_ResponseModel):
 
     quantity: int | None = None
     """The number of the specified MSKU.
+
+    Limits in the model: at least 1; at most 500000.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -694,6 +793,8 @@ class Weight(_ResponseModel):
     value: float | None = None
     """Value of a weight.
 
+    Limits in the model: at least 0; at most 100000.
+
     Required in the model; None when an answer leaves it out.
     """
 
@@ -707,6 +808,8 @@ class Box(_ResponseModel):
     box_id: str | None = _Field(default=None, validation_alias="boxId", serialization_alias="boxId")
     """The ID provided by Amazon that identifies a given box. This ID is comprised of the external shipment ID (which is generated after transportation has
     been confirmed) and the index of the box.
+
+    Limits in the model: at least 1 character; at most 1024 characters.
     """
 
     content_information_source: _OpenEnum[BoxContentInformationSource] | None = _Field(
@@ -723,12 +826,18 @@ class Box(_ResponseModel):
     external_container_identifier: str | None = _Field(
         default=None, validation_alias="externalContainerIdentifier", serialization_alias="externalContainerIdentifier"
     )
-    """The external identifier for this container / box."""
+    """The external identifier for this container / box.
+
+    Limits in the model: at least 1 character; at most 1024 characters.
+    """
 
     external_container_identifier_type: str | None = _Field(
         default=None, validation_alias="externalContainerIdentifierType", serialization_alias="externalContainerIdentifierType"
     )
-    """Type of the external identifier used. Can be: `AMAZON`, `SSCC`."""
+    """Type of the external identifier used. Can be: `AMAZON`, `SSCC`.
+
+    Limits in the model: at least 1 character; at most 1024 characters.
+    """
 
     items: list[Item] | None = None
     """Items contained within the box."""
@@ -736,14 +845,22 @@ class Box(_ResponseModel):
     package_id: str | None = _Field(default=None, validation_alias="packageId", serialization_alias="packageId")
     """Primary key to uniquely identify a Package (Box or Pallet).
 
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+
     Required in the model; None when an answer leaves it out.
     """
 
     quantity: int | None = None
-    """The number of containers where all other properties like weight or dimensions are identical."""
+    """The number of containers where all other properties like weight or dimensions are identical.
+
+    Limits in the model: at least 1; at most 10000.
+    """
 
     template_name: str | None = _Field(default=None, validation_alias="templateName", serialization_alias="templateName")
-    """Template name of the box."""
+    """Template name of the box.
+
+    Limits in the model: at least 1 character; at most 1024 characters.
+    """
 
     weight: Weight | None = None
     """The weight of a package."""
@@ -758,6 +875,8 @@ class ItemInput(_ResponseModel):
     expiration: str | None = None
     """The expiration date of the MSKU. In [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) datetime format with pattern `YYYY-MM-DD`.
     Items with the same MSKU but different expiration dates cannot go into the same box.
+
+    Limits in the model: matching the pattern ``^([0-9]{4})-(0[1-9]|1[0-2])-(0[1-9]|[1-2][0-9]|3[0-1])$``.
     """
 
     label_owner: _OpenEnum[LabelOwner] | None = _Field(default=None, validation_alias="labelOwner", serialization_alias="labelOwner")
@@ -767,10 +886,15 @@ class ItemInput(_ResponseModel):
     """
 
     manufacturing_lot_code: str | None = _Field(default=None, validation_alias="manufacturingLotCode", serialization_alias="manufacturingLotCode")
-    """The manufacturing lot code."""
+    """The manufacturing lot code.
+
+    Limits in the model: at least 1 character; at most 256 characters.
+    """
 
     msku: str | None = None
     """The merchant SKU, a merchant-supplied identifier of a specific SKU.
+
+    Limits in the model: at least 1 character; at most 255 characters.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -783,6 +907,8 @@ class ItemInput(_ResponseModel):
 
     quantity: int | None = None
     """The number of units of the specified MSKU that will be shipped.
+
+    Limits in the model: at least 1; at most 500000.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -803,7 +929,10 @@ class BoxInput(_RequestModel):
     """The items and their quantity in the box. This must be empty if the box `contentInformationSource` is `BARCODE_2D` or `MANUAL_PROCESS`."""
 
     quantity: int
-    """The number of containers where all other properties like weight or dimensions are identical."""
+    """The number of containers where all other properties like weight or dimensions are identical.
+
+    Limits in the model: at least 1; at most 10000.
+    """
 
     weight: Weight
     """The weight of a package."""
@@ -818,11 +947,15 @@ class WeightRange(_ResponseModel):
     maximum: float | None = None
     """Maximum allowed weight.
 
+    Limits in the model: at least 0; at most 100000.
+
     Required in the model; None when an answer leaves it out.
     """
 
     minimum: float | None = None
     """Minimum allowed weight.
+
+    Limits in the model: at least 0; at most 100000.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -872,10 +1005,14 @@ class BoxUpdateInput(_ResponseModel):
     package_id: str | None = _Field(default=None, validation_alias="packageId", serialization_alias="packageId")
     """Primary key to uniquely identify a Box Package. PackageId must be provided if the intent is to update an existing box. Adding a new box will not
     require providing this value. Any existing PackageIds not provided will be treated as to-be-removed
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
     """
 
     quantity: int | None = None
     """The number of containers where all other properties like weight or dimensions are identical.
+
+    Limits in the model: at least 1; at most 10000.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -894,6 +1031,8 @@ class CancelInboundPlanResponse(_ResponseModel):
 
     operation_id: str | None = _Field(default=None, validation_alias="operationId", serialization_alias="operationId")
     """UUID for the given operation.
+
+    Limits in the model: at least 36 characters; at most 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -914,6 +1053,8 @@ class CancelSelfShipAppointmentResponse(_ResponseModel):
     operation_id: str | None = _Field(default=None, validation_alias="operationId", serialization_alias="operationId")
     """UUID for the given operation.
 
+    Limits in the model: at least 36 characters; at most 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+
     Required in the model; None when an answer leaves it out.
     """
 
@@ -922,10 +1063,16 @@ class Carrier(_ResponseModel):
     """The carrier for the inbound shipment."""
 
     alpha_code: str | None = _Field(default=None, validation_alias="alphaCode", serialization_alias="alphaCode")
-    """The carrier code. For example, USPS or DHLEX."""
+    """The carrier code. For example, USPS or DHLEX.
+
+    Limits in the model: at least 1 character; at most 1024 characters.
+    """
 
     name: str | None = None
-    """The name of the carrier."""
+    """The name of the carrier.
+
+    Limits in the model: at least 1 character; at most 1024 characters.
+    """
 
 
 class CarrierAppointment(_ResponseModel):
@@ -958,7 +1105,10 @@ class TaxRate(_ResponseModel):
     """Rate of gst tax."""
 
     tax_type: str | None = _Field(default=None, validation_alias="taxType", serialization_alias="taxType")
-    """Type of tax. Possible values: `CGST`, `SGST`, `IGST`, `TOTAL_TAX`."""
+    """Type of tax. Possible values: `CGST`, `SGST`, `IGST`, `TOTAL_TAX`.
+
+    Limits in the model: at least 1 character; at most 1024 characters.
+    """
 
 
 class TaxDetails(_ResponseModel):
@@ -968,7 +1118,10 @@ class TaxDetails(_ResponseModel):
     """The type and amount of currency."""
 
     hsn_code: str | None = _Field(default=None, validation_alias="hsnCode", serialization_alias="hsnCode")
-    """Harmonized System of Nomenclature code."""
+    """Harmonized System of Nomenclature code.
+
+    Limits in the model: at least 1 character; at most 1024 characters.
+    """
 
     tax_rates: list[TaxRate] | None = _Field(default=None, validation_alias="taxRates", serialization_alias="taxRates")
     """List of tax rates."""
@@ -978,13 +1131,22 @@ class ComplianceDetail(_ResponseModel):
     """Contains item identifiers and related tax information."""
 
     asin: str | None = None
-    """The Amazon Standard Identification Number, which identifies the detail page identifier."""
+    """The Amazon Standard Identification Number, which identifies the detail page identifier.
+
+    Limits in the model: at least 1 character; at most 10 characters.
+    """
 
     fnsku: str | None = None
-    """The Fulfillment Network SKU, which identifies a real fulfillable item with catalog data and condition."""
+    """The Fulfillment Network SKU, which identifies a real fulfillable item with catalog data and condition.
+
+    Limits in the model: at least 1 character; at most 10 characters.
+    """
 
     msku: str | None = None
-    """The merchant SKU, a merchant-supplied identifier for a specific SKU."""
+    """The merchant SKU, a merchant-supplied identifier for a specific SKU.
+
+    Limits in the model: at least 1 character; at most 255 characters.
+    """
 
     tax_details: TaxDetails | None = _Field(default=None, validation_alias="taxDetails", serialization_alias="taxDetails")
     """Information used to determine the tax compliance."""
@@ -998,6 +1160,8 @@ class ConfirmDeliveryWindowOptionsResponse(_ResponseModel):
     operation_id: str | None = _Field(default=None, validation_alias="operationId", serialization_alias="operationId")
     """UUID for the given operation.
 
+    Limits in the model: at least 36 characters; at most 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+
     Required in the model; None when an answer leaves it out.
     """
 
@@ -1009,6 +1173,8 @@ class ConfirmPackingOptionResponse(_ResponseModel):
 
     operation_id: str | None = _Field(default=None, validation_alias="operationId", serialization_alias="operationId")
     """UUID for the given operation.
+
+    Limits in the model: at least 36 characters; at most 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -1022,6 +1188,8 @@ class ConfirmPlacementOptionResponse(_ResponseModel):
     operation_id: str | None = _Field(default=None, validation_alias="operationId", serialization_alias="operationId")
     """UUID for the given operation.
 
+    Limits in the model: at least 36 characters; at most 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+
     Required in the model; None when an answer leaves it out.
     """
 
@@ -1034,6 +1202,8 @@ class ConfirmShipmentContentUpdatePreviewResponse(_ResponseModel):
     operation_id: str | None = _Field(default=None, validation_alias="operationId", serialization_alias="operationId")
     """UUID for the given operation.
 
+    Limits in the model: at least 36 characters; at most 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+
     Required in the model; None when an answer leaves it out.
     """
 
@@ -1044,16 +1214,23 @@ class ContactInformation(_ResponseModel):
     required_in_requests__ = frozenset({"name", "phone_number"})
 
     email: str | None = None
-    """The email address."""
+    """The email address.
+
+    Limits in the model: at least 1 character; at most 1024 characters.
+    """
 
     name: str | None = None
     """The contact's name.
+
+    Limits in the model: at least 1 character; at most 50 characters.
 
     Required in the model; None when an answer leaves it out.
     """
 
     phone_number: str | None = _Field(default=None, validation_alias="phoneNumber", serialization_alias="phoneNumber")
     """The phone number.
+
+    Limits in the model: at least 1 character; at most 20 characters.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -1066,10 +1243,16 @@ class TransportationSelection(_RequestModel):
     """The seller's contact information."""
 
     shipment_id: str = _Field(validation_alias="shipmentId", serialization_alias="shipmentId")
-    """Shipment ID that the transportation Option is for."""
+    """Shipment ID that the transportation Option is for.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
     transportation_option_id: str = _Field(validation_alias="transportationOptionId", serialization_alias="transportationOptionId")
-    """Transportation option being selected for the provided shipment."""
+    """Transportation option being selected for the provided shipment.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
 
 class ConfirmTransportationOptionsRequest(_RequestModel):
@@ -1078,7 +1261,10 @@ class ConfirmTransportationOptionsRequest(_RequestModel):
     transportation_selections: list[TransportationSelection] = _Field(
         validation_alias="transportationSelections", serialization_alias="transportationSelections"
     )
-    """Information needed to confirm one of the available transportation options."""
+    """Information needed to confirm one of the available transportation options.
+
+    Limits in the model: at least 1 item.
+    """
 
 
 class ConfirmTransportationOptionsResponse(_ResponseModel):
@@ -1088,6 +1274,8 @@ class ConfirmTransportationOptionsResponse(_ResponseModel):
 
     operation_id: str | None = _Field(default=None, validation_alias="operationId", serialization_alias="operationId")
     """UUID for the given operation.
+
+    Limits in the model: at least 36 characters; at most 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -1151,6 +1339,8 @@ class TransportationOption(_ResponseModel):
     shipment_id: str | None = _Field(default=None, validation_alias="shipmentId", serialization_alias="shipmentId")
     """Identifier of a shipment. A shipment contains the boxes and units being inbounded.
 
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+
     Required in the model; None when an answer leaves it out.
     """
 
@@ -1160,17 +1350,23 @@ class TransportationOption(_ResponseModel):
     Possible values: `GROUND_SMALL_PARCEL`, `FREIGHT_LTL`, `FREIGHT_FTL_PALLET`, `FREIGHT_FTL_NONPALLET`, `OCEAN_LCL`, `OCEAN_FCL`, `AIR_SMALL_PARCEL`,
     `AIR_SMALL_PARCEL_EXPRESS`.
 
+    Limits in the model: at least 1 character; at most 1024 characters.
+
     Required in the model; None when an answer leaves it out.
     """
 
     shipping_solution: str | None = _Field(default=None, validation_alias="shippingSolution", serialization_alias="shippingSolution")
     """Shipping program for the option. Possible values: `AMAZON_PARTNERED_CARRIER`, `USE_YOUR_OWN_CARRIER`.
 
+    Limits in the model: at least 1 character; at most 1024 characters.
+
     Required in the model; None when an answer leaves it out.
     """
 
     transportation_option_id: str | None = _Field(default=None, validation_alias="transportationOptionId", serialization_alias="transportationOptionId")
     """Identifier of a transportation option. A transportation option represent one option for how to send a shipment.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -1183,6 +1379,8 @@ class ContentUpdatePreview(_ResponseModel):
 
     content_update_preview_id: str | None = _Field(default=None, validation_alias="contentUpdatePreviewId", serialization_alias="contentUpdatePreviewId")
     """Identifier of a content update preview.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -1213,13 +1411,22 @@ class CreateInboundPlanRequest(_RequestModel):
     """The `createInboundPlan` request."""
 
     destination_marketplaces: list[str] = _Field(validation_alias="destinationMarketplaces", serialization_alias="destinationMarketplaces")
-    """Marketplaces where the items need to be shipped to. Currently only one marketplace can be selected in this request."""
+    """Marketplaces where the items need to be shipped to. Currently only one marketplace can be selected in this request.
+
+    Limits in the model: exactly 1 item; each item at least 1 character, at most 20 characters.
+    """
 
     items: list[ItemInput]
-    """Items included in this plan."""
+    """Items included in this plan.
+
+    Limits in the model: at least 1 item; at most 2000 items.
+    """
 
     name: str | None = None
-    """Name for the Inbound Plan. If one isn't provided, a default name will be provided."""
+    """Name for the Inbound Plan. If one isn't provided, a default name will be provided.
+
+    Limits in the model: at least 1 character; at most 40 characters.
+    """
 
     source_address: AddressInput = _Field(validation_alias="sourceAddress", serialization_alias="sourceAddress")
     """Specific details to identify a place."""
@@ -1233,11 +1440,15 @@ class CreateInboundPlanResponse(_ResponseModel):
     inbound_plan_id: str | None = _Field(default=None, validation_alias="inboundPlanId", serialization_alias="inboundPlanId")
     """Identifier of an inbound plan.
 
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+
     Required in the model; None when an answer leaves it out.
     """
 
     operation_id: str | None = _Field(default=None, validation_alias="operationId", serialization_alias="operationId")
     """UUID for the given operation.
+
+    Limits in the model: at least 36 characters; at most 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -1247,29 +1458,47 @@ class MskuQuantity(_RequestModel):
     """Represents an MSKU and the related quantity."""
 
     msku: str
-    """The merchant SKU, a merchant-supplied identifier for a specific SKU."""
+    """The merchant SKU, a merchant-supplied identifier for a specific SKU.
+
+    Limits in the model: at least 1 character; at most 255 characters.
+    """
 
     quantity: int
-    """A positive integer."""
+    """A positive integer.
+
+    Limits in the model: at least 1; at most 10000.
+    """
 
 
 class CreateMarketplaceItemLabelsRequest(_RequestModel):
     """The `createMarketplaceItemLabels` request."""
 
     height: float | None = None
-    """The height of the item label."""
+    """The height of the item label.
+
+    Limits in the model: at least 25; at most 100.
+    """
 
     label_type: LabelPrintType = _Field(validation_alias="labelType", serialization_alias="labelType")
     """Indicates the type of print type for a given label."""
 
     locale_code: str | None = _Field(default=None, validation_alias="localeCode", serialization_alias="localeCode")
-    """The locale code constructed from ISO 639 language code and ISO 3166-1 alpha-2 standard of country codes separated by an underscore character."""
+    """The locale code constructed from ISO 639 language code and ISO 3166-1 alpha-2 standard of country codes separated by an underscore character.
+
+    Limits in the model: matching the pattern ``^[a-z]{2}_[A-Z]{2}$``.
+    """
 
     marketplace_id: str = _Field(validation_alias="marketplaceId", serialization_alias="marketplaceId")
-    """The Marketplace ID. For a list of possible values, refer to [Marketplace IDs](https://developer-docs.amazon.com/sp-api/docs/marketplace-ids)."""
+    """The Marketplace ID. For a list of possible values, refer to [Marketplace IDs](https://developer-docs.amazon.com/sp-api/docs/marketplace-ids).
+
+    Limits in the model: at least 1 character; at most 20 characters.
+    """
 
     msku_quantities: list[MskuQuantity] = _Field(validation_alias="mskuQuantities", serialization_alias="mskuQuantities")
-    """Represents the quantity of an MSKU to print item labels for."""
+    """Represents the quantity of an MSKU to print item labels for.
+
+    Limits in the model: at least 1 item; at most 100 items.
+    """
 
     page_type: ItemLabelPageType | None = _Field(default=None, validation_alias="pageType", serialization_alias="pageType")
     """The page type to use to print the labels. Possible values: 'A4_21', 'A4_24', 'A4_24_64x33', 'A4_24_66x35', 'A4_24_70x36', 'A4_24_70x37', 'A4_24i',
@@ -1277,7 +1506,10 @@ class CreateMarketplaceItemLabelsRequest(_RequestModel):
     """
 
     width: float | None = None
-    """The width of the item label."""
+    """The width of the item label.
+
+    Limits in the model: at least 25; at most 100.
+    """
 
 
 class DocumentDownload(_ResponseModel):
@@ -1319,10 +1551,16 @@ class CustomPlacementInput(_RequestModel):
     """Provide units going to the warehouse."""
 
     items: list[ItemInput]
-    """Items included while creating Inbound Plan."""
+    """Items included while creating Inbound Plan.
+
+    Limits in the model: at least 1 item; at most 2000 items.
+    """
 
     warehouse_id: str = _Field(validation_alias="warehouseId", serialization_alias="warehouseId")
-    """Warehouse Id."""
+    """Warehouse Id.
+
+    Limits in the model: at least 1 character; at most 1024 characters.
+    """
 
 
 class Window(_ResponseModel):
@@ -1361,17 +1599,23 @@ class Incentive(_ResponseModel):
     description: str | None = None
     """Description of the incentive.
 
+    Limits in the model: at least 1 character; at most 1024 characters.
+
     Required in the model; None when an answer leaves it out.
     """
 
     target: str | None = None
     """Target of the incentive. Possible values: 'Placement Services', 'Fulfillment Fee Discount'.
 
+    Limits in the model: at least 1 character; at most 1024 characters.
+
     Required in the model; None when an answer leaves it out.
     """
 
     type_: str | None = _Field(default=None, validation_alias="type", serialization_alias="type")
     """Type of incentive. Possible values: `FEE`, `DISCOUNT`.
+
+    Limits in the model: at least 1 character; at most 1024 characters.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -1397,11 +1641,16 @@ class DeliveryWindowOption(_ResponseModel):
     delivery_window_option_id: str | None = _Field(default=None, validation_alias="deliveryWindowOptionId", serialization_alias="deliveryWindowOptionId")
     """Identifier of a delivery window option. A delivery window option represent one option for when a shipment is expected to be delivered.
 
+    Limits in the model: at least 36 characters; at most 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+
     Required in the model; None when an answer leaves it out.
     """
 
     discounts: list[Incentive] | None = None
-    """Discounts for the offered option."""
+    """Discounts for the offered option.
+
+    Limits in the model: at least 1 item.
+    """
 
     end_date: _dt.datetime | None = _Field(default=None, validation_alias="endDate", serialization_alias="endDate")
     """The time at which this delivery window option ends. In [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) datetime format with
@@ -1433,14 +1682,21 @@ class Error(_ResponseModel):
     code: str | None = None
     """An error code that identifies the type of error that occurred.
 
+    Limits in the model: at least 1 character; at most 256 characters.
+
     Required in the model; None when an answer leaves it out.
     """
 
     details: str | None = None
-    """Additional details that can help the caller understand or fix the issue."""
+    """Additional details that can help the caller understand or fix the issue.
+
+    Limits in the model: at least 0 characters; at most 8192 characters.
+    """
 
     message: str | None = None
     """A message that describes the error condition.
+
+    Limits in the model: at least 1 character; at most 2048 characters.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -1471,6 +1727,8 @@ class FreightInformation(_ResponseModel):
 
     Possible values: `NONE`, `FC_50`, `FC_55`, `FC_60`, `FC_65`, `FC_70`, `FC_77_5`, `FC_85`, `FC_92_5`, `FC_100`, `FC_110`, `FC_125`, `FC_150`,
     `FC_175`, `FC_200`, `FC_250`, `FC_300`, `FC_400`, `FC_500`.
+
+    Limits in the model: at least 1 character; at most 1024 characters.
     """
 
 
@@ -1481,6 +1739,8 @@ class GenerateDeliveryWindowOptionsResponse(_ResponseModel):
 
     operation_id: str | None = _Field(default=None, validation_alias="operationId", serialization_alias="operationId")
     """UUID for the given operation.
+
+    Limits in the model: at least 36 characters; at most 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -1493,6 +1753,8 @@ class GeneratePackingOptionsResponse(_ResponseModel):
 
     operation_id: str | None = _Field(default=None, validation_alias="operationId", serialization_alias="operationId")
     """UUID for the given operation.
+
+    Limits in the model: at least 36 characters; at most 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -1512,6 +1774,8 @@ class GeneratePlacementOptionsResponse(_ResponseModel):
 
     operation_id: str | None = _Field(default=None, validation_alias="operationId", serialization_alias="operationId")
     """UUID for the given operation.
+
+    Limits in the model: at least 36 characters; at most 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -1535,6 +1799,8 @@ class GenerateSelfShipAppointmentSlotsResponse(_ResponseModel):
     operation_id: str | None = _Field(default=None, validation_alias="operationId", serialization_alias="operationId")
     """UUID for the given operation.
 
+    Limits in the model: at least 36 characters; at most 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+
     Required in the model; None when an answer leaves it out.
     """
 
@@ -1543,10 +1809,16 @@ class GenerateShipmentContentUpdatePreviewsRequest(_RequestModel):
     """The `GenerateShipmentContentUpdatePreviews` request."""
 
     boxes: list[BoxUpdateInput]
-    """A list of boxes that will be present in the shipment after the update."""
+    """A list of boxes that will be present in the shipment after the update.
+
+    Limits in the model: at least 1 item; at most 5000 items.
+    """
 
     items: list[ItemInput]
-    """A list of all items that will be present in the shipment after the update."""
+    """A list of all items that will be present in the shipment after the update.
+
+    Limits in the model: at least 1 item; at most 2000 items.
+    """
 
 
 class GenerateShipmentContentUpdatePreviewsResponse(_ResponseModel):
@@ -1556,6 +1828,8 @@ class GenerateShipmentContentUpdatePreviewsResponse(_ResponseModel):
 
     operation_id: str | None = _Field(default=None, validation_alias="operationId", serialization_alias="operationId")
     """UUID for the given operation.
+
+    Limits in the model: at least 36 characters; at most 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -1568,7 +1842,10 @@ class PalletInput(_RequestModel):
     """Measurement of a package's dimensions."""
 
     quantity: int
-    """The number of containers where all other properties like weight or dimensions are identical."""
+    """The number of containers where all other properties like weight or dimensions are identical.
+
+    Limits in the model: at least 1; at most 10000.
+    """
 
     stackability: Stackability | None = None
     """Indicates whether pallets will be stacked when carrier arrives for pick-up."""
@@ -1607,19 +1884,28 @@ class ShipmentTransportationConfiguration(_RequestModel):
     """
 
     shipment_id: str = _Field(validation_alias="shipmentId", serialization_alias="shipmentId")
-    """Identifier of a shipment. A shipment contains the boxes and units being inbounded."""
+    """Identifier of a shipment. A shipment contains the boxes and units being inbounded.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
 
 class GenerateTransportationOptionsRequest(_RequestModel):
     """The `generateTransportationOptions` request."""
 
     placement_option_id: str = _Field(validation_alias="placementOptionId", serialization_alias="placementOptionId")
-    """The placement option to generate transportation options for."""
+    """The placement option to generate transportation options for.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
     shipment_transportation_configurations: list[ShipmentTransportationConfiguration] = _Field(
         validation_alias="shipmentTransportationConfigurations", serialization_alias="shipmentTransportationConfigurations"
     )
-    """List of shipment transportation configurations."""
+    """List of shipment transportation configurations.
+
+    Limits in the model: at least 1 item.
+    """
 
 
 class GenerateTransportationOptionsResponse(_ResponseModel):
@@ -1629,6 +1915,8 @@ class GenerateTransportationOptionsResponse(_ResponseModel):
 
     operation_id: str | None = _Field(default=None, validation_alias="operationId", serialization_alias="operationId")
     """UUID for the given operation.
+
+    Limits in the model: at least 36 characters; at most 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -1650,7 +1938,10 @@ class Pagination(_ResponseModel):
     """Contains tokens to fetch from a certain page."""
 
     next_token: str | None = _Field(default=None, validation_alias="nextToken", serialization_alias="nextToken")
-    """When present, pass this string token in the next request to return the next response page."""
+    """When present, pass this string token in the next request to return the next response page.
+
+    Limits in the model: at least 1 character; at most 1024 characters.
+    """
 
 
 class SelfShipAppointmentSlotsAvailability(_ResponseModel):
@@ -1688,20 +1979,29 @@ class OperationProblem(_ResponseModel):
     code: str | None = None
     """An error code that identifies the type of error that occurred.
 
+    Limits in the model: at least 1 character; at most 256 characters.
+
     Required in the model; None when an answer leaves it out.
     """
 
     details: str | None = None
-    """Additional details that can help the caller understand or fix the issue."""
+    """Additional details that can help the caller understand or fix the issue.
+
+    Limits in the model: at least 0 characters; at most 8192 characters.
+    """
 
     message: str | None = None
     """A message that describes the error condition.
+
+    Limits in the model: at least 1 character; at most 2048 characters.
 
     Required in the model; None when an answer leaves it out.
     """
 
     severity: str | None = None
     """The severity of the problem. Possible values: `WARNING`, `ERROR`.
+
+    Limits in the model: at least 1 character; at most 1024 characters.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -1716,11 +2016,15 @@ class InboundOperationStatus(_ResponseModel):
     operation: str | None = None
     """The name of the operation in the asynchronous API call.
 
+    Limits in the model: at least 1 character; at most 1024 characters.
+
     Required in the model; None when an answer leaves it out.
     """
 
     operation_id: str | None = _Field(default=None, validation_alias="operationId", serialization_alias="operationId")
     """The operation ID returned by the asynchronous API call.
+
+    Limits in the model: at least 36 characters; at most 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -1746,11 +2050,15 @@ class PackingOptionSummary(_ResponseModel):
     packing_option_id: str | None = _Field(default=None, validation_alias="packingOptionId", serialization_alias="packingOptionId")
     """Identifier of a packing option.
 
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+
     Required in the model; None when an answer leaves it out.
     """
 
     status: str | None = None
     """The status of a packing option. Possible values: 'OFFERED', 'ACCEPTED', 'EXPIRED'.
+
+    Limits in the model: at least 1 character; at most 1024 characters.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -1764,11 +2072,15 @@ class PlacementOptionSummary(_ResponseModel):
     placement_option_id: str | None = _Field(default=None, validation_alias="placementOptionId", serialization_alias="placementOptionId")
     """The identifier of a placement option. A placement option represents the shipment splits and destinations of SKUs.
 
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+
     Required in the model; None when an answer leaves it out.
     """
 
     status: str | None = None
     """The status of a placement option. Possible values: `OFFERED`, `ACCEPTED`.
+
+    Limits in the model: at least 1 character; at most 1024 characters.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -1782,6 +2094,8 @@ class ShipmentSummary(_ResponseModel):
     shipment_id: str | None = _Field(default=None, validation_alias="shipmentId", serialization_alias="shipmentId")
     """Identifier of a shipment. A shipment contains the boxes and units being inbounded.
 
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+
     Required in the model; None when an answer leaves it out.
     """
 
@@ -1791,6 +2105,8 @@ class ShipmentSummary(_ResponseModel):
 
     Possible values: `ABANDONED`, `CANCELLED`, `CHECKED_IN`, `CLOSED`, `DELETED`, `DELIVERED`, `IN_TRANSIT`, `MIXED`, `READY_TO_SHIP`, `RECEIVING`,
     `SHIPPED`, `UNCONFIRMED`, `WORKING`
+
+    Limits in the model: at least 1 character; at most 1024 characters.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -1811,6 +2127,8 @@ class InboundPlan(_ResponseModel):
     inbound_plan_id: str | None = _Field(default=None, validation_alias="inboundPlanId", serialization_alias="inboundPlanId")
     """Identifier of an inbound plan.
 
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+
     Required in the model; None when an answer leaves it out.
     """
 
@@ -1823,6 +2141,8 @@ class InboundPlan(_ResponseModel):
 
     marketplace_ids: list[str] | None = _Field(default=None, validation_alias="marketplaceIds", serialization_alias="marketplaceIds")
     """A list of marketplace IDs.
+
+    Limits in the model: each item at least 1 character, at most 20 characters.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -1858,6 +2178,8 @@ class InboundPlan(_ResponseModel):
     status: str | None = None
     """Current status of the inbound plan. Possible values: `ACTIVE`, `VOIDED`, `SHIPPED`, `ERRORED`.
 
+    Limits in the model: at least 1 character; at most 1024 characters.
+
     Required in the model; None when an answer leaves it out.
     """
 
@@ -1877,6 +2199,8 @@ class InboundPlanSummary(_ResponseModel):
     inbound_plan_id: str | None = _Field(default=None, validation_alias="inboundPlanId", serialization_alias="inboundPlanId")
     """Identifier of an inbound plan.
 
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+
     Required in the model; None when an answer leaves it out.
     """
 
@@ -1889,6 +2213,8 @@ class InboundPlanSummary(_ResponseModel):
 
     marketplace_ids: list[str] | None = _Field(default=None, validation_alias="marketplaceIds", serialization_alias="marketplaceIds")
     """A list of marketplace IDs.
+
+    Limits in the model: each item at least 1 character, at most 20 characters.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -1907,6 +2233,8 @@ class InboundPlanSummary(_ResponseModel):
 
     status: str | None = None
     """The current status of the inbound plan. Possible values: `ACTIVE`, `VOIDED`, `SHIPPED`, `ERRORED`.
+
+    Limits in the model: at least 1 character; at most 1024 characters.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -1971,11 +2299,16 @@ class Pallet(_ResponseModel):
     package_id: str | None = _Field(default=None, validation_alias="packageId", serialization_alias="packageId")
     """Primary key to uniquely identify a Package (Box or Pallet).
 
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+
     Required in the model; None when an answer leaves it out.
     """
 
     quantity: int | None = None
-    """The number of containers where all other properties like weight or dimensions are identical."""
+    """The number of containers where all other properties like weight or dimensions are identical.
+
+    Limits in the model: at least 1; at most 10000.
+    """
 
     stackability: _OpenEnum[Stackability] | None = None
     """Indicates whether pallets will be stacked when carrier arrives for pick-up."""
@@ -2057,11 +2390,15 @@ class ShippingRequirements(_ResponseModel):
     modes: list[str] | None = None
     """Available shipment modes for this shipping program.
 
+    Limits in the model: each item at least 1 character, at most 1024 characters, matching the pattern ``^[a-zA-Z0-9-._ ]*$``.
+
     Required in the model; None when an answer leaves it out.
     """
 
     solution: str | None = None
     """Shipping program for the option. Can be: `AMAZON_PARTNERED_CARRIER`, `USE_YOUR_OWN_CARRIER`.
+
+    Limits in the model: at least 1 character; at most 1024 characters.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -2099,10 +2436,15 @@ class ShippingConfiguration(_ResponseModel):
 
     Possible values: `GROUND_SMALL_PARCEL`, `FREIGHT_LTL`, `FREIGHT_FTL_PALLET`, `FREIGHT_FTL_NONPALLET`, `OCEAN_LCL`, `OCEAN_FCL`, `AIR_SMALL_PARCEL`,
     `AIR_SMALL_PARCEL_EXPRESS`.
+
+    Limits in the model: at least 1 character; at most 1024 characters.
     """
 
     shipping_solution: str | None = _Field(default=None, validation_alias="shippingSolution", serialization_alias="shippingSolution")
-    """Shipping program for the option. Possible values: `AMAZON_PARTNERED_CARRIER`, `USE_YOUR_OWN_CARRIER`."""
+    """Shipping program for the option. Possible values: `AMAZON_PARTNERED_CARRIER`, `USE_YOUR_OWN_CARRIER`.
+
+    Limits in the model: at least 1 character; at most 1024 characters.
+    """
 
 
 class PackingOption(_ResponseModel):
@@ -2132,17 +2474,23 @@ class PackingOption(_ResponseModel):
     packing_groups: list[str] | None = _Field(default=None, validation_alias="packingGroups", serialization_alias="packingGroups")
     """Packing group IDs.
 
+    Limits in the model: each item exactly 38 characters, matching the pattern ``^[a-zA-Z0-9-]*$``.
+
     Required in the model; None when an answer leaves it out.
     """
 
     packing_option_id: str | None = _Field(default=None, validation_alias="packingOptionId", serialization_alias="packingOptionId")
     """Identifier of a packing option.
 
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+
     Required in the model; None when an answer leaves it out.
     """
 
     status: str | None = None
     """The status of the packing option. Possible values: `OFFERED`, `ACCEPTED`, `EXPIRED`.
+
+    Limits in the model: at least 1 character; at most 1024 characters.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -2204,17 +2552,23 @@ class PlacementOption(_ResponseModel):
     placement_option_id: str | None = _Field(default=None, validation_alias="placementOptionId", serialization_alias="placementOptionId")
     """The identifier of a placement option. A placement option represents the shipment splits and destinations of SKUs.
 
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+
     Required in the model; None when an answer leaves it out.
     """
 
     shipment_ids: list[str] | None = _Field(default=None, validation_alias="shipmentIds", serialization_alias="shipmentIds")
     """Shipment ids.
 
+    Limits in the model: each item exactly 38 characters, matching the pattern ``^[a-zA-Z0-9-]*$``.
+
     Required in the model; None when an answer leaves it out.
     """
 
     status: str | None = None
     """The status of a placement option. Possible values: `OFFERED`, `ACCEPTED`, `EXPIRED`.
+
+    Limits in the model: at least 1 character; at most 1024 characters.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -2261,6 +2615,8 @@ class MskuPrepDetail(_ResponseModel):
 
     msku: str | None = None
     """The merchant SKU, a merchant-supplied identifier for a specific SKU.
+
+    Limits in the model: at least 1 character; at most 255 characters.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -2378,27 +2734,42 @@ class LtlTrackingDetail(_ResponseModel):
     """Contains information related to Less-Than-Truckload (LTL) shipment tracking."""
 
     bill_of_lading_number: str | None = _Field(default=None, validation_alias="billOfLadingNumber", serialization_alias="billOfLadingNumber")
-    """The number of the carrier shipment acknowledgement document."""
+    """The number of the carrier shipment acknowledgement document.
+
+    Limits in the model: at least 1 character; at most 1024 characters.
+    """
 
     freight_bill_number: list[str] | None = _Field(default=None, validation_alias="freightBillNumber", serialization_alias="freightBillNumber")
-    """The number associated with the freight bill."""
+    """The number associated with the freight bill.
+
+    Limits in the model: each item at least 1 character, at most 64 characters, matching the pattern ``^[a-zA-Z0-9-._ ]*$``.
+    """
 
 
 class LtlTrackingDetailInput(_RequestModel):
     """Contains input information to update Less-Than-Truckload (LTL) tracking information."""
 
     bill_of_lading_number: str | None = _Field(default=None, validation_alias="billOfLadingNumber", serialization_alias="billOfLadingNumber")
-    """The number of the carrier shipment acknowledgement document."""
+    """The number of the carrier shipment acknowledgement document.
+
+    Limits in the model: at least 1 character; at most 1024 characters.
+    """
 
     freight_bill_number: list[str] = _Field(validation_alias="freightBillNumber", serialization_alias="freightBillNumber")
-    """Number associated with the freight bill."""
+    """Number associated with the freight bill.
+
+    Limits in the model: exactly 1 item; each item at least 1 character, at most 64 characters, matching the pattern ``^[a-zA-Z0-9-._ ]*$``.
+    """
 
 
 class MskuPrepDetailInput(_RequestModel):
     """An MSKU and its related prep details."""
 
     msku: str
-    """The merchant SKU, a merchant-supplied identifier for a specific SKU."""
+    """The merchant SKU, a merchant-supplied identifier for a specific SKU.
+
+    Limits in the model: at least 1 character; at most 255 characters.
+    """
 
     prep_category: PrepCategory = _Field(validation_alias="prepCategory", serialization_alias="prepCategory")
     """The preparation category for shipping an item to Amazon's fulfillment network."""
@@ -2411,16 +2782,23 @@ class PackageGroupingInput(_RequestModel):
     """Packing information for the inbound plan."""
 
     boxes: list[BoxInput]
-    """Box level information being provided."""
+    """Box level information being provided.
+
+    Limits in the model: at least 1 item; at most 5000 items.
+    """
 
     packing_group_id: str | None = _Field(default=None, validation_alias="packingGroupId", serialization_alias="packingGroupId")
     """The ID of the `packingGroup` that packages are grouped according to. The `PackingGroupId` can only be provided before placement confirmation, and it
     must belong to the confirmed `PackingOption`. One of `ShipmentId` or `PackingGroupId` must be provided with every request.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
     """
 
     shipment_id: str | None = _Field(default=None, validation_alias="shipmentId", serialization_alias="shipmentId")
     """The ID of the shipment that packages are grouped according to. The `ShipmentId` can only be provided after placement confirmation, and the shipment
     must belong to the confirmed placement option. One of `ShipmentId` or `PackingGroupId` must be provided with every request.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
     """
 
 
@@ -2441,7 +2819,10 @@ class SelfShipAppointmentDetails(_ResponseModel):
     """An appointment slot time with start and end."""
 
     appointment_status: str | None = _Field(default=None, validation_alias="appointmentStatus", serialization_alias="appointmentStatus")
-    """Status of the appointment."""
+    """Status of the appointment.
+
+    Limits in the model: at least 1 character; at most 1024 characters.
+    """
 
 
 class ScheduleSelfShipAppointmentResponse(_ResponseModel):
@@ -2472,6 +2853,8 @@ class SelectedDeliveryWindow(_ResponseModel):
     delivery_window_option_id: str | None = _Field(default=None, validation_alias="deliveryWindowOptionId", serialization_alias="deliveryWindowOptionId")
     """Identifier of a delivery window option. A delivery window option represent one option for when a shipment is expected to be delivered.
 
+    Limits in the model: at least 36 characters; at most 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+
     Required in the model; None when an answer leaves it out.
     """
 
@@ -2495,7 +2878,10 @@ class SetPackingInformationRequest(_RequestModel):
     """The `setPackingInformation` request."""
 
     package_groupings: list[PackageGroupingInput] = _Field(validation_alias="packageGroupings", serialization_alias="packageGroupings")
-    """List of packing information for the inbound plan."""
+    """List of packing information for the inbound plan.
+
+    Limits in the model: at least 1 item.
+    """
 
 
 class SetPackingInformationResponse(_ResponseModel):
@@ -2506,6 +2892,8 @@ class SetPackingInformationResponse(_ResponseModel):
     operation_id: str | None = _Field(default=None, validation_alias="operationId", serialization_alias="operationId")
     """UUID for the given operation.
 
+    Limits in the model: at least 36 characters; at most 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+
     Required in the model; None when an answer leaves it out.
     """
 
@@ -2514,10 +2902,16 @@ class SetPrepDetailsRequest(_RequestModel):
     """The `setPrepDetails` request."""
 
     marketplace_id: str = _Field(validation_alias="marketplaceId", serialization_alias="marketplaceId")
-    """The marketplace ID. For a list of possible values, refer to [Marketplace IDs](https://developer-docs.amazon.com/sp-api/docs/marketplace-ids)."""
+    """The marketplace ID. For a list of possible values, refer to [Marketplace IDs](https://developer-docs.amazon.com/sp-api/docs/marketplace-ids).
+
+    Limits in the model: at least 1 character; at most 20 characters.
+    """
 
     msku_prep_details: list[MskuPrepDetailInput] = _Field(validation_alias="mskuPrepDetails", serialization_alias="mskuPrepDetails")
-    """A list of MSKUs and related prep details."""
+    """A list of MSKUs and related prep details.
+
+    Limits in the model: at least 1 item; at most 100 items.
+    """
 
 
 class SetPrepDetailsResponse(_ResponseModel):
@@ -2527,6 +2921,8 @@ class SetPrepDetailsResponse(_ResponseModel):
 
     operation_id: str | None = _Field(default=None, validation_alias="operationId", serialization_alias="operationId")
     """UUID for the given operation.
+
+    Limits in the model: at least 36 characters; at most 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -2543,11 +2939,16 @@ class ShipmentDestination(_ResponseModel):
     destination_type: str | None = _Field(default=None, validation_alias="destinationType", serialization_alias="destinationType")
     """The type of destination for this shipment. Possible values: `AMAZON_OPTIMIZED`, `AMAZON_WAREHOUSE`.
 
+    Limits in the model: at least 1 character; at most 1024 characters.
+
     Required in the model; None when an answer leaves it out.
     """
 
     warehouse_id: str | None = _Field(default=None, validation_alias="warehouseId", serialization_alias="warehouseId")
-    """The warehouse that the shipment should be sent to. This can be empty if the destination type is `AMAZON_OPTIMIZED`."""
+    """The warehouse that the shipment should be sent to. This can be empty if the destination type is `AMAZON_OPTIMIZED`.
+
+    Limits in the model: at least 1 character; at most 1024 characters.
+    """
 
 
 class ShipmentSource(_ResponseModel):
@@ -2561,6 +2962,8 @@ class ShipmentSource(_ResponseModel):
     source_type: str | None = _Field(default=None, validation_alias="sourceType", serialization_alias="sourceType")
     """The type of source for this shipment. Possible values: `SELLER_FACILITY`.
 
+    Limits in the model: at least 1 character; at most 1024 characters.
+
     Required in the model; None when an answer leaves it out.
     """
 
@@ -2571,10 +2974,15 @@ class SpdTrackingItem(_ResponseModel):
     box_id: str | None = _Field(default=None, validation_alias="boxId", serialization_alias="boxId")
     """The ID provided by Amazon that identifies a given box. This ID is comprised of the external shipment ID (which is generated after transportation has
     been confirmed) and the index of the box.
+
+    Limits in the model: at least 1 character; at most 1024 characters.
     """
 
     tracking_id: str | None = _Field(default=None, validation_alias="trackingId", serialization_alias="trackingId")
-    """The tracking ID associated with each box in a non-Amazon partnered Small Parcel Delivery (SPD) shipment."""
+    """The tracking ID associated with each box in a non-Amazon partnered Small Parcel Delivery (SPD) shipment.
+
+    Limits in the model: at least 1 character; at most 1024 characters.
+    """
 
     tracking_number_validation_status: str | None = _Field(
         default=None, validation_alias="trackingNumberValidationStatus", serialization_alias="trackingNumberValidationStatus"
@@ -2583,6 +2991,8 @@ class SpdTrackingItem(_ResponseModel):
     immediately, and the status might change after a few hours. If more than 24 hours have passed and the status is not yet 'VALIDATED' or
     `NOT_SUPPORTED`, verify the number and update it if necessary. **Possible values:** `VALIDATED`, `NOT_VALIDATED`, `NOT_SUPPORTED` (Amazon is unable
     to find tracking information for the provided tracking ID).
+
+    Limits in the model: at least 1 character; at most 1024 characters.
     """
 
 
@@ -2609,7 +3019,10 @@ class Shipment(_ResponseModel):
     required_in_requests__ = frozenset({"destination", "placement_option_id", "shipment_id", "source"})
 
     amazon_reference_id: str | None = _Field(default=None, validation_alias="amazonReferenceId", serialization_alias="amazonReferenceId")
-    """A unique identifier created by Amazon that identifies this Amazon-partnered, Less Than Truckload/Full Truckload (LTL/FTL) shipment."""
+    """A unique identifier created by Amazon that identifies this Amazon-partnered, Less Than Truckload/Full Truckload (LTL/FTL) shipment.
+
+    Limits in the model: at least 1 character; at most 1024 characters.
+    """
 
     contact_information: ContactInformation | None = _Field(default=None, validation_alias="contactInformation", serialization_alias="contactInformation")
     """The seller's contact information."""
@@ -2634,6 +3047,8 @@ class Shipment(_ResponseModel):
     placement_option_id: str | None = _Field(default=None, validation_alias="placementOptionId", serialization_alias="placementOptionId")
     """The identifier of a placement option. A placement option represents the shipment splits and destinations of SKUs.
 
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+
     Required in the model; None when an answer leaves it out.
     """
 
@@ -2645,7 +3060,10 @@ class Shipment(_ResponseModel):
     selected_transportation_option_id: str | None = _Field(
         default=None, validation_alias="selectedTransportationOptionId", serialization_alias="selectedTransportationOptionId"
     )
-    """Identifier of a transportation option. A transportation option represent one option for how to send a shipment."""
+    """Identifier of a transportation option. A transportation option represent one option for how to send a shipment.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+    """
 
     self_ship_appointment_details: list[SelfShipAppointmentDetails] | None = _Field(
         default=None, validation_alias="selfShipAppointmentDetails", serialization_alias="selfShipAppointmentDetails"
@@ -2653,10 +3071,15 @@ class Shipment(_ResponseModel):
     """List of self ship appointment details."""
 
     shipment_confirmation_id: str | None = _Field(default=None, validation_alias="shipmentConfirmationId", serialization_alias="shipmentConfirmationId")
-    """The confirmed shipment ID which shows up on labels (for example, `FBA1234ABCD`)."""
+    """The confirmed shipment ID which shows up on labels (for example, `FBA1234ABCD`).
+
+    Limits in the model: at least 1 character; at most 1024 characters.
+    """
 
     shipment_id: str | None = _Field(default=None, validation_alias="shipmentId", serialization_alias="shipmentId")
     """Identifier of a shipment. A shipment contains the boxes and units being inbounded.
+
+    Limits in the model: exactly 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -2673,6 +3096,8 @@ class Shipment(_ResponseModel):
 
     Possible values: `ABANDONED`, `CANCELLED`, `CHECKED_IN`, `CLOSED`, `DELETED`, `DELIVERED`, `IN_TRANSIT`, `MIXED`, `READY_TO_SHIP`, `RECEIVING`,
     `SHIPPED`, `UNCONFIRMED`, `WORKING`
+
+    Limits in the model: at least 1 character; at most 1024 characters.
     """
 
     tracking_details: TrackingDetails | None = _Field(default=None, validation_alias="trackingDetails", serialization_alias="trackingDetails")
@@ -2685,10 +3110,15 @@ class SpdTrackingItemInput(_RequestModel):
     box_id: str = _Field(validation_alias="boxId", serialization_alias="boxId")
     """The ID provided by Amazon that identifies a given box. This ID is comprised of the external shipment ID (which is generated after transportation has
     been confirmed) and the index of the box.
+
+    Limits in the model: at least 1 character; at most 1024 characters.
     """
 
     tracking_id: str = _Field(validation_alias="trackingId", serialization_alias="trackingId")
-    """The tracking Id associated with each box in a non-Amazon partnered Small Parcel Delivery (SPD) shipment. The seller must provide this information."""
+    """The tracking Id associated with each box in a non-Amazon partnered Small Parcel Delivery (SPD) shipment. The seller must provide this information.
+
+    Limits in the model: at least 1 character; at most 64 characters.
+    """
 
 
 class SpdTrackingDetailInput(_RequestModel):
@@ -2712,14 +3142,20 @@ class UpdateInboundPlanNameRequest(_RequestModel):
     """The `updateInboundPlanName` request."""
 
     name: str
-    """A human-readable name to update the inbound plan name to."""
+    """A human-readable name to update the inbound plan name to.
+
+    Limits in the model: at least 1 character; at most 40 characters.
+    """
 
 
 class UpdateItemComplianceDetailsRequest(_RequestModel):
     """The `updateItemComplianceDetails` request."""
 
     msku: str
-    """The merchant SKU, a merchant-supplied identifier for a specific SKU."""
+    """The merchant SKU, a merchant-supplied identifier for a specific SKU.
+
+    Limits in the model: at least 1 character; at most 255 characters.
+    """
 
     tax_details: TaxDetails = _Field(validation_alias="taxDetails", serialization_alias="taxDetails")
     """Information used to determine the tax compliance."""
@@ -2733,6 +3169,8 @@ class UpdateItemComplianceDetailsResponse(_ResponseModel):
     operation_id: str | None = _Field(default=None, validation_alias="operationId", serialization_alias="operationId")
     """UUID for the given operation.
 
+    Limits in the model: at least 36 characters; at most 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
+
     Required in the model; None when an answer leaves it out.
     """
 
@@ -2741,7 +3179,10 @@ class UpdateShipmentNameRequest(_RequestModel):
     """The `updateShipmentName` request."""
 
     name: str
-    """A human-readable name to update the shipment name to."""
+    """A human-readable name to update the shipment name to.
+
+    Limits in the model: at least 1 character; at most 100 characters.
+    """
 
 
 class UpdateShipmentSourceAddressRequest(_RequestModel):
@@ -2758,6 +3199,8 @@ class UpdateShipmentSourceAddressResponse(_ResponseModel):
 
     operation_id: str | None = _Field(default=None, validation_alias="operationId", serialization_alias="operationId")
     """UUID for the given operation.
+
+    Limits in the model: at least 36 characters; at most 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -2777,6 +3220,8 @@ class UpdateShipmentTrackingDetailsResponse(_ResponseModel):
 
     operation_id: str | None = _Field(default=None, validation_alias="operationId", serialization_alias="operationId")
     """UUID for the given operation.
+
+    Limits in the model: at least 36 characters; at most 38 characters; matching the pattern ``^[a-zA-Z0-9-]*$``.
 
     Required in the model; None when an answer leaves it out.
     """

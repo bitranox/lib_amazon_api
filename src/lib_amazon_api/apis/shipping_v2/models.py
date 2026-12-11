@@ -1362,6 +1362,8 @@ class Currency(_ResponseModel):
     unit: str | None = None
     """The ISO 4217 format 3-character currency code.
 
+    Limits in the model: exactly 3 characters.
+
     Required in the model; None when an answer leaves it out.
     """
 
@@ -1415,7 +1417,10 @@ class ShipperInstruction(_RequestModel):
     """The shipper instruction."""
 
     delivery_notes: str | None = _Field(default=None, validation_alias="deliveryNotes", serialization_alias="deliveryNotes")
-    """The delivery notes for the shipment"""
+    """The delivery notes for the shipment
+
+    Limits in the model: at most 256 characters.
+    """
 
 
 class Geocode(_ResponseModel):
@@ -1436,20 +1441,30 @@ class Address(_ResponseModel):
     name: str | None = None
     """The name of the person, business or institution at the address.
 
+    Limits in the model: at least 1 character; at most 50 characters.
+
     Required in the model; None when an answer leaves it out.
     """
 
     address_line1: str | None = _Field(default=None, validation_alias="addressLine1", serialization_alias="addressLine1")
     """The first line of the address.
 
+    Limits in the model: at least 1 character; at most 60 characters.
+
     Required in the model; None when an answer leaves it out.
     """
 
     address_line2: str | None = _Field(default=None, validation_alias="addressLine2", serialization_alias="addressLine2")
-    """Additional address information, if required."""
+    """Additional address information, if required.
+
+    Limits in the model: at least 1 character; at most 60 characters.
+    """
 
     address_line3: str | None = _Field(default=None, validation_alias="addressLine3", serialization_alias="addressLine3")
-    """Additional address information, if required."""
+    """Additional address information, if required.
+
+    Limits in the model: at least 1 character; at most 60 characters.
+    """
 
     company_name: str | None = _Field(default=None, validation_alias="companyName", serialization_alias="companyName")
     """The name of the business or institution associated with the address."""
@@ -1479,10 +1494,16 @@ class Address(_ResponseModel):
     """
 
     email: str | None = None
-    """The email address of the contact associated with the address."""
+    """The email address of the contact associated with the address.
+
+    Limits in the model: at most 64 characters.
+    """
 
     phone_number: str | None = _Field(default=None, validation_alias="phoneNumber", serialization_alias="phoneNumber")
-    """The phone number of the person, business or institution located at that address, including the country calling code."""
+    """The phone number of the person, business or institution located at that address, including the country calling code.
+
+    Limits in the model: at least 1 character; at most 20 characters.
+    """
 
     geocode: Geocode | None = None
     """Defines the latitude and longitude of the access point."""
@@ -1671,12 +1692,18 @@ class DangerousGoodsDetails(_RequestModel):
     united_nations_regulatory_id: str | None = _Field(
         default=None, validation_alias="unitedNationsRegulatoryId", serialization_alias="unitedNationsRegulatoryId"
     )
-    """The specific UNID of the item being shipped."""
+    """The specific UNID of the item being shipped.
+
+    Limits in the model: matching the pattern ``^(UN|ID|NA)[0-9]{4}$``.
+    """
 
     transportation_regulatory_class: str | None = _Field(
         default=None, validation_alias="transportationRegulatoryClass", serialization_alias="transportationRegulatoryClass"
     )
-    """The specific regulatory class  of the item being shipped."""
+    """The specific regulatory class  of the item being shipped.
+
+    Limits in the model: matching the pattern ``^[1-9](\\.[1-9])?$``.
+    """
 
     packing_group: DangerousGoodsDetailsPackingGroup | None = _Field(default=None, validation_alias="packingGroup", serialization_alias="packingGroup")
     """The specific packaging group of the item being shipped."""

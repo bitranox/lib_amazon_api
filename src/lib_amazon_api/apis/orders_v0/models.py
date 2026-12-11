@@ -467,17 +467,24 @@ class PrescriptionDetail(_RequestModel):
     """
 
     written_quantity: int = _Field(validation_alias="writtenQuantity", serialization_alias="writtenQuantity")
-    """The number of units in each fill as provided in the prescription."""
+    """The number of units in each fill as provided in the prescription.
+
+    Limits in the model: at least 1.
+    """
 
     total_refills_authorized: int = _Field(validation_alias="totalRefillsAuthorized", serialization_alias="totalRefillsAuthorized")
     """The total number of refills written in the original prescription used to verify the regulated product. If a prescription originally had no refills,
     this value must be 0.
+
+    Limits in the model: at least 0.
     """
 
     refills_remaining: int = _Field(validation_alias="refillsRemaining", serialization_alias="refillsRemaining")
     """The number of refills remaining for the prescription used to verify the regulated product. If a prescription originally had 10 total refills, this
     value must be `10` for the first order, `9` for the second order, and `0` for the eleventh order. If a prescription originally had no refills, this
     value must be 0.
+
+    Limits in the model: at least 0.
     """
 
     clinic_id: str = _Field(validation_alias="clinicId", serialization_alias="clinicId")

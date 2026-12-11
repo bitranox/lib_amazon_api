@@ -137,7 +137,10 @@ class GetShipmentDetailsPageParams(TypedDict):
     """Keyword arguments of get_shipment_details() (GetShipmentDetails)."""
 
     limit: NotRequired[int]
-    """The limit to the number of records returned. Default value is 50 records."""
+    """The limit to the number of records returned. Default value is 50 records.
+
+    Limits in the model: at least 1; at most 50.
+    """
 
     sort_order: NotRequired[GetShipmentDetailsSortOrder]
     """Sort in ascending or descending order by purchase order creation date."""
@@ -254,7 +257,10 @@ class GetShipmentLabelsPageParams(TypedDict):
     """Keyword arguments of get_shipment_labels() (GetShipmentLabels)."""
 
     limit: NotRequired[int]
-    """The limit to the number of records returned. Default value is 50 records."""
+    """The limit to the number of records returned. Default value is 50 records.
+
+    Limits in the model: at least 1; at most 50.
+    """
 
     sort_order: NotRequired[GetShipmentLabelsSortOrder]
     """Sort the list by shipment label creation date in ascending or descending order."""
@@ -358,7 +364,7 @@ class VendorShipmentsClient:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``limit``: The limit to the number of records returned. Default value is 50 records.
+                * ``limit``: The limit to the number of records returned. Default value is 50 records. Limits in the model: at least 1; at most 50.
                 * ``sort_order``: Sort in ascending or descending order by purchase order creation date.
                 * ``next_token``: Used for pagination when there are more shipments than the specified result size limit.
                 * ``created_after``: Get Shipment Details that became available after this timestamp will be included in the result. Must be in <a
@@ -517,7 +523,7 @@ class VendorShipmentsClient:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``limit``: The limit to the number of records returned. Default value is 50 records.
+                * ``limit``: The limit to the number of records returned. Default value is 50 records. Limits in the model: at least 1; at most 50.
                 * ``sort_order``: Sort the list by shipment label creation date in ascending or descending order.
                 * ``next_token``: A token that you use to retrieve the next page of results. The response includes `nextToken` when the number of
                   results exceeds the specified `pageSize` value. To get the next page of results, call the operation with this token and include the

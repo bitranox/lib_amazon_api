@@ -386,7 +386,10 @@ class GetInboundShipmentParams(TypedDict):
     """Keyword arguments of get_inbound_shipment() (getInboundShipment)."""
 
     shipment_id: str
-    """ID for the shipment. A shipment contains the cases being inbounded."""
+    """ID for the shipment. A shipment contains the cases being inbounded.
+
+    Limits in the model: at least 1 character.
+    """
 
     sku_quantities: NotRequired[GetInboundShipmentSkuQuantities]
     """If equal to `SHOW`, the response includes the shipment SKU quantity details.
@@ -399,7 +402,10 @@ class GetInboundShipmentLabelsParams(TypedDict):
     """Keyword arguments of get_inbound_shipment_labels() (getInboundShipmentLabels)."""
 
     shipment_id: str
-    """ID for the shipment."""
+    """ID for the shipment.
+
+    Limits in the model: at least 1 character.
+    """
 
     page_type: NotRequired[GetInboundShipmentLabelsPageType]
     """Page type for the generated labels. The default is `PLAIN_PAPER`."""
@@ -412,14 +418,20 @@ class GetLabelPageTypesParams(TypedDict):
     """Keyword arguments of get_label_page_types() (getLabelPageTypes)."""
 
     shipment_id: str
-    """ID for the shipment."""
+    """ID for the shipment.
+
+    Limits in the model: at least 1 character.
+    """
 
 
 class UpdateInboundShipmentTransportDetailsParams(TypedDict):
     """Keyword arguments of update_inbound_shipment_transport_details() (updateInboundShipmentTransportDetails)."""
 
     shipment_id: str
-    """The shipment ID."""
+    """The shipment ID.
+
+    Limits in the model: at least 1 character.
+    """
 
     body: TransportationDetails
     """Transportation details for the shipment."""
@@ -455,7 +467,10 @@ class ListInboundShipmentsPageParams(TypedDict):
     """
 
     max_results: NotRequired[int]
-    """Maximum number of results to return."""
+    """Maximum number of results to return.
+
+    Limits in the model: at least 1; at most 200.
+    """
 
 
 class ListInboundShipmentsParams(ListInboundShipmentsPageParams):
@@ -481,7 +496,10 @@ class ListInventoryPageParams(TypedDict):
     """Set to `SHOW` to return summaries with additional inventory details. Defaults to `HIDE,` which returns only inventory summary totals."""
 
     max_results: NotRequired[int]
-    """Maximum number of results to return."""
+    """Maximum number of results to return.
+
+    Limits in the model: at least 1; at most 200.
+    """
 
 
 class ListInventoryParams(ListInventoryPageParams):
@@ -511,7 +529,10 @@ class ListOutboundsPageParams(TypedDict):
     """Sort the response in `ASCENDING` or `DESCENDING` order."""
 
     max_results: NotRequired[int]
-    """Maximum number of results to return."""
+    """Maximum number of results to return.
+
+    Limits in the model: at least 1; at most 100.
+    """
 
 
 class ListOutboundsParams(ListOutboundsPageParams):
@@ -572,7 +593,10 @@ class ListReplenishmentOrdersPageParams(TypedDict):
     """Sort the response in ASCENDING or DESCENDING order. The default sort order is DESCENDING."""
 
     max_results: NotRequired[int]
-    """Maximum results to be returned in a single response."""
+    """Maximum results to be returned in a single response.
+
+    Limits in the model: at least 1; at most 100.
+    """
 
 
 class ListReplenishmentOrdersParams(ListReplenishmentOrdersPageParams):
@@ -815,7 +839,8 @@ class AwdClient:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``shipment_id`` (required): ID for the shipment. A shipment contains the cases being inbounded.
+                * ``shipment_id`` (required): ID for the shipment. A shipment contains the cases being inbounded. Limits in the model: at least 1
+                  character.
                 * ``sku_quantities``: If equal to `SHOW`, the response includes the shipment SKU quantity details. Defaults to `HIDE`, in which case the
                   response does not contain SKU quantities
 
@@ -854,7 +879,7 @@ class AwdClient:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``shipment_id`` (required): ID for the shipment.
+                * ``shipment_id`` (required): ID for the shipment. Limits in the model: at least 1 character.
                 * ``page_type``: Page type for the generated labels. The default is `PLAIN_PAPER`.
                 * ``format_type``: The format type of the output file that contains your labels. The default format type is `PDF`.
 
@@ -894,7 +919,7 @@ class AwdClient:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``shipment_id`` (required): ID for the shipment.
+                * ``shipment_id`` (required): ID for the shipment. Limits in the model: at least 1 character.
 
         Returns:
             The decoded 2xx answer.
@@ -929,7 +954,7 @@ class AwdClient:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``shipment_id`` (required): The shipment ID.
+                * ``shipment_id`` (required): The shipment ID. Limits in the model: at least 1 character.
                 * ``body`` (required): Transportation details for the shipment.
 
         Returns:
@@ -1013,7 +1038,7 @@ class AwdClient:
                   href='https://developer-docs.amazon.com/sp-api/docs/iso-8601'>ISO 8601</a> format.
                 * ``updated_before``: List the inbound shipments that were updated before a certain time (inclusive). The date must be in <a
                   href='https://developer-docs.amazon.com/sp-api/docs/iso-8601'>ISO 8601</a> format.
-                * ``max_results``: Maximum number of results to return.
+                * ``max_results``: Maximum number of results to return. Limits in the model: at least 1; at most 200.
                 * ``next_token``: A token that is used to retrieve the next page of results. The response includes `nextToken` when the number of
                   results exceeds the specified `maxResults` value. To get the next page of results, call the operation with this token and include the
                   same arguments as the call that produced the token. To get a complete list, call this operation until `nextToken` is null. Note that
@@ -1091,7 +1116,7 @@ class AwdClient:
                   results exceeds the specified `maxResults` value. To get the next page of results, call the operation with this token and include the
                   same arguments as the call that produced the token. To get a complete list, call this operation until `nextToken` is null. Note that
                   this operation can return empty pages.
-                * ``max_results``: Maximum number of results to return.
+                * ``max_results``: Maximum number of results to return. Limits in the model: at least 1; at most 200.
 
         Returns:
             The decoded 2xx answer.
@@ -1159,7 +1184,7 @@ class AwdClient:
                 * ``updated_before``: Get the outbound orders updated before a certain time (inclusive). The date must be in <a
                   href='https://developer-docs.amazon.com/sp-api/docs/iso-8601'>ISO 8601</a> format.
                 * ``sort_order``: Sort the response in `ASCENDING` or `DESCENDING` order.
-                * ``max_results``: Maximum number of results to return.
+                * ``max_results``: Maximum number of results to return. Limits in the model: at least 1; at most 100.
                 * ``next_token``: A token that is used to retrieve the next page of results. The response includes `nextToken` when the number of
                   results exceeds the specified `maxResults` value. To get the next page of results, call the operation with this token and include the
                   same arguments as the call that produced the token. To get a complete list, call this operation until `nextToken` is null. Note that
@@ -1370,7 +1395,7 @@ class AwdClient:
                 * ``updated_before``: Get the replenishment orders updated before certain time (Inclusive) Date should be in ISO 8601 format as defined
                   by date-time in - https://www.rfc-editor.org/rfc/rfc3339.
                 * ``sort_order``: Sort the response in ASCENDING or DESCENDING order. The default sort order is DESCENDING.
-                * ``max_results``: Maximum results to be returned in a single response.
+                * ``max_results``: Maximum results to be returned in a single response. Limits in the model: at least 1; at most 100.
                 * ``next_token``: A token that is used to retrieve the next page of results. The response includes `nextToken` when the number of
                   results exceeds the specified `maxResults` value. To get the next page of results, call the operation with this token and include the
                   same arguments as the call that produced the token. To get a complete list, call this operation until `nextToken` is null. Note that

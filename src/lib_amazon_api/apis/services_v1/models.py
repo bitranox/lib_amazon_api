@@ -321,14 +321,20 @@ class Seller(_ResponseModel):
     """Information about the seller of the service job."""
 
     seller_id: str | None = _Field(default=None, validation_alias="sellerId", serialization_alias="sellerId")
-    """The identifier of the seller of the service job."""
+    """The identifier of the seller of the service job.
+
+    Limits in the model: matching the pattern ``^[A-Z0-9]*$``.
+    """
 
 
 class ServiceJobProvider(_ResponseModel):
     """Information about the service job provider."""
 
     service_job_provider_id: str | None = _Field(default=None, validation_alias="serviceJobProviderId", serialization_alias="serviceJobProviderId")
-    """The identifier of the service job provider."""
+    """The identifier of the service job provider.
+
+    Limits in the model: matching the pattern ``^[A-Z0-9]*$``.
+    """
 
     provider_service_job_reference_id: str | None = _Field(
         default=None, validation_alias="providerServiceJobReferenceId", serialization_alias="providerServiceJobReferenceId"
@@ -350,6 +356,8 @@ class AppointmentTime(_ResponseModel):
     duration_in_minutes: int | None = _Field(default=None, validation_alias="durationInMinutes", serialization_alias="durationInMinutes")
     """The duration of the appointment window, in minutes.
 
+    Limits in the model: at least 1.
+
     Required in the model; None when an answer leaves it out.
     """
 
@@ -358,7 +366,10 @@ class Technician(_ResponseModel):
     """A technician who is assigned to perform the service job in part or in full."""
 
     technician_id: str | None = _Field(default=None, validation_alias="technicianId", serialization_alias="technicianId")
-    """The technician identifier."""
+    """The technician identifier.
+
+    Limits in the model: at least 1 character; at most 50 characters.
+    """
 
     name: str | None = None
     """The name of the technician."""
@@ -373,10 +384,16 @@ class Poa(_ResponseModel):
     """The time of the appointment window."""
 
     technicians: list[Technician] | None = None
-    """A list of technicians."""
+    """A list of technicians.
+
+    Limits in the model: at least 1 item.
+    """
 
     uploading_technician: str | None = _Field(default=None, validation_alias="uploadingTechnician", serialization_alias="uploadingTechnician")
-    """The identifier of the technician who uploaded the POA."""
+    """The identifier of the technician who uploaded the POA.
+
+    Limits in the model: matching the pattern ``^[A-Z0-9]*$``.
+    """
 
     upload_time: _dt.datetime | None = _Field(default=None, validation_alias="uploadTime", serialization_alias="uploadTime")
     """The date and time when the POA was uploaded in ISO 8601 format."""
@@ -402,7 +419,10 @@ class Appointment(_ResponseModel):
     """The time of the appointment window."""
 
     assigned_technicians: list[Technician] | None = _Field(default=None, validation_alias="assignedTechnicians", serialization_alias="assignedTechnicians")
-    """A list of technicians assigned to the service job."""
+    """A list of technicians assigned to the service job.
+
+    Limits in the model: at least 1 item.
+    """
 
     rescheduled_appointment_id: str | None = _Field(default=None, validation_alias="rescheduledAppointmentId", serialization_alias="rescheduledAppointmentId")
     """The identifier of a rescheduled appointment."""
@@ -415,7 +435,10 @@ class Buyer(_ResponseModel):
     """Information about the buyer."""
 
     buyer_id: str | None = _Field(default=None, validation_alias="buyerId", serialization_alias="buyerId")
-    """The identifier of the buyer."""
+    """The identifier of the buyer.
+
+    Limits in the model: matching the pattern ``^[A-Z0-9]*$``.
+    """
 
     name: str | None = None
     """The name of the buyer."""
@@ -620,10 +643,16 @@ class ServiceJob(_ResponseModel):
     """A list of associated product tracking IDs for the service job."""
 
     marketplace_id: str | None = _Field(default=None, validation_alias="marketplaceId", serialization_alias="marketplaceId")
-    """The marketplace identifier."""
+    """The marketplace identifier.
+
+    Limits in the model: matching the pattern ``^[A-Z0-9]*$``.
+    """
 
     store_id: str | None = _Field(default=None, validation_alias="storeId", serialization_alias="storeId")
-    """The Amazon-defined identifier for the region scope."""
+    """The Amazon-defined identifier for the region scope.
+
+    Limits in the model: at least 1 character; at most 100 characters.
+    """
 
     buyer: Buyer | None = None
     """Information about the buyer."""
@@ -889,7 +918,10 @@ class FixedSlotCapacity(_ResponseModel):
     """Resource Identifier."""
 
     slot_duration: float | None = _Field(default=None, validation_alias="slotDuration", serialization_alias="slotDuration")
-    """The duration of each slot which is returned. This value will be a multiple of 5 and fall in the following range: 5 <= `slotDuration` <= 360."""
+    """The duration of each slot which is returned. This value will be a multiple of 5 and fall in the following range: 5 <= `slotDuration` <= 360.
+
+    Limits in the model: a multiple of 5.
+    """
 
     capacities: list[FixedSlot] | None = None
     """Array of capacity slots in fixed slot format."""
@@ -914,7 +946,10 @@ class Recurrence(_ResponseModel):
     """Days of the week when recurrence is valid. If the schedule is valid every Monday, input will only contain `MONDAY` in the list."""
 
     days_of_month: list[int] | None = _Field(default=None, validation_alias="daysOfMonth", serialization_alias="daysOfMonth")
-    """Days of the month when recurrence is valid."""
+    """Days of the month when recurrence is valid.
+
+    Limits in the model: each item at least 1, at most 31.
+    """
 
 
 class AvailabilityRecord(_ResponseModel):
@@ -938,7 +973,10 @@ class AvailabilityRecord(_ResponseModel):
     """Recurrence object containing the recurrence pattern of schedule."""
 
     capacity: int | None = None
-    """Signifies the capacity of a resource which is available."""
+    """Signifies the capacity of a resource which is available.
+
+    Limits in the model: at least 1.
+    """
 
 
 class UpdateScheduleRecord(_ResponseModel):
@@ -1121,7 +1159,10 @@ class FixedSlotCapacityQuery(_RequestModel):
     """An array of capacity types which are being requested. Default value is `[SCHEDULED_CAPACITY]`."""
 
     slot_duration: float | None = _Field(default=None, validation_alias="slotDuration", serialization_alias="slotDuration")
-    """Size in which slots are being requested. This value should be a multiple of 5 and fall in the range: 5 <= `slotDuration` <= 360."""
+    """Size in which slots are being requested. This value should be a multiple of 5 and fall in the range: 5 <= `slotDuration` <= 360.
+
+    Limits in the model: a multiple of 5.
+    """
 
     start_date_time: _dt.datetime = _Field(validation_alias="startDateTime", serialization_alias="startDateTime")
     """Start date time from which the capacity slots are being requested in ISO 8601 format."""
@@ -1167,7 +1208,10 @@ class AppointmentSlot(_ResponseModel):
     """Time window end time in ISO 8601 format."""
 
     capacity: int | None = None
-    """Number of resources for which a slot can be reserved."""
+    """Number of resources for which a slot can be reserved.
+
+    Limits in the model: at least 0.
+    """
 
 
 class AppointmentSlotReport(_ResponseModel):
@@ -1207,11 +1251,16 @@ class ServiceUploadDocument(_RequestModel):
     """The content type of the to-be-uploaded file"""
 
     content_length: float = _Field(validation_alias="contentLength", serialization_alias="contentLength")
-    """The content length of the to-be-uploaded file"""
+    """The content length of the to-be-uploaded file
+
+    Limits in the model: at least 1; at most 5242880.
+    """
 
     content_md5: str | None = _Field(default=None, validation_alias="contentMD5", serialization_alias="contentMD5")
     """An MD5 hash of the content to be submitted to the upload destination. This value is used to determine if the data has been corrupted or tampered
     with during transit.
+
+    Limits in the model: matching the pattern ``^[A-Za-z0-9\\\\+/]{22}={2}$``.
     """
 
 

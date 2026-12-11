@@ -210,7 +210,10 @@ class ItemReviewSubtopic(_ResponseModel):
     """
 
     review_snippets: list[str] | None = _Field(default=None, validation_alias="reviewSnippets", serialization_alias="reviewSnippets")
-    """A list of up to three snippets from reviews that contain the subtopic. This value is `null` if there aren't enough review snippets for the subtopic."""
+    """A list of up to three snippets from reviews that contain the subtopic. This value is `null` if there aren't enough review snippets for the subtopic.
+
+    Limits in the model: at most 3 items.
+    """
 
 
 class ItemReviewTopic(_ResponseModel):
@@ -242,11 +245,16 @@ class ItemReviewTopic(_ResponseModel):
     """The review topic metrics for other child ASINs that have the same parent ASIN. This value is `null` if there isn't any child ASIN metric data."""
 
     review_snippets: list[str] | None = _Field(default=None, validation_alias="reviewSnippets", serialization_alias="reviewSnippets")
-    """A list of up to three snippets from reviews that contain the topic. This value is `null` if there aren't enough review snippets for the topic."""
+    """A list of up to three snippets from reviews that contain the topic. This value is `null` if there aren't enough review snippets for the topic.
+
+    Limits in the model: at most 3 items.
+    """
 
     subtopics: list[ItemReviewSubtopic] | None = None
     """A list of up to five top subtopics for the topic. The percentage of customer reviews that mention the subtopic determine the topic's placement in
     the list. This value is `null` if there are no subtopics.
+
+    Limits in the model: at most 5 items.
     """
 
 
@@ -259,6 +267,8 @@ class ItemReviewTopics(_ResponseModel):
     item determines placement in the list. This value is `null` if there are not enough positive reviews for the specified ASIN.
 
     **Max length:** 10
+
+    Limits in the model: at most 10 items.
     """
 
     negative_topics: list[ItemReviewTopic] | None = _Field(default=None, validation_alias="negativeTopics", serialization_alias="negativeTopics")
@@ -267,6 +277,8 @@ class ItemReviewTopics(_ResponseModel):
     item determines placement in the list. This value is `null` if there are not enough negative reviews for the specified ASIN.
 
     **Max length:** 10
+
+    Limits in the model: at most 10 items.
     """
 
 
@@ -394,7 +406,10 @@ class BrowseNodeSubtopic(_ResponseModel):
     """
 
     review_snippets: list[str] | None = _Field(default=None, validation_alias="reviewSnippets", serialization_alias="reviewSnippets")
-    """A list of up to three snippets from reviews that contain the topic. This value is `null` if there aren't enough review snippets for the subtopic."""
+    """A list of up to three snippets from reviews that contain the topic. This value is `null` if there aren't enough review snippets for the subtopic.
+
+    Limits in the model: at most 3 items.
+    """
 
 
 class BrowseNodeReviewTopic(_ResponseModel):
@@ -417,10 +432,16 @@ class BrowseNodeReviewTopic(_ResponseModel):
     """
 
     review_snippets: list[str] | None = _Field(default=None, validation_alias="reviewSnippets", serialization_alias="reviewSnippets")
-    """A list of up to three snippets from reviews that contain the topic. This value is `null` if there aren't enough review snippets for the topic."""
+    """A list of up to three snippets from reviews that contain the topic. This value is `null` if there aren't enough review snippets for the topic.
+
+    Limits in the model: at most 3 items.
+    """
 
     subtopics: list[BrowseNodeSubtopic] | None = None
-    """A list of the five subtopics that occur most frequently. This value is `null` if there are no subtopics."""
+    """A list of the five subtopics that occur most frequently. This value is `null` if there are no subtopics.
+
+    Limits in the model: at most 5 items.
+    """
 
 
 class BrowseNodeReviewTopics(_ResponseModel):
@@ -433,6 +454,8 @@ class BrowseNodeReviewTopics(_ResponseModel):
     not enough positive reviews for the requested browse node.
 
     **Max length:** 10
+
+    Limits in the model: at most 10 items.
     """
 
     negative_topics: list[BrowseNodeReviewTopic] | None = _Field(default=None, validation_alias="negativeTopics", serialization_alias="negativeTopics")
@@ -442,6 +465,8 @@ class BrowseNodeReviewTopics(_ResponseModel):
     not enough negative reviews for the requested browse node.
 
     **Max length:** 10
+
+    Limits in the model: at most 10 items.
     """
 
 
@@ -551,6 +576,8 @@ class ItemReviewTrend(_ResponseModel):
     trend_metrics: list[ItemReviewTrendPoint] | None = _Field(default=None, validation_alias="trendMetrics", serialization_alias="trendMetrics")
     """The item's review trend metrics for the past six months.
 
+    Limits in the model: at most 6 items.
+
     Required in the model; None when an answer leaves it out.
     """
 
@@ -563,6 +590,8 @@ class ItemReviewTrends(_ResponseModel):
     is `null` if there are not enough positive reviews for the specified ASIN.
 
     **Max length:** 10
+
+    Limits in the model: at most 10 items.
     """
 
     negative_topics: list[ItemReviewTrend] | None = _Field(default=None, validation_alias="negativeTopics", serialization_alias="negativeTopics")
@@ -570,6 +599,8 @@ class ItemReviewTrends(_ResponseModel):
     is `null` if there are not enough negative reviews for the specified ASIN.
 
     **Max length:** 10
+
+    Limits in the model: at most 10 items.
     """
 
 
@@ -663,6 +694,8 @@ class BrowseNodeReviewTrend(_ResponseModel):
     trend_metrics: list[BrowseNodeReviewTrendPoint] | None = _Field(default=None, validation_alias="trendMetrics", serialization_alias="trendMetrics")
     """The browse node's review trend metrics for the past six months.
 
+    Limits in the model: at most 6 items.
+
     Required in the model; None when an answer leaves it out.
     """
 
@@ -675,6 +708,8 @@ class BrowseNodeReviewTrends(_ResponseModel):
     determine the topic's placement in the list. This value is `null` if there aren't enough positive reviews for the requested browse node.
 
     **Max length:** 10
+
+    Limits in the model: at most 10 items.
     """
 
     negative_topics: list[BrowseNodeReviewTrend] | None = _Field(default=None, validation_alias="negativeTopics", serialization_alias="negativeTopics")
@@ -682,6 +717,8 @@ class BrowseNodeReviewTrends(_ResponseModel):
     determine the topic's placement in the list. This value is `null` if there aren't enough positive reviews for the requested browse node.
 
     **Max length:** 10
+
+    Limits in the model: at most 10 items.
     """
 
 
@@ -783,6 +820,8 @@ class BrowseNodeReturnTopicsResponse(_ResponseModel):
     topics: list[BrowseNodeReturnTopics] | None = None
     """The list of browse node return topics.
 
+    Limits in the model: at most 10 items.
+
     Required in the model; None when an answer leaves it out.
     """
 
@@ -860,6 +899,8 @@ class BrowseNodeReturnTrendsResponse(_ResponseModel):
 
     return_trends: list[BrowseNodeReturnTrend] | None = _Field(default=None, validation_alias="returnTrends", serialization_alias="returnTrends")
     """The browse node return trends.
+
+    Limits in the model: at most 10 items.
 
     Required in the model; None when an answer leaves it out.
     """

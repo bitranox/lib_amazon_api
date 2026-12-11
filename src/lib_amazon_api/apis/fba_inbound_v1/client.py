@@ -59,7 +59,10 @@ class GetItemEligibilityPreviewParams(TypedDict):
     """The program that you want to check eligibility against."""
 
     marketplace_ids: NotRequired[Sequence[str]]
-    """The identifier for the marketplace in which you want to determine eligibility. Required only when program=INBOUND."""
+    """The identifier for the marketplace in which you want to determine eligibility. Required only when program=INBOUND.
+
+    Limits in the model: at most 1 item.
+    """
 
 
 class FbaInboundClient:
@@ -102,7 +105,7 @@ class FbaInboundClient:
                 * ``asin`` (required): The ASIN of the item for which you want an eligibility preview.
                 * ``program`` (required): The program that you want to check eligibility against.
                 * ``marketplace_ids``: The identifier for the marketplace in which you want to determine eligibility. Required only when
-                  program=INBOUND.
+                  program=INBOUND. Limits in the model: at most 1 item.
 
         Returns:
             The decoded 2xx answer.

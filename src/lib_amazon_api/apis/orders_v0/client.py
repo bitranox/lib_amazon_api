@@ -210,6 +210,8 @@ class GetOrdersPageParams(TypedDict):
     """A list of `MarketplaceId` values. Used to select orders that were placed in the specified marketplaces.
 
     Refer to [Marketplace IDs](https://developer-docs.amazon.com/sp-api/docs/marketplace-ids) for a complete list of `marketplaceId` values.
+
+    Limits in the model: at most 50 items.
     """
 
     created_after: NotRequired[str]
@@ -321,7 +323,10 @@ class GetOrdersPageParams(TypedDict):
     """
 
     amazon_order_ids: NotRequired[Sequence[str]]
-    """A list of `AmazonOrderId` values. An `AmazonOrderId` is an Amazon-defined order identifier, in 3-7-7 format."""
+    """A list of `AmazonOrderId` values. An `AmazonOrderId` is an Amazon-defined order identifier, in 3-7-7 format.
+
+    Limits in the model: at most 50 items.
+    """
 
     actual_fulfillment_supply_source_id: NotRequired[str]
     """The `sourceId` of the location from where you want the order fulfilled."""
@@ -489,7 +494,7 @@ class OrdersV0Client:
 
                 * ``marketplace_ids`` (required): A list of `MarketplaceId` values. Used to select orders that were placed in the specified
                   marketplaces. Refer to [Marketplace IDs](https://developer-docs.amazon.com/sp-api/docs/marketplace-ids) for a complete list of
-                  `marketplaceId` values.
+                  `marketplaceId` values. Limits in the model: at most 50 items.
                 * ``created_after``: Use this date to select orders created after (or at) a specified time. Only orders placed after the specified time
                   are returned. The date must be in [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) format. **Note**: Either the
                   `CreatedAfter` parameter or the `LastUpdatedAfter` parameter is required. Both cannot be empty. `LastUpdatedAfter` and
@@ -543,6 +548,7 @@ class OrdersV0Client:
                   electronic invoice was submitted and accepted.)
                 * ``next_token``: A string token returned in the response of your previous request.
                 * ``amazon_order_ids``: A list of `AmazonOrderId` values. An `AmazonOrderId` is an Amazon-defined order identifier, in 3-7-7 format.
+                  Limits in the model: at most 50 items.
                 * ``actual_fulfillment_supply_source_id``: The `sourceId` of the location from where you want the order fulfilled.
                 * ``is_ispu``: When true, this order is marked to be picked up from a store rather than delivered.
                 * ``store_chain_store_id``: The store chain store identifier. Linked to a specific store in a store chain.

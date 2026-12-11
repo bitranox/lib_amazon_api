@@ -26,6 +26,7 @@ from typing import TYPE_CHECKING
 
 from .ir import ListOf, OperationDecl, ParamDecl, ParamLocation, SuccessResponse, TypeExpr
 from .jsonutil import JsonMap, UnhandledConstructError, as_map, check_keys, get_bool, get_list, get_map, get_str, opt_str
+from .limits import with_limits
 from .naming import pascal_case, safe_identifier, snake_case
 from .pagination import derive_pagination
 from .rates import OVERRIDES, decide_rate, parse_model_rate
@@ -181,6 +182,9 @@ def _param(node: JsonMap, ctx: _Context, *, owner: str, where: str) -> ParamDecl
         raise UnhandledConstructError(where, "a greedy parameter that is not a path parameter")
     wire_name = get_str(node, "name", where)
     description = opt_str(node, "description", where) or ""
+    if location is not ParamLocation.BODY:
+        # A body parameter's limits belong to its schema's fields, which name them there.
+        description = with_limits(description, node)
     return ParamDecl(
         py_name=safe_identifier(snake_case(wire_name)),
         wire_name=wire_name,

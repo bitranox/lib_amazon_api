@@ -311,46 +311,73 @@ class GetServiceJobByServiceJobIdParams(TypedDict):
     """Keyword arguments of get_service_job_by_service_job_id() (getServiceJobByServiceJobId)."""
 
     service_job_id: str
-    """A service job identifier."""
+    """A service job identifier.
+
+    Limits in the model: at least 1 character; at most 100 characters.
+    """
 
 
 class CancelServiceJobByServiceJobIdParams(TypedDict):
     """Keyword arguments of cancel_service_job_by_service_job_id() (cancelServiceJobByServiceJobId)."""
 
     service_job_id: str
-    """An Amazon defined service job identifier."""
+    """An Amazon defined service job identifier.
+
+    Limits in the model: at least 1 character; at most 100 characters.
+    """
 
     cancellation_reason_code: str
-    """A cancel reason code that specifies the reason for cancelling a service job."""
+    """A cancel reason code that specifies the reason for cancelling a service job.
+
+    Limits in the model: at least 1 character; at most 100 characters; matching the pattern ``^[A-Z0-9_]*$``.
+    """
 
 
 class CompleteServiceJobByServiceJobIdParams(TypedDict):
     """Keyword arguments of complete_service_job_by_service_job_id() (completeServiceJobByServiceJobId)."""
 
     service_job_id: str
-    """An Amazon defined service job identifier."""
+    """An Amazon defined service job identifier.
+
+    Limits in the model: at least 1 character; at most 100 characters.
+    """
 
 
 class GetServiceJobsPageParams(TypedDict):
     """Keyword arguments of get_service_jobs() (getServiceJobs)."""
 
     marketplace_ids: Sequence[str]
-    """Used to select jobs that were placed in the specified marketplaces."""
+    """Used to select jobs that were placed in the specified marketplaces.
+
+    Limits in the model: at most 1 item.
+    """
 
     service_order_ids: NotRequired[Sequence[str]]
-    """List of service order ids for the query you want to perform.Max values supported 20."""
+    """List of service order ids for the query you want to perform.Max values supported 20.
+
+    Limits in the model: at least 1 item; at most 20 items; each item matching the pattern ``^[0-9\\-]+$``.
+    """
 
     product_order_ids: NotRequired[Sequence[str]]
-    """A list of up to 20 associated product order IDs. You can use these IDs to query service jobs."""
+    """A list of up to 20 associated product order IDs. You can use these IDs to query service jobs.
+
+    Limits in the model: at least 1 item; at most 20 items; each item matching the pattern ``^[0-9\\-]+$``.
+    """
 
     tracking_ids: NotRequired[Sequence[str]]
-    """A list of up to 20 associated product tracking IDs. You can use these IDs to query service jobs."""
+    """A list of up to 20 associated product tracking IDs. You can use these IDs to query service jobs.
+
+    Limits in the model: at least 1 item; at most 20 items; each item matching the pattern ``^[A-Za-z0-9\\-]+$``.
+    """
 
     service_job_status: NotRequired[Sequence[GetServiceJobsServiceJobStatus]]
     """A list of one or more job status by which to filter the list of jobs."""
 
     page_size: NotRequired[int]
-    """A non-negative integer that indicates the maximum number of jobs to return in the list, Value must be 1 - 20. Default 20."""
+    """A non-negative integer that indicates the maximum number of jobs to return in the list, Value must be 1 - 20. Default 20.
+
+    Limits in the model: at least 1; at most 20.
+    """
 
     sort_field: NotRequired[GetServiceJobsSortField]
     """Sort fields on which you want to sort the output."""
@@ -385,18 +412,30 @@ class GetServiceJobsPageParams(TypedDict):
     """
 
     asins: NotRequired[Sequence[str]]
-    """List of Amazon Standard Identification Numbers (ASIN) of the items. Max values supported is 20."""
+    """List of Amazon Standard Identification Numbers (ASIN) of the items. Max values supported is 20.
+
+    Limits in the model: at least 1 item; at most 20 items; each item exactly 10 characters.
+    """
 
     required_skills: NotRequired[Sequence[str]]
     """A defined set of related knowledge, skills, experience, tools, materials, and work processes common to service delivery for a set of products and/or
     service scenarios. Max values supported is 20.
+
+    Limits in the model: at least 1 item; at most 20 items; each item at least 1 character, at most 50 characters.
     """
 
     store_ids: NotRequired[Sequence[str]]
-    """List of Amazon-defined identifiers for the region scope. Max values supported is 50."""
+    """List of Amazon-defined identifiers for the region scope. Max values supported is 50.
+
+    Limits in the model: at least 1 item; at most 50 items; each item at least 1 character, at most 100 characters.
+    """
 
     provider_service_job_reference_ids: NotRequired[Sequence[str]]
-    """A list of up to 20 reference IDs for the service jobs assigned to the provider. You can use these IDs to query service jobs."""
+    """A list of up to 20 reference IDs for the service jobs assigned to the provider. You can use these IDs to query service jobs.
+
+    Limits in the model: at least 1 item; at most 20 items; each item at least 1 character, at most 255 characters, matching the pattern
+    ``^[A-Za-z0-9\\-_]+$``.
+    """
 
 
 class GetServiceJobsParams(GetServiceJobsPageParams):
@@ -410,7 +449,10 @@ class AddAppointmentForServiceJobByServiceJobIdParams(TypedDict):
     """Keyword arguments of add_appointment_for_service_job_by_service_job_id() (addAppointmentForServiceJobByServiceJobId)."""
 
     service_job_id: str
-    """An Amazon defined service job identifier."""
+    """An Amazon defined service job identifier.
+
+    Limits in the model: at least 1 character; at most 100 characters.
+    """
 
     body: AddAppointmentRequest
     """Add appointment operation input details."""
@@ -420,10 +462,16 @@ class RescheduleAppointmentForServiceJobByServiceJobIdParams(TypedDict):
     """Keyword arguments of reschedule_appointment_for_service_job_by_service_job_id() (rescheduleAppointmentForServiceJobByServiceJobId)."""
 
     service_job_id: str
-    """An Amazon defined service job identifier."""
+    """An Amazon defined service job identifier.
+
+    Limits in the model: at least 1 character; at most 100 characters.
+    """
 
     appointment_id: str
-    """An existing appointment identifier for the Service Job."""
+    """An existing appointment identifier for the Service Job.
+
+    Limits in the model: at least 1 character; at most 100 characters.
+    """
 
     body: RescheduleAppointmentRequest
     """Reschedule appointment operation input details."""
@@ -433,10 +481,16 @@ class AssignAppointmentResourcesParams(TypedDict):
     """Keyword arguments of assign_appointment_resources() (assignAppointmentResources)."""
 
     service_job_id: str
-    """An Amazon-defined service job identifier. Get this value by calling the `getServiceJobs` operation of the Services API."""
+    """An Amazon-defined service job identifier. Get this value by calling the `getServiceJobs` operation of the Services API.
+
+    Limits in the model: at least 1 character; at most 100 characters.
+    """
 
     appointment_id: str
-    """An Amazon-defined identifier of active service job appointment."""
+    """An Amazon-defined identifier of active service job appointment.
+
+    Limits in the model: at least 1 character; at most 100 characters.
+    """
 
     body: AssignAppointmentResourcesRequest
     """Input containing the resource details to be assigned to the appointment."""
@@ -446,10 +500,16 @@ class SetAppointmentFulfillmentDataParams(TypedDict):
     """Keyword arguments of set_appointment_fulfillment_data() (setAppointmentFulfillmentData)."""
 
     service_job_id: str
-    """An Amazon-defined service job identifier. Get this value by calling the `getServiceJobs` operation of the Services API."""
+    """An Amazon-defined service job identifier. Get this value by calling the `getServiceJobs` operation of the Services API.
+
+    Limits in the model: at least 1 character; at most 100 characters.
+    """
 
     appointment_id: str
-    """An Amazon-defined identifier of active service job appointment."""
+    """An Amazon-defined identifier of active service job appointment.
+
+    Limits in the model: at least 1 character; at most 100 characters.
+    """
 
     body: SetAppointmentFulfillmentDataRequest
     """Appointment fulfillment data collection details."""
@@ -459,13 +519,19 @@ class GetRangeSlotCapacityPageParams(TypedDict):
     """Keyword arguments of get_range_slot_capacity() (getRangeSlotCapacity)."""
 
     resource_id: str
-    """Resource Identifier."""
+    """Resource Identifier.
+
+    Limits in the model: at least 1 character; at most 100 characters.
+    """
 
     body: RangeSlotCapacityQuery
     """Request body."""
 
     marketplace_ids: Sequence[str]
-    """An identifier for the marketplace in which the resource operates."""
+    """An identifier for the marketplace in which the resource operates.
+
+    Limits in the model: at most 1 item.
+    """
 
 
 class GetRangeSlotCapacityParams(GetRangeSlotCapacityPageParams):
@@ -479,13 +545,19 @@ class GetFixedSlotCapacityPageParams(TypedDict):
     """Keyword arguments of get_fixed_slot_capacity() (getFixedSlotCapacity)."""
 
     resource_id: str
-    """Resource Identifier."""
+    """Resource Identifier.
+
+    Limits in the model: at least 1 character; at most 100 characters.
+    """
 
     body: FixedSlotCapacityQuery
     """Request body."""
 
     marketplace_ids: Sequence[str]
-    """An identifier for the marketplace in which the resource operates."""
+    """An identifier for the marketplace in which the resource operates.
+
+    Limits in the model: at most 1 item.
+    """
 
 
 class GetFixedSlotCapacityParams(GetFixedSlotCapacityPageParams):
@@ -499,13 +571,19 @@ class UpdateScheduleParams(TypedDict):
     """Keyword arguments of update_schedule() (updateSchedule)."""
 
     resource_id: str
-    """Resource (store) Identifier"""
+    """Resource (store) Identifier
+
+    Limits in the model: at least 1 character; at most 100 characters.
+    """
 
     body: UpdateScheduleRequest
     """Schedule details"""
 
     marketplace_ids: Sequence[str]
-    """An identifier for the marketplace in which the resource operates."""
+    """An identifier for the marketplace in which the resource operates.
+
+    Limits in the model: at most 1 item.
+    """
 
 
 class CreateReservationParams(TypedDict):
@@ -515,40 +593,61 @@ class CreateReservationParams(TypedDict):
     """Reservation details"""
 
     marketplace_ids: Sequence[str]
-    """An identifier for the marketplace in which the resource operates."""
+    """An identifier for the marketplace in which the resource operates.
+
+    Limits in the model: at most 1 item.
+    """
 
 
 class UpdateReservationParams(TypedDict):
     """Keyword arguments of update_reservation() (updateReservation)."""
 
     reservation_id: str
-    """Reservation Identifier"""
+    """Reservation Identifier
+
+    Limits in the model: at least 1 character; at most 100 characters.
+    """
 
     body: UpdateReservationRequest
     """Reservation details"""
 
     marketplace_ids: Sequence[str]
-    """An identifier for the marketplace in which the resource operates."""
+    """An identifier for the marketplace in which the resource operates.
+
+    Limits in the model: at most 1 item.
+    """
 
 
 class CancelReservationParams(TypedDict):
     """Keyword arguments of cancel_reservation() (cancelReservation)."""
 
     reservation_id: str
-    """Reservation Identifier"""
+    """Reservation Identifier
+
+    Limits in the model: at least 1 character; at most 100 characters.
+    """
 
     marketplace_ids: Sequence[str]
-    """An identifier for the marketplace in which the resource operates."""
+    """An identifier for the marketplace in which the resource operates.
+
+    Limits in the model: at most 1 item.
+    """
 
 
 class GetAppointmmentSlotsByJobIdParams(TypedDict):
     """Keyword arguments of get_appointmment_slots_by_job_id() (getAppointmmentSlotsByJobId)."""
 
     service_job_id: str
-    """A service job identifier to retrive appointment slots for associated service."""
+    """A service job identifier to retrive appointment slots for associated service.
+
+    Limits in the model: at least 1 character; at most 100 characters.
+    """
 
     marketplace_ids: Sequence[str]
-    """An identifier for the marketplace in which the resource operates."""
+    """An identifier for the marketplace in which the resource operates.
+
+    Limits in the model: at most 1 item.
+    """
 
     start_time: NotRequired[str]
     """A time from which the appointment slots will be retrieved. The specified time must be in ISO 8601 format. If `startTime` is provided, `endTime`
@@ -568,10 +667,16 @@ class GetAppointmentSlotsParams(TypedDict):
     """ASIN associated with the service."""
 
     store_id: str
-    """Store identifier defining the region scope to retrive appointment slots."""
+    """Store identifier defining the region scope to retrive appointment slots.
+
+    Limits in the model: at least 1 character; at most 100 characters.
+    """
 
     marketplace_ids: Sequence[str]
-    """An identifier for the marketplace for which appointment slots are queried"""
+    """An identifier for the marketplace for which appointment slots are queried
+
+    Limits in the model: at most 1 item.
+    """
 
     start_time: NotRequired[str]
     """A time from which the appointment slots will be retrieved. The specified time must be in ISO 8601 format. If `startTime` is provided, `endTime`
@@ -624,7 +729,7 @@ class ServicesClient:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``service_job_id`` (required): A service job identifier.
+                * ``service_job_id`` (required): A service job identifier. Limits in the model: at least 1 character; at most 100 characters.
 
         Returns:
             The decoded 2xx answer.
@@ -661,8 +766,10 @@ class ServicesClient:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``service_job_id`` (required): An Amazon defined service job identifier.
-                * ``cancellation_reason_code`` (required): A cancel reason code that specifies the reason for cancelling a service job.
+                * ``service_job_id`` (required): An Amazon defined service job identifier. Limits in the model: at least 1 character; at most 100
+                  characters.
+                * ``cancellation_reason_code`` (required): A cancel reason code that specifies the reason for cancelling a service job. Limits in the
+                  model: at least 1 character; at most 100 characters; matching the pattern ``^[A-Z0-9_]*$``.
 
         Returns:
             The decoded 2xx answer.
@@ -703,7 +810,8 @@ class ServicesClient:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``service_job_id`` (required): An Amazon defined service job identifier.
+                * ``service_job_id`` (required): An Amazon defined service job identifier. Limits in the model: at least 1 character; at most 100
+                  characters.
 
         Returns:
             The decoded 2xx answer.
@@ -743,14 +851,18 @@ class ServicesClient:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``marketplace_ids`` (required): Used to select jobs that were placed in the specified marketplaces.
-                * ``service_order_ids``: List of service order ids for the query you want to perform.Max values supported 20.
-                * ``product_order_ids``: A list of up to 20 associated product order IDs. You can use these IDs to query service jobs.
-                * ``tracking_ids``: A list of up to 20 associated product tracking IDs. You can use these IDs to query service jobs.
+                * ``marketplace_ids`` (required): Used to select jobs that were placed in the specified marketplaces. Limits in the model: at most 1
+                  item.
+                * ``service_order_ids``: List of service order ids for the query you want to perform.Max values supported 20. Limits in the model: at
+                  least 1 item; at most 20 items; each item matching the pattern ``^[0-9\\-]+$``.
+                * ``product_order_ids``: A list of up to 20 associated product order IDs. You can use these IDs to query service jobs. Limits in the
+                  model: at least 1 item; at most 20 items; each item matching the pattern ``^[0-9\\-]+$``.
+                * ``tracking_ids``: A list of up to 20 associated product tracking IDs. You can use these IDs to query service jobs. Limits in the
+                  model: at least 1 item; at most 20 items; each item matching the pattern ``^[A-Za-z0-9\\-]+$``.
                 * ``service_job_status``: A list of one or more job status by which to filter the list of jobs.
                 * ``page_token``: String returned in the response of your previous request.
                 * ``page_size``: A non-negative integer that indicates the maximum number of jobs to return in the list, Value must be 1 - 20. Default
-                  20.
+                  20. Limits in the model: at least 1; at most 20.
                 * ``sort_field``: Sort fields on which you want to sort the output.
                 * ``sort_order``: Sort order for the query you want to perform.
                 * ``created_after``: A date used for selecting jobs created at or after a specified time. Must be in ISO 8601 format. Required if
@@ -763,12 +875,16 @@ class ServicesClient:
                   end date should not be earlier than schedule start date.
                 * ``schedule_end_date``: A date used for filtering jobs schedules at or before a specified time. Must be in ISO 8601 format. Schedule
                   end date should not be earlier than schedule start date.
-                * ``asins``: List of Amazon Standard Identification Numbers (ASIN) of the items. Max values supported is 20.
+                * ``asins``: List of Amazon Standard Identification Numbers (ASIN) of the items. Max values supported is 20. Limits in the model: at
+                  least 1 item; at most 20 items; each item exactly 10 characters.
                 * ``required_skills``: A defined set of related knowledge, skills, experience, tools, materials, and work processes common to service
-                  delivery for a set of products and/or service scenarios. Max values supported is 20.
-                * ``store_ids``: List of Amazon-defined identifiers for the region scope. Max values supported is 50.
+                  delivery for a set of products and/or service scenarios. Max values supported is 20. Limits in the model: at least 1 item; at most 20
+                  items; each item at least 1 character, at most 50 characters.
+                * ``store_ids``: List of Amazon-defined identifiers for the region scope. Max values supported is 50. Limits in the model: at least 1
+                  item; at most 50 items; each item at least 1 character, at most 100 characters.
                 * ``provider_service_job_reference_ids``: A list of up to 20 reference IDs for the service jobs assigned to the provider. You can use
-                  these IDs to query service jobs.
+                  these IDs to query service jobs. Limits in the model: at least 1 item; at most 20 items; each item at least 1 character, at most 255
+                  characters, matching the pattern ``^[A-Za-z0-9\\-_]+$``.
 
         Returns:
             The decoded 2xx answer.
@@ -848,7 +964,8 @@ class ServicesClient:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``service_job_id`` (required): An Amazon defined service job identifier.
+                * ``service_job_id`` (required): An Amazon defined service job identifier. Limits in the model: at least 1 character; at most 100
+                  characters.
                 * ``body`` (required): Add appointment operation input details.
 
         Returns:
@@ -893,8 +1010,10 @@ class ServicesClient:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``service_job_id`` (required): An Amazon defined service job identifier.
-                * ``appointment_id`` (required): An existing appointment identifier for the Service Job.
+                * ``service_job_id`` (required): An Amazon defined service job identifier. Limits in the model: at least 1 character; at most 100
+                  characters.
+                * ``appointment_id`` (required): An existing appointment identifier for the Service Job. Limits in the model: at least 1 character; at
+                  most 100 characters.
                 * ``body`` (required): Reschedule appointment operation input details.
 
         Returns:
@@ -939,8 +1058,9 @@ class ServicesClient:
             **params: The operation's parameters, by keyword:
 
                 * ``service_job_id`` (required): An Amazon-defined service job identifier. Get this value by calling the `getServiceJobs` operation of
-                  the Services API.
-                * ``appointment_id`` (required): An Amazon-defined identifier of active service job appointment.
+                  the Services API. Limits in the model: at least 1 character; at most 100 characters.
+                * ``appointment_id`` (required): An Amazon-defined identifier of active service job appointment. Limits in the model: at least 1
+                  character; at most 100 characters.
                 * ``body`` (required): Input containing the resource details to be assigned to the appointment.
 
         Returns:
@@ -980,8 +1100,9 @@ class ServicesClient:
             **params: The operation's parameters, by keyword:
 
                 * ``service_job_id`` (required): An Amazon-defined service job identifier. Get this value by calling the `getServiceJobs` operation of
-                  the Services API.
-                * ``appointment_id`` (required): An Amazon-defined identifier of active service job appointment.
+                  the Services API. Limits in the model: at least 1 character; at most 100 characters.
+                * ``appointment_id`` (required): An Amazon-defined identifier of active service job appointment. Limits in the model: at least 1
+                  character; at most 100 characters.
                 * ``body`` (required): Appointment fulfillment data collection details.
 
         Returns:
@@ -1021,9 +1142,9 @@ class ServicesClient:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``resource_id`` (required): Resource Identifier.
+                * ``resource_id`` (required): Resource Identifier. Limits in the model: at least 1 character; at most 100 characters.
                 * ``body`` (required): Request body.
-                * ``marketplace_ids`` (required): An identifier for the marketplace in which the resource operates.
+                * ``marketplace_ids`` (required): An identifier for the marketplace in which the resource operates. Limits in the model: at most 1 item.
                 * ``next_page_token``: Next page token returned in the response of your previous request.
 
         Returns:
@@ -1091,9 +1212,9 @@ class ServicesClient:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``resource_id`` (required): Resource Identifier.
+                * ``resource_id`` (required): Resource Identifier. Limits in the model: at least 1 character; at most 100 characters.
                 * ``body`` (required): Request body.
-                * ``marketplace_ids`` (required): An identifier for the marketplace in which the resource operates.
+                * ``marketplace_ids`` (required): An identifier for the marketplace in which the resource operates. Limits in the model: at most 1 item.
                 * ``next_page_token``: Next page token returned in the response of your previous request.
 
         Returns:
@@ -1161,9 +1282,9 @@ class ServicesClient:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``resource_id`` (required): Resource (store) Identifier
+                * ``resource_id`` (required): Resource (store) Identifier Limits in the model: at least 1 character; at most 100 characters.
                 * ``body`` (required): Schedule details
-                * ``marketplace_ids`` (required): An identifier for the marketplace in which the resource operates.
+                * ``marketplace_ids`` (required): An identifier for the marketplace in which the resource operates. Limits in the model: at most 1 item.
 
         Returns:
             The decoded 2xx answer.
@@ -1203,7 +1324,7 @@ class ServicesClient:
             **params: The operation's parameters, by keyword:
 
                 * ``body`` (required): Reservation details
-                * ``marketplace_ids`` (required): An identifier for the marketplace in which the resource operates.
+                * ``marketplace_ids`` (required): An identifier for the marketplace in which the resource operates. Limits in the model: at most 1 item.
 
         Returns:
             The decoded 2xx answer.
@@ -1241,9 +1362,9 @@ class ServicesClient:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``reservation_id`` (required): Reservation Identifier
+                * ``reservation_id`` (required): Reservation Identifier Limits in the model: at least 1 character; at most 100 characters.
                 * ``body`` (required): Reservation details
-                * ``marketplace_ids`` (required): An identifier for the marketplace in which the resource operates.
+                * ``marketplace_ids`` (required): An identifier for the marketplace in which the resource operates. Limits in the model: at most 1 item.
 
         Returns:
             The decoded 2xx answer.
@@ -1282,8 +1403,8 @@ class ServicesClient:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``reservation_id`` (required): Reservation Identifier
-                * ``marketplace_ids`` (required): An identifier for the marketplace in which the resource operates.
+                * ``reservation_id`` (required): Reservation Identifier Limits in the model: at least 1 character; at most 100 characters.
+                * ``marketplace_ids`` (required): An identifier for the marketplace in which the resource operates. Limits in the model: at most 1 item.
 
         Returns:
             None: the 2xx answer has no body schema.
@@ -1319,8 +1440,9 @@ class ServicesClient:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``service_job_id`` (required): A service job identifier to retrive appointment slots for associated service.
-                * ``marketplace_ids`` (required): An identifier for the marketplace in which the resource operates.
+                * ``service_job_id`` (required): A service job identifier to retrive appointment slots for associated service. Limits in the model: at
+                  least 1 character; at most 100 characters.
+                * ``marketplace_ids`` (required): An identifier for the marketplace in which the resource operates. Limits in the model: at most 1 item.
                 * ``start_time``: A time from which the appointment slots will be retrieved. The specified time must be in ISO 8601 format. If
                   `startTime` is provided, `endTime` should also be provided. Default value is as per business configuration.
                 * ``end_time``: A time up to which the appointment slots will be retrieved. The specified time must be in ISO 8601 format. If `endTime`
@@ -1367,8 +1489,10 @@ class ServicesClient:
             **params: The operation's parameters, by keyword:
 
                 * ``asin`` (required): ASIN associated with the service.
-                * ``store_id`` (required): Store identifier defining the region scope to retrive appointment slots.
-                * ``marketplace_ids`` (required): An identifier for the marketplace for which appointment slots are queried
+                * ``store_id`` (required): Store identifier defining the region scope to retrive appointment slots. Limits in the model: at least 1
+                  character; at most 100 characters.
+                * ``marketplace_ids`` (required): An identifier for the marketplace for which appointment slots are queried Limits in the model: at most
+                  1 item.
                 * ``start_time``: A time from which the appointment slots will be retrieved. The specified time must be in ISO 8601 format. If
                   `startTime` is provided, `endTime` should also be provided. Default value is as per business configuration.
                 * ``end_time``: A time up to which the appointment slots will be retrieved. The specified time must be in ISO 8601 format. If `endTime`

@@ -237,7 +237,10 @@ class SearchContentDocumentsPageParams(TypedDict):
     """Keyword arguments of search_content_documents() (searchContentDocuments)."""
 
     marketplace_id: str
-    """The identifier for the Amazon store where the A+ Content is published."""
+    """The identifier for the Amazon store where the A+ Content is published.
+
+    Limits in the model: at least 1 character.
+    """
 
 
 class SearchContentDocumentsParams(SearchContentDocumentsPageParams):
@@ -248,6 +251,8 @@ class SearchContentDocumentsParams(SearchContentDocumentsPageParams):
     results of a call exceed the page size. To get the next page of results, call the operation and include `pageToken` as the only parameter.
     Specifying `pageToken` with any other parameter will cause the request to fail. When no `nextPageToken` value is returned there are no more pages to
     return. A `pageToken` value is not usable across different operations.
+
+    Limits in the model: at least 1 character.
     """
 
 
@@ -255,7 +260,10 @@ class CreateContentDocumentParams(TypedDict):
     """Keyword arguments of create_content_document() (createContentDocument)."""
 
     marketplace_id: str
-    """The identifier for the Amazon store where the A+ Content is published."""
+    """The identifier for the Amazon store where the A+ Content is published.
+
+    Limits in the model: at least 1 character.
+    """
 
     post_content_document_request: PostContentDocumentRequest
     """The content document request details."""
@@ -267,13 +275,21 @@ class GetContentDocumentParams(TypedDict):
     content_reference_key: str
     """The unique reference key for the A+ Content document. A content reference key cannot form a permalink and may change in the future. A content
     reference key is not guaranteed to match any A+ Content identifier.
+
+    Limits in the model: at least 1 character.
     """
 
     marketplace_id: str
-    """The identifier for the Amazon store where the A+ Content is published."""
+    """The identifier for the Amazon store where the A+ Content is published.
+
+    Limits in the model: at least 1 character.
+    """
 
     included_data_set: Sequence[GetContentDocumentIncludedDataSet]
-    """The set of A+ Content data types to include in the response."""
+    """The set of A+ Content data types to include in the response.
+
+    Limits in the model: at least 1 item; no item twice.
+    """
 
 
 class UpdateContentDocumentParams(TypedDict):
@@ -282,10 +298,15 @@ class UpdateContentDocumentParams(TypedDict):
     content_reference_key: str
     """The unique reference key for the A+ Content document. A content reference key cannot form a permalink and may change in the future. A content
     reference key is not guaranteed to match any A+ Content identifier.
+
+    Limits in the model: at least 1 character.
     """
 
     marketplace_id: str
-    """The identifier for the Amazon store where the A+ Content is published."""
+    """The identifier for the Amazon store where the A+ Content is published.
+
+    Limits in the model: at least 1 character.
+    """
 
     post_content_document_request: PostContentDocumentRequest
     """The content document request details."""
@@ -297,18 +318,28 @@ class ListContentDocumentAsinRelationsPageParams(TypedDict):
     content_reference_key: str
     """The unique reference key for the A+ Content document. A content reference key cannot form a permalink and may change in the future. A content
     reference key is not guaranteed to match any A+ Content identifier.
+
+    Limits in the model: at least 1 character.
     """
 
     marketplace_id: str
-    """The identifier for the Amazon store where the A+ Content is published."""
+    """The identifier for the Amazon store where the A+ Content is published.
+
+    Limits in the model: at least 1 character.
+    """
 
     included_data_set: NotRequired[Sequence[ListContentDocumentAsinRelationsIncludedDataSet]]
     """The set of A+ Content data types to include in the response. If you do not include this parameter, the operation returns the related ASINs without
     metadata.
+
+    Limits in the model: at least 0 items; no item twice.
     """
 
     asin_set: NotRequired[Sequence[str]]
-    """The set of ASINs."""
+    """The set of ASINs.
+
+    Limits in the model: no item twice; each item at least 10 characters.
+    """
 
 
 class ListContentDocumentAsinRelationsParams(ListContentDocumentAsinRelationsPageParams):
@@ -319,6 +350,8 @@ class ListContentDocumentAsinRelationsParams(ListContentDocumentAsinRelationsPag
     results of a call exceed the page size. To get the next page of results, call the operation and include `pageToken` as the only parameter.
     Specifying `pageToken` with any other parameter will cause the request to fail. When no `nextPageToken` value is returned there are no more pages to
     return. A `pageToken` value is not usable across different operations.
+
+    Limits in the model: at least 1 character.
     """
 
 
@@ -328,10 +361,15 @@ class PostContentDocumentAsinRelationsParams(TypedDict):
     content_reference_key: str
     """The unique reference key for the A+ Content document. A content reference key cannot form a permalink and may change in the future. A content
     reference key is not guaranteed to match any A+ Content identifier.
+
+    Limits in the model: at least 1 character.
     """
 
     marketplace_id: str
-    """The identifier for the Amazon store where the A+ Content is published."""
+    """The identifier for the Amazon store where the A+ Content is published.
+
+    Limits in the model: at least 1 character.
+    """
 
     post_content_document_asin_relations_request: PostContentDocumentAsinRelationsRequest
     """The content document ASIN relations request details."""
@@ -341,23 +379,35 @@ class ValidateContentDocumentAsinRelationsParams(TypedDict):
     """Keyword arguments of validate_content_document_asin_relations() (validateContentDocumentAsinRelations)."""
 
     marketplace_id: str
-    """The identifier for the Amazon store where the A+ Content is published."""
+    """The identifier for the Amazon store where the A+ Content is published.
+
+    Limits in the model: at least 1 character.
+    """
 
     post_content_document_request: PostContentDocumentRequest
     """The content document request details."""
 
     asin_set: NotRequired[Sequence[str]]
-    """The set of ASINs."""
+    """The set of ASINs.
+
+    Limits in the model: no item twice; each item at least 10 characters.
+    """
 
 
 class SearchContentPublishRecordsPageParams(TypedDict):
     """Keyword arguments of search_content_publish_records() (searchContentPublishRecords)."""
 
     marketplace_id: str
-    """The identifier for the Amazon store where the A+ Content is published."""
+    """The identifier for the Amazon store where the A+ Content is published.
+
+    Limits in the model: at least 1 character.
+    """
 
     asin: str
-    """The Amazon Standard Identification Number (ASIN)."""
+    """The Amazon Standard Identification Number (ASIN).
+
+    Limits in the model: at least 10 characters.
+    """
 
 
 class SearchContentPublishRecordsParams(SearchContentPublishRecordsPageParams):
@@ -368,6 +418,8 @@ class SearchContentPublishRecordsParams(SearchContentPublishRecordsPageParams):
     results of a call exceed the page size. To get the next page of results, call the operation and include `pageToken` as the only parameter.
     Specifying `pageToken` with any other parameter will cause the request to fail. When no `nextPageToken` value is returned there are no more pages to
     return. A `pageToken` value is not usable across different operations.
+
+    Limits in the model: at least 1 character.
     """
 
 
@@ -377,10 +429,15 @@ class PostContentDocumentApprovalSubmissionParams(TypedDict):
     content_reference_key: str
     """The unique reference key for the A+ Content document. A content reference key cannot form a permalink and may change in the future. A content
     reference key is not guaranteed to match any A+ Content identifier.
+
+    Limits in the model: at least 1 character.
     """
 
     marketplace_id: str
-    """The identifier for the Amazon store where the A+ Content is published."""
+    """The identifier for the Amazon store where the A+ Content is published.
+
+    Limits in the model: at least 1 character.
+    """
 
 
 class PostContentDocumentSuspendSubmissionParams(TypedDict):
@@ -389,10 +446,15 @@ class PostContentDocumentSuspendSubmissionParams(TypedDict):
     content_reference_key: str
     """The unique reference key for the A+ Content document. A content reference key cannot form a permalink and may change in the future. A content
     reference key is not guaranteed to match any A+ Content identifier.
+
+    Limits in the model: at least 1 character.
     """
 
     marketplace_id: str
-    """The identifier for the Amazon store where the A+ Content is published."""
+    """The identifier for the Amazon store where the A+ Content is published.
+
+    Limits in the model: at least 1 character.
+    """
 
 
 class CreateMediaParams(TypedDict):
@@ -461,11 +523,13 @@ class AplusContentClient:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``marketplace_id`` (required): The identifier for the Amazon store where the A+ Content is published.
+                * ``marketplace_id`` (required): The identifier for the Amazon store where the A+ Content is published. Limits in the model: at least 1
+                  character.
                 * ``page_token``: A page token from the `nextPageToken` response element returned by your previous call to this operation.
                   `nextPageToken` is returned when the results of a call exceed the page size. To get the next page of results, call the operation and
                   include `pageToken` as the only parameter. Specifying `pageToken` with any other parameter will cause the request to fail. When no
                   `nextPageToken` value is returned there are no more pages to return. A `pageToken` value is not usable across different operations.
+                  Limits in the model: at least 1 character.
 
         Returns:
             The decoded 2xx answer.
@@ -529,7 +593,8 @@ class AplusContentClient:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``marketplace_id`` (required): The identifier for the Amazon store where the A+ Content is published.
+                * ``marketplace_id`` (required): The identifier for the Amazon store where the A+ Content is published. Limits in the model: at least 1
+                  character.
                 * ``post_content_document_request`` (required): The content document request details.
 
         Returns:
@@ -567,9 +632,12 @@ class AplusContentClient:
             **params: The operation's parameters, by keyword:
 
                 * ``content_reference_key`` (required): The unique reference key for the A+ Content document. A content reference key cannot form a
-                  permalink and may change in the future. A content reference key is not guaranteed to match any A+ Content identifier.
-                * ``marketplace_id`` (required): The identifier for the Amazon store where the A+ Content is published.
-                * ``included_data_set`` (required): The set of A+ Content data types to include in the response.
+                  permalink and may change in the future. A content reference key is not guaranteed to match any A+ Content identifier. Limits in the
+                  model: at least 1 character.
+                * ``marketplace_id`` (required): The identifier for the Amazon store where the A+ Content is published. Limits in the model: at least 1
+                  character.
+                * ``included_data_set`` (required): The set of A+ Content data types to include in the response. Limits in the model: at least 1 item;
+                  no item twice.
 
         Returns:
             The decoded 2xx answer.
@@ -608,8 +676,10 @@ class AplusContentClient:
             **params: The operation's parameters, by keyword:
 
                 * ``content_reference_key`` (required): The unique reference key for the A+ Content document. A content reference key cannot form a
-                  permalink and may change in the future. A content reference key is not guaranteed to match any A+ Content identifier.
-                * ``marketplace_id`` (required): The identifier for the Amazon store where the A+ Content is published.
+                  permalink and may change in the future. A content reference key is not guaranteed to match any A+ Content identifier. Limits in the
+                  model: at least 1 character.
+                * ``marketplace_id`` (required): The identifier for the Amazon store where the A+ Content is published. Limits in the model: at least 1
+                  character.
                 * ``post_content_document_request`` (required): The content document request details.
 
         Returns:
@@ -650,15 +720,18 @@ class AplusContentClient:
             **params: The operation's parameters, by keyword:
 
                 * ``content_reference_key`` (required): The unique reference key for the A+ Content document. A content reference key cannot form a
-                  permalink and may change in the future. A content reference key is not guaranteed to match any A+ Content identifier.
-                * ``marketplace_id`` (required): The identifier for the Amazon store where the A+ Content is published.
+                  permalink and may change in the future. A content reference key is not guaranteed to match any A+ Content identifier. Limits in the
+                  model: at least 1 character.
+                * ``marketplace_id`` (required): The identifier for the Amazon store where the A+ Content is published. Limits in the model: at least 1
+                  character.
                 * ``included_data_set``: The set of A+ Content data types to include in the response. If you do not include this parameter, the
-                  operation returns the related ASINs without metadata.
-                * ``asin_set``: The set of ASINs.
+                  operation returns the related ASINs without metadata. Limits in the model: at least 0 items; no item twice.
+                * ``asin_set``: The set of ASINs. Limits in the model: no item twice; each item at least 10 characters.
                 * ``page_token``: A page token from the `nextPageToken` response element returned by your previous call to this operation.
                   `nextPageToken` is returned when the results of a call exceed the page size. To get the next page of results, call the operation and
                   include `pageToken` as the only parameter. Specifying `pageToken` with any other parameter will cause the request to fail. When no
                   `nextPageToken` value is returned there are no more pages to return. A `pageToken` value is not usable across different operations.
+                  Limits in the model: at least 1 character.
 
         Returns:
             The decoded 2xx answer.
@@ -740,8 +813,10 @@ class AplusContentClient:
             **params: The operation's parameters, by keyword:
 
                 * ``content_reference_key`` (required): The unique reference key for the A+ Content document. A content reference key cannot form a
-                  permalink and may change in the future. A content reference key is not guaranteed to match any A+ Content identifier.
-                * ``marketplace_id`` (required): The identifier for the Amazon store where the A+ Content is published.
+                  permalink and may change in the future. A content reference key is not guaranteed to match any A+ Content identifier. Limits in the
+                  model: at least 1 character.
+                * ``marketplace_id`` (required): The identifier for the Amazon store where the A+ Content is published. Limits in the model: at least 1
+                  character.
                 * ``post_content_document_asin_relations_request`` (required): The content document ASIN relations request details.
 
         Returns:
@@ -787,9 +862,10 @@ class AplusContentClient:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``marketplace_id`` (required): The identifier for the Amazon store where the A+ Content is published.
+                * ``marketplace_id`` (required): The identifier for the Amazon store where the A+ Content is published. Limits in the model: at least 1
+                  character.
                 * ``post_content_document_request`` (required): The content document request details.
-                * ``asin_set``: The set of ASINs.
+                * ``asin_set``: The set of ASINs. Limits in the model: no item twice; each item at least 10 characters.
 
         Returns:
             The decoded 2xx answer.
@@ -833,12 +909,14 @@ class AplusContentClient:
         Args:
             **params: The operation's parameters, by keyword:
 
-                * ``marketplace_id`` (required): The identifier for the Amazon store where the A+ Content is published.
-                * ``asin`` (required): The Amazon Standard Identification Number (ASIN).
+                * ``marketplace_id`` (required): The identifier for the Amazon store where the A+ Content is published. Limits in the model: at least 1
+                  character.
+                * ``asin`` (required): The Amazon Standard Identification Number (ASIN). Limits in the model: at least 10 characters.
                 * ``page_token``: A page token from the `nextPageToken` response element returned by your previous call to this operation.
                   `nextPageToken` is returned when the results of a call exceed the page size. To get the next page of results, call the operation and
                   include `pageToken` as the only parameter. Specifying `pageToken` with any other parameter will cause the request to fail. When no
                   `nextPageToken` value is returned there are no more pages to return. A `pageToken` value is not usable across different operations.
+                  Limits in the model: at least 1 character.
 
         Returns:
             The decoded 2xx answer.
@@ -908,8 +986,10 @@ class AplusContentClient:
             **params: The operation's parameters, by keyword:
 
                 * ``content_reference_key`` (required): The unique reference key for the A+ Content document. A content reference key cannot form a
-                  permalink and may change in the future. A content reference key is not guaranteed to match any A+ Content identifier.
-                * ``marketplace_id`` (required): The identifier for the Amazon store where the A+ Content is published.
+                  permalink and may change in the future. A content reference key is not guaranteed to match any A+ Content identifier. Limits in the
+                  model: at least 1 character.
+                * ``marketplace_id`` (required): The identifier for the Amazon store where the A+ Content is published. Limits in the model: at least 1
+                  character.
 
         Returns:
             The decoded 2xx answer.
@@ -953,8 +1033,10 @@ class AplusContentClient:
             **params: The operation's parameters, by keyword:
 
                 * ``content_reference_key`` (required): The unique reference key for the A+ Content document. A content reference key cannot form a
-                  permalink and may change in the future. A content reference key is not guaranteed to match any A+ Content identifier.
-                * ``marketplace_id`` (required): The identifier for the Amazon store where the A+ Content is published.
+                  permalink and may change in the future. A content reference key is not guaranteed to match any A+ Content identifier. Limits in the
+                  model: at least 1 character.
+                * ``marketplace_id`` (required): The identifier for the Amazon store where the A+ Content is published. Limits in the model: at least 1
+                  character.
 
         Returns:
             The decoded 2xx answer.

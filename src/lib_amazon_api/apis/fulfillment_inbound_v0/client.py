@@ -133,6 +133,8 @@ class GetPrepInstructionsParams(TypedDict):
 
     Note: Include seller SKUs that you have used to list items on Amazon's retail website. If you include a seller SKU that you have never used to list
     an item on Amazon's retail website, the seller SKU is returned in the InvalidSKUList property in the response.
+
+    Limits in the model: at most 50 items.
     """
 
     asin_list: NotRequired[Sequence[str]]
@@ -142,6 +144,8 @@ class GetPrepInstructionsParams(TypedDict):
     included in the product catalog for at least one of the marketplaces that the seller participates in is returned in the InvalidASINList property in
     the response. You can find out which marketplaces a seller participates in by calling the getMarketplaceParticipations operation in the Selling
     Partner API for Sellers.
+
+    Limits in the model: at most 50 items.
     """
 
 
@@ -206,6 +210,8 @@ class GetShipmentsPageParams(TypedDict):
     shipment_id_list: NotRequired[Sequence[str]]
     """A list of shipment IDs used to select the shipments that you want. If both ShipmentStatusList and ShipmentIdList are specified, only shipments that
     match both parameters are returned.
+
+    Limits in the model: at most 999 items.
     """
 
     last_updated_after: NotRequired[_dt.datetime]
@@ -305,12 +311,13 @@ class FulfillmentInboundV0Client:
                   instructions for shipment to Amazon's fulfillment network. The SellerSKU is qualified by the Seller ID, which is included with every
                   call to the Seller Partner API. Note: Include seller SKUs that you have used to list items on Amazon's retail website. If you include
                   a seller SKU that you have never used to list an item on Amazon's retail website, the seller SKU is returned in the InvalidSKUList
-                  property in the response.
+                  property in the response. Limits in the model: at most 50 items.
                 * ``asin_list``: A list of ASIN values. Used to identify items for which you want item preparation instructions to help with item
                   sourcing decisions. Note: ASINs must be included in the product catalog for at least one of the marketplaces that the seller
                   participates in. Any ASIN that is not included in the product catalog for at least one of the marketplaces that the seller
                   participates in is returned in the InvalidASINList property in the response. You can find out which marketplaces a seller participates
-                  in by calling the getMarketplaceParticipations operation in the Selling Partner API for Sellers.
+                  in by calling the getMarketplaceParticipations operation in the Selling Partner API for Sellers. Limits in the model: at most 50
+                  items.
 
         Returns:
             The decoded 2xx answer.
@@ -450,7 +457,7 @@ class FulfillmentInboundV0Client:
                 * ``shipment_status_list``: A list of ShipmentStatus values. Used to select shipments with a current status that matches the status
                   values that you specify.
                 * ``shipment_id_list``: A list of shipment IDs used to select the shipments that you want. If both ShipmentStatusList and ShipmentIdList
-                  are specified, only shipments that match both parameters are returned.
+                  are specified, only shipments that match both parameters are returned. Limits in the model: at most 999 items.
                 * ``last_updated_after``: A date used for selecting inbound shipments that were last updated after (or at) a specified time. The
                   selection includes updates made by Amazon and by the seller.
                 * ``last_updated_before``: A date used for selecting inbound shipments that were last updated before (or at) a specified time. The

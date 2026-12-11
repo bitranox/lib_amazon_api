@@ -214,7 +214,10 @@ class CreateFeedSpecification(_RequestModel):
     """The feed type."""
 
     marketplace_ids: list[str] = _Field(validation_alias="marketplaceIds", serialization_alias="marketplaceIds")
-    """A list of identifiers for marketplaces that you want the feed to be applied to."""
+    """A list of identifiers for marketplaces that you want the feed to be applied to.
+
+    Limits in the model: at least 1 item; at most 25 items.
+    """
 
     input_feed_document_id: str = _Field(validation_alias="inputFeedDocumentId", serialization_alias="inputFeedDocumentId")
     """The document identifier returned by the createFeedDocument operation. Upload the feed document contents before calling the createFeed operation."""

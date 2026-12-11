@@ -355,6 +355,8 @@ class ImportDetails(_ResponseModel):
     port_of_delivery: str | None = _Field(default=None, validation_alias="portOfDelivery", serialization_alias="portOfDelivery")
     """The port where goods on an import purchase order must be delivered by the vendor. This should only be specified when the
     internationalCommercialTerms is FOB.
+
+    Limits in the model: at most 64 characters.
     """
 
     import_containers: str | None = _Field(default=None, validation_alias="importContainers", serialization_alias="importContainers")
@@ -362,6 +364,8 @@ class ImportDetails(_ResponseModel):
     high-capacity container. Free-text field, limited to 64 characters. The format will be a comma-delimited list containing values of the type:
     $NUMBER_OF_CONTAINERS_OF_THIS_TYPE-$CONTAINER_TYPE. The list of values for the container type is: 40'(40-foot container), 40'HC (40-foot
     high-capacity container), 45', 45'HC, 30', 30'HC, 20', 20'HC.
+
+    Limits in the model: at most 64 characters.
     """
 
     shipping_instructions: str | None = _Field(default=None, validation_alias="shippingInstructions", serialization_alias="shippingInstructions")
@@ -408,6 +412,8 @@ class Address(_ResponseModel):
 
     country_code: str | None = _Field(default=None, validation_alias="countryCode", serialization_alias="countryCode")
     """The two digit country code. In ISO 3166-1 alpha-2 format.
+
+    Limits in the model: at most 2 characters.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -476,7 +482,10 @@ class Money(_ResponseModel):
     enums_in_requests__ = _MappingProxyType({"unit_of_measure": MoneyUnitOfMeasure})
 
     currency_code: str | None = _Field(default=None, validation_alias="currencyCode", serialization_alias="currencyCode")
-    """Three digit currency code in ISO 4217 format. String of length 3."""
+    """Three digit currency code in ISO 4217 format. String of length 3.
+
+    Limits in the model: at most 3 characters.
+    """
 
     amount: str | None = None
     """A decimal number with no loss of precision. Useful when precision loss is unacceptable, as with currencies. Follows RFC7159 for number

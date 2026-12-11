@@ -301,6 +301,8 @@ class Impact(_ResponseModel):
     classifications: list[_OpenEnum[ImpactClassification]] | None = None
     """One or more impact classifications (`COST`, `BENEFIT`, `ENFORCEMENT`).
 
+    Limits in the model: at least 1 item.
+
     Required in the model; None when an answer leaves it out.
     """
 
@@ -578,7 +580,10 @@ class DismissalReason(_RequestModel):
     """The reason a selling partner is dismissing an action item."""
 
     reason_types: list[DismissalReasonReasonTypes] = _Field(validation_alias="reasonTypes", serialization_alias="reasonTypes")
-    """One or more reasons for dismissing the action item."""
+    """One or more reasons for dismissing the action item.
+
+    Limits in the model: at least 1 item.
+    """
 
 
 class DismissActionItemRequest(_RequestModel):

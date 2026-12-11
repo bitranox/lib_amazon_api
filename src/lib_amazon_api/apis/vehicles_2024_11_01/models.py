@@ -158,7 +158,10 @@ class Vehicle(_ResponseModel):
     """Energy Source for the vehicle(example: Petrol)"""
 
     engine_output: list[EngineOutput] | None = _Field(default=None, validation_alias="engineOutput", serialization_alias="engineOutput")
-    """Engine output of vehicle."""
+    """Engine output of vehicle.
+
+    Limits in the model: at least 1 item.
+    """
 
     manufacturing_start_date: MonthAndYear | None = _Field(
         default=None, validation_alias="manufacturingStartDate", serialization_alias="manufacturingStartDate"
@@ -176,6 +179,8 @@ class Vehicle(_ResponseModel):
 
     identifiers: list[VehicleIdentifiers] | None = None
     """Identifiers that can be used to identify the vehicle uniquely
+
+    Limits in the model: at least 1 item.
 
     Required in the model; None when an answer leaves it out.
     """

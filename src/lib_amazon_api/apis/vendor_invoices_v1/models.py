@@ -294,7 +294,10 @@ class Address(_RequestModel):
     """The postal or zip code of that address. It contains a series of letters or digits or both, sometimes including spaces or punctuation."""
 
     country_code: str = _Field(validation_alias="countryCode", serialization_alias="countryCode")
-    """The two digit country code. In ISO 3166-1 alpha-2 format."""
+    """The two digit country code. In ISO 3166-1 alpha-2 format.
+
+    Limits in the model: at most 2 characters.
+    """
 
     phone: str | None = None
     """The phone number of the person, business or institution located at that address."""

@@ -66,7 +66,10 @@ class GetShipmentTrackingParams(TypedDict):
     """The Air Cargo Shipment Identification Number."""
 
     aftn: NotRequired[str]
-    """The Amazon Fulfillment Tracking Number."""
+    """The Amazon Fulfillment Tracking Number.
+
+    Limits in the model: matching the pattern ``^AFTN\\d+$``.
+    """
 
     container_number: NotRequired[str]
     """The container number provided by the Logistics Service Provider."""
@@ -112,7 +115,7 @@ class TrackingClient:
 
                 * ``id_``: The unique tracking request identifier.
                 * ``acsin``: The Air Cargo Shipment Identification Number.
-                * ``aftn``: The Amazon Fulfillment Tracking Number.
+                * ``aftn``: The Amazon Fulfillment Tracking Number. Limits in the model: matching the pattern ``^AFTN\\d+$``.
                 * ``container_number``: The container number provided by the Logistics Service Provider.
                 * ``house_bill_of_lading_number``: The House Bill of Lading (HBL) number.
                 * ``pro_number``: The PRO number assigned by the freight carrier

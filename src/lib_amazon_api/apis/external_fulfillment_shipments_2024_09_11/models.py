@@ -716,16 +716,28 @@ class Address(_ResponseModel):
     required_in_requests__ = frozenset({"postal_code"})
 
     name: str | None = None
-    """The name of the person, business or institution at that address."""
+    """The name of the person, business or institution at that address.
+
+    Limits in the model: at least 1 character; at most 50 characters.
+    """
 
     address_line1: str | None = _Field(default=None, validation_alias="addressLine1", serialization_alias="addressLine1")
-    """The first line of the address."""
+    """The first line of the address.
+
+    Limits in the model: at least 1 character; at most 60 characters.
+    """
 
     address_line2: str | None = _Field(default=None, validation_alias="addressLine2", serialization_alias="addressLine2")
-    """Additional address information, if required."""
+    """Additional address information, if required.
+
+    Limits in the model: at least 1 character; at most 60 characters.
+    """
 
     address_line3: str | None = _Field(default=None, validation_alias="addressLine3", serialization_alias="addressLine3")
-    """Additional address information, if required."""
+    """Additional address information, if required.
+
+    Limits in the model: at least 1 character; at most 60 characters.
+    """
 
     district: str | None = None
     """The district or state where the person, business, or institution is located."""
@@ -737,28 +749,48 @@ class Address(_ResponseModel):
     """The state or region where the person, business, or institution is located."""
 
     city: str | None = None
-    """The city where the person, business, or institution is located."""
+    """The city where the person, business, or institution is located.
+
+    Limits in the model: at least 1 character; at most 50 characters.
+    """
 
     country_code: str | None = _Field(default=None, validation_alias="countryCode", serialization_alias="countryCode")
-    """The two digit country code. In ISO 3166-1 alpha-2 format."""
+    """The two digit country code. In ISO 3166-1 alpha-2 format.
+
+    Limits in the model: exactly 2 characters.
+    """
 
     postal_code: str | None = _Field(default=None, validation_alias="postalCode", serialization_alias="postalCode")
     """The postal code of the address. It contains a series of letters or digits or both, sometimes including spaces or punctuation.
+
+    Limits in the model: at least 1 character; at most 20 characters.
 
     Required in the model; None when an answer leaves it out.
     """
 
     email: str | None = None
-    """The email address of the contact associated with the address."""
+    """The email address of the contact associated with the address.
+
+    Limits in the model: at most 64 characters.
+    """
 
     copy_emails: list[str] | None = _Field(default=None, validation_alias="copyEmails", serialization_alias="copyEmails")
-    """The email cc addresses of the contact associated with the address."""
+    """The email cc addresses of the contact associated with the address.
+
+    Limits in the model: at most 2 items; each item at most 64 characters.
+    """
 
     phone_number: str | None = _Field(default=None, validation_alias="phoneNumber", serialization_alias="phoneNumber")
-    """The phone number of the person, business, or institution located at the address."""
+    """The phone number of the person, business, or institution located at the address.
+
+    Limits in the model: at least 1 character; at most 20 characters.
+    """
 
     address_type: str | None = _Field(default=None, validation_alias="addressType", serialization_alias="addressType")
-    """The type of address."""
+    """The type of address.
+
+    Limits in the model: at least 1 character; at most 20 characters.
+    """
 
     geocodes: Geocodes | None = None
     """The geographic coordinates of the address."""
@@ -908,7 +940,10 @@ class Charge(_ResponseModel):
     """
 
     tax_breakup: list[Tax] | None = _Field(default=None, validation_alias="taxBreakup", serialization_alias="taxBreakup")
-    """The tax charge details."""
+    """The tax charge details.
+
+    Limits in the model: at least 1 item.
+    """
 
     charge_type: _OpenEnum[ChargeChargeType] | None = _Field(default=None, validation_alias="chargeType", serialization_alias="chargeType")
     """The type of charge.
@@ -987,16 +1022,24 @@ class TrackingDetails(_ResponseModel):
     required_in_requests__ = frozenset({"carrier"})
 
     tracking_id: str | None = _Field(default=None, validation_alias="trackingId", serialization_alias="trackingId")
-    """The carrier-provided tracking number that customers can use to monitor the package's delivery progress."""
+    """The carrier-provided tracking number that customers can use to monitor the package's delivery progress.
+
+    Limits in the model: at least 1 character.
+    """
 
     carrier: str | None = None
     """The carrier responsible for transporting this package to the customer.
+
+    Limits in the model: at least 1 character.
 
     Required in the model; None when an answer leaves it out.
     """
 
     shipping_service: str | None = _Field(default=None, validation_alias="shippingService", serialization_alias="shippingService")
-    """The specific shipping method or service used for delivering this package."""
+    """The specific shipping method or service used for delivering this package.
+
+    Limits in the model: at least 1 character.
+    """
 
 
 class PackageLineItem(_ResponseModel):
@@ -1017,10 +1060,16 @@ class PackageLineItem(_ResponseModel):
     """
 
     serial_numbers: list[str] | None = _Field(default=None, validation_alias="serialNumbers", serialization_alias="serialNumbers")
-    """The list of serial numbers of items in the package, if required to be provided."""
+    """The list of serial numbers of items in the package, if required to be provided.
+
+    Limits in the model: at least 0 items.
+    """
 
     pieces: int | None = None
-    """The number of pieces of a multi-piece item that are in this package. This is applicable only for items that are shipped in multiple pieces."""
+    """The number of pieces of a multi-piece item that are in this package. This is applicable only for items that are shipped in multiple pieces.
+
+    Limits in the model: at least 1.
+    """
 
     country_of_origin: str | None = _Field(default=None, validation_alias="countryOfOrigin", serialization_alias="countryOfOrigin")
     """The country of origin provided by the seller, represented by a two-letter country code in ISO-3166 alpha-2 format. You must pass this field when
@@ -1058,7 +1107,10 @@ class Package(_ResponseModel):
     """
 
     hazmat_labels: list[str] | None = _Field(default=None, validation_alias="hazmatLabels", serialization_alias="hazmatLabels")
-    """The optional list of HAZMAT labels applied to the package."""
+    """The optional list of HAZMAT labels applied to the package.
+
+    Limits in the model: at least 0 items.
+    """
 
     package_line_items: list[PackageLineItem] | None = _Field(default=None, validation_alias="packageLineItems", serialization_alias="packageLineItems")
     """The list of line items in a package.
@@ -1088,6 +1140,8 @@ class RecommendedPackageLineItem(_ResponseModel):
     line_item_id: str | None = _Field(default=None, validation_alias="lineItemId", serialization_alias="lineItemId")
     """An ID for a line item in an order. The line item should be present in the recommended package. This identifier has the same value as the ID of the
     line item present in the order.
+
+    Limits in the model: at least 1 character.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -1165,6 +1219,8 @@ class Cancellation(_ResponseModel):
 
     cancelled_quantity: int | None = _Field(default=None, validation_alias="cancelledQuantity", serialization_alias="cancelledQuantity")
     """The number of items of this particular item which have been cancelled.
+
+    Limits in the model: at least 1.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -1269,17 +1325,25 @@ class ShipmentLineItem(_ResponseModel):
     number_of_units: int | None = _Field(default=None, validation_alias="numberOfUnits", serialization_alias="numberOfUnits")
     """The number of items of the SKU in this line item.
 
+    Limits in the model: at least 1.
+
     Required in the model; None when an answer leaves it out.
     """
 
     serial_numbers: list[str] | None = _Field(default=None, validation_alias="serialNumbers", serialization_alias="serialNumbers")
-    """The serial numbers for each item in this line item."""
+    """The serial numbers for each item in this line item.
+
+    Limits in the model: at least 0 items.
+    """
 
     piece_type: _OpenEnum[PieceType] | None = _Field(default=None, validation_alias="pieceType", serialization_alias="pieceType")
     """Whether the line item has multiple pieces."""
 
     hazmat_labels: list[str] | None = _Field(default=None, validation_alias="hazmatLabels", serialization_alias="hazmatLabels")
-    """A list of HAZMAT label identifiers that must be applied to the packages for this line item."""
+    """A list of HAZMAT label identifiers that must be applied to the packages for this line item.
+
+    Limits in the model: at least 0 items.
+    """
 
     gift_attributes: GiftAttributes | None = _Field(default=None, validation_alias="giftAttributes", serialization_alias="giftAttributes")
     """Information about any gift wrapping that is needed for this line item."""
@@ -1406,6 +1470,8 @@ class ShipmentInfo(_ResponseModel):
     number_of_units: int | None = _Field(default=None, validation_alias="numberOfUnits", serialization_alias="numberOfUnits")
     """Total number of units in the shipment.
 
+    Limits in the model: at least 1.
+
     Required in the model; None when an answer leaves it out.
     """
 
@@ -1426,6 +1492,8 @@ class ShipmentInfo(_ResponseModel):
     )
     """A list of order statuses for which the marketplace allows order rejection (seller cancellation). If the order has a status that does not belong to
     this list, then seller cancellation is not possible.
+
+    Limits in the model: at least 0 items.
     """
 
     order_placed_timestamp: float | None = _Field(default=None, validation_alias="orderPlacedTimestamp", serialization_alias="orderPlacedTimestamp")
@@ -1650,6 +1718,8 @@ class Shipment(_ResponseModel):
     line_items: list[ShipmentLineItem] | None = _Field(default=None, validation_alias="lineItems", serialization_alias="lineItems")
     """The line items in the shipment.
 
+    Limits in the model: at least 1 item.
+
     Required in the model; None when an answer leaves it out.
     """
 
@@ -1660,7 +1730,10 @@ class Shipment(_ResponseModel):
     """
 
     packages: list[Package] | None = None
-    """The list of packages in the shipment."""
+    """The list of packages in the shipment.
+
+    Limits in the model: at least 1 item.
+    """
 
     creation_date_time: _dt.datetime | None = _Field(default=None, validation_alias="creationDateTime", serialization_alias="creationDateTime")
     """The date and time when the shipment was created.
@@ -1692,7 +1765,10 @@ class ShipmentsResponse(_ResponseModel):
     """The response of the `getShipments` operation."""
 
     shipments: list[Shipment] | None = None
-    """A list of shipments."""
+    """A list of shipments.
+
+    Limits in the model: at least 0 items.
+    """
 
     pagination: Pagination | None = None
     """How to manage multiple pages of data."""
@@ -1710,6 +1786,8 @@ class PackageDeliveryStatus(_RequestModel):
     reason: str | None = None
     """The reason for the sub-status. Refer [table](https://developer-docs.amazon/sp-api/docs/process-shipment#step-6-update-the-package-status) for
     possible values.
+
+    Limits in the model: at most 128 characters.
     """
 
 
@@ -1773,7 +1851,10 @@ class ShippingOptionsResponse(_ResponseModel):
     """
 
     shipping_options: list[ShippingOptions] | None = _Field(default=None, validation_alias="shippingOptions", serialization_alias="shippingOptions")
-    """A list of shipping options."""
+    """A list of shipping options.
+
+    Limits in the model: at least 0 items.
+    """
 
     recommended_shipping_option: ShippingOptions | None = _Field(
         default=None, validation_alias="recommendedShippingOption", serialization_alias="recommendedShippingOption"
@@ -1797,7 +1878,10 @@ class ShipLabelsInput(_RequestModel):
     """Tracking details for multiple packages."""
 
     package_ids: list[str] = _Field(validation_alias="packageIds", serialization_alias="packageIds")
-    """The subset of package IDs used to generate a label."""
+    """The subset of package IDs used to generate a label.
+
+    Limits in the model: at most 50 items.
+    """
 
     courier_supported_attributes: CourierSupportedAttributes | None = _Field(
         default=None, validation_alias="courierSupportedAttributes", serialization_alias="courierSupportedAttributes"
@@ -1932,21 +2016,30 @@ class ShipmentAcknowledgementRequest(_RequestModel):
     """A unique identifier for every shipment rejection."""
 
     line_items: list[LineItemWithReason] = _Field(validation_alias="lineItems", serialization_alias="lineItems")
-    """Details about the line items from the shipment that are being rejected by the seller."""
+    """Details about the line items from the shipment that are being rejected by the seller.
+
+    Limits in the model: at least 0 items.
+    """
 
 
 class Packages(_RequestModel):
     """The request schema of the `createPackages` operation."""
 
     packages: list[Package]
-    """A list of packages."""
+    """A list of packages.
+
+    Limits in the model: at least 1 item.
+    """
 
 
 class CreateSandboxShipmentRequest(_RequestModel):
     """The request object for creating a sandbox shipment."""
 
     location_id: str = _Field(validation_alias="locationId", serialization_alias="locationId")
-    """The location identifier for the shipment."""
+    """The location identifier for the shipment.
+
+    Limits in the model: at least 1 character; at most 36 characters.
+    """
 
     marketplace_id: str = _Field(validation_alias="marketplaceId", serialization_alias="marketplaceId")
     """The identifier for the marketplace. Refer to [Marketplace IDs](https://developer-docs.amazon.com/sp-api/docs/marketplace-ids) for the full list of
@@ -1962,7 +2055,10 @@ class CreateSandboxShipmentRequest(_RequestModel):
     """The shipping type for the sandbox shipment."""
 
     order_type: list[CreateSandboxShipmentRequestOrderType] | None = _Field(default=None, validation_alias="orderType", serialization_alias="orderType")
-    """The order type attributes for the sandbox shipment."""
+    """The order type attributes for the sandbox shipment.
+
+    Limits in the model: at least 1 item.
+    """
 
     line_item_count: CreateSandboxShipmentRequestLineItemCount | None = _Field(
         default=None, validation_alias="lineItemCount", serialization_alias="lineItemCount"

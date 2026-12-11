@@ -164,6 +164,8 @@ class PackingSlip(_ResponseModel):
     purchase_order_number: str | None = _Field(default=None, validation_alias="purchaseOrderNumber", serialization_alias="purchaseOrderNumber")
     """Purchase order number of the shipment that corresponds to the packing slip.
 
+    Limits in the model: matching the pattern ``^[a-zA-Z0-9]+$``.
+
     Required in the model; None when an answer leaves it out.
     """
 
@@ -429,7 +431,10 @@ class ShippingLabelRequest(_RequestModel):
     """
 
     purchase_order_number: str = _Field(validation_alias="purchaseOrderNumber", serialization_alias="purchaseOrderNumber")
-    """Purchase order number of the order for which to create a shipping label."""
+    """Purchase order number of the order for which to create a shipping label.
+
+    Limits in the model: matching the pattern ``^[a-zA-Z0-9]+$``.
+    """
 
     selling_party: PartyIdentification = _Field(validation_alias="sellingParty", serialization_alias="sellingParty")
     """ID of the selling party or vendor."""
@@ -615,6 +620,8 @@ class ShippingLabel(_ResponseModel):
     purchase_order_number: str | None = _Field(default=None, validation_alias="purchaseOrderNumber", serialization_alias="purchaseOrderNumber")
     """This field will contain the Purchase Order Number for this order.
 
+    Limits in the model: matching the pattern ``^[a-zA-Z0-9]+$``.
+
     Required in the model; None when an answer leaves it out.
     """
 
@@ -687,7 +694,10 @@ class ShipmentConfirmation(_RequestModel):
     """Represents the confirmation details of a shipment, including the purchase order number and other shipment details."""
 
     purchase_order_number: str = _Field(validation_alias="purchaseOrderNumber", serialization_alias="purchaseOrderNumber")
-    """Purchase order number corresponding to the shipment."""
+    """Purchase order number corresponding to the shipment.
+
+    Limits in the model: matching the pattern ``^[a-zA-Z0-9]+$``.
+    """
 
     shipment_details: ShipmentDetails = _Field(validation_alias="shipmentDetails", serialization_alias="shipmentDetails")
     """Shipment information."""
@@ -722,7 +732,10 @@ class ShipmentStatusUpdate(_RequestModel):
     """Represents an update to the status of a shipment."""
 
     purchase_order_number: str = _Field(validation_alias="purchaseOrderNumber", serialization_alias="purchaseOrderNumber")
-    """Purchase order number of the shipment for which to update the shipment status."""
+    """Purchase order number of the shipment for which to update the shipment status.
+
+    Limits in the model: matching the pattern ``^[a-zA-Z0-9]+$``.
+    """
 
     selling_party: PartyIdentification = _Field(validation_alias="sellingParty", serialization_alias="sellingParty")
     """ID of the selling party or vendor."""
@@ -740,7 +753,10 @@ class SubmitShipmentStatusUpdatesRequest(_RequestModel):
     shipment_status_updates: list[ShipmentStatusUpdate] | None = _Field(
         default=None, validation_alias="shipmentStatusUpdates", serialization_alias="shipmentStatusUpdates"
     )
-    """Contains a list of one or more ShipmentStatusUpdate objects, each representing an update to the status of a specific shipment."""
+    """Contains a list of one or more ShipmentStatusUpdate objects, each representing an update to the status of a specific shipment.
+
+    Limits in the model: at least 1 item.
+    """
 
 
 class CustomerInvoice(_ResponseModel):
@@ -750,6 +766,8 @@ class CustomerInvoice(_ResponseModel):
 
     purchase_order_number: str | None = _Field(default=None, validation_alias="purchaseOrderNumber", serialization_alias="purchaseOrderNumber")
     """The purchase order number for this order.
+
+    Limits in the model: matching the pattern ``^[a-zA-Z0-9]+$``.
 
     Required in the model; None when an answer leaves it out.
     """

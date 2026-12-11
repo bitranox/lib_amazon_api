@@ -173,7 +173,10 @@ class PutListingsItemParams(TypedDict):
     """A selling partner-provided identifier for an Amazon listing."""
 
     marketplace_ids: Sequence[str]
-    """A comma-delimited list of Amazon store identifiers for the request."""
+    """A comma-delimited list of Amazon store identifiers for the request.
+
+    Limits in the model: at most 1 item.
+    """
 
     body: ListingsItemPutRequest
     """The request body schema for the `putListingsItem` operation."""
@@ -200,7 +203,10 @@ class DeleteListingsItemParams(TypedDict):
     """A selling partner-provided identifier for an Amazon listing."""
 
     marketplace_ids: Sequence[str]
-    """A comma-delimited list of Amazon store identifiers for the request."""
+    """A comma-delimited list of Amazon store identifiers for the request.
+
+    Limits in the model: at most 1 item.
+    """
 
     issue_locale: NotRequired[str]
     """A locale for localization of issues. When not provided, the default language code of the first Amazon store is used. Examples: `en_US`, `fr_CA`,
@@ -258,6 +264,8 @@ class SearchListingsItemsPageParams(TypedDict):
     **Note**:
     1. This is required when you specify `identifiersType`.
     2. You cannot use 'identifiers' if you specify `variationParentSku` or `packageHierarchySku`.
+
+    Limits in the model: at most 20 items.
     """
 
     identifiers_type: NotRequired[SearchListingsItemsIdentifiersType]
@@ -315,7 +323,10 @@ class SearchListingsItemsPageParams(TypedDict):
     """The order in which to sort the result items."""
 
     page_size: NotRequired[int]
-    """The number of results that you want to include on each page."""
+    """The number of results that you want to include on each page.
+
+    Limits in the model: at most 20.
+    """
 
 
 class SearchListingsItemsParams(SearchListingsItemsPageParams):
@@ -411,7 +422,8 @@ class ListingsItems20210801Client:
 
                 * ``seller_id`` (required): A selling partner identifier, such as a merchant account or vendor code.
                 * ``sku`` (required): A selling partner-provided identifier for an Amazon listing.
-                * ``marketplace_ids`` (required): A comma-delimited list of Amazon store identifiers for the request.
+                * ``marketplace_ids`` (required): A comma-delimited list of Amazon store identifiers for the request. Limits in the model: at most 1
+                  item.
                 * ``body`` (required): The request body schema for the `putListingsItem` operation.
                 * ``included_data``: A comma-delimited list of data sets to include in the response. Default: `issues`.
                 * ``mode``: Describes the mode of operation for the request.
@@ -462,7 +474,8 @@ class ListingsItems20210801Client:
 
                 * ``seller_id`` (required): A selling partner identifier, such as a merchant account or vendor code.
                 * ``sku`` (required): A selling partner-provided identifier for an Amazon listing.
-                * ``marketplace_ids`` (required): A comma-delimited list of Amazon store identifiers for the request.
+                * ``marketplace_ids`` (required): A comma-delimited list of Amazon store identifiers for the request. Limits in the model: at most 1
+                  item.
                 * ``issue_locale``: A locale for localization of issues. When not provided, the default language code of the first Amazon store is used.
                   Examples: `en_US`, `fr_CA`, `fr_FR`. Localized messages default to `en_US` when localization is not available for the specified
                   locale.
@@ -564,7 +577,7 @@ class ListingsItems20210801Client:
                 * ``included_data``: A comma-delimited list of data sets to include in the response. Default: `summaries`.
                 * ``identifiers``: A comma-delimited list of product identifiers that you can use to search for listings items. **Note**: 1. This is
                   required when you specify `identifiersType`. 2. You cannot use 'identifiers' if you specify `variationParentSku` or
-                  `packageHierarchySku`.
+                  `packageHierarchySku`. Limits in the model: at most 20 items.
                 * ``identifiers_type``: A type of product identifiers that you can use to search for listings items. **Note**: This is required when
                   `identifiers` is provided.
                 * ``variation_parent_sku``: Filters results to include listing items that are variation children of the specified SKU. **Note**: You
@@ -585,7 +598,7 @@ class ListingsItems20210801Client:
                 * ``without_status``: Filter results to include only listing items that don't contain the specified statuses.
                 * ``sort_by``: An attribute by which to sort the returned listing items.
                 * ``sort_order``: The order in which to sort the result items.
-                * ``page_size``: The number of results that you want to include on each page.
+                * ``page_size``: The number of results that you want to include on each page. Limits in the model: at most 20.
                 * ``page_token``: A token that you can use to fetch a specific page when there are multiple pages of results.
 
         Returns:

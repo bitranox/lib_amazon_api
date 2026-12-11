@@ -363,6 +363,8 @@ class Packages(_ResponseModel):
     packages: list[Package] | None = None
     """A list of packages.
 
+    Limits in the model: at least 1 item; at most 500 items.
+
     Required in the model; None when an answer leaves it out.
     """
 
@@ -447,7 +449,10 @@ class CreateScheduledPackagesRequest(_RequestModel):
     order_schedule_details_list: list[OrderScheduleDetails] = _Field(
         validation_alias="orderScheduleDetailsList", serialization_alias="orderScheduleDetailsList"
     )
-    """An array allowing users to specify orders to be scheduled."""
+    """An array allowing users to specify orders to be scheduled.
+
+    Limits in the model: at least 1 item.
+    """
 
     label_format: LabelFormat = _Field(validation_alias="labelFormat", serialization_alias="labelFormat")
     """The file format in which the shipping label will be created."""
@@ -460,7 +465,10 @@ class CreateScheduledPackagesResponse(_ResponseModel):
     """
 
     scheduled_packages: list[Package] | None = _Field(default=None, validation_alias="scheduledPackages", serialization_alias="scheduledPackages")
-    """A list of packages. Refer to the `Package` object."""
+    """A list of packages. Refer to the `Package` object.
+
+    Limits in the model: at most 100 items.
+    """
 
     rejected_orders: list[RejectedOrder] | None = _Field(default=None, validation_alias="rejectedOrders", serialization_alias="rejectedOrders")
     """A list of orders we couldn't scheduled on your behalf. Each element contains the reason and details on the error."""

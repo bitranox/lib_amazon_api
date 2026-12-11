@@ -221,7 +221,10 @@ class CreateReportScheduleSpecification(_RequestModel):
     """The report type. Refer to [Report Type Values](https://developer-docs.amazon.com/sp-api/docs/report-type-values) for more information."""
 
     marketplace_ids: list[str] = _Field(validation_alias="marketplaceIds", serialization_alias="marketplaceIds")
-    """A list of marketplace identifiers for the report schedule."""
+    """A list of marketplace identifiers for the report schedule.
+
+    Limits in the model: at least 1 item; at most 25 items.
+    """
 
     report_options: dict[str, str] | None = _Field(default=None, validation_alias="reportOptions", serialization_alias="reportOptions")
     """Additional information passed to reports. This varies by report type."""
@@ -263,6 +266,8 @@ class CreateReportSpecification(_RequestModel):
     marketplace_ids: list[str] = _Field(validation_alias="marketplaceIds", serialization_alias="marketplaceIds")
     """A list of marketplace identifiers. The report document's contents will contain data for all of the specified marketplaces, unless the report type
     indicates otherwise.
+
+    Limits in the model: at least 1 item; at most 25 items.
     """
 
 

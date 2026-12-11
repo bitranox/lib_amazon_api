@@ -21,6 +21,7 @@ import itertools
 
 from .ir import AliasDecl, EnumDecl, EnumMember, FieldDecl, ListOf, MapOf, ModelDecl, Named, NamedKind, Prim, TypeExpr
 from .jsonutil import JsonMap, UnhandledConstructError, as_map, check_keys, get_list, get_map, opt_map, opt_str
+from .limits import with_limits
 from .naming import class_name, enum_member_name, pascal_case, safe_identifier, snake_case
 
 __all__ = [
@@ -316,7 +317,11 @@ class SchemaConverter:
                 raise UnhandledConstructError(prop_where, f"{json_name!r} and {seen[py_name]!r} both become the attribute {py_name!r}")
             seen[py_name] = json_name
             field_type = self.type_of(schema, owner=owner, prop=json_name, where=prop_where)
-            fields.append(FieldDecl(py_name=py_name, json_name=json_name, type=field_type, required=json_name in required, doc=self.description_of(schema)))
+            fields.append(
+                FieldDecl(
+                    py_name=py_name, json_name=json_name, type=field_type, required=json_name in required, doc=with_limits(self.description_of(schema), schema)
+                )
+            )
         return tuple(fields)
 
     def _enum(self, name: str, schema: JsonMap, where: str) -> Named:

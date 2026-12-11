@@ -125,6 +125,8 @@ class SearchOrdersPageParams(TypedDict):
     """The response includes orders that were placed in marketplaces you include in this list.
 
     Refer to [Marketplace IDs](https://developer-docs.amazon.com/sp-api/docs/marketplace-ids) for a complete list of `marketplaceId` values.
+
+    Limits in the model: at most 50 items.
     """
 
     fulfilled_by: NotRequired[Sequence[SearchOrdersFulfilledBy]]
@@ -215,7 +217,8 @@ class Orders20260101Client:
                   neither `createdAfter` nor `createdBefore` may be provided.
                 * ``fulfillment_statuses``: A list of `FulfillmentStatus` values you can use to filter the results.
                 * ``marketplace_ids``: The response includes orders that were placed in marketplaces you include in this list. Refer to [Marketplace
-                  IDs](https://developer-docs.amazon.com/sp-api/docs/marketplace-ids) for a complete list of `marketplaceId` values.
+                  IDs](https://developer-docs.amazon.com/sp-api/docs/marketplace-ids) for a complete list of `marketplaceId` values. Limits in the
+                  model: at most 50 items.
                 * ``fulfilled_by``: The response includes orders that are fulfilled by the parties that you include in this list.
                 * ``max_results_per_page``: The maximum number of orders that can be returned per page. The value must be between 1 and 100.
                   **Default:** 100.

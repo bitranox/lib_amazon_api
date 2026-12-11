@@ -111,10 +111,16 @@ class GetScheduledPackageParams(TypedDict):
     """Keyword arguments of get_scheduled_package() (getScheduledPackage)."""
 
     amazon_order_id: str
-    """An Amazon-defined order identifier. Identifies the order that the seller wants to deliver using Amazon Easy Ship."""
+    """An Amazon-defined order identifier. Identifies the order that the seller wants to deliver using Amazon Easy Ship.
+
+    Limits in the model: at least 1 character; at most 255 characters.
+    """
 
     marketplace_id: str
-    """An identifier for the marketplace in which the seller is selling."""
+    """An identifier for the marketplace in which the seller is selling.
+
+    Limits in the model: at least 1 character; at most 255 characters.
+    """
 
 
 class CreateScheduledPackageParams(TypedDict):
@@ -217,8 +223,9 @@ class EasyShipClient:
             **params: The operation's parameters, by keyword:
 
                 * ``amazon_order_id`` (required): An Amazon-defined order identifier. Identifies the order that the seller wants to deliver using Amazon
-                  Easy Ship.
-                * ``marketplace_id`` (required): An identifier for the marketplace in which the seller is selling.
+                  Easy Ship. Limits in the model: at least 1 character; at most 255 characters.
+                * ``marketplace_id`` (required): An identifier for the marketplace in which the seller is selling. Limits in the model: at least 1
+                  character; at most 255 characters.
 
         Returns:
             The decoded 2xx answer.

@@ -161,16 +161,27 @@ class GetReportsPageParams(TypedDict):
     """A list of report types used to filter reports. Refer to [Report Type Values](https://developer-docs.amazon.com/sp-api/docs/report-type-values) for
     more information. When reportTypes is provided, the other filter parameters (processingStatuses, marketplaceIds, createdSince, createdUntil) and
     pageSize may also be provided. Either reportTypes or nextToken is required.
+
+    Limits in the model: at least 1 item; at most 10 items.
     """
 
     processing_statuses: NotRequired[Sequence[GetReportsProcessingStatuses]]
-    """A list of processing statuses used to filter reports."""
+    """A list of processing statuses used to filter reports.
+
+    Limits in the model: at least 1 item.
+    """
 
     marketplace_ids: NotRequired[Sequence[str]]
-    """A list of marketplace identifiers used to filter reports. The reports returned will match at least one of the marketplaces that you specify."""
+    """A list of marketplace identifiers used to filter reports. The reports returned will match at least one of the marketplaces that you specify.
+
+    Limits in the model: at least 1 item; at most 10 items.
+    """
 
     page_size: NotRequired[int]
-    """The maximum number of reports to return in a single call."""
+    """The maximum number of reports to return in a single call.
+
+    Limits in the model: at least 1; at most 100.
+    """
 
     created_since: NotRequired[_dt.datetime]
     """The earliest report creation date and time for reports to include in the response, in <a
@@ -221,6 +232,8 @@ class GetReportSchedulesParams(TypedDict):
     report_types: Sequence[str]
     """A list of report types used to filter report schedules. Refer to [Report Type
     Values](https://developer-docs.amazon.com/sp-api/docs/report-type-values) for more information.
+
+    Limits in the model: at least 1 item; at most 10 items.
     """
 
 
@@ -293,11 +306,11 @@ class ReportsClient:
                 * ``report_types``: A list of report types used to filter reports. Refer to [Report Type
                   Values](https://developer-docs.amazon.com/sp-api/docs/report-type-values) for more information. When reportTypes is provided, the
                   other filter parameters (processingStatuses, marketplaceIds, createdSince, createdUntil) and pageSize may also be provided. Either
-                  reportTypes or nextToken is required.
-                * ``processing_statuses``: A list of processing statuses used to filter reports.
+                  reportTypes or nextToken is required. Limits in the model: at least 1 item; at most 10 items.
+                * ``processing_statuses``: A list of processing statuses used to filter reports. Limits in the model: at least 1 item.
                 * ``marketplace_ids``: A list of marketplace identifiers used to filter reports. The reports returned will match at least one of the
-                  marketplaces that you specify.
-                * ``page_size``: The maximum number of reports to return in a single call.
+                  marketplaces that you specify. Limits in the model: at least 1 item; at most 10 items.
+                * ``page_size``: The maximum number of reports to return in a single call. Limits in the model: at least 1; at most 100.
                 * ``created_since``: The earliest report creation date and time for reports to include in the response, in <a
                   href='https://developer-docs.amazon.com/sp-api/docs/iso-8601'>ISO 8601</a> date time format. The default is 90 days ago. Reports are
                   retained for a maximum of 90 days.
@@ -480,7 +493,8 @@ class ReportsClient:
             **params: The operation's parameters, by keyword:
 
                 * ``report_types`` (required): A list of report types used to filter report schedules. Refer to [Report Type
-                  Values](https://developer-docs.amazon.com/sp-api/docs/report-type-values) for more information.
+                  Values](https://developer-docs.amazon.com/sp-api/docs/report-type-values) for more information. Limits in the model: at least 1 item;
+                  at most 10 items.
 
         Returns:
             The decoded 2xx answer.

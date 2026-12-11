@@ -379,6 +379,8 @@ class GetInvoicesPageParams(TypedDict):
     """A list of statuses that you can use to filter invoices. Use the `getInvoicesAttributes` operation to check invoice status options.
 
     Min count: 1
+
+    Limits in the model: at least 1 item.
     """
 
     external_invoice_id: NotRequired[str]
@@ -724,7 +726,7 @@ class InvoicesClient:
                 * ``invoice_type``: The marketplace-specific classification of the invoice type. Use the `getInvoicesAttributes` operation to check
                   `invoiceType` options.
                 * ``statuses``: A list of statuses that you can use to filter invoices. Use the `getInvoicesAttributes` operation to check invoice
-                  status options. Min count: 1
+                  status options. Min count: 1 Limits in the model: at least 1 item.
                 * ``external_invoice_id``: Return invoices that match this external ID. This is typically the Government Invoice ID.
                 * ``sort_by``: The attribute by which you want to sort the invoices in the response.
                 * ``warehouse_code``: The Warehouse code included in the invoice issued on behalf of the vendor. Check the warehouse code under your

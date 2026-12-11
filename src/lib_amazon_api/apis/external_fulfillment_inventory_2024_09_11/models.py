@@ -143,7 +143,10 @@ class HttpStatusLine(_ResponseModel):
     """The HTTP status associated with the response for an individual request within a batch."""
 
     status_code: int | None = _Field(default=None, validation_alias="statusCode", serialization_alias="statusCode")
-    """The HTTP response status code."""
+    """The HTTP response status code.
+
+    Limits in the model: at least 100; at most 599.
+    """
 
     reason_phrase: str | None = _Field(default=None, validation_alias="reasonPhrase", serialization_alias="reasonPhrase")
     """The HTTP response reason phrase."""
@@ -172,10 +175,16 @@ class InventoryResponseBody(_ResponseModel):
     """The SKU ID for which inventory is updated or retrieved"""
 
     sellable_quantity: int | None = _Field(default=None, validation_alias="sellableQuantity", serialization_alias="sellableQuantity")
-    """The number of items of the specified SKU that are available for purchase."""
+    """The number of items of the specified SKU that are available for purchase.
+
+    Limits in the model: at least 0.
+    """
 
     reserved_quantity: int | None = _Field(default=None, validation_alias="reservedQuantity", serialization_alias="reservedQuantity")
-    """The number of items of the specified SKU created in any marketplace that are reserved for shipment and yet to be fulfilled."""
+    """The number of items of the specified SKU created in any marketplace that are reserved for shipment and yet to be fulfilled.
+
+    Limits in the model: at least 0.
+    """
 
     marketplace_attributes: MarketplaceAttributes | None = _Field(
         default=None, validation_alias="marketplaceAttributes", serialization_alias="marketplaceAttributes"
@@ -183,7 +192,10 @@ class InventoryResponseBody(_ResponseModel):
     """The channel name and marketplace ID. This is required only when multiple channels have the same location ID."""
 
     actionable_errors: list[ActionableError] | None = _Field(default=None, validation_alias="actionableErrors", serialization_alias="actionableErrors")
-    """Inventory operation errors that require seller action before retrying the inventory request."""
+    """Inventory operation errors that require seller action before retrying the inventory request.
+
+    Limits in the model: at least 0 items.
+    """
 
 
 class InventoryResponse(_ResponseModel):

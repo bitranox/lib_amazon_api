@@ -608,6 +608,8 @@ class DestinationDetails(_ResponseModel):
     shipment_id: str | None = _Field(default=None, validation_alias="shipmentId", serialization_alias="shipmentId")
     """Unique ID of the confirmed shipment being shipped to the assigned destination. This will be available only after an inbound order is confirmed and
     can be used to track the shipment.
+
+    Limits in the model: at least 1 character.
     """
 
 
@@ -1053,6 +1055,8 @@ class InboundOrder(_ResponseModel):
     )
     """List of packages to be inbounded.
 
+    Limits in the model: at least 1 item.
+
     Required in the model; None when an answer leaves it out.
     """
 
@@ -1073,7 +1077,10 @@ class InboundOrderCreationData(_RequestModel):
     """Origin address from where the inbound order will be shipped."""
 
     packages_to_inbound: list[DistributionPackageQuantity] = _Field(validation_alias="packagesToInbound", serialization_alias="packagesToInbound")
-    """List of packages to be inbounded."""
+    """List of packages to be inbounded.
+
+    Limits in the model: at least 1 item.
+    """
 
     preferences: InboundPreferences | None = None
     """Preferences that can be passed in context of an inbound order"""
@@ -1095,7 +1102,10 @@ class InboundPackages(_RequestModel):
     """Represents the packages to inbound."""
 
     packages_to_inbound: list[DistributionPackageQuantity] = _Field(validation_alias="packagesToInbound", serialization_alias="packagesToInbound")
-    """List of packages to be inbounded."""
+    """List of packages to be inbounded.
+
+    Limits in the model: at least 1 item.
+    """
 
 
 class InventoryQuantity(_ResponseModel):
@@ -1168,6 +1178,8 @@ class InboundShipment(_ResponseModel):
     order_id: str | None = _Field(default=None, validation_alias="orderId", serialization_alias="orderId")
     """The AWD inbound order ID that this inbound shipment belongs to.
 
+    Limits in the model: at least 1 character.
+
     Required in the model; None when an answer leaves it out.
     """
 
@@ -1194,6 +1206,8 @@ class InboundShipment(_ResponseModel):
     shipment_id: str | None = _Field(default=None, validation_alias="shipmentId", serialization_alias="shipmentId")
     """Unique shipment ID.
 
+    Limits in the model: at least 1 character.
+
     Required in the model; None when an answer leaves it out.
     """
 
@@ -1214,7 +1228,10 @@ class InboundShipment(_ResponseModel):
     """
 
     tracking_id: str | None = _Field(default=None, validation_alias="trackingId", serialization_alias="trackingId")
-    """Carrier-unique tracking ID for this shipment."""
+    """Carrier-unique tracking ID for this shipment.
+
+    Limits in the model: at least 1 character.
+    """
 
     updated_at: _dt.datetime | None = _Field(default=None, validation_alias="updatedAt", serialization_alias="updatedAt")
     """Timestamp when the shipment was updated. The date is returned in <a href='https://developer-docs.amazon.com/sp-api/docs/iso-8601'>ISO 8601</a>
@@ -1242,11 +1259,15 @@ class InboundShipmentSummary(_ResponseModel):
     order_id: str | None = _Field(default=None, validation_alias="orderId", serialization_alias="orderId")
     """The AWD inbound order ID that this inbound shipment belongs to.
 
+    Limits in the model: at least 1 character.
+
     Required in the model; None when an answer leaves it out.
     """
 
     shipment_id: str | None = _Field(default=None, validation_alias="shipmentId", serialization_alias="shipmentId")
     """A unique shipment ID.
+
+    Limits in the model: at least 1 character.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -1547,11 +1568,15 @@ class OutboundShipmentSummary(_ResponseModel):
     order_id: str | None = _Field(default=None, validation_alias="orderId", serialization_alias="orderId")
     """Order ID of AWD inbound order this inbound shipment belongs to
 
+    Limits in the model: at least 1 character.
+
     Required in the model; None when an answer leaves it out.
     """
 
     shipment_id: str | None = _Field(default=None, validation_alias="shipmentId", serialization_alias="shipmentId")
     """Unique shipment ID
+
+    Limits in the model: at least 1 character.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -1716,7 +1741,10 @@ class TrackingDetails(_RequestModel):
     """Unique or identifying code for the carrier."""
 
     booking_id: str = _Field(validation_alias="bookingId", serialization_alias="bookingId")
-    """The identifier that is received from transportation to uniquely identify a booking."""
+    """The identifier that is received from transportation to uniquely identify a booking.
+
+    Limits in the model: at least 1 character.
+    """
 
 
 class TransportationDetails(_RequestModel):

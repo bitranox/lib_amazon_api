@@ -358,23 +358,35 @@ class Address(_ResponseModel):
     name: str | None = _Field(default=None, validation_alias="Name", serialization_alias="Name")
     """Name of the individual or business.
 
+    Limits in the model: at most 50 characters.
+
     Required in the model; None when an answer leaves it out.
     """
 
     address_line1: str | None = _Field(default=None, validation_alias="AddressLine1", serialization_alias="AddressLine1")
     """The street address information.
 
+    Limits in the model: at most 180 characters.
+
     Required in the model; None when an answer leaves it out.
     """
 
     address_line2: str | None = _Field(default=None, validation_alias="AddressLine2", serialization_alias="AddressLine2")
-    """Additional street address information, if required."""
+    """Additional street address information, if required.
+
+    Limits in the model: at most 60 characters.
+    """
 
     district_or_county: str | None = _Field(default=None, validation_alias="DistrictOrCounty", serialization_alias="DistrictOrCounty")
-    """The district or county."""
+    """The district or county.
+
+    Limits in the model: at most 25 characters.
+    """
 
     city: str | None = _Field(default=None, validation_alias="City", serialization_alias="City")
     """The city.
+
+    Limits in the model: at most 30 characters.
 
     Required in the model; None when an answer leaves it out.
     """
@@ -399,6 +411,8 @@ class Address(_ResponseModel):
 
     If postal codes are used in your marketplace, we recommended that you include one with your request. This helps Amazon select the most appropriate
     Amazon fulfillment center for the inbound shipment plan.
+
+    Limits in the model: at most 30 characters.
 
     Required in the model; None when an answer leaves it out.
     """

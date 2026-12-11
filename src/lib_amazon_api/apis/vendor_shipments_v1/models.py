@@ -657,7 +657,10 @@ class ImportDetails(_ResponseModel):
     """The route and stop details for this shipment."""
 
     import_containers: str | None = _Field(default=None, validation_alias="importContainers", serialization_alias="importContainers")
-    """Types and numbers of container(s) for import purchase orders. Can be a comma-separated list if shipment has multiple containers."""
+    """Types and numbers of container(s) for import purchase orders. Can be a comma-separated list if shipment has multiple containers.
+
+    Limits in the model: at most 64 characters.
+    """
 
     billable_weight: Weight | None = _Field(default=None, validation_alias="billableWeight", serialization_alias="billableWeight")
     """Billable weight of the direct imports shipment."""
@@ -818,7 +821,10 @@ class ItemDetails(_RequestModel):
     """The identifier type used for the lot number source. Provide this field when you specify `lotNumberSourceReference`."""
 
     country_of_origin: str | None = _Field(default=None, validation_alias="countryOfOrigin", serialization_alias="countryOfOrigin")
-    """The two-character country code for the country where the product was manufactured or originates. Use ISO 3166-1 alpha-2 format."""
+    """The two-character country code for the country where the product was manufactured or originates. Use ISO 3166-1 alpha-2 format.
+
+    Limits in the model: matching the pattern ``^[A-Z]{2}$``.
+    """
 
     regulation_references: RegulationReferences | None = _Field(
         default=None, validation_alias="regulationReferences", serialization_alias="regulationReferences"

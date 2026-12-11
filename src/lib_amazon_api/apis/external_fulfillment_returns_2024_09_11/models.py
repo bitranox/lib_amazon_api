@@ -292,7 +292,10 @@ class ReplanningDetails(_ResponseModel):
     previous_tracking_info: list[TrackingInfo] | None = _Field(
         default=None, validation_alias="previousTrackingInfo", serialization_alias="previousTrackingInfo"
     )
-    """A list of all the previous tracking information for the return."""
+    """A list of all the previous tracking information for the return.
+
+    Limits in the model: at least 0 items.
+    """
 
 
 class Return(_ResponseModel):
@@ -336,7 +339,10 @@ class Return(_ResponseModel):
     """The sub-type of return."""
 
     number_of_units: int | None = _Field(default=None, validation_alias="numberOfUnits", serialization_alias="numberOfUnits")
-    """The total number of units in the return."""
+    """The total number of units in the return.
+
+    Limits in the model: at least 1.
+    """
 
     status: _OpenEnum[ReturnStatus] | None = None
     """The current status of the return.
@@ -395,7 +401,10 @@ class ReturnsResponse(_ResponseModel):
     """The response to the `listReturns` operation."""
 
     returns: list[Return] | None = None
-    """A list of returns."""
+    """A list of returns.
+
+    Limits in the model: at least 0 items.
+    """
 
     next_token: str | None = _Field(default=None, validation_alias="nextToken", serialization_alias="nextToken")
     """A token that you use to retrieve the next page of results. The response includes `nextToken` when there are multiple pages of results. To get the
