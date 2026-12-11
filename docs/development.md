@@ -50,7 +50,7 @@ complete, authoritative list; the table below is the everyday subset.
 ## What `make test` runs
 
 `make test` is the single local gate and mirrors CI: Ruff (lint + format check), Pyright in
-strict mode, import-linter (the CLI-depends-on-behaviors contract), Bandit, pip-audit, and
+strict mode, import-linter (the layer contracts in `pyproject.toml`), Bandit, pip-audit, and
 Pytest with coverage (including the doctests in the source modules). It runs against the
 project `.venv`, which bmk syncs first, so the result matches what CI sees.
 
@@ -81,8 +81,8 @@ message.
 1. Bump the version (`make bump-patch` / `-minor` / `-major`) and update `CHANGELOG.md`.
 2. `make release` tags the commit and creates the GitHub release, or `make ship` pushes,
    waits for CI to pass, then releases.
-3. CI publishes to PyPI from the tag. Publishing uses hybrid auth: the `PYPI_API_TOKEN`
-   secret when set, otherwise an OIDC Trusted Publisher.
+3. CI publishes to PyPI from the tag through a PyPI Trusted Publisher (OIDC); no API token is
+   used, and the release run fails while a `PYPI_API_TOKEN` secret still exists.
 
 ## Continuous integration
 

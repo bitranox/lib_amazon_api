@@ -24,7 +24,7 @@ import sys
 #: Distribution name declared in ``pyproject.toml``.
 name = "lib_amazon_api"
 #: Human-readable summary shown in CLI help output.
-title = "Template for backward compatible python libs with registered cli commands"
+title = "Typed Python client for the whole Amazon Selling Partner API (SP-API), generated from Amazon's models"
 #: Current release version pulled from ``pyproject.toml`` by automation.
 version = "2.0.2"
 #: Repository homepage presented to users.

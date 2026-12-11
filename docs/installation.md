@@ -11,9 +11,17 @@ follow.
 ## Requirements
 
 - Python 3.11 to 3.15, on Linux or Windows.
-- Runtime dependencies (installed automatically): `rich-click` for the CLI,
-  `lib_cli_exit_tools>=2.3.4` for signal handling and exit codes, and `rtoml>=0.13`
-  for TOML parsing.
+- Runtime dependencies (installed automatically): `httpx2` for HTTP, `pydantic` for the typed
+  models, `lib-layered-config` for the settings, `filelock` for the shared token cache,
+  `rich-click` and `lib_cli_exit_tools` for the command line, `rtoml` and `typing-extensions`.
+  `pyproject.toml` holds the minimum versions.
+
+## Not on PyPI yet
+
+Until the first release (0.1.0) the package is not on PyPI: install it from the GitHub
+repository, as every command below does. After the release, the PyPI form of each command is the
+same command with plain `lib_amazon_api` in place of the `git+https://...` source, for example
+`uv tool install lib_amazon_api` or `pip install lib_amazon_api`.
 
 ## Install uv (optional)
 
@@ -29,9 +37,7 @@ python -m pip install uv
 ```bash
 uv venv
 source .venv/bin/activate          # Windows: .venv\Scripts\Activate.ps1
-uv pip install lib_amazon_api
-# from GitHub instead of PyPI:
-uv pip install "git+https://github.com/bitranox/lib_amazon_api"
+uv pip install "lib_amazon_api @ git+https://github.com/bitranox/lib_amazon_api"
 ```
 
 ## 2. As a persistent CLI tool (uv)
@@ -39,17 +45,14 @@ uv pip install "git+https://github.com/bitranox/lib_amazon_api"
 Installs into an isolated environment and puts the commands on your PATH:
 
 ```bash
-uv tool install lib_amazon_api
+uv tool install "lib_amazon_api @ git+https://github.com/bitranox/lib_amazon_api"
 uv tool upgrade lib_amazon_api
-# from GitHub:
-uv tool install --from "git+https://github.com/bitranox/lib_amazon_api.git" lib-amazon-api
 ```
 
 ## 3. Run once, without installing (uvx)
 
 ```bash
-uvx lib_amazon_api info
-uvx --from "git+https://github.com/bitranox/lib_amazon_api.git" lib_amazon_api info
+uvx --from "git+https://github.com/bitranox/lib_amazon_api" lib_amazon_api info
 ```
 
 ## 4. Plain pip
@@ -57,17 +60,15 @@ uvx --from "git+https://github.com/bitranox/lib_amazon_api.git" lib_amazon_api i
 ```bash
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
-pip install lib_amazon_api
-# from GitHub:
 pip install "git+https://github.com/bitranox/lib_amazon_api"
-# editable, with dev tooling, for working on the package itself:
+# editable, with dev tooling, for working on the package itself (from a clone):
 pip install -e ".[dev]"
 ```
 
 ## 5. Per-user install (no virtualenv)
 
 ```bash
-pip install --user lib_amazon_api
+pip install --user "git+https://github.com/bitranox/lib_amazon_api"
 ```
 
 This respects PEP 668, so it is refused on an externally-managed system Python. Make sure
@@ -76,7 +77,7 @@ This respects PEP 668, so it is refused on an externally-managed system Python. 
 ## 6. pipx
 
 ```bash
-pipx install lib_amazon_api
+pipx install "git+https://github.com/bitranox/lib_amazon_api"
 pipx upgrade lib_amazon_api
 ```
 
@@ -105,15 +106,15 @@ To install the command line tool with a cooldown of your own (uv then skips any 
 than 7 days, transitive ones included), or to run the exact tree our CI tests:
 
 ```bash
-uv tool install --exclude-newer "7 days" lib_amazon_api
+uv tool install --exclude-newer "7 days" "lib_amazon_api @ git+https://github.com/bitranox/lib_amazon_api"
 git clone https://github.com/bitranox/lib_amazon_api.git && cd lib_amazon_api && uv sync --locked && uv run lib_amazon_api --help
 ```
 
 If you depend on lib_amazon_api in your own project, give that project the same cooldown (7 days here, as
-an example) and commit the `uv.lock` that `uv add lib_amazon_api` writes:
+an example) and commit the `uv.lock` that `uv add` writes (until 0.1.0 with the source
+`"lib_amazon_api @ git+https://github.com/bitranox/lib_amazon_api"`):
 
 ```toml
 [tool.uv]
 exclude-newer = "7 days"
 ```
-

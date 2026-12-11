@@ -22,9 +22,12 @@ workflow and the checks a change must pass before it merges. For the tooling det
 
 ## 3. Coding standards
 
-- Follow the Clean Architecture / SOLID rules in `CLAUDE.md` and the system prompts it lists.
-- Keep the layer direction intact: `cli` depends on `behaviors`, never the reverse. CI
-  enforces this with import-linter.
+- Follow Clean Architecture and SOLID: each module sits in one layer and imports only the layers
+  below it.
+- Keep the layer direction intact: `cli` over `composition` and `commands`, over `documents`,
+  over `adapters`, `apis` and `config`, over `application`, over `domain`; `cli` also sits over
+  `behaviors`. CI enforces both contracts (`[tool.importlinter]` in `pyproject.toml`) with
+  import-linter.
 - Prefer small, single-purpose modules and functions.
 - `snake_case` for functions and modules, `PascalCase` for classes.
 - Modern type hints (`X | None` over `Optional[X]`), Google-style docstrings with doctests.
@@ -53,5 +56,6 @@ workflow and the checks a change must pass before it merges. For the tooling det
 
 ## 6. Security and configuration
 
-- Never commit secrets. Tokens (Codecov, PyPI) belong in `.env` (git-ignored) or CI secrets.
+- Never commit secrets. Tokens (Codecov, GitHub) and SP-API credentials belong in `.env`
+  (git-ignored) or CI secrets. Releases publish through a PyPI Trusted Publisher, never a token.
 - Sanitize any payload before you log or render it.
