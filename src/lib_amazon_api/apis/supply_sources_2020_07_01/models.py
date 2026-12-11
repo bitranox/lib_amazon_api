@@ -3,7 +3,7 @@
 # at spec commit d2f82d9afd02b18f3ba8ac9c4773b06a3475eb01.
 """Models of the Selling Partner API for Supply Sources, version 2020-07-01."""
 
-from enum import Enum as _Enum
+from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
@@ -61,14 +61,14 @@ __all__ = [
 ]
 
 
-class SupplySourceStatus(str, _Enum):
+class SupplySourceStatus(_StrEnum):
     """The `SupplySource` status"""
 
     ACTIVE = "Active"
     INACTIVE = "Inactive"
 
 
-class TimeUnit(str, _Enum):
+class TimeUnit(_StrEnum):
     """The time unit"""
 
     HOURS = "Hours"
@@ -76,27 +76,27 @@ class TimeUnit(str, _Enum):
     DAYS = "Days"
 
 
-class ThroughputUnit(str, _Enum):
+class ThroughputUnit(_StrEnum):
     """The throughput unit"""
 
     ORDER = "Order"
 
 
-class ParkingCostType(str, _Enum):
+class ParkingCostType(_StrEnum):
     """The parking cost type."""
 
     FREE = "Free"
     OTHER = "Other"
 
 
-class ParkingSpotIdentificationType(str, _Enum):
+class ParkingSpotIdentificationType(_StrEnum):
     """The type of parking spot identification."""
 
     NUMBERED = "Numbered"
     OTHER = "Other"
 
 
-class SupplySourceStatusReadOnly(str, _Enum):
+class SupplySourceStatusReadOnly(_StrEnum):
     """The `SupplySource` status."""
 
     ACTIVE = "Active"

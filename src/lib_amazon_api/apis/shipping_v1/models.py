@@ -4,7 +4,7 @@
 """Models of the Selling Partner API for Shipping, version v1."""
 
 import datetime as _dt
-from enum import Enum as _Enum
+from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
@@ -87,7 +87,7 @@ __all__ = [
 ]
 
 
-class ServiceType(str, _Enum):
+class ServiceType(_StrEnum):
     """The type of shipping service that will be used for the service offering."""
 
     #: Amazon Shipping Ground.
@@ -98,7 +98,7 @@ class ServiceType(str, _Enum):
     AMAZON_SHIPPING_PREMIUM = "Amazon Shipping Premium"
 
 
-class WeightUnit(str, _Enum):
+class WeightUnit(_StrEnum):
     """The unit of measurement."""
 
     #: Grams
@@ -111,7 +111,7 @@ class WeightUnit(str, _Enum):
     LB = "lb"
 
 
-class DimensionsUnit(str, _Enum):
+class DimensionsUnit(_StrEnum):
     """The unit of these measurements."""
 
     #: Inches
@@ -120,21 +120,21 @@ class DimensionsUnit(str, _Enum):
     CM = "CM"
 
 
-class ContainerContainerType(str, _Enum):
+class ContainerContainerType(_StrEnum):
     """The type of physical container being used. (always 'PACKAGE')"""
 
     #: PACKAGE
     PACKAGE = "PACKAGE"
 
 
-class LabelSpecificationLabelFormat(str, _Enum):
+class LabelSpecificationLabelFormat(_StrEnum):
     """The format of the label. Enum of PNG only for now."""
 
     #: PNG
     PNG = "PNG"
 
 
-class LabelSpecificationLabelStockSize(str, _Enum):
+class LabelSpecificationLabelStockSize(_StrEnum):
     """The label stock size specification in length and height. Enum of 4x6 only for now."""
 
     #: 4x6

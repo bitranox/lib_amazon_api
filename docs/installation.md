@@ -10,7 +10,7 @@ follow.
 
 ## Requirements
 
-- Python 3.10 or newer.
+- Python 3.11 to 3.15, on Linux or Windows.
 - Runtime dependencies (installed automatically): `rich-click` for the CLI,
   `lib_cli_exit_tools>=2.3.4` for signal handling and exit codes, and `rtoml>=0.13`
   for TOML parsing.
@@ -18,7 +18,7 @@ follow.
 ## Install uv (optional)
 
 ```bash
-# macOS / Linux
+# Linux
 curl -LsSf https://astral.sh/uv/install.sh | sh
 # or, with an existing Python
 python -m pip install uv

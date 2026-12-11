@@ -4,7 +4,7 @@
 """Models of the Selling Partner API for Shipment Invoicing, version v0."""
 
 import datetime as _dt
-from enum import Enum as _Enum
+from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
@@ -43,7 +43,7 @@ __all__ = [
 ]
 
 
-class AddressTypeEnum(str, _Enum):
+class AddressTypeEnum(_StrEnum):
     """The shipping address type."""
 
     #: The address type is residential.
@@ -52,7 +52,7 @@ class AddressTypeEnum(str, _Enum):
     COMMERCIAL = "Commercial"
 
 
-class PaymentMethodEnum(str, _Enum):
+class PaymentMethodEnum(_StrEnum):
     """Payment methods"""
 
     #: A credit card was used for payment.
@@ -69,7 +69,7 @@ class PaymentMethodEnum(str, _Enum):
     OTHER = "Other"
 
 
-class ShipmentInvoiceStatus(str, _Enum):
+class ShipmentInvoiceStatus(_StrEnum):
     """The shipment invoice status."""
 
     #: The invoice validation process is in progress.

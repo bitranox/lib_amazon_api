@@ -4,7 +4,7 @@
 """Models of the The Selling Partner API for Invoices., version 2024-06-19."""
 
 import datetime as _dt
-from enum import Enum as _Enum
+from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 
 from pydantic import Field as _Field
@@ -45,7 +45,7 @@ __all__ = [
 ]
 
 
-class ExportStatus(str, _Enum):
+class ExportStatus(_StrEnum):
     """The current status of the request."""
 
     #: The export request was created, but has not yet started.
@@ -58,14 +58,14 @@ class ExportStatus(str, _Enum):
     ERROR = "ERROR"
 
 
-class FileFormat(str, _Enum):
+class FileFormat(_StrEnum):
     """Supported invoice file extensions."""
 
     #: The invoice file is in XML format.
     XML = "XML"
 
 
-class GovernmentInvoiceCreationStatus(str, _Enum):
+class GovernmentInvoiceCreationStatus(_StrEnum):
     """The current status of a government invoice creation request."""
 
     #: The government invoice creation request is being processed.
@@ -76,7 +76,7 @@ class GovernmentInvoiceCreationStatus(str, _Enum):
     ERROR = "ERROR"
 
 
-class GetInvoicesExportsStatus(str, _Enum):
+class GetInvoicesExportsStatus(_StrEnum):
     """Values of GetInvoicesExportsStatus."""
 
     #: The export request was created, but has not started yet.
@@ -89,7 +89,7 @@ class GetInvoicesExportsStatus(str, _Enum):
     ERROR = "ERROR"
 
 
-class GetInvoicesSortOrder(str, _Enum):
+class GetInvoicesSortOrder(_StrEnum):
     """Values of GetInvoicesSortOrder."""
 
     #: Sort in descending order.
@@ -98,7 +98,7 @@ class GetInvoicesSortOrder(str, _Enum):
     ASC = "ASC"
 
 
-class GetInvoicesSortBy(str, _Enum):
+class GetInvoicesSortBy(_StrEnum):
     """Values of GetInvoicesSortBy."""
 
     #: Sort by date time.

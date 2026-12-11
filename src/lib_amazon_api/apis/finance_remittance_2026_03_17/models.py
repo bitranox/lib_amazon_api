@@ -4,7 +4,7 @@
 """Models of the The Selling Partner API for Finance Remittance, version 2026-03-17."""
 
 import datetime as _dt
-from enum import Enum as _Enum
+from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
@@ -31,7 +31,7 @@ __all__ = [
 ]
 
 
-class RemittanceStatus(str, _Enum):
+class RemittanceStatus(_StrEnum):
     """The status of a remittance."""
 
     #: The remittance is in progress.
@@ -42,7 +42,7 @@ class RemittanceStatus(str, _Enum):
     FAILED = "FAILED"
 
 
-class RelatedIdentifierRelatedIdentifierName(str, _Enum):
+class RelatedIdentifierRelatedIdentifierName(_StrEnum):
     """An enumerated set of related business identifier names."""
 
     #: Vendor code associated with the remittance.
@@ -51,7 +51,7 @@ class RelatedIdentifierRelatedIdentifierName(str, _Enum):
     PAYEE_CODE = "PAYEE_CODE"
 
 
-class RelatedItemIdentifierRelatedIdentifierName(str, _Enum):
+class RelatedItemIdentifierRelatedIdentifierName(_StrEnum):
     """An enumerated set of related business identifier names for a line item."""
 
     #: Vendor codes associated with this line item.

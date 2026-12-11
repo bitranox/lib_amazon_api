@@ -3,7 +3,7 @@
 # at spec commit d2f82d9afd02b18f3ba8ac9c4773b06a3475eb01.
 """Models of the Selling Partner API for Listings Restrictions, version 2021-08-01."""
 
-from enum import Enum as _Enum
+from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
@@ -26,7 +26,7 @@ __all__ = [
 ]
 
 
-class RestrictionConditionType(str, _Enum):
+class RestrictionConditionType(_StrEnum):
     """The condition that applies to the restriction."""
 
     #: New
@@ -57,7 +57,7 @@ class RestrictionConditionType(str, _Enum):
     CLUB_CLUB = "club_club"
 
 
-class ReasonReasonCode(str, _Enum):
+class ReasonReasonCode(_StrEnum):
     """A code indicating why the listing is restricted."""
 
     #: Approval is required to create a listing for the specified ASIN. A path forward link will be provided that may allow Selling Partners to remove the
@@ -69,14 +69,14 @@ class ReasonReasonCode(str, _Enum):
     NOT_ELIGIBLE = "NOT_ELIGIBLE"
 
 
-class LinkVerb(str, _Enum):
+class LinkVerb(_StrEnum):
     """The HTTP verb used to interact with the related resource."""
 
     #: The provided resource is accessed with the HTTP GET method.
     GET = "GET"
 
 
-class GetListingsRestrictionsConditionType(str, _Enum):
+class GetListingsRestrictionsConditionType(_StrEnum):
     """Values of GetListingsRestrictionsConditionType."""
 
     #: New

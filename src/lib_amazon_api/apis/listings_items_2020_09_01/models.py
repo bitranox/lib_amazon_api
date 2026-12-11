@@ -3,7 +3,7 @@
 # at spec commit d2f82d9afd02b18f3ba8ac9c4773b06a3475eb01.
 """Models of the Selling Partner API for Listings Items, version 2020-09-01."""
 
-from enum import Enum as _Enum
+from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 
 from pydantic import Field as _Field
@@ -28,7 +28,7 @@ __all__ = [
 ]
 
 
-class IssueSeverity(str, _Enum):
+class IssueSeverity(_StrEnum):
     """The severity of the issue."""
 
     #: Indicates an issue has occurred preventing the submission from processing, such as a validation error.
@@ -39,7 +39,7 @@ class IssueSeverity(str, _Enum):
     INFO = "INFO"
 
 
-class PatchOperationOp(str, _Enum):
+class PatchOperationOp(_StrEnum):
     """Type of JSON Patch operation. Supported JSON Patch operations include add, replace, and delete. See <https://tools.ietf.org/html/rfc6902>."""
 
     #: The "add" operation adds or replaces the target property.
@@ -50,7 +50,7 @@ class PatchOperationOp(str, _Enum):
     DELETE = "delete"
 
 
-class ListingsItemPutRequestRequirements(str, _Enum):
+class ListingsItemPutRequestRequirements(_StrEnum):
     """The name of the requirements set for the provided data."""
 
     #: Indicates the submitted data contains product facts and sales terms.
@@ -61,7 +61,7 @@ class ListingsItemPutRequestRequirements(str, _Enum):
     LISTING_OFFER_ONLY = "LISTING_OFFER_ONLY"
 
 
-class ListingsItemSubmissionResponseStatus(str, _Enum):
+class ListingsItemSubmissionResponseStatus(_StrEnum):
     """The status of the listings item submission."""
 
     #: The listings submission was accepted for processing.

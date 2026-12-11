@@ -3,7 +3,7 @@
 # at spec commit d2f82d9afd02b18f3ba8ac9c4773b06a3475eb01.
 """Models of the Selling Partner API for Pricing, version 2022-05-01."""
 
-from enum import Enum as _Enum
+from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
@@ -89,7 +89,7 @@ __all__ = [
 ]
 
 
-class HttpMethod(str, _Enum):
+class HttpMethod(_StrEnum):
     """The HTTP method associated with an individual request within a batch."""
 
     #: GET
@@ -104,7 +104,7 @@ class HttpMethod(str, _Enum):
     POST = "POST"
 
 
-class FulfillmentType(str, _Enum):
+class FulfillmentType(_StrEnum):
     """Indicates whether the item is fulfilled by Amazon or by the seller (merchant)."""
 
     #: Fulfilled by Amazon.
@@ -113,7 +113,7 @@ class FulfillmentType(str, _Enum):
     MFN = "MFN"
 
 
-class Condition(str, _Enum):
+class Condition(_StrEnum):
     """The condition of the item."""
 
     #: New
@@ -128,7 +128,7 @@ class Condition(str, _Enum):
     CLUB = "Club"
 
 
-class CompetitiveSummaryIncludedData(str, _Enum):
+class CompetitiveSummaryIncludedData(_StrEnum):
     """The supported data types in the `getCompetitiveSummary` API."""
 
     #: Describes the current segmented featured offer information for the item.
@@ -141,7 +141,7 @@ class CompetitiveSummaryIncludedData(str, _Enum):
     SIMILAR_ITEMS = "similarItems"
 
 
-class LowestPricedOffersInputOfferType(str, _Enum):
+class LowestPricedOffersInputOfferType(_StrEnum):
     """The input parameter specifies the type of offers requested for `LowestPricedOffers`. This applies to `Consumer` and `Business` offers. `Consumer` is
     the default `offerType`.
     """
@@ -150,7 +150,7 @@ class LowestPricedOffersInputOfferType(str, _Enum):
     CONSUMER = "Consumer"
 
 
-class FeaturedBuyingOptionBuyingOptionType(str, _Enum):
+class FeaturedBuyingOptionBuyingOptionType(_StrEnum):
     """The buying option type for the featured offer. `buyingOptionType` represents the buying options that a customer receives on the detail page, such as
     `B2B`, `Fresh`, and `Subscribe n Save`. `buyingOptionType` currently supports `NEW` as a value.
     """
@@ -159,7 +159,7 @@ class FeaturedBuyingOptionBuyingOptionType(str, _Enum):
     NEW = "New"
 
 
-class SegmentedFeaturedOfferSubCondition(str, _Enum):
+class SegmentedFeaturedOfferSubCondition(_StrEnum):
     """The item subcondition of the offer."""
 
     #: New
@@ -190,14 +190,14 @@ class SegmentedFeaturedOfferSubCondition(str, _Enum):
     OTHER = "Other"
 
 
-class ShippingOptionShippingOptionType(str, _Enum):
+class ShippingOptionShippingOptionType(_StrEnum):
     """The type of shipping option."""
 
     #: The estimated shipping cost of the product. Note that the shipping cost is not always available.
     DEFAULT = "DEFAULT"
 
 
-class PrimeDetailsEligibility(str, _Enum):
+class PrimeDetailsEligibility(_StrEnum):
     """Indicates whether the offer is an Amazon Prime offer."""
 
     #: Indicates that this offer has Amazon Prime eligibility in all regions within the Amazon store.
@@ -208,7 +208,7 @@ class PrimeDetailsEligibility(str, _Enum):
     NONE = "NONE"
 
 
-class FeaturedOfferSegmentCustomerMembership(str, _Enum):
+class FeaturedOfferSegmentCustomerMembership(_StrEnum):
     """The customer membership type that makes up this segment"""
 
     #: Customers that are Prime members.
@@ -219,7 +219,7 @@ class FeaturedOfferSegmentCustomerMembership(str, _Enum):
     DEFAULT = "DEFAULT"
 
 
-class OfferSubCondition(str, _Enum):
+class OfferSubCondition(_StrEnum):
     """The item subcondition of the offer."""
 
     #: New

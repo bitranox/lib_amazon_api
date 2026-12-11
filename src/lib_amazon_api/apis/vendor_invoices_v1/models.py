@@ -4,7 +4,7 @@
 """Models of the Selling Partner API for Retail Procurement Payments, version v1."""
 
 import datetime as _dt
-from enum import Enum as _Enum
+from enum import StrEnum as _StrEnum
 from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
@@ -49,7 +49,7 @@ __all__ = [
 ]
 
 
-class InvoiceInvoiceType(str, _Enum):
+class InvoiceInvoiceType(_StrEnum):
     """Identifies the type of invoice."""
 
     #: A commercial document issued by a seller to a buyer, relating to a sale transaction and indicating the products, quantities, and agreed prices for
@@ -59,7 +59,7 @@ class InvoiceInvoiceType(str, _Enum):
     CREDIT_NOTE = "CreditNote"
 
 
-class TaxRegistrationDetailsTaxRegistrationType(str, _Enum):
+class TaxRegistrationDetailsTaxRegistrationType(_StrEnum):
     """The tax registration type for the entity."""
 
     #: Value-added tax.
@@ -70,7 +70,7 @@ class TaxRegistrationDetailsTaxRegistrationType(str, _Enum):
     LOCAL_TAX_NUMBER = "LocalTaxNumber"
 
 
-class AdditionalPartyIdentificationIdentificationType(str, _Enum):
+class AdditionalPartyIdentificationIdentificationType(_StrEnum):
     """The type of the additional party identifier."""
 
     #: French company registration number (Syst\u00e8me d'identification du r\u00e9pertoire des entreprises).
@@ -79,7 +79,7 @@ class AdditionalPartyIdentificationIdentificationType(str, _Enum):
     DE_WIDNR = "DE_WIDNR"
 
 
-class PaymentTermsType(str, _Enum):
+class PaymentTermsType(_StrEnum):
     """The payment term type for the invoice."""
 
     #: Payment term that buyer and seller have agreed to.
@@ -96,7 +96,7 @@ class PaymentTermsType(str, _Enum):
     LETTEROF_CREDIT = "LetterofCredit"
 
 
-class TaxDetailsTaxType(str, _Enum):
+class TaxDetailsTaxType(_StrEnum):
     """Type of the tax applied."""
 
     #: Central Goods and Services Tax (CGST) is levied by the Indian government for intrastate movement of goods and services.
@@ -129,7 +129,7 @@ class TaxDetailsTaxType(str, _Enum):
     DOMESTIC_VAT = "DomesticVAT"
 
 
-class AdditionalDetailsType(str, _Enum):
+class AdditionalDetailsType(_StrEnum):
     """The type of the additional information provided by the selling party."""
 
     #: An additional tax on something already taxed, such as a higher rate of tax on incomes above a certain level.
@@ -146,7 +146,7 @@ class AdditionalDetailsType(str, _Enum):
     REGULATORY_NOTE = "RegulatoryNote"
 
 
-class ChargeDetailsType(str, _Enum):
+class ChargeDetailsType(_StrEnum):
     """Type of the charge applied."""
 
     #: Freight charges.
@@ -173,7 +173,7 @@ class ChargeDetailsType(str, _Enum):
     TAX_COLLECTED_AT_SOURCE = "TaxCollectedAtSource"
 
 
-class AllowanceDetailsType(str, _Enum):
+class AllowanceDetailsType(_StrEnum):
     """Type of the allowance applied."""
 
     #: Discount allowance.
@@ -190,7 +190,7 @@ class AllowanceDetailsType(str, _Enum):
     SPECIAL = "Special"
 
 
-class ItemQuantityUnitOfMeasure(str, _Enum):
+class ItemQuantityUnitOfMeasure(_StrEnum):
     """Unit of measure for the quantity."""
 
     #: Packing of individual items into a case.
@@ -199,7 +199,7 @@ class ItemQuantityUnitOfMeasure(str, _Enum):
     EACHES = "Eaches"
 
 
-class TotalWeightUnitOfMeasure(str, _Enum):
+class TotalWeightUnitOfMeasure(_StrEnum):
     """The unit of measure for items sold by weight."""
 
     #: Weight in Pound.
@@ -212,7 +212,7 @@ class TotalWeightUnitOfMeasure(str, _Enum):
     KILOGRAMS = "KILOGRAMS"
 
 
-class NetCostUnitOfMeasure(str, _Enum):
+class NetCostUnitOfMeasure(_StrEnum):
     """This field represents weight unit of measure of items that are ordered by cases and supporting priced by weight."""
 
     #: Priced per Pound.

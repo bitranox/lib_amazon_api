@@ -4,7 +4,7 @@
 """Models of the Selling Partner API for Direct Fulfillment Payments, version v1."""
 
 import datetime as _dt
-from enum import Enum as _Enum
+from enum import StrEnum as _StrEnum
 from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
@@ -40,7 +40,7 @@ __all__ = [
 ]
 
 
-class TaxRegistrationDetailTaxRegistrationType(str, _Enum):
+class TaxRegistrationDetailTaxRegistrationType(_StrEnum):
     """Tax registration type for the entity."""
 
     #: Value-added tax.
@@ -51,7 +51,7 @@ class TaxRegistrationDetailTaxRegistrationType(str, _Enum):
     LOCAL_TAX_NUMBER = "LocalTaxNumber"
 
 
-class AdditionalPartyIdentificationIdentificationType(str, _Enum):
+class AdditionalPartyIdentificationIdentificationType(_StrEnum):
     """The type of the additional party identifier."""
 
     #: French company registration number (Syst\u00e8me d'identification du r\u00e9pertoire des entreprises).
@@ -60,7 +60,7 @@ class AdditionalPartyIdentificationIdentificationType(str, _Enum):
     DE_WIDNR = "DE_WIDNR"
 
 
-class TaxDetailTaxType(str, _Enum):
+class TaxDetailTaxType(_StrEnum):
     """Type of the tax applied."""
 
     #: Central Goods and Services Tax (CGST) is levied by the Indian government for intrastate movement of goods and services.
@@ -93,7 +93,7 @@ class TaxDetailTaxType(str, _Enum):
     DOMESTIC_VAT = "DomesticVAT"
 
 
-class AdditionalDetailsType(str, _Enum):
+class AdditionalDetailsType(_StrEnum):
     """The type of the additional information provided by the selling party."""
 
     #: An additional tax on something already taxed, such as a higher rate of tax on incomes above a certain level.
@@ -108,7 +108,7 @@ class AdditionalDetailsType(str, _Enum):
     REGULATORY_NOTE = "RegulatoryNote"
 
 
-class ChargeDetailsType(str, _Enum):
+class ChargeDetailsType(_StrEnum):
     """Type of charge applied."""
 
     #: Additional charge applied for giftwrap order.
@@ -127,7 +127,7 @@ class ChargeDetailsType(str, _Enum):
     TAX_COLLECTED_AT_SOURCE = "TAX_COLLECTED_AT_SOURCE"
 
 
-class AllowanceDetailsType(str, _Enum):
+class AllowanceDetailsType(_StrEnum):
     """Type of the allowance applied."""
 
     #: Discount allowance.

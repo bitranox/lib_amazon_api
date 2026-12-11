@@ -3,7 +3,7 @@
 # at spec commit d2f82d9afd02b18f3ba8ac9c4773b06a3475eb01.
 """Models of the The Selling Partner API for Sellers, version v1."""
 
-from enum import Enum as _Enum
+from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
@@ -30,7 +30,7 @@ __all__ = [
 ]
 
 
-class AccountBusinessType(str, _Enum):
+class AccountBusinessType(_StrEnum):
     """The type of business registered for the seller account."""
 
     #: The business is registered as a charity.
@@ -51,7 +51,7 @@ class AccountBusinessType(str, _Enum):
     INDIVIDUAL = "INDIVIDUAL"
 
 
-class AccountSellingPlan(str, _Enum):
+class AccountSellingPlan(_StrEnum):
     """The selling plan details."""
 
     #: The seller has a professional selling plan.

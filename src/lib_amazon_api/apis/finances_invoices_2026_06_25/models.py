@@ -4,7 +4,7 @@
 """Models of the The Selling Partner API for Invoices, version 2026-06-25."""
 
 import datetime as _dt
-from enum import Enum as _Enum
+from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
@@ -42,7 +42,7 @@ __all__ = [
 ]
 
 
-class PartnerMetadataPartnerType(str, _Enum):
+class PartnerMetadataPartnerType(_StrEnum):
     """The type of partner."""
 
     #: The partner is registered as a seller with Amazon.
@@ -53,7 +53,7 @@ class PartnerMetadataPartnerType(str, _Enum):
     AMAZON = "AMAZON"
 
 
-class RelatedIdentifierRelatedIdentifierName(str, _Enum):
+class RelatedIdentifierRelatedIdentifierName(_StrEnum):
     """The name of the related identifier."""
 
     #: Payee codes associated with the invoice.
@@ -78,7 +78,7 @@ class RelatedIdentifierRelatedIdentifierName(str, _Enum):
     WAREHOUSE_ID = "WAREHOUSE_ID"
 
 
-class InvoiceHeaderInvoiceStatus(str, _Enum):
+class InvoiceHeaderInvoiceStatus(_StrEnum):
     """The current state of the invoice."""
 
     #: The invoice is in progress and pending processing.
@@ -95,7 +95,7 @@ class InvoiceHeaderInvoiceStatus(str, _Enum):
     DEDUCTED = "DEDUCTED"
 
 
-class InvoiceHeaderInvoiceType(str, _Enum):
+class InvoiceHeaderInvoiceType(_StrEnum):
     """The type of invoice."""
 
     #: Accounts payable inventory invoice.
@@ -104,7 +104,7 @@ class InvoiceHeaderInvoiceType(str, _Enum):
     OTHER = "OTHER"
 
 
-class ItemIdentifierItemIdentifierName(str, _Enum):
+class ItemIdentifierItemIdentifierName(_StrEnum):
     """The type of item identifier."""
 
     #: Amazon Standard Identification Number.
@@ -121,7 +121,7 @@ class ItemIdentifierItemIdentifierName(str, _Enum):
     ISBN = "ISBN"
 
 
-class LineItemContextLineItemType(str, _Enum):
+class LineItemContextLineItemType(_StrEnum):
     """The type of line item."""
 
     #: Physical goods.
@@ -132,7 +132,7 @@ class LineItemContextLineItemType(str, _Enum):
     OTHERS = "OTHERS"
 
 
-class LineItemContextServiceChargeType(str, _Enum):
+class LineItemContextServiceChargeType(_StrEnum):
     """The type of service charge."""
 
     #: Charge for damage allowance.
@@ -145,7 +145,7 @@ class LineItemContextServiceChargeType(str, _Enum):
     OTHER = "OTHER"
 
 
-class VarianceReasonVarianceType(str, _Enum):
+class VarianceReasonVarianceType(_StrEnum):
     """The type of variance."""
 
     #: Purchase quantity variance.

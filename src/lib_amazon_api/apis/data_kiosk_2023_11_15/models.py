@@ -4,7 +4,7 @@
 """Models of the Selling Partner API for Data Kiosk, version 2023-11-15."""
 
 import datetime as _dt
-from enum import Enum as _Enum
+from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
@@ -30,7 +30,7 @@ __all__ = [
 ]
 
 
-class QueryProcessingStatus(str, _Enum):
+class QueryProcessingStatus(_StrEnum):
     """The processing status of the query."""
 
     #: The query was cancelled before it began processing.
@@ -45,7 +45,7 @@ class QueryProcessingStatus(str, _Enum):
     IN_QUEUE = "IN_QUEUE"
 
 
-class GetQueriesProcessingStatuses(str, _Enum):
+class GetQueriesProcessingStatuses(_StrEnum):
     """Values of GetQueriesProcessingStatuses."""
 
     #: The query was cancelled before it began processing.

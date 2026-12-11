@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import hashlib
 from dataclasses import dataclass
-from enum import Enum
+from enum import StrEnum
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -31,7 +31,7 @@ _REDACTED = "'***'"
 MAX_TOKEN_LIFETIME = 86400
 
 
-class GrantlessScope(str, Enum):
+class GrantlessScope(StrEnum):
     """The scopes of the ``client_credentials`` grant (grantless operations).
 
     Source: the "Step 1" section of the SP-API "Connecting to the Selling Partner API" page

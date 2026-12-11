@@ -3,7 +3,7 @@
 # at spec commit d2f82d9afd02b18f3ba8ac9c4773b06a3475eb01.
 """Models of the Selling Partner API for Catalog Items, version 2020-12-01."""
 
-from enum import Enum as _Enum
+from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
@@ -49,7 +49,7 @@ __all__ = [
 ]
 
 
-class ItemImageVariant(str, _Enum):
+class ItemImageVariant(_StrEnum):
     """Variant of the image, such as MAIN or PT01."""
 
     #: Main image for the item.
@@ -74,7 +74,7 @@ class ItemImageVariant(str, _Enum):
     SWCH = "SWCH"
 
 
-class ItemVariationsByMarketplaceVariationType(str, _Enum):
+class ItemVariationsByMarketplaceVariationType(_StrEnum):
     """Type of variation relationship of the Amazon catalog item in the request to the related item(s): "PARENT" or "CHILD"."""
 
     #: The Amazon catalog item in the request is a variation parent of the related item(s) indicated by ASIN.
@@ -83,7 +83,7 @@ class ItemVariationsByMarketplaceVariationType(str, _Enum):
     CHILD = "CHILD"
 
 
-class ItemVendorDetailsByMarketplaceReplenishmentCategory(str, _Enum):
+class ItemVendorDetailsByMarketplaceReplenishmentCategory(_StrEnum):
     """Replenishment category associated with an Amazon catalog item."""
 
     #: Indicates non-automated purchasing of inventory that has been allocated to Amazon by the vendor.
@@ -108,7 +108,7 @@ class ItemVendorDetailsByMarketplaceReplenishmentCategory(str, _Enum):
     PLANNED_REPLENISHMENT = "PLANNED_REPLENISHMENT"
 
 
-class SearchCatalogItemsIncludedData(str, _Enum):
+class SearchCatalogItemsIncludedData(_StrEnum):
     """Values of SearchCatalogItemsIncludedData."""
 
     #: Identifiers associated with the item in the Amazon catalog, such as UPC and EAN identifiers.
@@ -128,7 +128,7 @@ class SearchCatalogItemsIncludedData(str, _Enum):
     VENDOR_DETAILS = "vendorDetails"
 
 
-class GetCatalogItemIncludedData(str, _Enum):
+class GetCatalogItemIncludedData(_StrEnum):
     """Values of GetCatalogItemIncludedData."""
 
     #: A JSON object containing structured item attribute data keyed by attribute name. Catalog item attributes are available only to brand owners and conform

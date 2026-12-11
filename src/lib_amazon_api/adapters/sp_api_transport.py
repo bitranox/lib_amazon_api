@@ -34,8 +34,7 @@ from .wire import SpApiErrorBody, parse_or_none
 
 if TYPE_CHECKING:
     from collections.abc import Callable
-
-    from typing_extensions import Self
+    from typing import Self
 
     from ..application.operations import OperationRequest, RawResponse
     from ..application.ports import AccessTokenSource, Clock, HttpSender, RestrictedTokenSource

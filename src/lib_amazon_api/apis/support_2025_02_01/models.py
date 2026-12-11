@@ -4,7 +4,7 @@
 """Models of the The Selling Partner API for Support, version 2025-02-01."""
 
 import datetime as _dt
-from enum import Enum as _Enum
+from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 
 from pydantic import Field as _Field
@@ -41,7 +41,7 @@ __all__ = [
 ]
 
 
-class ListCasesRequestSortOrder(str, _Enum):
+class ListCasesRequestSortOrder(_StrEnum):
     """The sort direction. Defaults to DESC when absent."""
 
     #: Sorts the collection in ascending order.
@@ -50,7 +50,7 @@ class ListCasesRequestSortOrder(str, _Enum):
     DESC = "DESC"
 
 
-class CaseStatus(str, _Enum):
+class CaseStatus(_StrEnum):
     """The current status of the case."""
 
     #: Indicates that a case is resolved and requires no farther action.
@@ -63,14 +63,14 @@ class CaseStatus(str, _Enum):
     PENDING_AMAZON_ACTION = "PENDING_AMAZON_ACTION"
 
 
-class AppointmentAnsweringParty(str, _Enum):
+class AppointmentAnsweringParty(_StrEnum):
     """The person who is expected to answer the call."""
 
     #: The call should be routed through a receptionist
     RECEPTIONIST = "RECEPTIONIST"
 
 
-class AppointmentStatus(str, _Enum):
+class AppointmentStatus(_StrEnum):
     """The appointment status."""
 
     #: An appointment is currently scheduled for a future date.
@@ -83,7 +83,7 @@ class AppointmentStatus(str, _Enum):
     COMPLETED = "COMPLETED"
 
 
-class ContactChannel(str, _Enum):
+class ContactChannel(_StrEnum):
     """The contact channel for communication between the selling partner and Amazon."""
 
     #: A phone call contact.
@@ -94,7 +94,7 @@ class ContactChannel(str, _Enum):
     EMAIL = "EMAIL"
 
 
-class ParticipantRole(str, _Enum):
+class ParticipantRole(_StrEnum):
     """The role of the participant."""
 
     #: Amazon support.
@@ -103,7 +103,7 @@ class ParticipantRole(str, _Enum):
     SELLING_PARTNER = "SELLING_PARTNER"
 
 
-class ChatEventType(str, _Enum):
+class ChatEventType(_StrEnum):
     """The type of chat event."""
 
     #: A message was sent.
@@ -120,7 +120,7 @@ class ChatEventType(str, _Enum):
     CHAT_ENDED = "CHAT_ENDED"
 
 
-class ListContactsSortOrder(str, _Enum):
+class ListContactsSortOrder(_StrEnum):
     """Values of ListContactsSortOrder."""
 
     #: Sort the collection in ascending order.

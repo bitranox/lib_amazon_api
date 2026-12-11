@@ -3,7 +3,7 @@
 # at spec commit d2f82d9afd02b18f3ba8ac9c4773b06a3475eb01.
 """Models of the The Selling Partner API for tracking services provided by Amazon., version 2026-01-30."""
 
-from enum import Enum as _Enum
+from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
@@ -31,7 +31,7 @@ __all__ = [
 ]
 
 
-class TrackingMilestoneStatusCode(str, _Enum):
+class TrackingMilestoneStatusCode(_StrEnum):
     """A status code that identifies the milestone event (for example, `DELIVERED`, `CUSTOMS_CLEARED`, `DEPARTED`)."""
 
     #: Initial booking received.
@@ -184,7 +184,7 @@ class TrackingMilestoneStatusCode(str, _Enum):
     TRAILER_UNLOADED = "TRAILER_UNLOADED"
 
 
-class TrackingMilestoneStatusSubCode(str, _Enum):
+class TrackingMilestoneStatusSubCode(_StrEnum):
     """Status subcode that provides additional details about the milestone status. Valid values vary by milestone (for example, a `DELIVERED` milestone
     might include a `subCode` for the delivery location).
     """

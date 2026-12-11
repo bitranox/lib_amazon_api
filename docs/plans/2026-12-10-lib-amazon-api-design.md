@@ -61,7 +61,7 @@ models/, config via lib_layered_config with defaultconfig.d/, lib_log_rich, rich
   header. The `.md` "removed" stubs are skipped and named in its report.
   - definitions -> Pydantic v2 models: response models tolerate unknown fields (Amazon adds fields), request
     models forbid them; JSON names via validation_alias + serialization_alias, serialize_by_alias; enums as
-    (str, Enum) serialised by value (3.10 floor); date-time, collectionFormat csv, nested/recursive refs,
+    StrEnum serialised by value; date-time, collectionFormat csv, nested/recursive refs,
     Python keywords and name clashes handled; descriptions become docstrings.
   - operations -> one method each with keyword-only params (path, query, header, body), typed return,
     docstring with summary, rate and burst; pagination also as a generator method yielding items, from a
@@ -108,7 +108,7 @@ models/, config via lib_layered_config with defaultconfig.d/, lib_log_rich, rich
 - CLI: info, config, config-deploy, health (getMarketplaceParticipations), a generic
   `call <family> <operation> --param k=v` with a --json envelope, and convenience commands
   `asin-for-sku <sku>` (listings getListingsItem) and `catalog-search --identifier <ean> --type EAN`.
-- Python 3.10-3.15, Linux/Windows/macOS from the template's [tool.ci].
+- Python 3.11-3.15, Linux and Windows, from the template's [tool.ci].
 
 ## Milestones (one implementing agent per milestone, reviewed in between)
 

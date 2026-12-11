@@ -27,7 +27,7 @@ from lib_amazon_api.domain import AmazonApiError, ParameterValueError
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-_UTC = dt.timezone.utc
+_UTC = dt.UTC
 
 
 def _order(address: Address) -> CreateFulfillmentOrderRequest:

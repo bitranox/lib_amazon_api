@@ -4,7 +4,7 @@
 """Models of the Selling Partner API for Merchant Fulfillment, version v0."""
 
 import datetime as _dt
-from enum import Enum as _Enum
+from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
@@ -126,7 +126,7 @@ __all__ = [
 ]
 
 
-class LabelFormat(str, _Enum):
+class LabelFormat(_StrEnum):
     """The label format."""
 
     #: Portable Document Format (pdf).
@@ -141,7 +141,7 @@ class LabelFormat(str, _Enum):
     SHIPPING_SERVICE_DEFAULT = "ShippingServiceDefault"
 
 
-class CarrierWillPickUpOption(str, _Enum):
+class CarrierWillPickUpOption(_StrEnum):
     """Carrier will pick up option."""
 
     #: The carrier will pick up the package.
@@ -152,7 +152,7 @@ class CarrierWillPickUpOption(str, _Enum):
     NO_PREFERENCE = "NoPreference"
 
 
-class DeliveryExperienceOption(str, _Enum):
+class DeliveryExperienceOption(_StrEnum):
     """The delivery confirmation level."""
 
     #: Delivery confirmation with adult signature.
@@ -171,7 +171,7 @@ class DeliveryExperienceOption(str, _Enum):
     DELIVERY_CONFIRMATION_WITH_NAME_VERIFICATION = "DeliveryConfirmationWithNameVerification"
 
 
-class InputTargetType(str, _Enum):
+class InputTargetType(_StrEnum):
     """Indicates whether the additional seller input is at the item or shipment level."""
 
     #: The additional seller input is at the shipment level.
@@ -180,7 +180,7 @@ class InputTargetType(str, _Enum):
     ITEM_LEVEL = "ITEM_LEVEL"
 
 
-class UnitOfWeight(str, _Enum):
+class UnitOfWeight(_StrEnum):
     """The unit of weight."""
 
     #: The unit of weight is ounces.
@@ -189,7 +189,7 @@ class UnitOfWeight(str, _Enum):
     G = "g"
 
 
-class UnitOfLength(str, _Enum):
+class UnitOfLength(_StrEnum):
     """The unit of length."""
 
     #: The unit of length is inches.
@@ -198,7 +198,7 @@ class UnitOfLength(str, _Enum):
     CENTIMETERS = "centimeters"
 
 
-class LiquidVolumeUnit(str, _Enum):
+class LiquidVolumeUnit(_StrEnum):
     """The unit of measurement."""
 
     #: Milliliter - Metric unit of volume.
@@ -217,7 +217,7 @@ class LiquidVolumeUnit(str, _Enum):
     C = "C"
 
 
-class DangerousGoodsDetailsPackingGroup(str, _Enum):
+class DangerousGoodsDetailsPackingGroup(_StrEnum):
     """The specific packaging group of the item being shipped."""
 
     #: Packing group I indicates great danger.
@@ -228,7 +228,7 @@ class DangerousGoodsDetailsPackingGroup(str, _Enum):
     III = "III"
 
 
-class DangerousGoodsDetailsPackingInstruction(str, _Enum):
+class DangerousGoodsDetailsPackingInstruction(_StrEnum):
     """The specific packing instruction of the item being shipped."""
 
     #: Ion PI965 Section IA (LiBa).
@@ -259,7 +259,7 @@ class DangerousGoodsDetailsPackingInstruction(str, _Enum):
     PI970_SECTION_II = "PI970_SECTION_II"
 
 
-class PredefinedPackageDimensions(str, _Enum):
+class PredefinedPackageDimensions(_StrEnum):
     """An enumeration of predefined parcel tokens. If you specify a `PredefinedPackageDimensions` token, you are not obligated to use a branded package
     from a carrier. For example, if you specify the `FedEx_Box_10kg` token, you do not have to use that particular package from FedEx. You are only
     obligated to use a box that matches the dimensions specified by the token. Note: Carriers can have restrictions on the type of package allowed for
@@ -369,21 +369,21 @@ class PredefinedPackageDimensions(str, _Enum):
     USPS_SMALL_FLAT_RATE_ENVELOPE = "USPS_SmallFlatRateEnvelope"
 
 
-class RateItemID(str, _Enum):
+class RateItemID(_StrEnum):
     """Unique identifier for the RateItem."""
 
     #: Charge adjustment for FBM Ship+.
     FBM_SHIP_PLUS_CREDIT = "FBM_SHIP_PLUS_CREDIT"
 
 
-class RateItemType(str, _Enum):
+class RateItemType(_StrEnum):
     """Type for the RateItem."""
 
     #: The rate item is included but not guaranteed for the shipping service.
     INCLUDED = "INCLUDED"
 
 
-class DeliveryExperienceType(str, _Enum):
+class DeliveryExperienceType(_StrEnum):
     """The delivery confirmation level."""
 
     #: Delivery confirmation with an adult signature.
@@ -400,7 +400,7 @@ class DeliveryExperienceType(str, _Enum):
     DELIVERY_CONFIRMATION_WITH_NAME_VERIFICATION = "DeliveryConfirmationWithNameVerification"
 
 
-class FileType(str, _Enum):
+class FileType(_StrEnum):
     """The file type for a label."""
 
     #: A Portable Document Format (pdf) file.
@@ -411,14 +411,14 @@ class FileType(str, _Enum):
     IMAGE_PNG = "image/png"
 
 
-class StandardIdForLabel(str, _Enum):
+class StandardIdForLabel(_StrEnum):
     """The type of standard identifier to print on the label."""
 
     #: An Amazon-defined order identifier in 3-7-7 format.
     AMAZON_ORDER_ID = "AmazonOrderId"
 
 
-class ShipmentStatus(str, _Enum):
+class ShipmentStatus(_StrEnum):
     """The shipment status."""
 
     #: The seller purchased a label by calling the `createShipment` operation.
@@ -435,7 +435,7 @@ class ShipmentStatus(str, _Enum):
     REFUND_APPLIED = "RefundApplied"
 
 
-class HazmatType(str, _Enum):
+class HazmatType(_StrEnum):
     """Hazardous materials options for a package. Consult the terms and conditions for each carrier for more information on hazardous materials."""
 
     #: The package does not contain hazardous material.

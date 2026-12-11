@@ -4,7 +4,7 @@
 """Models of the Selling Partner API for Listings Items, version 2021-08-01."""
 
 import datetime as _dt
-from enum import Enum as _Enum
+from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
@@ -78,7 +78,7 @@ __all__ = [
 ]
 
 
-class ItemSummaryByMarketplaceConditionType(str, _Enum):
+class ItemSummaryByMarketplaceConditionType(_StrEnum):
     """Identifies the condition of the listings item."""
 
     #: New
@@ -109,7 +109,7 @@ class ItemSummaryByMarketplaceConditionType(str, _Enum):
     CLUB_CLUB = "club_club"
 
 
-class ItemSummaryByMarketplaceStatus(str, _Enum):
+class ItemSummaryByMarketplaceStatus(_StrEnum):
     """Values of ItemSummaryByMarketplaceStatus."""
 
     #: The listings item can be purchased by shoppers. This status does not apply to vendor listings.
@@ -118,7 +118,7 @@ class ItemSummaryByMarketplaceStatus(str, _Enum):
     DISCOVERABLE = "DISCOVERABLE"
 
 
-class IssueSeverity(str, _Enum):
+class IssueSeverity(_StrEnum):
     """The severity of the issue."""
 
     #: Indicates an issue has occurred preventing the submission from processing, such as a validation error.
@@ -129,7 +129,7 @@ class IssueSeverity(str, _Enum):
     INFO = "INFO"
 
 
-class IssueExemptionStatus(str, _Enum):
+class IssueExemptionStatus(_StrEnum):
     """Indicates the current exemption status for the listed enforcement actions. It can take values such as `EXEMPT`, signifying permanent exemption,
     `EXEMPT_UNTIL_EXPIRY_DATE` indicating temporary exemption until a specified date, or `NOT_EXEMPT` signifying no exemptions, and enforcement actions
     were already applied.
@@ -148,7 +148,7 @@ class IssueExemptionStatus(str, _Enum):
     NOT_EXEMPT = "NOT_EXEMPT"
 
 
-class ItemOfferByMarketplaceOfferType(str, _Enum):
+class ItemOfferByMarketplaceOfferType(_StrEnum):
     """The listings item's offer type."""
 
     #: The offer on this listings item is available for Business to Consumer purchase, meaning that it is available to shoppers on Amazon retail sites.
@@ -157,7 +157,7 @@ class ItemOfferByMarketplaceOfferType(str, _Enum):
     B2_B = "B2B"
 
 
-class QuantityDiscountPlanDiscountType(str, _Enum):
+class QuantityDiscountPlanDiscountType(_StrEnum):
     """The quantity price type, indicating whether the quantity discount is a fixed price set in the local currency for each quantity threshold, or a
     percentage discount on the price.
     """
@@ -168,7 +168,7 @@ class QuantityDiscountPlanDiscountType(str, _Enum):
     FIXED = "FIXED"
 
 
-class ItemRelationshipType(str, _Enum):
+class ItemRelationshipType(_StrEnum):
     """The type of relationship."""
 
     #: The listing item in the request is a variation parent or variation child of the related listing items, indicated by SKU.
@@ -177,7 +177,7 @@ class ItemRelationshipType(str, _Enum):
     PACKAGE_HIERARCHY = "PACKAGE_HIERARCHY"
 
 
-class PatchOperationOp(str, _Enum):
+class PatchOperationOp(_StrEnum):
     """Type of JSON Patch operation. Supported JSON Patch operations include `add`, `replace`, `merge` and `delete`. Refer to
     <https://tools.ietf.org/html/rfc6902>.
     """
@@ -192,7 +192,7 @@ class PatchOperationOp(str, _Enum):
     DELETE = "delete"
 
 
-class ListingsItemPutRequestRequirements(str, _Enum):
+class ListingsItemPutRequestRequirements(_StrEnum):
     """The name of the requirements set for the provided data."""
 
     #: Indicates the submitted data contains product facts and sales terms.
@@ -203,7 +203,7 @@ class ListingsItemPutRequestRequirements(str, _Enum):
     LISTING_OFFER_ONLY = "LISTING_OFFER_ONLY"
 
 
-class ListingsItemSubmissionResponseStatus(str, _Enum):
+class ListingsItemSubmissionResponseStatus(_StrEnum):
     """The status of the listings item submission."""
 
     #: The listings submission was accepted for processing.
@@ -214,7 +214,7 @@ class ListingsItemSubmissionResponseStatus(str, _Enum):
     VALID = "VALID"
 
 
-class GetListingsItemIncludedData(str, _Enum):
+class GetListingsItemIncludedData(_StrEnum):
     """Values of GetListingsItemIncludedData."""
 
     #: Summary details of the listing item.
@@ -235,7 +235,7 @@ class GetListingsItemIncludedData(str, _Enum):
     PRODUCT_TYPES = "productTypes"
 
 
-class PutListingsItemIncludedData(str, _Enum):
+class PutListingsItemIncludedData(_StrEnum):
     """Values of PutListingsItemIncludedData."""
 
     #: Identifiers associated with the item in the Amazon catalog, such as the Amazon Standard Identification Number (ASIN). Can only be requested when `mode`
@@ -245,14 +245,14 @@ class PutListingsItemIncludedData(str, _Enum):
     ISSUES = "issues"
 
 
-class PutListingsItemMode(str, _Enum):
+class PutListingsItemMode(_StrEnum):
     """Values of PutListingsItemMode."""
 
     #: Indicates the submitted data should be validated without persisting to the selling partner's catalog.
     VALIDATION_PREVIEW = "VALIDATION_PREVIEW"
 
 
-class PatchListingsItemIncludedData(str, _Enum):
+class PatchListingsItemIncludedData(_StrEnum):
     """Values of PatchListingsItemIncludedData."""
 
     #: Identifiers associated with the item in the Amazon catalog, such as the Amazon Standard Identification Number (ASIN). Can only be requested when `mode`
@@ -262,14 +262,14 @@ class PatchListingsItemIncludedData(str, _Enum):
     ISSUES = "issues"
 
 
-class PatchListingsItemMode(str, _Enum):
+class PatchListingsItemMode(_StrEnum):
     """Values of PatchListingsItemMode."""
 
     #: Indicates the submitted data should be validated without persisting to the selling partner's catalog.
     VALIDATION_PREVIEW = "VALIDATION_PREVIEW"
 
 
-class SearchListingsItemsIncludedData(str, _Enum):
+class SearchListingsItemsIncludedData(_StrEnum):
     """Values of SearchListingsItemsIncludedData."""
 
     #: Summary details for the listing item.
@@ -290,7 +290,7 @@ class SearchListingsItemsIncludedData(str, _Enum):
     PRODUCT_TYPES = "productTypes"
 
 
-class SearchListingsItemsIdentifiersType(str, _Enum):
+class SearchListingsItemsIdentifiersType(_StrEnum):
     """Values of SearchListingsItemsIdentifiersType."""
 
     #: Amazon Standard Identification Number.
@@ -313,7 +313,7 @@ class SearchListingsItemsIdentifiersType(str, _Enum):
     UPC = "UPC"
 
 
-class SearchListingsItemsWithIssueSeverity(str, _Enum):
+class SearchListingsItemsWithIssueSeverity(_StrEnum):
     """Values of SearchListingsItemsWithIssueSeverity."""
 
     #: Indicates an issue has occurred that should be reviewed, but it has not prevented the submission from processing.
@@ -322,7 +322,7 @@ class SearchListingsItemsWithIssueSeverity(str, _Enum):
     ERROR = "ERROR"
 
 
-class SearchListingsItemsWithStatus(str, _Enum):
+class SearchListingsItemsWithStatus(_StrEnum):
     """Values of SearchListingsItemsWithStatus."""
 
     #: The listings item that shoppers can purchase. This status does not apply to vendor listings.
@@ -331,7 +331,7 @@ class SearchListingsItemsWithStatus(str, _Enum):
     DISCOVERABLE = "DISCOVERABLE"
 
 
-class SearchListingsItemsWithoutStatus(str, _Enum):
+class SearchListingsItemsWithoutStatus(_StrEnum):
     """Values of SearchListingsItemsWithoutStatus."""
 
     #: The listings item can be purchased by shoppers. This status does not apply to vendor listings.
@@ -340,7 +340,7 @@ class SearchListingsItemsWithoutStatus(str, _Enum):
     DISCOVERABLE = "DISCOVERABLE"
 
 
-class SearchListingsItemsSortBy(str, _Enum):
+class SearchListingsItemsSortBy(_StrEnum):
     """Values of SearchListingsItemsSortBy."""
 
     #: Stock Keeping Unit, a seller-specified identifier for an Amazon listing.
@@ -351,7 +351,7 @@ class SearchListingsItemsSortBy(str, _Enum):
     LAST_UPDATED_DATE = "lastUpdatedDate"
 
 
-class SearchListingsItemsSortOrder(str, _Enum):
+class SearchListingsItemsSortOrder(_StrEnum):
     """Values of SearchListingsItemsSortOrder."""
 
     #: Ascending order.

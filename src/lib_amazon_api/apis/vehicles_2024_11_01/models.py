@@ -3,7 +3,7 @@
 # at spec commit d2f82d9afd02b18f3ba8ac9c4773b06a3475eb01.
 """Models of the The Selling Partner API for Automotive., version 2024-11-01."""
 
-from enum import Enum as _Enum
+from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
@@ -30,7 +30,7 @@ __all__ = [
 ]
 
 
-class EngineOutputUnit(str, _Enum):
+class EngineOutputUnit(_StrEnum):
     """Unit for measuring engine power."""
 
     #: KILOWATT or kW is a unit used to measure engine power output.
@@ -39,7 +39,7 @@ class EngineOutputUnit(str, _Enum):
     HORSEPOWER = "HORSEPOWER"
 
 
-class VehicleStatusInCatalog(str, _Enum):
+class VehicleStatusInCatalog(_StrEnum):
     """Status of vehicle in Amazon's catalog."""
 
     #: Vehicle is active in Amazon's catalog.
@@ -48,7 +48,7 @@ class VehicleStatusInCatalog(str, _Enum):
     DELETED = "DELETED"
 
 
-class VehicleStandard(str, _Enum):
+class VehicleStandard(_StrEnum):
     """Standard followed to uniquely identify a vehicle."""
 
     #: Unique vehicle identification standard as provided by TecDoc
@@ -57,7 +57,7 @@ class VehicleStandard(str, _Enum):
     AMAZON_ID = "AMAZON_ID"
 
 
-class GetVehiclesVehicleType(str, _Enum):
+class GetVehiclesVehicleType(_StrEnum):
     """Values of GetVehiclesVehicleType."""
 
     #: Selecting this will return the list of cars.

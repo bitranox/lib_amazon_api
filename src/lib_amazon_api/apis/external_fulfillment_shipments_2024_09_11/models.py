@@ -4,7 +4,7 @@
 """Models of the The Selling Partner API for Amazon External Fulfillment Shipments Processing, version 2024-09-11."""
 
 import datetime as _dt
-from enum import Enum as _Enum
+from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
@@ -135,7 +135,7 @@ __all__ = [
 ]
 
 
-class DistanceDistanceUnit(str, _Enum):
+class DistanceDistanceUnit(_StrEnum):
     """The unit of measurement of the distance."""
 
     #: Miles.
@@ -144,7 +144,7 @@ class DistanceDistanceUnit(str, _Enum):
     KM = "KM"
 
 
-class DimensionDimensionUnit(str, _Enum):
+class DimensionDimensionUnit(_StrEnum):
     """The unit of measurement of the dimension."""
 
     #: Centimeters.
@@ -155,7 +155,7 @@ class DimensionDimensionUnit(str, _Enum):
     IN = "IN"
 
 
-class WeightWeightUnit(str, _Enum):
+class WeightWeightUnit(_StrEnum):
     """The unit of measurement of the weight."""
 
     #: Grams.
@@ -168,7 +168,7 @@ class WeightWeightUnit(str, _Enum):
     OZ = "OZ"
 
 
-class TaxType(str, _Enum):
+class TaxType(_StrEnum):
     """The type of tax."""
 
     #: Value added tax.
@@ -191,7 +191,7 @@ class TaxType(str, _Enum):
     TOTAL = "TOTAL"
 
 
-class ChargeChargeType(str, _Enum):
+class ChargeChargeType(_StrEnum):
     """The type of charge."""
 
     #: The charge is for the product.
@@ -206,7 +206,7 @@ class ChargeChargeType(str, _Enum):
     OTHER = "other"
 
 
-class CustomChannelAttributeItem(str, _Enum):
+class CustomChannelAttributeItem(_StrEnum):
     """Values of CustomChannelAttributeItem."""
 
     #: The order contains products that are Prime eligible.
@@ -215,7 +215,7 @@ class CustomChannelAttributeItem(str, _Enum):
     FASTTRACK = "FASTTRACK"
 
 
-class PackageStatusInline(str, _Enum):
+class PackageStatusInline(_StrEnum):
     """The current status of the package."""
 
     #: The package is created.
@@ -234,7 +234,7 @@ class PackageStatusInline(str, _Enum):
     CANCELLED = "CANCELLED"
 
 
-class PackagePackageHandlingRequirements(str, _Enum):
+class PackagePackageHandlingRequirements(_StrEnum):
     """Whether the package requires standard handling or extra care."""
 
     #: The package requires standard handling.
@@ -243,7 +243,7 @@ class PackagePackageHandlingRequirements(str, _Enum):
     FRAGILE = "FRAGILE"
 
 
-class PieceType(str, _Enum):
+class PieceType(_StrEnum):
     """Whether the item is a single piece or multiple pieces."""
 
     #: The item is a single piece.
@@ -252,7 +252,7 @@ class PieceType(str, _Enum):
     MULTIPLE = "MULTIPLE"
 
 
-class RequirementLevel(str, _Enum):
+class RequirementLevel(_StrEnum):
     """The requirement level for this field."""
 
     #: This field must be provided.
@@ -261,7 +261,7 @@ class RequirementLevel(str, _Enum):
     DISALLOWED = "DISALLOWED"
 
 
-class PresenceStatus(str, _Enum):
+class PresenceStatus(_StrEnum):
     """Whether the element is present or absent."""
 
     #: The element is not present.
@@ -270,7 +270,7 @@ class PresenceStatus(str, _Enum):
     PRESENT = "PRESENT"
 
 
-class DocumentFormat(str, _Enum):
+class DocumentFormat(_StrEnum):
     """The type of the file."""
 
     #: The file is a Zebra Programming Language (ZPL) file.
@@ -283,7 +283,7 @@ class DocumentFormat(str, _Enum):
     PLAIN_TEXT = "PLAIN_TEXT"
 
 
-class CancellationCancellationType(str, _Enum):
+class CancellationCancellationType(_StrEnum):
     """The type of cancellation of the item in the shipment."""
 
     #: The seller initiated the cancellation.
@@ -294,7 +294,7 @@ class CancellationCancellationType(str, _Enum):
     SYSTEM_CANCELLED = "SYSTEM_CANCELLED"
 
 
-class CustomAttributeType(str, _Enum):
+class CustomAttributeType(_StrEnum):
     """The data type of the custom attribute value to aid with parsing during deserialization."""
 
     #: String data type.
@@ -309,7 +309,7 @@ class CustomAttributeType(str, _Enum):
     JSON_STRING = "JSON_STRING"
 
 
-class ShipmentInfoShipmentType(str, _Enum):
+class ShipmentInfoShipmentType(_StrEnum):
     """The type of shipment."""
 
     #: The shipment is new.
@@ -320,7 +320,7 @@ class ShipmentInfoShipmentType(str, _Enum):
     REPLACEMENT = "REPLACEMENT"
 
 
-class Priority(str, _Enum):
+class Priority(_StrEnum):
     """The priority of the order."""
 
     #: High priority.
@@ -329,7 +329,7 @@ class Priority(str, _Enum):
     LOW = "LOW"
 
 
-class ShipmentInfoProcessingSource(str, _Enum):
+class ShipmentInfoProcessingSource(_StrEnum):
     """The source of the order operation."""
 
     #: The shipment is not shipped using the SmartConnect platform.
@@ -338,7 +338,7 @@ class ShipmentInfoProcessingSource(str, _Enum):
     INTERNAL_PLATFORM = "INTERNAL_PLATFORM"
 
 
-class ShipmentInfoPaymentMethod(str, _Enum):
+class ShipmentInfoPaymentMethod(_StrEnum):
     """The payment method for the shipment."""
 
     #: The buyer will pay for the shipment during delivery.
@@ -347,7 +347,7 @@ class ShipmentInfoPaymentMethod(str, _Enum):
     PREPAID = "PREPAID"
 
 
-class PartyIdentificationInfoPartyType(str, _Enum):
+class PartyIdentificationInfoPartyType(_StrEnum):
     """Assigned identification for the party. For example, a warehouse code or vendor code."""
 
     #: The party to whom the bill is sent.
@@ -360,7 +360,7 @@ class PartyIdentificationInfoPartyType(str, _Enum):
     SELLING_PARTY = "SELLING_PARTY"
 
 
-class TaxRegistrationInfoType(str, _Enum):
+class TaxRegistrationInfoType(_StrEnum):
     """Tax registration type for the entity"""
 
     #: Value Added Tax registration.
@@ -369,7 +369,7 @@ class TaxRegistrationInfoType(str, _Enum):
     GST = "GST"
 
 
-class PackingSlipRequirementRequirement(str, _Enum):
+class PackingSlipRequirementRequirement(_StrEnum):
     """Whether the packing slip is required to be attached to the shipment."""
 
     #: The packing slip is required to be attached to the shipment.
@@ -378,7 +378,7 @@ class PackingSlipRequirementRequirement(str, _Enum):
     NOT_REQUIRED = "NOT_REQUIRED"
 
 
-class PackingSlipRequirementStatus(str, _Enum):
+class PackingSlipRequirementStatus(_StrEnum):
     """The status of the packing slip that is attached to the shipment."""
 
     #: The packing slip is generated.
@@ -387,7 +387,7 @@ class PackingSlipRequirementStatus(str, _Enum):
     NOT_GENERATED = "NOT_GENERATED"
 
 
-class InvoiceRequirementRequirement(str, _Enum):
+class InvoiceRequirementRequirement(_StrEnum):
     """Whether the invoice document is required to be attached to the shipment."""
 
     #: The invoice is required to be attached to the shipment.
@@ -396,7 +396,7 @@ class InvoiceRequirementRequirement(str, _Enum):
     NOT_REQUIRED = "NOT_REQUIRED"
 
 
-class InvoiceRequirementStatus(str, _Enum):
+class InvoiceRequirementStatus(_StrEnum):
     """The status of the of the invoice document that is attached to the shipment."""
 
     #: The invoice is pending.
@@ -407,7 +407,7 @@ class InvoiceRequirementStatus(str, _Enum):
     NOT_AVAILABLE = "NOT_AVAILABLE"
 
 
-class ShipmentStatus(str, _Enum):
+class ShipmentStatus(_StrEnum):
     """The current status of the shipment."""
 
     #: The package is created.
@@ -429,7 +429,7 @@ class ShipmentStatus(str, _Enum):
     DELIVERED = "DELIVERED"
 
 
-class ShipmentSubStatus(str, _Enum):
+class ShipmentSubStatus(_StrEnum):
     """The sub status of the shipment."""
 
     #: The schedule is pending.
@@ -462,7 +462,7 @@ class ShipmentSubStatus(str, _Enum):
     DAMAGED = "DAMAGED"
 
 
-class ShippingInfoShippingType(str, _Enum):
+class ShippingInfoShippingType(_StrEnum):
     """The type of shipping that the seller uses to deliver a customer order."""
 
     #: Shipping is handled by the marketplace platform.
@@ -471,7 +471,7 @@ class ShippingInfoShippingType(str, _Enum):
     SELF = "Self"
 
 
-class PackageStatus(str, _Enum):
+class PackageStatus(_StrEnum):
     """The status of a package."""
 
     #: The package is shipped.
@@ -480,7 +480,7 @@ class PackageStatus(str, _Enum):
     DELIVERED = "DELIVERED"
 
 
-class PackageSubStatus(str, _Enum):
+class PackageSubStatus(_StrEnum):
     """The sub-status of a package."""
 
     #: The package is out for delivery.
@@ -493,7 +493,7 @@ class PackageSubStatus(str, _Enum):
     UNDELIVERABLE = "UNDELIVERABLE"
 
 
-class ShippingOptionsShipBy(str, _Enum):
+class ShippingOptionsShipBy(_StrEnum):
     """The shipper type."""
 
     #: The shipper is the marketplace platform.
@@ -506,7 +506,7 @@ class ShippingOptionsShipBy(str, _Enum):
     OTHER = "OTHER"
 
 
-class TimeWindowHandoverMethod(str, _Enum):
+class TimeWindowHandoverMethod(_StrEnum):
     """Whether the seller picks up from Amazon Logistics or drops off to Amazon Logistics."""
 
     #: The seller picks up the package from Amazon Logistics.
@@ -515,7 +515,7 @@ class TimeWindowHandoverMethod(str, _Enum):
     DROPOFF = "DROPOFF"
 
 
-class Status(str, _Enum):
+class Status(_StrEnum):
     """The outcome of the operation."""
 
     #: The operation succeeded.
@@ -524,7 +524,7 @@ class Status(str, _Enum):
     FAILURE = "FAILURE"
 
 
-class LineItemWithReasonReason(str, _Enum):
+class LineItemWithReasonReason(_StrEnum):
     """The reason for the rejection of the line item."""
 
     #: The item is out of stock.
@@ -533,14 +533,14 @@ class LineItemWithReasonReason(str, _Enum):
     CUSTOMER_REQUESTED = "CUSTOMER_REQUESTED"
 
 
-class CreateSandboxShipmentRequestMarketplaceChannel(str, _Enum):
+class CreateSandboxShipmentRequestMarketplaceChannel(_StrEnum):
     """The marketplace channel."""
 
     FBA = "FBA"
     MFN = "MFN"
 
 
-class CreateSandboxShipmentRequestShippingType(str, _Enum):
+class CreateSandboxShipmentRequestShippingType(_StrEnum):
     """The shipping type for the sandbox shipment."""
 
     SELF = "SELF"
@@ -548,7 +548,7 @@ class CreateSandboxShipmentRequestShippingType(str, _Enum):
     THIRD_PARTY_CARRIER = "THIRD_PARTY_CARRIER"
 
 
-class CreateSandboxShipmentRequestOrderType(str, _Enum):
+class CreateSandboxShipmentRequestOrderType(_StrEnum):
     """Values of CreateSandboxShipmentRequestOrderType."""
 
     HAZMAT = "HAZMAT"
@@ -563,21 +563,21 @@ class CreateSandboxShipmentRequestOrderType(str, _Enum):
     PHARMA_PRESCRIPTION = "PHARMA_PRESCRIPTION"
 
 
-class CreateSandboxShipmentRequestLineItemCount(str, _Enum):
+class CreateSandboxShipmentRequestLineItemCount(_StrEnum):
     """The number of line items in the shipment."""
 
     SINGLE = "SINGLE"
     MULTIPLE = "MULTIPLE"
 
 
-class CreateSandboxShipmentRequestQuantityCount(str, _Enum):
+class CreateSandboxShipmentRequestQuantityCount(_StrEnum):
     """The quantity count per line item."""
 
     SINGLE = "SINGLE"
     MULTIPLE = "MULTIPLE"
 
 
-class UpdateSandboxShipmentRequestUpdateType(str, _Enum):
+class UpdateSandboxShipmentRequestUpdateType(_StrEnum):
     """The type of update to apply to the shipment."""
 
     #: Update the shipment status or sub-status. Provide either `status` or `subStatus` in the `updates` object (mutually exclusive).
@@ -588,7 +588,7 @@ class UpdateSandboxShipmentRequestUpdateType(str, _Enum):
     TRANSPORT_CAPACITY_CHANGE = "TRANSPORT_CAPACITY_CHANGE"
 
 
-class SandboxShipmentUpdatesStatus(str, _Enum):
+class SandboxShipmentUpdatesStatus(_StrEnum):
     """The target shipment status. Mutually exclusive with `subStatus`. Used with `SHIPMENT_STATUS_CHANGE` update type."""
 
     #: The shipment has been shipped.
@@ -599,14 +599,14 @@ class SandboxShipmentUpdatesStatus(str, _Enum):
     CANCELLED = "CANCELLED"
 
 
-class SandboxShipmentUpdatesSubStatus(str, _Enum):
+class SandboxShipmentUpdatesSubStatus(_StrEnum):
     """The target shipment sub-status. Mutually exclusive with `status`. Used with `SHIPMENT_STATUS_CHANGE` update type."""
 
     #: The shipment is out for delivery.
     OUT_FOR_DELIVERY = "OUT_FOR_DELIVERY"
 
 
-class GetShipmentsStatus(str, _Enum):
+class GetShipmentsStatus(_StrEnum):
     """Values of GetShipmentsStatus."""
 
     #: The order is newly created, but there is not enough inventory to accept it automatically.
@@ -631,7 +631,7 @@ class GetShipmentsStatus(str, _Enum):
     DELIVERED = "DELIVERED"
 
 
-class ProcessShipmentOperation(str, _Enum):
+class ProcessShipmentOperation(_StrEnum):
     """Values of ProcessShipmentOperation."""
 
     #: Confirm the shipment.
@@ -640,14 +640,14 @@ class ProcessShipmentOperation(str, _Enum):
     REJECT = "REJECT"
 
 
-class UpdatePackageStatusStatus(str, _Enum):
+class UpdatePackageStatusStatus(_StrEnum):
     """Values of UpdatePackageStatusStatus."""
 
     #: The package is shipped.
     SHIPPED = "SHIPPED"
 
 
-class GenerateShipLabelsOperation(str, _Enum):
+class GenerateShipLabelsOperation(_StrEnum):
     """Values of GenerateShipLabelsOperation."""
 
     #: Generate a new shipping label for the first time.

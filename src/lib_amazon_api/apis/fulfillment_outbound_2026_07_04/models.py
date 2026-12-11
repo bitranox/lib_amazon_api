@@ -4,7 +4,7 @@
 """Models of the The Selling Partner API for Fulfillment Outbound, version 2026-07-04."""
 
 import datetime as _dt
-from enum import Enum as _Enum
+from enum import StrEnum as _StrEnum
 from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
@@ -113,7 +113,7 @@ __all__ = [
 ]
 
 
-class GetOrderShipments(str, _Enum):
+class GetOrderShipments(_StrEnum):
     """Values of GetOrderShipments."""
 
     #: Response schema includes shipments data. This is the default behavior.
@@ -122,7 +122,7 @@ class GetOrderShipments(str, _Enum):
     EXCLUDE = "EXCLUDE"
 
 
-class ListOrdersShipments(str, _Enum):
+class ListOrdersShipments(_StrEnum):
     """Values of ListOrdersShipments."""
 
     #: Response schema includes shipments data. This is the default behavior.

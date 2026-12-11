@@ -4,7 +4,7 @@
 """Models of the The Selling Partner API for Transfers., version 2024-06-01."""
 
 import datetime as _dt
-from enum import Enum as _Enum
+from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
@@ -48,7 +48,7 @@ __all__ = [
 ]
 
 
-class PayoutStatusName(str, _Enum):
+class PayoutStatusName(_StrEnum):
     """Enumerated set of payout status names."""
 
     #: The payout has started being processed.
@@ -65,7 +65,7 @@ class PayoutStatusName(str, _Enum):
     NO_PAYOUT = "NO_PAYOUT"
 
 
-class PayoutTypeName(str, _Enum):
+class PayoutTypeName(_StrEnum):
     """Enumerated set of payout type names."""
 
     #: A payout that is made at a scheduled period.
@@ -74,7 +74,7 @@ class PayoutTypeName(str, _Enum):
     ON_DEMAND = "ON_DEMAND"
 
 
-class PaymentMethodName(str, _Enum):
+class PaymentMethodName(_StrEnum):
     """Enumerated set of payment methods for payout transfers."""
 
     #: The payment instrument is a bank account.
@@ -83,14 +83,14 @@ class PaymentMethodName(str, _Enum):
     DEBIT_CARD = "DEBIT_CARD"
 
 
-class RelatedIdentifierName(str, _Enum):
+class RelatedIdentifierName(_StrEnum):
     """Enumerated set of related business identifier names."""
 
     #: The settlement ID associated with a payout.
     SETTLEMENT_ID = "SETTLEMENT_ID"
 
 
-class ExpectedPayoutStatusName(str, _Enum):
+class ExpectedPayoutStatusName(_StrEnum):
     """Enumerated set of expected payout status names."""
 
     #: The payout is scheduled to be executed on the expected date.
@@ -103,7 +103,7 @@ class ExpectedPayoutStatusName(str, _Enum):
     NO_PAYOUT_EXPECTED = "NO_PAYOUT_EXPECTED"
 
 
-class PaymentMethodType(str, _Enum):
+class PaymentMethodType(_StrEnum):
     """The type of payment method."""
 
     #: The payment is from a bank account.
@@ -114,14 +114,14 @@ class PaymentMethodType(str, _Enum):
     SELLER_WALLET = "SELLER_WALLET"
 
 
-class AssignmentType(str, _Enum):
+class AssignmentType(_StrEnum):
     """The default payment method type."""
 
     #: The default deposit method.
     DEFAULT_DEPOSIT_METHOD = "DEFAULT_DEPOSIT_METHOD"
 
 
-class GetPaymentMethodsPaymentMethodTypes(str, _Enum):
+class GetPaymentMethodsPaymentMethodTypes(_StrEnum):
     """Values of GetPaymentMethodsPaymentMethodTypes."""
 
     #: The payment is from a bank account.

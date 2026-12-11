@@ -4,7 +4,7 @@
 """Models of the Selling Partner API for Direct Fulfillment Orders, version 2021-12-28."""
 
 import datetime as _dt
-from enum import Enum as _Enum
+from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
@@ -51,7 +51,7 @@ __all__ = [
 ]
 
 
-class OrderDetailsOrderStatus(str, _Enum):
+class OrderDetailsOrderStatus(_StrEnum):
     """Current status of the order."""
 
     #: Status for newly created orders.
@@ -64,7 +64,7 @@ class OrderDetailsOrderStatus(str, _Enum):
     CANCELLED = "CANCELLED"
 
 
-class TaxDetailsType(str, _Enum):
+class TaxDetailsType(_StrEnum):
     """Tax type."""
 
     #: Tax levied on consumption spending on goods and services.
@@ -83,7 +83,7 @@ class TaxDetailsType(str, _Enum):
     VAT = "VAT"
 
 
-class TaxRegistrationDetailsTaxRegistrationType(str, _Enum):
+class TaxRegistrationDetailsTaxRegistrationType(_StrEnum):
     """Tax registration type for the entity."""
 
     #: Value-added tax.
@@ -92,14 +92,14 @@ class TaxRegistrationDetailsTaxRegistrationType(str, _Enum):
     GST = "GST"
 
 
-class ItemQuantityUnitOfMeasure(str, _Enum):
+class ItemQuantityUnitOfMeasure(_StrEnum):
     """Unit of measure for the acknowledged quantity."""
 
     #: Unit of measure to represent individual piece.
     EACH = "Each"
 
 
-class GetOrdersStatus(str, _Enum):
+class GetOrdersStatus(_StrEnum):
     """Values of GetOrdersStatus."""
 
     #: Status for newly created purchase orders.
@@ -112,7 +112,7 @@ class GetOrdersStatus(str, _Enum):
     CANCELLED = "CANCELLED"
 
 
-class GetOrdersSortOrder(str, _Enum):
+class GetOrdersSortOrder(_StrEnum):
     """Values of GetOrdersSortOrder."""
 
     #: Sort in ascending order by order creation date.

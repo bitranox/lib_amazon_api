@@ -4,7 +4,7 @@
 """Models of the Selling Partner API for Catalog Items, version 2022-04-01."""
 
 import datetime as _dt
-from enum import Enum as _Enum
+from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
@@ -65,7 +65,7 @@ __all__ = [
 ]
 
 
-class ItemImageVariant(str, _Enum):
+class ItemImageVariant(_StrEnum):
     """Variant of the image, such as `MAIN` or `PT01`."""
 
     #: Main image for the item
@@ -90,7 +90,7 @@ class ItemImageVariant(str, _Enum):
     SWCH = "SWCH"
 
 
-class ItemRelationshipType(str, _Enum):
+class ItemRelationshipType(_StrEnum):
     """Type of relationship."""
 
     #: The Amazon catalog item in the request is a variation parent or variation child of the related items that are identified by ASIN.
@@ -99,7 +99,7 @@ class ItemRelationshipType(str, _Enum):
     PACKAGE_HIERARCHY = "PACKAGE_HIERARCHY"
 
 
-class ItemSummaryByMarketplaceItemClassification(str, _Enum):
+class ItemSummaryByMarketplaceItemClassification(_StrEnum):
     """Classification type that is associated with the Amazon catalog item."""
 
     #: A product that can be directly purchased. Can be a standalone ASIN or a variation child item in the Amazon catalog.
@@ -112,7 +112,7 @@ class ItemSummaryByMarketplaceItemClassification(str, _Enum):
     VARIATION_PARENT = "VARIATION_PARENT"
 
 
-class ItemVendorDetailsByMarketplaceReplenishmentCategory(str, _Enum):
+class ItemVendorDetailsByMarketplaceReplenishmentCategory(_StrEnum):
     """The replenishment category that is associated with an Amazon catalog item."""
 
     #: The vendor allocates the inventory to Amazon and Amazon manually purchases it.
@@ -137,7 +137,7 @@ class ItemVendorDetailsByMarketplaceReplenishmentCategory(str, _Enum):
     PLANNED_REPLENISHMENT = "PLANNED_REPLENISHMENT"
 
 
-class SearchCatalogItemsIdentifiersType(str, _Enum):
+class SearchCatalogItemsIdentifiersType(_StrEnum):
     """Values of SearchCatalogItemsIdentifiersType."""
 
     #: Amazon Standard Identification Number
@@ -158,7 +158,7 @@ class SearchCatalogItemsIdentifiersType(str, _Enum):
     UPC = "UPC"
 
 
-class SearchCatalogItemsIncludedData(str, _Enum):
+class SearchCatalogItemsIncludedData(_StrEnum):
     """Values of SearchCatalogItemsIncludedData."""
 
     #: A JSON object containing structured item attribute data that is keyed by attribute name. Catalog item attributes conform to the related Amazon product
@@ -185,7 +185,7 @@ class SearchCatalogItemsIncludedData(str, _Enum):
     VENDOR_DETAILS = "vendorDetails"
 
 
-class GetCatalogItemIncludedData(str, _Enum):
+class GetCatalogItemIncludedData(_StrEnum):
     """Values of GetCatalogItemIncludedData."""
 
     #: A JSON object containing structured item attribute data that is keyed by attribute name. Catalog item attributes conform to the related Amazon product

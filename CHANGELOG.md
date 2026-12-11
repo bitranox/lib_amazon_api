@@ -7,6 +7,9 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
 
 ### Added
 
+- Supported platforms: Python 3.11 to 3.15, on Linux and Windows.
+- Every enum, generated and hand-written, is a `StrEnum`: `str()`, an f-string and `format()` give
+  the value Amazon sends and expects, and the JSON wire form is the value as before.
 - Project scaffold from the bitranox library template, and the design plan for a typed Python client of
   the whole Amazon Selling Partner API (`docs/plans/2026-12-10-lib-amazon-api-design.md`).
 - Generated clients for all 73 SP-API model files, read from Amazon's models vendored under `spec/` at a

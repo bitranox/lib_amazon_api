@@ -4,7 +4,7 @@
 """Models of the Selling Partner API for Retail Procurement Shipments, version v1."""
 
 import datetime as _dt
-from enum import Enum as _Enum
+from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
@@ -101,7 +101,7 @@ __all__ = [
 ]
 
 
-class ShipmentConfirmationShipmentConfirmationType(str, _Enum):
+class ShipmentConfirmationShipmentConfirmationType(_StrEnum):
     """Indicates if this shipment confirmation is the initial confirmation, or intended to replace an already posted shipment confirmation. If replacing an
     existing shipment confirmation, be sure to provide the identical shipmentIdentifier and sellingParty information as in the previous confirmation.
     """
@@ -112,7 +112,7 @@ class ShipmentConfirmationShipmentConfirmationType(str, _Enum):
     REPLACE = "Replace"
 
 
-class ShipmentConfirmationShipmentType(str, _Enum):
+class ShipmentConfirmationShipmentType(_StrEnum):
     """The type of shipment."""
 
     #: Truckload shipping is the movement of large amounts of homogeneous cargo, generally the amount necessary to fill an entire semi-trailer or intermodal
@@ -124,7 +124,7 @@ class ShipmentConfirmationShipmentType(str, _Enum):
     SMALL_PARCEL = "SmallParcel"
 
 
-class ShipmentConfirmationShipmentStructure(str, _Enum):
+class ShipmentConfirmationShipmentStructure(_StrEnum):
     """Shipment hierarchical structure."""
 
     #: Shipment -> Order -> Pallet/Tare -> Carton/Package -> Item
@@ -143,7 +143,7 @@ class ShipmentConfirmationShipmentStructure(str, _Enum):
     MASTER_CASE = "MasterCase"
 
 
-class TransportationDetailsForShipmentConfirmationTransportationMode(str, _Enum):
+class TransportationDetailsForShipmentConfirmationTransportationMode(_StrEnum):
     """The mode of transportation for this shipment."""
 
     #: The mode of transportation is by Road (on a truck).
@@ -154,7 +154,7 @@ class TransportationDetailsForShipmentConfirmationTransportationMode(str, _Enum)
     OCEAN = "Ocean"
 
 
-class TaxRegistrationDetailsTaxRegistrationType(str, _Enum):
+class TaxRegistrationDetailsTaxRegistrationType(_StrEnum):
     """Tax registration type for the entity."""
 
     #: Value-added tax.
@@ -163,7 +163,7 @@ class TaxRegistrationDetailsTaxRegistrationType(str, _Enum):
     GST = "GST"
 
 
-class WeightUnitOfMeasure(str, _Enum):
+class WeightUnitOfMeasure(_StrEnum):
     """The unit of measurement."""
 
     #: Grams
@@ -176,7 +176,7 @@ class WeightUnitOfMeasure(str, _Enum):
     LB = "Lb"
 
 
-class VolumeUnitOfMeasure(str, _Enum):
+class VolumeUnitOfMeasure(_StrEnum):
     """The unit of measurement."""
 
     #: Cubic feet.
@@ -189,7 +189,7 @@ class VolumeUnitOfMeasure(str, _Enum):
     CU_Y = "CuY"
 
 
-class ImportDetailsMethodOfPayment(str, _Enum):
+class ImportDetailsMethodOfPayment(_StrEnum):
     """This is used for import purchase orders only. If the recipient requests, this field will contain the shipment method of payment."""
 
     #: Buyer pays for shipping.
@@ -206,7 +206,7 @@ class ImportDetailsMethodOfPayment(str, _Enum):
     PAID_BY_SELLER = "PaidBySeller"
 
 
-class StopFunctionCode(str, _Enum):
+class StopFunctionCode(_StrEnum):
     """Provide the function code."""
 
     #: Port of Discharge is a place where a vessel discharges or unloads some or all of its shipments.
@@ -217,7 +217,7 @@ class StopFunctionCode(str, _Enum):
     PORT_OF_LOADING = "PortOfLoading"
 
 
-class ImportDetailsHandlingInstructions(str, _Enum):
+class ImportDetailsHandlingInstructions(_StrEnum):
     """Identification of the instructions on how specified item/carton/pallet should be handled."""
 
     #: A package weighing 150 pounds or less and measuring greater than 130 inches in length and girth is classified as an oversized package.
@@ -230,7 +230,7 @@ class ImportDetailsHandlingInstructions(str, _Enum):
     HANDLE_WITH_CARE = "HandleWithCare"
 
 
-class ItemQuantityUnitOfMeasure(str, _Enum):
+class ItemQuantityUnitOfMeasure(_StrEnum):
     """Unit of measure for the shipped quantity."""
 
     #: Packing of individual items into a case.
@@ -239,7 +239,7 @@ class ItemQuantityUnitOfMeasure(str, _Enum):
     EACHES = "Eaches"
 
 
-class TotalWeightUnitOfMeasure(str, _Enum):
+class TotalWeightUnitOfMeasure(_StrEnum):
     """The unit of measure for the weight of items that are ordered by cases and support pricing by weight."""
 
     #: The weight is measured in pounds.
@@ -252,7 +252,7 @@ class TotalWeightUnitOfMeasure(str, _Enum):
     KILOGRAMS = "KILOGRAMS"
 
 
-class ItemDetailsLotNumberSourceType(str, _Enum):
+class ItemDetailsLotNumberSourceType(_StrEnum):
     """The identifier type used for the lot number source. Provide this field when you specify `lotNumberSourceReference`."""
 
     #: GS1 Global Location Number to identify business locations and legal entities.
@@ -265,7 +265,7 @@ class ItemDetailsLotNumberSourceType(str, _Enum):
     URL = "URL"
 
 
-class DurationDurationUnit(str, _Enum):
+class DurationDurationUnit(_StrEnum):
     """Unit for duration."""
 
     #: Days
@@ -274,7 +274,7 @@ class DurationDurationUnit(str, _Enum):
     MONTHS = "Months"
 
 
-class ItemDetailsHandlingCode(str, _Enum):
+class ItemDetailsHandlingCode(_StrEnum):
     """Identification of the instructions on how specified item/carton/pallet should be handled."""
 
     #: A package weighing 150 pounds or less and measuring greater than 130 inches in length and girth is classified as an oversized package.
@@ -287,7 +287,7 @@ class ItemDetailsHandlingCode(str, _Enum):
     HANDLE_WITH_CARE = "HandleWithCare"
 
 
-class ContainerIdentificationContainerIdentificationType(str, _Enum):
+class ContainerIdentificationContainerIdentificationType(_StrEnum):
     """The container identification type."""
 
     #: 2 Digit Application Identifier (00) followed by unique 18-digit Serial Shipment Container Code (SSCC) to be included to define a pallet/carton and to
@@ -303,7 +303,7 @@ class ContainerIdentificationContainerIdentificationType(str, _Enum):
     CID = "CID"
 
 
-class DimensionsUnitOfMeasure(str, _Enum):
+class DimensionsUnitOfMeasure(_StrEnum):
     """The unit of measure for dimensions."""
 
     #: Inches
@@ -316,7 +316,7 @@ class DimensionsUnitOfMeasure(str, _Enum):
     YARD = "Yard"
 
 
-class ShipmentTransactionType(str, _Enum):
+class ShipmentTransactionType(_StrEnum):
     """Indicates the type of transportation request (for example, `New` or `Cancel`). Each `transactionType` has a unique set of operations and there are
     corresponding details to be populated for each operation.
     """
@@ -327,7 +327,7 @@ class ShipmentTransactionType(str, _Enum):
     CANCEL = "Cancel"
 
 
-class ShipmentCurrentShipmentStatus(str, _Enum):
+class ShipmentCurrentShipmentStatus(_StrEnum):
     """Indicates the current shipment status."""
 
     #: Shipment request was received by buyer.
@@ -338,7 +338,7 @@ class ShipmentCurrentShipmentStatus(str, _Enum):
     SHIPPED = "Shipped"
 
 
-class ShipmentStatusDetailsShipmentStatus(str, _Enum):
+class ShipmentStatusDetailsShipmentStatus(_StrEnum):
     """Current status of the shipment on whether it is picked up or scheduled."""
 
     #: Shipment request was received by buyer.
@@ -349,7 +349,7 @@ class ShipmentStatusDetailsShipmentStatus(str, _Enum):
     SHIPPED = "Shipped"
 
 
-class ShipmentShipmentFreightTerm(str, _Enum):
+class ShipmentShipmentFreightTerm(_StrEnum):
     """Specifies if payment is Collect (WePay) or Prepaid (TheyPay). Required."""
 
     #: Buyer Pays / We Pay for the the transportation. Buyer pays for the shipment and provides Vendor and picks up shipment from vendor warehouse / location
@@ -358,7 +358,7 @@ class ShipmentShipmentFreightTerm(str, _Enum):
     PREPAID = "Prepaid"
 
 
-class ContainersContainerType(str, _Enum):
+class ContainersContainerType(_StrEnum):
     """The type of container."""
 
     #: A carton is a box or container usually made of liquid packaging board, paperboard and sometimes of corrugated fiberboard
@@ -367,7 +367,7 @@ class ContainersContainerType(str, _Enum):
     PALLET = "pallet"
 
 
-class TransportationDetailsShipMode(str, _Enum):
+class TransportationDetailsShipMode(_StrEnum):
     """The type of shipment."""
 
     #: Truckload shipping is the movement of large amounts of homogeneous cargo, generally the amount necessary to fill an entire semi-trailer or intermodal
@@ -379,7 +379,7 @@ class TransportationDetailsShipMode(str, _Enum):
     SMALL_PARCEL = "SmallParcel"
 
 
-class TransportationDetailsTransportationMode(str, _Enum):
+class TransportationDetailsTransportationMode(_StrEnum):
     """The mode of transportation for this shipment."""
 
     #: The mode of transportation is by Road (on a truck).
@@ -390,20 +390,20 @@ class TransportationDetailsTransportationMode(str, _Enum):
     OCEAN = "Ocean"
 
 
-class ShipmentInformationShipMode(str, _Enum):
+class ShipmentInformationShipMode(_StrEnum):
     """Type of shipment whether it is Small Parcel"""
 
     SMALL_PARCEL = "SmallParcel"
     LTL = "LTL"
 
 
-class LabelDataLabelFormat(str, _Enum):
+class LabelDataLabelFormat(_StrEnum):
     """The format of the label."""
 
     PDF = "PDF"
 
 
-class GetShipmentDetailsSortOrder(str, _Enum):
+class GetShipmentDetailsSortOrder(_StrEnum):
     """Values of GetShipmentDetailsSortOrder."""
 
     #: Sort in ascending order by shipment creation date.
@@ -412,7 +412,7 @@ class GetShipmentDetailsSortOrder(str, _Enum):
     DESC = "DESC"
 
 
-class GetShipmentLabelsSortOrder(str, _Enum):
+class GetShipmentLabelsSortOrder(_StrEnum):
     """Values of GetShipmentLabelsSortOrder."""
 
     #: Sort the list by shipment label creation date in ascending order.

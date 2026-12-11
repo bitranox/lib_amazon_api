@@ -4,7 +4,7 @@
 """Models of the Selling Partner API for Easy Ship, version 2022-03-23."""
 
 import datetime as _dt
-from enum import Enum as _Enum
+from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
@@ -59,7 +59,7 @@ __all__ = [
 ]
 
 
-class PackageStatus(str, _Enum):
+class PackageStatus(_StrEnum):
     """The status of the package."""
 
     #: The package is ready for pickup.
@@ -88,7 +88,7 @@ class PackageStatus(str, _Enum):
     OUT_FOR_DELIVERY = "OutForDelivery"
 
 
-class HandoverMethod(str, _Enum):
+class HandoverMethod(_StrEnum):
     """Identifies the method by which a seller will hand a package over to Amazon Logistics."""
 
     #: An Amazon Logistics carrier will pickup the package(s) from the seller's pickup address.
@@ -97,14 +97,14 @@ class HandoverMethod(str, _Enum):
     DROPOFF = "DROPOFF"
 
 
-class UnitOfLength(str, _Enum):
+class UnitOfLength(_StrEnum):
     """The unit of measurement used to measure the length."""
 
     #: Centimeters
     CM = "cm"
 
 
-class UnitOfWeight(str, _Enum):
+class UnitOfWeight(_StrEnum):
     """The unit of measurement used to measure the weight."""
 
     #: grams
@@ -113,14 +113,14 @@ class UnitOfWeight(str, _Enum):
     G = "g"
 
 
-class LabelFormat(str, _Enum):
+class LabelFormat(_StrEnum):
     """The file format in which the shipping label will be created."""
 
     PDF = "PDF"
     ZPL = "ZPL"
 
 
-class Code(str, _Enum):
+class Code(_StrEnum):
     """An error code that identifies the type of error that occurred. The error codes listed below are specific to the Easy Ship section."""
 
     #: HTTP status code 400. Request has missing or invalid parameters and cannot be processed.

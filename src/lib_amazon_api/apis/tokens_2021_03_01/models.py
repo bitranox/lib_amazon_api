@@ -3,7 +3,7 @@
 # at spec commit d2f82d9afd02b18f3ba8ac9c4773b06a3475eb01.
 """Models of the Selling Partner API for Tokens , version 2021-03-01."""
 
-from enum import Enum as _Enum
+from enum import StrEnum as _StrEnum
 
 from pydantic import Field as _Field
 
@@ -20,7 +20,7 @@ __all__ = [
 ]
 
 
-class RestrictedResourceMethod(str, _Enum):
+class RestrictedResourceMethod(_StrEnum):
     """The HTTP method in the restricted resource."""
 
     #: The GET method.

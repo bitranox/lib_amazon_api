@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from datetime import date, datetime, timedelta, timezone
-from enum import Enum
+from datetime import UTC, date, datetime, timedelta, timezone
+from enum import StrEnum
 
 import pytest
 from pydantic import TypeAdapter
@@ -31,7 +31,7 @@ SPEC = OperationSpec(
 )
 
 
-class Shade(str, Enum):
+class Shade(StrEnum):
     DARK = "dark"
 
 
@@ -59,7 +59,7 @@ def _answer(body: bytes) -> RawResponse:
         (1.5, "1.5"),
         (Shade.DARK, "dark"),
         (date(2026, 2, 3), "2026-02-03"),
-        (datetime(2026, 2, 3, 4, 5, 6, tzinfo=timezone.utc), "2026-02-03T04:05:06+00:00"),
+        (datetime(2026, 2, 3, 4, 5, 6, tzinfo=UTC), "2026-02-03T04:05:06+00:00"),
         (datetime(2026, 2, 3, tzinfo=timezone(timedelta(hours=1))), "2026-02-03T00:00:00+01:00"),
         ("a b", "a b"),
     ],

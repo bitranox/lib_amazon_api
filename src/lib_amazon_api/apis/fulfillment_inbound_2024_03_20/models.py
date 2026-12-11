@@ -4,7 +4,7 @@
 """Models of the The Selling Partner API for FBA inbound operations., version 2024-03-20."""
 
 import datetime as _dt
-from enum import Enum as _Enum
+from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 
 from pydantic import Field as _Field
@@ -160,14 +160,14 @@ __all__ = [
 ]
 
 
-class AllOwnersConstraint(str, _Enum):
+class AllOwnersConstraint(_StrEnum):
     """A constraint that applies to all owners. If no constraint is specified, defer to any individual owner constraints."""
 
     #: All owners must match.
     MUST_MATCH = "MUST_MATCH"
 
 
-class BoxContentInformationSource(str, _Enum):
+class BoxContentInformationSource(_StrEnum):
     """Indication of how box content is meant to be provided."""
 
     #: Box contents have been provided by the seller.
@@ -179,7 +179,7 @@ class BoxContentInformationSource(str, _Enum):
     BARCODE_2_D = "BARCODE_2D"
 
 
-class UnitOfMeasurement(str, _Enum):
+class UnitOfMeasurement(_StrEnum):
     """Unit of linear measure."""
 
     #: Inches.
@@ -188,7 +188,7 @@ class UnitOfMeasurement(str, _Enum):
     CM = "CM"
 
 
-class UnitOfWeight(str, _Enum):
+class UnitOfWeight(_StrEnum):
     """Unit of the weight being measured."""
 
     #: Pounds.
@@ -197,7 +197,7 @@ class UnitOfWeight(str, _Enum):
     KG = "KG"
 
 
-class LabelOwner(str, _Enum):
+class LabelOwner(_StrEnum):
     """Specifies who will label the items. Options include `AMAZON`, `SELLER` or `NONE`. `AMAZON` is not an accepted value in the US marketplace."""
 
     #: Amazon provides the information.
@@ -208,7 +208,7 @@ class LabelOwner(str, _Enum):
     NONE = "NONE"
 
 
-class PrepOwner(str, _Enum):
+class PrepOwner(_StrEnum):
     """The owner of the preparations, if special preparations are required."""
 
     #: Amazon provides the information.
@@ -219,7 +219,7 @@ class PrepOwner(str, _Enum):
     NONE = "NONE"
 
 
-class ReasonComment(str, _Enum):
+class ReasonComment(_StrEnum):
     """Reason for cancelling or rescheduling a self-ship appointment."""
 
     #: -
@@ -242,7 +242,7 @@ class ReasonComment(str, _Enum):
     OTHER = "OTHER"
 
 
-class LabelPrintType(str, _Enum):
+class LabelPrintType(_StrEnum):
     """Indicates the type of print type for a given label."""
 
     #: -
@@ -251,7 +251,7 @@ class LabelPrintType(str, _Enum):
     THERMAL_PRINTING = "THERMAL_PRINTING"
 
 
-class ItemLabelPageType(str, _Enum):
+class ItemLabelPageType(_StrEnum):
     """The page type to use to print the labels. Possible values: 'A4_21', 'A4_24', 'A4_24_64x33', 'A4_24_66x35', 'A4_24_70x36', 'A4_24_70x37', 'A4_24i',
     'A4_27', 'A4_40_52x29', 'A4_44_48x25', 'Letter_30'.
     """
@@ -280,7 +280,7 @@ class ItemLabelPageType(str, _Enum):
     LETTER_30 = "Letter_30"
 
 
-class Stackability(str, _Enum):
+class Stackability(_StrEnum):
     """Indicates whether pallets will be stacked when carrier arrives for pick-up."""
 
     #: A pallet that can be stacked on top of another pallet.
@@ -289,7 +289,7 @@ class Stackability(str, _Enum):
     NON_STACKABLE = "NON_STACKABLE"
 
 
-class OperationStatus(str, _Enum):
+class OperationStatus(_StrEnum):
     """The status of an operation."""
 
     #: Indicates a request has successfully finished processing.
@@ -300,7 +300,7 @@ class OperationStatus(str, _Enum):
     IN_PROGRESS = "IN_PROGRESS"
 
 
-class OwnerConstraint(str, _Enum):
+class OwnerConstraint(_StrEnum):
     """A constraint that can apply to an individual owner. If no constraint is specified, both `AMAZON` and `SELLER` are acceptable."""
 
     #: Only `AMAZON` is accepted as an owner.
@@ -311,7 +311,7 @@ class OwnerConstraint(str, _Enum):
     SELLER_ONLY = "SELLER_ONLY"
 
 
-class PrepCategory(str, _Enum):
+class PrepCategory(_StrEnum):
     """The preparation category for shipping an item to Amazon's fulfillment network."""
 
     #: Displays potentially offensive material such as profanity or nudity.
@@ -344,7 +344,7 @@ class PrepCategory(str, _Enum):
     NONE = "NONE"
 
 
-class PrepType(str, _Enum):
+class PrepType(_StrEnum):
     """Preparation instructions for shipping an item to Amazon's fulfillment network. For more information about preparing items for shipment to Amazon's
     fulfillment network, refer to [Seller Central Help for your marketplace](https://developer-docs.amazon.com/sp-api/docs/seller-central-urls).
     """
@@ -389,7 +389,7 @@ class PrepType(str, _Enum):
     ITEM_TAPING = "ITEM_TAPING"
 
 
-class ListInboundPlansStatus(str, _Enum):
+class ListInboundPlansStatus(_StrEnum):
     """Values of ListInboundPlansStatus."""
 
     #: An inbound plan that is being worked on.
@@ -400,7 +400,7 @@ class ListInboundPlansStatus(str, _Enum):
     SHIPPED = "SHIPPED"
 
 
-class ListInboundPlansSortBy(str, _Enum):
+class ListInboundPlansSortBy(_StrEnum):
     """Values of ListInboundPlansSortBy."""
 
     #: Last updated time of the inbound plan.
@@ -409,7 +409,7 @@ class ListInboundPlansSortBy(str, _Enum):
     CREATION_TIME = "CREATION_TIME"
 
 
-class ListInboundPlansSortOrder(str, _Enum):
+class ListInboundPlansSortOrder(_StrEnum):
     """Values of ListInboundPlansSortOrder."""
 
     #: Ascending order.

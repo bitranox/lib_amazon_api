@@ -332,7 +332,7 @@ def test_sandbox_only_on_the_path_item_marks_its_operations(generated: ModuleTyp
 def test_misspelt_date_time_and_integer_formatted_numbers_get_their_type(generated: ModuleType) -> None:
     order = _models(generated).CreatedOrder.model_validate({"orderId": "o", "placedAt": "2024-02-01T10:00:00Z", "weight": 1.5})
 
-    assert order.placed_at == dt.datetime(2024, 2, 1, 10, tzinfo=dt.timezone.utc)
+    assert order.placed_at == dt.datetime(2024, 2, 1, 10, tzinfo=dt.UTC)
     assert order.weight == 1.5
 
 

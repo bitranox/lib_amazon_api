@@ -4,7 +4,7 @@
 """Models of the Selling Partner API for Direct Fulfillment Shipping, version 2021-12-28."""
 
 import datetime as _dt
-from enum import Enum as _Enum
+from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
@@ -67,14 +67,14 @@ __all__ = [
 ]
 
 
-class PackingSlipContentType(str, _Enum):
+class PackingSlipContentType(_StrEnum):
     """The format of the file such as PDF, JPEG etc."""
 
     #: Portable Document Format (pdf).
     APPLICATION_PDF = "application/pdf"
 
 
-class TaxRegistrationDetailsTaxRegistrationType(str, _Enum):
+class TaxRegistrationDetailsTaxRegistrationType(_StrEnum):
     """Tax registration type for the entity."""
 
     #: Value-added tax.
@@ -83,7 +83,7 @@ class TaxRegistrationDetailsTaxRegistrationType(str, _Enum):
     GST = "GST"
 
 
-class ContainerContainerType(str, _Enum):
+class ContainerContainerType(_StrEnum):
     """The type of container."""
 
     #: A packing container type that is typically used for drinks or food.
@@ -92,7 +92,7 @@ class ContainerContainerType(str, _Enum):
     PALLET = "Pallet"
 
 
-class DimensionsUnitOfMeasure(str, _Enum):
+class DimensionsUnitOfMeasure(_StrEnum):
     """The unit of measure for dimensions."""
 
     #: Inches
@@ -101,7 +101,7 @@ class DimensionsUnitOfMeasure(str, _Enum):
     CM = "CM"
 
 
-class WeightUnitOfMeasure(str, _Enum):
+class WeightUnitOfMeasure(_StrEnum):
     """The unit of measurement."""
 
     #: Kilogram
@@ -110,7 +110,7 @@ class WeightUnitOfMeasure(str, _Enum):
     LB = "LB"
 
 
-class ShipmentDetailsShipmentStatus(str, _Enum):
+class ShipmentDetailsShipmentStatus(_StrEnum):
     """The shipment status."""
 
     #: Orders that have left the warehouse have shipped status.
@@ -119,7 +119,7 @@ class ShipmentDetailsShipmentStatus(str, _Enum):
     FLOOR_DENIAL = "FLOOR_DENIAL"
 
 
-class ShippingLabelLabelFormat(str, _Enum):
+class ShippingLabelLabelFormat(_StrEnum):
     """Format of the label."""
 
     #: Portable Network Graphics (png) format.
@@ -128,14 +128,14 @@ class ShippingLabelLabelFormat(str, _Enum):
     ZPL = "ZPL"
 
 
-class CarrierId(str, _Enum):
+class CarrierId(_StrEnum):
     """The unique carrier code for the carrier for whom container labels are requested."""
 
     #: Ship with Amazon Carrier.
     SWA = "SWA"
 
 
-class ContainerLabelFormat(str, _Enum):
+class ContainerLabelFormat(_StrEnum):
     """The format of the container label."""
 
     #: Portable Network Graphics (png) format.
@@ -144,7 +144,7 @@ class ContainerLabelFormat(str, _Enum):
     ZPL = "ZPL"
 
 
-class GetShippingLabelsSortOrder(str, _Enum):
+class GetShippingLabelsSortOrder(_StrEnum):
     """Values of GetShippingLabelsSortOrder."""
 
     #: Sort in ascending order by order creation date.
@@ -153,7 +153,7 @@ class GetShippingLabelsSortOrder(str, _Enum):
     DESC = "DESC"
 
 
-class GetCustomerInvoicesSortOrder(str, _Enum):
+class GetCustomerInvoicesSortOrder(_StrEnum):
     """Values of GetCustomerInvoicesSortOrder."""
 
     #: Sort in ascending order by order creation date.
@@ -162,7 +162,7 @@ class GetCustomerInvoicesSortOrder(str, _Enum):
     DESC = "DESC"
 
 
-class GetPackingSlipsSortOrder(str, _Enum):
+class GetPackingSlipsSortOrder(_StrEnum):
     """Values of GetPackingSlipsSortOrder."""
 
     #: Sort in ascending order by packing slip creation date.

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 __all__ = ["SystemClock"]
 
@@ -13,7 +13,7 @@ class SystemClock:
 
     Examples:
         >>> clock = SystemClock()
-        >>> clock.now().tzinfo is timezone.utc
+        >>> clock.now().tzinfo is UTC
         True
         >>> clock.monotonic() <= clock.monotonic()
         True
@@ -25,7 +25,7 @@ class SystemClock:
 
     def now(self) -> datetime:
         """Return the current time in UTC."""
-        return datetime.now(timezone.utc)
+        return datetime.now(UTC)
 
     def sleep(self, seconds: float) -> None:
         """Sleep ``seconds`` (nothing for zero or less)."""

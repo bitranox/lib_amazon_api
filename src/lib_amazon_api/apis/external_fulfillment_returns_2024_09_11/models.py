@@ -3,7 +3,7 @@
 # at spec commit d2f82d9afd02b18f3ba8ac9c4773b06a3475eb01.
 """Models of the The Selling Partner API for Amazon External Fulfillment Return Item Processing, version 2024-09-11."""
 
-from enum import Enum as _Enum
+from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
@@ -34,7 +34,7 @@ __all__ = [
 ]
 
 
-class ReturnReturnType(str, _Enum):
+class ReturnReturnType(_StrEnum):
     """The type of return."""
 
     #: A return initiated by the customer.
@@ -43,7 +43,7 @@ class ReturnReturnType(str, _Enum):
     REJECT = "REJECT"
 
 
-class ReturnReturnSubType(str, _Enum):
+class ReturnReturnSubType(_StrEnum):
     """The sub-type of return."""
 
     #: A standard return where the customer returns the item.
@@ -54,7 +54,7 @@ class ReturnReturnSubType(str, _Enum):
     EXCHANGE = "EXCHANGE"
 
 
-class ReturnStatus(str, _Enum):
+class ReturnStatus(_StrEnum):
     """The current status of the return."""
 
     #: The return is created and awaiting pickup.
@@ -89,7 +89,7 @@ class ReturnStatus(str, _Enum):
     CANCELLED = "CANCELLED"
 
 
-class ReturnPackageDeliveryMode(str, _Enum):
+class ReturnPackageDeliveryMode(_StrEnum):
     """The package delivery mode. This indicates whether the return was delivered to the seller with or without a one-time password (OTP)."""
 
     #: The return package was delivered to the seller with OTP verification.
@@ -98,7 +98,7 @@ class ReturnPackageDeliveryMode(str, _Enum):
     WITHOUT_OTP = "WITHOUT_OTP"
 
 
-class ListReturnsStatus(str, _Enum):
+class ListReturnsStatus(_StrEnum):
     """Values of ListReturnsStatus."""
 
     #: The return is created and is awaiting pickup.

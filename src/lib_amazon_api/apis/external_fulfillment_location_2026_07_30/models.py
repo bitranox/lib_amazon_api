@@ -3,7 +3,7 @@
 # at spec commit d2f82d9afd02b18f3ba8ac9c4773b06a3475eb01.
 """Models of the The Selling Partner API for Amazon External Fulfillment Location Management, version 2026-07-30."""
 
-from enum import Enum as _Enum
+from enum import StrEnum as _StrEnum
 from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
@@ -22,7 +22,7 @@ __all__ = [
 ]
 
 
-class CreateSandboxLocationRequestChannels(str, _Enum):
+class CreateSandboxLocationRequestChannels(_StrEnum):
     """Values of CreateSandboxLocationRequestChannels."""
 
     FBA = "FBA"

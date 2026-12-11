@@ -9,7 +9,7 @@ table's country lists. The United Kingdom is ``UK`` there, not the ISO code ``GB
 from __future__ import annotations
 
 from dataclasses import dataclass
-from enum import Enum
+from enum import StrEnum
 
 __all__ = [
     "MARKETPLACES",
@@ -19,7 +19,7 @@ __all__ = [
 ]
 
 
-class Region(str, Enum):
+class Region(StrEnum):
     """An SP-API selling region; each has one production and one sandbox host.
 
     Examples:

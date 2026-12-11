@@ -4,7 +4,7 @@
 """Models of the The Selling Partner API for Promotions, version 2025-12-01."""
 
 import datetime as _dt
-from enum import Enum as _Enum
+from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 
 from pydantic import Field as _Field
@@ -78,7 +78,7 @@ __all__ = [
 ]
 
 
-class IssueSeverity(str, _Enum):
+class IssueSeverity(_StrEnum):
     """Issue severity level."""
 
     #: Indicates a critical issue that must be resolved.
@@ -87,7 +87,7 @@ class IssueSeverity(str, _Enum):
     WARNING = "WARNING"
 
 
-class PromotionIssueSeverity(str, _Enum):
+class PromotionIssueSeverity(_StrEnum):
     """Issue severity level."""
 
     #: Indicates a critical issue that must be resolved.
@@ -96,7 +96,7 @@ class PromotionIssueSeverity(str, _Enum):
     WARNING = "WARNING"
 
 
-class ItemIssueSeverity(str, _Enum):
+class ItemIssueSeverity(_StrEnum):
     """Issue severity level."""
 
     #: Indicates a critical issue that must be resolved.
@@ -105,7 +105,7 @@ class ItemIssueSeverity(str, _Enum):
     WARNING = "WARNING"
 
 
-class ItemBenefitType(str, _Enum):
+class ItemBenefitType(_StrEnum):
     """The benefit type for item-level pricing."""
 
     #: The item is offered at a fixed price.
@@ -114,7 +114,7 @@ class ItemBenefitType(str, _Enum):
     DISCOUNTED_PRICE = "DISCOUNTED_PRICE"
 
 
-class DiscountType(str, _Enum):
+class DiscountType(_StrEnum):
     """The method used to calculate the discount amount."""
 
     #: The discount is applied as a percentage off the original price.
@@ -125,7 +125,7 @@ class DiscountType(str, _Enum):
     FREE_ITEM = "FREE_ITEM"
 
 
-class BudgetType(str, _Enum):
+class BudgetType(_StrEnum):
     """The budget type, either monetary or unit-based."""
 
     #: Budget specified as a monetary amount.
@@ -134,7 +134,7 @@ class BudgetType(str, _Enum):
     UNITS = "UNITS"
 
 
-class SelectionType(str, _Enum):
+class SelectionType(_StrEnum):
     """Selection type."""
 
     #: Select all items in the catalog with optional exclusions.
@@ -143,7 +143,7 @@ class SelectionType(str, _Enum):
     ITEMS = "ITEMS"
 
 
-class CustomerSegmentType(str, _Enum):
+class CustomerSegmentType(_StrEnum):
     """The segment type for targeting specific customer cohorts."""
 
     #: Brand-tailored audience that targets customers interested in specific brands.
@@ -152,7 +152,7 @@ class CustomerSegmentType(str, _Enum):
     PROGRAM = "PROGRAM"
 
 
-class QuantityThresholdType(str, _Enum):
+class QuantityThresholdType(_StrEnum):
     """How the quantity requirement is evaluated."""
 
     #: The customer must purchase at least the specified quantity of items.
@@ -161,14 +161,14 @@ class QuantityThresholdType(str, _Enum):
     FOR_EACH = "FOR_EACH"
 
 
-class AmountThresholdType(str, _Enum):
+class AmountThresholdType(_StrEnum):
     """The type of amount requirement. Only `AT_LEAST` is supported for spend-based conditions."""
 
     #: The customer must spend at least the specified dollar amount.
     AT_LEAST = "AT_LEAST"
 
 
-class ClaimCodeType(str, _Enum):
+class ClaimCodeType(_StrEnum):
     """The type of claim code."""
 
     #: A 6-12 digit claim-code that can be used by multiple customers to redeem the promotion.
@@ -178,7 +178,7 @@ class ClaimCodeType(str, _Enum):
     INDIVIDUAL = "INDIVIDUAL"
 
 
-class MerchandisingDisplayOnWebsite(str, _Enum):
+class MerchandisingDisplayOnWebsite(_StrEnum):
     """Whether the promotion badge and details are displayed on the product detail pages and search results on the retail website."""
 
     #: The promotion is displayed on the retail website.
@@ -187,14 +187,14 @@ class MerchandisingDisplayOnWebsite(str, _Enum):
     NOT_ALLOWED = "NOT_ALLOWED"
 
 
-class PromotionBenefitStacking(str, _Enum):
+class PromotionBenefitStacking(_StrEnum):
     """Whether this benefit can be stacked with other promotions."""
 
     ALLOWED = "ALLOWED"
     NOT_ALLOWED = "NOT_ALLOWED"
 
 
-class PromotionType(str, _Enum):
+class PromotionType(_StrEnum):
     """The type of promotion, categorized by the discount rules and eligibility criteria."""
 
     #: Basket building promotions allow customers to receive a discount on a product by performing another action, usually purchasing a product.
@@ -207,7 +207,7 @@ class PromotionType(str, _Enum):
     COUPON = "COUPON"
 
 
-class CouponType(str, _Enum):
+class CouponType(_StrEnum):
     """The subtype of a `COUPON` promotion. Only applicable when `promotionType` is `COUPON`; not set for other promotion types. When omitted, the coupon
     is treated as `STANDARD`.
     """
@@ -220,7 +220,7 @@ class CouponType(str, _Enum):
     REORDER_REWARDS = "REORDER_REWARDS"
 
 
-class FeeFrequency(str, _Enum):
+class FeeFrequency(_StrEnum):
     """For participation fees, the frequency at which fees are charged."""
 
     #: One time charge of a participation fee.
@@ -229,7 +229,7 @@ class FeeFrequency(str, _Enum):
     DAILY = "DAILY"
 
 
-class PromotionSummaryStatus(str, _Enum):
+class PromotionSummaryStatus(_StrEnum):
     """Current promotion status indicating the lifecycle state of the promotion."""
 
     #: The promotion is being processed and validated by the system.
@@ -248,7 +248,7 @@ class PromotionSummaryStatus(str, _Enum):
     CANCELLED = "CANCELLED"
 
 
-class LatestRevisionRevisionStatus(str, _Enum):
+class LatestRevisionRevisionStatus(_StrEnum):
     """The processing status of the latest revision."""
 
     #: The latest revision is still being validated and has not yet been published.
@@ -257,7 +257,7 @@ class LatestRevisionRevisionStatus(str, _Enum):
     FAILED = "FAILED"
 
 
-class GetPromotionResponseStatus(str, _Enum):
+class GetPromotionResponseStatus(_StrEnum):
     """Current promotion status indicating the lifecycle state of the promotion."""
 
     #: The promotion is being processed and validated by the system.
@@ -276,7 +276,7 @@ class GetPromotionResponseStatus(str, _Enum):
     CANCELLED = "CANCELLED"
 
 
-class SearchPromotionsStatuses(str, _Enum):
+class SearchPromotionsStatuses(_StrEnum):
     """Values of SearchPromotionsStatuses."""
 
     PROCESSING = "PROCESSING"
@@ -288,7 +288,7 @@ class SearchPromotionsStatuses(str, _Enum):
     CANCELLED = "CANCELLED"
 
 
-class SearchPromotionsPromotionTypes(str, _Enum):
+class SearchPromotionsPromotionTypes(_StrEnum):
     """Values of SearchPromotionsPromotionTypes."""
 
     BASKET_BUILDING = "BASKET_BUILDING"
@@ -297,7 +297,7 @@ class SearchPromotionsPromotionTypes(str, _Enum):
     COUPON = "COUPON"
 
 
-class SearchPromotionsRevision(str, _Enum):
+class SearchPromotionsRevision(_StrEnum):
     """Values of SearchPromotionsRevision."""
 
     #: Query against latest revision of promotions. Returns promotions based on their latest revision state. This will skip promotions where the query matched
@@ -310,14 +310,14 @@ class SearchPromotionsRevision(str, _Enum):
     ANY = "ANY"
 
 
-class SearchPromotionsIncludedData(str, _Enum):
+class SearchPromotionsIncludedData(_StrEnum):
     """Values of SearchPromotionsIncludedData."""
 
     ISSUES = "ISSUES"
     CUSTOMER_SEGMENTS = "CUSTOMER_SEGMENTS"
 
 
-class GetPromotionIncludedData(str, _Enum):
+class GetPromotionIncludedData(_StrEnum):
     """Values of GetPromotionIncludedData."""
 
     ISSUES = "ISSUES"
@@ -325,7 +325,7 @@ class GetPromotionIncludedData(str, _Enum):
     CUSTOMER_SEGMENTS = "CUSTOMER_SEGMENTS"
 
 
-class GetSelectionIncludedData(str, _Enum):
+class GetSelectionIncludedData(_StrEnum):
     """Values of GetSelectionIncludedData."""
 
     ISSUES = "ISSUES"

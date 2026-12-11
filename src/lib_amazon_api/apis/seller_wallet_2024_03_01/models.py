@@ -4,7 +4,7 @@
 """Models of the The Selling Partner API for Amazon Seller Wallet Open Banking API, version 2024-03-01."""
 
 import datetime as _dt
-from enum import Enum as _Enum
+from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
@@ -59,7 +59,7 @@ __all__ = [
 ]
 
 
-class PayeeEntityType(str, _Enum):
+class PayeeEntityType(_StrEnum):
     """The entity type of the transaction payee when the bank account ownership type is `THIRD_PARTY`."""
 
     #: The entity type if the payee is an individual.
@@ -70,7 +70,7 @@ class PayeeEntityType(str, _Enum):
     TAX_AUTHORITY = "TAX_AUTHORITY"
 
 
-class BankAccountNumberFormat(str, _Enum):
+class BankAccountNumberFormat(_StrEnum):
     """The format of the bank account number."""
 
     #: International bank account number.
@@ -79,7 +79,7 @@ class BankAccountNumberFormat(str, _Enum):
     BBAN = "BBAN"
 
 
-class BankAccountOwnershipType(str, _Enum):
+class BankAccountOwnershipType(_StrEnum):
     """The destination bank account's ownership type."""
 
     #: The account is not officially owned by the Payment Service User who is viewing the account and initiating the transaction.
@@ -88,7 +88,7 @@ class BankAccountOwnershipType(str, _Enum):
     SELF = "SELF"
 
 
-class BankNumberFormat(str, _Enum):
+class BankNumberFormat(_StrEnum):
     """The format of the bank number. Also known as the routing number type."""
 
     #: Business Identifier Code. In ISO 9362 format.
@@ -97,7 +97,7 @@ class BankNumberFormat(str, _Enum):
     BASIC = "BASIC"
 
 
-class BankAccountHolderStatus(str, _Enum):
+class BankAccountHolderStatus(_StrEnum):
     """The status of the Amazon Seller Wallet account holder."""
 
     #: The account holder is Active.
@@ -110,7 +110,7 @@ class BankAccountHolderStatus(str, _Enum):
     VERIFICATION_FAILED = "VERIFICATION_FAILED"
 
 
-class BalanceType(str, _Enum):
+class BalanceType(_StrEnum):
     """The type of bank account balance."""
 
     #: The available balance that is accessible to the seller.
@@ -123,7 +123,7 @@ class BalanceType(str, _Enum):
     TOTAL = "TOTAL"
 
 
-class TransactionType(str, _Enum):
+class TransactionType(_StrEnum):
     """The type of transaction."""
 
     #: Money is deposited into the Seller Wallet account.
@@ -132,7 +132,7 @@ class TransactionType(str, _Enum):
     DEBIT = "DEBIT"
 
 
-class TransactionStatus(str, _Enum):
+class TransactionStatus(_StrEnum):
     """The current status of the transaction."""
 
     #: The transaction has expired due to missing approval/consent.
@@ -149,7 +149,7 @@ class TransactionStatus(str, _Enum):
     SUCCESSFUL = "SUCCESSFUL"
 
 
-class RateDirection(str, _Enum):
+class RateDirection(_StrEnum):
     """Whether the customer is buying or selling the source currency."""
 
     #: Buy value represents the rate if customer is buying the destination currency.
@@ -158,7 +158,7 @@ class RateDirection(str, _Enum):
     SELL = "SELL"
 
 
-class FeeType(str, _Enum):
+class FeeType(_StrEnum):
     """The type of fee on the transaction."""
 
     #: Any other service charges or additional fee applied by a transaction executor service.
@@ -169,7 +169,7 @@ class FeeType(str, _Enum):
     TRANSACTION_FEE = "TRANSACTION_FEE"
 
 
-class PaymentPreferencePaymentType(str, _Enum):
+class PaymentPreferencePaymentType(_StrEnum):
     """The type of payment preference."""
 
     #: The scheduled transfer is a percentage of the account total.
@@ -178,7 +178,7 @@ class PaymentPreferencePaymentType(str, _Enum):
     AMOUNT = "AMOUNT"
 
 
-class RecurringFrequency(str, _Enum):
+class RecurringFrequency(_StrEnum):
     """The frequency at which the transaction is repeated."""
 
     #: The transfer repeats every day.
@@ -191,7 +191,7 @@ class RecurringFrequency(str, _Enum):
     MONTHLY = "MONTHLY"
 
 
-class ScheduleExpressionType(str, _Enum):
+class ScheduleExpressionType(_StrEnum):
     """The type of scheduled transfer expression."""
 
     #: The scheduled transfer is a recurring event.
@@ -200,14 +200,14 @@ class ScheduleExpressionType(str, _Enum):
     ONE_TIME = "ONE_TIME"
 
 
-class ScheduleTransferType(str, _Enum):
+class ScheduleTransferType(_StrEnum):
     """The type of schedule the transfer is on. Schedules based on time patterns use EventBridge."""
 
     #: The schedule is based on time patterns using EventBridge. Supports recurring patterns (daily, weekly, biweekly, monthly) and one-time events.
     TIME_BASED = "TIME_BASED"
 
 
-class TransferScheduleStatus(str, _Enum):
+class TransferScheduleStatus(_StrEnum):
     """The schedule status of the transfer."""
 
     #: The transfer schedule is enabled.

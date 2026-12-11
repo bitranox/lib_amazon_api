@@ -4,7 +4,7 @@
 """Models of the Selling Partner API for Replenishment, version 2022-11-07."""
 
 import datetime as _dt
-from enum import Enum as _Enum
+from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
@@ -62,7 +62,7 @@ __all__ = [
 ]
 
 
-class AggregationFrequency(str, _Enum):
+class AggregationFrequency(_StrEnum):
     """The time period used to group data in the response. Note that this is only valid for the `PERFORMANCE` time period type."""
 
     #: ISO Calendar Day.
@@ -77,7 +77,7 @@ class AggregationFrequency(str, _Enum):
     YEAR = "YEAR"
 
 
-class Metric(str, _Enum):
+class Metric(_StrEnum):
     """The metric name and description."""
 
     #: The number of units shipped to the subscribers over a period of time.
@@ -115,7 +115,7 @@ class Metric(str, _Enum):
     REVENUE_PENETRATION = "REVENUE_PENETRATION"
 
 
-class FulfillmentChannelType(str, _Enum):
+class FulfillmentChannelType(_StrEnum):
     """The fulfillment channel type of an offer. Note that this is only valid for sellers and not for vendors."""
 
     #: Orders for this offer are fulfilled by Amazon.
@@ -124,7 +124,7 @@ class FulfillmentChannelType(str, _Enum):
     MERCHANT = "MERCHANT"
 
 
-class TimePeriodType(str, _Enum):
+class TimePeriodType(_StrEnum):
     """The time period type that determines whether the metrics requested are backward-looking (performance) or forward-looking (forecast)."""
 
     #: Indicates past performance metrics.
@@ -134,14 +134,14 @@ class TimePeriodType(str, _Enum):
     FORECAST = "FORECAST"
 
 
-class ProgramType(str, _Enum):
+class ProgramType(_StrEnum):
     """The replenishment program type."""
 
     #: Subscribe and Save Program.
     SUBSCRIBE_AND_SAVE = "SUBSCRIBE_AND_SAVE"
 
 
-class SortOrder(str, _Enum):
+class SortOrder(_StrEnum):
     """The sort order."""
 
     #: Sort the results in ascending order.
@@ -150,7 +150,7 @@ class SortOrder(str, _Enum):
     DESC = "DESC"
 
 
-class ListOfferMetricsSortKey(str, _Enum):
+class ListOfferMetricsSortKey(_StrEnum):
     """The attribute to use to sort the results."""
 
     #: The number of units shipped to the subscribers over a period of time. Applicable to `PERFORMANCE` `timePeriodType`.
@@ -173,7 +173,7 @@ class ListOfferMetricsSortKey(str, _Enum):
     NEXT_30_DAYS_TOTAL_SUBSCRIPTIONS_REVENUE = "NEXT_30DAYS_TOTAL_SUBSCRIPTIONS_REVENUE"
 
 
-class EligibilityStatus(str, _Enum):
+class EligibilityStatus(_StrEnum):
     """The current eligibility status of an offer."""
 
     #: The offer is able to fulfill current subscriptions and add new subscriptions.
@@ -187,7 +187,7 @@ class EligibilityStatus(str, _Enum):
     REPLENISHMENT_ONLY_ORDERING = "REPLENISHMENT_ONLY_ORDERING"
 
 
-class AutoEnrollmentPreference(str, _Enum):
+class AutoEnrollmentPreference(_StrEnum):
     """The auto-enrollment preference indicates whether the offer is opted-in to or opted-out of Amazon's auto-enrollment feature."""
 
     #: The offer is opted-in to the auto-enrollment program.
@@ -196,7 +196,7 @@ class AutoEnrollmentPreference(str, _Enum):
     OPTED_OUT = "OPTED_OUT"
 
 
-class ListOffersRequestFiltersDeliveriesConditions(str, _Enum):
+class ListOffersRequestFiltersDeliveriesConditions(_StrEnum):
     """Values of ListOffersRequestFiltersDeliveriesConditions."""
 
     #: Deliveries for the next 30 days are paused due to pricing issues.
@@ -211,7 +211,7 @@ class ListOffersRequestFiltersDeliveriesConditions(str, _Enum):
     NO_ISSUES_FOR_NEXT_30_DAYS_DELIVERIES = "NO_ISSUES_FOR_NEXT_30_DAYS_DELIVERIES"
 
 
-class ListOffersSortKey(str, _Enum):
+class ListOffersSortKey(_StrEnum):
     """The attribute to use to sort the results."""
 
     #: Sort the offers on the Amazon Standard Identification Number (ASIN).
@@ -234,7 +234,7 @@ class ListOffersSortKey(str, _Enum):
     FULFILLMENT_NETWORK_ID_TYPE = "FULFILLMENT_NETWORK_ID_TYPE"
 
 
-class EnrollmentMethod(str, _Enum):
+class EnrollmentMethod(_StrEnum):
     """The enrollment method used to enroll the offer into the program."""
 
     #: Offer was manually enrolled in the program.
@@ -243,7 +243,7 @@ class EnrollmentMethod(str, _Enum):
     AUTOMATIC = "AUTOMATIC"
 
 
-class DeliveriesConditionCondition(str, _Enum):
+class DeliveriesConditionCondition(_StrEnum):
     """The condition type of upcoming deliveries for the offer."""
 
     #: Deliveries for the next 30 days are paused due to pricing issues.

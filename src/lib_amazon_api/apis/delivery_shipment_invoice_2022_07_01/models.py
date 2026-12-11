@@ -3,7 +3,7 @@
 # at spec commit d2f82d9afd02b18f3ba8ac9c4773b06a3475eb01.
 """Models of the Selling Partner API for Delivery Shipment Invoicing, version 2022-07-01."""
 
-from enum import Enum as _Enum
+from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
@@ -31,14 +31,14 @@ __all__ = [
 ]
 
 
-class InvoiceType(str, _Enum):
+class InvoiceType(_StrEnum):
     """The invoice type."""
 
     #: The outbound invoice type.
     OUTBOUND = "Outbound"
 
 
-class ProgramType(str, _Enum):
+class ProgramType(_StrEnum):
     """The Amazon program type."""
 
     #: EasyShip program (also known as DBA in Brazil - Delivered By Amazon).
@@ -49,7 +49,7 @@ class ProgramType(str, _Enum):
     SELF_SHIP = "SelfShip"
 
 
-class ShipmentInvoiceStatus(str, _Enum):
+class ShipmentInvoiceStatus(_StrEnum):
     """The shipment invoice status."""
 
     #: The invoice validation process is in progress.
@@ -62,7 +62,7 @@ class ShipmentInvoiceStatus(str, _Enum):
     NOT_FOUND = "NotFound"
 
 
-class GetInvoiceStatusResponseOrderInvoicingStatus(str, _Enum):
+class GetInvoiceStatusResponseOrderInvoicingStatus(_StrEnum):
     """The invoicing status of the order, considering the aggregated results of all invoices sent."""
 
     #: At least one invoice is still being processed, none rejected.
@@ -75,7 +75,7 @@ class GetInvoiceStatusResponseOrderInvoicingStatus(str, _Enum):
     REJECTED = "Rejected"
 
 
-class InvoiceStatusStatus(str, _Enum):
+class InvoiceStatusStatus(_StrEnum):
     """The current status of this invoice."""
 
     #: The invoice is still being processed.
@@ -88,14 +88,14 @@ class InvoiceStatusStatus(str, _Enum):
     NOT_FOUND = "NotFound"
 
 
-class GetInvoiceStatusInvoiceType(str, _Enum):
+class GetInvoiceStatusInvoiceType(_StrEnum):
     """Values of GetInvoiceStatusInvoiceType."""
 
     #: The outbound invoice type.
     OUTBOUND = "Outbound"
 
 
-class GetInvoiceStatusProgramType(str, _Enum):
+class GetInvoiceStatusProgramType(_StrEnum):
     """Values of GetInvoiceStatusProgramType."""
 
     #: EasyShip program (also known as DBA in Brazil - Delivered By Amazon).

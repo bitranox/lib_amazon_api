@@ -3,7 +3,7 @@
 # at spec commit d2f82d9afd02b18f3ba8ac9c4773b06a3475eb01.
 """Models of the Selling Partner API for FBA Inbound Eligibilty, version v1."""
 
-from enum import Enum as _Enum
+from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
@@ -23,7 +23,7 @@ __all__ = [
 ]
 
 
-class ItemEligibilityPreviewProgram(str, _Enum):
+class ItemEligibilityPreviewProgram(_StrEnum):
     """The program for which eligibility was determined."""
 
     #: Inbound shipment.
@@ -32,7 +32,7 @@ class ItemEligibilityPreviewProgram(str, _Enum):
     COMMINGLING = "COMMINGLING"
 
 
-class ItemEligibilityPreviewIneligibilityReasonList(str, _Enum):
+class ItemEligibilityPreviewIneligibilityReasonList(_StrEnum):
     """Potential Ineligibility Reason Codes."""
 
     #: Missing package dimensions. This product is missing necessary information; dimensions need to be provided in the manufacturer's original packaging.
@@ -160,7 +160,7 @@ class ItemEligibilityPreviewIneligibilityReasonList(str, _Enum):
     UNKNOWN_INB_ERROR_CODE = "UNKNOWN_INB_ERROR_CODE"
 
 
-class GetItemEligibilityPreviewProgram(str, _Enum):
+class GetItemEligibilityPreviewProgram(_StrEnum):
     """Values of GetItemEligibilityPreviewProgram."""
 
     INBOUND = "INBOUND"

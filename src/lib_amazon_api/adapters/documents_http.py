@@ -21,8 +21,7 @@ from .urls import is_https_or_loopback
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Iterator
-
-    from typing_extensions import Self
+    from typing import Self
 
 __all__ = ["HttpxDocumentTransfer"]
 

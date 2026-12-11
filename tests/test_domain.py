@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import math
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 
@@ -40,7 +40,7 @@ def test_credentials_never_show_a_secret_in_repr_or_str() -> None:
 
 @pytest.mark.os_agnostic
 def test_an_access_token_never_shows_its_value() -> None:
-    token = AccessToken(value="Atza|access", expires_at=datetime(2026, 1, 1, tzinfo=timezone.utc))
+    token = AccessToken(value="Atza|access", expires_at=datetime(2026, 1, 1, tzinfo=UTC))
 
     assert "Atza|access" not in repr(token)
     assert "Atza|access" not in str(token)

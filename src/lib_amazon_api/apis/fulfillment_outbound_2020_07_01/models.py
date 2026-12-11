@@ -4,7 +4,7 @@
 """Models of the Selling Partner APIs for Fulfillment Outbound, version 2020-07-01."""
 
 import datetime as _dt
-from enum import Enum as _Enum
+from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
@@ -144,7 +144,7 @@ __all__ = [
 ]
 
 
-class FulfillmentPolicy(str, _Enum):
+class FulfillmentPolicy(_StrEnum):
     """The `FulfillmentPolicy` value specified when you called the `createFulfillmentOrder` operation."""
 
     #: If an item in a fulfillment order is determined to be unfulfillable before any shipment in the order has acquired the status of Pending (the process of
@@ -161,7 +161,7 @@ class FulfillmentPolicy(str, _Enum):
     FILL_ALL_AVAILABLE = "FillAllAvailable"
 
 
-class FulfillmentOrderStatus(str, _Enum):
+class FulfillmentOrderStatus(_StrEnum):
     """The current status of the fulfillment order."""
 
     #: The fulfillment order was received but not yet validated.
@@ -191,7 +191,7 @@ class FulfillmentOrderStatus(str, _Enum):
     INVALID = "Invalid"
 
 
-class ShippingSpeedCategory(str, _Enum):
+class ShippingSpeedCategory(_StrEnum):
     """The shipping method used for the fulfillment order. When this value is `ScheduledDelivery`, choose `Ship` for the `fulfillmentAction`. `Hold` is not
     a valid `fulfillmentAction` value when the `shippingSpeedCategory` value is `ScheduledDelivery`.
     Note: Shipping method service level agreements vary by marketplace. Sellers should refer to the [Seller
@@ -209,7 +209,7 @@ class ShippingSpeedCategory(str, _Enum):
     SCHEDULED_DELIVERY = "ScheduledDelivery"
 
 
-class DropOffLocationType(str, _Enum):
+class DropOffLocationType(_StrEnum):
     """The drop-off location type at the destination address."""
 
     #: Front door location.
@@ -230,7 +230,7 @@ class DropOffLocationType(str, _Enum):
     DO_NOT_LEAVE_UNATTENDED = "DO_NOT_LEAVE_UNATTENDED"
 
 
-class FulfillmentAction(str, _Enum):
+class FulfillmentAction(_StrEnum):
     """Specifies whether the fulfillment order should ship now or have an order hold put on it."""
 
     #: The fulfillment order ships now.
@@ -239,7 +239,7 @@ class FulfillmentAction(str, _Enum):
     HOLD = "Hold"
 
 
-class FeatureSettingsFeatureFulfillmentPolicy(str, _Enum):
+class FeatureSettingsFeatureFulfillmentPolicy(_StrEnum):
     """Specifies the policy to use when fulfilling an order."""
 
     #: If the offer can't be shipped with the selected feature, reject the order.
@@ -248,7 +248,7 @@ class FeatureSettingsFeatureFulfillmentPolicy(str, _Enum):
     NOT_REQUIRED = "NotRequired"
 
 
-class FulfillmentReturnItemStatus(str, _Enum):
+class FulfillmentReturnItemStatus(_StrEnum):
     """Indicates if the return item has been processed by a fulfillment center."""
 
     #: The return item has not yet been processed by a fulfillment center.
@@ -257,7 +257,7 @@ class FulfillmentReturnItemStatus(str, _Enum):
     PROCESSED = "Processed"
 
 
-class ReturnItemDisposition(str, _Enum):
+class ReturnItemDisposition(_StrEnum):
     """The condition of the return item when received by an Amazon fulfillment center."""
 
     #: Item is in sellable condition.
@@ -272,7 +272,7 @@ class ReturnItemDisposition(str, _Enum):
     FULFILLER_DAMAGED = "FulfillerDamaged"
 
 
-class InvalidItemReasonCode(str, _Enum):
+class InvalidItemReasonCode(_StrEnum):
     """A code for why the item is invalid for return."""
 
     #: The item was not found in a fulfillment order.
@@ -285,7 +285,7 @@ class InvalidItemReasonCode(str, _Enum):
     NO_RETURNABLE_QUANTITY = "NoReturnableQuantity"
 
 
-class FeeName(str, _Enum):
+class FeeName(_StrEnum):
     """The type of fee."""
 
     #: Estimated fee for each unit in the fulfillment order.
@@ -298,7 +298,7 @@ class FeeName(str, _Enum):
     FBA_FULFILLMENT_COD_FEE = "FBAFulfillmentCODFee"
 
 
-class WeightUnit(str, _Enum):
+class WeightUnit(_StrEnum):
     """The unit of weight."""
 
     #: Kilograms.
@@ -311,7 +311,7 @@ class WeightUnit(str, _Enum):
     POUNDS = "POUNDS"
 
 
-class FulfillmentPreviewItemShippingWeightCalculationMethod(str, _Enum):
+class FulfillmentPreviewItemShippingWeightCalculationMethod(_StrEnum):
     """The method used to calculate the estimated shipping weight."""
 
     #: Based on the actual weight of the items.
@@ -320,7 +320,7 @@ class FulfillmentPreviewItemShippingWeightCalculationMethod(str, _Enum):
     DIMENSIONAL = "Dimensional"
 
 
-class FulfillmentShipmentFulfillmentShipmentStatus(str, _Enum):
+class FulfillmentShipmentFulfillmentShipmentStatus(_StrEnum):
     """The current status of the shipment."""
 
     #: The process of picking units from inventory has begun.
@@ -335,14 +335,14 @@ class FulfillmentShipmentFulfillmentShipmentStatus(str, _Enum):
     CANCELLED_BY_SELLER = "CANCELLED_BY_SELLER"
 
 
-class AmountUnitOfMeasure(str, _Enum):
+class AmountUnitOfMeasure(_StrEnum):
     """The unit of measure for the amount."""
 
     #: Specifies an integer count of units.
     EACHES = "Eaches"
 
 
-class CurrentStatus(str, _Enum):
+class CurrentStatus(_StrEnum):
     """The current delivery status of the package."""
 
     #: In transit to the destination address.
@@ -383,7 +383,7 @@ class CurrentStatus(str, _Enum):
     RETURN_RECEIVED_IN_FC = "RETURN_RECEIVED_IN_FC"
 
 
-class AdditionalLocationInfo(str, _Enum):
+class AdditionalLocationInfo(_StrEnum):
     """Additional location information."""
 
     #: As instructed.
@@ -440,7 +440,7 @@ class AdditionalLocationInfo(str, _Enum):
     SIDE_DOOR = "SIDE_DOOR"
 
 
-class EventCode(str, _Enum):
+class EventCode(_StrEnum):
     """The event code for the delivery event."""
 
     #: Carrier notified to pick up package.

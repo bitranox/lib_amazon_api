@@ -4,7 +4,7 @@
 """Models of the Selling Partner API for Pricing, version v0."""
 
 import datetime as _dt
-from enum import Enum as _Enum
+from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
@@ -101,7 +101,7 @@ __all__ = [
 ]
 
 
-class HttpMethod(str, _Enum):
+class HttpMethod(_StrEnum):
     """The HTTP method associated with the individual APIs being called as part of the batch request."""
 
     #: GET
@@ -116,7 +116,7 @@ class HttpMethod(str, _Enum):
     POST = "POST"
 
 
-class ItemCondition(str, _Enum):
+class ItemCondition(_StrEnum):
     """Filters the offer listings to be considered based on item condition. Possible values: New, Used, Collectible, Refurbished, Club."""
 
     #: New
@@ -131,7 +131,7 @@ class ItemCondition(str, _Enum):
     CLUB = "Club"
 
 
-class CustomerType(str, _Enum):
+class CustomerType(_StrEnum):
     """Indicates whether to request Consumer or Business offers. Default is Consumer."""
 
     #: Consumer
@@ -140,7 +140,7 @@ class CustomerType(str, _Enum):
     BUSINESS = "Business"
 
 
-class ConditionType(str, _Enum):
+class ConditionType(_StrEnum):
     """Indicates the condition of the item. Possible values: New, Used, Collectible, Refurbished, Club."""
 
     #: New
@@ -155,7 +155,7 @@ class ConditionType(str, _Enum):
     CLUB = "Club"
 
 
-class FulfillmentChannelType(str, _Enum):
+class FulfillmentChannelType(_StrEnum):
     """Indicates whether the item is fulfilled by Amazon or by the seller (merchant)."""
 
     #: Fulfilled by Amazon.
@@ -164,7 +164,7 @@ class FulfillmentChannelType(str, _Enum):
     MERCHANT = "Merchant"
 
 
-class OfferCustomerType(str, _Enum):
+class OfferCustomerType(_StrEnum):
     """Indicates whether the offer is a B2B or B2C offer"""
 
     #: B2C
@@ -173,14 +173,14 @@ class OfferCustomerType(str, _Enum):
     B2_B = "B2B"
 
 
-class QuantityDiscountType(str, _Enum):
+class QuantityDiscountType(_StrEnum):
     """Indicates the type of quantity discount this price applies to."""
 
     #: Quantity Discount
     QUANTITY_DISCOUNT = "QUANTITY_DISCOUNT"
 
 
-class DetailedShippingTimeTypeAvailabilityType(str, _Enum):
+class DetailedShippingTimeTypeAvailabilityType(_StrEnum):
     """Indicates whether the item is available for shipping now, or on a known or an unknown date in the future. If known, the availableDate property
     indicates the date that the item will be available for shipping. Possible values: NOW, FUTURE_WITHOUT_DATE, FUTURE_WITH_DATE.
     """
@@ -193,7 +193,7 @@ class DetailedShippingTimeTypeAvailabilityType(str, _Enum):
     FUTURE_WITH_DATE = "FUTURE_WITH_DATE"
 
 
-class GetPricingItemType(str, _Enum):
+class GetPricingItemType(_StrEnum):
     """Values of GetPricingItemType."""
 
     #: The Amazon Standard Identification Number (ASIN).
@@ -202,7 +202,7 @@ class GetPricingItemType(str, _Enum):
     SKU = "Sku"
 
 
-class GetPricingItemCondition(str, _Enum):
+class GetPricingItemCondition(_StrEnum):
     """Values of GetPricingItemCondition."""
 
     #: New
@@ -217,7 +217,7 @@ class GetPricingItemCondition(str, _Enum):
     CLUB = "Club"
 
 
-class GetPricingOfferType(str, _Enum):
+class GetPricingOfferType(_StrEnum):
     """Values of GetPricingOfferType."""
 
     #: B2C
@@ -226,7 +226,7 @@ class GetPricingOfferType(str, _Enum):
     B2_B = "B2B"
 
 
-class GetCompetitivePricingItemType(str, _Enum):
+class GetCompetitivePricingItemType(_StrEnum):
     """Values of GetCompetitivePricingItemType."""
 
     #: The Amazon Standard Identification Number (ASIN).
@@ -235,7 +235,7 @@ class GetCompetitivePricingItemType(str, _Enum):
     SKU = "Sku"
 
 
-class GetCompetitivePricingCustomerType(str, _Enum):
+class GetCompetitivePricingCustomerType(_StrEnum):
     """Values of GetCompetitivePricingCustomerType."""
 
     #: Consumer
@@ -244,7 +244,7 @@ class GetCompetitivePricingCustomerType(str, _Enum):
     BUSINESS = "Business"
 
 
-class GetListingOffersItemCondition(str, _Enum):
+class GetListingOffersItemCondition(_StrEnum):
     """Values of GetListingOffersItemCondition."""
 
     #: New
@@ -259,7 +259,7 @@ class GetListingOffersItemCondition(str, _Enum):
     CLUB = "Club"
 
 
-class GetListingOffersCustomerType(str, _Enum):
+class GetListingOffersCustomerType(_StrEnum):
     """Values of GetListingOffersCustomerType."""
 
     #: Consumer
@@ -268,7 +268,7 @@ class GetListingOffersCustomerType(str, _Enum):
     BUSINESS = "Business"
 
 
-class GetItemOffersItemCondition(str, _Enum):
+class GetItemOffersItemCondition(_StrEnum):
     """Values of GetItemOffersItemCondition."""
 
     #: New
@@ -283,7 +283,7 @@ class GetItemOffersItemCondition(str, _Enum):
     CLUB = "Club"
 
 
-class GetItemOffersCustomerType(str, _Enum):
+class GetItemOffersCustomerType(_StrEnum):
     """Values of GetItemOffersCustomerType."""
 
     #: Consumer

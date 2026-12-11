@@ -41,7 +41,7 @@ _SECRET_LIKE = re.compile(r"(^|_)(pas+wo?r?d|pass(phrase)?|pwd|token|secrete?)($
 _REQUIRED_NOTE = "Required in the model; None when an answer leaves it out."
 _IMPORT_LINES = {
     "datetime": "import datetime as _dt",
-    "enum": "from enum import Enum as _Enum",
+    "enum": "from enum import StrEnum as _StrEnum",
     "mapping_proxy": "from types import MappingProxyType as _MappingProxyType",
     "type_alias": "from typing import TypeAlias as _TypeAlias",
     "field": "from pydantic import Field as _Field",
@@ -148,7 +148,7 @@ def _docstring(lines: list[str], text: str, *, indent: str) -> None:
 
 def _render_enum(decl: EnumDecl, needs: set[str]) -> list[str]:
     needs.add("enum")
-    lines = [f"class {decl.name}(str, _Enum):"]
+    lines = [f"class {decl.name}(_StrEnum):"]
     _docstring(lines, decl.doc or f"Values of {decl.name}.", indent="    ")
     lines.append("")
     for member in decl.members:

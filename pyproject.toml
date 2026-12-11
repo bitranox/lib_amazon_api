@@ -3,7 +3,7 @@ name = "lib_amazon_api"
 version = "2.0.2"
 description = "Template for backward compatible python libs with registered cli commands"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = [
     "filelock>=4.1.0",
     "httpx2>=2.14.0",
@@ -20,7 +20,6 @@ keywords = ["logging", "rich", "cli", "terminal", "ansi"]
 classifiers = [
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3 :: Only",
-  "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
@@ -28,7 +27,8 @@ classifiers = [
   "Programming Language :: Python :: 3.15",
   "License :: OSI Approved :: MIT License",
   "Environment :: Console",
-  "Operating System :: OS Independent",
+  "Operating System :: POSIX :: Linux",
+  "Operating System :: Microsoft :: Windows",
   "Typing :: Typed",
 ]
 
@@ -39,7 +39,7 @@ system-dependencies-ubuntu = []
 system-dependencies-macos = []
 system-dependencies-windows-pip = []
 system-dependencies-windows-choco = []
-os = ["ubuntu-latest", "windows-latest", "macos-latest"]
+os = ["ubuntu-latest", "windows-latest"]
 
 [project.urls]
 Homepage = "https://github.com/bitranox/lib_amazon_api"
@@ -73,9 +73,8 @@ dev = [
   "setuptools>=84.2.1",   # GHSA-xmj3-9gf7-h52w
   "rtoml>=0.14.0",
   "certifi>=2026.11.20",  # PYSEC-2026-4320
-  # CVE-2026-112906/-112907/-112913/-112914/-112937/-112940, fixed in 4.2.1. filelock 4.2 needs
-  # Python 3.11, so the 3.10 fork keeps 4.1.0, the newest release that installs there.
-  "filelock>=4.3.2; python_version >= \"3.11\"",
+  # CVE-2026-112906/-112907/-112913/-112914/-112937/-112940, fixed in 4.2.1.
+  "filelock>=4.3.2",
 ]
 
 [project.scripts]
@@ -112,7 +111,7 @@ allow-direct-references = true
 
 [tool.ruff]
 line-length = 160
-target-version = "py310"
+target-version = "py311"
 
 [tool.ruff.lint]
 select = [

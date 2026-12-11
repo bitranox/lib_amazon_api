@@ -62,7 +62,7 @@ uv tool install "lib_amazon_api @ git+https://github.com/bitranox/lib_amazon_api
 uv add "lib_amazon_api @ git+https://github.com/bitranox/lib_amazon_api"            # in a project
 ```
 
-Python 3.10 or newer, on Linux, macOS and Windows.
+Python 3.11 to 3.15, on Linux and Windows.
 
 ## Quick Start
 
@@ -151,7 +151,8 @@ Each model file is one package under `lib_amazon_api.apis`, named after the API 
 (`catalog_items_2022_04_01`, `orders_v0`). Its client is named after the API (`SellersClient`); when
 more than one version of an API is generated, every one of its clients names its version
 (`CatalogItems20220401Client`, `OrdersV0Client`). Parameters are keyword arguments in snake case,
-enumerations are the generated enum classes, and the answer is a pydantic model:
+enumerations are the generated enum classes (each a `StrEnum`, so `str()` and an f-string give the
+value Amazon uses), and the answer is a pydantic model:
 
 ```python
 from lib_amazon_api.apis.catalog_items_2022_04_01 import CatalogItems20220401Client

@@ -4,7 +4,7 @@
 """Models of the The Selling Partner API for Messaging Automations, version 2026-04-20."""
 
 import datetime as _dt
-from enum import Enum as _Enum
+from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 
 from pydantic import Field as _Field
@@ -35,14 +35,14 @@ __all__ = [
 ]
 
 
-class AutomationType(str, _Enum):
+class AutomationType(_StrEnum):
     """The primary category of the automation configuration. Determines the kind of automated action performed when trigger conditions are met."""
 
     #: An automated response sent to buyers when they contact the seller.
     AUTO_RESPONSE = "AUTO_RESPONSE"
 
 
-class AutomationSubType(str, _Enum):
+class AutomationSubType(_StrEnum):
     """The sub-type of automation configuration. Used in combination with `automationType` to support future automation categories (for example, different
     types of auto-responses or refund automations). Currently, the only supported value is `AUTO_RESPONSE`.
     """
@@ -51,7 +51,7 @@ class AutomationSubType(str, _Enum):
     AUTO_RESPONSE = "AUTO_RESPONSE"
 
 
-class AutomationStatus(str, _Enum):
+class AutomationStatus(_StrEnum):
     """The current status of the automation configuration. A configuration is `ACTIVE` as soon as it is created. The auto-response text is validated when
     you create a configuration or update it with `automationStatus` set to `ACTIVE`. A request that contains text that is not permitted is rejected with
     a `422` error. Set the status to `DEACTIVATED` to stop the configuration from activating without deleting it, and reset it to `ACTIVE` to resume it.
@@ -63,7 +63,7 @@ class AutomationStatus(str, _Enum):
     DEACTIVATED = "DEACTIVATED"
 
 
-class TriggerConditionsBuyerContactTopics(str, _Enum):
+class TriggerConditionsBuyerContactTopics(_StrEnum):
     """Values of TriggerConditionsBuyerContactTopics."""
 
     #: Buyer inquiry about product details or specifications.
@@ -82,7 +82,7 @@ class TriggerConditionsBuyerContactTopics(str, _Enum):
     RETURN_POLICY = "RETURN_POLICY"
 
 
-class TriggerConditionsBuyerContactType(str, _Enum):
+class TriggerConditionsBuyerContactType(_StrEnum):
     """The buyer contact type that triggers this automation configuration. There is no default value."""
 
     #: Buyer contact before placing an order.
@@ -93,21 +93,21 @@ class TriggerConditionsBuyerContactType(str, _Enum):
     ANY = "ANY"
 
 
-class ListAutomationConfigurationsAutomationType(str, _Enum):
+class ListAutomationConfigurationsAutomationType(_StrEnum):
     """Values of ListAutomationConfigurationsAutomationType."""
 
     #: An automated response sent to buyers when they contact the seller.
     AUTO_RESPONSE = "AUTO_RESPONSE"
 
 
-class ListAutomationConfigurationsAutomationSubType(str, _Enum):
+class ListAutomationConfigurationsAutomationSubType(_StrEnum):
     """Values of ListAutomationConfigurationsAutomationSubType."""
 
     #: An automated response sent to buyers when they contact the seller.
     AUTO_RESPONSE = "AUTO_RESPONSE"
 
 
-class ListAutomationConfigurationsIncludeMarketplaceAutomations(str, _Enum):
+class ListAutomationConfigurationsIncludeMarketplaceAutomations(_StrEnum):
     """Values of ListAutomationConfigurationsIncludeMarketplaceAutomations."""
 
     #: Include store-specific automation details in the response.

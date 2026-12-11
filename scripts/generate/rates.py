@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from enum import Enum
+from enum import StrEnum
 
 __all__ = [
     "DEFAULT_BURST",
@@ -47,7 +47,7 @@ _PLAN_DEFAULT_ROW = re.compile(r"\|\s*Default\s*\|\s*" + _NUMBER + r"\s*\|\s*([0
 _ANY_RATE_HEADING = re.compile(r"Rate \(requests per second\)")
 
 
-class RateParse(str, Enum):
+class RateParse(StrEnum):
     """What the description says about the rate."""
 
     NUMERIC = "numeric"

@@ -3,7 +3,7 @@
 # at spec commit d2f82d9afd02b18f3ba8ac9c4773b06a3475eb01.
 """Models of the The Selling Partner API for External Fulfillment Inventory Management, version 2024-09-11."""
 
-from enum import Enum as _Enum
+from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
@@ -33,7 +33,7 @@ __all__ = [
 ]
 
 
-class MarketplaceAttributesChannelName(str, _Enum):
+class MarketplaceAttributesChannelName(_StrEnum):
     """The name of the fulfillment channel in which to update inventory."""
 
     #: Fulfilled By Amazon.
@@ -44,7 +44,7 @@ class MarketplaceAttributesChannelName(str, _Enum):
     DF = "DF"
 
 
-class HttpMethod(str, _Enum):
+class HttpMethod(_StrEnum):
     """The HTTP method associated with an individual request within a batch."""
 
     #: Retrieve inventory information.

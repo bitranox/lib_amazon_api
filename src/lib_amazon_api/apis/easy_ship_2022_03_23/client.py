@@ -22,7 +22,9 @@ from lib_amazon_api.domain.rate_limit import RateLimitSpec, RateSource
 from .models import CreateScheduledPackagesResponse, ListHandoverSlotsResponse, Package, Packages
 
 if TYPE_CHECKING:
-    from typing_extensions import NotRequired, Unpack
+    from typing import NotRequired
+
+    from typing_extensions import Unpack
 
     from lib_amazon_api.application.ports import OperationTransport
 

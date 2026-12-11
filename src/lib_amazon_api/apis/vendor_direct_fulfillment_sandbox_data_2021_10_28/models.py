@@ -3,7 +3,7 @@
 # at spec commit d2f82d9afd02b18f3ba8ac9c4773b06a3475eb01.
 """Models of the Selling Partner API for Vendor Direct Fulfillment Sandbox Test Data, version 2021-10-28."""
 
-from enum import Enum as _Enum
+from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 
 from pydantic import Field as _Field
@@ -29,7 +29,7 @@ __all__ = [
 ]
 
 
-class TransactionStatusInline(str, _Enum):
+class TransactionStatusInline(_StrEnum):
     """The current processing status of the transaction."""
 
     #: Transaction has failed.

@@ -4,7 +4,7 @@
 """Models of the The Selling Partner API for Amazon Warehousing and Distribution, version 2024-05-09."""
 
 import datetime as _dt
-from enum import Enum as _Enum
+from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 
 from pydantic import Field as _Field
@@ -105,7 +105,7 @@ __all__ = [
 ]
 
 
-class CarrierCodeType(str, _Enum):
+class CarrierCodeType(_StrEnum):
     """Denotes the type for the carrier."""
 
     #: Standard Carrier Alpha Code. Refer to [What is a Standard Carrier Alpha Code](https://www.help.cbp.gov/s/article/Article-1420?language=en_US) for more
@@ -113,7 +113,7 @@ class CarrierCodeType(str, _Enum):
     SCAC = "SCAC"
 
 
-class ConfirmationMode(str, _Enum):
+class ConfirmationMode(_StrEnum):
     """Confirmation Modes supported for Replenishment order creation. By default, the confirmation mode will be set to MANUAL."""
 
     #: When set to MANUAL, the order needs to be confirmed manually after the status is ELIGIBLE.
@@ -121,7 +121,7 @@ class ConfirmationMode(str, _Enum):
     MANUAL = "MANUAL"
 
 
-class DimensionUnitOfMeasurement(str, _Enum):
+class DimensionUnitOfMeasurement(_StrEnum):
     """Unit of measurement for package dimensions."""
 
     #: Denotes package dimensions in inches.
@@ -130,7 +130,7 @@ class DimensionUnitOfMeasurement(str, _Enum):
     CENTIMETERS = "CENTIMETERS"
 
 
-class LabelOwner(str, _Enum):
+class LabelOwner(_StrEnum):
     """The entity that labels the products. `AMAZON` is not an accepted value in the US marketplace."""
 
     #: Amazon labels the products.
@@ -139,7 +139,7 @@ class LabelOwner(str, _Enum):
     SELF = "SELF"
 
 
-class PrepCategory(str, _Enum):
+class PrepCategory(_StrEnum):
     """The preparation category for shipping an item to Amazon's fulfillment network."""
 
     #: Displays potentially offensive material such as profanity or nudity.
@@ -172,7 +172,7 @@ class PrepCategory(str, _Enum):
     UNKNOWN = "UNKNOWN"
 
 
-class PrepOwner(str, _Enum):
+class PrepOwner(_StrEnum):
     """The owner of the preparations, if special preparations are required. `AMAZON` is not an accepted value in the US marketplace."""
 
     #: Amazon owns the preparation.
@@ -181,7 +181,7 @@ class PrepOwner(str, _Enum):
     SELF = "SELF"
 
 
-class VolumeUnitOfMeasurement(str, _Enum):
+class VolumeUnitOfMeasurement(_StrEnum):
     """Unit of measurement for the package volume."""
 
     #: Denotes volume measurement in cubic inches.
@@ -192,7 +192,7 @@ class VolumeUnitOfMeasurement(str, _Enum):
     CC = "CC"
 
 
-class WeightUnitOfMeasurement(str, _Enum):
+class WeightUnitOfMeasurement(_StrEnum):
     """Unit of measurement for the package weight."""
 
     #: Denotes weight measurement in pounds.
@@ -201,7 +201,7 @@ class WeightUnitOfMeasurement(str, _Enum):
     KILOGRAMS = "KILOGRAMS"
 
 
-class DistributionPackageType(str, _Enum):
+class DistributionPackageType(_StrEnum):
     """Type of distribution packages."""
 
     #: Package type `CASE`.
@@ -210,14 +210,14 @@ class DistributionPackageType(str, _Enum):
     PALLET = "PALLET"
 
 
-class FormatType(str, _Enum):
+class FormatType(_StrEnum):
     """The label format type extension."""
 
     #: PDF format.
     PDF = "PDF"
 
 
-class InboundEligibilityStatus(str, _Enum):
+class InboundEligibilityStatus(_StrEnum):
     """Enum denoting the package inbound eligibility."""
 
     #: Eligible to inbound.
@@ -226,7 +226,7 @@ class InboundEligibilityStatus(str, _Enum):
     INELIGIBLE = "INELIGIBLE"
 
 
-class InboundStatus(str, _Enum):
+class InboundStatus(_StrEnum):
     """The supported statuses for an inbound order."""
 
     #: A newly created inbound order will start in this state.
@@ -243,7 +243,7 @@ class InboundStatus(str, _Enum):
     CANCELLED = "CANCELLED"
 
 
-class InventoryUnitOfMeasurement(str, _Enum):
+class InventoryUnitOfMeasurement(_StrEnum):
     """Unit of measurement for the inventory."""
 
     #: Measures a discrete amount of product units.
@@ -254,7 +254,7 @@ class InventoryUnitOfMeasurement(str, _Enum):
     PALLETS = "PALLETS"
 
 
-class InboundShipmentStatus(str, _Enum):
+class InboundShipmentStatus(_StrEnum):
     """Possible shipment statuses used by shipments."""
 
     #: Shipment is created but has not yet shipped.
@@ -274,7 +274,7 @@ class InboundShipmentStatus(str, _Enum):
     CANCELLED = "CANCELLED"
 
 
-class InventoryDetailsVisibility(str, _Enum):
+class InventoryDetailsVisibility(_StrEnum):
     """Enum to specify if returned summaries should include additional summarized inventory details and quantities."""
 
     #: Show the additional summarized inventory details.
@@ -283,7 +283,7 @@ class InventoryDetailsVisibility(str, _Enum):
     HIDE = "HIDE"
 
 
-class LabelStatus(str, _Enum):
+class LabelStatus(_StrEnum):
     """The status of your label."""
 
     #: Labels are being generated.
@@ -296,14 +296,14 @@ class LabelStatus(str, _Enum):
     NOT_READY = "NOT_READY"
 
 
-class OrderPreference(str, _Enum):
+class OrderPreference(_StrEnum):
     """Supported preferences for the distribution order."""
 
     #: Represents a partial order case.
     PARTIAL_ORDER = "PARTIAL_ORDER"
 
 
-class OrderPreferenceValue(str, _Enum):
+class OrderPreferenceValue(_StrEnum):
     """Value for the order preference."""
 
     #: Sets the order preference.
@@ -312,7 +312,7 @@ class OrderPreferenceValue(str, _Enum):
     UNSET = "UNSET"
 
 
-class OutboundStatus(str, _Enum):
+class OutboundStatus(_StrEnum):
     """Statuses supported for an outbound order."""
 
     #: The order enters this state as soon as the order is confirmed.
@@ -335,7 +335,7 @@ class OutboundStatus(str, _Enum):
     VALIDATING = "VALIDATING"
 
 
-class OutboundShipmentStatus(str, _Enum):
+class OutboundShipmentStatus(_StrEnum):
     """Possible shipment statuses for outbound shipments."""
 
     #: Shipment is created. No inventory has been picked up at the source node.
@@ -356,7 +356,7 @@ class OutboundShipmentStatus(str, _Enum):
     FAILED = "FAILED"
 
 
-class PageType(str, _Enum):
+class PageType(_StrEnum):
     """Label page type."""
 
     #: One label per sheet of US Letter paper. Only for non-Amazon-partnered shipments.
@@ -379,7 +379,7 @@ class PageType(str, _Enum):
     THERMAL_SQUARE_10_CM = "THERMAL_SQUARE_10CM"
 
 
-class ReplenishmentOrderStatus(str, _Enum):
+class ReplenishmentOrderStatus(_StrEnum):
     """Statuses supported for an replenishment order."""
 
     #: The order enters this state as soon as the order is confirmed.
@@ -407,7 +407,7 @@ class ReplenishmentOrderStatus(str, _Enum):
     VALIDATING = "VALIDATING"
 
 
-class ShipmentSortableField(str, _Enum):
+class ShipmentSortableField(_StrEnum):
     """Denotes the field name on which the shipments are to be sorted."""
 
     #: Sort by updated at timestamp.
@@ -416,7 +416,7 @@ class ShipmentSortableField(str, _Enum):
     CREATED_AT = "CREATED_AT"
 
 
-class SkuQuantitiesVisibility(str, _Enum):
+class SkuQuantitiesVisibility(_StrEnum):
     """Enum to specify if returned shipment should include SKU quantity details"""
 
     #: Show the additional SKU quantity details
@@ -425,7 +425,7 @@ class SkuQuantitiesVisibility(str, _Enum):
     HIDE = "HIDE"
 
 
-class SortOrder(str, _Enum):
+class SortOrder(_StrEnum):
     """Sort order for a collection of items. For example, order or shipment."""
 
     #: Sorts the collection in ascending order.
@@ -434,7 +434,7 @@ class SortOrder(str, _Enum):
     DESCENDING = "DESCENDING"
 
 
-class GetInboundShipmentSkuQuantities(str, _Enum):
+class GetInboundShipmentSkuQuantities(_StrEnum):
     """Values of GetInboundShipmentSkuQuantities."""
 
     #: Show the additional SKU quantity details.
@@ -443,21 +443,21 @@ class GetInboundShipmentSkuQuantities(str, _Enum):
     HIDE = "HIDE"
 
 
-class GetInboundShipmentLabelsPageType(str, _Enum):
+class GetInboundShipmentLabelsPageType(_StrEnum):
     """Values of GetInboundShipmentLabelsPageType."""
 
     #: One label per sheet of US Letter paper. Only for non-Amazon-partnered shipments.
     PLAIN_PAPER = "PLAIN_PAPER"
 
 
-class GetInboundShipmentLabelsFormatType(str, _Enum):
+class GetInboundShipmentLabelsFormatType(_StrEnum):
     """Values of GetInboundShipmentLabelsFormatType."""
 
     #: PDF format.
     PDF = "PDF"
 
 
-class ListInboundShipmentsSortBy(str, _Enum):
+class ListInboundShipmentsSortBy(_StrEnum):
     """Values of ListInboundShipmentsSortBy."""
 
     #: Sort by the time of update.
@@ -466,7 +466,7 @@ class ListInboundShipmentsSortBy(str, _Enum):
     CREATED_AT = "CREATED_AT"
 
 
-class ListInboundShipmentsSortOrder(str, _Enum):
+class ListInboundShipmentsSortOrder(_StrEnum):
     """Values of ListInboundShipmentsSortOrder."""
 
     #: Sorts the collection in ascending order.
@@ -475,7 +475,7 @@ class ListInboundShipmentsSortOrder(str, _Enum):
     DESCENDING = "DESCENDING"
 
 
-class ListInboundShipmentsShipmentStatus(str, _Enum):
+class ListInboundShipmentsShipmentStatus(_StrEnum):
     """Values of ListInboundShipmentsShipmentStatus."""
 
     #: Shipment is created, but hasn't shipped.
@@ -495,7 +495,7 @@ class ListInboundShipmentsShipmentStatus(str, _Enum):
     CANCELLED = "CANCELLED"
 
 
-class ListInventorySortOrder(str, _Enum):
+class ListInventorySortOrder(_StrEnum):
     """Values of ListInventorySortOrder."""
 
     #: Sorts the collection in ascending order.
@@ -504,7 +504,7 @@ class ListInventorySortOrder(str, _Enum):
     DESCENDING = "DESCENDING"
 
 
-class ListInventoryDetails(str, _Enum):
+class ListInventoryDetails(_StrEnum):
     """Values of ListInventoryDetails."""
 
     #: Show the additional summarized inventory details.
@@ -513,7 +513,7 @@ class ListInventoryDetails(str, _Enum):
     HIDE = "HIDE"
 
 
-class ListOutboundsSortOrder(str, _Enum):
+class ListOutboundsSortOrder(_StrEnum):
     """Values of ListOutboundsSortOrder."""
 
     #: Sorts the collection in ascending order.
@@ -522,7 +522,7 @@ class ListOutboundsSortOrder(str, _Enum):
     DESCENDING = "DESCENDING"
 
 
-class ListReplenishmentOrdersSortOrder(str, _Enum):
+class ListReplenishmentOrdersSortOrder(_StrEnum):
     """Values of ListReplenishmentOrdersSortOrder."""
 
     #: Sorts the collection in ascending order.

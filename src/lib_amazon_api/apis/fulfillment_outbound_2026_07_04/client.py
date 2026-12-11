@@ -25,8 +25,9 @@ from .models import CreateOrderAcceptedResponse, CreateOrderResponse, GetOffersR
 if TYPE_CHECKING:
     import datetime as _dt
     from collections.abc import Iterator
+    from typing import NotRequired
 
-    from typing_extensions import NotRequired, Unpack
+    from typing_extensions import Unpack
 
     from lib_amazon_api.application.ports import OperationTransport
 

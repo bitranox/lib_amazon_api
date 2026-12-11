@@ -4,7 +4,7 @@
 """Models of the The Selling Partner API for Finances, version 2024-06-19."""
 
 import datetime as _dt
-from enum import Enum as _Enum
+from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
@@ -54,7 +54,7 @@ __all__ = [
 ]
 
 
-class RelatedIdentifierRelatedIdentifierName(str, _Enum):
+class RelatedIdentifierRelatedIdentifierName(_StrEnum):
     """An enumerated set of related business identifier names."""
 
     #: The `OrderId` that is associated with the transaction.
@@ -79,7 +79,7 @@ class RelatedIdentifierRelatedIdentifierName(str, _Enum):
     SETTLEMENT_ID = "SETTLEMENT_ID"
 
 
-class ItemRelatedIdentifierItemRelatedIdentifierName(str, _Enum):
+class ItemRelatedIdentifierItemRelatedIdentifierName(_StrEnum):
     """Enumerated set of related item identifier names for the item."""
 
     #: An Amazon-defined order adjustment identifier defined for refunds, guarantee claims, and chargeback events.
@@ -92,7 +92,7 @@ class ItemRelatedIdentifierItemRelatedIdentifierName(str, _Enum):
     TRANSACTION_ID = "TRANSACTION_ID"
 
 
-class BusinessContextStoreName(str, _Enum):
+class BusinessContextStoreName(_StrEnum):
     """The store name associated with the transaction."""
 
     #: Transactions associated with Haul.
@@ -101,7 +101,7 @@ class BusinessContextStoreName(str, _Enum):
     AMAZON_FBA_FROM_ORIGIN = "AMAZON_FBA_FROM_ORIGIN"
 
 
-class BalanceBalanceType(str, _Enum):
+class BalanceBalanceType(_StrEnum):
     """The type of balance."""
 
     #: The total balance currently available in the account.

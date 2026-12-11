@@ -4,7 +4,7 @@
 """Models of the Selling Partner API for FBA Inventory, version v1."""
 
 import datetime as _dt
-from enum import Enum as _Enum
+from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
@@ -40,7 +40,7 @@ __all__ = [
 ]
 
 
-class ResearchingQuantityEntryName(str, _Enum):
+class ResearchingQuantityEntryName(_StrEnum):
     """The duration of the research."""
 
     #: Short Term for 1-10 days.
@@ -51,7 +51,7 @@ class ResearchingQuantityEntryName(str, _Enum):
     RESEARCHING_QUANTITY_IN_LONG_TERM = "researchingQuantityInLongTerm"
 
 
-class GetInventorySummariesGranularityType(str, _Enum):
+class GetInventorySummariesGranularityType(_StrEnum):
     """Values of GetInventorySummariesGranularityType."""
 
     #: Marketplace

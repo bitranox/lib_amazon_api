@@ -22,8 +22,9 @@ from .models import DismissActionItemResponse, GetActionItemResponse, ListAction
 if TYPE_CHECKING:
     import datetime as _dt
     from collections.abc import Iterator, Sequence
+    from typing import NotRequired
 
-    from typing_extensions import NotRequired, Unpack
+    from typing_extensions import Unpack
 
     from lib_amazon_api.application.ports import OperationTransport
 

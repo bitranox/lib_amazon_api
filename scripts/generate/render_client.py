@@ -404,7 +404,10 @@ def _import_lines(imports: _Imports) -> list[str]:
     collections = sorted(name for key, name in (("iterator", "Iterator"), ("sequence", "Sequence")) if key in imports.needs)
     if collections:
         lines.append(f"    from collections.abc import {', '.join(collections)}")
-    lines.append("    from typing_extensions import NotRequired, Unpack" if "not_required" in imports.needs else "    from typing_extensions import Unpack")
+    if "not_required" in imports.needs:
+        lines.append("    from typing import NotRequired")
+    # Unpack of a TypedDict for **kwargs (PEP 692) is in typing from 3.12; 3.11 needs typing_extensions.
+    lines.append("    from typing_extensions import Unpack")
     lines.append("    from lib_amazon_api.application.ports import OperationTransport")
     lines += [f"    {_SCALAR_IMPORTS[key]}" for key in sorted(_SCALAR_IMPORTS) if key in imports.needs and key not in imports.runtime_needs]
     typing_only = sorted(imports.typing_models - imports.runtime_models)

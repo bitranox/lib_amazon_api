@@ -4,7 +4,7 @@
 """Models of the Selling Partner API for Feeds, version 2021-06-30."""
 
 import datetime as _dt
-from enum import Enum as _Enum
+from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
@@ -32,7 +32,7 @@ __all__ = [
 ]
 
 
-class FeedProcessingStatus(str, _Enum):
+class FeedProcessingStatus(_StrEnum):
     """The processing status of the feed."""
 
     #: The feed was cancelled before it started processing.
@@ -47,7 +47,7 @@ class FeedProcessingStatus(str, _Enum):
     IN_QUEUE = "IN_QUEUE"
 
 
-class FeedDocumentCompressionAlgorithm(str, _Enum):
+class FeedDocumentCompressionAlgorithm(_StrEnum):
     """If the feed document contents have been compressed, the compression algorithm used is returned in this property and you must decompress the feed
     when you download. Otherwise, you can download the feed directly. Refer to [Step 7. Download the feed processing
     report](doc:feeds-api-v2021-06-30-use-case-guide#step-7-download-the-feed-processing-report) in the use case guide, where sample code is provided.
@@ -57,7 +57,7 @@ class FeedDocumentCompressionAlgorithm(str, _Enum):
     GZIP = "GZIP"
 
 
-class GetFeedsProcessingStatuses(str, _Enum):
+class GetFeedsProcessingStatuses(_StrEnum):
     """Values of GetFeedsProcessingStatuses."""
 
     #: The feed was cancelled before it started processing.

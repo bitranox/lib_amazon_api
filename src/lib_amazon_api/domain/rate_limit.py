@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
-from enum import Enum
+from enum import StrEnum
 
 __all__ = [
     "RateLimitSpec",
@@ -19,7 +19,7 @@ __all__ = [
 ]
 
 
-class RateSource(str, Enum):
+class RateSource(StrEnum):
     """Where an operation's rate and burst come from."""
 
     #: The usage-plan table in the operation's description in Amazon's model file.

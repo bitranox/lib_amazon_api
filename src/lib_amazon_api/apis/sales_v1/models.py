@@ -3,7 +3,7 @@
 # at spec commit d2f82d9afd02b18f3ba8ac9c4773b06a3475eb01.
 """Models of the Selling Partner API for Sales, version v1."""
 
-from enum import Enum as _Enum
+from enum import StrEnum as _StrEnum
 from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
@@ -25,7 +25,7 @@ __all__ = [
 ]
 
 
-class GetOrderMetricsGranularity(str, _Enum):
+class GetOrderMetricsGranularity(_StrEnum):
     """Values of GetOrderMetricsGranularity."""
 
     #: Hour
@@ -42,7 +42,7 @@ class GetOrderMetricsGranularity(str, _Enum):
     TOTAL = "Total"
 
 
-class GetOrderMetricsBuyerType(str, _Enum):
+class GetOrderMetricsBuyerType(_StrEnum):
     """Values of GetOrderMetricsBuyerType."""
 
     #: Business to business.
@@ -53,7 +53,7 @@ class GetOrderMetricsBuyerType(str, _Enum):
     ALL = "All"
 
 
-class GetOrderMetricsFirstDayOfWeek(str, _Enum):
+class GetOrderMetricsFirstDayOfWeek(_StrEnum):
     """Values of GetOrderMetricsFirstDayOfWeek."""
 
     #: Monday
@@ -62,7 +62,7 @@ class GetOrderMetricsFirstDayOfWeek(str, _Enum):
     SUNDAY = "Sunday"
 
 
-class GetOrderMetricsAmazonProgram(str, _Enum):
+class GetOrderMetricsAmazonProgram(_StrEnum):
     """Values of GetOrderMetricsAmazonProgram."""
 
     #: Amazon Haul sales

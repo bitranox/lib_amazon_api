@@ -4,7 +4,7 @@
 """Models of the Selling Partner API for Services, version v1."""
 
 import datetime as _dt
-from enum import Enum as _Enum
+from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
@@ -108,7 +108,7 @@ __all__ = [
 ]
 
 
-class ServiceJobServiceJobStatus(str, _Enum):
+class ServiceJobServiceJobStatus(_StrEnum):
     """The status of the service job."""
 
     #: Indicates that the service for the service job is not complete.
@@ -127,7 +127,7 @@ class ServiceJobServiceJobStatus(str, _Enum):
     PAYMENT_DECLINED = "PAYMENT_DECLINED"
 
 
-class AppointmentAppointmentStatus(str, _Enum):
+class AppointmentAppointmentStatus(_StrEnum):
     """The status of the appointment."""
 
     #: Indicates that an appointment is scheduled.
@@ -138,7 +138,7 @@ class AppointmentAppointmentStatus(str, _Enum):
     COMPLETED = "COMPLETED"
 
 
-class PoaPoaType(str, _Enum):
+class PoaPoaType(_StrEnum):
     """The type of POA uploaded."""
 
     #: Indicates that the type of proof of appointment uploaded is a dummy signature.
@@ -151,7 +151,7 @@ class PoaPoaType(str, _Enum):
     POA_RECEIPT = "POA_RECEIPT"
 
 
-class AssociatedItemItemStatus(str, _Enum):
+class AssociatedItemItemStatus(_StrEnum):
     """The status of the item."""
 
     #: Indicates the item is yet to be shipped.
@@ -164,7 +164,7 @@ class AssociatedItemItemStatus(str, _Enum):
     DELIVERED = "DELIVERED"
 
 
-class ServiceLocationServiceLocationType(str, _Enum):
+class ServiceLocationServiceLocationType(_StrEnum):
     """The location of the service job."""
 
     #: Indicates the service for the service job is performed at the customers home address.
@@ -175,7 +175,7 @@ class ServiceLocationServiceLocationType(str, _Enum):
     ONLINE = "ONLINE"
 
 
-class ErrorErrorLevel(str, _Enum):
+class ErrorErrorLevel(_StrEnum):
     """The type of error."""
 
     #: Error
@@ -184,7 +184,7 @@ class ErrorErrorLevel(str, _Enum):
     WARNING = "WARNING"
 
 
-class CapacityType(str, _Enum):
+class CapacityType(_StrEnum):
     """Type of capacity"""
 
     #: This capacity represents the originally allocated capacity as per resource schedule.
@@ -197,7 +197,7 @@ class CapacityType(str, _Enum):
     RESERVED_CAPACITY = "RESERVED_CAPACITY"
 
 
-class DayOfWeek(str, _Enum):
+class DayOfWeek(_StrEnum):
     """The day of the week."""
 
     #: Monday.
@@ -216,7 +216,7 @@ class DayOfWeek(str, _Enum):
     SUNDAY = "SUNDAY"
 
 
-class ReservationType(str, _Enum):
+class ReservationType(_StrEnum):
     """Type of reservation."""
 
     #: Reduce resource (store) capacity because of an appointment.
@@ -231,7 +231,7 @@ class ReservationType(str, _Enum):
     TRAINING = "TRAINING"
 
 
-class AppointmentSlotReportSchedulingType(str, _Enum):
+class AppointmentSlotReportSchedulingType(_StrEnum):
     """Defines the type of slots."""
 
     #: The slots provided are backed by inventory in inventory management system.
@@ -240,7 +240,7 @@ class AppointmentSlotReportSchedulingType(str, _Enum):
     NON_REAL_TIME_SCHEDULING = "NON_REAL_TIME_SCHEDULING"
 
 
-class ServiceUploadDocumentContentType(str, _Enum):
+class ServiceUploadDocumentContentType(_StrEnum):
     """The content type of the to-be-uploaded file"""
 
     #: To be uploaded POA is of type image/tiff.
@@ -257,14 +257,14 @@ class ServiceUploadDocumentContentType(str, _Enum):
     PDF = "PDF"
 
 
-class EncryptionDetailsStandard(str, _Enum):
+class EncryptionDetailsStandard(_StrEnum):
     """The encryption standard required to encrypt or decrypt the document contents."""
 
     #: The Advanced Encryption Standard (AES).
     AES = "AES"
 
 
-class GetServiceJobsServiceJobStatus(str, _Enum):
+class GetServiceJobsServiceJobStatus(_StrEnum):
     """Values of GetServiceJobsServiceJobStatus."""
 
     #: Jobs which are not serviced.
@@ -283,7 +283,7 @@ class GetServiceJobsServiceJobStatus(str, _Enum):
     PAYMENT_DECLINED = "PAYMENT_DECLINED"
 
 
-class GetServiceJobsSortField(str, _Enum):
+class GetServiceJobsSortField(_StrEnum):
     """Values of GetServiceJobsSortField."""
 
     #: Sort on job date.
@@ -292,7 +292,7 @@ class GetServiceJobsSortField(str, _Enum):
     JOB_STATUS = "JOB_STATUS"
 
 
-class GetServiceJobsSortOrder(str, _Enum):
+class GetServiceJobsSortOrder(_StrEnum):
     """Values of GetServiceJobsSortOrder."""
 
     #: Sort in ascending order.

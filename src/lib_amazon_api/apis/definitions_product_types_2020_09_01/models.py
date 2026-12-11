@@ -3,7 +3,7 @@
 # at spec commit d2f82d9afd02b18f3ba8ac9c4773b06a3475eb01.
 """Models of the Selling Partner API for Product Type Definitions, version 2020-09-01."""
 
-from enum import Enum as _Enum
+from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 
 from pydantic import Field as _Field
@@ -31,14 +31,14 @@ __all__ = [
 ]
 
 
-class SchemaLinkLinkVerb(str, _Enum):
+class SchemaLinkLinkVerb(_StrEnum):
     """HTTP method for the link operation."""
 
     #: The provided resource is accessed with the HTTP GET method.
     GET = "GET"
 
 
-class ProductTypeDefinitionRequirements(str, _Enum):
+class ProductTypeDefinitionRequirements(_StrEnum):
     """Name of the requirements set represented in this product type definition."""
 
     #: Indicates the schema data contains product facts and sales terms.
@@ -49,7 +49,7 @@ class ProductTypeDefinitionRequirements(str, _Enum):
     LISTING_OFFER_ONLY = "LISTING_OFFER_ONLY"
 
 
-class ProductTypeDefinitionRequirementsEnforced(str, _Enum):
+class ProductTypeDefinitionRequirementsEnforced(_StrEnum):
     """Identifies if the required attributes for a requirements set are enforced by the product type definition schema. Non-enforced requirements enable
     structural validation of individual attributes without all of the required attributes being present (such as for partial updates).
     """
@@ -60,7 +60,7 @@ class ProductTypeDefinitionRequirementsEnforced(str, _Enum):
     NOT_ENFORCED = "NOT_ENFORCED"
 
 
-class GetDefinitionsProductTypeRequirements(str, _Enum):
+class GetDefinitionsProductTypeRequirements(_StrEnum):
     """Values of GetDefinitionsProductTypeRequirements."""
 
     #: Request schema containing product facts and sales terms.
@@ -71,7 +71,7 @@ class GetDefinitionsProductTypeRequirements(str, _Enum):
     LISTING_OFFER_ONLY = "LISTING_OFFER_ONLY"
 
 
-class GetDefinitionsProductTypeRequirementsEnforced(str, _Enum):
+class GetDefinitionsProductTypeRequirementsEnforced(_StrEnum):
     """Values of GetDefinitionsProductTypeRequirementsEnforced."""
 
     #: Request schema with required and conditionally required attributes enforced (used for full payload validation).
@@ -80,7 +80,7 @@ class GetDefinitionsProductTypeRequirementsEnforced(str, _Enum):
     NOT_ENFORCED = "NOT_ENFORCED"
 
 
-class GetDefinitionsProductTypeLocale(str, _Enum):
+class GetDefinitionsProductTypeLocale(_StrEnum):
     """Values of GetDefinitionsProductTypeLocale."""
 
     #: Default locale of the requested Amazon marketplace.
@@ -161,7 +161,7 @@ class GetDefinitionsProductTypeLocale(str, _Enum):
     ZH_TW = "zh_TW"
 
 
-class GetDefinitionsProductTypeParentageLevel(str, _Enum):
+class GetDefinitionsProductTypeParentageLevel(_StrEnum):
     """Values of GetDefinitionsProductTypeParentageLevel."""
 
     #: Schema for standalone listings with no variation relationships. Eliminates all variation-related conditional logic.

@@ -4,7 +4,7 @@
 """Models of the Selling Partner API for Product Fees, version v0."""
 
 import datetime as _dt
-from enum import Enum as _Enum
+from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
@@ -43,7 +43,7 @@ __all__ = [
 ]
 
 
-class OptionalFulfillmentProgram(str, _Enum):
+class OptionalFulfillmentProgram(_StrEnum):
     """An optional enrollment program to return the estimated fees when the offer is fulfilled by Amazon (IsAmazonFulfilled is set to true)."""
 
     #: Returns the standard Amazon fulfillment fees for the offer. This is the default.
@@ -60,7 +60,7 @@ class OptionalFulfillmentProgram(str, _Enum):
     FBA_EFN = "FBA_EFN"
 
 
-class IdType(str, _Enum):
+class IdType(_StrEnum):
     """The type of product identifier used in a `FeesEstimateByIdRequest`."""
 
     #: An Amazon Standard Identification Number (ASIN) of a listings item.

@@ -16,11 +16,11 @@ import re
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from functools import lru_cache
-from typing import TYPE_CHECKING, Any, ForwardRef, TypeVar, cast, get_args, get_origin
+from typing import TYPE_CHECKING, Any, ForwardRef, NotRequired, TypeVar, cast, get_args, get_origin
 
 from pydantic import TypeAdapter, ValidationError
 from pydantic_core import to_jsonable_python
-from typing_extensions import Format, NotRequired, Unpack, evaluate_forward_ref, get_annotations
+from typing_extensions import Format, Unpack, evaluate_forward_ref, get_annotations
 
 from . import apis
 from .apis.catalog_items_2022_04_01 import CatalogItems20220401Client

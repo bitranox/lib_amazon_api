@@ -24,8 +24,9 @@ from .models import AutomationConfiguration, ListAutomationConfigsResponse
 
 if TYPE_CHECKING:
     from collections.abc import Iterator, Sequence
+    from typing import NotRequired
 
-    from typing_extensions import NotRequired, Unpack
+    from typing_extensions import Unpack
 
     from lib_amazon_api.application.ports import OperationTransport
 

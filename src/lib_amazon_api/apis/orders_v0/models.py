@@ -4,7 +4,7 @@
 """Models of the Selling Partner API for Orders, version v0."""
 
 import datetime as _dt
-from enum import Enum as _Enum
+from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
@@ -121,7 +121,7 @@ __all__ = [
 ]
 
 
-class ShipmentStatus(str, _Enum):
+class ShipmentStatus(_StrEnum):
     """The shipment status to apply."""
 
     #: Ready for pickup.
@@ -132,7 +132,7 @@ class ShipmentStatus(str, _Enum):
     REFUSED_PICKUP = "RefusedPickup"
 
 
-class VerificationStatus(str, _Enum):
+class VerificationStatus(_StrEnum):
     """The verification status of the order."""
 
     #: The order is pending approval. Note that the approval might be needed from someone other than the merchant as determined by the `RequiresMerchantAction`
@@ -148,7 +148,7 @@ class VerificationStatus(str, _Enum):
     CANCELLED = "Cancelled"
 
 
-class OrderOrderStatus(str, _Enum):
+class OrderOrderStatus(_StrEnum):
     """The current order status."""
 
     #: The order has been placed but payment has not been authorized. The order is not ready for shipment. Note that for orders with `OrderType = Standard`,
@@ -172,7 +172,7 @@ class OrderOrderStatus(str, _Enum):
     PENDING_AVAILABILITY = "PendingAvailability"
 
 
-class OrderFulfillmentChannel(str, _Enum):
+class OrderFulfillmentChannel(_StrEnum):
     """Whether the order was fulfilled by Amazon (`AFN`) or by the seller (`MFN`)."""
 
     #: Fulfilled by the seller.
@@ -181,7 +181,7 @@ class OrderFulfillmentChannel(str, _Enum):
     AFN = "AFN"
 
 
-class OrderPaymentMethod(str, _Enum):
+class OrderPaymentMethod(_StrEnum):
     """The payment method for the order. This property is limited to COD and CVS payment methods. Unless you need the specific COD payment information
     provided by the `PaymentExecutionDetailItem` object, we recommend using the `PaymentMethodDetails` property to get payment method information.
     """
@@ -194,7 +194,7 @@ class OrderPaymentMethod(str, _Enum):
     OTHER = "Other"
 
 
-class EasyShipShipmentStatus(str, _Enum):
+class EasyShipShipmentStatus(_StrEnum):
     """The status of the Amazon Easy Ship order. This property is only included for Amazon Easy Ship orders."""
 
     #: The package is awaiting the schedule for pick-up.
@@ -231,7 +231,7 @@ class EasyShipShipmentStatus(str, _Enum):
     DAMAGED = "Damaged"
 
 
-class OrderOrderType(str, _Enum):
+class OrderOrderType(_StrEnum):
     """The order's type."""
 
     #: An order that contains items for which the selling partner currently has inventory in stock.
@@ -246,7 +246,7 @@ class OrderOrderType(str, _Enum):
     SOURCING_ON_DEMAND_ORDER = "SourcingOnDemandOrder"
 
 
-class AddressAddressType(str, _Enum):
+class AddressAddressType(_StrEnum):
     """The address type of the shipping address."""
 
     #: The shipping address is a residential address.
@@ -255,7 +255,7 @@ class AddressAddressType(str, _Enum):
     COMMERCIAL = "Commercial"
 
 
-class OrderBuyerInvoicePreference(str, _Enum):
+class OrderBuyerInvoicePreference(_StrEnum):
     """The buyer's invoicing preference. Sellers can use this data to issue electronic invoices for orders in Turkey.
 
     **Note**: This attribute is only available in the Turkey marketplace.
@@ -267,7 +267,7 @@ class OrderBuyerInvoicePreference(str, _Enum):
     BUSINESS = "BUSINESS"
 
 
-class ElectronicInvoiceStatus(str, _Enum):
+class ElectronicInvoiceStatus(_StrEnum):
     """The status of the electronic invoice. Only available for Easy Ship orders and orders in the BR marketplace."""
 
     #: The order does not require an electronic invoice to be uploaded.
@@ -282,7 +282,7 @@ class ElectronicInvoiceStatus(str, _Enum):
     ACCEPTED = "Accepted"
 
 
-class RegulatedInformationFieldFieldType(str, _Enum):
+class RegulatedInformationFieldFieldType(_StrEnum):
     """The type of field."""
 
     #: This field is a text representation of the response collected from the regulatory form.
@@ -291,7 +291,7 @@ class RegulatedInformationFieldFieldType(str, _Enum):
     FILE_ATTACHMENT = "FileAttachment"
 
 
-class BusinessHoursDayOfWeek(str, _Enum):
+class BusinessHoursDayOfWeek(_StrEnum):
     """Day of the week."""
 
     #: Sunday - Day of the week.
@@ -310,7 +310,7 @@ class BusinessHoursDayOfWeek(str, _Enum):
     SAT = "SAT"
 
 
-class OtherDeliveryAttributes(str, _Enum):
+class OtherDeliveryAttributes(_StrEnum):
     """Miscellaneous delivery attributes associated with the shipping address."""
 
     #: Indicates whether the delivery has an access point pickup or drop-off location.
@@ -321,28 +321,28 @@ class OtherDeliveryAttributes(str, _Enum):
     PALLET_DISABLED = "PALLET_DISABLED"
 
 
-class AssociationType(str, _Enum):
+class AssociationType(_StrEnum):
     """The type of association an item has with an order item."""
 
     #: The associated item is a service order.
     VALUE_ADD_SERVICE = "VALUE_ADD_SERVICE"
 
 
-class TaxCollectionModel(str, _Enum):
+class TaxCollectionModel(_StrEnum):
     """The tax collection model applied to the item."""
 
     #: Tax is withheld and remitted to the taxing authority by Amazon on behalf of the seller.
     MARKETPLACE_FACILITATOR = "MarketplaceFacilitator"
 
 
-class TaxCollectionResponsibleParty(str, _Enum):
+class TaxCollectionResponsibleParty(_StrEnum):
     """The party responsible for withholding the taxes and remitting them to the taxing authority."""
 
     #: The `MarketplaceFacilitator` entity for the US marketplace.
     AMAZON_SERVICES_INC = "Amazon Services, Inc."
 
 
-class OrderItemDeemedResellerCategory(str, _Enum):
+class OrderItemDeemedResellerCategory(_StrEnum):
     """The category of deemed reseller. This applies to selling partners that are not based in the EU and is used to help them meet the VAT Deemed Reseller
     tax laws in the EU and UK.
     """
@@ -353,7 +353,7 @@ class OrderItemDeemedResellerCategory(str, _Enum):
     UOSS = "UOSS"
 
 
-class SubstitutionPreferencesSubstitutionType(str, _Enum):
+class SubstitutionPreferencesSubstitutionType(_StrEnum):
     """The type of substitution that these preferences represent."""
 
     #: Customer has provided the substitution preferences.
@@ -364,7 +364,7 @@ class SubstitutionPreferencesSubstitutionType(str, _Enum):
     DO_NOT_SUBSTITUTE = "DO_NOT_SUBSTITUTE"
 
 
-class MeasurementUnit(str, _Enum):
+class MeasurementUnit(_StrEnum):
     """The unit of measure."""
 
     #: The item is measured in ounces.
@@ -417,14 +417,14 @@ class MeasurementUnit(str, _Enum):
     COUNT = "COUNT"
 
 
-class ConstraintType(str, _Enum):
+class ConstraintType(_StrEnum):
     """Details the importance of the constraint present on the item"""
 
     #: Item must follow the constraint to ensure order is met with buyer's delivery requirements.
     MANDATORY = "MANDATORY"
 
 
-class ConfirmShipmentRequestCodCollectionMethod(str, _Enum):
+class ConfirmShipmentRequestCodCollectionMethod(_StrEnum):
     """The COD collection method (only supported in the JP marketplace)."""
 
     DIRECT_PAYMENT = "DirectPayment"

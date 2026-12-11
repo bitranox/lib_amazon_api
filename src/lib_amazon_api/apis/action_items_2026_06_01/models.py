@@ -4,7 +4,7 @@
 """Models of the The Selling Partner API for Action Items, version 2026-06-01."""
 
 import datetime as _dt
-from enum import Enum as _Enum
+from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
@@ -58,7 +58,7 @@ __all__ = [
 ]
 
 
-class ActionItemTypeClassification(str, _Enum):
+class ActionItemTypeClassification(_StrEnum):
     """The classification of an action item."""
 
     #: A problem to fix.
@@ -69,7 +69,7 @@ class ActionItemTypeClassification(str, _Enum):
     TASK = "TASK"
 
 
-class ActionItemStatus(str, _Enum):
+class ActionItemStatus(_StrEnum):
     """A state or capability of an action item. `PENDING_SELLING_PARTNER`, `DISMISSED`, `SNOOZED`, `OVERDUE`, `ACTIONED`, and `RESOLVED` are lifecycle
     states; `AUTOMATABLE`, `DISMISSABLE`, and `SNOOZABLE` express available capabilities.
     """
@@ -94,7 +94,7 @@ class ActionItemStatus(str, _Enum):
     RESOLVED = "RESOLVED"
 
 
-class ImpactClassification(str, _Enum):
+class ImpactClassification(_StrEnum):
     """The classification of an impact."""
 
     #: A negative financial impact to the selling partner.
@@ -105,7 +105,7 @@ class ImpactClassification(str, _Enum):
     ENFORCEMENT = "ENFORCEMENT"
 
 
-class EstimateType(str, _Enum):
+class EstimateType(_StrEnum):
     """The type of estimate."""
 
     #: A monetary amount. Requires `currencyCode`.
@@ -116,7 +116,7 @@ class EstimateType(str, _Enum):
     COUNT = "COUNT"
 
 
-class DismissalReasonReasonTypes(str, _Enum):
+class DismissalReasonReasonTypes(_StrEnum):
     """Values of DismissalReasonReasonTypes."""
 
     #: The action item is not applicable to the selling partner.
@@ -125,7 +125,7 @@ class DismissalReasonReasonTypes(str, _Enum):
     NOT_INTERESTED = "NOT_INTERESTED"
 
 
-class ListActionItemsStatuses(str, _Enum):
+class ListActionItemsStatuses(_StrEnum):
     """Values of ListActionItemsStatuses."""
 
     PENDING_SELLING_PARTNER = "PENDING_SELLING_PARTNER"
@@ -139,7 +139,7 @@ class ListActionItemsStatuses(str, _Enum):
     RESOLVED = "RESOLVED"
 
 
-class ListActionItemsClassifications(str, _Enum):
+class ListActionItemsClassifications(_StrEnum):
     """Values of ListActionItemsClassifications."""
 
     ISSUE = "ISSUE"
@@ -147,7 +147,7 @@ class ListActionItemsClassifications(str, _Enum):
     TASK = "TASK"
 
 
-class ListActionItemsIncludedData(str, _Enum):
+class ListActionItemsIncludedData(_StrEnum):
     """Values of ListActionItemsIncludedData."""
 
     IMPACTS = "impacts"
@@ -156,7 +156,7 @@ class ListActionItemsIncludedData(str, _Enum):
     REFINEMENTS = "refinements"
 
 
-class ListActionItemsSortBy(str, _Enum):
+class ListActionItemsSortBy(_StrEnum):
     """Values of ListActionItemsSortBy."""
 
     #: Sort by the date the action item was last updated.
@@ -165,7 +165,7 @@ class ListActionItemsSortBy(str, _Enum):
     RECOMMENDED = "recommended"
 
 
-class ListActionItemsSortOrder(str, _Enum):
+class ListActionItemsSortOrder(_StrEnum):
     """Values of ListActionItemsSortOrder."""
 
     #: Ascending order (oldest or earliest first).
@@ -174,7 +174,7 @@ class ListActionItemsSortOrder(str, _Enum):
     DESC = "DESC"
 
 
-class GetActionItemIncludedData(str, _Enum):
+class GetActionItemIncludedData(_StrEnum):
     """Values of GetActionItemIncludedData."""
 
     IMPACTS = "impacts"

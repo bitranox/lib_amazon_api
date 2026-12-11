@@ -4,7 +4,7 @@
 """Models of the Selling Partner API for Fulfillment Inbound, version v0."""
 
 import datetime as _dt
-from enum import Enum as _Enum
+from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
@@ -66,7 +66,7 @@ __all__ = [
 ]
 
 
-class BarcodeInstruction(str, _Enum):
+class BarcodeInstruction(_StrEnum):
     """Labeling requirements for the item. For more information about FBA labeling requirements, see the Seller Central Help for your marketplace."""
 
     #: Indicates that a scannable FBA product label must be applied to the item. Cover any original bar codes on the item.
@@ -77,7 +77,7 @@ class BarcodeInstruction(str, _Enum):
     MUST_PROVIDE_SELLER_SKU = "MustProvideSellerSKU"
 
 
-class PrepGuidance(str, _Enum):
+class PrepGuidance(_StrEnum):
     """Item preparation instructions."""
 
     #: Indicates that Amazon is currently unable to determine the preparation instructions for this item. Amazon might be able to provide guidance at a future
@@ -90,7 +90,7 @@ class PrepGuidance(str, _Enum):
     SEE_PREP_INSTRUCTIONS_LIST = "SeePrepInstructionsList"
 
 
-class PrepInstruction(str, _Enum):
+class PrepInstruction(_StrEnum):
     """Preparation instructions for shipping an item to Amazon's fulfillment network. For more information about preparing items for shipment to Amazon's
     fulfillment network, see the Seller Central Help for your marketplace.
     """
@@ -134,7 +134,7 @@ class PrepInstruction(str, _Enum):
     NO_PREP = "NoPrep"
 
 
-class CurrencyCode(str, _Enum):
+class CurrencyCode(_StrEnum):
     """The currency code."""
 
     #: United States Dollar.
@@ -143,7 +143,7 @@ class CurrencyCode(str, _Enum):
     GBP = "GBP"
 
 
-class BoxContentsSource(str, _Enum):
+class BoxContentsSource(_StrEnum):
     """Where the seller provided box contents information for a shipment."""
 
     #: There is no box contents information for this shipment. Amazon will manually process the box contents information. This may incur a fee.
@@ -157,7 +157,7 @@ class BoxContentsSource(str, _Enum):
     INTERACTIVE = "INTERACTIVE"
 
 
-class ErrorReason(str, _Enum):
+class ErrorReason(_StrEnum):
     """The reason that the ASIN is invalid."""
 
     #: Indicates that the ASIN is not included in the Amazon product catalog for any of the marketplaces that the seller participates in.
@@ -166,7 +166,7 @@ class ErrorReason(str, _Enum):
     INVALID_ASIN = "InvalidASIN"
 
 
-class ShipmentStatus(str, _Enum):
+class ShipmentStatus(_StrEnum):
     """Indicates the status of the inbound shipment. When used with the createInboundShipment operation, WORKING is the only valid value. When used with
     the updateInboundShipment operation, possible values are WORKING, SHIPPED or CANCELLED.
     """
@@ -193,7 +193,7 @@ class ShipmentStatus(str, _Enum):
     CHECKED_IN = "CHECKED_IN"
 
 
-class LabelPrepType(str, _Enum):
+class LabelPrepType(_StrEnum):
     """The type of label preparation that is required for the inbound shipment."""
 
     #: No label preparation is required. All items in this shipment will be handled as stickerless, commingled inventory.
@@ -207,7 +207,7 @@ class LabelPrepType(str, _Enum):
     AMAZON_LABEL = "AMAZON_LABEL"
 
 
-class PrepOwner(str, _Enum):
+class PrepOwner(_StrEnum):
     """Indicates who will prepare the item."""
 
     #: Indicates Amazon will prepare the item.
@@ -216,7 +216,7 @@ class PrepOwner(str, _Enum):
     SELLER = "SELLER"
 
 
-class GetLabelsPageType(str, _Enum):
+class GetLabelsPageType(_StrEnum):
     """Values of GetLabelsPageType."""
 
     #: Two labels per US Letter label sheet. This is the only valid value for Amazon-partnered shipments in the US that use United Parcel Service (UPS) as the
@@ -246,7 +246,7 @@ class GetLabelsPageType(str, _Enum):
     PACKAGE_LABEL_THERMAL_NO_CARRIER_ROTATION = "PackageLabel_Thermal_No_Carrier_Rotation"
 
 
-class GetLabelsLabelType(str, _Enum):
+class GetLabelsLabelType(_StrEnum):
     """Values of GetLabelsLabelType."""
 
     #: This option is provided only for shipments where 2D Barcodes will be applied to all packages. Amazon strongly recommends using the UNIQUE option to get
@@ -258,7 +258,7 @@ class GetLabelsLabelType(str, _Enum):
     PALLET = "PALLET"
 
 
-class GetShipmentsShipmentStatusList(str, _Enum):
+class GetShipmentsShipmentStatusList(_StrEnum):
     """Values of GetShipmentsShipmentStatusList."""
 
     #: The shipment was created by the seller, but has not yet shipped.
@@ -285,7 +285,7 @@ class GetShipmentsShipmentStatusList(str, _Enum):
     CHECKED_IN = "CHECKED_IN"
 
 
-class GetShipmentsQueryType(str, _Enum):
+class GetShipmentsQueryType(_StrEnum):
     """Values of GetShipmentsQueryType."""
 
     #: Returns shipments based on the shipment information provided by the ShipmentStatusList or ShipmentIdList parameters.
@@ -296,7 +296,7 @@ class GetShipmentsQueryType(str, _Enum):
     NEXT_TOKEN = "NEXT_TOKEN"  # nosec B105  # noqa: S105 - an enum wire value, not a secret
 
 
-class GetShipmentItemsQueryType(str, _Enum):
+class GetShipmentItemsQueryType(_StrEnum):
     """Values of GetShipmentItemsQueryType."""
 
     #: Returns items based on the date range information provided by the LastUpdatedAfter and LastUpdatedBefore parameters.

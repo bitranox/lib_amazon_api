@@ -3,7 +3,7 @@
 # at spec commit d2f82d9afd02b18f3ba8ac9c4773b06a3475eb01.
 """Models of the Selling Partner API for Notifications, version v1."""
 
-from enum import Enum as _Enum
+from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
@@ -58,7 +58,7 @@ __all__ = [
 ]
 
 
-class AggregationTimePeriod(str, _Enum):
+class AggregationTimePeriod(_StrEnum):
     """The supported aggregation time periods. For example, if FiveMinutes is the value chosen, and 50 price updates occur for an ASIN within 5 minutes,
     Amazon will send only two notifications; one for the first event, and then a subsequent notification 5 minutes later with the final end state of the
     data. The 48 interim events will be dropped.
@@ -70,7 +70,7 @@ class AggregationTimePeriod(str, _Enum):
     TEN_MINUTES = "TenMinutes"
 
 
-class OrderChangeTypeEnum(str, _Enum):
+class OrderChangeTypeEnum(_StrEnum):
     """The supported order change type of ORDER_CHANGE notification."""
 
     BUYER_REQUESTED_CHANGE = "BuyerRequestedChange"
@@ -79,7 +79,7 @@ class OrderChangeTypeEnum(str, _Enum):
     PRE_FULFILLMENT_STATUS_CHANGE = "PreFulfillmentStatusChange"
 
 
-class EventFilterEventFilterType(str, _Enum):
+class EventFilterEventFilterType(_StrEnum):
     """An `eventFilterType` value that the `notificationType` supports. The subscription service uses the `eventFilterType` to determine the type of event
     filter. To determine if a specific `notificationType` supports an `eventFilterType`, refer to [Notification Type Values](
     https://developer-docs.amazon.com/sp-api/docs/notification-type-values).

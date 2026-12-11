@@ -4,7 +4,7 @@
 """Models of the Amazon Shipping API, version v2."""
 
 import datetime as _dt
-from enum import Enum as _Enum
+from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
@@ -237,7 +237,7 @@ __all__ = [
 ]
 
 
-class WeightUnit(str, _Enum):
+class WeightUnit(_StrEnum):
     """The unit of measurement."""
 
     #: Metric unit of mass equal to one thousandth of a kilogram.
@@ -250,7 +250,7 @@ class WeightUnit(str, _Enum):
     POUND = "POUND"
 
 
-class LiquidVolumeUnit(str, _Enum):
+class LiquidVolumeUnit(_StrEnum):
     """The unit of measurement."""
 
     #: Milliliter - Metric unit of volume.
@@ -269,7 +269,7 @@ class LiquidVolumeUnit(str, _Enum):
     C = "C"
 
 
-class ChargeComponentChargeType(str, _Enum):
+class ChargeComponentChargeType(_StrEnum):
     """The type of charge."""
 
     #: A tax imposed on a package.
@@ -278,7 +278,7 @@ class ChargeComponentChargeType(str, _Enum):
     DISCOUNT = "DISCOUNT"
 
 
-class DimensionsUnit(str, _Enum):
+class DimensionsUnit(_StrEnum):
     """The unit of measurement."""
 
     #: The imperial unit of length equal to one twelfth of a foot.
@@ -287,7 +287,7 @@ class DimensionsUnit(str, _Enum):
     CENTIMETER = "CENTIMETER"
 
 
-class DetailCodes(str, _Enum):
+class DetailCodes(_StrEnum):
     """A list of codes used to provide additional shipment information."""
 
     #: Attempted delivery but the business was closed.
@@ -353,7 +353,7 @@ class DetailCodes(str, _Enum):
     ARRIVED_AT_LOCAL_FACILITY = "ArrivedAtLocalFacility"
 
 
-class DocumentFormat(str, _Enum):
+class DocumentFormat(_StrEnum):
     """The file format of the document."""
 
     #: The Portable Document Format (PDF) file format. Used to present documents, including text formatting and images, in a manner independent of application
@@ -366,7 +366,7 @@ class DocumentFormat(str, _Enum):
     ZPL = "ZPL"
 
 
-class DocumentType(str, _Enum):
+class DocumentType(_StrEnum):
     """The type of shipping document."""
 
     #: A listing of the items packed within the shipment.
@@ -379,7 +379,7 @@ class DocumentType(str, _Enum):
     CUSTOM_FORM = "CUSTOM_FORM"
 
 
-class LabelAttribute(str, _Enum):
+class LabelAttribute(_StrEnum):
     """Enumerates the attributes supported to be printed on a shipping label. The values for these attributes are retrieved from GetRates/OneClickShipment
     request
     """
@@ -392,7 +392,7 @@ class LabelAttribute(str, _Enum):
     COLLECT_ON_DELIVERY_AMOUNT = "COLLECT_ON_DELIVERY_AMOUNT"
 
 
-class DocumentSizeUnit(str, _Enum):
+class DocumentSizeUnit(_StrEnum):
     """The unit of measurement."""
 
     #: The imperial unit of length equal to one twelfth of a foot.
@@ -401,7 +401,7 @@ class DocumentSizeUnit(str, _Enum):
     CENTIMETER = "CENTIMETER"
 
 
-class DangerousGoodsDetailsPackingGroup(str, _Enum):
+class DangerousGoodsDetailsPackingGroup(_StrEnum):
     """The specific packaging group of the item being shipped."""
 
     #: Packing group I indicates great danger.
@@ -412,7 +412,7 @@ class DangerousGoodsDetailsPackingGroup(str, _Enum):
     III = "III"
 
 
-class DangerousGoodsDetailsPackingInstruction(str, _Enum):
+class DangerousGoodsDetailsPackingInstruction(_StrEnum):
     """The specific packing instruction of the item being shipped."""
 
     #: Ion PI965 Section IA (LiBa)
@@ -443,14 +443,14 @@ class DangerousGoodsDetailsPackingInstruction(str, _Enum):
     PI970_SECTION_II = "PI970_SECTION_II"
 
 
-class TaxType(str, _Enum):
+class TaxType(_StrEnum):
     """Indicates the type of tax."""
 
     #: Goods and Services Tax.
     GST = "GST"
 
 
-class EventCode(str, _Enum):
+class EventCode(_StrEnum):
     """The tracking event type."""
 
     #: Package has been created and is ready for pickup at the shippers location. This is a pre-transit status event code.
@@ -483,7 +483,7 @@ class EventCode(str, _Enum):
     RECIPIENT_REQUESTED_ALTERNATE_DELIVERY_TIMING = "RecipientRequestedAlternateDeliveryTiming"
 
 
-class ShipmentType(str, _Enum):
+class ShipmentType(_StrEnum):
     """Shipment type."""
 
     #: Additional information about shipment representing package journey from origin address to destination address in the transportation/shipping request.
@@ -493,7 +493,7 @@ class ShipmentType(str, _Enum):
     RETURNS = "RETURNS"
 
 
-class Status(str, _Enum):
+class Status(_StrEnum):
     """The status of the package being shipped."""
 
     #: Package has been created but has not been picked up.
@@ -518,7 +518,7 @@ class Status(str, _Enum):
     AWAITING_CUSTOMER_PICKUP = "AwaitingCustomerPickup"
 
 
-class ChannelType(str, _Enum):
+class ChannelType(_StrEnum):
     """The shipment source channel type."""
 
     #: Indicates that the shipment originates from an Amazon order.
@@ -527,7 +527,7 @@ class ChannelType(str, _Enum):
     EXTERNAL = "EXTERNAL"
 
 
-class RateItemID(str, _Enum):
+class RateItemID(_StrEnum):
     """Unique ID for the rateItem."""
 
     #: for Base Rate.
@@ -598,7 +598,7 @@ class RateItemID(str, _Enum):
     NONSTANDARD_FEE = "NONSTANDARD_FEE"
 
 
-class RateItemType(str, _Enum):
+class RateItemType(_StrEnum):
     """Type of the rateItem."""
 
     #: Rate Item is mandatory.
@@ -609,7 +609,7 @@ class RateItemType(str, _Enum):
     INCLUDED = "INCLUDED"
 
 
-class PaymentType(str, _Enum):
+class PaymentType(_StrEnum):
     """Payment type of the purchase."""
 
     #: Payment Through Amazon.
@@ -618,7 +618,7 @@ class PaymentType(str, _Enum):
     PAY_DIRECT_TO_CARRIER = "PAY_DIRECT_TO_CARRIER"
 
 
-class IneligibilityReasonCode(str, _Enum):
+class IneligibilityReasonCode(_StrEnum):
     """Reasons that make a shipment service offering ineligible."""
 
     #: The shipment is ineligible because there is no coverage to that address.
@@ -643,7 +643,7 @@ class IneligibilityReasonCode(str, _Enum):
     UNKNOWN = "UNKNOWN"
 
 
-class ClientReferenceDetailClientReferenceType(str, _Enum):
+class ClientReferenceDetailClientReferenceType(_StrEnum):
     """Client Reference type."""
 
     #: The unique identifier assigned to a 3P seller by the shipping integrator.
@@ -652,7 +652,7 @@ class ClientReferenceDetailClientReferenceType(str, _Enum):
     INTEGRATOR_MERCHANT_ID = "IntegratorMerchantId"
 
 
-class NdrAction(str, _Enum):
+class NdrAction(_StrEnum):
     """The type of NDR action shipper wants to take for a particular shipment."""
 
     #: Seller wants to reschedule shipment delivery to a specific date.
@@ -663,7 +663,7 @@ class NdrAction(str, _Enum):
     RTO = "RTO"
 
 
-class ClaimReason(str, _Enum):
+class ClaimReason(_StrEnum):
     """The reason for which shipper is filing the claim for a particular shipment."""
 
     #: Shipment was lost in-transit
@@ -678,7 +678,7 @@ class ClaimReason(str, _Enum):
     COD_ABUSE = "COD_ABUSE"
 
 
-class SettlementType(str, _Enum):
+class SettlementType(_StrEnum):
     """Type of settlement the shipper wants to receive for a particular shipment."""
 
     #: File a claim for item value to get refund.
@@ -687,7 +687,7 @@ class SettlementType(str, _Enum):
     CERTIFICATE_OF_FACT = "CERTIFICATE_OF_FACT"
 
 
-class AccessPointType(str, _Enum):
+class AccessPointType(_StrEnum):
     """The type of access point, like counter (HELIX), lockers, etc."""
 
     #: Counter, aka Helix, is an assisted access point where customers interact with a store associate to collect or return packages. Counter stores do not
@@ -714,14 +714,14 @@ class AccessPointType(str, _Enum):
     CAMPUS_ROOM = "CAMPUS_ROOM"
 
 
-class AccessPointAssistanceType(str, _Enum):
+class AccessPointAssistanceType(_StrEnum):
     """Assistance type enum for Access point i.e. STAFF_ASSISTED or SELF_ASSISTED"""
 
     STAFF_ASSISTED = "STAFF_ASSISTED"
     SELF_ASSISTED = "SELF_ASSISTED"
 
 
-class AccountType(str, _Enum):
+class AccountType(_StrEnum):
     """Shipper Account Type."""
 
     #: Shipper Account in case of others carriers like : FEDEX, ROYLA_MAIL, DHL etc.
@@ -732,7 +732,7 @@ class AccountType(str, _Enum):
     AMAZON_ACCOUNT = "AMAZON_ACCOUNT"
 
 
-class InputType(str, _Enum):
+class InputType(_StrEnum):
     """Type of Input."""
 
     #: Input Type is Textbox.
@@ -741,7 +741,7 @@ class InputType(str, _Enum):
     PASSWORD = "PASSWORD"  # nosec B105  # noqa: S105 - an enum wire value, not a secret
 
 
-class AccountStatus(str, _Enum):
+class AccountStatus(_StrEnum):
     """Account Status."""
 
     #: Seller Account is Active.
@@ -754,7 +754,7 @@ class AccountStatus(str, _Enum):
     SUSPENDED = "SUSPENDED"
 
 
-class GenerationStatus(str, _Enum):
+class GenerationStatus(_StrEnum):
     """Generation Status."""
 
     #: Genertaion is succesfully completed .
@@ -763,7 +763,7 @@ class GenerationStatus(str, _Enum):
     IN_PROGRESS = "InProgress"
 
 
-class GetRatesXAmznShippingBusinessId(str, _Enum):
+class GetRatesXAmznShippingBusinessId(_StrEnum):
     """Values of GetRatesXAmznShippingBusinessId."""
 
     #: The United States Amazon shipping business.
@@ -788,7 +788,7 @@ class GetRatesXAmznShippingBusinessId(str, _Enum):
     AMAZON_SHIPPING_JP = "AmazonShipping_JP"
 
 
-class DirectPurchaseShipmentXAmznShippingBusinessId(str, _Enum):
+class DirectPurchaseShipmentXAmznShippingBusinessId(_StrEnum):
     """Values of DirectPurchaseShipmentXAmznShippingBusinessId."""
 
     #: The United States Amazon shipping business.
@@ -813,7 +813,7 @@ class DirectPurchaseShipmentXAmznShippingBusinessId(str, _Enum):
     AMAZON_SHIPPING_JP = "AmazonShipping_JP"
 
 
-class PurchaseShipmentXAmznShippingBusinessId(str, _Enum):
+class PurchaseShipmentXAmznShippingBusinessId(_StrEnum):
     """Values of PurchaseShipmentXAmznShippingBusinessId."""
 
     #: The United States Amazon shipping business.
@@ -838,7 +838,7 @@ class PurchaseShipmentXAmznShippingBusinessId(str, _Enum):
     AMAZON_SHIPPING_JP = "AmazonShipping_JP"
 
 
-class OneClickShipmentXAmznShippingBusinessId(str, _Enum):
+class OneClickShipmentXAmznShippingBusinessId(_StrEnum):
     """Values of OneClickShipmentXAmznShippingBusinessId."""
 
     #: The United States Amazon shipping business.
@@ -863,7 +863,7 @@ class OneClickShipmentXAmznShippingBusinessId(str, _Enum):
     AMAZON_SHIPPING_JP = "AmazonShipping_JP"
 
 
-class GetTrackingXAmznShippingBusinessId(str, _Enum):
+class GetTrackingXAmznShippingBusinessId(_StrEnum):
     """Values of GetTrackingXAmznShippingBusinessId."""
 
     #: The United States Amazon shipping business.
@@ -888,7 +888,7 @@ class GetTrackingXAmznShippingBusinessId(str, _Enum):
     AMAZON_SHIPPING_JP = "AmazonShipping_JP"
 
 
-class GetShipmentDocumentsXAmznShippingBusinessId(str, _Enum):
+class GetShipmentDocumentsXAmznShippingBusinessId(_StrEnum):
     """Values of GetShipmentDocumentsXAmznShippingBusinessId."""
 
     #: The United States Amazon shipping business.
@@ -913,7 +913,7 @@ class GetShipmentDocumentsXAmznShippingBusinessId(str, _Enum):
     AMAZON_SHIPPING_JP = "AmazonShipping_JP"
 
 
-class CancelShipmentXAmznShippingBusinessId(str, _Enum):
+class CancelShipmentXAmznShippingBusinessId(_StrEnum):
     """Values of CancelShipmentXAmznShippingBusinessId."""
 
     #: The United States Amazon shipping business.
@@ -938,7 +938,7 @@ class CancelShipmentXAmznShippingBusinessId(str, _Enum):
     AMAZON_SHIPPING_JP = "AmazonShipping_JP"
 
 
-class GetAdditionalInputsXAmznShippingBusinessId(str, _Enum):
+class GetAdditionalInputsXAmznShippingBusinessId(_StrEnum):
     """Values of GetAdditionalInputsXAmznShippingBusinessId."""
 
     #: The United States Amazon shipping business.
@@ -963,7 +963,7 @@ class GetAdditionalInputsXAmznShippingBusinessId(str, _Enum):
     AMAZON_SHIPPING_JP = "AmazonShipping_JP"
 
 
-class GetCarrierAccountFormInputsXAmznShippingBusinessId(str, _Enum):
+class GetCarrierAccountFormInputsXAmznShippingBusinessId(_StrEnum):
     """Values of GetCarrierAccountFormInputsXAmznShippingBusinessId."""
 
     #: The United States Amazon shipping business.
@@ -988,7 +988,7 @@ class GetCarrierAccountFormInputsXAmznShippingBusinessId(str, _Enum):
     AMAZON_SHIPPING_JP = "AmazonShipping_JP"
 
 
-class GetCarrierAccountsXAmznShippingBusinessId(str, _Enum):
+class GetCarrierAccountsXAmznShippingBusinessId(_StrEnum):
     """Values of GetCarrierAccountsXAmznShippingBusinessId."""
 
     #: The United States Amazon shipping business.
@@ -1013,7 +1013,7 @@ class GetCarrierAccountsXAmznShippingBusinessId(str, _Enum):
     AMAZON_SHIPPING_JP = "AmazonShipping_JP"
 
 
-class LinkCarrierAccountXAmznShippingBusinessId(str, _Enum):
+class LinkCarrierAccountXAmznShippingBusinessId(_StrEnum):
     """Values of LinkCarrierAccountXAmznShippingBusinessId."""
 
     #: The United States Amazon shipping business.
@@ -1038,7 +1038,7 @@ class LinkCarrierAccountXAmznShippingBusinessId(str, _Enum):
     AMAZON_SHIPPING_JP = "AmazonShipping_JP"
 
 
-class LinkCarrierAccountXAmznShippingBusinessIdInline(str, _Enum):
+class LinkCarrierAccountXAmznShippingBusinessIdInline(_StrEnum):
     """Values of LinkCarrierAccountXAmznShippingBusinessIdInline."""
 
     #: The United States Amazon shipping business.
@@ -1063,7 +1063,7 @@ class LinkCarrierAccountXAmznShippingBusinessIdInline(str, _Enum):
     AMAZON_SHIPPING_JP = "AmazonShipping_JP"
 
 
-class UnlinkCarrierAccountXAmznShippingBusinessId(str, _Enum):
+class UnlinkCarrierAccountXAmznShippingBusinessId(_StrEnum):
     """Values of UnlinkCarrierAccountXAmznShippingBusinessId."""
 
     #: The United States Amazon shipping business.
@@ -1088,7 +1088,7 @@ class UnlinkCarrierAccountXAmznShippingBusinessId(str, _Enum):
     AMAZON_SHIPPING_JP = "AmazonShipping_JP"
 
 
-class GenerateCollectionFormXAmznShippingBusinessId(str, _Enum):
+class GenerateCollectionFormXAmznShippingBusinessId(_StrEnum):
     """Values of GenerateCollectionFormXAmznShippingBusinessId."""
 
     #: The United States Amazon shipping business.
@@ -1113,7 +1113,7 @@ class GenerateCollectionFormXAmznShippingBusinessId(str, _Enum):
     AMAZON_SHIPPING_JP = "AmazonShipping_JP"
 
 
-class GetCollectionFormHistoryXAmznShippingBusinessId(str, _Enum):
+class GetCollectionFormHistoryXAmznShippingBusinessId(_StrEnum):
     """Values of GetCollectionFormHistoryXAmznShippingBusinessId."""
 
     #: The United States Amazon shipping business.
@@ -1138,7 +1138,7 @@ class GetCollectionFormHistoryXAmznShippingBusinessId(str, _Enum):
     AMAZON_SHIPPING_JP = "AmazonShipping_JP"
 
 
-class GetUnmanifestedShipmentsXAmznShippingBusinessId(str, _Enum):
+class GetUnmanifestedShipmentsXAmznShippingBusinessId(_StrEnum):
     """Values of GetUnmanifestedShipmentsXAmznShippingBusinessId."""
 
     #: The United States Amazon shipping business.
@@ -1163,7 +1163,7 @@ class GetUnmanifestedShipmentsXAmznShippingBusinessId(str, _Enum):
     AMAZON_SHIPPING_JP = "AmazonShipping_JP"
 
 
-class GetCollectionFormXAmznShippingBusinessId(str, _Enum):
+class GetCollectionFormXAmznShippingBusinessId(_StrEnum):
     """Values of GetCollectionFormXAmznShippingBusinessId."""
 
     #: The United States Amazon shipping business.
@@ -1188,7 +1188,7 @@ class GetCollectionFormXAmznShippingBusinessId(str, _Enum):
     AMAZON_SHIPPING_JP = "AmazonShipping_JP"
 
 
-class GetAccessPointsAccessPointTypes(str, _Enum):
+class GetAccessPointsAccessPointTypes(_StrEnum):
     """Values of GetAccessPointsAccessPointTypes."""
 
     HELIX = "HELIX"
@@ -1201,7 +1201,7 @@ class GetAccessPointsAccessPointTypes(str, _Enum):
     CAMPUS_ROOM = "CAMPUS_ROOM"
 
 
-class GetAccessPointsXAmznShippingBusinessId(str, _Enum):
+class GetAccessPointsXAmznShippingBusinessId(_StrEnum):
     """Values of GetAccessPointsXAmznShippingBusinessId."""
 
     #: The United States Amazon shipping business.
@@ -1226,7 +1226,7 @@ class GetAccessPointsXAmznShippingBusinessId(str, _Enum):
     AMAZON_SHIPPING_JP = "AmazonShipping_JP"
 
 
-class SubmitNdrFeedbackXAmznShippingBusinessId(str, _Enum):
+class SubmitNdrFeedbackXAmznShippingBusinessId(_StrEnum):
     """Values of SubmitNdrFeedbackXAmznShippingBusinessId."""
 
     #: The United States Amazon shipping business.
@@ -1251,7 +1251,7 @@ class SubmitNdrFeedbackXAmznShippingBusinessId(str, _Enum):
     AMAZON_SHIPPING_JP = "AmazonShipping_JP"
 
 
-class CreateClaimXAmznShippingBusinessId(str, _Enum):
+class CreateClaimXAmznShippingBusinessId(_StrEnum):
     """Values of CreateClaimXAmznShippingBusinessId."""
 
     #: The United States Amazon shipping business.

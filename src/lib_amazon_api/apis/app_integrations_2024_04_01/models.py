@@ -3,7 +3,7 @@
 # at spec commit d2f82d9afd02b18f3ba8ac9c4773b06a3475eb01.
 """Models of the The Selling Partner API for third party application integrations., version 2024-04-01."""
 
-from enum import Enum as _Enum
+from enum import StrEnum as _StrEnum
 from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
@@ -25,7 +25,7 @@ __all__ = [
 ]
 
 
-class DeleteNotificationsRequestDeletionReason(str, _Enum):
+class DeleteNotificationsRequestDeletionReason(_StrEnum):
     """The unique identifier that maps each notification status to a reason code."""
 
     #: The notification's content is recognized to be incorrect.
@@ -34,7 +34,7 @@ class DeleteNotificationsRequestDeletionReason(str, _Enum):
     INCORRECT_RECIPIENT = "INCORRECT_RECIPIENT"
 
 
-class RecordActionFeedbackRequestFeedbackActionCode(str, _Enum):
+class RecordActionFeedbackRequestFeedbackActionCode(_StrEnum):
     """The unique identifier for each notification status."""
 
     #: The seller completed the action attached to the posted notification.

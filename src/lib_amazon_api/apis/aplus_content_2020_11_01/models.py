@@ -4,7 +4,7 @@
 """Models of the Selling Partner API for A+ Content Management, version 2020-11-01."""
 
 import datetime as _dt
-from enum import Enum as _Enum
+from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
@@ -174,7 +174,7 @@ __all__ = [
 ]
 
 
-class ContentStatus(str, _Enum):
+class ContentStatus(_StrEnum):
     """The submission status of the content document."""
 
     #: The content is approved and will be published to applied ASINs.
@@ -187,7 +187,7 @@ class ContentStatus(str, _Enum):
     SUBMITTED = "SUBMITTED"
 
 
-class ContentBadge(str, _Enum):
+class ContentBadge(_StrEnum):
     """A flag that provides additional information about an A+ Content document."""
 
     #: This content is applied to ASINs in bulk.
@@ -202,7 +202,7 @@ class ContentBadge(str, _Enum):
     STANDARD = "STANDARD"
 
 
-class ContentType(str, _Enum):
+class ContentType(_StrEnum):
     """The A+ Content document type."""
 
     #: A+ Enhanced Product Description content published through the A+ Content Manager in Seller Central.
@@ -213,7 +213,7 @@ class ContentType(str, _Enum):
     BRAND_STORY = "BrandStory"
 
 
-class AsinBadge(str, _Enum):
+class AsinBadge(_StrEnum):
     """A flag that provides additional information about an ASIN. This is contextual and may change depending on the request that generated it."""
 
     #: This ASIN is not part of the current user's brand. If the current user corrects their brand registration to include this ASIN, it will lose the
@@ -229,7 +229,7 @@ class AsinBadge(str, _Enum):
     CONTENT_PUBLISHED = "CONTENT_PUBLISHED"
 
 
-class ContentModuleType(str, _Enum):
+class ContentModuleType(_StrEnum):
     """The type of A+ Content module."""
 
     #: The standard company logo image.
@@ -317,7 +317,7 @@ class ContentModuleType(str, _Enum):
     BRAND_STORY_QUESTIONS = "BRAND_STORY_QUESTIONS"
 
 
-class DecoratorType(str, _Enum):
+class DecoratorType(_StrEnum):
     """The type of rich text decorator."""
 
     #: Formatted list item, used in either numbered or bulleted lists, inside the list enclosure.
@@ -338,7 +338,7 @@ class DecoratorType(str, _Enum):
     STYLE_UNDERLINE = "STYLE_UNDERLINE"
 
 
-class ColorType(str, _Enum):
+class ColorType(_StrEnum):
     """The relative color scheme of content."""
 
     #: Dark grey, semi-opaque shaded background for light text overlay box.
@@ -347,7 +347,7 @@ class ColorType(str, _Enum):
     LIGHT = "LIGHT"
 
 
-class PositionType(str, _Enum):
+class PositionType(_StrEnum):
     """The relative positioning of content."""
 
     #: Indicates that the content is to be positioned on the left side of the module.
@@ -356,7 +356,7 @@ class PositionType(str, _Enum):
     RIGHT = "RIGHT"
 
 
-class MediaStatus(str, _Enum):
+class MediaStatus(_StrEnum):
     """A status value for a media asset or pairing. Multiple statuses can apply simultaneously to represent both the workflow stage and the responsible
     actor. Workflow statuses describe the processing stage; actor statuses indicate who must take the next action.
     """
@@ -377,14 +377,14 @@ class MediaStatus(str, _Enum):
     PENDING_SELLING_PARTNER = "PENDING_SELLING_PARTNER"
 
 
-class AssociationType(str, _Enum):
+class AssociationType(_StrEnum):
     """The type of relationship between media assets."""
 
     #: A video paired with a thumbnail image for display in A+ Content.
     VIDEO_PAIRING = "VIDEO_PAIRING"
 
 
-class MediaType(str, _Enum):
+class MediaType(_StrEnum):
     """The type of media asset."""
 
     #: A video media asset.
@@ -393,7 +393,7 @@ class MediaType(str, _Enum):
     IMAGE = "IMAGE"
 
 
-class IssueSeverity(str, _Enum):
+class IssueSeverity(_StrEnum):
     """The severity of the issue."""
 
     #: Indicates an issue that prevents the media from being published.
@@ -404,7 +404,7 @@ class IssueSeverity(str, _Enum):
     INFO = "INFO"
 
 
-class GetContentDocumentIncludedDataSet(str, _Enum):
+class GetContentDocumentIncludedDataSet(_StrEnum):
     """Values of GetContentDocumentIncludedDataSet."""
 
     #: The contents of the content document.
@@ -413,7 +413,7 @@ class GetContentDocumentIncludedDataSet(str, _Enum):
     METADATA = "METADATA"
 
 
-class ListContentDocumentAsinRelationsIncludedDataSet(str, _Enum):
+class ListContentDocumentAsinRelationsIncludedDataSet(_StrEnum):
     """Values of ListContentDocumentAsinRelationsIncludedDataSet."""
 
     #: The metadata of the content document.

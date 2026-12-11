@@ -13,7 +13,7 @@ what lets one token serve many calls.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from enum import Enum
+from enum import StrEnum
 
 __all__ = [
     "RESTRICTED_OPERATIONS",
@@ -26,7 +26,7 @@ __all__ = [
 _TOKENS_PAGE = "https://developer-docs.amazon/sp-api/docs/tokens-api.md (updatedAt 2026-09-09), List of restricted operations"
 
 
-class DataElement(str, Enum):
+class DataElement(StrEnum):
     """A kind of personal data an Orders v0 RDT can unlock (the model's ``dataElements``)."""
 
     BUYER_INFO = "buyerInfo"

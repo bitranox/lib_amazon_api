@@ -4,7 +4,7 @@
 """Models of the The Selling Partner API for Action Plans, version 2026-06-01."""
 
 import datetime as _dt
-from enum import Enum as _Enum
+from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
@@ -58,7 +58,7 @@ __all__ = [
 ]
 
 
-class ActionItemTypeClassification(str, _Enum):
+class ActionItemTypeClassification(_StrEnum):
     """A classification of an action item."""
 
     #: A problem to fix.
@@ -69,7 +69,7 @@ class ActionItemTypeClassification(str, _Enum):
     RECOMMENDATION = "RECOMMENDATION"
 
 
-class PlanStatus(str, _Enum):
+class PlanStatus(_StrEnum):
     """A lifecycle state of an action plan."""
 
     #: The plan has been created but not submitted for execution.
@@ -86,7 +86,7 @@ class PlanStatus(str, _Enum):
     PARTIAL = "PARTIAL"
 
 
-class StepMode(str, _Enum):
+class StepMode(_StrEnum):
     """Indicates whether a step completes automatically or through manual seller action."""
 
     #: Amazon completes this step automatically, without seller intervention.
@@ -95,7 +95,7 @@ class StepMode(str, _Enum):
     MANUAL = "MANUAL"
 
 
-class StepStatus(str, _Enum):
+class StepStatus(_StrEnum):
     """The current state of the step. A step can take up to 7 days to complete."""
 
     #: Step has not yet started.
@@ -116,13 +116,13 @@ class StepStatus(str, _Enum):
     FAILED = "FAILED"
 
 
-class GetActionPlanIncludedData(str, _Enum):
+class GetActionPlanIncludedData(_StrEnum):
     """Values of GetActionPlanIncludedData."""
 
     STEPS = "steps"
 
 
-class ListActionPlansStatuses(str, _Enum):
+class ListActionPlansStatuses(_StrEnum):
     """Values of ListActionPlansStatuses."""
 
     DRAFT = "DRAFT"
@@ -133,14 +133,14 @@ class ListActionPlansStatuses(str, _Enum):
     PARTIAL = "PARTIAL"
 
 
-class ListActionPlansIncludedData(str, _Enum):
+class ListActionPlansIncludedData(_StrEnum):
     """Values of ListActionPlansIncludedData."""
 
     STEPS = "steps"
     REFINEMENTS = "refinements"
 
 
-class CreateActionPlanMode(str, _Enum):
+class CreateActionPlanMode(_StrEnum):
     """Values of CreateActionPlanMode."""
 
     #: Returns the plan without creating or executing it.

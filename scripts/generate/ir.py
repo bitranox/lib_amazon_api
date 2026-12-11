@@ -8,7 +8,7 @@ need imported, so the rendered modules import exactly what they use.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from enum import Enum
+from enum import StrEnum
 from typing import TYPE_CHECKING, TypeAlias
 
 if TYPE_CHECKING:
@@ -46,7 +46,7 @@ class Prim:
     needs: frozenset[str] = frozenset()
 
 
-class NamedKind(str, Enum):
+class NamedKind(StrEnum):
     """What a name in the generated models module stands for."""
 
     MODEL = "model"
@@ -108,7 +108,7 @@ class EnumMember:
 
 @dataclass(frozen=True, slots=True)
 class EnumDecl:
-    """A generated ``(str, Enum)`` class.
+    """A generated ``StrEnum`` class.
 
     Attributes:
         name: The class name.
@@ -177,7 +177,7 @@ class AliasDecl:
     target: TypeExpr
 
 
-class ParamLocation(str, Enum):
+class ParamLocation(StrEnum):
     """Where a parameter travels."""
 
     PATH = "path"

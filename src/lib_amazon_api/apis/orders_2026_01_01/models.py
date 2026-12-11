@@ -4,7 +4,7 @@
 """Models of the The Selling Partner API for Orders, version 2026-01-01."""
 
 import datetime as _dt
-from enum import Enum as _Enum
+from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
@@ -101,7 +101,7 @@ __all__ = [
 ]
 
 
-class BusinessHourDayOfWeek(str, _Enum):
+class BusinessHourDayOfWeek(_StrEnum):
     """Specific day of the week for which operating hours are being defined."""
 
     #: Sunday
@@ -120,7 +120,7 @@ class BusinessHourDayOfWeek(str, _Enum):
     SAT = "SAT"
 
 
-class ExceptionDateExceptionDateType(str, _Enum):
+class ExceptionDateExceptionDateType(_StrEnum):
     """Operational status of the business on the specified exception date."""
 
     #: Business operations are suspended on this date.
@@ -129,7 +129,7 @@ class ExceptionDateExceptionDateType(str, _Enum):
     OPEN = "OPEN"
 
 
-class FulfillmentStatus(str, _Enum):
+class FulfillmentStatus(_StrEnum):
     """The current fulfillment status of an order, indicating where the order is in the fulfillment process from placement to handover to carrier."""
 
     #: This status is available for pre-orders only. The order has been placed, payment has not been authorized, and the release date of the item is in the
@@ -150,7 +150,7 @@ class FulfillmentStatus(str, _Enum):
     UNFULFILLABLE = "UNFULFILLABLE"
 
 
-class MeasurementUnit(str, _Enum):
+class MeasurementUnit(_StrEnum):
     """The specific unit of measurement used to quantify this item."""
 
     #: The item is measured in ounces.
@@ -203,7 +203,7 @@ class MeasurementUnit(str, _Enum):
     COUNT = "COUNT"
 
 
-class ItemSubstitutionPreferenceSubstitutionType(str, _Enum):
+class ItemSubstitutionPreferenceSubstitutionType(_StrEnum):
     """Source and nature of the substitution preferences for this item."""
 
     #: Substitution preferences defined by the customer
@@ -214,14 +214,14 @@ class ItemSubstitutionPreferenceSubstitutionType(str, _Enum):
     DO_NOT_SUBSTITUTE = "DO_NOT_SUBSTITUTE"
 
 
-class ConstraintType(str, _Enum):
+class ConstraintType(_StrEnum):
     """Classification of the enforcement level required for shipping and delivery constraints."""
 
     #: Constraint that must be strictly enforced for delivery.
     MANDATORY = "MANDATORY"
 
 
-class PackageStatusStatus(str, _Enum):
+class PackageStatusStatus(_StrEnum):
     """Primary status classification of the package in the shipping workflow."""
 
     #: Package preparation stage before carrier handoff
@@ -238,7 +238,7 @@ class PackageStatusStatus(str, _Enum):
     UNDELIVERABLE = "UNDELIVERABLE"
 
 
-class SearchOrdersFulfillmentStatuses(str, _Enum):
+class SearchOrdersFulfillmentStatuses(_StrEnum):
     """Values of SearchOrdersFulfillmentStatuses."""
 
     #: This status is available for pre-orders only. The order has been placed, payment has not been authorized, and the release date of the item is in the
@@ -259,7 +259,7 @@ class SearchOrdersFulfillmentStatuses(str, _Enum):
     UNFULFILLABLE = "UNFULFILLABLE"
 
 
-class SearchOrdersFulfilledBy(str, _Enum):
+class SearchOrdersFulfilledBy(_StrEnum):
     """Values of SearchOrdersFulfilledBy."""
 
     #: Fulfilled by the merchant
@@ -268,7 +268,7 @@ class SearchOrdersFulfilledBy(str, _Enum):
     AMAZON = "AMAZON"
 
 
-class SearchOrdersIncludedData(str, _Enum):
+class SearchOrdersIncludedData(_StrEnum):
     """Values of SearchOrdersIncludedData."""
 
     #: Information about the buyer who purchased the order.
@@ -295,7 +295,7 @@ class SearchOrdersIncludedData(str, _Enum):
     FULFILLMENT_ORDERS = "FULFILLMENT_ORDERS"
 
 
-class GetOrderIncludedData(str, _Enum):
+class GetOrderIncludedData(_StrEnum):
     """Values of GetOrderIncludedData."""
 
     #: Information about the buyer who purchased the order.

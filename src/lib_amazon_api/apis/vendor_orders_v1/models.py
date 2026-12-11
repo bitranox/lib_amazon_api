@@ -4,7 +4,7 @@
 """Models of the Selling Partner API for Retail Procurement Orders, version v1."""
 
 import datetime as _dt
-from enum import Enum as _Enum
+from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
@@ -71,7 +71,7 @@ __all__ = [
 ]
 
 
-class OrderPurchaseOrderState(str, _Enum):
+class OrderPurchaseOrderState(_StrEnum):
     """This field will contain the current state of the purchase order."""
 
     #: The purchase order is newly created and needs to be acknowledged by vendor.
@@ -83,7 +83,7 @@ class OrderPurchaseOrderState(str, _Enum):
     CLOSED = "Closed"
 
 
-class OrderDetailsPurchaseOrderType(str, _Enum):
+class OrderDetailsPurchaseOrderType(_StrEnum):
     """Type of purchase order."""
 
     #: A regular purchase order is a method for placing orders for a one-time purchase and payment for line item goods that have a specific quantity and unit
@@ -98,7 +98,7 @@ class OrderDetailsPurchaseOrderType(str, _Enum):
     RUSH_ORDER = "RushOrder"
 
 
-class ImportDetailsMethodOfPayment(str, _Enum):
+class ImportDetailsMethodOfPayment(_StrEnum):
     """If the recipient requests, contains the shipment method of payment. This is for import PO's only."""
 
     #: Buyer pays for shipping.
@@ -115,7 +115,7 @@ class ImportDetailsMethodOfPayment(str, _Enum):
     PAID_BY_SELLER = "PaidBySeller"
 
 
-class ImportDetailsInternationalCommercialTerms(str, _Enum):
+class ImportDetailsInternationalCommercialTerms(_StrEnum):
     """Incoterms (International Commercial Terms) are used to divide transaction costs and responsibilities between buyer and seller and reflect
     state-of-the-art transportation practices. This is for import purchase orders only.
     """
@@ -155,7 +155,7 @@ class ImportDetailsInternationalCommercialTerms(str, _Enum):
     DELIVER_DUTY_PAID = "DeliverDutyPaid"
 
 
-class OrderDetailsPaymentMethod(str, _Enum):
+class OrderDetailsPaymentMethod(_StrEnum):
     """Payment method used."""
 
     #: An invoice payment is submitted by a business to pay for products and services purchased from vendors.
@@ -169,7 +169,7 @@ class OrderDetailsPaymentMethod(str, _Enum):
     PREPAID = "Prepaid"
 
 
-class TaxRegistrationDetailsTaxRegistrationType(str, _Enum):
+class TaxRegistrationDetailsTaxRegistrationType(_StrEnum):
     """Tax registration type for the entity."""
 
     #: Value-added tax.
@@ -178,7 +178,7 @@ class TaxRegistrationDetailsTaxRegistrationType(str, _Enum):
     GST = "GST"
 
 
-class ItemQuantityUnitOfMeasure(str, _Enum):
+class ItemQuantityUnitOfMeasure(_StrEnum):
     """Unit of measure for the acknowledged quantity."""
 
     #: Packing of individual items into a case.
@@ -187,7 +187,7 @@ class ItemQuantityUnitOfMeasure(str, _Enum):
     EACHES = "Eaches"
 
 
-class MoneyUnitOfMeasure(str, _Enum):
+class MoneyUnitOfMeasure(_StrEnum):
     """The unit of measure for prices of items sold by weight. If this field is absent, the item is sold by eaches."""
 
     #: Priced per Pound.
@@ -200,7 +200,7 @@ class MoneyUnitOfMeasure(str, _Enum):
     KILOGRAMS = "KILOGRAMS"
 
 
-class OrderItemAcknowledgementAcknowledgementCode(str, _Enum):
+class OrderItemAcknowledgementAcknowledgementCode(_StrEnum):
     """This indicates the acknowledgement code."""
 
     #: Vendor accepts to fulfill the order item(s).
@@ -212,7 +212,7 @@ class OrderItemAcknowledgementAcknowledgementCode(str, _Enum):
     REJECTED = "Rejected"
 
 
-class OrderItemAcknowledgementRejectionReason(str, _Enum):
+class OrderItemAcknowledgementRejectionReason(_StrEnum):
     """Indicates the reason for rejection."""
 
     #: Items are currently not available.
@@ -223,7 +223,7 @@ class OrderItemAcknowledgementRejectionReason(str, _Enum):
     OBSOLETE_PRODUCT = "ObsoleteProduct"
 
 
-class OrderStatusPurchaseOrderStatus(str, _Enum):
+class OrderStatusPurchaseOrderStatus(_StrEnum):
     """The status of the buyer's purchase order for this order."""
 
     #: Buyer has not yet received all of the items in the purchase order.
@@ -232,7 +232,7 @@ class OrderStatusPurchaseOrderStatus(str, _Enum):
     CLOSED = "CLOSED"
 
 
-class OrderItemStatusAcknowledgementStatusConfirmationStatus(str, _Enum):
+class OrderItemStatusAcknowledgementStatusConfirmationStatus(_StrEnum):
     """Confirmation status of line item."""
 
     #: Status for orders accepted by vendors.
@@ -245,7 +245,7 @@ class OrderItemStatusAcknowledgementStatusConfirmationStatus(str, _Enum):
     UNCONFIRMED = "UNCONFIRMED"
 
 
-class OrderItemStatusReceivingStatusReceiveStatus(str, _Enum):
+class OrderItemStatusReceivingStatusReceiveStatus(_StrEnum):
     """Receive status of the line item."""
 
     #: The buyer has not received any of the item.
@@ -255,7 +255,7 @@ class OrderItemStatusReceivingStatusReceiveStatus(str, _Enum):
     RECEIVED = "RECEIVED"
 
 
-class GetPurchaseOrdersSortOrder(str, _Enum):
+class GetPurchaseOrdersSortOrder(_StrEnum):
     """Values of GetPurchaseOrdersSortOrder."""
 
     #: Sort in ascending order by purchase order creation date.
@@ -264,14 +264,14 @@ class GetPurchaseOrdersSortOrder(str, _Enum):
     DESC = "DESC"
 
 
-class GetPurchaseOrdersPoItemState(str, _Enum):
+class GetPurchaseOrdersPoItemState(_StrEnum):
     """Values of GetPurchaseOrdersPoItemState."""
 
     #: Status for order items cancelled by vendors.
     CANCELLED = "Cancelled"
 
 
-class GetPurchaseOrdersPurchaseOrderState(str, _Enum):
+class GetPurchaseOrdersPurchaseOrderState(_StrEnum):
     """Values of GetPurchaseOrdersPurchaseOrderState."""
 
     #: Status of the orders that are newly created.
@@ -282,7 +282,7 @@ class GetPurchaseOrdersPurchaseOrderState(str, _Enum):
     CLOSED = "Closed"
 
 
-class GetPurchaseOrdersStatusSortOrder(str, _Enum):
+class GetPurchaseOrdersStatusSortOrder(_StrEnum):
     """Values of GetPurchaseOrdersStatusSortOrder."""
 
     #: Sort in ascending order by purchase order creation date.
@@ -291,7 +291,7 @@ class GetPurchaseOrdersStatusSortOrder(str, _Enum):
     DESC = "DESC"
 
 
-class GetPurchaseOrdersStatusPurchaseOrderStatus(str, _Enum):
+class GetPurchaseOrdersStatusPurchaseOrderStatus(_StrEnum):
     """Values of GetPurchaseOrdersStatusPurchaseOrderStatus."""
 
     #: Buyer has not yet received all of the items in the purchase order.
@@ -300,7 +300,7 @@ class GetPurchaseOrdersStatusPurchaseOrderStatus(str, _Enum):
     CLOSED = "CLOSED"
 
 
-class GetPurchaseOrdersStatusItemConfirmationStatus(str, _Enum):
+class GetPurchaseOrdersStatusItemConfirmationStatus(_StrEnum):
     """Values of GetPurchaseOrdersStatusItemConfirmationStatus."""
 
     #: Provides a list of orders that has at least one item fully accepted by vendors.
@@ -313,7 +313,7 @@ class GetPurchaseOrdersStatusItemConfirmationStatus(str, _Enum):
     UNCONFIRMED = "UNCONFIRMED"
 
 
-class GetPurchaseOrdersStatusItemReceiveStatus(str, _Enum):
+class GetPurchaseOrdersStatusItemReceiveStatus(_StrEnum):
     """Values of GetPurchaseOrdersStatusItemReceiveStatus."""
 
     #: Provides a list of orders that have at least one item not received by the buyer.

@@ -4,7 +4,7 @@
 """Models of the Selling Partner API for Reports, version 2021-06-30."""
 
 import datetime as _dt
-from enum import Enum as _Enum
+from enum import StrEnum as _StrEnum
 from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
@@ -35,7 +35,7 @@ __all__ = [
 ]
 
 
-class ReportProcessingStatus(str, _Enum):
+class ReportProcessingStatus(_StrEnum):
     """The processing status of the report."""
 
     #: The report was cancelled. There are two ways a report can be cancelled: an explicit cancellation request before the report starts processing, or an
@@ -51,7 +51,7 @@ class ReportProcessingStatus(str, _Enum):
     IN_QUEUE = "IN_QUEUE"
 
 
-class CreateReportScheduleSpecificationPeriod(str, _Enum):
+class CreateReportScheduleSpecificationPeriod(_StrEnum):
     """One of a set of predefined <a href='https://developer-docs.amazon.com/sp-api/docs/iso-8601'>ISO 8601</a> periods that specifies how often a report
     should be created.
     """
@@ -94,7 +94,7 @@ class CreateReportScheduleSpecificationPeriod(str, _Enum):
     P1_M = "P1M"
 
 
-class ReportDocumentCompressionAlgorithm(str, _Enum):
+class ReportDocumentCompressionAlgorithm(_StrEnum):
     """If the report document contents have been compressed, the compression algorithm used is returned in this property and you must decompress the report
     when you download. Otherwise, you can download the report directly. Refer to [Step 2. Download the
     report](https://developer-docs.amazon.com/sp-api/docs/reports-api-v2021-06-30-retrieve-a-report#step-2-download-the-report) in the use case guide,
@@ -105,7 +105,7 @@ class ReportDocumentCompressionAlgorithm(str, _Enum):
     GZIP = "GZIP"
 
 
-class GetReportsProcessingStatuses(str, _Enum):
+class GetReportsProcessingStatuses(_StrEnum):
     """Values of GetReportsProcessingStatuses."""
 
     #: The report was cancelled. There are two ways a report can be cancelled: an explicit cancellation request before the report starts processing, or an
