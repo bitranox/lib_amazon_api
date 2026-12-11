@@ -162,12 +162,13 @@ def test_the_readme_toml_block_is_a_valid_configuration() -> None:
 _PYTHON_OUTPUT = [
     "DE True\nFR False\n",
     "B000TEST01\nB000TEST02\n404 ['NotFound']\n",
+    "searchCatalogItems: 'marketplaceIds' must hold at most 1 item (maxItems 1 in the model)\nsearchCatalogItems 'marketplaceIds' maxItems 1\n",
     "FEED-1\n21 bytes\n",
 ]
 
 
 @pytest.mark.os_agnostic
-@pytest.mark.parametrize("index", range(len(_PYTHON_OUTPUT)), ids=["quick-start", "calling-an-api", "documents"])
+@pytest.mark.parametrize("index", range(len(_PYTHON_OUTPUT)), ids=["quick-start", "calling-an-api", "request-validation", "documents"])
 def test_each_readme_python_example_runs_and_prints_what_it_should(
     index: int, amazon: tuple[FakeServer, AmazonAndStorage], readers_directory: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -182,7 +183,7 @@ def test_each_readme_python_example_runs_and_prints_what_it_should(
     runpy.run_path(str(script), init_globals={"README_OVERRIDES": _overrides(server)})
 
     assert capsys.readouterr().out == _PYTHON_OUTPUT[index]
-    if index == 2:
+    if index == 3:
         assert fake.uploaded == (readers_directory / "listings.json").read_bytes()
         assert (readers_directory / "report.tsv").read_bytes() == b"sku\tprice\nSKU-1\t9.99\n"
 

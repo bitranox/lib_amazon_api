@@ -240,14 +240,18 @@ sent:
 
 ```python
 from lib_amazon_api.apis.catalog_items_2022_04_01 import CatalogItems20220401Client
+from lib_amazon_api.composition import create_transport
+from lib_amazon_api.config import load_settings
 from lib_amazon_api.domain.errors import RequestLimitError
 
-catalog = CatalogItems20220401Client(transport)  # transport as in the example above
-try:
-    catalog.search_catalog_items(marketplace_ids=["A1PA6795UKMFR9", "A13V1IB3VIYZZH"])
-except RequestLimitError as exc:
-    print(exc)  # searchCatalogItems: 'marketplaceIds' must hold at most 1 item (maxItems 1 in the model)
-    print(exc.operation, exc.field, exc.limit)
+settings = load_settings()
+with create_transport(settings) as transport:
+    catalog = CatalogItems20220401Client(transport)
+    try:  # the model allows one marketplace per search
+        catalog.search_catalog_items(marketplace_ids=["A1PA6795UKMFR9", "A13V1IB3VIYZZH"])
+    except RequestLimitError as exc:
+        print(exc)  # searchCatalogItems: 'marketplaceIds' must hold at most 1 item (maxItems 1 in the model)
+        print(exc.operation, exc.field, exc.limit)  # searchCatalogItems 'marketplaceIds' maxItems 1
 ```
 
 The message names the operation, the parameter (by its wire name) or `<Model>.<field>`, and the
