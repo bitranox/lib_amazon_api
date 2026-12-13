@@ -97,8 +97,9 @@ class RatePolicy:
         share: The fraction of each rate this process uses, above 0 and at most 1: with N
             processes calling for one seller, ``1/N`` keeps them together within Amazon's rate.
         overrides: ``(<api>.<operationId>, RateOverride)`` pairs, sorted by key; an override
-            replaces the operation's rate and burst, before ``share`` applies, and an answer's
-            rate header no longer moves it.
+            replaces the operation's rate and burst (the sandbox's too), raises its
+            application-wide rate and burst to its own where they are lower, before ``share``
+            applies, and an answer's rate header no longer moves it.
 
     Raises:
         ValueError: ``share`` is not a number above 0 and at most 1, or a key repeats.

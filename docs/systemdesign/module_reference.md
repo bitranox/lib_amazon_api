@@ -345,9 +345,12 @@ built:
 
 **Rate limits:** each generated operation carries a `RateLimitSpec` read from the model's
 description, overridden by a table from Amazon's rate-limit pages where they disagree or the model
-is silent (sp-api-facts.md section 4). The sandbox uses 5 requests per second, burst 15.
-`[amazon.rate_limit]` adjusts them per process: an override replaces an operation's rate and burst
-(and the answer header no longer moves it), `share` then multiplies every rate (the header's too)
+is silent (sp-api-facts.md section 4). The sandbox uses 5 requests per second, burst 15, for every
+operation without an override, and no application-wide bucket.
+`[amazon.rate_limit]` adjusts them per process: an override replaces an operation's rate and burst,
+in production and in the sandbox (and the answer header no longer moves it), and raises the
+application-wide bucket's rate and burst to its own where they are lower (never lowers them, since
+the other selling partners still count against it), `share` then multiplies every rate (the header's too)
 and burst (rounded down, at least 1), and `enabled = false` makes `acquire` return at once.
 
 **Retries:** equal-jitter backoff, `min(cap, base * 2**(n-1))` halved plus a random share of the

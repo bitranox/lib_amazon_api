@@ -238,8 +238,10 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
   once and leaves the pace to Amazon's 429 answers and the retries), `share` (default 1.0, above 0
   and at most 1: the fraction of every rate and burst this process uses, `1/N` for N processes
   calling for one seller) and `overrides` (rate, above 0 and at most 1000 requests per second, and
-  burst, 1 to 1000, keyed by `<api>.<operationId>`, for a usage plan above the documented one; a key
-  that names no operation stops `create_transport` with a `ConfigurationError`). The domain types
+  burst, 1 to 1000, keyed by `<api>.<operationId>`, for a usage plan above the documented one, in
+  production and against the sandbox; it also raises the operation's application-wide rate and
+  burst, where Amazon names one, to its own where they are lower, so one seller can use the whole
+  override; a key that names no operation stops `create_transport` with a `ConfigurationError`). The domain types
   are `RatePolicy` and `RateOverride`; `RateLimiter` and `shared_rate_limiter` take a `policy`.
 - `[amazon.documents] socket_timeout` (seconds, default 30.0, above 0 and at most 2147483) bounds
   each socket operation of a feed or report document transfer, apart from `[amazon.http]

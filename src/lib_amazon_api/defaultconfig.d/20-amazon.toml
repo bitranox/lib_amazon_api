@@ -197,8 +197,12 @@ report_documents = false
 # The client-side rate limiter: before each call it waits for a token of the operation's bucket,
 # one bucket per seller (or grantless scope), region and operation. A bucket starts from Amazon's
 # usage plan of the operation (the rate and burst in its model, or on its rate-limit page) and
-# follows the x-amzn-RateLimit-Limit header of each answer; a 429 answer empties it. Each process
-# has its own buckets: the token cache is shared between processes, the limiter is not.
+# follows the x-amzn-RateLimit-Limit header of each answer (never below 0.0056 requests per
+# second, the lowest rate Amazon documents); a 429 answer empties it. Where Amazon's rate-limit page
+# names an application-wide rate, one more bucket per operation is shared by every seller. Against
+# the sandbox (sandbox = true) every operation gets 5 requests per second, burst 15, and no
+# application-wide bucket, and answer headers are ignored. Each process has its own buckets: the
+# token cache is shared between processes, the limiter is not.
 
 # Wait for a token before each call. Off sends every call at once and leaves the pace to Amazon's
 # 429 answers and the retries after them ([amazon.http] max_retries).
@@ -215,9 +219,15 @@ share = 1.0
 
 # Rate (requests per second, above 0, at most 1000) and burst (1 to 1000) of one operation, in
 # place of Amazon's, for a usage plan above the documented one. The key is the generated
-# package and Amazon's operationId; both methods of an operationId used twice are meant. share
-# still applies, and an answer's x-amzn-RateLimit-Limit header no longer moves it. A key that
-# names no operation stops create_transport with a ConfigurationError. Set it in a configuration
+# package and Amazon's operationId; both methods of an operationId used twice are meant. The
+# override replaces the operation's rate and burst per seller, in production and against the
+# sandbox alike (where it wins over the sandbox's 5 requests per second, burst 15). Where Amazon
+# also limits the operation per application, across all its sellers (Catalog Items, Listings
+# Items, Listings Restrictions, Product Type Definitions), that second bucket is raised to the
+# override's rate and burst where they are lower, so one seller can use the whole override; it is
+# never lowered. share still applies to both, and an answer's x-amzn-RateLimit-Limit header no
+# longer moves the operation. A key that names no operation stops create_transport with a
+# ConfigurationError. Set it in a configuration
 # file (the key holds a dot, which a .env or environment name cannot), for example:
 #   [amazon.rate_limit.overrides]
 #   "orders_v0.getOrders" = { rate = 0.5, burst = 30 }

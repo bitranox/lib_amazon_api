@@ -219,8 +219,10 @@ class RateLimitSettings(_Section):
         share: The fraction of every rate and burst this process uses, above 0 and at most 1;
             with N processes calling for one seller, ``1/N`` keeps them within Amazon's rate.
         overrides: Rate and burst by ``<api>.<operationId>`` (``orders_v0.getOrder``), in place
-            of Amazon's, for a usage plan above the documented one; ``share`` still applies, and an
-            answer's header no longer moves it. A key naming no operation is refused when the
+            of Amazon's per seller, for a usage plan above the documented one, in production and
+            against the sandbox alike. An application-wide rate Amazon names for the operation is
+            raised to the override where it is lower, never lowered. ``share`` still applies, and
+            an answer's header no longer moves it. A key naming no operation is refused when the
             transport is built.
     """
 

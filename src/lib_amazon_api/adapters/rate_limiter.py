@@ -8,13 +8,14 @@ needs holds a token, then takes one from each.
 
 The buckets start from the generated :class:`~lib_amazon_api.domain.rate_limit.RateLimitSpec`;
 a ``x-amzn-RateLimit-Limit`` answer header moves the bucket to the rate Amazon states (never
-below :data:`MIN_OBSERVED_RATE`), and a 429 empties it. Against the sandbox every operation gets 5
-requests per second, burst 15.
+below :data:`MIN_OBSERVED_RATE`), and a 429 empties it. Against the sandbox every operation without
+an override gets 5 requests per second, burst 15, and no application-wide bucket.
 
 A :class:`~lib_amazon_api.domain.rate_limit.RatePolicy` (``[amazon.rate_limit]``) adjusts those
-numbers for the process: an override replaces an operation's rate and burst (and an answer header
-no longer moves it), ``share`` then cuts every rate and burst to this process's part, and a
-disabled policy lets every call go at once.
+numbers for the process: an override replaces an operation's rate and burst, in production and in
+the sandbox alike (and an answer header no longer moves it), and raises the operation's
+application-wide rate and burst to its own where they are lower; ``share`` then cuts every rate and
+burst to this process's part, and a disabled policy lets every call go at once.
 """
 
 from __future__ import annotations
@@ -119,22 +120,35 @@ class RateLimiter:
     def _override(self, spec: OperationSpec) -> RateOverride | None:
         return self._policy.override_for(api=spec.api, operation_id=spec.operation_id)
 
-    def _plan(self, spec: OperationSpec) -> tuple[float, int]:
-        """The operation's rate and burst for this process: Amazon's or the override, cut to the share."""
-        override = self._override(spec)
+    def _plan(self, spec: OperationSpec, override: RateOverride | None) -> tuple[float, int]:
+        """The operation's rate and burst for this process: the override, the sandbox's or Amazon's, cut to the share."""
         if override is not None:
             return self._policy.scaled(rate=override.rate, burst=override.burst)
         if self._sandbox:
             return self._policy.scaled(rate=SANDBOX_RATE, burst=SANDBOX_BURST)
         return self._policy.scaled(rate=spec.rate_limit.rate, burst=spec.rate_limit.burst)
 
+    def _application_plan(self, application_rate: float, override: RateOverride | None) -> tuple[float, int]:
+        """The application-wide rate and burst for this process, cut to the share.
+
+        Amazon names no application-wide burst, so it is the rate rounded up. An override raises
+        both to its own rate and burst where they are lower, so one selling partner can use the
+        whole usage plan the override states; it never lowers them, since the other selling
+        partners of the application still count against Amazon's application-wide rate.
+        """
+        rate, burst = application_rate, max(1, math.ceil(application_rate))
+        if override is not None:
+            rate, burst = max(rate, override.rate), max(burst, override.burst)
+        return self._policy.scaled(rate=rate, burst=burst)
+
     def _buckets_for(self, identity: CallerIdentity, spec: OperationSpec, now: float) -> list[TokenBucket]:
-        rate, burst = self._plan(spec)
+        override = self._override(spec)
+        rate, burst = self._plan(spec, override)
         buckets = [self._bucket((identity, spec.key), rate=rate, burst=burst, now=now)]
         application_rate = spec.rate_limit.application_rate
         if application_rate is not None and not self._sandbox:
             application = ("application", identity.application)
-            shared_rate, shared_burst = self._policy.scaled(rate=application_rate, burst=max(1, math.ceil(application_rate)))
+            shared_rate, shared_burst = self._application_plan(application_rate, override)
             buckets.append(self._bucket((application, spec.key), rate=shared_rate, burst=shared_burst, now=now))
         return buckets
 

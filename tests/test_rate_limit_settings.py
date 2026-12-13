@@ -114,6 +114,59 @@ def test_an_override_applies_in_the_sandbox_too() -> None:
     assert _waits(limiter, 2) == [0.0, 1.0]
 
 
+# An operation Amazon also limits per application (Catalog Items v0: 1 per second per selling
+# partner, 1 per second across all of them).
+CAPPED = OperationSpec(
+    api="catalog_items_v0",
+    operation_id="listCatalogCategories",
+    method="GET",
+    path="/catalog/v0/categories",
+    rate_limit=RateLimitSpec(rate=1.0, burst=1, source=RateSource.OVERRIDE, application_rate=1.0),
+)
+OTHER_SELLER = CallerIdentity(application="app", partner="SELLER2", region="EU")
+
+
+@pytest.mark.os_agnostic
+def test_an_override_above_the_application_rate_sets_the_pace() -> None:
+    limiter = RateLimiter(clock=FakeClock(), policy=_policy(overrides={"catalog_items_v0.listCatalogCategories": RateOverride(rate=5.0, burst=5)}))
+
+    # Burst 5 at once, then one every 1 / 5 seconds: the application-wide bucket follows the override.
+    assert [limiter.acquire(IDENTITY, CAPPED) for _ in range(6)] == [0.0, 0.0, 0.0, 0.0, 0.0, pytest.approx(0.2)]
+
+
+@pytest.mark.os_agnostic
+def test_a_raised_application_bucket_is_still_shared_by_every_selling_partner() -> None:
+    limiter = RateLimiter(clock=FakeClock(), policy=_policy(overrides={"catalog_items_v0.listCatalogCategories": RateOverride(rate=5.0, burst=5)}))
+    for _ in range(5):
+        limiter.acquire(IDENTITY, CAPPED)
+
+    # The other seller's own bucket is full, the application's is empty.
+    assert limiter.acquire(OTHER_SELLER, CAPPED) == pytest.approx(0.2)
+
+
+@pytest.mark.os_agnostic
+def test_an_override_below_the_application_rate_leaves_it_to_the_other_selling_partners() -> None:
+    lowered = OperationSpec(
+        api="catalog_items_v0",
+        operation_id="listCatalogCategories",
+        method="GET",
+        path="/catalog/v0/categories",
+        rate_limit=RateLimitSpec(rate=2.0, burst=2, source=RateSource.OVERRIDE, application_rate=2.0),
+    )
+    limiter = RateLimiter(clock=FakeClock(), policy=_policy(overrides={"catalog_items_v0.listCatalogCategories": RateOverride(rate=0.5, burst=1)}))
+
+    # Lowered to the override, the application's burst of 2 would make the second seller wait.
+    assert [limiter.acquire(IDENTITY, lowered), limiter.acquire(OTHER_SELLER, lowered)] == [0.0, 0.0]
+
+
+@pytest.mark.os_agnostic
+def test_without_an_override_the_application_rate_holds_every_selling_partner_back() -> None:
+    limiter = RateLimiter(clock=FakeClock())
+    limiter.acquire(IDENTITY, CAPPED)
+
+    assert limiter.acquire(OTHER_SELLER, CAPPED) == 1.0
+
+
 @pytest.mark.os_agnostic
 def test_a_disabled_limiter_never_waits() -> None:
     clock = FakeClock()

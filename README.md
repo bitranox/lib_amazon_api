@@ -173,9 +173,16 @@ draws from the same buckets, but each process has its own, so several processes 
 seller can together send faster than Amazon's rate, and Amazon then answers 429, which the transport
 retries. `[amazon.rate_limit] share` keeps them within it: with N such processes, `1 / N` (0.5 for
 two) cuts every rate and burst of each process to its part. `overrides` sets the rate and burst of
-one operation for a usage plan above the documented one (`share` still applies, and an answer's
-`x-amzn-RateLimit-Limit` header no longer moves it); a key that names no operation stops
-`create_transport` with a `ConfigurationError`. `enabled = false` sends every call at once and leaves
+one operation per seller for a usage plan above the documented one, in production and against the
+sandbox alike. Where Amazon also limits the operation per application, across all its sellers
+(Catalog Items, Listings Items, Listings Restrictions, Product Type Definitions), the limiter keeps a
+second bucket shared by every seller; an override raises it to its own rate and burst where they are
+lower, so one seller can use the whole override, and never lowers it. `share` still applies, and an
+answer's `x-amzn-RateLimit-Limit` header no longer moves an overridden operation; a key that names no
+operation stops `create_transport` with a `ConfigurationError`. Without an override, the sandbox
+paces every operation at 5 requests per second, burst 15, with no application-wide bucket, and an
+answer's rate header never sets a rate below 0.0056 requests per second (the lowest Amazon
+documents). `enabled = false` sends every call at once and leaves
 the pace to Amazon's 429 answers and the retries after them.
 
 ## Calling an API

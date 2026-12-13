@@ -7,8 +7,10 @@ handed in, through the overrides the composition offers for that.
 
 from __future__ import annotations
 
+import importlib
 import json
 import logging
+import pkgutil
 import socket
 import time
 import urllib.parse
@@ -33,6 +35,7 @@ from sp_api_fakes import (
     unclosed_sockets,
 )
 
+from lib_amazon_api import apis
 from lib_amazon_api.adapters.rate_limiter import MIN_OBSERVED_RATE, CallerIdentity, RateLimiter
 from lib_amazon_api.adapters.sp_api_transport import RetryPolicy, SpApiTransport, TokenSources, TransportTarget
 from lib_amazon_api.apis._runtime import UnexpectedResponseError
@@ -536,6 +539,22 @@ def test_a_header_below_the_floor_is_clamped_and_warned(clock: FakeClock, caplog
     assert MIN_OBSERVED_RATE == 0.0056
     assert limiter.rate_of(identity, SPEC_POST) == rate
     assert [record.levelno for record in caplog.records] == ([logging.WARNING] if warned else [])
+
+
+@pytest.mark.os_agnostic
+def test_the_rate_header_floor_is_the_lowest_rate_a_generated_operation_documents() -> None:
+    packages = {module.name for module in pkgutil.iter_modules(apis.__path__) if not module.name.startswith("_")}
+    specs = [
+        value
+        for name in sorted(packages)
+        for value in vars(importlib.import_module(f"lib_amazon_api.apis.{name}.client")).values()
+        if isinstance(value, OperationSpec)
+    ]
+    rates = [spec.rate_limit.rate for spec in specs] + [spec.rate_limit.application_rate for spec in specs if spec.rate_limit.application_rate is not None]
+
+    # Every generated package was read; a regenerated model with a lower rate must move the floor.
+    assert {spec.api for spec in specs} == packages
+    assert min(rates) == MIN_OBSERVED_RATE
 
 
 @pytest.mark.os_agnostic
