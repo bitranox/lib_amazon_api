@@ -70,7 +70,9 @@ domain
 2. `SpApiTransport.call` waits for the rate limiter, takes the access token (or the Restricted
    Data Token for a restricted operation), and sends through the `HttpSender` under a hard deadline.
 3. A 2xx answer goes back to the method, which decodes it into the generated response model; a
-   401/403 renews the token once; a 429 (and, for an idempotent method, a 5xx or a connection that
+   401/403 renews the token it was sent with, once (a token fetched after a refusal is kept and not
+   renewed again, and the shared cache entry is removed only while it still holds the refused
+   token); a 429 (and, for an idempotent method, a 5xx or a connection that
    failed before an answer arrived) is retried with backoff;
    anything else raises a typed error. An answer's `x-amzn-RateLimit-Limit` header moves the
    operation's bucket to the rate it states, never below `MIN_OBSERVED_RATE` (0.0056 per second,
@@ -196,7 +198,7 @@ document transfer to `ReportContent`.
 * `create_transport(settings, *, scope=None, overrides=None) -> SpApiTransport` - the transport for a
   refresh token or a grantless `scope`; with Restricted Data Tokens enabled it wraps a
   `RestrictedDataTokenProvider` fed by the Tokens API (`TokensApiIssuer`, which the provider tells the
-  called operation: a 401/403 twice or a 400 from the Tokens API becomes
+  called operation: a 401/403 with a fresh access token or a 400 from the Tokens API becomes
   `AuthenticationError.restricted_token_refused` or `ApiError.restricted_token_refused`, naming that
   operation, the causes and Amazon's answer); with `sandbox = true` the
   token is requested from the region's production host (same access token), while the call itself
@@ -310,7 +312,8 @@ value outside a limit the model declares). The `AmazonApiError` family, raised o
 built:
 
 * `AuthenticationError`: Login with Amazon refused the credentials; the SP-API, or the Tokens API
-  for a Restricted Data Token, refused a call with 401 or 403 twice; a token answer gave a lifetime
+  for a Restricted Data Token, refused a call with 401 or 403 twice, or once with a token fetched
+  after an earlier refusal; a token answer gave a lifetime
   not above zero or longer than one day.
 * `ApiError`: any other SP-API refusal, with Amazon's `errors` list; its subclass `ThrottledError`
   when the retries after a 429 (of the SP-API or of Login with Amazon) ran out.

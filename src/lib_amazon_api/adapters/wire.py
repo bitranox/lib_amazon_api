@@ -57,6 +57,8 @@ class CachedToken(_Tolerant):
 
     access_token: str = Field(min_length=1)
     expires_at: AwareDatetime
+    #: Fetched because the token before it was refused: a refusal of this one is not renewed.
+    renewed: bool = False
 
 
 def parse_or_none(model: type[_M], body: bytes | str) -> _M | None:

@@ -275,6 +275,59 @@ def test_a_call_refused_with_a_fresh_token_keeps_that_token(lwa: FakeServer, clo
     )
 
 
+_DENIED = Reply(status=403, body=b'{"errors":[{"code":"Unauthorized","message":"Access to requested resource is denied."}]}')
+
+
+@pytest.mark.os_agnostic
+def test_a_permanently_refused_operation_renews_the_token_once_not_per_call(lwa: FakeServer, clock: FakeClock, tmp_path: Path) -> None:
+    settings = _settings(token_cache={"enabled": True, "path": str(tmp_path / "tokens.json")})
+    with running_server(lambda _request: _DENIED) as sp:
+        catalog = _catalog(sp, lwa, clock, settings=settings)
+        refusals: list[str] = []
+        for _ in range(5):
+            with pytest.raises(AuthenticationError) as caught:
+                catalog.get_catalog_item(asin="A", marketplace_ids=["X"])
+            refusals.append(str(caught.value).split(";")[0])
+
+        tokens = [request.headers["x-amz-access-token"] for request in sp.requests]
+    assert len(lwa.requests) == 2
+    assert tokens == ["Atza|token-1", "Atza|token-2", "Atza|token-2", "Atza|token-2", "Atza|token-2", "Atza|token-2"]
+    assert refusals == [
+        "getCatalogItem answered HTTP 403 twice, the second time with a fresh token",
+        *["getCatalogItem answered HTTP 403 with a token fetched after an earlier refusal, so a new token would not change the answer"] * 4,
+    ]
+
+
+@pytest.mark.os_agnostic
+def test_a_second_process_reads_the_renewed_mark_from_the_shared_cache(lwa: FakeServer, clock: FakeClock, tmp_path: Path) -> None:
+    settings = _settings(token_cache={"enabled": True, "path": str(tmp_path / "tokens.json")})
+    with running_server(lambda _request: _DENIED) as sp:
+        with pytest.raises(AuthenticationError):
+            _catalog(sp, lwa, clock, settings=settings).get_catalog_item(asin="A", marketplace_ids=["X"])
+        with pytest.raises(AuthenticationError, match="with a token fetched after an earlier refusal"):
+            _catalog(sp, lwa, clock, settings=settings).get_catalog_item(asin="A", marketplace_ids=["X"])
+
+    assert len(lwa.requests) == 2
+
+
+@pytest.mark.os_agnostic
+def test_a_refusal_keeps_the_newer_token_another_process_stored(lwa: FakeServer, clock: FakeClock, tmp_path: Path) -> None:
+    path = tmp_path / "tokens.json"
+    settings = _settings(token_cache={"enabled": True, "path": str(path)})
+    with running_server([_ok(), _DENIED, _ok(), _DENIED, _ok()]) as sp:
+        first = _catalog(sp, lwa, clock, settings=settings)
+        first.get_catalog_item(asin="A", marketplace_ids=["X"])
+        # A second process meets the refusal first and stores the renewed token.
+        _catalog(sp, lwa, clock, settings=settings).get_catalog_item(asin="A", marketplace_ids=["X"])
+        # The first still holds the refused token: its refusal takes the stored one, fetches none.
+        first.get_catalog_item(asin="A", marketplace_ids=["X"])
+
+        tokens = [request.headers["x-amz-access-token"] for request in sp.requests]
+    assert tokens == ["Atza|token-1", "Atza|token-1", "Atza|token-2", "Atza|token-1", "Atza|token-2"]
+    assert len(lwa.requests) == 2
+    assert "Atza|token-2" in path.read_text(encoding="utf-8")
+
+
 @pytest.mark.os_agnostic
 @pytest.mark.parametrize(
     ("body", "answer"),
@@ -850,8 +903,10 @@ class _SlowTokens:
         self._clock.advance(self._seconds)
         return AccessToken(value="Atza|slow", expires_at=self._clock.now() + timedelta(hours=1))
 
-    def invalidate(self) -> None:
-        """Nothing is cached."""
+    def invalidate(self, refused: AccessToken) -> bool:
+        """Nothing is cached; another token is handed out next."""
+        del refused
+        return True
 
     def close(self) -> None:
         """Nothing to release."""

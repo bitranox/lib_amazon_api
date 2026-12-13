@@ -16,10 +16,14 @@ import logging
 import os
 import tempfile
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from filelock import FileLock, Timeout
 
 from .wire import parse_json_object
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 __all__ = ["JsonFileTokenCache"]
 
@@ -62,22 +66,38 @@ class JsonFileTokenCache:
 
     def set(self, key: str, value: str) -> None:
         """Store ``value`` under ``key``; a storage failure is logged and ignored."""
-        self._update(key, value)
 
-    def delete(self, key: str) -> None:
-        """Remove ``key``; a storage failure is logged and ignored."""
-        self._update(key, None)
+        def store(data: dict[str, str]) -> bool:
+            data[key] = value
+            return True
 
-    def _update(self, key: str, value: str | None) -> None:
+        self._update(store)
+
+    def delete(self, key: str, *, holding: Callable[[str], bool] | None = None) -> None:
+        """Remove ``key``; a storage failure is logged and ignored.
+
+        Args:
+            key: The key.
+            holding: When given, remove ``key`` only while ``holding(stored value)`` is True,
+                decided under the file lock (another process may have stored a newer value).
+        """
+
+        def remove(data: dict[str, str]) -> bool:
+            stored = data.get(key)
+            if stored is None or (holding is not None and not holding(stored)):
+                return False
+            del data[key]
+            return True
+
+        self._update(remove)
+
+    def _update(self, change: Callable[[dict[str, str]], bool]) -> None:
+        """Apply ``change`` to the stored data under the lock; write only when it returns True."""
         try:
             with self._lock:
                 data = self._read()
-                if value is None:
-                    if data.pop(key, None) is None:
-                        return
-                else:
-                    data[key] = value
-                self._write(data)
+                if change(data):
+                    self._write(data)
         except _STORAGE_ERRORS as exc:
             logger.debug("token cache write failed: %s", type(exc).__name__)
 

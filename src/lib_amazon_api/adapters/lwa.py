@@ -114,19 +114,33 @@ class LwaTokenClient:
         return AccessToken(value=answer.access_token, expires_at=now + timedelta(seconds=answer.expires_in))
 
 
-def _encode(token: AccessToken) -> str:
-    return CachedToken(access_token=token.value, expires_at=token.expires_at).model_dump_json()
+def _encode(token: AccessToken, *, renewed: bool) -> str:
+    return CachedToken(access_token=token.value, expires_at=token.expires_at, renewed=renewed).model_dump_json()
 
 
-def _decode(text: str) -> AccessToken | None:
+def _decode(text: str) -> tuple[AccessToken, bool] | None:
+    """Return the cached token and whether it was fetched after a refusal, or None for a damaged entry."""
     cached = parse_or_none(CachedToken, text)
-    return AccessToken(value=cached.access_token, expires_at=cached.expires_at) if cached is not None else None
+    return (AccessToken(value=cached.access_token, expires_at=cached.expires_at), cached.renewed) if cached is not None else None
+
+
+def _holds(text: str, token: AccessToken) -> bool:
+    decoded = _decode(text)
+    return decoded is not None and decoded[0].value == token.value
 
 
 class LwaTokenProvider:
     """Hands out a valid access token for one grant.
 
     Thread-safe: concurrent callers share one token and at most one of them fetches a new one.
+
+    A refused token is renewed at most once: :meth:`invalidate` drops a token that was fetched the
+    usual way (an expired token is refused too), and the token fetched in its place is marked
+    ``renewed``, also in the shared cache. A refusal of a renewed token is not renewed again: a
+    newer token would be refused alike (the application lacks a role, say), and renewing on every
+    call would cost one Login with Amazon request per call for every process sharing the cache.
+    The cache entry is removed only while it still holds the refused token, so a newer token
+    another process stored in the meantime stays.
     """
 
     def __init__(
@@ -158,6 +172,10 @@ class LwaTokenProvider:
         self._cache = cache
         self._margin = timedelta(seconds=refresh_margin)
         self._token: AccessToken | None = None
+        # Whether self._token was fetched because the token before it was refused.
+        self._renewed = False
+        # Set by invalidate(): the next token fetched replaces a refused one.
+        self._renewing = False
         self._lock = threading.Lock()
 
     def _usable(self, token: AccessToken | None) -> AccessToken | None:
@@ -165,11 +183,12 @@ class LwaTokenProvider:
             return token
         return None
 
-    def _from_cache(self) -> AccessToken | None:
+    def _from_cache(self) -> tuple[AccessToken, bool] | None:
         if self._cache is None:
             return None
         text = self._cache.get(self._grant.cache_key)
-        return self._usable(_decode(text)) if text is not None else None
+        decoded = _decode(text) if text is not None else None
+        return decoded if decoded is not None and self._usable(decoded[0]) is not None else None
 
     def access_token(self) -> AccessToken:
         """Return a token valid for more than the refresh margin.
@@ -181,20 +200,40 @@ class LwaTokenProvider:
             lib_amazon_api.domain.errors.AmazonApiError: Fetching a new token failed.
         """
         with self._lock:
-            token = self._usable(self._token) or self._from_cache()
-            if token is None:
+            held = self._usable(self._token)
+            if held is not None:
+                return held
+            cached = self._from_cache()
+            if cached is None:
                 token = self._client.fetch(self._grant, now=self._clock.now())
+                cached = (token, self._renewing)
                 if self._cache is not None:
-                    self._cache.set(self._grant.cache_key, _encode(token))
-            self._token = token
-            return token
+                    self._cache.set(self._grant.cache_key, _encode(token, renewed=self._renewing))
+            self._token, self._renewed = cached
+            self._renewing = False
+            return self._token
 
-    def invalidate(self) -> None:
-        """Forget the token here and in the cache, so the next call fetches a new one."""
+    def invalidate(self, refused: AccessToken) -> bool:
+        """Drop ``refused`` here and in the cache, unless renewing it cannot help.
+
+        Args:
+            refused: The token the SP-API refused.
+
+        Returns:
+            True when the next :meth:`access_token` hands out another token (a new one, or one
+            already replaced); False when ``refused`` was itself fetched after a refusal: it is
+            kept, and the caller should not send the call again.
+        """
         with self._lock:
+            if self._token is None or self._token.value != refused.value:
+                return True
+            if self._renewed:
+                return False
             self._token = None
+            self._renewing = True
             if self._cache is not None:
-                self._cache.delete(self._grant.cache_key)
+                self._cache.delete(self._grant.cache_key, holding=lambda text: _holds(text, refused))
+            return True
 
     def close(self) -> None:
         """Release the token client's connections; the token and the cache stay."""

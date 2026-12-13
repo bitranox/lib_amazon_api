@@ -80,8 +80,14 @@ class AccessTokenSource(Protocol):
         """Return a token valid for at least the refresh margin."""
         ...
 
-    def invalidate(self) -> None:
-        """Forget the current token, so the next call obtains a new one."""
+    def invalidate(self, refused: AccessToken) -> bool:
+        """Drop ``refused``, the token the SP-API refused, so the next call obtains another one.
+
+        Returns:
+            True when the next :meth:`access_token` hands out another token; False when renewing
+            cannot help (``refused`` was itself obtained after a refusal) and the call should not
+            be sent again.
+        """
         ...
 
     def close(self) -> None:
@@ -100,8 +106,8 @@ class TokenCache(Protocol):
         """Store ``value`` under ``key``."""
         ...
 
-    def delete(self, key: str) -> None:
-        """Remove ``key`` if present."""
+    def delete(self, key: str, *, holding: Callable[[str], bool] | None = None) -> None:
+        """Remove ``key`` if present; with ``holding``, only while ``holding(stored value)`` is True."""
         ...
 
 

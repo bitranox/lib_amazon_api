@@ -226,11 +226,14 @@ Input that cannot be sent is refused before anything is sent, and none of these 
 
 Once the request is built, every failure is an `AmazonApiError` (in `lib_amazon_api.domain.errors`):
 `AuthenticationError` when Login with Amazon refuses the credentials, when the SP-API refuses a call
-twice (the second time with a freshly fetched token; the message names the possible causes - a role
+twice (the second time with a freshly fetched token), or once with a token that was itself fetched
+after an earlier refusal (such a token is kept, and not renewed again: a refusal that a new token
+cannot change - a missing role - then costs no token request per call, and a newer token another
+process stored in the shared cache is left alone; the message names the possible causes - a role
 the application lacks, an API not served on the region's host, or a grantless operation called
 with a seller's refresh token - and ends with Amazon's error code and message, for example
 `... Amazon's answer: Unauthorized: Access to requested resource is denied.`), when the Tokens API
-refuses a Restricted Data Token with 401 or 403 twice, or when a token answer
+refuses a Restricted Data Token with 401 or 403 with a fresh access token, or when a token answer
 gives a lifetime that is not above zero or longer than one day; `ApiError` with Amazon's `errors`
 list for any other refusal, `ThrottledError` when the retries after a 429 ran out (of the SP-API or
 of Login with Amazon), `RequestTimeoutError` and
@@ -358,8 +361,8 @@ send the call without a token, and ends with Amazon's first error code and messa
 - `ApiError` (status 400) for an answer like `InvalidInput: Application does not have access to
   one or more requested data elements: [buyerInfo, shippingAddress]` (the application lacks the role
   for a data element in `data_elements`);
-- `AuthenticationError` (status 401 or 403) when the request is refused twice, the second time
-  with a fresh access token; the application may hold none of the roles the Tokens API requires.
+- `AuthenticationError` (status 401 or 403) when the request is refused with a fresh access token;
+  the application may hold none of the roles the Tokens API requires.
 
 `status`, `errors` and `operation` (`createRestrictedDataToken`) are the Tokens API's own.
 

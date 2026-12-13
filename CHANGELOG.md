@@ -221,3 +221,8 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
   envelope and exit 2 instead of a traceback.
 - `[amazon.token_cache] path` must be absolute; a leading `~` is expanded. A relative path is
   refused when the settings load: each working directory would have got its own cache file.
+- A 401 or 403 renews the access token at most once per token: the token fetched in place of a
+  refused one is marked `renewed` (in the shared cache too), and a later refusal of it raises
+  `AuthenticationError` at once instead of fetching a new token on every call. The shared cache
+  entry is removed only while it still holds the refused token, so a newer token another process
+  stored stays. A refused Restricted Data Token renews that token only, not the access token.

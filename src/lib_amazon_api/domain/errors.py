@@ -238,8 +238,34 @@ class AuthenticationError(AmazonApiError):
         return cls(message, status=status, errors=errors, operation=operation)
 
     @classmethod
+    def refused_again(cls, *, operation: str, status: int, errors: tuple[ApiErrorDetail, ...]) -> AuthenticationError:
+        """The SP-API refused a call made with a token that was itself fetched after an earlier refusal.
+
+        Such a token is as fresh as Login with Amazon makes them, so another one would be refused
+        alike; it is kept, and the call is not sent again.
+
+        Args:
+            operation: The refused operation id.
+            status: The HTTP status (401 or 403).
+            errors: Amazon's error entries.
+
+        Returns:
+            The error to raise.
+
+        Examples:
+            >>> denied = (ApiErrorDetail("Unauthorized", "Access to requested resource is denied."),)
+            >>> str(AuthenticationError.refused_again(operation="listAccounts", status=403, errors=denied)).split("; ")[0]
+            'listAccounts answered HTTP 403 with a token fetched after an earlier refusal, so a new token would not change the answer'
+        """
+        message = (
+            f"{operation} answered HTTP {status} with a token fetched after an earlier refusal, so a new token would not change the answer; "
+            f"possible causes, which the answer does not tell apart: {_REFUSAL_CAUSES}. Amazon's answer: {_describe(errors)}"
+        )
+        return cls(message, status=status, errors=errors, operation=operation)
+
+    @classmethod
     def restricted_token_refused(cls, refusal: AuthenticationError, *, operation: str, resource: str) -> AuthenticationError:
-        """The Tokens API refused a Restricted Data Token twice (401 or 403), the second time with a fresh access token.
+        """The Tokens API refused a Restricted Data Token (401 or 403) with a fresh access token.
 
         The message names the operation the caller called and what its token was asked for, the
         possible cause, the settings that send the call without a token, and ends with Amazon's
@@ -247,7 +273,7 @@ class AuthenticationError(AmazonApiError):
         ``operation`` (``createRestrictedDataToken``) are the refusal's.
 
         Args:
-            refusal: The twice-refused Tokens API call.
+            refusal: The Tokens API call, refused with a fresh access token.
             operation: The operation the caller called, for example ``getOrders``.
             resource: What the token was asked for, for example ``GET /orders/v0/orders with buyerInfo``.
 
@@ -260,14 +286,14 @@ class AuthenticationError(AmazonApiError):
             >>> error = AuthenticationError.restricted_token_refused(denied, operation="getOrder", resource="GET /orders/v0/orders/{orderId}")
             >>> print(str(error).split("; ")[0])
             getOrder needs a Restricted Data Token for GET /orders/v0/orders/{orderId}, and createRestrictedDataToken
-            refused it with HTTP 403 twice, the second time with a fresh token
+            refused it with HTTP 403, also with a fresh token
             >>> str(error).split(". Amazon's answer: ")[1], error.status, error.operation
             ('Unauthorized: Access to requested resource is denied.', 403, 'createRestrictedDataToken')
         """
         message = _restricted_refusal(
             operation=operation,
             resource=resource,
-            refusal=f"HTTP {refusal.status} twice, the second time with a fresh token",
+            refusal=f"HTTP {refusal.status}, also with a fresh token",
             causes=_RDT_DENIED_CAUSES,
             errors=refusal.errors,
         )

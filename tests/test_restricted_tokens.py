@@ -271,7 +271,7 @@ def test_a_restricted_data_token_refused_twice_names_the_called_operation_the_ca
 
     assert str(caught.value) == (
         "getOrder needs a Restricted Data Token for GET /orders/v0/orders/{orderId} with buyerInfo, shippingAddress, and "
-        "createRestrictedDataToken refused it with HTTP 403 twice, the second time with a fresh token; possible cause, which the "
+        "createRestrictedDataToken refused it with HTTP 403, also with a fresh token; possible cause, which the "
         f"answer does not confirm: the application holds none of the roles the Tokens API requires. {SETTINGS_SENTENCE} "
         "Amazon's answer: Unauthorized: Access to requested resource is denied."
     )

@@ -9,8 +9,9 @@ generated clients call. One call goes:
 3. send with ``x-amz-access-token``, ``x-amz-date`` and the required ``user-agent``, under the
    sender's hard deadline (a timeout is never retried: the deadline is the caller's budget);
 4. a 2xx answer is returned; a ``x-amzn-RateLimit-Limit`` header on it adjusts the bucket;
-5. a 401 or 403 drops the token (and the operation's Restricted Data Token) and is tried once more with a new one;
-   a second refusal keeps that fresh token and raises :class:`~lib_amazon_api.domain.errors.AuthenticationError`;
+5. a 401 or 403 drops the token it was sent with and is tried once more with a new one; a second
+   refusal keeps that fresh token and raises :class:`~lib_amazon_api.domain.errors.AuthenticationError`,
+   and so does a later refusal of it: a token fetched after a refusal is not renewed again;
 6. a 429 empties the bucket and is retried with backoff; a 5xx, and a connection that failed
    before an answer arrived (:class:`~lib_amazon_api.domain.errors.NetworkError`), are retried
    the same way, but only for an idempotent method (Amazon sends neither ``Retry-After`` nor a
@@ -213,6 +214,9 @@ class _Attempts:
     sent: int = 0
     retries: int = 0
     auth_retried: bool = False
+    # The token the last attempt was sent with, and whether it was the operation's Restricted Data Token.
+    token: AccessToken | None = None
+    restricted: bool = False
 
 
 class SpApiTransport:
@@ -295,7 +299,7 @@ class SpApiTransport:
         attempts = _Attempts()
         while True:
             try:
-                response = self._send_once(request, budget)
+                response = self._send_once(request, budget, attempts)
             except _TokenUnavailableError as failed:
                 if self._backoff(attempts, budget, cause=failed.error):
                     continue
@@ -312,10 +316,11 @@ class SpApiTransport:
                 return response
             self._handle_failure(request, response, attempts, budget)
 
-    def _send_once(self, request: OperationRequest, budget: CallBudget) -> RawResponse:
+    def _send_once(self, request: OperationRequest, budget: CallBudget, attempts: _Attempts) -> RawResponse:
         spec = request.spec
         self._limiter.acquire(self._identity, spec, budget=budget)
-        token = self._token(spec, path=request.path)
+        token, attempts.restricted = self._token(spec, path=request.path)
+        attempts.token = token
         # A token request, or the wait for another caller's, may have used up what was left.
         budget.ensure_left(operation=spec.operation_id)
         headers = {
@@ -332,8 +337,8 @@ class SpApiTransport:
         self._limiter.observe_rate(self._identity, spec, response.header("x-amzn-ratelimit-limit"))
         return response
 
-    def _token(self, spec: OperationSpec, *, path: str) -> AccessToken:
-        """Return the Restricted Data Token of ``spec`` when it needs one, else the access token.
+    def _token(self, spec: OperationSpec, *, path: str) -> tuple[AccessToken, bool]:
+        """Return the Restricted Data Token of ``spec`` when it needs one, else the access token; and whether it is the former.
 
         Raises:
             _TokenUnavailableError: A token request failed in a way worth asking again.
@@ -347,9 +352,9 @@ class SpApiTransport:
                     raise _TokenUnavailableError(exc) from exc
                 raise
             if restricted is not None:
-                return restricted
+                return restricted, True
         try:
-            return self._tokens.access_token()
+            return self._tokens.access_token(), False
         except (NetworkError, ApiError) as exc:
             if _sent_again(exc):
                 raise _TokenUnavailableError(exc) from exc
@@ -361,16 +366,14 @@ class SpApiTransport:
         errors = _errors(response.body)
         request_id = response.header("x-amzn-requestid")
         if response.status in _AUTH_STATUSES:
-            if not attempts.auth_retried:
-                # An expired token is refused with 403 too, so the first refusal renews it.
-                attempts.auth_retried = True
-                self._tokens.invalidate()
-                if self._restricted is not None:
-                    self._restricted.invalidate(spec, path=request.path)
+            if attempts.auth_retried:
+                # The second refusal met a token fetched for this call; dropping it again would only
+                # cost every process sharing the cache another token request.
+                raise AuthenticationError.refused_twice(operation=spec.operation_id, status=response.status, errors=errors)
+            attempts.auth_retried = True
+            if self._renewed(request, attempts):
                 return
-            # The second refusal met a token fetched for this call; dropping it again would only
-            # cost every process sharing the cache another token request.
-            raise AuthenticationError.refused_twice(operation=spec.operation_id, status=response.status, errors=errors)
+            raise AuthenticationError.refused_again(operation=spec.operation_id, status=response.status, errors=errors)
         if response.status == HTTPStatus.TOO_MANY_REQUESTS:
             self._limiter.throttled(self._identity, spec)
             throttled = ThrottledError(operation=spec.operation_id, attempts=attempts.sent, errors=errors, request_id=request_id)
@@ -381,6 +384,21 @@ class SpApiTransport:
         if response.status >= _HTTP_SERVER_ERROR and spec.idempotent and self._backoff(attempts, budget, cause=failure):
             return
         raise failure
+
+    def _renewed(self, request: OperationRequest, attempts: _Attempts) -> bool:
+        """Drop the refused token so the next attempt gets another; return False when renewing cannot help.
+
+        An expired token is refused with 403 too, so a refusal renews the token it was sent with,
+        once: a refused Restricted Data Token is requested again, a refused access token is
+        replaced unless it was itself fetched after a refusal (:meth:`AccessTokenSource.invalidate`).
+        """
+        refused = attempts.token
+        if refused is None:
+            return False
+        if attempts.restricted and self._restricted is not None:
+            self._restricted.invalidate(request.spec, path=request.path)
+            return True
+        return self._tokens.invalidate(refused)
 
     def _backoff(self, attempts: _Attempts, budget: CallBudget, *, cause: Exception) -> bool:
         """Sleep before the next retry and return True, or return False when none is left.

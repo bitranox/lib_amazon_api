@@ -48,3 +48,15 @@ def test_a_write_leaves_only_the_cache_file_and_its_lock(tmp_path: Path) -> None
     names = {path.name for path in tmp_path.iterdir()}
     assert names - {"tokens.json.lock"} == {"tokens.json"}
     assert cache.get("key") is None
+
+
+@pytest.mark.os_agnostic
+def test_a_conditional_delete_removes_only_the_value_it_was_told_of(tmp_path: Path) -> None:
+    cache = JsonFileTokenCache(tmp_path / "tokens.json")
+    cache.set("key", "newer")
+
+    cache.delete("key", holding=lambda stored: stored == "refused")
+    kept = cache.get("key")
+    cache.delete("key", holding=lambda stored: stored == "newer")
+
+    assert (kept, cache.get("key")) == ("newer", None)
