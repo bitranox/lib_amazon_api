@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import math
+from datetime import UTC, datetime, timedelta, timezone
 from typing import TYPE_CHECKING
 
 import pytest
@@ -20,6 +21,8 @@ from lib_amazon_api.apis.fba_inventory_v1 import FbaInventoryClient
 from lib_amazon_api.apis.fba_inventory_v1.models import AddInventoryRequest
 from lib_amazon_api.apis.feeds_2021_06_30 import FeedsClient
 from lib_amazon_api.apis.product_fees_v0.models import MoneyType
+from lib_amazon_api.apis.reports_2021_06_30 import ReportsClient
+from lib_amazon_api.apis.reports_2021_06_30.models import CreateReportSpecification
 from lib_amazon_api.apis.supply_sources_2020_07_01 import SupplySourcesClient
 from lib_amazon_api.application.operations import OperationSpec, RawResponse
 from lib_amazon_api.composition import create_document_transfer, create_transport
@@ -46,6 +49,12 @@ class _Loose(RequestModel):
 
 class _Priced(ResponseModel):
     amount: float | None = None
+
+
+class _Stamped(ResponseModel):
+    """A model answers and requests share, holding a date-time."""
+
+    at: datetime | None = None
 
 
 def _builder() -> RequestBuilder:
@@ -170,3 +179,39 @@ def test_a_feed_content_type_that_is_not_printable_ascii_is_refused_before_anyth
 def sp_server() -> Iterator[FakeServer]:
     with running_server(lambda _request: _TOKEN) as server:
         yield server
+
+
+# Built from an aware value: the naive one is the case under test.
+_NAIVE = datetime(2026, 1, 1, tzinfo=UTC).replace(tzinfo=None)
+
+
+def _report(start: datetime) -> CreateReportSpecification:
+    return CreateReportSpecification(report_type="GET_MERCHANT_LISTINGS_ALL_DATA", marketplace_ids=["A1PA6795UKMFR9"], data_start_time=start)
+
+
+@pytest.mark.os_agnostic
+def test_a_naive_datetime_in_a_request_body_is_refused_like_a_parameter_and_nothing_is_sent(sp_server: FakeServer) -> None:
+    transport = sp_server.owns(create_transport(make_settings(), overrides=local_overrides(sp_server, sp_server, FakeClock())))
+
+    with pytest.raises(ParameterValueError) as refused:
+        ReportsClient(transport).create_report(body=_report(_NAIVE))
+
+    assert str(refused.value) == "createReport: CreateReportSpecification.data_start_time needs a timezone (use an aware datetime, for example in UTC)"
+    assert [request.path for request in sp_server.requests if request.path != "/auth/o2/token"] == []
+
+
+@pytest.mark.os_agnostic
+@pytest.mark.parametrize("value", [[_Stamped(at=_NAIVE)], {"window": {"from": _NAIVE}}], ids=["shared-model", "free-form"])
+def test_a_naive_datetime_anywhere_in_a_body_is_refused(value: object) -> None:
+    with pytest.raises(ParameterValueError, match="needs a timezone"):
+        _builder().json_body(value)
+
+
+@pytest.mark.os_agnostic
+@pytest.mark.parametrize("zone", [UTC, timezone(timedelta(hours=2))], ids=["utc", "plus-two"])
+def test_an_aware_datetime_in_a_body_is_sent_with_its_offset(zone: timezone) -> None:
+    builder = _builder()
+    builder.json_body(_report(datetime(2026, 1, 1, tzinfo=zone)))
+
+    sent = json.loads(builder.build().body or b"")["dataStartTime"]
+    assert datetime.fromisoformat(sent.replace("Z", "+00:00")) == datetime(2026, 1, 1, tzinfo=zone)

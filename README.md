@@ -218,11 +218,11 @@ Input that cannot be sent is refused before anything is sent, and none of these 
   above in a model answers carry too.
 - `ValueError`: pydantic's `ValidationError` when you build a request-only model from values that
   break those rules, and `ParameterValueError` (in `lib_amazon_api.domain.errors`) for a path value
-  that is empty, `.` or `..` (it would name another resource), a datetime without a timezone, a
-  number that is NaN or infinite (in a parameter or anywhere in a body: JSON has no such number), a
-  header value that is not printable ASCII, a value of a comma-separated query parameter that holds
-  a comma (it would split into two values), or a value outside a limit the model declares
-  (`RequestLimitError`, see [Request validation](#request-validation)).
+  that is empty, `.` or `..` (it would name another resource), a datetime without a timezone or a
+  number that is NaN or infinite (in a parameter or anywhere in a body: neither can be sent as it
+  is), a header value that is not printable ASCII, a value of a comma-separated query parameter
+  that holds a comma (it would split into two values), or a value outside a limit the model
+  declares (`RequestLimitError`, see [Request validation](#request-validation)).
 
 Once the request is built, every failure is an `AmazonApiError` (in `lib_amazon_api.domain.errors`):
 `AuthenticationError` when Login with Amazon refuses the credentials, when the SP-API refuses a call

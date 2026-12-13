@@ -226,3 +226,7 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
   `AuthenticationError` at once instead of fetching a new token on every call. The shared cache
   entry is removed only while it still holds the refused token, so a newer token another process
   stored stays. A refused Restricted Data Token renews that token only, not the access token.
+- A datetime without a timezone anywhere in a request body (a request model, a model answers and
+  requests share, a free-form value) raises `ParameterValueError` naming the field before anything
+  is sent, as it already did for a path, query or header parameter: it would have gone out without
+  an offset, and Amazon would have read it in a zone of its own.

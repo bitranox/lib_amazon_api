@@ -28,7 +28,7 @@ from generate.ir import ListOf, MapOf, Named, OperationDecl, ParamDecl, ParamLoc
 from generate.naming import package_name
 from generate.operations import convert_operations
 from generate.schema import SchemaConverter
-from pydantic import JsonValue, TypeAdapter, ValidationError
+from pydantic import BaseModel, JsonValue, TypeAdapter, ValidationError
 
 from lib_amazon_api.apis._runtime import AmazonDatetime
 from lib_amazon_api.domain.marketplaces import MARKETPLACES, Region
@@ -236,13 +236,23 @@ def _adapter(package: str, expr: TypeExpr) -> TypeAdapter[object]:
     return TypeAdapter(cast("type[object]", _runtime_type(expr, models)))
 
 
+def _in_utc(value: object) -> object:
+    """Return ``value`` with every date-time without a zone, at any depth of a body, read as UTC."""
+    if isinstance(value, dt.datetime) and value.tzinfo is None:
+        return value.replace(tzinfo=dt.UTC)
+    if isinstance(value, BaseModel):
+        return value.model_copy(update={name: _in_utc(getattr(value, name)) for name in type(value).model_fields})
+    if isinstance(value, list):
+        return [_in_utc(item) for item in cast("list[object]", value)]
+    if isinstance(value, dict):
+        return {key: _in_utc(item) for key, item in cast("dict[object, object]", value).items()}
+    return value
+
+
 def _typed(param: ParamDecl, value: JsonValue, package: str) -> object:
-    typed = _adapter(package, param.type).validate_python(value)
-    # A date-time the entry writes without a zone names no instant, and the client refuses it;
-    # sent as UTC it still matches the entry.
-    if isinstance(typed, dt.datetime) and typed.tzinfo is None:
-        return typed.replace(tzinfo=dt.UTC)
-    return typed
+    # A date-time the entry writes without a zone names no instant, and the client refuses it, in
+    # a parameter and in a body alike; sent as UTC it still matches the entry.
+    return _in_utc(_adapter(package, param.type).validate_python(value))
 
 
 def _filler(param: ParamDecl) -> JsonValue | None:

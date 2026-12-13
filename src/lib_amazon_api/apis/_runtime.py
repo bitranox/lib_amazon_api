@@ -528,9 +528,15 @@ def _check_request_model(model: RequestModel | ResponseModel, breaches: list[tup
 
 
 def _unsendable(value: object) -> str | None:
-    """Say why a scalar in a request body cannot be sent as it is, or None."""
+    """Say why a scalar in a request body cannot be sent as it is, or None.
+
+    The same two values a parameter refuses (:func:`encode_scalar`): a datetime without a timezone
+    would be sent with an unknown offset, and Amazon would read it in a zone of its own choosing.
+    """
     if isinstance(value, float) and not math.isfinite(value):
         return "must be a finite number, not NaN or infinite (JSON has no such number; it would be sent as null)"
+    if isinstance(value, datetime) and value.tzinfo is None:
+        return "needs a timezone (use an aware datetime, for example in UTC)"
     return None
 
 
@@ -578,7 +584,8 @@ def check_request_body(value: object, *, operation: str, limits: Limits | None =
         RequestLimitError: The body, or a field of a model in it, is outside the limits its
             model declares; the message names the field as ``<Model>.<field>`` (``body`` for the
             body itself), never the value.
-        ParameterValueError: A number in the body is NaN or infinite; the message names where.
+        ParameterValueError: A number in the body is NaN or infinite, or a datetime has no
+            timezone; the message names where.
 
     Examples:
         >>> check_request_body([], operation="op", limits=Limits(min_items=1))
@@ -819,7 +826,7 @@ class RequestBuilder:
             RequestLimitError: The body, or a field of a model in it, is outside the limits its
                 model declares; the message names the field as ``<Model>.<field>`` (``body`` for
                 the body itself).
-            ParameterValueError: A number in the body is NaN or infinite.
+            ParameterValueError: A number in the body is NaN or infinite, or a datetime has no timezone.
         """
         check_request_body(value, operation=self._spec.operation_id, limits=limits)
         self._body = pydantic_core.to_json(value, by_alias=True, exclude_none=True)
