@@ -110,8 +110,8 @@ lwa_timeout = 15.0
 max_retries = 4
 
 # Backoff before retry n: half of min(backoff_cap, backoff_base * 2**(n-1)) plus a random
-# share of the other half, in seconds. Each above 0, at most 3600; building the transport refuses
-# a backoff_base above backoff_cap.
+# share of the other half, in seconds. Each above 0, at most 3600. A backoff_base above
+# backoff_cap passes load_settings(); create_transport refuses it with a ConfigurationError.
 # .env:   AMAZON__HTTP__BACKOFF_BASE and AMAZON__HTTP__BACKOFF_CAP
 # Shell:  LIB_AMAZON_API___AMAZON__HTTP__BACKOFF_BASE and LIB_AMAZON_API___AMAZON__HTTP__BACKOFF_CAP
 backoff_base = 1.0
@@ -146,8 +146,8 @@ socket_timeout = 30.0
 max_retries = 4
 
 # Backoff before retry n: half of min(backoff_cap, backoff_base * 2**(n-1)) plus a random
-# share of the other half, in seconds. Each above 0, at most 3600; building the document transfer
-# refuses a backoff_base above backoff_cap.
+# share of the other half, in seconds. Each above 0, at most 3600. A backoff_base above
+# backoff_cap passes load_settings(); create_document_policy refuses it with a ConfigurationError.
 # .env:   AMAZON__DOCUMENTS__BACKOFF_BASE and AMAZON__DOCUMENTS__BACKOFF_CAP
 # Shell:  LIB_AMAZON_API___AMAZON__DOCUMENTS__BACKOFF_BASE and LIB_AMAZON_API___AMAZON__DOCUMENTS__BACKOFF_CAP
 backoff_base = 1.0
@@ -231,8 +231,11 @@ share = 1.0
 # override's rate and burst where they are lower, so one seller can use the whole override; it is
 # never lowered. share still applies to both, and an answer's x-amzn-RateLimit-Limit header no
 # longer moves the operation. A key that names no operation stops create_transport with a
-# ConfigurationError. Set it in a configuration
-# file (the key holds a dot, which a .env or environment name cannot), for example:
+# ConfigurationError. In a configuration file:
 #   [amazon.rate_limit.overrides]
 #   "orders_v0.getOrders" = { rate = 0.5, burst = 30 }
+# The key holds a dot, so a .env or environment name cannot spell one entry; there the whole
+# table is one JSON object, whose entries are added to those of the files:
+# .env:   AMAZON__RATE_LIMIT__OVERRIDES={"orders_v0.getOrders": {"rate": 0.5, "burst": 30}}
+# Shell:  LIB_AMAZON_API___AMAZON__RATE_LIMIT__OVERRIDES='{"orders_v0.getOrders": {"rate": 0.5, "burst": 30}}'
 [amazon.rate_limit.overrides]

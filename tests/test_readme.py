@@ -182,6 +182,7 @@ def test_the_readme_toml_block_is_a_valid_configuration() -> None:
 
 _PYTHON_OUTPUT = [
     "DE True\nFR False\n",
+    "2 rate=0.5 burst=30\n",
     "B000TEST01\nB000TEST02\n404 ['NotFound']\n",
     "searchCatalogItems: 'marketplaceIds' must hold at most 1 item (maxItems 1 in the model)\nsearchCatalogItems 'marketplaceIds' maxItems 1\n",
     "FEED-1\n21 bytes\nUTF-8\n",
@@ -189,15 +190,16 @@ _PYTHON_OUTPUT = [
     "ORDER_CHANGE True OrderChangeNotification\n2026-01-02 03:04:05+00:00\nFalse {'x': 1}\n",
     "FEED-DOC-1 FEED-1\nJSON_LISTINGS_FEED: MessagesDelete.sku must be at least 1 character long (minLength 1 in the model)\n",
 ]
-# The notification example parses a message body and calls no API.
-_WITHOUT_TRANSPORT = {5}
+# The settings example changes settings in code and the notification example parses a message
+# body: neither calls an API.
+_WITHOUT_TRANSPORT = {1, 6}
 
 
 @pytest.mark.os_agnostic
 @pytest.mark.parametrize(
     "index",
     range(len(_PYTHON_OUTPUT)),
-    ids=["quick-start", "calling-an-api", "request-validation", "documents", "json-reports", "notifications", "listings-feeds"],
+    ids=["quick-start", "settings-in-code", "calling-an-api", "request-validation", "documents", "json-reports", "notifications", "listings-feeds"],
 )
 def test_each_readme_python_example_runs_and_prints_what_it_should(
     index: int, amazon: tuple[FakeServer, AmazonAndStorage], readers_directory: Path, capsys: pytest.CaptureFixture[str]
@@ -213,10 +215,10 @@ def test_each_readme_python_example_runs_and_prints_what_it_should(
     runpy.run_path(str(script), init_globals={"README_OVERRIDES": _overrides(server)})
 
     assert capsys.readouterr().out == _PYTHON_OUTPUT[index]
-    if index == 3:
+    if index == 4:
         assert fake.uploaded == (readers_directory / "listings.json").read_bytes()
         assert (readers_directory / "report.tsv").read_bytes() == b"sku\tprice\nSKU-1\t9.99\n"
-    if index == 6:
+    if index == 7:
         assert json.loads(fake.uploaded) == {
             "header": {"sellerId": "A2EXAMPLESELLER", "version": "2.0"},
             "messages": [{"messageId": 1, "sku": "SKU-1", "operationType": "DELETE"}, {"messageId": 2, "sku": "SKU-2", "operationType": "DELETE"}],

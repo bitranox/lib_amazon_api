@@ -138,14 +138,14 @@ lock_timeout = 10.0                  # seconds to wait for the cache file's lock
 request_timeout = 30.0               # hard deadline of one SP-API exchange, seconds, above 0, at most 2147483
 lwa_timeout = 15.0                   # hard deadline of one Login with Amazon exchange, seconds, above 0, at most 2147483
 max_retries = 4                      # 0 to 20, after a 429; after a 5xx or a failed connection for GET, HEAD, OPTIONS, PUT, DELETE (and for any failed token request)
-backoff_base = 1.0                   # first backoff step, seconds, above 0, at most 3600; not above backoff_cap
+backoff_base = 1.0                   # first backoff step, seconds, above 0, at most 3600; not above backoff_cap (create_transport checks)
 backoff_cap = 30.0                   # longest backoff step, seconds, above 0, at most 3600
 call_timeout = 600.0                 # one call in all: limiter waits, token requests, exchanges, retries, backoff; seconds, above 0, at most 2147483
 
 [amazon.documents]                   # feed and report document transfers (see "Feed and report documents")
 socket_timeout = 30.0                # seconds one socket operation of a transfer may take (not the whole transfer), above 0, at most 2147483
 max_retries = 4                      # retries of one download or upload after its first attempt, in all, 0 to 20
-backoff_base = 1.0                   # first backoff step, seconds, above 0, at most 3600; not above backoff_cap
+backoff_base = 1.0                   # first backoff step, seconds, above 0, at most 3600; not above backoff_cap (create_document_policy checks)
 backoff_cap = 30.0                   # longest backoff step, seconds, above 0, at most 3600
 max_document_bytes = 33554432        # longest JSON document ReportContent.parse reads whole, bytes (32 MiB), 1 to 1 TiB
 max_row_bytes = 1048576              # longest row ReportContent.rows reads, bytes (1 MiB), 1 to 1 TiB
@@ -163,10 +163,41 @@ share = 1.0                          # fraction of every rate and burst this pro
 # "orders_v0.getOrders" = { rate = 0.5, burst = 30 }
 ```
 
+An override's key holds a dot, so a `.env` or environment name cannot spell one entry; there the
+whole table is one JSON object, whose entries are added to those of the configuration files:
+
+```bash
+export LIB_AMAZON_API___AMAZON__RATE_LIMIT__OVERRIDES='{"orders_v0.getOrders": {"rate": 0.5, "burst": 30}}'
+# or, in a .env file:
+# AMAZON__RATE_LIMIT__OVERRIDES={"orders_v0.getOrders": {"rate": 0.5, "burst": 30}}
+```
+
 Each key's full description, with its `.env` and environment spelling, is in the bundled
 `src/lib_amazon_api/defaultconfig.d/20-amazon.toml`. An invalid value stops `load_settings()` with a
-`ConfigurationError` that names the key and the reason, never the value. The SP-API and Login with Amazon hosts are not configuration keys: a `.env`
-file found above the working directory could otherwise send the credentials elsewhere.
+`ConfigurationError` that names the key and the reason, never the value. Three rules are checked
+where the value is used, with a `ConfigurationError` too: `create_transport` refuses an
+`[amazon.http] backoff_base` above its `backoff_cap` and an override key that names no operation,
+and `create_document_policy` refuses an `[amazon.documents] backoff_base` above its `backoff_cap`.
+The SP-API and Login with Amazon hosts are not configuration keys: a `.env` file found above the
+working directory could otherwise send the credentials elsewhere.
+
+In code, `settings_from_section` validates a whole `[amazon]` section given as a mapping and raises
+the same `ConfigurationError`. To change a value of the loaded settings, change their dump and
+validate it again; `model_copy(update=...)` does not validate, so it would accept any value:
+
+```python
+from lib_amazon_api.config import load_settings, settings_from_section
+
+data = load_settings().model_dump()
+data["http"]["max_retries"] = 2
+data["rate_limit"]["overrides"]["orders_v0.getOrders"] = {"rate": 0.5, "burst": 30}
+settings = settings_from_section(data)
+print(settings.http.max_retries, settings.rate_limit.overrides["orders_v0.getOrders"])
+```
+
+which prints `2 rate=0.5 burst=30`; with `99` in place of `2` it raises `ConfigurationError` with the
+message `invalid [amazon] configuration: amazon.http.max_retries: Input should be less than or equal to 20`.
+`load_settings(get_config(profile="staging"))` loads a [profile](#where-the-configuration-files-go).
 
 The token cache is shared between processes; the rate limiter is not. Every transport of one process
 draws from the same buckets, but each process has its own, so several processes calling for one
