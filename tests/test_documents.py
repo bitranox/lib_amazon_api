@@ -24,7 +24,7 @@ from sp_api_fakes import FakeClock, FakeServer, Recorded, Reply, local_overrides
 
 from lib_amazon_api.apis.feeds_2021_06_30 import FeedsClient
 from lib_amazon_api.apis.reports_2021_06_30 import ReportsClient
-from lib_amazon_api.composition import create_document_transfer, create_transport
+from lib_amazon_api.composition import create_document_policy, create_document_transfer, create_transport
 from lib_amazon_api.documents import FeedDocuments, ReportDocuments, gunzip_chunks
 from lib_amazon_api.domain import AmazonApiError, DocumentError, DocumentLimits, RequestLimitError
 from lib_amazon_api.schemas import iter_rows, parse_document
@@ -38,6 +38,7 @@ if TYPE_CHECKING:
 _SPEC = Path(__file__).resolve().parent.parent / "spec" / "schemas"
 TAB_REPORT = b"sku\tasin\tquantity\n" + b"".join(f"SKU-{n}\tB000TEST{n:02d}\t{n}\n".encode() for n in range(2000))
 SETTINGS = make_settings()
+POLICY = create_document_policy(SETTINGS)
 
 
 class SpApi:
@@ -74,11 +75,11 @@ def _clients(sp: FakeServer) -> tuple[FeedsClient, ReportsClient]:
 
 
 def _reports(sp: FakeServer) -> ReportDocuments:
-    return ReportDocuments(reports=_clients(sp)[1], transfer=sp.owns(create_document_transfer(SETTINGS)))
+    return ReportDocuments(reports=_clients(sp)[1], transfer=sp.owns(create_document_transfer(SETTINGS)), policy=POLICY)
 
 
 def _feeds(sp: FakeServer) -> FeedDocuments:
-    return FeedDocuments(feeds=_clients(sp)[0], transfer=sp.owns(create_document_transfer(SETTINGS)))
+    return FeedDocuments(feeds=_clients(sp)[0], transfer=sp.owns(create_document_transfer(SETTINGS)), policy=POLICY)
 
 
 def _uploads(storage: FakeServer) -> list[Recorded]:
@@ -189,7 +190,7 @@ def test_two_threads_saving_one_target_leave_one_complete_file(storage: FakeServ
     contents = (b"A" * 256 * 1024, b"B" * 256 * 1024)
     target = tmp_path / "report.tsv"
     with running_server(SpApi(storage.url)) as sp, ThreadPoolExecutor(max_workers=len(contents)) as pool:
-        documents = ReportDocuments(reports=_clients(sp)[1], transfer=_InterleavedDownloads(contents))
+        documents = ReportDocuments(reports=_clients(sp)[1], transfer=_InterleavedDownloads(contents), policy=POLICY)
         saves = [pool.submit(documents.save, "amzn1.spdoc.1.4.eu.DOC", target) for _ in contents]
         failures = [save.exception(timeout=30) for save in saves]
 
@@ -275,7 +276,7 @@ def test_a_download_left_unread_releases_its_connection_when_closed() -> None:
             running_server(SpApi(storage.url)) as sp,
             create_transport(SETTINGS, overrides=local_overrides(sp, sp, FakeClock())) as transport,
             create_document_transfer(SETTINGS) as transfer,
-            ReportDocuments(reports=ReportsClient(transport), transfer=transfer).download("amzn1.spdoc.1.4.eu.DOC") as content,
+            ReportDocuments(reports=ReportsClient(transport), transfer=transfer, policy=POLICY).download("amzn1.spdoc.1.4.eu.DOC") as content,
         ):
             assert len(next(content)) == 64 * 1024
 
@@ -384,7 +385,7 @@ def test_closing_the_document_transfer_releases_its_connections(storage: FakeSer
             create_transport(SETTINGS, overrides=local_overrides(sp, sp, clock)) as transport,
             create_document_transfer(SETTINGS) as transfer,
         ):
-            content = b"".join(ReportDocuments(reports=ReportsClient(transport), transfer=transfer).chunks("amzn1.spdoc.1.4.eu.DOC"))
+            content = b"".join(ReportDocuments(reports=ReportsClient(transport), transfer=transfer, policy=POLICY).chunks("amzn1.spdoc.1.4.eu.DOC"))
             assert content == TAB_REPORT
 
     assert unclosed_sockets(use) == []
@@ -530,7 +531,7 @@ def test_a_json_report_downloads_into_its_model_whole_and_row_by_row() -> None:
 def test_the_document_limits_reach_the_parse_from_the_settings() -> None:
     settings = make_settings(documents={"max_document_bytes": len(_SALES_JSON) - 1, "max_row_bytes": 30})
     with running_server([Reply(body=_SALES_JSON)] * 2) as storage, running_server(SpApi(storage.url)) as sp:
-        reports = ReportDocuments(reports=_clients(sp)[1], transfer=sp.owns(create_document_transfer(settings)))
+        reports = ReportDocuments(reports=_clients(sp)[1], transfer=sp.owns(create_document_transfer(settings)), policy=create_document_policy(settings))
         with reports.download("amzn1.spdoc.1.4.eu.DOC") as content:
             assert content.limits == DocumentLimits(max_document_bytes=len(_SALES_JSON) - 1, max_row_bytes=30)
             with pytest.raises(DocumentError, match="max_document_bytes"):

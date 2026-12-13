@@ -12,54 +12,34 @@ A download can start at a byte other than the first (``start``), which is how
 :mod:`lib_amazon_api.documents` continues one that failed: it asks with ``Range: bytes=<start>-``.
 A 206 answer whose ``Content-Range`` begins at that byte is read as it is; a 200 answer (a
 server that ignores the header) is the whole document again, and its first ``start`` bytes are
-dropped. The transfer does not retry anything itself; it carries the retry settings
-(:class:`DocumentRetry`) that the document helpers apply, and the byte limits
-(:class:`~lib_amazon_api.domain.documents.DocumentLimits`) of the typed parse they offer.
+dropped. The transfer does not retry anything itself: the document helpers do, as their
+:class:`~lib_amazon_api.documents.DocumentPolicy` says.
 """
 
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field
 from http import HTTPStatus
 from typing import TYPE_CHECKING
 
 import httpx2
 
 from ..application.ports import DOCUMENT_PIECE_SIZE
-from ..domain.documents import DocumentLimits
 from ..domain.errors import DocumentError, NetworkError, RequestTimeoutError
-from .clock import SystemClock
 from .deadline import validate_timeout
-from .sp_api_transport import RetryPolicy
 from .urls import HTTPS_OR_LOOPBACK_RULE, is_https_or_loopback
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable, Iterator
     from typing import Self
 
-    from ..application.ports import Clock
-
-__all__ = ["DocumentRetry", "HttpxDocumentTransfer"]
+__all__ = ["HttpxDocumentTransfer"]
 
 _OPERATION_UPLOAD = "document-upload"
 _OPERATION_DOWNLOAD = "document-download"
 _HTTP_SUCCESS_RANGE = range(200, 300)
 # The first byte position of a Content-Range answer: "bytes 1000-1999/2000" or "bytes 1000-1999/*".
 _RANGE_START = re.compile(r"bytes ([0-9]+)-")
-
-
-@dataclass(frozen=True, slots=True)
-class DocumentRetry:
-    """How the document helpers retry a transfer: ``[amazon.documents]`` and the clock they wait on.
-
-    Attributes:
-        policy: The number of retries and the backoff between them.
-        clock: Measures a URL's age and sleeps the backoff; tests pass a fake one.
-    """
-
-    policy: RetryPolicy = field(default_factory=RetryPolicy)
-    clock: Clock = field(default_factory=SystemClock)
 
 
 def _checked(url: str) -> str:
@@ -111,31 +91,20 @@ class HttpxDocumentTransfer:
 
     Attributes:
         timeout: Seconds each socket operation may take.
-        retry: The retry settings the document helpers apply to transfers through it.
-        limits: The byte limits of a typed parse of content downloaded through it
-            (``ReportContent.parse`` and ``ReportContent.rows``).
     """
 
-    def __init__(
-        self, *, timeout: float, client: httpx2.Client | None = None, retry: DocumentRetry | None = None, limits: DocumentLimits | None = None
-    ) -> None:
+    def __init__(self, *, timeout: float, client: httpx2.Client | None = None) -> None:
         """Create the transfer.
 
         Args:
             timeout: Seconds each socket operation may take.
             client: The httpx2 client to use; by default one with that timeout and no redirects.
-            retry: The retry settings the document helpers apply; by default
-                :class:`DocumentRetry`'s (4 retries, the system clock).
-            limits: The byte limits of a typed parse; by default :class:`DocumentLimits`'s
-                (32 MiB for a whole document, 1 MiB for a row).
 
         Raises:
             TypeError: ``timeout`` is not a number.
             ValueError: ``timeout`` is not a finite positive number of at most 2147483 seconds.
         """
         self.timeout = validate_timeout(timeout)
-        self.retry = retry if retry is not None else DocumentRetry()
-        self.limits = limits if limits is not None else DocumentLimits()
         self._client = client if client is not None else httpx2.Client(timeout=self.timeout, follow_redirects=False)
 
     def __enter__(self) -> Self:

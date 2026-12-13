@@ -17,8 +17,8 @@ passes in 64 KiB pieces. The content stays bytes: it is never decoded to text he
 the storage service's answer names a charset, and not always.
 
 A transfer that fails with HTTP 500, 502, 503 or 504, a dropped connection or a socket timeout
-is retried as the transfer's :class:`~lib_amazon_api.adapters.documents_http.DocumentRetry`
-says (``[amazon.documents]``: a number of retries in all, with a backoff between them):
+is retried as the helper's :class:`DocumentPolicy` says (``[amazon.documents]``: a number of
+retries in all, with a backoff between them):
 
 - A download continues from the next byte it has not received (``Range: bytes=<n>-``); a
   storage service that ignores the range sends the document again and its first ``n`` bytes are
@@ -47,15 +47,16 @@ Examples:
     Download a report to a file and upload a feed (``transport`` from
     :func:`lib_amazon_api.composition.create_transport`)::
 
-        from lib_amazon_api.composition import create_document_transfer
+        from lib_amazon_api.composition import create_document_policy, create_document_transfer
 
+        policy = create_document_policy(settings)
         with create_document_transfer(settings) as transfer:
-            reports = ReportDocuments(reports=ReportsClient(transport), transfer=transfer)
+            reports = ReportDocuments(reports=ReportsClient(transport), transfer=transfer, policy=policy)
             reports.save("amzn1.spdoc.1.4.na.example", Path("/tmp/report.tsv"))
             with reports.download("amzn1.spdoc.1.4.na.example") as content:
                 charset = content.charset  # "UTF-8", or None when the answer names none
                 content.save(Path("/tmp/report.tsv"))
-            feeds = FeedDocuments(feeds=FeedsClient(transport), transfer=transfer)
+            feeds = FeedDocuments(feeds=FeedsClient(transport), transfer=transfer, policy=policy)
             document_id = feeds.upload(Path("/tmp/feed.json"), content_type="application/json; charset=UTF-8")
 """
 
@@ -74,7 +75,6 @@ from itertools import chain
 from pathlib import Path
 from typing import IO, TYPE_CHECKING, Protocol, runtime_checkable
 
-from .adapters.documents_http import DocumentRetry
 from .apis._runtime import is_header_text
 from .apis.feeds_2021_06_30.models import CreateFeedDocumentSpecification, FeedDocumentCompressionAlgorithm
 from .apis.reports_2021_06_30.models import ReportDocumentCompressionAlgorithm
@@ -94,12 +94,14 @@ if TYPE_CHECKING:
 
     _M = TypeVar("_M", bound=BaseModel)
 
+    from .adapters.sp_api_transport import RetryPolicy
     from .apis.feeds_2021_06_30 import FeedsClient
     from .apis.reports_2021_06_30 import ReportsClient
-    from .application.ports import DocumentTransfer
+    from .application.ports import Clock, DocumentTransfer
 
 __all__ = [
     "URL_REUSE_SECONDS",
+    "DocumentPolicy",
     "FeedDocuments",
     "ReportContent",
     "ReportDocuments",
@@ -142,34 +144,24 @@ class _Closable(Protocol):
         ...
 
 
-@runtime_checkable
-class _CarriesRetry(Protocol):
-    """A transfer that names how it is retried (:func:`lib_amazon_api.composition.create_document_transfer` builds one)."""
+@dataclass(frozen=True, slots=True)
+class DocumentPolicy:
+    """How the document helpers retry a transfer and bound a typed parse: the ``[amazon.documents]`` settings.
 
-    @property
-    def retry(self) -> DocumentRetry:
-        """The retry settings."""
-        ...
+    :func:`lib_amazon_api.composition.create_document_policy` builds it from the settings. The
+    helpers take it apart from the :class:`~lib_amazon_api.application.ports.DocumentTransfer`, so
+    a transfer of your own (or a wrapper around the library's) moves the bytes while the
+    configured retries and limits still apply.
 
+    Attributes:
+        retry: The number of retries of a failed transfer and the backoff between them.
+        limits: The byte limits of a typed parse (``ReportContent.parse`` and ``ReportContent.rows``).
+        clock: Measures a URL's age and sleeps the backoff; tests pass a fake one.
+    """
 
-def _retry_of(transfer: DocumentTransfer) -> DocumentRetry:
-    """The transfer's retry settings; a transfer that names none is retried with the defaults."""
-    return transfer.retry if isinstance(transfer, _CarriesRetry) else DocumentRetry()
-
-
-@runtime_checkable
-class _CarriesLimits(Protocol):
-    """A transfer that names the byte limits of a typed parse (:func:`lib_amazon_api.composition.create_document_transfer` builds one)."""
-
-    @property
-    def limits(self) -> DocumentLimits:
-        """The byte limits."""
-        ...
-
-
-def _limits_of(transfer: DocumentTransfer) -> DocumentLimits:
-    """The transfer's parse limits; a transfer that names none parses with the defaults."""
-    return transfer.limits if isinstance(transfer, _CarriesLimits) else DocumentLimits()
+    retry: RetryPolicy
+    limits: DocumentLimits
+    clock: Clock
 
 
 def _retryable(failure: AmazonApiError) -> bool:
@@ -194,12 +186,20 @@ class _ResumedDownload:
     attempt that gets a success answer; the first call names the answer the content began with.
     """
 
-    def __init__(self, url: str, *, renew: Callable[[], str], transfer: DocumentTransfer, on_content_type: Callable[[str | None], None] | None = None) -> None:
+    def __init__(
+        self,
+        url: str,
+        *,
+        renew: Callable[[], str],
+        transfer: DocumentTransfer,
+        policy: DocumentPolicy,
+        on_content_type: Callable[[str | None], None] | None = None,
+    ) -> None:
         self._url = url
         self._renew = renew
         self._transfer = transfer
-        self._retry = _retry_of(transfer)
-        self._issued = self._retry.clock.monotonic()
+        self._policy = policy
+        self._issued = policy.clock.monotonic()
         self._on_content_type = on_content_type
         self._offset = 0
         self._retries = 0
@@ -234,7 +234,7 @@ class _ResumedDownload:
 
     def _prepare_retry(self, failure: AmazonApiError) -> bool:
         """Get ready for the next attempt and return True, or return False when there is none."""
-        policy, clock = self._retry.policy, self._retry.clock
+        policy, clock = self._policy.retry, self._policy.clock
         if self._retries >= policy.max_retries:
             return False
         if isinstance(failure, DocumentError) and failure.status == HTTPStatus.FORBIDDEN:
@@ -255,7 +255,7 @@ class _ResumedDownload:
 
     def _fresh_url(self) -> None:
         self._url = self._renew()
-        self._issued = self._retry.clock.monotonic()
+        self._issued = self._policy.clock.monotonic()
 
 
 class _GzipStream:
@@ -346,12 +346,12 @@ def _renewal(fetch: Callable[[], _Downloadable], *, operation: str) -> Callable[
     return lambda: _url(fetch(), operation=operation)
 
 
-def _document_content(fetch: Callable[[], _Downloadable], *, transfer: DocumentTransfer, operation: str, what: str) -> Iterator[bytes]:
+def _document_content(fetch: Callable[[], _Downloadable], *, transfer: DocumentTransfer, policy: DocumentPolicy, operation: str, what: str) -> Iterator[bytes]:
     """Ask for the document, download what it points at and decompress it; refuse an answer without a URL."""
     document = fetch()
     url = _url(document, operation=operation)
     decode = _decoder(document.compression_algorithm, what=what)
-    raw = iter(_ResumedDownload(url, renew=_renewal(fetch, operation=operation), transfer=transfer))
+    raw = iter(_ResumedDownload(url, renew=_renewal(fetch, operation=operation), transfer=transfer, policy=policy))
     try:
         yield from decode(raw)
     finally:
@@ -590,26 +590,25 @@ class _UploadTarget:
     content_type: str
 
 
-def _why_not_again(body: _UploadBody, *, retries: int, retry: DocumentRetry, age: float) -> str | None:
+def _why_not_again(body: _UploadBody, *, retries: int, retry: RetryPolicy, age: float) -> str | None:
     """Return why a failed upload is not sent again, or None when it is (after a wait that leaves ``age``)."""
     if not body.replayable:
         return "an iterable given with size= is read once and cannot be sent again"
-    if retries >= retry.policy.max_retries:
-        return f"no retry is left of the {retry.policy.max_retries} allowed ([amazon.documents] max_retries)"
+    if retries >= retry.max_retries:
+        return f"no retry is left of the {retry.max_retries} allowed ([amazon.documents] max_retries)"
     if age >= URL_REUSE_SECONDS:
         return f"its URL would be older than {URL_REUSE_SECONDS:g} seconds, and a new URL would mean a new feed document"
     return None
 
 
-def _put(target: _UploadTarget, *, body: _UploadBody, transfer: DocumentTransfer) -> None:
+def _put(target: _UploadTarget, *, body: _UploadBody, transfer: DocumentTransfer, policy: DocumentPolicy) -> None:
     """PUT ``body`` to ``target``'s URL; send it again to the same URL after a failure that may pass, while that URL is young enough.
 
     Raises:
         DocumentError: The retried kind of failure, when it is not sent again; names the feed document.
         lib_amazon_api.domain.errors.AmazonApiError: Any other failure, as the transfer raised it.
     """
-    retry = _retry_of(transfer)
-    clock = retry.clock
+    retry, clock = policy.retry, policy.clock
     issued = clock.monotonic()
     retries = 0
     while True:
@@ -619,7 +618,7 @@ def _put(target: _UploadTarget, *, body: _UploadBody, transfer: DocumentTransfer
         except AmazonApiError as failure:
             if not _retryable(failure):
                 raise
-            wait = retry.policy.wait(retries + 1)
+            wait = retry.wait(retries + 1)
             reason = _why_not_again(body, retries=retries, retry=retry, age=clock.monotonic() - issued + wait)
             if reason is not None:
                 status = failure.status if isinstance(failure, DocumentError) else None
@@ -637,16 +636,19 @@ def _put(target: _UploadTarget, *, body: _UploadBody, transfer: DocumentTransfer
 class ReportDocuments:
     """Downloads report documents through their presigned URL."""
 
-    def __init__(self, *, reports: ReportsClient, transfer: DocumentTransfer) -> None:
+    def __init__(self, *, reports: ReportsClient, transfer: DocumentTransfer, policy: DocumentPolicy) -> None:
         """Create the helper.
 
         Args:
             reports: The Reports API client (2021-06-30).
             transfer: Moves the content; build one with
                 :func:`lib_amazon_api.composition.create_document_transfer`.
+            policy: The retries and parse limits; build it with
+                :func:`lib_amazon_api.composition.create_document_policy`.
         """
         self._reports = reports
         self._transfer = transfer
+        self._policy = policy
 
     def download(self, report_document_id: str) -> ReportContent:
         """Call ``getReportDocument`` and start the download of the report's content.
@@ -662,8 +664,7 @@ class ReportDocuments:
 
         Raises:
             DocumentError: No URL in the answer, an unknown compression (refused before the
-                download), or the storage service refused (after the retries the transfer's
-                settings allow).
+                download), or the storage service refused (after the retries the policy allows).
             lib_amazon_api.domain.errors.AmazonApiError: The ``getReportDocument`` call failed.
         """
         fetch = partial(self._reports.get_report_document, report_document_id=report_document_id)
@@ -672,12 +673,12 @@ class ReportDocuments:
         decode = _decoder(document.compression_algorithm, what="report document")
         answered: list[str | None] = []
         renew = _renewal(fetch, operation="getReportDocument")
-        raw = iter(_ResumedDownload(url, renew=renew, transfer=self._transfer, on_content_type=answered.append))
+        raw = iter(_ResumedDownload(url, renew=renew, transfer=self._transfer, policy=self._policy, on_content_type=answered.append))
         # The first piece is read now: a download sends its request only when it is first asked
         # for a piece, and the header arrives with that answer. It is handed on, not dropped.
         first = next(raw, None)
         started = raw if first is None else chain((first,), raw)
-        return ReportContent(pieces=decode(started), raw=raw, content_type=answered[0] if answered else None, limits=_limits_of(self._transfer))
+        return ReportContent(pieces=decode(started), raw=raw, content_type=answered[0] if answered else None, limits=self._policy.limits)
 
     def chunks(self, report_document_id: str) -> Iterator[bytes]:
         """Yield the report's content, decompressed, piece by piece.
@@ -722,16 +723,19 @@ class ReportDocuments:
 class FeedDocuments:
     """Uploads feed content and downloads feed processing reports through presigned URLs."""
 
-    def __init__(self, *, feeds: FeedsClient, transfer: DocumentTransfer) -> None:
+    def __init__(self, *, feeds: FeedsClient, transfer: DocumentTransfer, policy: DocumentPolicy) -> None:
         """Create the helper.
 
         Args:
             feeds: The Feeds API client (2021-06-30).
             transfer: Moves the content; build one with
                 :func:`lib_amazon_api.composition.create_document_transfer`.
+            policy: The retries and parse limits; build it with
+                :func:`lib_amazon_api.composition.create_document_policy`.
         """
         self._feeds = feeds
         self._transfer = transfer
+        self._policy = policy
 
     def upload(self, source: Path | bytes | Iterable[bytes], *, content_type: str, size: int | None = None) -> str:
         """Create a feed document and upload its content.
@@ -766,7 +770,7 @@ class FeedDocuments:
             if not created.feed_document_id or not created.url:
                 raise DocumentError("createFeedDocument answered without a feedDocumentId and url")
             target = _UploadTarget(feed_document_id=created.feed_document_id, url=created.url, content_type=content_type)
-            _put(target, body=body, transfer=self._transfer)
+            _put(target, body=body, transfer=self._transfer, policy=self._policy)
         return created.feed_document_id
 
     def upload_listings_feed(self, header: object, messages: Iterable[object]) -> str:
@@ -810,7 +814,7 @@ class FeedDocuments:
             lib_amazon_api.domain.errors.AmazonApiError: The ``getFeedDocument`` call failed.
         """
         fetch = partial(self._feeds.get_feed_document, feed_document_id=feed_document_id)
-        yield from _document_content(fetch, transfer=self._transfer, operation="getFeedDocument", what="feed document")
+        yield from _document_content(fetch, transfer=self._transfer, policy=self._policy, operation="getFeedDocument", what="feed document")
 
     def save_result(self, feed_document_id: str, target: Path) -> int:
         """Write a feed document's content, decompressed, to ``target`` (as :meth:`ReportDocuments.save`).

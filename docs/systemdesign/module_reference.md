@@ -205,9 +205,10 @@ document transfer to `ReportContent`.
   goes to the sandbox. `TransportOverrides` replaces endpoints (`production_endpoint` is that
   production host), clock, jitter or rate limiter (tests use it; an http URL is accepted only for a
   loopback host).
-* `create_document_transfer(settings, *, overrides=None) -> HttpxDocumentTransfer` - moves document
-  content and carries the `[amazon.documents]` retry settings (`DocumentRetry`: a `RetryPolicy` and a
-  clock; `overrides` gives the clock and jitter).
+* `create_document_transfer(settings) -> HttpxDocumentTransfer` - moves document content, each
+  socket operation bounded by `[amazon.http] request_timeout`.
+* `create_document_policy(settings, *, overrides=None) -> DocumentPolicy` - the `[amazon.documents]`
+  retries (a `RetryPolicy`) and parse limits, with a clock (`overrides` gives the clock and jitter).
 * `shared_rate_limiter(*, sandbox)` - the process-wide limiter.
 
 ---
@@ -230,13 +231,15 @@ document transfer to `ReportContent`.
 
 **Purpose:** feed and report documents through their presigned URLs.
 
-* `FeedDocuments(feeds=, transfer=)`: `upload(source, *, content_type, size=None) -> str` (the feed
+* `DocumentPolicy` (retry, limits, clock): how the helpers retry a transfer and bound a typed parse,
+  taken apart from the transfer so a transfer of the caller's own keeps the configured values.
+* `FeedDocuments(feeds=, transfer=, policy=)`: `upload(source, *, content_type, size=None) -> str` (the feed
   document id), `result_chunks(id)`, `save_result(id, target) -> int`.
-* `ReportDocuments(reports=, transfer=)`: `download(id) -> ReportContent`, `chunks(id)`,
+* `ReportDocuments(reports=, transfer=, policy=)`: `download(id) -> ReportContent`, `chunks(id)`,
   `save(id, target) -> int`. `ReportContent` carries the storage answer's `content_type` and
   `charset` (`charset_of(header)`, None when absent), iterates the content and `save(target)`s it;
   `parse(model)` and `rows(model)` read a JSON report through `schemas` with that charset and the
-  transfer's `limits`. `FeedDocuments.upload_listings_feed(header, messages)` uploads
+  policy's `limits`. `FeedDocuments.upload_listings_feed(header, messages)` uploads
   `listings_feed_json` with content type `application/json; charset=UTF-8`.
 * `gunzip_chunks(chunks)` - multi-member GZIP, at most 64 KiB of output per step.
 * Retries below the decompression: a download continues from the next byte (`Range`, or the whole
@@ -282,8 +285,7 @@ fresh interpreter).
 * `token_cache` - `JsonFileTokenCache`, one JSON file under a file lock.
 * `http` - `HttpxSender`; `deadline` - `call_with_deadline`, `validate_timeout`.
 * `documents_http` - `HttpxDocumentTransfer` (PUT with content-length, raw streamed GET from a
-  `start` byte: `Range`, a 206 checked against it, a 200 with the leading bytes dropped) and
-  `DocumentRetry`, the retry settings it carries for the document helpers.
+  `start` byte: `Range`, a 206 checked against it, a 200 with the leading bytes dropped).
 * `urls` - `is_https_or_loopback`; `wire` - boundary models for LWA answers, error bodies, cache entries;
   `clock` - `SystemClock`.
 

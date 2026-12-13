@@ -23,7 +23,7 @@ from typing import TYPE_CHECKING
 
 from . import __init__conf__
 from .adapters.clock import SystemClock
-from .adapters.documents_http import DocumentRetry, HttpxDocumentTransfer
+from .adapters.documents_http import HttpxDocumentTransfer
 from .adapters.http import HttpxSender
 from .adapters.lwa import LWA_AUTH_URL, LwaTokenClient, LwaTokenProvider
 from .adapters.rate_limiter import CallerIdentity, RateLimiter
@@ -34,6 +34,7 @@ from .adapters.urls import HTTPS_OR_LOOPBACK_RULE, is_https_or_loopback
 from .apis.tokens_2021_03_01 import TokensClient
 from .apis.tokens_2021_03_01.models import CreateRestrictedDataTokenRequest, RestrictedResource, RestrictedResourceMethod
 from .config import AmazonSettings, ConfigurationError, default_token_cache_path
+from .documents import DocumentPolicy
 from .domain.credentials import MAX_TOKEN_LIFETIME, AccessToken, LwaGrant
 from .domain.errors import ApiError, AuthenticationError
 
@@ -47,6 +48,7 @@ if TYPE_CHECKING:
 __all__ = [
     "TokensApiIssuer",
     "TransportOverrides",
+    "create_document_policy",
     "create_document_transfer",
     "create_transport",
     "shared_rate_limiter",
@@ -275,21 +277,34 @@ def _restricted_source(settings: AmazonSettings, *, issuing: SpApiTransport, clo
     )
 
 
-def create_document_transfer(settings: AmazonSettings, *, overrides: TransportOverrides | None = None) -> HttpxDocumentTransfer:
+def create_document_transfer(settings: AmazonSettings) -> HttpxDocumentTransfer:
     """Build what moves feed and report document content to and from its presigned URLs.
 
     Pass it to :class:`lib_amazon_api.documents.FeedDocuments` and
-    :class:`lib_amazon_api.documents.ReportDocuments`; they retry a failed transfer as its
-    ``[amazon.documents]`` settings say.
+    :class:`lib_amazon_api.documents.ReportDocuments` together with
+    :func:`create_document_policy`'s policy, which says how they retry a failed transfer.
 
     Args:
         settings: The ``[amazon]`` settings; ``[amazon.http] request_timeout`` bounds each
-            socket operation of a transfer, ``[amazon.documents]`` sets the retries and the byte
-            limits of a typed parse (``max_document_bytes``, ``max_row_bytes``).
-        overrides: Only its ``clock`` (URL ages and backoff sleeps) and ``jitter`` are read.
+            socket operation of a transfer.
 
     Returns:
         The transfer.
+    """
+    return HttpxDocumentTransfer(timeout=settings.http.request_timeout)
+
+
+def create_document_policy(settings: AmazonSettings, *, overrides: TransportOverrides | None = None) -> DocumentPolicy:
+    """Build how the document helpers retry a transfer and bound a typed parse, from ``[amazon.documents]``.
+
+    Args:
+        settings: The ``[amazon]`` settings; ``[amazon.documents]`` sets the retries and the
+            byte limits of a typed parse (``max_document_bytes``, ``max_row_bytes``).
+        overrides: Only its ``clock`` (URL ages and backoff sleeps) and ``jitter`` are read.
+
+    Returns:
+        The policy to pass to :class:`lib_amazon_api.documents.FeedDocuments` and
+        :class:`lib_amazon_api.documents.ReportDocuments`.
 
     Raises:
         ConfigurationError: ``[amazon.documents] backoff_base`` exceeds ``backoff_cap``.
@@ -298,11 +313,10 @@ def create_document_transfer(settings: AmazonSettings, *, overrides: TransportOv
     documents = settings.documents
     if documents.backoff_base > documents.backoff_cap:
         raise ConfigurationError("[amazon.documents] backoff_base must not exceed backoff_cap")
-    policy = RetryPolicy(
+    retry = RetryPolicy(
         max_retries=documents.max_retries,
         backoff_base=documents.backoff_base,
         backoff_cap=documents.backoff_cap,
         jitter=chosen.jitter or random.random,
     )
-    retry = DocumentRetry(policy=policy, clock=chosen.clock or SystemClock())
-    return HttpxDocumentTransfer(timeout=settings.http.request_timeout, retry=retry, limits=documents.limits)
+    return DocumentPolicy(retry=retry, limits=documents.limits, clock=chosen.clock or SystemClock())

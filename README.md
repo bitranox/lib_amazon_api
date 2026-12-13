@@ -377,20 +377,21 @@ from pathlib import Path
 from lib_amazon_api.apis.feeds_2021_06_30 import FeedsClient
 from lib_amazon_api.apis.feeds_2021_06_30.models import CreateFeedSpecification
 from lib_amazon_api.apis.reports_2021_06_30 import ReportsClient
-from lib_amazon_api.composition import create_document_transfer, create_transport
+from lib_amazon_api.composition import create_document_policy, create_document_transfer, create_transport
 from lib_amazon_api.config import load_settings
 from lib_amazon_api.documents import FeedDocuments, ReportDocuments
 
 settings = load_settings()
+policy = create_document_policy(settings)  # [amazon.documents]: retries and parse limits
 with create_transport(settings) as transport, create_document_transfer(settings) as transfer:
     feeds = FeedsClient(transport)
-    document_id = FeedDocuments(feeds=feeds, transfer=transfer).upload(Path("listings.json"), content_type="application/json; charset=UTF-8")
+    document_id = FeedDocuments(feeds=feeds, transfer=transfer, policy=policy).upload(Path("listings.json"), content_type="application/json; charset=UTF-8")
     feed = feeds.create_feed(
         body=CreateFeedSpecification(feed_type="JSON_LISTINGS_FEED", marketplace_ids=["A1PA6795UKMFR9"], input_feed_document_id=document_id)
     )
     print(feed.feed_id)
 
-    reports = ReportDocuments(reports=ReportsClient(transport), transfer=transfer)
+    reports = ReportDocuments(reports=ReportsClient(transport), transfer=transfer, policy=policy)
     written = reports.save("amzn1.spdoc.1.4.eu.EXAMPLE", Path("report.tsv"))
     print(written, "bytes")
 
@@ -442,9 +443,10 @@ once.
   temporary file before `createFeedDocument`) are sent again; an iterable given with `size` is read
   once and its upload is not retried. A 403 on an upload is raised at once.
 - A `DocumentTransfer` of your own receives `start=` only when a download continues; one written
-  without that keyword still downloads, but a resume then fails with its `TypeError`. It is
-  retried with the defaults above unless it has a `retry` attribute like the library's
-  `HttpxDocumentTransfer`.
+  without that keyword still downloads, but a resume then fails with its `TypeError`. The retries
+  and parse limits are not the transfer's: `FeedDocuments` and `ReportDocuments` take them as
+  `policy=`, which `create_document_policy(settings)` builds from `[amazon.documents]`, so a
+  transfer of your own, or a wrapper around the library's, keeps the configured values.
 
 ## Reading documents into their models
 
@@ -466,7 +468,7 @@ report specification) once, in document order. One row and one 64 KiB piece are 
 
 ```python
 from lib_amazon_api.apis.reports_2021_06_30 import ReportsClient
-from lib_amazon_api.composition import create_document_transfer, create_transport
+from lib_amazon_api.composition import create_document_policy, create_document_transfer, create_transport
 from lib_amazon_api.config import load_settings
 from lib_amazon_api.documents import ReportDocuments
 from lib_amazon_api.schemas import report_model
@@ -475,8 +477,9 @@ from lib_amazon_api.schemas.reports.seller_sales_and_traffic_report import Sales
 print(report_model("GET_SALES_AND_TRAFFIC_REPORT").__name__)
 
 settings = load_settings()
+policy = create_document_policy(settings)  # [amazon.documents]: retries and parse limits
 with create_transport(settings) as transport, create_document_transfer(settings) as transfer:
-    reports = ReportDocuments(reports=ReportsClient(transport), transfer=transfer)
+    reports = ReportDocuments(reports=ReportsClient(transport), transfer=transfer, policy=policy)
     with reports.download("amzn1.spdoc.1.4.eu.SALES") as content:
         for name, row in content.rows(SellerSalesAndTrafficReport):
             if isinstance(row, SalesAndTrafficByAsin) and row.sales_by_asin is not None:
@@ -500,7 +503,7 @@ of rows, is cut short, or has a row that does not fit its model; the message nam
 the field, never the value.
 
 A feed's processing report reads the same way, through the functions the two methods call:
-`parse_document(chunks, ListingsFeedProcessingReport, limits=transfer.limits)` or `iter_rows(...)`
+`parse_document(chunks, ListingsFeedProcessingReport, limits=policy.limits)` or `iter_rows(...)`
 over `FeedDocuments.result_chunks(feed_document_id)`.
 
 ### Notifications
@@ -542,7 +545,7 @@ before anything is sent; a generator of messages keeps the feed out of memory.
 ```python
 from lib_amazon_api.apis.feeds_2021_06_30 import FeedsClient
 from lib_amazon_api.apis.feeds_2021_06_30.models import CreateFeedSpecification
-from lib_amazon_api.composition import create_document_transfer, create_transport
+from lib_amazon_api.composition import create_document_policy, create_document_transfer, create_transport
 from lib_amazon_api.config import load_settings
 from lib_amazon_api.documents import FeedDocuments
 from lib_amazon_api.domain import RequestLimitError
@@ -555,9 +558,10 @@ def deletions(skus: list[str]):
 
 
 settings = load_settings()
+policy = create_document_policy(settings)  # [amazon.documents]: retries and parse limits
 with create_transport(settings) as transport, create_document_transfer(settings) as transfer:
     feeds = FeedsClient(transport)
-    documents = FeedDocuments(feeds=feeds, transfer=transfer)
+    documents = FeedDocuments(feeds=feeds, transfer=transfer, policy=policy)
     document_id = documents.upload_listings_feed(Header(seller_id="A2EXAMPLESELLER"), deletions(["SKU-1", "SKU-2"]))
     feed = feeds.create_feed(
         body=CreateFeedSpecification(feed_type="JSON_LISTINGS_FEED", marketplace_ids=["A1PA6795UKMFR9"], input_feed_document_id=document_id)

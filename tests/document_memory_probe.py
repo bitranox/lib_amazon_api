@@ -30,7 +30,7 @@ from lib_amazon_api.adapters.clock import SystemClock
 from lib_amazon_api.adapters.rate_limiter import RateLimiter
 from lib_amazon_api.apis.feeds_2021_06_30 import FeedsClient
 from lib_amazon_api.apis.reports_2021_06_30 import ReportsClient
-from lib_amazon_api.composition import TransportOverrides, create_document_transfer, create_transport
+from lib_amazon_api.composition import TransportOverrides, create_document_policy, create_document_transfer, create_transport
 from lib_amazon_api.config import AmazonSettings
 from lib_amazon_api.documents import FeedDocuments, ReportDocuments
 from lib_amazon_api.schemas import report_model
@@ -195,7 +195,10 @@ def _run(size: int, storage_url: str) -> tuple[ReportDocuments, FeedDocuments]:
     clock = SystemClock()
     transport = create_transport(settings, overrides=TransportOverrides(endpoint=url, lwa_url=url + "/auth/o2/token", limiter=RateLimiter(clock=clock)))
     transfer = create_document_transfer(settings)
-    return ReportDocuments(reports=ReportsClient(transport), transfer=transfer), FeedDocuments(feeds=FeedsClient(transport), transfer=transfer)
+    policy = create_document_policy(settings)
+    return ReportDocuments(reports=ReportsClient(transport), transfer=transfer, policy=policy), FeedDocuments(
+        feeds=FeedsClient(transport), transfer=transfer, policy=policy
+    )
 
 
 def main() -> None:

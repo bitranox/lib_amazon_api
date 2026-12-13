@@ -173,7 +173,7 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
   raises a `DocumentError` naming the feed document, so the caller can call `upload()` again. An
   iterable without `size` is spooled before `createFeedDocument`. `DocumentTransfer.download`
   takes a keyword `start=0` (the helpers pass it only when continuing), and
-  `create_document_transfer` an optional `overrides` (its clock and jitter).
+  `create_document_policy` an optional `overrides` (its clock and jitter).
 - Command line: `health` (getMarketplaceParticipations), `call <api> <operation> --param name=value`
   for any generated operation, `asin-for-sku <sku>` and `catalog-search --identifier <ean>` (both
   ask each marketplace in its own call, as the operations take one at a time). Each
@@ -230,3 +230,7 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
   requests share, a free-form value) raises `ParameterValueError` naming the field before anything
   is sent, as it already did for a path, query or header parameter: it would have gone out without
   an offset, and Amazon would have read it in a zone of its own.
+- `FeedDocuments` and `ReportDocuments` take the `[amazon.documents]` retries and parse limits as
+  `policy=` (a `DocumentPolicy`, built by `create_document_policy(settings)`), apart from the
+  transfer that `create_document_transfer(settings)` builds: a `DocumentTransfer` of the caller's
+  own, or a wrapper around the library's, keeps the configured values.

@@ -19,6 +19,8 @@ import pytest
 from lib_amazon_api.adapters.documents_http import HttpxDocumentTransfer
 from lib_amazon_api.apis.feeds_2021_06_30 import FeedsClient
 from lib_amazon_api.apis.reports_2021_06_30 import ReportsClient
+from lib_amazon_api.composition import create_document_policy
+from lib_amazon_api.config import AmazonSettings
 from lib_amazon_api.documents import FeedDocuments, ReportDocuments
 from lib_amazon_api.domain import Region
 from lib_amazon_api.domain.errors import DocumentError
@@ -33,6 +35,8 @@ pytestmark = [pytest.mark.integration, pytest.mark.local_only, pytest.mark.os_ag
 
 #: A static entry of reports_2021-06-30 getReportDocument: a merchant listings report, tab-separated.
 LISTINGS_REPORT = "0356cf79-b8b0-4226-b4b9-0ee058ea5760"
+#: The bundled [amazon.documents] defaults: retries and parse limits.
+POLICY = create_document_policy(AmazonSettings())
 
 
 class _Headers:
@@ -65,7 +69,7 @@ def reports(sandbox_transports: Callable[[Region, GrantlessScope | None], SpApiT
 def test_a_report_downloads_through_the_library_and_its_content_type_names_no_charset(
     reports: ReportsClient, transfer: HttpxDocumentTransfer, recorded: _Headers
 ) -> None:
-    content = b"".join(ReportDocuments(reports=reports, transfer=transfer).chunks(LISTINGS_REPORT))
+    content = b"".join(ReportDocuments(reports=reports, transfer=transfer, policy=POLICY).chunks(LISTINGS_REPORT))
 
     status, headers = recorded.seen[-1]
     assert status == 200
@@ -93,7 +97,7 @@ def test_the_sandbox_s_feed_document_url_refuses_an_upload(
 ) -> None:
     # createFeedDocument's static answer hands out a read-only CloudFront URL, so an upload cannot
     # be tested against the sandbox: the storage service refuses the PUT.
-    feeds = FeedDocuments(feeds=FeedsClient(sandbox_transports(Region.NA, None)), transfer=transfer)
+    feeds = FeedDocuments(feeds=FeedsClient(sandbox_transports(Region.NA, None)), transfer=transfer, policy=POLICY)
 
     with pytest.raises(DocumentError, match="HTTP 403"):
         feeds.upload(b"sku\tprice\nSKU-1\t1.00\n", content_type="text/tab-separated-values; charset=UTF-8")

@@ -21,9 +21,10 @@ from typing import TYPE_CHECKING, Any
 import pytest
 from sp_api_fakes import Cut, FakeClock, FakeServer, Hangup, Recorded, Reply, Silent, local_overrides, make_settings
 
+from lib_amazon_api.adapters.documents_http import HttpxDocumentTransfer
 from lib_amazon_api.apis.feeds_2021_06_30 import FeedsClient
 from lib_amazon_api.apis.reports_2021_06_30 import ReportsClient
-from lib_amazon_api.composition import TransportOverrides, create_document_transfer, create_transport
+from lib_amazon_api.composition import TransportOverrides, create_document_policy, create_document_transfer, create_transport
 from lib_amazon_api.config import AmazonSettings, ConfigurationError
 from lib_amazon_api.documents import URL_REUSE_SECONDS, FeedDocuments, ReportDocuments
 from lib_amazon_api.domain import DocumentError
@@ -31,6 +32,8 @@ from lib_amazon_api.domain import DocumentError
 if TYPE_CHECKING:
     from collections.abc import Iterable, Iterator
     from pathlib import Path
+
+    from lib_amazon_api.application.ports import DocumentTransfer
 
 # Hash output does not compress, so the gzip form is as long as the content and a cut in the
 # middle of it falls in the middle of the deflate stream.
@@ -141,6 +144,7 @@ class World:
     clock: FakeClock
     reports: ReportDocuments
     feeds: FeedDocuments
+    reports_client: ReportsClient
 
     def document_calls(self) -> list[str]:
         """The SP-API calls that handed out a URL, in order."""
@@ -187,10 +191,11 @@ def world_for() -> Iterator[Callable[..., World]]:
         sp.start()
         stack.append((storage, sp))
         transport = sp.owns(create_transport(chosen, overrides=local_overrides(sp, sp, clock)))
-        transfer = sp.owns(create_document_transfer(chosen, overrides=TransportOverrides(clock=clock, jitter=lambda: 0.0)))
-        reports = ReportDocuments(reports=ReportsClient(transport), transfer=transfer)
-        feeds = FeedDocuments(feeds=FeedsClient(transport), transfer=transfer)
-        return World(storage=storage, sp=sp, clock=clock, reports=reports, feeds=feeds)
+        transfer = sp.owns(create_document_transfer(chosen))
+        policy = create_document_policy(chosen, overrides=TransportOverrides(clock=clock, jitter=lambda: 0.0))
+        reports = ReportDocuments(reports=ReportsClient(transport), transfer=transfer, policy=policy)
+        feeds = FeedDocuments(feeds=FeedsClient(transport), transfer=transfer, policy=policy)
+        return World(storage=storage, sp=sp, clock=clock, reports=reports, feeds=feeds, reports_client=ReportsClient(transport))
 
     yield build
     for storage, sp in stack:
@@ -519,19 +524,51 @@ def test_each_documents_key_reaches_the_retries(world_for: Callable[..., World])
 
 
 @pytest.mark.os_agnostic
-def test_the_documents_keys_reach_the_transfer() -> None:
-    transfer = create_document_transfer(_settings(max_retries=7, backoff_base=0.25, backoff_cap=9.0))
-    try:
-        policy = transfer.retry.policy
-        assert (policy.max_retries, policy.backoff_base, policy.backoff_cap) == (7, 0.25, 9.0)
-    finally:
-        transfer.close()
+def test_the_documents_keys_reach_the_policy() -> None:
+    retry = create_document_policy(_settings(max_retries=7, backoff_base=0.25, backoff_cap=9.0)).retry
+
+    assert (retry.max_retries, retry.backoff_base, retry.backoff_cap) == (7, 0.25, 9.0)
+
+
+class _Counting:
+    """A transfer of the caller's own around the library's: counts the downloads it passes on."""
+
+    def __init__(self, inner: DocumentTransfer) -> None:
+        self.inner = inner
+        self.downloads = 0
+
+    def upload(self, url: str, *, content_type: str, chunks: Iterable[bytes], size: int) -> None:
+        self.inner.upload(url, content_type=content_type, chunks=chunks, size=size)
+
+    def download(self, url: str, *, start: int = 0, on_content_type: Callable[[str | None], None] | None = None) -> Iterator[bytes]:
+        self.downloads += 1
+        return self.inner.download(url, start=start, on_content_type=on_content_type)
+
+
+@pytest.mark.os_agnostic
+def test_a_transfer_of_your_own_keeps_the_configured_retries_and_limits(world_for: Callable[..., World]) -> None:
+    settings = _settings(max_retries=0, max_document_bytes=1024)
+    world = world_for([status(503)], settings=settings)
+    clock = world.clock
+    with HttpxDocumentTransfer(timeout=5.0) as inner:
+        counting = _Counting(inner)
+        policy = create_document_policy(settings, overrides=TransportOverrides(clock=clock, jitter=lambda: 0.0))
+        reports = ReportDocuments(reports=world.reports_client, transfer=counting, policy=policy)
+
+        with pytest.raises(DocumentError, match="503"):
+            list(reports.chunks(REPORT_ID))
+        with reports.download(REPORT_ID) as content:
+            limits = content.limits
+
+    # max_retries 0: the 503 is raised after one request; the parse limit is the configured one.
+    assert (counting.downloads, len(world.storage.requests), clock.sleeps) == (2, 2, [])
+    assert limits.max_document_bytes == 1024
 
 
 @pytest.mark.os_agnostic
 def test_a_backoff_base_above_its_cap_is_refused() -> None:
     with pytest.raises(ConfigurationError, match=r"^\[amazon\.documents\] backoff_base must not exceed backoff_cap$"):
-        create_document_transfer(_settings(backoff_base=5.0, backoff_cap=2.0))
+        create_document_policy(_settings(backoff_base=5.0, backoff_cap=2.0))
 
 
 # The transfer adapter on its own: where a continued download begins.
