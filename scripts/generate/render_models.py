@@ -37,7 +37,7 @@ from dataclasses import dataclass, field
 
 from .ir import NONE, AliasDecl, EnumDecl, FieldDecl, ListOf, LiteralOf, MapOf, ModelDecl, Named, NamedKind, Prim, TypeExpr, UnionOf
 from .limits import render_limits
-from .text import docstring_lines
+from .text import LINE_LENGTH, append_docstring, docstring_lines
 
 __all__ = [
     "DOCUMENT_REQUIRED_NOTE",
@@ -49,7 +49,7 @@ __all__ = [
     "render_type",
 ]
 
-_LINE = 160
+_LINE = LINE_LENGTH
 # The name pattern bandit B105 and ruff S105 (its flake8-bandit port) match as a hardcoded password.
 _SECRET_LIKE = re.compile(r"(^|_)(pas+wo?r?d|pass(phrase)?|pwd|token|secrete?)($|_)", re.IGNORECASE)
 #: Ends the docstring of a field a response model makes optional although the model requires it.
@@ -190,22 +190,10 @@ def _render_json_schema_type(type_expr: LiteralOf | UnionOf, *, response: bool, 
     return f"_Annotated[{text}, _Field(discriminator={type_expr.discriminator!r})]"
 
 
-def _docstring(lines: list[str], text: str, *, indent: str) -> None:
-    body = docstring_lines(text, width=_LINE - len(indent) - 8)
-    if not body:
-        return
-    if len(body) == 1:
-        lines.append(f'{indent}"""{body[0]}"""')
-        return
-    lines.append(f'{indent}"""{body[0]}')
-    lines.extend(f"{indent}{line}" if line.strip() else "" for line in body[1:])
-    lines.append(f'{indent}"""')
-
-
 def _render_enum(decl: EnumDecl, needs: set[str]) -> list[str]:
     needs.add("enum")
     lines = [f"class {decl.name}(_StrEnum):"]
-    _docstring(lines, decl.doc or f"Values of {decl.name}.", indent="    ")
+    append_docstring(lines, decl.doc or f"Values of {decl.name}.", indent="    ")
     lines.append("")
     for member in decl.members:
         lines.extend(f"    #: {doc_line}".rstrip() for doc_line in docstring_lines(member.doc, width=_LINE - 8))
@@ -253,7 +241,7 @@ def _field_lines(decl: FieldDecl, *, lenient: bool, note: str, defined: set[str]
     else:
         value = plain
     lines = [f"    {decl.py_name}: {annotation}{value}"]
-    _docstring(lines, _field_doc(decl, lenient=lenient, note=note), indent="    ")
+    append_docstring(lines, _field_doc(decl, lenient=lenient, note=note), indent="    ")
     return lines
 
 
@@ -290,7 +278,7 @@ def _render_model(decl: ModelDecl, *, module: ModelsModule, defined: set[str], n
     needs.add("request_model" if request_only else "response_model")
     keyword = ', extra="allow"' if request_only and decl.extra_allowed else ""
     lines = [f"class {decl.name}({base}{keyword}):"]
-    _docstring(lines, decl.doc or f"The {decl.name} object.", indent="    ")
+    append_docstring(lines, decl.doc or f"The {decl.name} object.", indent="    ")
     rules = _request_rules(decl, needs) if module.request_rules and not request_only else []
     constants = rules + (_limits_table(decl, needs) if decl.name in module.request_side else [])
     if constants:
@@ -324,7 +312,7 @@ def _dependency_order(models: list[ModelDecl]) -> list[ModelDecl]:
 def _render_alias(decl: AliasDecl, needs: set[str]) -> list[str]:
     needs.add("type_alias")
     lines = [f"{decl.name}: _TypeAlias = {render_type(decl.target, response=False, needs=needs)}"]
-    _docstring(lines, decl.doc, indent="")
+    append_docstring(lines, decl.doc, indent="")
     return lines
 
 
@@ -355,7 +343,7 @@ def render_models(module: ModelsModule) -> str:
     body = _body(module, needs)
     names = sorted([decl.name for decl in module.enums] + [decl.name for decl in module.models] + [decl.name for decl in module.aliases])
     lines = [module.header]
-    _docstring(lines, module.doc, indent="")
+    append_docstring(lines, module.doc, indent="")
     lines.append("")
     lines += [_IMPORT_LINES[key] for key in ("datetime", "enum", "mapping_proxy", "annotated", "literal", "type_alias") if key in needs]
     lines.append("")

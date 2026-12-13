@@ -11,6 +11,8 @@ from __future__ import annotations
 import textwrap
 
 __all__ = [
+    "LINE_LENGTH",
+    "append_docstring",
     "docstring_lines",
     "escape_docstring",
     "one_paragraph",
@@ -34,6 +36,11 @@ _TYPOGRAPHIC = str.maketrans(
     }
 )
 _ASCII_END = 128
+#: The longest line of a generated file (the project's ruff line length).
+LINE_LENGTH = 160
+# What a docstring line holds beside its text: the opening or closing triple quote and the margin
+# the formatter keeps.
+_DOCSTRING_FRAME = 8
 
 
 def escape_docstring(text: str) -> str:
@@ -92,3 +99,31 @@ def docstring_lines(text: str, *, width: int) -> list[str]:
     if escaped and escaped[-1].endswith('"'):
         escaped[-1] = escaped[-1][:-1] + '\\"'
     return escaped
+
+
+def append_docstring(lines: list[str], text: str, *, indent: str) -> None:
+    """Append ``text`` as a docstring at ``indent`` to ``lines``, the layout every generated module uses.
+
+    A body of one line goes on one line with its quotes; a longer one opens on its first line and
+    closes on a line of its own. An empty text adds nothing.
+
+    Args:
+        lines: The lines of the file being rendered.
+        text: The description.
+        indent: The indentation of the docstring.
+
+    Examples:
+        >>> rendered: list[str] = []
+        >>> append_docstring(rendered, "One line.", indent="    ")
+        >>> len(rendered), rendered[0].count(chr(34)), rendered[0].strip().strip(chr(34))
+        (1, 6, 'One line.')
+    """
+    body = docstring_lines(text, width=LINE_LENGTH - len(indent) - _DOCSTRING_FRAME)
+    if not body:
+        return
+    if len(body) == 1:
+        lines.append(f'{indent}"""{body[0]}"""')
+        return
+    lines.append(f'{indent}"""{body[0]}')
+    lines.extend(f"{indent}{line}" if line.strip() else "" for line in body[1:])
+    lines.append(f'{indent}"""')

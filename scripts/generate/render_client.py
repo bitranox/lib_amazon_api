@@ -24,7 +24,7 @@ from typing import TYPE_CHECKING
 from .ir import ListOf, MapOf, Named, NamedKind, OperationDecl, PaginationDecl, ParamDecl, ParamLocation, Prim, TypeExpr
 from .limits import render_limits
 from .render_models import model_refs, render_type
-from .text import docstring_lines, one_paragraph
+from .text import LINE_LENGTH, append_docstring, one_paragraph
 
 if TYPE_CHECKING:
     from lib_amazon_api.domain.restricted import RestrictedOperation
@@ -34,7 +34,7 @@ __all__ = [
     "render_client",
 ]
 
-_LINE = 160
+_LINE = LINE_LENGTH
 _SOURCE_TEXT = {"model": "from the model", "override": "from the rate-limit page", "default": "no rate stated anywhere; a conservative default"}
 _SCALAR_IMPORTS = {
     "amazon_datetime": "from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime",
@@ -87,18 +87,6 @@ def _params_class(operation: OperationDecl, *, pages: bool) -> str:
     return f"{base}PageParams" if pages else f"{base}Params"
 
 
-def _doc_block(lines: list[str], text: str, *, indent: str) -> None:
-    body = docstring_lines(text, width=_LINE - len(indent) - 8)
-    if not body:
-        return
-    if len(body) == 1:
-        lines.append(f'{indent}"""{body[0]}"""')
-        return
-    lines.append(f'{indent}"""{body[0]}')
-    lines.extend(f"{indent}{line}" if line.strip() else "" for line in body[1:])
-    lines.append(f'{indent}"""')
-
-
 def _param_annotation(param: ParamDecl, imports: _Imports) -> str:
     text = render_type(param.type, response=False, needs=imports.needs)
     imports.typing_models |= _enum_and_model_names(param.type)
@@ -130,10 +118,10 @@ def _render_params_classes(operation: OperationDecl, imports: _Imports) -> list[
     groups.append((_params_class(operation, pages=False), full_base, full_params))
     for name, base, params in groups:
         lines += ["", "", f"class {name}({base}):"]
-        _doc_block(lines, f"Keyword arguments of {operation.method_name}() ({operation.operation_id}).", indent="    ")
+        append_docstring(lines, f"Keyword arguments of {operation.method_name}() ({operation.operation_id}).", indent="    ")
         for param in params:
             lines += ["", f"    {param.py_name}: {_param_annotation(param, imports)}"]
-            _doc_block(lines, param.doc, indent="    ")
+            append_docstring(lines, param.doc, indent="    ")
     return lines
 
 
@@ -329,7 +317,7 @@ def _method_doc(operation: OperationDecl) -> str:
 def _render_method(operation: OperationDecl, imports: _Imports) -> list[str]:
     returns = _return_annotation(operation, imports)
     lines = ["", f"    def {operation.method_name}(self, **params: Unpack[{_params_class(operation, pages=False)}]) -> {returns}:"]
-    _doc_block(lines, _method_doc(operation), indent="        ")
+    append_docstring(lines, _method_doc(operation), indent="        ")
     if operation.deprecated:
         imports.needs.add("warn_deprecated")
         lines.append(f"        warn_deprecated({json.dumps(operation.operation_id)})")
@@ -360,7 +348,7 @@ def _render_pages_method(operation: OperationDecl, pagination: PaginationDecl, r
         "Yields:\n    One decoded answer per page.\n\n"
         f"{_raises_doc(operation)}"
     )
-    _doc_block(lines, doc, indent="        ")
+    append_docstring(lines, doc, indent="        ")
     call = f"page = self.{operation.method_name}(**params) if token is None else self.{operation.method_name}({kept}{pagination.request_param}=token)"
     if operation.deprecated:
         # The pager warns its own caller once; the method it calls stays quiet, since its warning
@@ -393,7 +381,7 @@ def _render_token_function(operation: OperationDecl, pagination: PaginationDecl,
 
 def _render_class(module: ClientModule, imports: _Imports) -> tuple[list[str], list[str]]:
     lines = ["", "", f"class {module.class_name}:"]
-    _doc_block(lines, module.doc, indent="    ")
+    append_docstring(lines, module.doc, indent="    ")
     lines += [
         "",
         "    def __init__(self, transport: OperationTransport) -> None:",
@@ -489,7 +477,7 @@ def render_client(module: ClientModule) -> str:
         + [_params_class(op, pages=True) for op in module.operations if op.pagination]
     )
     lines = [module.header]
-    _doc_block(lines, module.doc, indent="")
+    append_docstring(lines, module.doc, indent="")
     lines += ["", *_import_lines(imports), "", "__all__ = [", *(f"    {name!r}," for name in exported), "]"]
     lines += constants + adapters + params_classes + class_lines + helpers
     return "\n".join(lines) + "\n"
