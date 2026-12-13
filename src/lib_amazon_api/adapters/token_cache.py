@@ -39,13 +39,13 @@ class JsonFileTokenCache:
     Examples:
         >>> import tempfile
         >>> from pathlib import Path
-        >>> cache = JsonFileTokenCache(Path(tempfile.mkdtemp()) / "tokens.json")
+        >>> cache = JsonFileTokenCache(Path(tempfile.mkdtemp()) / "tokens.json", lock_timeout=10.0)
         >>> cache.set("k", "v")
         >>> cache.get("k"), cache.get("other")
         ('v', None)
     """
 
-    def __init__(self, path: Path, *, lock_timeout: float = 10.0) -> None:
+    def __init__(self, path: Path, *, lock_timeout: float) -> None:
         """Create the cache; the file and its directory appear on the first write.
 
         Args:

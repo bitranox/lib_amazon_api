@@ -27,6 +27,7 @@ from .domain.credentials import GrantlessScope, LwaCredentials
 from .domain.documents import DEFAULT_MAX_DOCUMENT_BYTES, DEFAULT_MAX_ROW_BYTES, MAX_LIMIT_BYTES, DocumentLimits
 from .domain.marketplaces import Marketplace, Region, resolve_marketplace
 from .domain.restricted import DataElement
+from .domain.timeouts import MAX_TIMEOUT_SECONDS
 
 __all__ = [
     "AmazonSettings",
@@ -121,12 +122,14 @@ class HttpSettings(_Section):
             overrun it raises CallTimeoutError at once, and each exchange gets at most what is left.
     """
 
-    request_timeout: float = Field(default=30.0, gt=0, le=2147483)
-    lwa_timeout: float = Field(default=15.0, gt=0, le=2147483)
+    request_timeout: float = Field(default=30.0, gt=0, le=MAX_TIMEOUT_SECONDS)
+    lwa_timeout: float = Field(default=15.0, gt=0, le=MAX_TIMEOUT_SECONDS)
     max_retries: int = Field(default=4, ge=0, le=_MAX_RETRIES_CEILING)
     backoff_base: float = Field(default=1.0, gt=0, le=3600)
     backoff_cap: float = Field(default=30.0, gt=0, le=3600)
-    call_timeout: float = Field(default=600.0, gt=0, le=2147483)
+    # The worst legitimate call today (five 30 second exchanges with the backoff between them, a
+    # limiter wait and the token requests) stays below the default.
+    call_timeout: float = Field(default=600.0, gt=0, le=MAX_TIMEOUT_SECONDS)
 
 
 class DocumentSettings(_Section):

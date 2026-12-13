@@ -34,7 +34,7 @@ from sp_api_fakes import (
 )
 
 from lib_amazon_api.adapters.rate_limiter import MIN_OBSERVED_RATE, CallerIdentity, RateLimiter
-from lib_amazon_api.adapters.sp_api_transport import SpApiTransport, TokenSources, TransportTarget
+from lib_amazon_api.adapters.sp_api_transport import RetryPolicy, SpApiTransport, TokenSources, TransportTarget
 from lib_amazon_api.apis._runtime import UnexpectedResponseError
 from lib_amazon_api.apis.catalog_items_2022_04_01 import CatalogItems20220401Client
 from lib_amazon_api.application.operations import HttpRequest, OperationRequest, OperationSpec, RawResponse
@@ -917,7 +917,11 @@ class _SlowTokens:
 def test_the_transport_checks_the_budget_before_sending_whatever_the_sender(clock: FakeClock, token_seconds: float, *, sent: bool) -> None:
     sender = _RecordingSender()
     target = TransportTarget(
-        endpoint="https://sp.example", identity=CallerIdentity(application="app", partner="SELLER1", region="EU"), user_agent="ua", call_timeout=10.0
+        endpoint="https://sp.example",
+        identity=CallerIdentity(application="app", partner="SELLER1", region="EU"),
+        user_agent="ua",
+        retry=RetryPolicy(max_retries=4, backoff_base=1.0, backoff_cap=30.0),
+        call_timeout=10.0,
     )
     transport = SpApiTransport(
         target=target, sender=sender, tokens=TokenSources(access=_SlowTokens(clock, seconds=token_seconds)), limiter=RateLimiter(clock=clock), clock=clock

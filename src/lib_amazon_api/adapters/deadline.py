@@ -13,6 +13,8 @@ import threading
 from concurrent.futures import Future
 from typing import TYPE_CHECKING, TypeVar
 
+from ..domain.timeouts import MAX_TIMEOUT_SECONDS
+
 if TYPE_CHECKING:
     from collections.abc import Callable
 
@@ -24,10 +26,6 @@ __all__ = [
 
 _T = TypeVar("_T")
 
-#: Largest timeout accepted, in whole seconds. Windows keeps a socket timeout as 2**31 - 1
-#: milliseconds and fails a larger one only when the socket is used, far from the bad value;
-#: one portable cap keeps the refusal identical on every platform.
-MAX_TIMEOUT_SECONDS = 2147483
 _TIMEOUT_RANGE_MESSAGE = f"timeout must be a finite number of seconds greater than 0 and at most {MAX_TIMEOUT_SECONDS}"
 
 

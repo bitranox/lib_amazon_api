@@ -19,7 +19,7 @@ def test_a_symlink_planted_at_a_predictable_temporary_name_is_left_alone(tmp_pat
     victim.write_bytes(b"precious user data")
     planted = tmp_path / f".tokens.json.{os.getpid()}.tmp"
     planted.symlink_to(victim)
-    cache = JsonFileTokenCache(tmp_path / "tokens.json")
+    cache = JsonFileTokenCache(tmp_path / "tokens.json", lock_timeout=10.0)
 
     cache.set("key", "Atza|token")
 
@@ -30,7 +30,7 @@ def test_a_symlink_planted_at_a_predictable_temporary_name_is_left_alone(tmp_pat
 
 @pytest.mark.os_posix
 def test_the_cache_file_is_readable_by_its_owner_only(tmp_path: Path) -> None:
-    cache = JsonFileTokenCache(tmp_path / "tokens.json")
+    cache = JsonFileTokenCache(tmp_path / "tokens.json", lock_timeout=10.0)
 
     cache.set("key", "Atza|token")
 
@@ -39,7 +39,7 @@ def test_the_cache_file_is_readable_by_its_owner_only(tmp_path: Path) -> None:
 
 @pytest.mark.os_agnostic
 def test_a_write_leaves_only_the_cache_file_and_its_lock(tmp_path: Path) -> None:
-    cache = JsonFileTokenCache(tmp_path / "tokens.json")
+    cache = JsonFileTokenCache(tmp_path / "tokens.json", lock_timeout=10.0)
 
     cache.set("key", "Atza|token")
     cache.delete("key")
@@ -52,7 +52,7 @@ def test_a_write_leaves_only_the_cache_file_and_its_lock(tmp_path: Path) -> None
 
 @pytest.mark.os_agnostic
 def test_a_conditional_delete_removes_only_the_value_it_was_told_of(tmp_path: Path) -> None:
-    cache = JsonFileTokenCache(tmp_path / "tokens.json")
+    cache = JsonFileTokenCache(tmp_path / "tokens.json", lock_timeout=10.0)
     cache.set("key", "newer")
 
     cache.delete("key", holding=lambda stored: stored == "refused")

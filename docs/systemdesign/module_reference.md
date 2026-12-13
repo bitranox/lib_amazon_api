@@ -273,8 +273,10 @@ fresh interpreter).
 ### `adapters`
 
 * `sp_api_transport` - `SpApiTransport` (`call`, `close`, context manager), `TokenSources`,
-  `TransportTarget` (with `call_timeout`, default `DEFAULT_CALL_TIMEOUT`), `RetryPolicy`,
-  `build_user_agent`.
+  `TransportTarget` (with `call_timeout`), `RetryPolicy`, `build_user_agent`. The adapters take
+  every setting as a value with no default of their own (`RetryPolicy`, `TransportTarget`,
+  `LwaTokenProvider`, `RestrictedDataTokenProvider`, `JsonFileTokenCache`): `config` holds the one
+  default per key, and `composition` passes it on.
 * `call_budget` - `CallBudget` (`remaining`, `allow_wait`, `ensure_left`, `exchange_timeout`),
   `call_budget(clock, *, operation, seconds)` (opens one for a `with` block, cut to an enclosing
   call's remainder), `active_budget()`; held in a context variable, so the token requests behind the
@@ -307,7 +309,8 @@ and the ports: `OperationTransport`, `HttpSender`, `AccessTokenSource`, `TokenCa
 (`LwaCredentials`, `LwaGrant`, `AccessToken`, `GrantlessScope`), marketplaces (`Region`,
 `Marketplace`, `MARKETPLACES`, `resolve_marketplace`), rate limits (`RateLimitSpec`, `TokenBucket`)
 and the restricted operations (`RESTRICTED_OPERATIONS`, a read-only mapping keyed by `OperationKey`,
-`DataElement`, `restricted_operation`).
+`DataElement`, `restricted_operation`), and `MAX_TIMEOUT_SECONDS` (2147483, the largest timeout on
+every platform), which `config` bounds its timeouts with and `adapters.deadline` checks against.
 
 `domain.errors` holds every error a caller catches. Refused before anything is sent:
 `ParameterValueError` (a `ValueError`: a path value that is empty, `.` or `..`, a datetime without

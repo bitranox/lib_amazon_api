@@ -150,7 +150,7 @@ class LwaTokenProvider:
         client: LwaTokenClient,
         clock: Clock,
         cache: TokenCache | None = None,
-        refresh_margin: float = 60.0,
+        refresh_margin: float,
     ) -> None:
         """Create the provider.
 

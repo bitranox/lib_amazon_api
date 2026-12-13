@@ -60,7 +60,6 @@ if TYPE_CHECKING:
     from .rate_limiter import CallerIdentity, RateLimiter
 
 __all__ = [
-    "DEFAULT_CALL_TIMEOUT",
     "RetryPolicy",
     "SpApiTransport",
     "TokenSources",
@@ -73,9 +72,6 @@ _USER_AGENT_LIMIT = 500
 _HTTP_SERVER_ERROR = 500
 _HTTP_SUCCESS_RANGE = range(200, 300)
 _AUTH_STATUSES = frozenset({401, 403})
-#: The default whole-call budget in seconds; the worst legitimate call today (five 30 second
-#: exchanges with the backoff between them, a limiter wait and the token requests) stays below it.
-DEFAULT_CALL_TIMEOUT = 600.0
 
 
 def build_user_agent(*, library_version: str, application: str | None = None) -> str:
@@ -116,13 +112,13 @@ class RetryPolicy:
     Examples:
         >>> RetryPolicy(max_retries=3, backoff_base=1.0, backoff_cap=4.0).step(3)
         4.0
-        >>> RetryPolicy(backoff_base=1.0, backoff_cap=4.0, jitter=lambda: 0.5).wait(2)
+        >>> RetryPolicy(max_retries=3, backoff_base=1.0, backoff_cap=4.0, jitter=lambda: 0.5).wait(2)
         1.5
     """
 
-    max_retries: int = 4
-    backoff_base: float = 1.0
-    backoff_cap: float = 30.0
+    max_retries: int
+    backoff_base: float
+    backoff_cap: float
     jitter: Callable[[], float] = field(default=random.random, compare=False)
 
     def __post_init__(self) -> None:
@@ -148,7 +144,7 @@ def _errors(body: bytes) -> tuple[ApiErrorDetail, ...]:
     return tuple(ApiErrorDetail(code=entry.code, message=entry.message, details=entry.details) for entry in parsed.errors)
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True, kw_only=True)
 class TransportTarget:
     """Where and as whom the transport sends.
 
@@ -169,9 +165,9 @@ class TransportTarget:
     endpoint: str
     identity: CallerIdentity
     user_agent: str
-    retry: RetryPolicy = field(default_factory=RetryPolicy)
+    retry: RetryPolicy
     sandbox: bool = False
-    call_timeout: float = DEFAULT_CALL_TIMEOUT
+    call_timeout: float
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "call_timeout", validate_timeout(self.call_timeout))

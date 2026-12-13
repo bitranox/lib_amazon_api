@@ -55,9 +55,9 @@ class RestrictedDataTokenProvider:
         *,
         issuer: RestrictedTokenIssuer,
         clock: Clock,
-        data_elements: Iterable[DataElement] = (DataElement.BUYER_INFO, DataElement.SHIPPING_ADDRESS),
-        refresh_margin: float = 60.0,
-        report_documents: bool = False,
+        data_elements: Iterable[DataElement],
+        refresh_margin: float,
+        report_documents: bool,
     ) -> None:
         """Create the provider.
 

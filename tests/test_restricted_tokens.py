@@ -29,7 +29,7 @@ from lib_amazon_api.application.operations import OperationSpec
 from lib_amazon_api.composition import TransportOverrides, create_transport
 from lib_amazon_api.config import AmazonSettings, ConfigurationError
 from lib_amazon_api.domain import AccessToken, ApiError, AuthenticationError, GrantlessScope, RateLimitSpec, RateSource, RequestTimeoutError
-from lib_amazon_api.domain.restricted import RESTRICTED_OPERATIONS, OperationKey, RestrictedResource
+from lib_amazon_api.domain.restricted import RESTRICTED_OPERATIONS, DataElement, OperationKey, RestrictedResource
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
@@ -654,7 +654,9 @@ class _BlockingIssuer:
 def test_a_token_request_for_one_operation_never_holds_up_another_operation(clock: FakeClock) -> None:
     specs = _operation_specs("orders_v0")
     issuer = _BlockingIssuer(blocked_path=specs["getOrder"].path)
-    provider = RestrictedDataTokenProvider(issuer=issuer, clock=clock)
+    provider = RestrictedDataTokenProvider(
+        issuer=issuer, clock=clock, data_elements=(DataElement.BUYER_INFO, DataElement.SHIPPING_ADDRESS), refresh_margin=60.0, report_documents=False
+    )
     slow = threading.Thread(target=lambda: provider.token_for(specs["getOrder"], path="/orders/v0/orders/1"), daemon=True)
     slow.start()
     try:
