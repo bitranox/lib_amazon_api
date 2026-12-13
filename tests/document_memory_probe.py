@@ -78,15 +78,25 @@ class _Storage(BaseHTTPRequestHandler):
 
         Plain, not gzip: a deflater over rows this repetitive hands out output in bursts, and the
         server's bursts (traced in this process too) would be counted against the reader.
+
+        The rows go out in writes of about 64 KiB, as a storage service sends them, never one
+        write per row: a reader that keeps pace with small writes receives one row per socket
+        read, and the client's buffers for a full read then appear only in the runs where the
+        reader happened to fall behind once, so the peak would measure thread timing rather than
+        the document. Full writes give the reader full reads in every run, the largest it can
+        receive. The one block of rows this sends again and again is the same size for every
+        document size.
         """
         self.send_response(200)
         self.send_header("content-type", "application/json; charset=UTF-8")
         self.end_headers()
         count = size // (len(_ROW) + 1)
-        self.wfile.write(_HEAD)
-        for index in range(count):
-            self.wfile.write(b"," + _ROW if index else _ROW)
-        self.wfile.write(b"]}")
+        per_write = _PIECE // (len(_ROW) + 1)
+        block = (b"," + _ROW) * per_write
+        self.wfile.write(_HEAD + _ROW)
+        for _ in range((count - 1) // per_write):
+            self.wfile.write(block)
+        self.wfile.write((b"," + _ROW) * ((count - 1) % per_write) + b"]}")
         _Storage.rows.append(count)
 
     def _plain(self, size: int, *, ignore_range: bool) -> None:
