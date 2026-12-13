@@ -112,7 +112,7 @@ for entry in answer.payload or []:
 
 The settings live in the `[amazon]` section and are read with
 [lib_layered_config](https://github.com/bitranox/lib_layered_config): the bundled defaults, then the
-app, host and user configuration files, then a `.env` file (searched from the working directory
+app, host and user configuration files ([where they go](#where-the-configuration-files-go)), then a `.env` file (searched from the working directory
 upward), then the environment. A `.env` line is named `AMAZON__<KEY>`, an environment variable
 `LIB_AMAZON_API___AMAZON__<KEY>`; a nested key adds its table, as in `AMAZON__HTTP__MAX_RETRIES`.
 As a configuration file:
@@ -182,8 +182,53 @@ answer's `x-amzn-RateLimit-Limit` header no longer moves an overridden operation
 operation stops `create_transport` with a `ConfigurationError`. Without an override, the sandbox
 paces every operation at 5 requests per second, burst 15, with no application-wide bucket, and an
 answer's rate header never sets a rate below 0.0056 requests per second (the lowest Amazon
-documents). `enabled = false` sends every call at once and leaves
-the pace to Amazon's 429 answers and the retries after them.
+documents). `enabled = false` sends every call at once and leaves the pace to Amazon's 429 answers
+and the retries after them.
+
+### Where the configuration files go
+
+Each layer is one `config.toml` plus every `*.toml` in the `config.d/` directory beside it, read after
+it in name order; a later file sets only the keys it names. The app layer is for every user of the
+machine, the host layer for one machine (a shared configuration tree for several hosts), the user
+layer for one account:
+
+- Linux:
+  - app: `/etc/xdg/lib_amazon_api/config.toml`, then `/etc/lib_amazon_api/config.toml`
+  - host: `/etc/xdg/lib_amazon_api/hosts/<hostname>.toml` (its fragments in `hosts/<hostname>.d/`)
+  - user: `~/.config/lib_amazon_api/config.toml` (`$XDG_CONFIG_HOME/lib_amazon_api/` when set)
+- macOS:
+  - app: `/Library/Application Support/bitranox/lib_amazon_api/config.toml`
+  - host: `/Library/Application Support/bitranox/lib_amazon_api/hosts/<hostname>.toml`
+  - user: `~/Library/Application Support/bitranox/lib_amazon_api/config.toml`
+- Windows:
+  - app: `%ProgramData%\bitranox\lib_amazon_api\config.toml`
+  - host: `%ProgramData%\bitranox\lib_amazon_api\hosts\<hostname>.toml`
+  - user: `%APPDATA%\bitranox\lib_amazon_api\config.toml`
+
+`<hostname>` is the machine's name as Python's `socket.gethostname()` returns it. A missing file or
+directory is skipped. To set a value, write it under its table in one of these files; for the
+current user on Linux:
+
+```bash
+mkdir -p ~/.config/lib_amazon_api
+cat > ~/.config/lib_amazon_api/config.toml <<'TOML'
+[amazon]
+region = "EU"
+
+[amazon.http]
+max_retries = 2
+
+[amazon.rate_limit.overrides]
+"orders_v0.getOrders" = { rate = 0.5, burst = 30 }
+TOML
+python -c "from lib_amazon_api.config import load_settings; s = load_settings(); print(s.region, s.http.max_retries)"
+```
+
+which prints `EU 2`. A profile keeps a second set of files: `get_config(profile="staging")`
+reads `profile/staging/` below each of these directories (for example
+`~/.config/lib_amazon_api/profile/staging/config.toml`) in place of the files above; the bundled
+defaults, the `.env` file and the environment still apply, and `load_settings(get_config(profile="staging"))`
+validates the result.
 
 ## Calling an API
 

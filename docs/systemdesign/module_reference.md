@@ -223,7 +223,8 @@ document transfer to `ReportContent`.
 
 * `load_settings(config=None) -> AmazonSettings`; `settings_from_section(section)`.
 * `get_config(*, profile=None, start_dir=None)` reads every layer (cached per profile and start
-  directory); `get_default_config_path()` names the bundled `defaultconfig.toml`;
+  directory; the app, host and user file places per OS are in the README section "Where the
+  configuration files go"); `get_default_config_path()` names the bundled `defaultconfig.toml`;
   `default_token_cache_path()` is the per-user token cache file used when `[amazon.token_cache]
   path` is empty.
 * `AmazonSettings` with `TokenCacheSettings`, `HttpSettings`, `DocumentSettings`, `RestrictedDataSettings`,

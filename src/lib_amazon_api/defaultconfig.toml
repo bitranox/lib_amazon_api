@@ -1,6 +1,7 @@
 # Bundled defaults of lib_amazon_api.
 #
 # The settings themselves live in defaultconfig.d/, one file per section, read after this file.
-# Override any key in a later layer: app, host or user config.toml, a .env file
+# Override any key in a later layer: app, host or user config.toml (where each goes on Linux,
+# macOS and Windows: the README section "Where the configuration files go"), a .env file
 # (SECTION__KEY=value, for example AMAZON__REGION=EU) or the environment
 # (LIB_AMAZON_API___AMAZON__REGION=EU).

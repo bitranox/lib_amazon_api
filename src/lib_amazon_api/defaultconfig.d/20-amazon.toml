@@ -2,7 +2,11 @@
 # Selling Partner API
 # ==============================================================================
 #
-# Every key can be set in a later layer. Each key names its .env and environment spelling.
+# Every key can be set in a later layer. Each key names its .env and environment spelling. The
+# app, host and user config.toml files go, on Linux, to /etc/xdg/lib_amazon_api/ (also
+# /etc/lib_amazon_api/), /etc/xdg/lib_amazon_api/hosts/<hostname>.toml and
+# ~/.config/lib_amazon_api/; the README section "Where the configuration files go" names the
+# macOS and Windows places, the config.d/ fragments and the profiles.
 # Keep the secrets (client_secret, refresh_token) out of files others can read: a .env file
 # beside the program or the environment of the service is the usual place.
 #
