@@ -166,6 +166,16 @@ def test_a_failed_call_with_json_is_an_envelope_with_the_error(answers: Answers,
 
 
 @pytest.mark.os_agnostic
+def test_health_without_a_refresh_token_is_an_envelope_and_exit_2(sp: FakeServer, capsys: pytest.CaptureFixture[str]) -> None:
+    code, out, err = _run(sp, ["health", "--json"], capsys, refresh_token="")
+
+    envelope = json.loads(out)
+    assert (code, envelope["ok"], envelope["error"]["type"]) == (EXIT_ERROR, False, "ConfigurationError")
+    assert "refresh_token must be set" in envelope["error"]["message"]
+    assert err == ""
+
+
+@pytest.mark.os_agnostic
 def test_call_reaches_any_operation_and_converts_each_value(sp: FakeServer, capsys: pytest.CaptureFixture[str]) -> None:
     code, out, _ = _run(
         sp, ["call", "catalog_items_2022_04_01", "getCatalogItem", "-p", "asin=B000TEST01", "-p", "marketplace_ids=A1PA6795UKMFR9,A13V1IB3VIYZZH"], capsys

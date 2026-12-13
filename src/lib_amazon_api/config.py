@@ -20,7 +20,7 @@ from pathlib import Path
 from typing import Annotated
 
 from lib_layered_config import Config, read_config
-from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, SecretStr, ValidationError, ValidationInfo, field_validator
+from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, Field, SecretStr, ValidationError, ValidationInfo, field_validator
 
 from . import __init__conf__
 from .domain.credentials import GrantlessScope, LwaCredentials
@@ -63,6 +63,20 @@ def _blank_to_none(value: object) -> object:
     return None if isinstance(value, str) and not value.strip() else value
 
 
+def _absolute_cache_path(path: Path | None) -> Path | None:
+    # The file is shared between processes: a relative path (or a "~" taken literally) would give
+    # each working directory its own file, and a directory literally named "~".
+    if path is None:
+        return None
+    try:
+        expanded = path.expanduser()
+    except RuntimeError:
+        raise ValueError("starts with ~ but the home directory is unknown; give an absolute path") from None
+    if not expanded.is_absolute():
+        raise ValueError("must be an absolute path (a leading ~ is expanded)")
+    return expanded
+
+
 def _is_marketplace(text: str) -> bool:
     try:
         resolve_marketplace(text)
@@ -80,13 +94,14 @@ class TokenCacheSettings(_Section):
 
     Attributes:
         enabled: Share tokens through a file; off keeps them in the process.
-        path: The cache file; empty means :func:`default_token_cache_path`.
+        path: The cache file, an absolute path (a leading ``~`` is expanded); empty means
+            :func:`default_token_cache_path`.
         refresh_margin: Seconds before expiry from which a token is replaced.
         lock_timeout: Seconds to wait for the file lock.
     """
 
     enabled: bool = True
-    path: Annotated[Path | None, BeforeValidator(_blank_to_none)] = None
+    path: Annotated[Path | None, BeforeValidator(_blank_to_none), AfterValidator(_absolute_cache_path)] = None
     refresh_margin: float = Field(default=60.0, ge=0, le=3000)
     lock_timeout: float = Field(default=10.0, gt=0, le=3600)
 

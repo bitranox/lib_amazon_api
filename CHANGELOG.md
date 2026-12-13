@@ -216,3 +216,8 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
   `FeedDocuments.upload` must be printable ASCII: a line break, control character or non-ASCII
   letter raises `ParameterValueError` before anything is sent, instead of a connection failure
   that was retried or a bare `UnicodeEncodeError`.
+- `create_transport` without a refresh token (and without a grantless scope) raises
+  `ConfigurationError` naming `[amazon] refresh_token`, so the command line answers with its error
+  envelope and exit 2 instead of a traceback.
+- `[amazon.token_cache] path` must be absolute; a leading `~` is expanded. A relative path is
+  refused when the settings load: each working directory would have got its own cache file.

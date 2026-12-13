@@ -640,6 +640,20 @@ def test_a_transport_needs_a_region_and_credentials() -> None:
         create_transport(_settings(client_secret=""))
 
 
+@pytest.mark.os_agnostic
+def test_a_transport_without_a_refresh_token_is_a_configuration_error_naming_the_key() -> None:
+    with pytest.raises(ConfigurationError) as refused:
+        create_transport(_settings(refresh_token=""))
+
+    assert str(refused.value) == "[amazon] refresh_token must be set for calls on behalf of a selling partner (or pass a grantless scope)"
+
+
+@pytest.mark.os_agnostic
+def test_a_grantless_transport_needs_no_refresh_token() -> None:
+    with create_transport(_settings(refresh_token=""), scope=GrantlessScope.NOTIFICATIONS) as transport:
+        assert transport is not None
+
+
 SPEC_SANDBOX_ONLY = OperationSpec(
     api="test_api",
     operation_id="createSandboxThing",

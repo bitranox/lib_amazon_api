@@ -183,9 +183,14 @@ def _token_provider(settings: AmazonSettings, *, scope: GrantlessScope | None, l
     cache = None
     if cache_settings.enabled:
         cache = JsonFileTokenCache(cache_settings.path or default_token_cache_path(), lock_timeout=cache_settings.lock_timeout)
+    credentials = settings.credentials()
+    # Checked here, not by LwaGrant's ValueError: a configuration that lacks it is the caller's to
+    # fix, and create_transport promises ConfigurationError for that (the CLI turns it into exit 2).
+    if scope is None and credentials.refresh_token is None:
+        raise ConfigurationError("[amazon] refresh_token must be set for calls on behalf of a selling partner (or pass a grantless scope)")
     client = LwaTokenClient(sender=HttpxSender(timeout=settings.http.lwa_timeout), url=lwa_url)
     return LwaTokenProvider(
-        grant=LwaGrant(settings.credentials(), scope),
+        grant=LwaGrant(credentials, scope),
         client=client,
         clock=clock,
         cache=cache,
@@ -211,7 +216,8 @@ def create_transport(
         The transport.
 
     Raises:
-        ConfigurationError: Credentials or region missing, or an override URL that is not allowed.
+        ConfigurationError: Credentials or region missing (the refresh token too, unless ``scope``
+            is given), or an override URL that is not allowed.
     """
     chosen = overrides or TransportOverrides()
     clock = chosen.clock or SystemClock()

@@ -133,6 +133,28 @@ def test_an_invalid_value_is_refused_naming_the_key(section: dict[str, Any], key
 
 
 @pytest.mark.os_agnostic
+def test_a_token_cache_path_starting_with_a_tilde_is_expanded(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    for name in ("HOME", "USERPROFILE"):
+        monkeypatch.setenv(name, str(tmp_path))
+
+    settings = settings_from_section({"token_cache": {"path": "~/amazon/lwa_tokens.json"}})
+
+    assert settings.token_cache.path == tmp_path / "amazon" / "lwa_tokens.json"
+
+
+@pytest.mark.os_agnostic
+@pytest.mark.parametrize("path", ["lwa_tokens.json", "cache/lwa_tokens.json", "./lwa_tokens.json"])
+def test_a_relative_token_cache_path_is_refused(path: str) -> None:
+    with pytest.raises(ConfigurationError, match=r"amazon\.token_cache\.path: Value error, must be an absolute path"):
+        settings_from_section({"token_cache": {"path": path}})
+
+
+@pytest.mark.os_agnostic
+def test_an_absolute_token_cache_path_is_kept(tmp_path: Path) -> None:
+    assert settings_from_section({"token_cache": {"path": str(tmp_path / "t.json")}}).token_cache.path == tmp_path / "t.json"
+
+
+@pytest.mark.os_agnostic
 def test_a_refusal_never_repeats_a_secret_value() -> None:
     with pytest.raises(ConfigurationError) as caught:
         settings_from_section({"client_secret": SECRET, "http": {"request_timeout": "soon"}})

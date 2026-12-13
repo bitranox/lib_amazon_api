@@ -63,7 +63,9 @@ application = ""
 # Shell:  LIB_AMAZON_API___AMAZON__TOKEN_CACHE__ENABLED
 enabled = true
 
-# The cache file. Empty means the per-user cache folder:
+# The cache file, an absolute path (a leading ~ is expanded to the home directory; a relative path
+# is refused, since each working directory would get its own file). Empty means the per-user cache
+# folder:
 #   Linux:   $XDG_CACHE_HOME/lib_amazon_api/lwa_tokens.json (else ~/.cache/...)
 #   Windows: %LOCALAPPDATA%\lib_amazon_api\lwa_tokens.json
 # .env:   AMAZON__TOKEN_CACHE__PATH
