@@ -2,20 +2,20 @@
 
 from __future__ import annotations
 
+import os
 from typing import TYPE_CHECKING, Any
 
 import pytest
 import rtoml
 from lib_layered_config import read_config
+from pydantic import BaseModel
 
 from lib_amazon_api import __init__conf__
 from lib_amazon_api.config import (
     AmazonSettings,
     ConfigurationError,
     DocumentSettings,
-    HttpSettings,
     RestrictedDataSettings,
-    TokenCacheSettings,
     default_token_cache_path,
     get_default_config_path,
     load_settings,
@@ -31,6 +31,19 @@ if TYPE_CHECKING:
 
 SECRET = "the-client-secret"
 ENV_PREFIX = __init__conf__.LAYEREDCONF_SLUG.upper() + "___AMAZON__"
+
+
+@pytest.fixture(autouse=True)
+def _no_exported_settings(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Start every test without the developer's own ``LIB_AMAZON_API___*`` variables.
+
+    README's integration-test section has contributors export their sandbox credentials that way;
+    the environment outranks every file layer, so one exported key would change what these tests
+    read. A test sets the variables it means after this ran.
+    """
+    prefix = __init__conf__.LAYEREDCONF_SLUG.upper() + "___"
+    for name in [name for name in os.environ if name.upper().startswith(prefix)]:
+        monkeypatch.delenv(name)
 
 
 def _isolated_config(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Config:
@@ -62,16 +75,36 @@ def test_the_bundled_defaults_load_as_settings_with_nothing_set(tmp_path: Path, 
     assert settings.restricted_data.report_documents is False
 
 
-@pytest.mark.os_agnostic
-def test_every_bundled_key_is_a_settings_field() -> None:
+def _bundled() -> dict[str, Any]:
     data: dict[str, Any] = rtoml.loads((get_default_config_path().parent / "defaultconfig.d" / "20-amazon.toml").read_text(encoding="utf-8"))
     amazon: dict[str, Any] = data["amazon"]
+    return amazon
+
+
+def _sections() -> dict[str, type[BaseModel]]:
+    """Each sub-section of ``[amazon]`` by name, with its settings class."""
+    return {name: kind for name, field in AmazonSettings.model_fields.items() if isinstance(kind := field.annotation, type) and issubclass(kind, BaseModel)}
+
+
+@pytest.mark.os_agnostic
+def test_every_bundled_key_is_a_settings_field() -> None:
+    amazon = _bundled()
 
     assert set(amazon) == set(AmazonSettings.model_fields)
-    assert set(amazon["token_cache"]) == set(TokenCacheSettings.model_fields)
-    assert set(amazon["http"]) == set(HttpSettings.model_fields)
-    assert set(amazon["documents"]) == set(DocumentSettings.model_fields)
-    assert set(amazon["restricted_data"]) == set(RestrictedDataSettings.model_fields)
+    assert set(_sections()) >= {"token_cache", "http", "documents", "restricted_data"}
+    for name, kind in _sections().items():
+        assert set(amazon[name]) == set(kind.model_fields), name
+
+
+@pytest.mark.os_agnostic
+def test_the_bundled_file_states_every_model_default() -> None:
+    # The file documents each default with its unit and bounds; the model is what a caller who
+    # builds AmazonSettings() or passes a partial section gets. They must name the same values.
+    bundled = settings_from_section(_bundled())
+
+    assert bundled == AmazonSettings()
+    for name, kind in _sections().items():
+        assert getattr(bundled, name) == kind(), name
 
 
 @pytest.mark.os_agnostic

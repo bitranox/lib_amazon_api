@@ -13,6 +13,7 @@ import gzip
 import hashlib
 import json
 import re
+import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
@@ -285,7 +286,10 @@ def test_a_connection_closed_before_the_answer_is_retried(world_for: Callable[..
 def test_a_download_that_runs_into_the_socket_timeout_is_retried(world_for: Callable[..., World]) -> None:
     world = world_for([silent()], settings=_settings(request_timeout=0.3))
 
+    started = time.perf_counter()
     assert b"".join(world.reports.chunks(REPORT_ID)) == DOCUMENT
+    # The configured socket timeout ended the silent attempt, not a default of several seconds.
+    assert time.perf_counter() - started < 3
     assert (len(world.storage.requests), world.clock.sleeps) == (2, [0.5])
 
 
@@ -293,8 +297,10 @@ def test_a_download_that_runs_into_the_socket_timeout_is_retried(world_for: Call
 def test_an_upload_that_runs_into_the_socket_timeout_is_sent_again(world_for: Callable[..., World]) -> None:
     world = world_for([silent()], settings=_settings(request_timeout=0.3))
 
+    started = time.perf_counter()
     world.feeds.upload(DOCUMENT, content_type="application/octet-stream")
 
+    assert time.perf_counter() - started < 3
     assert [put.body for put in _puts(world)] == [DOCUMENT, DOCUMENT]
 
 

@@ -175,6 +175,9 @@ def test_the_readme_toml_block_is_a_valid_configuration() -> None:
     # Every key of every sub-section is shown, so the block documents the whole section.
     sections = {name: set(type(section).model_fields) for name in AmazonSettings.model_fields if isinstance(section := getattr(settings, name), BaseModel)}
     assert {name: set(data["amazon"][name]) for name in sections} == sections
+    # Each sub-section shows the defaults, so the block also documents what an unset key means.
+    defaults = AmazonSettings()
+    assert {name: getattr(settings, name) for name in sections} == {name: getattr(defaults, name) for name in sections}
 
 
 _PYTHON_OUTPUT = [
