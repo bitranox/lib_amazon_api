@@ -73,6 +73,8 @@ enabled = true
 path = ""
 
 # Seconds before expiry from which a token is replaced (tokens live 3600 seconds): 0 to 3000.
+# It applies to Restricted Data Tokens as well, which are kept in the process, never in the file,
+# so it holds with enabled = false too.
 # .env:   AMAZON__TOKEN_CACHE__REFRESH_MARGIN
 # Shell:  LIB_AMAZON_API___AMAZON__TOKEN_CACHE__REFRESH_MARGIN
 refresh_margin = 60.0

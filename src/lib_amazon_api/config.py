@@ -107,7 +107,8 @@ class TokenCacheSettings(_Section):
         enabled: Share tokens through a file; off keeps them in the process.
         path: The cache file, an absolute path (a leading ``~`` is expanded); empty means
             :func:`default_token_cache_path`.
-        refresh_margin: Seconds before expiry from which a token is replaced.
+        refresh_margin: Seconds before expiry from which a token is replaced: an access token, and
+            also a Restricted Data Token (which is kept in the process, never in the file).
         lock_timeout: Seconds to wait for the file lock.
     """
 

@@ -131,7 +131,7 @@ application = "my-tool/1.0"          # added to the user-agent
 [amazon.token_cache]
 enabled = true                       # share access tokens between processes through a file
 path = ""                            # the cache file, absolute (~ is expanded); empty: lwa_tokens.json in the per-user cache folder
-refresh_margin = 60.0                # seconds before expiry a token is replaced
+refresh_margin = 60.0                # seconds before expiry a token is replaced (0 to 3000), Restricted Data Tokens too
 lock_timeout = 10.0                  # seconds to wait for the cache file's lock
 
 [amazon.http]

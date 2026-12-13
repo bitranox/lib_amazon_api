@@ -245,3 +245,5 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
   each socket operation of a feed or report document transfer, apart from `[amazon.http]
   request_timeout`, which bounds one SP-API exchange: a slow storage link can get a longer stall
   tolerance without lengthening every SP-API deadline.
+- `[amazon.token_cache] refresh_margin` is documented as the renewal margin of Restricted Data
+  Tokens too (they are kept in the process, never in the cache file), which it already was.
