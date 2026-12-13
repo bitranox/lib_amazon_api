@@ -16,12 +16,11 @@ follow.
   `rich-click` and `lib_cli_exit_tools` for the command line, `rtoml` and `typing-extensions`.
   `pyproject.toml` holds the minimum versions.
 
-## Not on PyPI yet
+## From PyPI or from GitHub
 
-Until the first release (0.1.0) the package is not on PyPI: install it from the GitHub
-repository, as every command below does. After the release, the PyPI form of each command is the
-same command with plain `lib_amazon_api` in place of the `git+https://...` source, for example
-`uv tool install lib_amazon_api` or `pip install lib_amazon_api`.
+Every command below installs the release from PyPI. To install the newest code from the GitHub
+repository instead, put `"lib_amazon_api @ git+https://github.com/bitranox/lib_amazon_api"` in
+place of `lib_amazon_api` (for uvx: `--from "git+https://github.com/bitranox/lib_amazon_api"`).
 
 ## Install uv (optional)
 
@@ -37,7 +36,7 @@ python -m pip install uv
 ```bash
 uv venv
 source .venv/bin/activate          # Windows: .venv\Scripts\Activate.ps1
-uv pip install "lib_amazon_api @ git+https://github.com/bitranox/lib_amazon_api"
+uv pip install lib_amazon_api
 ```
 
 ## 2. As a persistent CLI tool (uv)
@@ -45,14 +44,14 @@ uv pip install "lib_amazon_api @ git+https://github.com/bitranox/lib_amazon_api"
 Installs into an isolated environment and puts the commands on your PATH:
 
 ```bash
-uv tool install "lib_amazon_api @ git+https://github.com/bitranox/lib_amazon_api"
+uv tool install lib_amazon_api
 uv tool upgrade lib_amazon_api
 ```
 
 ## 3. Run once, without installing (uvx)
 
 ```bash
-uvx --from "git+https://github.com/bitranox/lib_amazon_api" lib_amazon_api info
+uvx --from lib_amazon_api lib_amazon_api info
 ```
 
 ## 4. Plain pip
@@ -60,7 +59,7 @@ uvx --from "git+https://github.com/bitranox/lib_amazon_api" lib_amazon_api info
 ```bash
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
-pip install "git+https://github.com/bitranox/lib_amazon_api"
+pip install lib_amazon_api
 # editable, with dev tooling, for working on the package itself (from a clone):
 pip install -e ".[dev]"
 ```
@@ -68,7 +67,7 @@ pip install -e ".[dev]"
 ## 5. Per-user install (no virtualenv)
 
 ```bash
-pip install --user "git+https://github.com/bitranox/lib_amazon_api"
+pip install --user lib_amazon_api
 ```
 
 This respects PEP 668, so it is refused on an externally-managed system Python. Make sure
@@ -77,7 +76,7 @@ This respects PEP 668, so it is refused on an externally-managed system Python. 
 ## 6. pipx
 
 ```bash
-pipx install "git+https://github.com/bitranox/lib_amazon_api"
+pipx install lib_amazon_api
 pipx upgrade lib_amazon_api
 ```
 
@@ -110,20 +109,19 @@ To install the command line tool with a cooldown of your own (uv then skips any 
 than 7 days, transitive ones included), or to run the exact tree our CI tests:
 
 ```bash
-uv tool install --exclude-newer "7 days" --exclude-newer-package lib-layered-config=false --exclude-newer-package lib-cli-exit-tools=false "lib_amazon_api @ git+https://github.com/bitranox/lib_amazon_api"
+uv tool install --exclude-newer "7 days" --exclude-newer-package lib-amazon-api=false --exclude-newer-package lib-layered-config=false --exclude-newer-package lib-cli-exit-tools=false lib_amazon_api
 git clone https://github.com/bitranox/lib_amazon_api.git && cd lib_amazon_api && uv sync --locked && uv run lib_amazon_api --help
 ```
 
 If you depend on lib_amazon_api in your own project, give that project the same cooldown (7 days here, as
-an example) and commit the `uv.lock` that `uv add` writes (until 0.1.0 with the source
-`"lib_amazon_api @ git+https://github.com/bitranox/lib_amazon_api"`):
+an example) and commit the `uv.lock` that `uv add` writes:
 
 ```toml
 [tool.uv]
 exclude-newer = "7 days"
-exclude-newer-package = { lib-layered-config = false, lib-cli-exit-tools = false }
+exclude-newer-package = { lib-amazon-api = false, lib-layered-config = false, lib-cli-exit-tools = false }
 ```
 
-The two exemptions are the ones this repository makes: lib_amazon_api can require a release of
-these two libraries that is younger than the cooldown, and without them uv finds no version that
-satisfies it.
+The first exemption lets a fresh lib_amazon_api release in at once instead of a week later. The
+other two are the ones this repository makes: lib_amazon_api can require a release of these two
+libraries that is younger than the cooldown, and without them uv finds no version that satisfies it.

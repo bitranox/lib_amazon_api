@@ -38,8 +38,8 @@ What it does:
   `asin-for-sku` and `catalog-search` answer two everyday questions; `--json` gives scripts one
   envelope, and the exit code says yes (0), no (1) or error (2).
 
-**Status: in development, not released.** The [module reference](docs/systemdesign/module_reference.md)
-describes the code as it is.
+**Status: released on PyPI (0.1.0), in active development.** The
+[module reference](docs/systemdesign/module_reference.md) describes the code as it is.
 
 ## Contents
 
@@ -59,12 +59,15 @@ describes the code as it is.
 
 ## Installation
 
-The package is not on PyPI yet; install it from the repository with [uv](https://docs.astral.sh/uv/):
+Install it from PyPI with [uv](https://docs.astral.sh/uv/):
 
 ```bash
-uv tool install "lib_amazon_api @ git+https://github.com/bitranox/lib_amazon_api"   # the command line
-uv add "lib_amazon_api @ git+https://github.com/bitranox/lib_amazon_api"            # in a project
+uv tool install lib_amazon_api   # the command line
+uv add lib_amazon_api            # in a project
 ```
+
+The other ways (pip, pipx, uvx, a cooldown against hijacked releases) are in
+[docs/installation.md](docs/installation.md).
 
 Python 3.11 to 3.15, on Linux and Windows.
 
