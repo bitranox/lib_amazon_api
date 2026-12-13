@@ -33,7 +33,7 @@ refresh_token = ""
 region = ""
 
 # Stores, by code or marketplace id, for example ["DE", "FR"] or ["A1PA6795UKMFR9"]. Each must
-# be a store of the region above.
+# be a store of the region above; any number of them, empty for none.
 # In .env or the environment write them comma-separated: DE,FR
 # .env:   AMAZON__MARKETPLACE_IDS
 # Shell:  LIB_AMAZON_API___AMAZON__MARKETPLACE_IDS
@@ -87,12 +87,12 @@ lock_timeout = 10.0
 
 [amazon.http]
 # Hard deadline of one SP-API exchange, in seconds. A timeout is not retried. Above 0, at most
-# 2147483 (as for lwa_timeout and call_timeout).
+# 2147483.
 # .env:   AMAZON__HTTP__REQUEST_TIMEOUT
 # Shell:  LIB_AMAZON_API___AMAZON__HTTP__REQUEST_TIMEOUT
 request_timeout = 30.0
 
-# Hard deadline of one Login with Amazon token request, in seconds.
+# Hard deadline of one Login with Amazon token request, in seconds. Above 0, at most 2147483.
 # .env:   AMAZON__HTTP__LWA_TIMEOUT
 # Shell:  LIB_AMAZON_API___AMAZON__HTTP__LWA_TIMEOUT
 lwa_timeout = 15.0
@@ -116,7 +116,8 @@ backoff_cap = 30.0
 # What one call of a generated method may take in all, in seconds: rate-limiter waits, token
 # requests, every exchange, every retry and backoff. A wait that would overrun it ends the call
 # at once with CallTimeoutError, and each exchange gets at most what is left. Each page of a
-# pager is one call. Feed and report document transfers are not counted.
+# pager is one call. Feed and report document transfers are not counted. Above 0, at most
+# 2147483.
 # .env:   AMAZON__HTTP__CALL_TIMEOUT
 # Shell:  LIB_AMAZON_API___AMAZON__HTTP__CALL_TIMEOUT
 call_timeout = 600.0
@@ -152,13 +153,14 @@ backoff_cap = 30.0
 # in bytes; a longer one is refused as soon as the count passes it. A whole parse holds the
 # document and its model at once, several times the document's size: read a larger one row by
 # row with iter_rows (ReportContent.rows), whose memory does not grow with the document.
-# 1 to 1099511627776 (1 TiB), as for max_row_bytes.
+# 1 to 1099511627776 (1 TiB).
 # .env:   AMAZON__DOCUMENTS__MAX_DOCUMENT_BYTES
 # Shell:  LIB_AMAZON_API___AMAZON__DOCUMENTS__MAX_DOCUMENT_BYTES
 max_document_bytes = 33554432
 
 # The longest row (one element of a root array) or other root member iter_rows holds, in bytes.
 # Amazon's example rows are under 5 KB; only a broken document, whose row never ends, reaches it.
+# 1 to 1099511627776 (1 TiB).
 # .env:   AMAZON__DOCUMENTS__MAX_ROW_BYTES
 # Shell:  LIB_AMAZON_API___AMAZON__DOCUMENTS__MAX_ROW_BYTES
 max_row_bytes = 1048576
@@ -174,7 +176,7 @@ max_row_bytes = 1048576
 enabled = true
 
 # The personal data requested for Orders v0 getOrders, getOrder and getOrderItems:
-# buyerInfo, shippingAddress, buyerTaxInformation. Empty sends those three without a token.
+# any of buyerInfo, shippingAddress, buyerTaxInformation. Empty sends those three without a token.
 # In .env or the environment write them comma-separated: buyerInfo,shippingAddress
 # .env:   AMAZON__RESTRICTED_DATA__DATA_ELEMENTS
 # Shell:  LIB_AMAZON_API___AMAZON__RESTRICTED_DATA__DATA_ELEMENTS

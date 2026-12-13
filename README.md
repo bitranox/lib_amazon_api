@@ -126,33 +126,33 @@ region = "EU"                        # NA, EU or FE
 marketplace_ids = ["DE", "FR"]       # store codes or marketplace ids, all of the region above
 seller_id = "A2EXAMPLESELLER"        # needed by asin-for-sku and catalog-search --type SKU
 sandbox = false                      # true: calls go to the sandbox hosts; a Restricted Data Token still comes from production
-application = "my-tool/1.0"          # added to the user-agent
+application = "my-tool/1.0"          # Name/Version put in front of the user-agent, at most 200 characters
 
 [amazon.token_cache]
 enabled = true                       # share access tokens between processes through a file
 path = ""                            # the cache file, absolute (~ is expanded); empty: lwa_tokens.json in the per-user cache folder
 refresh_margin = 60.0                # seconds before expiry a token is replaced (0 to 3000), Restricted Data Tokens too
-lock_timeout = 10.0                  # seconds to wait for the cache file's lock
+lock_timeout = 10.0                  # seconds to wait for the cache file's lock, above 0, at most 3600
 
 [amazon.http]
-request_timeout = 30.0               # hard deadline of one SP-API exchange, seconds
-lwa_timeout = 15.0                   # hard deadline of one Login with Amazon exchange
-max_retries = 4                      # after a 429; after a 5xx or a failed connection for GET, HEAD, OPTIONS, PUT, DELETE (and for any failed token request)
-backoff_base = 1.0
-backoff_cap = 30.0
-call_timeout = 600.0                 # one call in all: limiter waits, token requests, exchanges, retries, backoff
+request_timeout = 30.0               # hard deadline of one SP-API exchange, seconds, above 0, at most 2147483
+lwa_timeout = 15.0                   # hard deadline of one Login with Amazon exchange, seconds, above 0, at most 2147483
+max_retries = 4                      # 0 to 20, after a 429; after a 5xx or a failed connection for GET, HEAD, OPTIONS, PUT, DELETE (and for any failed token request)
+backoff_base = 1.0                   # first backoff step, seconds, above 0, at most 3600; not above backoff_cap
+backoff_cap = 30.0                   # longest backoff step, seconds, above 0, at most 3600
+call_timeout = 600.0                 # one call in all: limiter waits, token requests, exchanges, retries, backoff; seconds, above 0, at most 2147483
 
 [amazon.documents]                   # feed and report document transfers (see "Feed and report documents")
-socket_timeout = 30.0                # seconds one socket operation of a transfer may take (not the whole transfer)
-max_retries = 4                      # retries of one download or upload after its first attempt, in all
-backoff_base = 1.0
-backoff_cap = 30.0
-max_document_bytes = 33554432        # longest JSON document ReportContent.parse reads whole (32 MiB)
-max_row_bytes = 1048576              # longest row ReportContent.rows reads (1 MiB)
+socket_timeout = 30.0                # seconds one socket operation of a transfer may take (not the whole transfer), above 0, at most 2147483
+max_retries = 4                      # retries of one download or upload after its first attempt, in all, 0 to 20
+backoff_base = 1.0                   # first backoff step, seconds, above 0, at most 3600; not above backoff_cap
+backoff_cap = 30.0                   # longest backoff step, seconds, above 0, at most 3600
+max_document_bytes = 33554432        # longest JSON document ReportContent.parse reads whole, bytes (32 MiB), 1 to 1 TiB
+max_row_bytes = 1048576              # longest row ReportContent.rows reads, bytes (1 MiB), 1 to 1 TiB
 
 [amazon.restricted_data]
-enabled = true
-data_elements = ["buyerInfo", "shippingAddress"]
+enabled = true                       # restricted operations with a Restricted Data Token; false: with the access token
+data_elements = ["buyerInfo", "shippingAddress"]  # any of buyerInfo, shippingAddress, buyerTaxInformation; [] for none
 report_documents = false             # true: getReportDocument with a Restricted Data Token too
 
 [amazon.rate_limit]                  # the client-side rate limiter (see below)
@@ -163,8 +163,9 @@ share = 1.0                          # fraction of every rate and burst this pro
 # "orders_v0.getOrders" = { rate = 0.5, burst = 30 }
 ```
 
-An invalid value stops `load_settings()` with a `ConfigurationError` that names the key and the
-reason, never the value. The SP-API and Login with Amazon hosts are not configuration keys: a `.env`
+Each key's full description, with its `.env` and environment spelling, is in the bundled
+`src/lib_amazon_api/defaultconfig.d/20-amazon.toml`. An invalid value stops `load_settings()` with a
+`ConfigurationError` that names the key and the reason, never the value. The SP-API and Login with Amazon hosts are not configuration keys: a `.env`
 file found above the working directory could otherwise send the credentials elsewhere.
 
 The token cache is shared between processes; the rate limiter is not. Every transport of one process
