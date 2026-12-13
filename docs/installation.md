@@ -10,7 +10,8 @@ follow.
 
 ## Requirements
 
-- Python 3.11 to 3.15, on Linux or Windows.
+- Python 3.11 to 3.15, on Linux or Windows; the free-threaded builds of 3.14 and 3.15 (3.14t,
+  3.15t) too.
 - Runtime dependencies (installed automatically): `httpx2` for HTTP, `pydantic` for the typed
   models, `lib-layered-config` for the settings, `filelock` for the shared token cache,
   `rich-click` and `lib_cli_exit_tools` for the command line, `rtoml` and `typing-extensions`.

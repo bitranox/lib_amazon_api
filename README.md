@@ -69,7 +69,7 @@ uv add lib_amazon_api            # in a project
 The other ways (pip, pipx, uvx, a cooldown against hijacked releases) are in
 [docs/installation.md](docs/installation.md).
 
-Python 3.11 to 3.15, on Linux and Windows.
+Python 3.11 to 3.15, on Linux and Windows, including the free-threaded builds of 3.14 and 3.15.
 
 ## Quick Start
 

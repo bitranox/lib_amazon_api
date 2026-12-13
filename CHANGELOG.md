@@ -5,6 +5,12 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
 
 ## [Unreleased]
 
+### Added
+
+- Free-threaded Python 3.14t and 3.15t are tested in CI on Linux and Windows and declared with the
+  `Free Threading :: 2 - Beta` classifier. Every dependency installs from a free-threaded wheel or is
+  pure Python, and importing the package leaves the GIL off.
+
 ## [0.1.0] - 2026-12-13
 
 ### Added
