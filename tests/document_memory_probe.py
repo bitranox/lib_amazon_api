@@ -7,8 +7,8 @@ middle and are continued: one from a storage service that answers the Range with
 from one that ignores it and sends everything again. A JSON report of that size (rows copied from
 Amazon's example, made on the fly) is read row by row into its typed model, and a listings
 feed of one message per 4 KiB of that size is uploaded from a generator of messages. Prints one
-JSON object: the bytes each download and the upload moved, the rows written and read, the peak
-traced memory of each, and the file the library was imported from (so the caller can tell it
+JSON object: the bytes each download and the upload moved, the rows written and read, how far
+the traced memory rose above its level at the start of each (its peak minus that level), and the file the library was imported from (so the caller can tell it
 measured the tree under test).
 """
 
@@ -23,7 +23,7 @@ import urllib.parse
 import zlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from typing import TYPE_CHECKING, ClassVar
+from typing import TYPE_CHECKING, ClassVar, TypeVar
 
 import lib_amazon_api
 from lib_amazon_api.adapters.clock import SystemClock
@@ -37,7 +37,9 @@ from lib_amazon_api.schemas import report_model
 from lib_amazon_api.schemas.feeds.listings_feed_schema_v2 import Header, MessagesDelete
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
+    from collections.abc import Callable, Iterator
+
+_T = TypeVar("_T")
 
 _PIECE = 64 * 1024
 _MIB = 1024 * 1024
@@ -211,6 +213,20 @@ def _run(size: int, storage_url: str) -> tuple[ReportDocuments, FeedDocuments]:
     )
 
 
+def _rise(work: Callable[[], _T]) -> tuple[_T, int]:
+    """Run ``work`` and return its result with how far traced memory rose above where it started.
+
+    The rise, not the peak, is what one transfer costs: the peak also counts what earlier steps
+    left alive (pooled connections, buffers, caches), and that level differs between builds - a
+    free-threaded interpreter keeps about three times as much live as a regular one - while it
+    does not depend on the document.
+    """
+    tracemalloc.reset_peak()
+    start = tracemalloc.get_traced_memory()[0]
+    result = work()
+    return result, tracemalloc.get_traced_memory()[1] - start
+
+
 def main() -> None:
     """Measure one download and one upload of the size given in MiB."""
     size = int(os.environ["DOCUMENT_PROBE_MIB"]) * _MIB
@@ -226,24 +242,13 @@ def main() -> None:
 
     reports, feeds = _run(size, storage_url)
     tracemalloc.start()
-    downloaded = sum(len(piece) for piece in reports.chunks("DOC"))
-    download_peak = tracemalloc.get_traced_memory()[1]
-    tracemalloc.reset_peak()
-    feeds.upload(_zeros(size), content_type="text/plain", size=size)
-    upload_peak = tracemalloc.get_traced_memory()[1]
+    downloaded, download_peak = _rise(lambda: sum(len(piece) for piece in reports.chunks("DOC")))
+    _, upload_peak = _rise(lambda: feeds.upload(_zeros(size), content_type="text/plain", size=size))
     uploaded = _Storage.uploaded[-1]
-    tracemalloc.reset_peak()
-    resumed = sum(len(piece) for piece in reports.chunks("RESUMED"))
-    resumed_peak = tracemalloc.get_traced_memory()[1]
-    tracemalloc.reset_peak()
-    skipped = sum(len(piece) for piece in reports.chunks("SKIPPED"))
-    skipped_peak = tracemalloc.get_traced_memory()[1]
-    tracemalloc.reset_peak()
-    rows = _read_rows(reports)
-    rows_peak = tracemalloc.get_traced_memory()[1]
-    tracemalloc.reset_peak()
-    feeds.upload_listings_feed(Header(seller_id="A1EXAMPLE"), _messages(size // _BYTES_PER_MESSAGE))
-    feed_peak = tracemalloc.get_traced_memory()[1]
+    resumed, resumed_peak = _rise(lambda: sum(len(piece) for piece in reports.chunks("RESUMED")))
+    skipped, skipped_peak = _rise(lambda: sum(len(piece) for piece in reports.chunks("SKIPPED")))
+    rows, rows_peak = _rise(lambda: _read_rows(reports))
+    _, feed_peak = _rise(lambda: feeds.upload_listings_feed(Header(seller_id="A1EXAMPLE"), _messages(size // _BYTES_PER_MESSAGE)))
     tracemalloc.stop()
     measured = {
         "downloaded": downloaded,

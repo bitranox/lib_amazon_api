@@ -485,7 +485,11 @@ def _peak(size_mib: int) -> dict[str, int]:
 
 @pytest.mark.os_agnostic
 def test_memory_stays_flat_whatever_the_document_size() -> None:
-    """Peak traced memory for 8 MiB and 64 MiB documents, measured in a fresh interpreter.
+    """How far traced memory rises during each transfer of an 8 MiB and a 64 MiB document.
+
+    Measured in a fresh interpreter, per transfer, above the level traced memory had when it
+    started, so what earlier steps left alive (a level that differs between regular and
+    free-threaded builds, not between sizes) is not counted.
 
     The resumed and the skipped download each break off halfway and continue, from a storage
     service that answers the Range and from one that sends everything again. A JSON report of
