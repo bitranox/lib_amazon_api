@@ -34,6 +34,7 @@ from pydantic import BaseModel, JsonValue, TypeAdapter, ValidationError
 from ..domain.documents import DocumentLimits
 from ..domain.errors import DocumentError
 from ._entries import Audience
+from ._problems import problems
 from ._registry import REPORTS
 
 if TYPE_CHECKING:
@@ -58,8 +59,6 @@ _OPENERS = frozenset(b"{[")
 _QUOTE = ord('"')
 _BACKSLASH = ord("\\")
 _ASCII = bytes(range(128))
-# How many validation problems a refusal names; the rest are counted.
-_SHOWN_PROBLEMS = 3
 _JSON_VALUE: TypeAdapter[JsonValue] = TypeAdapter(JsonValue)
 
 
@@ -302,13 +301,6 @@ class _ValueScanner:
         return found.end(), self._depth <= 0 and not self._in_string
 
 
-def _problems(error: ValidationError) -> str:
-    items = error.errors(include_input=False, include_url=False)
-    lines = [f"{'.'.join(str(part) for part in item['loc']) or '<value>'}: {item['msg']}" for item in items[:_SHOWN_PROBLEMS]]
-    more = len(items) - _SHOWN_PROBLEMS
-    return "; ".join(lines) + (f"; and {more} more" if more > 0 else "")
-
-
 def _validated(adapter: TypeAdapter[object], text: bytes | bytearray | str, *, what: str) -> object:
     """Read ``text`` as JSON and validate it; neither the input nor a value from it reaches the error."""
     try:
@@ -319,7 +311,7 @@ def _validated(adapter: TypeAdapter[object], text: bytes | bytearray | str, *, w
         try:
             return adapter.validate_python(parsed)
         except ValidationError as exc:
-            problem = _problems(exc)
+            problem = problems(exc)
     raise DocumentError(f"{what} does not fit its model: {problem}")
 
 

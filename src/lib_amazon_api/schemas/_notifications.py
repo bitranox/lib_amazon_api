@@ -24,12 +24,11 @@ from pydantic import AliasChoices, BaseModel, ConfigDict, Field, JsonValue, Type
 from ..apis._runtime import AmazonDatetime
 from ..domain.errors import DocumentError
 from ._entries import NotificationSchema
+from ._problems import problems
 from ._registry import NOTIFICATIONS
 
 __all__ = ["Notification", "NotificationEnvelope", "NotificationMetadata", "notification_model", "parse_notification"]
 
-# How many validation problems a refusal names; the rest are counted.
-_SHOWN_PROBLEMS = 3
 # The members an EventBridge event has and a notification lacks.
 _EVENT_KEYS = frozenset({"detail", "detail-type", "source"})
 
@@ -139,13 +138,6 @@ def _adapter(row: NotificationSchema) -> TypeAdapter[object]:
     return root
 
 
-def _problems(error: ValidationError) -> str:
-    items = error.errors(include_input=False, include_url=False)
-    lines = [f"{'.'.join(str(part) for part in item['loc']) or '<value>'}: {item['msg']}" for item in items[:_SHOWN_PROBLEMS]]
-    more = len(items) - _SHOWN_PROBLEMS
-    return "; ".join(lines) + (f"; and {more} more" if more > 0 else "")
-
-
 def _json_object(body: str | bytes | bytearray) -> dict[str, JsonValue]:
     """Read the body as a JSON object; refuse anything else."""
     try:
@@ -163,7 +155,7 @@ def _envelope(parsed: dict[str, JsonValue]) -> NotificationEnvelope:
     try:
         return NotificationEnvelope.model_validate(parsed)
     except ValidationError as exc:
-        problem = _problems(exc)
+        problem = problems(exc)
     if parsed.keys() >= _EVENT_KEYS:
         problem = "it is an EventBridge event; pass the notification it carries"
     raise DocumentError(f"the message body is not an SP-API notification envelope: {problem}")
@@ -199,7 +191,7 @@ def parse_notification(body: str | bytes | bytearray) -> Notification:
     try:
         document = _adapter(row).validate_python(parsed)
     except ValidationError as exc:
-        problem = _problems(exc)
+        problem = problems(exc)
     else:
         # Every notification root is a model class (a test pins it for each row).
         return Notification(envelope=envelope, document=typing.cast("BaseModel", document))

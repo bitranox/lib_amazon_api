@@ -137,7 +137,15 @@ def test_every_committed_module_comes_from_one_schema_file_of_the_set() -> None:
             sources += [line.removeprefix("# Read from spec/schemas/") for line in header if line.startswith("# Read from spec/schemas/")]
 
     assert sorted(sources) == sorted(SCHEMA_FILES)
-    assert sorted(path.name for path in SCHEMAS.glob("*.py")) == ["__init__.py", "_entries.py", "_feeds.py", "_notifications.py", "_reading.py", "_registry.py"]
+    assert sorted(path.name for path in SCHEMAS.glob("*.py")) == [
+        "__init__.py",
+        "_entries.py",
+        "_feeds.py",
+        "_notifications.py",
+        "_problems.py",
+        "_reading.py",
+        "_registry.py",
+    ]
 
 
 @pytest.mark.os_agnostic
