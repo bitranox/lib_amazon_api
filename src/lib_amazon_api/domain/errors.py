@@ -60,9 +60,9 @@ _SHOWN_PROBLEMS = 3
 class ParameterValueError(ValueError):
     """A parameter value cannot be sent as given.
 
-    A naive datetime, a path value that would name another resource, a comma-separated list
-    value that holds a comma, or a value outside a limit the model declares
-    (:class:`RequestLimitError`).
+    A naive datetime, a NaN or infinite number, a header value that is not printable ASCII, a
+    path value that would name another resource, a comma-separated list value that holds a comma,
+    or a value outside a limit the model declares (:class:`RequestLimitError`).
 
     Raised before anything is sent; it is a ``ValueError``, not an :class:`AmazonApiError`.
 

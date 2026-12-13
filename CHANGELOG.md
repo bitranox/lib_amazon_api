@@ -207,3 +207,12 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
   --json` and `catalog-search` run through `main()`, and a report downloads through the library. No
   production host is called: Restricted Data Tokens are off and the production endpoint points at an
   unreachable local port, so the Restricted Data Token tests skip.
+- A float that is NaN or infinite is refused everywhere it would travel: a model field (request or
+  response models refuse it when built or decoded), a free-form value anywhere in a request body
+  (`ParameterValueError` naming where, before anything is sent; JSON has no such number and it would
+  have gone out as `null`), a path, query or header parameter (`ParameterValueError`), and the
+  `NaN`/`Infinity` literals in a report document or notification (`DocumentError`).
+- A header parameter value (an idempotency key, `Accept-Language`) and the `content_type` of
+  `FeedDocuments.upload` must be printable ASCII: a line break, control character or non-ASCII
+  letter raises `ParameterValueError` before anything is sent, instead of a connection failure
+  that was retried or a bare `UnicodeEncodeError`.

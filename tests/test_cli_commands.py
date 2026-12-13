@@ -205,6 +205,8 @@ def test_call_takes_the_method_name_and_a_json_body(sp: FakeServer, capsys: pyte
         (["call", "catalog_items_2022_04_01", "searchCatalogItems", "-p", "marketplace_ids=X", "-p", "page_size=1_0"], "'1_0' is not a number as JSON writes"),
         (["call", "catalog_items_2022_04_01", "searchCatalogItems", "-p", "marketplace_ids=X", "-p", "page_size=+5"], "'+5' is not a number as JSON writes"),
         (["call", "catalog_items_2022_04_01", "searchCatalogItems", "-p", "marketplace_ids=X", "-p", "page_size=007"], "'007' is not a number as JSON writes"),
+        (["call", "supply_sources_2020_07_01", "getSupplySources", "-p", "page_size=NaN"], "a number parameter must be finite"),
+        (["call", "supply_sources_2020_07_01", "getSupplySources", "-p", "page_size=Infinity"], "a number parameter must be finite"),
     ],
     ids=[
         "unknown-api",
@@ -217,6 +219,8 @@ def test_call_takes_the_method_name_and_a_json_body(sp: FakeServer, capsys: pyte
         "underscore-number",
         "plus-number",
         "leading-zero-number",
+        "nan-number",
+        "infinite-number",
     ],
 )
 def test_call_refuses_bad_input_before_anything_is_sent(sp: FakeServer, capsys: pytest.CaptureFixture[str], args: list[str], message: str) -> None:

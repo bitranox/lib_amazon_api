@@ -312,7 +312,7 @@ def _problems(error: ValidationError) -> str:
 def _validated(adapter: TypeAdapter[object], text: bytes | bytearray | str, *, what: str) -> object:
     """Read ``text`` as JSON and validate it; neither the input nor a value from it reaches the error."""
     try:
-        parsed = pydantic_core.from_json(text, cache_strings=False)
+        parsed = pydantic_core.from_json(text, cache_strings=False, allow_inf_nan=False)
     except ValueError as exc:
         problem = str(exc)
     else:
@@ -325,7 +325,7 @@ def _validated(adapter: TypeAdapter[object], text: bytes | bytearray | str, *, w
 
 def _name(raw: bytes, decode: _Decode) -> str:
     try:
-        name = pydantic_core.from_json(decode(raw), cache_strings=False)
+        name = pydantic_core.from_json(decode(raw), cache_strings=False, allow_inf_nan=False)
     except ValueError as exc:
         problem = str(exc)
     else:

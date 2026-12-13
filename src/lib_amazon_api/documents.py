@@ -75,11 +75,12 @@ from pathlib import Path
 from typing import IO, TYPE_CHECKING, Protocol, runtime_checkable
 
 from .adapters.documents_http import DocumentRetry
+from .apis._runtime import is_header_text
 from .apis.feeds_2021_06_30.models import CreateFeedDocumentSpecification, FeedDocumentCompressionAlgorithm
 from .apis.reports_2021_06_30.models import ReportDocumentCompressionAlgorithm
 from .application.ports import DOCUMENT_PIECE_SIZE
 from .domain.documents import DocumentLimits
-from .domain.errors import AmazonApiError, DocumentError, NetworkError, RequestTimeoutError
+from .domain.errors import AmazonApiError, DocumentError, NetworkError, ParameterValueError, RequestTimeoutError
 from .schemas import LISTINGS_FEED_CONTENT_TYPE, iter_rows, listings_feed_json, parse_document
 
 if TYPE_CHECKING:
@@ -755,7 +756,11 @@ class FeedDocuments:
             lib_amazon_api.domain.errors.AmazonApiError: The ``createFeedDocument`` call failed,
                 or the upload failed in another way.
             OSError: ``source`` cannot be read.
+            lib_amazon_api.domain.errors.ParameterValueError: ``content_type`` holds a character
+                other than printable ASCII (it is sent as a header); nothing was sent.
         """
+        if not is_header_text(content_type):
+            raise ParameterValueError("FeedDocuments.upload: content_type must be printable ASCII, without line breaks or control characters")
         with _upload_body(source, size=size) as body:
             created = self._feeds.create_feed_document(body=CreateFeedDocumentSpecification(content_type=content_type))
             if not created.feed_document_id or not created.url:

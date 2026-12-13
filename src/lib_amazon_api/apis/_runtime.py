@@ -72,6 +72,7 @@ __all__ = [
     "decode_adapter",
     "decode_model",
     "encode_scalar",
+    "is_header_text",
     "pager_warned",
     "warn_deprecated",
 ]
@@ -82,6 +83,15 @@ _T = TypeVar("_T")
 
 #: A value a path, query or header parameter accepts.
 Scalar = str | int | float | bool | Enum | datetime | date
+
+# JSON has no NaN or infinity: pydantic-core writes them as null, which Amazon reads as "absent"
+# or "clear the value"; a query or path would carry the text nan or inf.
+_NON_FINITE_PARAMETER = "a number parameter must be finite, not NaN or infinite"
+_NAIVE_PARAMETER = "a datetime parameter needs a timezone (use an aware datetime, for example in UTC)"
+# What an HTTP header value may hold as the library sends it: printable ASCII. A line break would
+# start another header (h11 refuses it, as a connection failure that is then retried), and a
+# non-ASCII letter fails the encoding with a bare UnicodeEncodeError.
+_HEADER_TEXT = re.compile(r"[\x20-\x7e]*")
 
 #: An enum-typed response field: a known value becomes the enum member, an unknown one stays text.
 OpenEnum = Annotated[_E | str, Field(union_mode="left_to_right")]
@@ -385,6 +395,7 @@ class ResponseModel(BaseModel):
         validate_by_alias=True,
         serialize_by_alias=True,
         use_attribute_docstrings=True,
+        allow_inf_nan=False,
     )
 
 
@@ -406,6 +417,7 @@ class RequestModel(BaseModel):
         validate_by_alias=True,
         serialize_by_alias=True,
         use_attribute_docstrings=True,
+        allow_inf_nan=False,
     )
 
 
@@ -413,18 +425,23 @@ def encode_scalar(value: Scalar) -> str:
     """Return the text form of a parameter value.
 
     Args:
-        value: The value; a datetime must carry a timezone.
+        value: The value; a datetime must carry a timezone, a float must be finite.
 
     Returns:
         ``true``/``false`` for a bool, the value of an enum member, ISO 8601 for dates and times,
         ``str()`` otherwise.
 
     Raises:
-        ParameterValueError: A naive datetime, which would be sent with an unknown offset.
+        ParameterValueError: A naive datetime, which would be sent with an unknown offset, or a
+            float that is NaN or infinite, which would be sent as the text ``nan`` or ``inf``.
 
     Examples:
         >>> encode_scalar(True), encode_scalar(5), encode_scalar(date(2026, 1, 2))
         ('true', '5', '2026-01-02')
+        >>> encode_scalar(float("nan"))
+        Traceback (most recent call last):
+        ...
+        lib_amazon_api.domain.errors.ParameterValueError: a number parameter must be finite, not NaN or infinite
     """
     if isinstance(value, bool):
         return "true" if value else "false"
@@ -432,11 +449,23 @@ def encode_scalar(value: Scalar) -> str:
         return str(value.value)
     if isinstance(value, datetime):
         if value.tzinfo is None:
-            raise ParameterValueError("a datetime parameter needs a timezone (use an aware datetime, for example in UTC)")
+            raise ParameterValueError(_NAIVE_PARAMETER)
         return value.isoformat()
     if isinstance(value, date):
         return value.isoformat()
+    if isinstance(value, float) and not math.isfinite(value):
+        raise ParameterValueError(_NON_FINITE_PARAMETER)
     return str(value)
+
+
+def is_header_text(text: str) -> bool:
+    """Tell whether ``text`` can be sent as an HTTP header value: printable ASCII only.
+
+    Examples:
+        >>> is_header_text("de-DE"), is_header_text("a\\r\\nx-evil: 1"), is_header_text("M\\u00fcller")
+        (True, False, False)
+    """
+    return _HEADER_TEXT.fullmatch(text) is not None
 
 
 def _encode_sequence(name: str, values: Sequence[Scalar]) -> list[str]:
@@ -498,24 +527,35 @@ def _check_request_model(model: RequestModel | ResponseModel, breaches: list[tup
             breaches.append(found)
 
 
-def _check_request_body(value: object, breaches: list[tuple[str, _Breach]]) -> None:
+def _unsendable(value: object) -> str | None:
+    """Say why a scalar in a request body cannot be sent as it is, or None."""
+    if isinstance(value, float) and not math.isfinite(value):
+        return "must be a finite number, not NaN or infinite (JSON has no such number; it would be sent as null)"
+    return None
+
+
+def _check_request_body(value: object, breaches: list[tuple[str, _Breach]], *, where: str, operation: str) -> None:
     """Refuse a body in which a response model breaks a rule a request model enforces, at any depth.
 
     A field outside its limits does not stop the walk: the first one is added to ``breaches`` and
     the walk goes on, so a body that also breaks one of the three rules is refused for that, with
-    the ``TypeError`` such a body raised before limits were checked.
+    the ``TypeError`` such a body raised before limits were checked. A value that cannot be sent
+    at all (:func:`_unsendable`) is refused at once, named by ``where``.
     """
+    problem = _unsendable(value)
+    if problem is not None:
+        raise ParameterValueError(f"{operation}: {where} {problem}")
     if isinstance(value, (RequestModel, ResponseModel)):
         _check_request_model(value, breaches)
     if isinstance(value, BaseModel):
         for name in type(value).model_fields:
-            _check_request_body(getattr(value, name), breaches)
+            _check_request_body(getattr(value, name), breaches, where=f"{type(value).__name__}.{name}", operation=operation)
     elif isinstance(value, (list, tuple)):
-        for item in cast("Sequence[object]", value):
-            _check_request_body(item, breaches)
+        for index, item in enumerate(cast("Sequence[object]", value)):
+            _check_request_body(item, breaches, where=f"{where}[{index}]", operation=operation)
     elif isinstance(value, dict):
-        for item in cast("Mapping[object, object]", value).values():
-            _check_request_body(item, breaches)
+        for key, item in cast("Mapping[object, object]", value).items():
+            _check_request_body(item, breaches, where=f"{where}[{key!r}]", operation=operation)
 
 
 def check_request_body(value: object, *, operation: str, limits: Limits | None = None) -> None:
@@ -538,6 +578,7 @@ def check_request_body(value: object, *, operation: str, limits: Limits | None =
         RequestLimitError: The body, or a field of a model in it, is outside the limits its
             model declares; the message names the field as ``<Model>.<field>`` (``body`` for the
             body itself), never the value.
+        ParameterValueError: A number in the body is NaN or infinite; the message names where.
 
     Examples:
         >>> check_request_body([], operation="op", limits=Limits(min_items=1))
@@ -549,7 +590,7 @@ def check_request_body(value: object, *, operation: str, limits: Limits | None =
     top = None if limits is None else _breach(value, limits)
     if top is not None:
         breaches.append(("body", top))
-    _check_request_body(value, breaches)
+    _check_request_body(value, breaches, where="body", operation=operation)
     if breaches:
         field, breach = breaches[0]
         raise _limit_error(breach, operation=operation, field=field)
@@ -751,10 +792,14 @@ class RequestBuilder:
             limits: The limits the model declares for it, or None.
 
         Raises:
+            ParameterValueError: The value holds a character other than printable ASCII (a line
+                break, a control character, a non-ASCII letter); the message leaves the value out.
             RequestLimitError: The value is outside ``limits``.
         """
         if value is not None:
             text = encode_scalar(value)
+            if not is_header_text(text):
+                raise ParameterValueError(f"{self._spec.operation_id}: header {name!r} must be printable ASCII, without line breaks or control characters")
             self._check(name, value, limits)
             self._headers[name] = text
 
@@ -774,6 +819,7 @@ class RequestBuilder:
             RequestLimitError: The body, or a field of a model in it, is outside the limits its
                 model declares; the message names the field as ``<Model>.<field>`` (``body`` for
                 the body itself).
+            ParameterValueError: A number in the body is NaN or infinite.
         """
         check_request_body(value, operation=self._spec.operation_id, limits=limits)
         self._body = pydantic_core.to_json(value, by_alias=True, exclude_none=True)

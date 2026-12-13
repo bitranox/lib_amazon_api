@@ -149,7 +149,7 @@ def _problems(error: ValidationError) -> str:
 def _json_object(body: str | bytes | bytearray) -> dict[str, JsonValue]:
     """Read the body as a JSON object; refuse anything else."""
     try:
-        parsed = pydantic_core.from_json(body, cache_strings=False)
+        parsed = pydantic_core.from_json(body, cache_strings=False, allow_inf_nan=False)
     except ValueError as exc:
         problem = f"not valid JSON: {exc}"
     else:
