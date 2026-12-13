@@ -1,0 +1,237 @@
+"""``[amazon.rate_limit]``: the switch, the share and the per-operation overrides of the rate limiter.
+
+The limiter tests drive a :class:`RateLimiter` with a fake clock; the transport tests build the
+transport from settings with the process-wide limiter, so they show each key reaches it. Each of
+those uses its own seller id: the process-wide limiter keeps its buckets for the whole run.
+"""
+
+from __future__ import annotations
+
+import time
+from typing import TYPE_CHECKING, Any
+
+import pytest
+from sp_api_fakes import FakeClock, FakeServer, Recorded, Reply, local_overrides, make_settings, running_server
+
+from lib_amazon_api.adapters.rate_limiter import CallerIdentity, RateLimiter
+from lib_amazon_api.apis.catalog_items_2022_04_01 import CatalogItems20220401Client
+from lib_amazon_api.application.operations import OperationSpec
+from lib_amazon_api.composition import create_transport, shared_rate_limiter
+from lib_amazon_api.config import ConfigurationError, RateLimitSettings
+from lib_amazon_api.domain import RateLimitSpec, RateOverride, RatePolicy, RateSource
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
+
+    from lib_amazon_api.config import AmazonSettings
+
+IDENTITY = CallerIdentity(application="app", partner="SELLER1", region="EU")
+SPEC = OperationSpec(api="orders_v0", operation_id="getOrder", method="GET", path="/o", rate_limit=RateLimitSpec(rate=2.0, burst=4, source=RateSource.MODEL))
+CATALOG = OperationSpec(
+    api="catalog_items_2022_04_01",
+    operation_id="getCatalogItem",
+    method="GET",
+    path="/catalog/2022-04-01/items/{asin}",
+    rate_limit=RateLimitSpec(rate=2.0, burst=2, source=RateSource.MODEL, application_rate=250.0),
+)
+
+
+def _policy(*, enabled: bool = True, share: float = 1.0, overrides: dict[str, RateOverride] | None = None) -> RatePolicy:
+    chosen = overrides or {}
+    return RatePolicy(enabled=enabled, share=share, overrides=tuple((key, chosen[key]) for key in sorted(chosen)))
+
+
+def _waits(limiter: RateLimiter, count: int) -> list[float]:
+    return [limiter.acquire(IDENTITY, SPEC) for _ in range(count)]
+
+
+# The limiter under a policy.
+
+
+@pytest.mark.os_agnostic
+def test_a_share_cuts_the_rate_and_the_burst() -> None:
+    clock = FakeClock()
+    limiter = RateLimiter(clock=clock, policy=_policy(share=0.5))
+
+    # Burst 4 * 0.5 = 2 calls at once, then one every 1 / (2.0 * 0.5) = 1 second.
+    assert _waits(limiter, 3) == [0.0, 0.0, 1.0]
+    assert limiter.rate_of(IDENTITY, SPEC) == 1.0
+
+
+@pytest.mark.os_agnostic
+def test_a_share_keeps_a_burst_of_at_least_one() -> None:
+    limiter = RateLimiter(clock=FakeClock(), policy=_policy(share=0.1))
+
+    assert _waits(limiter, 2) == [0.0, 5.0]
+
+
+@pytest.mark.os_agnostic
+def test_a_share_rounds_the_burst_down() -> None:
+    # Burst 3 * 0.5 = 1.5 is one call at once, not two.
+    limiter = RateLimiter(clock=FakeClock(), policy=_policy(share=0.5, overrides={"orders_v0.getOrder": RateOverride(rate=2.0, burst=3)}))
+
+    assert _waits(limiter, 2) == [0.0, 1.0]
+
+
+@pytest.mark.os_agnostic
+def test_an_override_replaces_the_rate_and_burst_and_the_share_still_applies() -> None:
+    limiter = RateLimiter(clock=FakeClock(), policy=_policy(share=0.5, overrides={"orders_v0.getOrder": RateOverride(rate=8.0, burst=6)}))
+
+    assert _waits(limiter, 4) == [0.0, 0.0, 0.0, 0.25]
+
+
+@pytest.mark.os_agnostic
+def test_an_override_of_another_api_leaves_the_operation_alone() -> None:
+    limiter = RateLimiter(clock=FakeClock(), policy=_policy(overrides={"orders_2026_01_01.getOrder": RateOverride(rate=8.0, burst=6)}))
+
+    assert _waits(limiter, 5) == [0.0, 0.0, 0.0, 0.0, 0.5]
+
+
+@pytest.mark.os_agnostic
+def test_an_answer_header_moves_the_rate_cut_to_the_share() -> None:
+    limiter = RateLimiter(clock=FakeClock(), policy=_policy(share=0.5))
+    limiter.acquire(IDENTITY, SPEC)
+
+    limiter.observe_rate(IDENTITY, SPEC, "10.0")
+
+    assert limiter.rate_of(IDENTITY, SPEC) == 5.0
+
+
+@pytest.mark.os_agnostic
+def test_an_answer_header_does_not_move_an_overridden_operation() -> None:
+    limiter = RateLimiter(clock=FakeClock(), policy=_policy(overrides={"orders_v0.getOrder": RateOverride(rate=8.0, burst=6)}))
+    limiter.acquire(IDENTITY, SPEC)
+
+    limiter.observe_rate(IDENTITY, SPEC, "0.5")
+
+    assert limiter.rate_of(IDENTITY, SPEC) == 8.0
+
+
+@pytest.mark.os_agnostic
+def test_an_override_applies_in_the_sandbox_too() -> None:
+    limiter = RateLimiter(clock=FakeClock(), sandbox=True, policy=_policy(overrides={"orders_v0.getOrder": RateOverride(rate=1.0, burst=1)}))
+
+    assert _waits(limiter, 2) == [0.0, 1.0]
+
+
+@pytest.mark.os_agnostic
+def test_a_disabled_limiter_never_waits() -> None:
+    clock = FakeClock()
+    limiter = RateLimiter(clock=clock, policy=_policy(enabled=False))
+
+    assert _waits(limiter, 10) == [0.0] * 10
+    assert clock.sleeps == []
+
+
+@pytest.mark.os_agnostic
+@pytest.mark.parametrize("share", [0.0, -0.5, 1.5, float("nan"), float("inf")], ids=["zero", "negative", "above-one", "nan", "inf"])
+def test_a_policy_refuses_a_share_outside_its_range(share: float) -> None:
+    with pytest.raises(ValueError, match="share must be above 0 and at most 1"):
+        _policy(share=share)
+
+
+# The settings and the transport built from them.
+
+
+@pytest.mark.os_agnostic
+def test_the_settings_become_the_policy_sorted_by_key() -> None:
+    settings = RateLimitSettings.model_validate(
+        {
+            "enabled": False,
+            "share": 0.25,
+            "overrides": {"orders_v0.getOrders": {"rate": 0.5, "burst": 30}, "catalog_items_2022_04_01.getCatalogItem": {"rate": 5, "burst": 5}},
+        }
+    )
+
+    assert settings.policy == RatePolicy(
+        enabled=False,
+        share=0.25,
+        overrides=(("catalog_items_2022_04_01.getCatalogItem", RateOverride(rate=5.0, burst=5)), ("orders_v0.getOrders", RateOverride(rate=0.5, burst=30))),
+    )
+
+
+@pytest.mark.os_agnostic
+@pytest.mark.parametrize(
+    "section",
+    [
+        {"share": 0},
+        {"share": 2},
+        {"overrides": {"getOrder": {"rate": 1, "burst": 1}}},
+        {"overrides": {"orders_v0.getOrder": {"rate": 0, "burst": 1}}},
+        {"overrides": {"orders_v0.getOrder": {"rate": 1001, "burst": 1}}},
+        {"overrides": {"orders_v0.getOrder": {"rate": 1, "burst": 0}}},
+        {"overrides": {"orders_v0.getOrder": {"rate": 1, "burst": 1001}}},
+        {"overrides": {"orders_v0.getOrder": {"rate": 1}}},
+    ],
+    ids=["share-zero", "share-two", "bare-operation-id", "rate-zero", "rate-too-high", "burst-zero", "burst-too-high", "burst-missing"],
+)
+def test_the_settings_refuse_a_value_outside_its_bounds(section: dict[str, Any]) -> None:
+    with pytest.raises(ValueError, match="rate_limit"):
+        make_settings(rate_limit=section)
+
+
+_LWA_ANSWER = b'{"access_token": "Atza|token", "token_type": "bearer", "expires_in": 3600}'
+
+
+def _answer(request: Recorded) -> Reply:
+    return Reply(body=_LWA_ANSWER if request.path == "/auth/o2/token" else b"{}")
+
+
+@pytest.fixture
+def sp() -> Iterator[FakeServer]:
+    with running_server(_answer) as server:
+        yield server
+
+
+def _settings(seller: str, **rate_limit: Any) -> AmazonSettings:
+    return make_settings(seller_id=seller, rate_limit=rate_limit, http={"request_timeout": 5.0, "lwa_timeout": 5.0, "max_retries": 0, "call_timeout": 5.0})
+
+
+def _catalog(sp: FakeServer, settings: AmazonSettings) -> CatalogItems20220401Client:
+    # limiter=None: the process-wide limiter of the settings' policy, as in production.
+    return CatalogItems20220401Client(sp.owns(create_transport(settings, overrides=local_overrides(sp, sp, FakeClock(), limiter=None))))
+
+
+def _identity(settings: AmazonSettings) -> CallerIdentity:
+    return CallerIdentity(application=settings.client_id, partner=settings.partner(None), region="EU")
+
+
+@pytest.mark.os_agnostic
+def test_the_share_reaches_the_process_wide_limiter(sp: FakeServer) -> None:
+    settings = _settings("SHARE-SELLER", share=0.5)
+
+    _catalog(sp, settings).get_catalog_item(asin="A", marketplace_ids=["X"])
+
+    assert shared_rate_limiter(sandbox=False, policy=settings.rate_limit.policy).rate_of(_identity(settings), CATALOG) == 1.0
+
+
+@pytest.mark.os_agnostic
+def test_an_override_reaches_the_process_wide_limiter(sp: FakeServer) -> None:
+    settings = _settings("OVERRIDE-SELLER", overrides={"catalog_items_2022_04_01.getCatalogItem": {"rate": 7.0, "burst": 3}})
+
+    _catalog(sp, settings).get_catalog_item(asin="A", marketplace_ids=["X"])
+
+    assert shared_rate_limiter(sandbox=False, policy=settings.rate_limit.policy).rate_of(_identity(settings), CATALOG) == 7.0
+
+
+@pytest.mark.os_agnostic
+def test_a_disabled_limiter_lets_calls_go_that_the_override_would_hold_back(sp: FakeServer) -> None:
+    # Enabled, the second call would wait 100 seconds, and the 5 second call budget refuses that.
+    settings = _settings("DISABLED-SELLER", enabled=False, overrides={"catalog_items_2022_04_01.getCatalogItem": {"rate": 0.01, "burst": 1}})
+    catalog = _catalog(sp, settings)
+
+    started = time.perf_counter()
+    for _ in range(3):
+        catalog.get_catalog_item(asin="A", marketplace_ids=["X"])
+
+    assert time.perf_counter() - started < 5
+    assert len([request for request in sp.requests if request.path.startswith("/catalog/")]) == 3
+
+
+@pytest.mark.os_agnostic
+@pytest.mark.parametrize("key", ["orders_v0.getNothing", "no_such_api.getOrder"], ids=["unknown-operation", "unknown-api"])
+def test_an_override_that_names_no_operation_stops_the_transport(sp: FakeServer, key: str) -> None:
+    settings = _settings("UNKNOWN-SELLER", overrides={key: {"rate": 1.0, "burst": 1}})
+
+    with pytest.raises(ConfigurationError, match=rf"^\[amazon\.rate_limit\] overrides: '{key}' names no operation of a generated client"):
+        create_transport(settings, overrides=local_overrides(sp, sp, FakeClock(), limiter=None))

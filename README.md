@@ -153,6 +153,13 @@ max_row_bytes = 1048576              # longest row ReportContent.rows reads (1 M
 enabled = true
 data_elements = ["buyerInfo", "shippingAddress"]
 report_documents = false             # true: getReportDocument with a Restricted Data Token too
+
+[amazon.rate_limit]                  # the client-side rate limiter (see below)
+enabled = true                       # false: send at once, leave the pace to Amazon's 429 answers and the retries
+share = 1.0                          # fraction of every rate and burst this process uses, above 0, at most 1
+
+[amazon.rate_limit.overrides]        # rate (req/s, above 0, at most 1000) and burst (1 to 1000) by <api>.<operationId>
+# "orders_v0.getOrders" = { rate = 0.5, burst = 30 }
 ```
 
 An invalid value stops `load_settings()` with a `ConfigurationError` that names the key and the
@@ -162,7 +169,12 @@ file found above the working directory could otherwise send the credentials else
 The token cache is shared between processes; the rate limiter is not. Every transport of one process
 draws from the same buckets, but each process has its own, so several processes calling for one
 seller can together send faster than Amazon's rate, and Amazon then answers 429, which the transport
-retries.
+retries. `[amazon.rate_limit] share` keeps them within it: with N such processes, `1 / N` (0.5 for
+two) cuts every rate and burst of each process to its part. `overrides` sets the rate and burst of
+one operation for a usage plan above the documented one (`share` still applies, and an answer's
+`x-amzn-RateLimit-Limit` header no longer moves it); a key that names no operation stops
+`create_transport` with a `ConfigurationError`. `enabled = false` sends every call at once and leaves
+the pace to Amazon's 429 answers and the retries after them.
 
 ## Calling an API
 

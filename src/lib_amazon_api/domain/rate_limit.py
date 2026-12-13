@@ -14,6 +14,8 @@ from enum import StrEnum
 
 __all__ = [
     "RateLimitSpec",
+    "RateOverride",
+    "RatePolicy",
     "RateSource",
     "TokenBucket",
 ]
@@ -62,6 +64,72 @@ class RateLimitSpec:
 def _check_rate(rate: float) -> None:
     if not (math.isfinite(rate) and rate > 0):
         raise ValueError(f"rate must be a finite number of requests per second above 0, got {rate!r}")
+
+
+@dataclass(frozen=True, slots=True)
+class RateOverride:
+    """A rate and burst the caller sets for one operation, in place of Amazon's.
+
+    Attributes:
+        rate: Requests per second per selling partner and application pair.
+        burst: Bucket size of that pair.
+
+    Raises:
+        ValueError: ``rate`` is not a finite number above 0, or ``burst`` is below 1.
+    """
+
+    rate: float
+    burst: int
+
+    def __post_init__(self) -> None:
+        _check_rate(self.rate)
+        if self.burst < 1:
+            raise ValueError(f"burst must be at least 1, got {self.burst}")
+
+
+@dataclass(frozen=True, slots=True)
+class RatePolicy:
+    """What the client-side rate limiter makes of Amazon's usage plans: ``[amazon.rate_limit]``.
+
+    Attributes:
+        enabled: Wait for a token before each call; off sends at once and leaves the pace to
+            Amazon's 429 answers and the retries after them.
+        share: The fraction of each rate this process uses, above 0 and at most 1: with N
+            processes calling for one seller, ``1/N`` keeps them together within Amazon's rate.
+        overrides: ``(<api>.<operationId>, RateOverride)`` pairs, sorted by key; an override
+            replaces the operation's rate and burst, before ``share`` applies, and an answer's
+            rate header no longer moves it.
+
+    Raises:
+        ValueError: ``share`` is not a number above 0 and at most 1, or a key repeats.
+
+    Examples:
+        >>> policy = RatePolicy(enabled=True, share=0.5, overrides=(("orders_v0.getOrder", RateOverride(rate=4.0, burst=6)),))
+        >>> policy.scaled(rate=2.0, burst=3)
+        (1.0, 1)
+        >>> policy.override_for(api="orders_v0", operation_id="getOrder")
+        RateOverride(rate=4.0, burst=6)
+    """
+
+    enabled: bool
+    share: float
+    overrides: tuple[tuple[str, RateOverride], ...]
+
+    def __post_init__(self) -> None:
+        if not (math.isfinite(self.share) and 0 < self.share <= 1):
+            raise ValueError(f"share must be above 0 and at most 1, got {self.share!r}")
+        keys = [key for key, _ in self.overrides]
+        if len(set(keys)) != len(keys):
+            raise ValueError("an operation has more than one override")
+
+    def override_for(self, *, api: str, operation_id: str) -> RateOverride | None:
+        """Return the override of an operation, or None."""
+        wanted = f"{api}.{operation_id}"
+        return next((override for key, override in self.overrides if key == wanted), None)
+
+    def scaled(self, *, rate: float, burst: int) -> tuple[float, int]:
+        """Return ``rate`` and ``burst`` cut to this process's share; the burst stays at least 1."""
+        return rate * self.share, max(1, math.floor(burst * self.share))
 
 
 class TokenBucket:

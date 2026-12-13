@@ -211,7 +211,9 @@ document transfer to `ReportContent`.
   socket operation bounded by `[amazon.http] request_timeout`.
 * `create_document_policy(settings, *, overrides=None) -> DocumentPolicy` - the `[amazon.documents]`
   retries (a `RetryPolicy`) and parse limits, with a clock (`overrides` gives the clock and jitter).
-* `shared_rate_limiter(*, sandbox)` - the process-wide limiter.
+* `shared_rate_limiter(*, sandbox, policy=None)` - the process-wide limiter, one per sandbox flag
+  and `[amazon.rate_limit]` policy; `create_transport` refuses an override key that names no
+  operation of a generated client (it imports that one client module to look).
 
 ---
 
@@ -224,7 +226,8 @@ document transfer to `ReportContent`.
   directory); `get_default_config_path()` names the bundled `defaultconfig.toml`;
   `default_token_cache_path()` is the per-user token cache file used when `[amazon.token_cache]
   path` is empty.
-* `AmazonSettings` with `TokenCacheSettings`, `HttpSettings`, `DocumentSettings`, `RestrictedDataSettings`.
+* `AmazonSettings` with `TokenCacheSettings`, `HttpSettings`, `DocumentSettings`, `RestrictedDataSettings`,
+  `RateLimitSettings` (with `RateOverrideSettings`; its `policy` is the domain `RatePolicy`).
 * `ConfigurationError` names the key and the reason, never the value.
 
 ---
@@ -285,7 +288,7 @@ fresh interpreter).
   through the cache, renews it `refresh_margin` seconds before expiry).
 * `restricted_tokens` - `RestrictedDataTokenProvider`, one cached token per method and path template.
 * `rate_limiter` - `RateLimiter`, a token bucket per caller identity and operation, plus an
-  application-wide bucket where Amazon's page names one; `parse_rate_header`.
+  application-wide bucket where Amazon's page names one, under a `RatePolicy`; `parse_rate_header`.
 * `token_cache` - `JsonFileTokenCache`, one JSON file under a file lock.
 * `http` - `HttpxSender`; `deadline` - `call_with_deadline`, `validate_timeout`.
 * `documents_http` - `HttpxDocumentTransfer` (PUT with content-length, raw streamed GET from a
@@ -307,7 +310,8 @@ and the ports: `OperationTransport`, `HttpSender`, `AccessTokenSource`, `TokenCa
 
 **Purpose:** framework-free types: the error family, credentials
 (`LwaCredentials`, `LwaGrant`, `AccessToken`, `GrantlessScope`), marketplaces (`Region`,
-`Marketplace`, `MARKETPLACES`, `resolve_marketplace`), rate limits (`RateLimitSpec`, `TokenBucket`)
+`Marketplace`, `MARKETPLACES`, `resolve_marketplace`), rate limits (`RateLimitSpec`, `TokenBucket`,
+`RatePolicy`, `RateOverride`)
 and the restricted operations (`RESTRICTED_OPERATIONS`, a read-only mapping keyed by `OperationKey`,
 `DataElement`, `restricted_operation`), and `MAX_TIMEOUT_SECONDS` (2147483, the largest timeout on
 every platform), which `config` bounds its timeouts with and `adapters.deadline` checks against.
@@ -342,6 +346,9 @@ built:
 **Rate limits:** each generated operation carries a `RateLimitSpec` read from the model's
 description, overridden by a table from Amazon's rate-limit pages where they disagree or the model
 is silent (sp-api-facts.md section 4). The sandbox uses 5 requests per second, burst 15.
+`[amazon.rate_limit]` adjusts them per process: an override replaces an operation's rate and burst
+(and the answer header no longer moves it), `share` then multiplies every rate (the header's too)
+and burst (rounded down, at least 1), and `enabled = false` makes `acquire` return at once.
 
 **Retries:** equal-jitter backoff, `min(cap, base * 2**(n-1))` halved plus a random share of the
 other half. A timeout is never retried. A backoff or limiter wait that would reach the end of the

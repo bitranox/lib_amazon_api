@@ -182,3 +182,33 @@ data_elements = ["buyerInfo", "shippingAddress"]
 # .env:   AMAZON__RESTRICTED_DATA__REPORT_DOCUMENTS
 # Shell:  LIB_AMAZON_API___AMAZON__RESTRICTED_DATA__REPORT_DOCUMENTS
 report_documents = false
+
+[amazon.rate_limit]
+# The client-side rate limiter: before each call it waits for a token of the operation's bucket,
+# one bucket per seller (or grantless scope), region and operation. A bucket starts from Amazon's
+# usage plan of the operation (the rate and burst in its model, or on its rate-limit page) and
+# follows the x-amzn-RateLimit-Limit header of each answer; a 429 answer empties it. Each process
+# has its own buckets: the token cache is shared between processes, the limiter is not.
+
+# Wait for a token before each call. Off sends every call at once and leaves the pace to Amazon's
+# 429 answers and the retries after them ([amazon.http] max_retries).
+# .env:   AMAZON__RATE_LIMIT__ENABLED
+# Shell:  LIB_AMAZON_API___AMAZON__RATE_LIMIT__ENABLED
+enabled = true
+
+# The fraction of every rate (requests per second) and burst this process uses: above 0, at
+# most 1. With N processes calling for one seller, 1/N keeps them together within Amazon's rate
+# (0.5 for two). A burst is rounded down, to at least 1.
+# .env:   AMAZON__RATE_LIMIT__SHARE
+# Shell:  LIB_AMAZON_API___AMAZON__RATE_LIMIT__SHARE
+share = 1.0
+
+# Rate (requests per second, above 0, at most 1000) and burst (1 to 1000) of one operation, in
+# place of Amazon's, for a usage plan above the documented one. The key is the generated
+# package and Amazon's operationId; both methods of an operationId used twice are meant. share
+# still applies, and an answer's x-amzn-RateLimit-Limit header no longer moves it. A key that
+# names no operation stops create_transport with a ConfigurationError. Set it in a configuration
+# file (the key holds a dot, which a .env or environment name cannot), for example:
+#   [amazon.rate_limit.overrides]
+#   "orders_v0.getOrders" = { rate = 0.5, burst = 30 }
+[amazon.rate_limit.overrides]

@@ -23,7 +23,7 @@ from .errors import (
     UnexpectedResponseError,
 )
 from .marketplaces import MARKETPLACES, Marketplace, Region, resolve_marketplace
-from .rate_limit import RateLimitSpec, RateSource, TokenBucket
+from .rate_limit import RateLimitSpec, RateOverride, RatePolicy, RateSource, TokenBucket
 from .restricted import RESTRICTED_OPERATIONS, DataElement, OperationKey, RestrictedOperation, RestrictedResource, restricted_operation
 
 __all__ = [
@@ -48,6 +48,8 @@ __all__ = [
     "OperationKey",
     "ParameterValueError",
     "RateLimitSpec",
+    "RateOverride",
+    "RatePolicy",
     "RateSource",
     "Region",
     "RequestLimitError",

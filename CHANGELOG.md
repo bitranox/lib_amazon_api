@@ -234,3 +234,10 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
   `policy=` (a `DocumentPolicy`, built by `create_document_policy(settings)`), apart from the
   transfer that `create_document_transfer(settings)` builds: a `DocumentTransfer` of the caller's
   own, or a wrapper around the library's, keeps the configured values.
+- `[amazon.rate_limit]` sets the client-side rate limiter: `enabled` (default true; false sends at
+  once and leaves the pace to Amazon's 429 answers and the retries), `share` (default 1.0, above 0
+  and at most 1: the fraction of every rate and burst this process uses, `1/N` for N processes
+  calling for one seller) and `overrides` (rate, above 0 and at most 1000 requests per second, and
+  burst, 1 to 1000, keyed by `<api>.<operationId>`, for a usage plan above the documented one; a key
+  that names no operation stops `create_transport` with a `ConfigurationError`). The domain types
+  are `RatePolicy` and `RateOverride`; `RateLimiter` and `shared_rate_limiter` take a `policy`.

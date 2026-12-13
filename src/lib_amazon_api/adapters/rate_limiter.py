@@ -10,6 +10,11 @@ The buckets start from the generated :class:`~lib_amazon_api.domain.rate_limit.R
 a ``x-amzn-RateLimit-Limit`` answer header moves the bucket to the rate Amazon states (never
 below :data:`MIN_OBSERVED_RATE`), and a 429 empties it. Against the sandbox every operation gets 5
 requests per second, burst 15.
+
+A :class:`~lib_amazon_api.domain.rate_limit.RatePolicy` (``[amazon.rate_limit]``) adjusts those
+numbers for the process: an override replaces an operation's rate and burst (and an answer header
+no longer moves it), ``share`` then cuts every rate and burst to this process's part, and a
+disabled policy lets every call go at once.
 """
 
 from __future__ import annotations
@@ -20,11 +25,12 @@ import threading
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from ..domain.rate_limit import TokenBucket
+from ..domain.rate_limit import RatePolicy, TokenBucket
 
 if TYPE_CHECKING:
     from ..application.operations import OperationSpec
     from ..application.ports import Clock
+    from ..domain.rate_limit import RateOverride
     from .call_budget import CallBudget
 
 __all__ = [
@@ -48,6 +54,9 @@ SANDBOX_BURST = 15
 MIN_OBSERVED_RATE = 0.0056
 
 logger = logging.getLogger(__name__)
+
+# Amazon's numbers as they are: the limiter of a caller who passes no policy.
+_AS_AMAZON_STATES = RatePolicy(enabled=True, share=1.0, overrides=())
 
 
 @dataclass(frozen=True, slots=True)
@@ -86,15 +95,17 @@ def parse_rate_header(value: str | None) -> float | None:
 class RateLimiter:
     """Holds the buckets of one process and makes callers wait for their turn."""
 
-    def __init__(self, *, clock: Clock, sandbox: bool = False) -> None:
+    def __init__(self, *, clock: Clock, sandbox: bool = False, policy: RatePolicy | None = None) -> None:
         """Create an empty limiter.
 
         Args:
             clock: Supplies monotonic time and sleeps.
             sandbox: Apply the sandbox limits instead of each operation's own.
+            policy: How the process adjusts Amazon's numbers; None takes them as they are.
         """
         self._clock = clock
         self._sandbox = sandbox
+        self._policy = policy if policy is not None else _AS_AMAZON_STATES
         self._buckets: dict[tuple[object, str], TokenBucket] = {}
         self._clamp_warned: set[str] = set()
         self._lock = threading.Lock()
@@ -105,15 +116,26 @@ class RateLimiter:
             bucket = self._buckets[key] = TokenBucket(rate=rate, burst=burst, now=now)
         return bucket
 
-    def _buckets_for(self, identity: CallerIdentity, spec: OperationSpec, now: float) -> list[TokenBucket]:
+    def _override(self, spec: OperationSpec) -> RateOverride | None:
+        return self._policy.override_for(api=spec.api, operation_id=spec.operation_id)
+
+    def _plan(self, spec: OperationSpec) -> tuple[float, int]:
+        """The operation's rate and burst for this process: Amazon's or the override, cut to the share."""
+        override = self._override(spec)
+        if override is not None:
+            return self._policy.scaled(rate=override.rate, burst=override.burst)
         if self._sandbox:
-            return [self._bucket((identity, spec.key), rate=SANDBOX_RATE, burst=SANDBOX_BURST, now=now)]
-        limit = spec.rate_limit
-        buckets = [self._bucket((identity, spec.key), rate=limit.rate, burst=limit.burst, now=now)]
-        if limit.application_rate is not None:
+            return self._policy.scaled(rate=SANDBOX_RATE, burst=SANDBOX_BURST)
+        return self._policy.scaled(rate=spec.rate_limit.rate, burst=spec.rate_limit.burst)
+
+    def _buckets_for(self, identity: CallerIdentity, spec: OperationSpec, now: float) -> list[TokenBucket]:
+        rate, burst = self._plan(spec)
+        buckets = [self._bucket((identity, spec.key), rate=rate, burst=burst, now=now)]
+        application_rate = spec.rate_limit.application_rate
+        if application_rate is not None and not self._sandbox:
             application = ("application", identity.application)
-            burst = max(1, math.ceil(limit.application_rate))
-            buckets.append(self._bucket((application, spec.key), rate=limit.application_rate, burst=burst, now=now))
+            shared_rate, shared_burst = self._policy.scaled(rate=application_rate, burst=max(1, math.ceil(application_rate)))
+            buckets.append(self._bucket((application, spec.key), rate=shared_rate, burst=shared_burst, now=now))
         return buckets
 
     def acquire(self, identity: CallerIdentity, spec: OperationSpec, *, budget: CallBudget | None = None) -> float:
@@ -131,6 +153,8 @@ class RateLimiter:
             lib_amazon_api.domain.errors.CallTimeoutError: The wait would reach the end of
                 ``budget``; no token was taken.
         """
+        if not self._policy.enabled:
+            return 0.0
         waited = 0.0
         while True:
             with self._lock:
@@ -147,9 +171,10 @@ class RateLimiter:
             waited += wait
 
     def observe_rate(self, identity: CallerIdentity, spec: OperationSpec, header: str | None) -> None:
-        """Move the operation's bucket to the rate an answer header states (ignored in the sandbox).
+        """Move the operation's bucket to the rate an answer header states, cut to the policy's share.
 
-        A rate below :data:`MIN_OBSERVED_RATE` is raised to it, with one warning per operation.
+        Ignored in the sandbox and for an operation the policy overrides. A rate below
+        :data:`MIN_OBSERVED_RATE` is raised to it, with one warning per operation.
 
         Args:
             identity: As for :meth:`acquire`.
@@ -157,7 +182,7 @@ class RateLimiter:
             header: The ``x-amzn-RateLimit-Limit`` value, or None.
         """
         rate = parse_rate_header(header)
-        if rate is None or self._sandbox:
+        if rate is None or self._sandbox or self._override(spec) is not None:
             return
         with self._lock:
             if rate < MIN_OBSERVED_RATE:
@@ -165,8 +190,9 @@ class RateLimiter:
                     self._clamp_warned.add(spec.key)
                     logger.warning("%s: x-amzn-RateLimit-Limit %r is below the floor; using %s requests per second", spec.key, rate, MIN_OBSERVED_RATE)
                 rate = MIN_OBSERVED_RATE
+            rate, burst = self._policy.scaled(rate=rate, burst=spec.rate_limit.burst)
             now = self._clock.monotonic()
-            bucket = self._bucket((identity, spec.key), rate=rate, burst=spec.rate_limit.burst, now=now)
+            bucket = self._bucket((identity, spec.key), rate=rate, burst=burst, now=now)
             if bucket.rate != rate:
                 bucket.set_rate(rate, now=now)
 

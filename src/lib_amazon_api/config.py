@@ -14,6 +14,7 @@ it could otherwise send the credentials to another host. Tests pass those URLs t
 from __future__ import annotations
 
 import os
+import re
 import sys
 from functools import lru_cache
 from pathlib import Path
@@ -26,6 +27,7 @@ from . import __init__conf__
 from .domain.credentials import GrantlessScope, LwaCredentials
 from .domain.documents import DEFAULT_MAX_DOCUMENT_BYTES, DEFAULT_MAX_ROW_BYTES, MAX_LIMIT_BYTES, DocumentLimits
 from .domain.marketplaces import Marketplace, Region, resolve_marketplace
+from .domain.rate_limit import RateOverride, RatePolicy
 from .domain.restricted import DataElement
 from .domain.timeouts import MAX_TIMEOUT_SECONDS
 
@@ -34,6 +36,8 @@ __all__ = [
     "ConfigurationError",
     "DocumentSettings",
     "HttpSettings",
+    "RateLimitSettings",
+    "RateOverrideSettings",
     "RestrictedDataSettings",
     "TokenCacheSettings",
     "default_token_cache_path",
@@ -46,6 +50,12 @@ __all__ = [
 _CACHE_DIR_NAME = "lib_amazon_api"
 _CACHE_FILE_NAME = "lwa_tokens.json"
 _MAX_RETRIES_CEILING = 20
+# Far above any rate or burst Amazon documents (the highest is 80 requests per second); a larger
+# value is a typo, not a usage plan.
+_MAX_OVERRIDE_RATE = 1000.0
+_MAX_OVERRIDE_BURST = 1000
+# An override key: the generated package, a dot, Amazon's operationId (orders_v0.getOrder).
+_OPERATION_KEY = re.compile(r"[a-z][a-z0-9_]*\.[A-Za-z][A-Za-z0-9_]*")
 
 
 class ConfigurationError(ValueError):
@@ -180,8 +190,56 @@ class RestrictedDataSettings(_Section):
     report_documents: bool = False
 
 
+class RateOverrideSettings(_Section):
+    """One entry of ``[amazon.rate_limit.overrides]``: the rate and burst of one operation.
+
+    Attributes:
+        rate: Requests per second per selling partner and application pair, above 0, at most 1000.
+        burst: Bucket size of that pair, 1 to 1000.
+    """
+
+    rate: float = Field(gt=0, le=_MAX_OVERRIDE_RATE, allow_inf_nan=False)
+    burst: int = Field(ge=1, le=_MAX_OVERRIDE_BURST)
+
+
+class RateLimitSettings(_Section):
+    """``[amazon.rate_limit]``: how the client-side rate limiter paces this process.
+
+    The limiter starts from Amazon's usage plan of each operation (the rate and burst in its model,
+    or in its rate-limit page) and follows the ``x-amzn-RateLimit-Limit`` header of each answer.
+
+    Attributes:
+        enabled: Wait for a token before each call; off sends at once and leaves the pace to
+            Amazon's 429 answers and the retries after them.
+        share: The fraction of every rate and burst this process uses, above 0 and at most 1;
+            with N processes calling for one seller, ``1/N`` keeps them within Amazon's rate.
+        overrides: Rate and burst by ``<api>.<operationId>`` (``orders_v0.getOrder``), in place
+            of Amazon's, for a usage plan above the documented one; ``share`` still applies, and an
+            answer's header no longer moves it. A key naming no operation is refused when the
+            transport is built.
+    """
+
+    enabled: bool = True
+    share: float = Field(default=1.0, gt=0, le=1, allow_inf_nan=False)
+    overrides: dict[str, RateOverrideSettings] = Field(default_factory=dict[str, RateOverrideSettings])
+
+    @field_validator("overrides")
+    @classmethod
+    def _operation_keys(cls, value: dict[str, RateOverrideSettings]) -> dict[str, RateOverrideSettings]:
+        wrong = next((key for key in value if not _OPERATION_KEY.fullmatch(key)), None)
+        if wrong is not None:
+            raise ValueError(f"key {wrong!r} is not <api>.<operationId>, for example orders_v0.getOrder")
+        return value
+
+    @property
+    def policy(self) -> RatePolicy:
+        """The settings as the rate limiter takes them."""
+        overrides = tuple((key, RateOverride(rate=self.overrides[key].rate, burst=self.overrides[key].burst)) for key in sorted(self.overrides))
+        return RatePolicy(enabled=self.enabled, share=self.share, overrides=overrides)
+
+
 class AmazonSettings(_Section):
-    """``[amazon]``: credentials, region, stores and the four subsections.
+    """``[amazon]``: credentials, region, stores and the five subsections.
 
     Attributes:
         client_id: The LWA client id of the application.
@@ -197,6 +255,7 @@ class AmazonSettings(_Section):
         http: ``[amazon.http]``.
         documents: ``[amazon.documents]``.
         restricted_data: ``[amazon.restricted_data]``.
+        rate_limit: ``[amazon.rate_limit]``.
     """
 
     client_id: str = ""
@@ -211,6 +270,7 @@ class AmazonSettings(_Section):
     http: HttpSettings = HttpSettings()
     documents: DocumentSettings = DocumentSettings()
     restricted_data: RestrictedDataSettings = RestrictedDataSettings()
+    rate_limit: RateLimitSettings = RateLimitSettings()
 
     @field_validator("region", mode="before")
     @classmethod

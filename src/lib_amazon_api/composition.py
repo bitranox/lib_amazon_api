@@ -14,6 +14,8 @@ Examples:
 
 from __future__ import annotations
 
+import importlib
+import pkgutil
 import random
 import threading
 from dataclasses import dataclass, replace
@@ -21,7 +23,7 @@ from datetime import timedelta
 from http import HTTPStatus
 from typing import TYPE_CHECKING
 
-from . import __init__conf__
+from . import __init__conf__, apis
 from .adapters.clock import SystemClock
 from .adapters.documents_http import HttpxDocumentTransfer
 from .adapters.http import HttpxSender
@@ -33,6 +35,7 @@ from .adapters.token_cache import JsonFileTokenCache
 from .adapters.urls import HTTPS_OR_LOOPBACK_RULE, is_https_or_loopback
 from .apis.tokens_2021_03_01 import TokensClient
 from .apis.tokens_2021_03_01.models import CreateRestrictedDataTokenRequest, RestrictedResource, RestrictedResourceMethod
+from .application.operations import OperationSpec
 from .config import AmazonSettings, ConfigurationError, default_token_cache_path
 from .documents import DocumentPolicy
 from .domain.credentials import MAX_TOKEN_LIFETIME, AccessToken, LwaGrant
@@ -43,6 +46,7 @@ if TYPE_CHECKING:
 
     from .application.ports import Clock
     from .domain.credentials import GrantlessScope
+    from .domain.rate_limit import RatePolicy
     from .domain.restricted import RestrictedResource as RestrictedResourceKey
 
 __all__ = [
@@ -58,7 +62,7 @@ __all__ = [
 #: (sp-api-facts.md, section 3).
 _RDT_DOCUMENTED_LIFETIME = 3600
 _TOKENS_OPERATION = "createRestrictedDataToken"
-_limiters: dict[bool, RateLimiter] = {}
+_limiters: dict[tuple[bool, RatePolicy | None], RateLimiter] = {}
 _limiters_lock = threading.Lock()
 
 
@@ -77,7 +81,8 @@ class TransportOverrides:
         lwa_url: The Login with Amazon token URL instead of Amazon's.
         clock: The clock instead of the system clock.
         jitter: The backoff jitter source instead of :func:`random.random`.
-        limiter: The rate limiter instead of the process-wide one.
+        limiter: The rate limiter instead of the process-wide one; it keeps its own policy, so
+            ``[amazon.rate_limit]`` does not apply to it.
     """
 
     endpoint: str | None = None
@@ -94,17 +99,44 @@ def _check_url(url: str, *, name: str) -> str:
     raise ConfigurationError(f"{name} {HTTPS_OR_LOOPBACK_RULE}")
 
 
-def shared_rate_limiter(*, sandbox: bool) -> RateLimiter:
-    """Return the process-wide rate limiter for production or the sandbox.
+def shared_rate_limiter(*, sandbox: bool, policy: RatePolicy | None = None) -> RateLimiter:
+    """Return the process-wide rate limiter for production or the sandbox, under ``policy``.
 
-    Every transport of the process shares it, so two clients for the same seller and operation
-    draw from one bucket, as Amazon counts them.
+    Every transport of the process with the same ``[amazon.rate_limit]`` shares it, so two clients
+    for the same seller and operation draw from one bucket, as Amazon counts them.
+
+    Args:
+        sandbox: The limiter of the sandbox hosts.
+        policy: How the process adjusts Amazon's numbers; None takes them as they are.
+
+    Returns:
+        The limiter.
     """
     with _limiters_lock:
-        limiter = _limiters.get(sandbox)
+        limiter = _limiters.get((sandbox, policy))
         if limiter is None:
-            limiter = _limiters[sandbox] = RateLimiter(clock=SystemClock(), sandbox=sandbox)
+            limiter = _limiters[sandbox, policy] = RateLimiter(clock=SystemClock(), sandbox=sandbox, policy=policy)
         return limiter
+
+
+def _operation_ids(api: str) -> frozenset[str]:
+    """Return the operationIds of a generated package, or none when no package has that name."""
+    if api not in {module.name for module in pkgutil.iter_modules(apis.__path__) if not module.name.startswith("_")}:
+        return frozenset()
+    client = importlib.import_module(f"{apis.__name__}.{api}.client")
+    return frozenset(value.operation_id for value in vars(client).values() if isinstance(value, OperationSpec))
+
+
+def _rate_policy(settings: AmazonSettings) -> RatePolicy:
+    """Return ``[amazon.rate_limit]`` as the limiter takes it, refusing an override that names no operation."""
+    policy = settings.rate_limit.policy
+    for key, _ in policy.overrides:
+        api, operation_id = key.split(".", 1)
+        if operation_id not in _operation_ids(api):
+            raise ConfigurationError(
+                f"[amazon.rate_limit] overrides: {key!r} names no operation of a generated client (write <api>.<operationId>, for example orders_v0.getOrder)"
+            )
+    return policy
 
 
 class TokensApiIssuer:
@@ -219,7 +251,8 @@ def create_transport(
 
     Raises:
         ConfigurationError: Credentials or region missing (the refresh token too, unless ``scope``
-            is given), or an override URL that is not allowed.
+            is given), an override URL that is not allowed, or an ``[amazon.rate_limit]``
+            override that names no operation.
     """
     chosen = overrides or TransportOverrides()
     clock = chosen.clock or SystemClock()
@@ -228,7 +261,8 @@ def create_transport(
     target = _target(settings, scope=scope, chosen=chosen)
     sender = HttpxSender(timeout=settings.http.request_timeout)
     tokens = _token_provider(settings, scope=scope, lwa_url=lwa_url, clock=clock)
-    limiter = chosen.limiter or shared_rate_limiter(sandbox=settings.sandbox)
+    policy = _rate_policy(settings)
+    limiter = chosen.limiter or shared_rate_limiter(sandbox=settings.sandbox, policy=policy)
 
     def transport(on: TransportTarget, *, sources: TokenSources, through: RateLimiter) -> SpApiTransport:
         return SpApiTransport(target=on, sender=sender, tokens=sources, limiter=through, clock=clock)
@@ -242,7 +276,7 @@ def create_transport(
     issuing = plain
     if settings.sandbox:
         production_target = replace(target, endpoint=production or settings.required_region().endpoint(sandbox=False), sandbox=False)
-        production_limiter = chosen.limiter or shared_rate_limiter(sandbox=False)
+        production_limiter = chosen.limiter or shared_rate_limiter(sandbox=False, policy=policy)
         issuing = transport(production_target, sources=TokenSources(access=tokens), through=production_limiter)
     restricted = _restricted_source(settings, issuing=issuing, clock=clock)
     return transport(target, sources=TokenSources(access=tokens, restricted=restricted), through=limiter)
