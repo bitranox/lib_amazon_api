@@ -124,8 +124,14 @@ call_timeout = 600.0
 # fails with HTTP 500, 502, 503 or 504, a dropped connection or a socket timeout continues from
 # the next byte it has not received yet. A refused URL (403) is replaced by a fresh one once. An
 # upload is sent again to the same URL only while that URL is younger than 4 minutes (Amazon's
-# URLs expire after 5); then upload() raises and names the feed document. Each socket operation is
-# bounded by [amazon.http] request_timeout.
+# URLs expire after 5); then upload() raises and names the feed document.
+
+# What one socket operation of a transfer (connect, one read, one write) may take, in seconds; a
+# stalled one ends the attempt, which is retried as below. It does not bound the whole transfer:
+# a large report may take longer than any fixed budget. Above 0, at most 2147483.
+# .env:   AMAZON__DOCUMENTS__SOCKET_TIMEOUT
+# Shell:  LIB_AMAZON_API___AMAZON__DOCUMENTS__SOCKET_TIMEOUT
+socket_timeout = 30.0
 
 # Retries of one download or upload after its first attempt, in all (0 tries once): 0 to 20.
 # .env:   AMAZON__DOCUMENTS__MAX_RETRIES

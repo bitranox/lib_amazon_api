@@ -319,13 +319,13 @@ def create_document_transfer(settings: AmazonSettings) -> HttpxDocumentTransfer:
     :func:`create_document_policy`'s policy, which says how they retry a failed transfer.
 
     Args:
-        settings: The ``[amazon]`` settings; ``[amazon.http] request_timeout`` bounds each
+        settings: The ``[amazon]`` settings; ``[amazon.documents] socket_timeout`` bounds each
             socket operation of a transfer.
 
     Returns:
         The transfer.
     """
-    return HttpxDocumentTransfer(timeout=settings.http.request_timeout)
+    return HttpxDocumentTransfer(timeout=settings.documents.socket_timeout)
 
 
 def create_document_policy(settings: AmazonSettings, *, overrides: TransportOverrides | None = None) -> DocumentPolicy:

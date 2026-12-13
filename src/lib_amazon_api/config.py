@@ -147,9 +147,12 @@ class DocumentSettings(_Section):
 
     A download that fails with HTTP 500, 502, 503 or 504, a dropped connection or a socket
     timeout continues from the next byte; an upload is sent again to the same URL while it is
-    younger than 4 minutes. Each socket operation is bounded by ``[amazon.http] request_timeout``.
+    younger than 4 minutes.
 
     Attributes:
+        socket_timeout: What one socket operation of a transfer (connect, one read, one write) may
+            take, in seconds; a stalled one ends the attempt, which is retried. Not a bound on the
+            whole transfer, which a large report may need long for.
         max_retries: Retries of one download or upload after its first attempt, in all (0 tries once).
         backoff_base: First backoff step, in seconds.
         backoff_cap: Longest backoff step, in seconds.
@@ -157,6 +160,7 @@ class DocumentSettings(_Section):
         max_row_bytes: The longest row (or other root member) ``iter_rows`` holds, in bytes.
     """
 
+    socket_timeout: float = Field(default=30.0, gt=0, le=MAX_TIMEOUT_SECONDS)
     max_retries: int = Field(default=4, ge=0, le=_MAX_RETRIES_CEILING)
     backoff_base: float = Field(default=1.0, gt=0, le=3600)
     backoff_cap: float = Field(default=30.0, gt=0, le=3600)

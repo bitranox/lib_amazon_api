@@ -143,6 +143,7 @@ backoff_cap = 30.0
 call_timeout = 600.0                 # one call in all: limiter waits, token requests, exchanges, retries, backoff
 
 [amazon.documents]                   # feed and report document transfers (see "Feed and report documents")
+socket_timeout = 30.0                # seconds one socket operation of a transfer may take (not the whole transfer)
 max_retries = 4                      # retries of one download or upload after its first attempt, in all
 backoff_base = 1.0
 backoff_cap = 30.0
@@ -430,7 +431,7 @@ report types are unverified.
 A transfer that fails with HTTP 500, 502, 503 or 504 from the storage service, a dropped connection
 or a socket timeout is retried, as `[amazon.documents]` says: up to `max_retries` retries for the
 whole download or upload, each after a backoff (half of `min(backoff_cap, backoff_base * 2**(n-1))`
-plus a random share of the other half). `[amazon.http] request_timeout` bounds each socket
+plus a random share of the other half). `[amazon.documents] socket_timeout` bounds each socket
 operation of a transfer. Another 4xx, damaged content and an unknown compression are raised at
 once.
 

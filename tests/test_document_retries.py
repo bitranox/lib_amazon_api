@@ -165,9 +165,9 @@ def _start_of(request: Recorded) -> int:
     return int(found.group(1)) if found else 0
 
 
-def _settings(*, request_timeout: float = 5.0, **documents: float) -> AmazonSettings:
-    http = {"request_timeout": request_timeout, "lwa_timeout": 5.0, "max_retries": 0}
-    return make_settings(http=http, documents={"max_retries": 4, "backoff_base": 1.0, "backoff_cap": 30.0, **documents})
+def _settings(**documents: float) -> AmazonSettings:
+    http = {"request_timeout": 5.0, "lwa_timeout": 5.0, "max_retries": 0}
+    return make_settings(http=http, documents={"socket_timeout": 5.0, "max_retries": 4, "backoff_base": 1.0, "backoff_cap": 30.0, **documents})
 
 
 @pytest.fixture
@@ -289,7 +289,7 @@ def test_a_connection_closed_before_the_answer_is_retried(world_for: Callable[..
 
 @pytest.mark.os_agnostic
 def test_a_download_that_runs_into_the_socket_timeout_is_retried(world_for: Callable[..., World]) -> None:
-    world = world_for([silent()], settings=_settings(request_timeout=0.3))
+    world = world_for([silent()], settings=_settings(socket_timeout=0.3))
 
     started = time.perf_counter()
     assert b"".join(world.reports.chunks(REPORT_ID)) == DOCUMENT
@@ -300,7 +300,7 @@ def test_a_download_that_runs_into_the_socket_timeout_is_retried(world_for: Call
 
 @pytest.mark.os_agnostic
 def test_an_upload_that_runs_into_the_socket_timeout_is_sent_again(world_for: Callable[..., World]) -> None:
-    world = world_for([silent()], settings=_settings(request_timeout=0.3))
+    world = world_for([silent()], settings=_settings(socket_timeout=0.3))
 
     started = time.perf_counter()
     world.feeds.upload(DOCUMENT, content_type="application/octet-stream")

@@ -208,7 +208,7 @@ document transfer to `ReportContent`.
   production host), clock, jitter or rate limiter (tests use it; an http URL is accepted only for a
   loopback host).
 * `create_document_transfer(settings) -> HttpxDocumentTransfer` - moves document content, each
-  socket operation bounded by `[amazon.http] request_timeout`.
+  socket operation bounded by `[amazon.documents] socket_timeout`.
 * `create_document_policy(settings, *, overrides=None) -> DocumentPolicy` - the `[amazon.documents]`
   retries (a `RetryPolicy`) and parse limits, with a clock (`overrides` gives the clock and jitter).
 * `shared_rate_limiter(*, sandbox, policy=None)` - the process-wide limiter, one per sandbox flag

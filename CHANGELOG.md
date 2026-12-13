@@ -241,3 +241,7 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
   burst, 1 to 1000, keyed by `<api>.<operationId>`, for a usage plan above the documented one; a key
   that names no operation stops `create_transport` with a `ConfigurationError`). The domain types
   are `RatePolicy` and `RateOverride`; `RateLimiter` and `shared_rate_limiter` take a `policy`.
+- `[amazon.documents] socket_timeout` (seconds, default 30.0, above 0 and at most 2147483) bounds
+  each socket operation of a feed or report document transfer, apart from `[amazon.http]
+  request_timeout`, which bounds one SP-API exchange: a slow storage link can get a longer stall
+  tolerance without lengthening every SP-API deadline.
