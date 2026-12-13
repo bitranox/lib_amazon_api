@@ -1,0 +1,197 @@
+"""The ``[amazon]`` configuration: bundled defaults, layering, validation and redaction."""
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
+
+import pytest
+import rtoml
+from lib_layered_config import read_config
+
+from lib_amazon_api import __init__conf__
+from lib_amazon_api.config import (
+    AmazonSettings,
+    ConfigurationError,
+    DocumentSettings,
+    HttpSettings,
+    RestrictedDataSettings,
+    TokenCacheSettings,
+    default_token_cache_path,
+    get_default_config_path,
+    load_settings,
+    settings_from_section,
+)
+from lib_amazon_api.domain import DocumentLimits, GrantlessScope, Region
+from lib_amazon_api.domain.restricted import DataElement
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+    from lib_layered_config import Config
+
+SECRET = "the-client-secret"
+ENV_PREFIX = __init__conf__.LAYEREDCONF_SLUG.upper() + "___AMAZON__"
+
+
+def _isolated_config(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Config:
+    """Read the real layers with every location pointed into ``tmp_path``."""
+    for name in ("XDG_CONFIG_HOME", "XDG_CONFIG_DIRS", "APPDATA", "LOCALAPPDATA", "PROGRAMDATA", "HOME", "USERPROFILE"):
+        monkeypatch.setenv(name, str(tmp_path / name.lower()))
+    for name in ("LIB_LAYERED_CONFIG_ETC", "LIB_LAYERED_CONFIG_MAC_APP_ROOT", "LIB_LAYERED_CONFIG_MAC_HOME_ROOT"):
+        monkeypatch.setenv(name, str(tmp_path / name.lower()))
+    return read_config(
+        vendor=__init__conf__.LAYEREDCONF_VENDOR,
+        app=__init__conf__.LAYEREDCONF_APP,
+        slug=__init__conf__.LAYEREDCONF_SLUG,
+        default_file=get_default_config_path(),
+        start_dir=str(tmp_path),
+    )
+
+
+@pytest.mark.os_agnostic
+def test_the_bundled_defaults_load_as_settings_with_nothing_set(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    settings = load_settings(_isolated_config(tmp_path, monkeypatch))
+
+    assert (settings.client_id, settings.region, settings.refresh_token, settings.marketplace_ids) == ("", None, None, ())
+    assert settings.token_cache.path is None
+    assert settings.http.max_retries == 4
+    assert settings.documents == DocumentSettings(max_retries=4, backoff_base=1.0, backoff_cap=30.0, max_document_bytes=33554432, max_row_bytes=1048576)
+    assert settings.documents.limits == DocumentLimits(max_document_bytes=32 * 1024 * 1024, max_row_bytes=1024 * 1024)
+    assert settings.restricted_data == RestrictedDataSettings()
+    assert settings.restricted_data.data_elements == (DataElement.BUYER_INFO, DataElement.SHIPPING_ADDRESS)
+    assert settings.restricted_data.report_documents is False
+
+
+@pytest.mark.os_agnostic
+def test_every_bundled_key_is_a_settings_field() -> None:
+    data: dict[str, Any] = rtoml.loads((get_default_config_path().parent / "defaultconfig.d" / "20-amazon.toml").read_text(encoding="utf-8"))
+    amazon: dict[str, Any] = data["amazon"]
+
+    assert set(amazon) == set(AmazonSettings.model_fields)
+    assert set(amazon["token_cache"]) == set(TokenCacheSettings.model_fields)
+    assert set(amazon["http"]) == set(HttpSettings.model_fields)
+    assert set(amazon["documents"]) == set(DocumentSettings.model_fields)
+    assert set(amazon["restricted_data"]) == set(RestrictedDataSettings.model_fields)
+
+
+@pytest.mark.os_agnostic
+def test_environment_values_reach_the_settings(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv(ENV_PREFIX + "REGION", "eu")
+    monkeypatch.setenv(ENV_PREFIX + "MARKETPLACE_IDS", "DE, FR")
+    monkeypatch.setenv(ENV_PREFIX + "HTTP__MAX_RETRIES", "7")
+    monkeypatch.setenv(ENV_PREFIX + "DOCUMENTS__MAX_RETRIES", "9")
+    monkeypatch.setenv(ENV_PREFIX + "DOCUMENTS__BACKOFF_BASE", "0.25")
+    monkeypatch.setenv(ENV_PREFIX + "DOCUMENTS__BACKOFF_CAP", "12")
+    monkeypatch.setenv(ENV_PREFIX + "DOCUMENTS__MAX_DOCUMENT_BYTES", "1000")
+    monkeypatch.setenv(ENV_PREFIX + "DOCUMENTS__MAX_ROW_BYTES", "200")
+    monkeypatch.setenv(ENV_PREFIX + "SANDBOX", "true")
+    monkeypatch.setenv(ENV_PREFIX + "RESTRICTED_DATA__DATA_ELEMENTS", "buyerTaxInformation, buyerInfo")
+
+    settings = load_settings(_isolated_config(tmp_path, monkeypatch))
+
+    assert settings.region is Region.EU
+    assert [m.code for m in settings.marketplaces()] == ["DE", "FR"]
+    assert (settings.http.max_retries, settings.sandbox) == (7, True)
+    assert settings.documents == DocumentSettings(max_retries=9, backoff_base=0.25, backoff_cap=12.0, max_document_bytes=1000, max_row_bytes=200)
+    assert settings.documents.limits == DocumentLimits(max_document_bytes=1000, max_row_bytes=200)
+    assert settings.restricted_data.data_elements == (DataElement.BUYER_TAX_INFORMATION, DataElement.BUYER_INFO)
+
+
+@pytest.mark.os_agnostic
+def test_a_dotenv_file_in_the_start_directory_is_read(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    (tmp_path / ".env").write_text("AMAZON__CLIENT_ID=from-dotenv\nAMAZON__SELLER_ID=S1\n", encoding="utf-8")
+
+    settings = load_settings(_isolated_config(tmp_path, monkeypatch))
+
+    assert (settings.client_id, settings.seller_id) == ("from-dotenv", "S1")
+
+
+@pytest.mark.os_agnostic
+@pytest.mark.parametrize(
+    ("section", "key"),
+    [
+        ({"region": "XX"}, "amazon.region"),
+        ({"marketplace_ids": ["DE", "ZZ"]}, "amazon.marketplace_ids"),
+        ({"http": {"max_retries": -1}}, "amazon.http.max_retries"),
+        ({"http": {"call_timeout": 0}}, "amazon.http.call_timeout"),
+        ({"http": {"call_timeout": 2147484}}, "amazon.http.call_timeout"),
+        ({"documents": {"max_retries": 21}}, "amazon.documents.max_retries"),
+        ({"documents": {"max_retries": -1}}, "amazon.documents.max_retries"),
+        ({"documents": {"backoff_base": 0}}, "amazon.documents.backoff_base"),
+        ({"documents": {"backoff_cap": 3601}}, "amazon.documents.backoff_cap"),
+        ({"documents": {"max_document_bytes": 0}}, "amazon.documents.max_document_bytes"),
+        ({"documents": {"max_row_bytes": 1024**4 + 1}}, "amazon.documents.max_row_bytes"),
+        ({"documents": {"retries": 3}}, "amazon.documents.retries"),
+        ({"token_cache": {"refresh_margin": 4000}}, "amazon.token_cache.refresh_margin"),
+        ({"restricted_data": {"data_elements": "buyerInfo,emailAddress"}}, "amazon.restricted_data.data_elements"),
+        ({"endpoint": "https://elsewhere.example"}, "amazon.endpoint"),
+    ],
+)
+def test_an_invalid_value_is_refused_naming_the_key(section: dict[str, Any], key: str) -> None:
+    with pytest.raises(ConfigurationError, match=key.replace(".", r"\.")):
+        settings_from_section(section)
+
+
+@pytest.mark.os_agnostic
+def test_a_refusal_never_repeats_a_secret_value() -> None:
+    with pytest.raises(ConfigurationError) as caught:
+        settings_from_section({"client_secret": SECRET, "http": {"request_timeout": "soon"}})
+
+    assert SECRET not in str(caught.value)
+    assert "soon" not in str(caught.value)
+
+
+@pytest.mark.os_agnostic
+def test_a_store_of_another_region_is_refused_by_its_position() -> None:
+    with pytest.raises(ConfigurationError, match=r"amazon\.marketplace_ids: Value error, entry 2 is a store of another region than EU"):
+        settings_from_section({"region": "EU", "marketplace_ids": ["DE", "US"]})
+
+    assert settings_from_section({"region": "NA", "marketplace_ids": ["US", "CA"]}).marketplace_ids == ("US", "CA")
+    assert settings_from_section({"marketplace_ids": ["DE", "US"]}).marketplace_ids == ("DE", "US")
+
+
+@pytest.mark.os_agnostic
+def test_an_unknown_marketplace_is_refused_by_its_position_without_its_value() -> None:
+    with pytest.raises(ConfigurationError) as caught:
+        settings_from_section({"marketplace_ids": ["DE", "VALUE-PASTED-INTO-THE-WRONG-KEY"]})
+
+    message = str(caught.value)
+    assert "VALUE-PASTED-INTO-THE-WRONG-KEY" not in message
+    assert "amazon.marketplace_ids: Value error, entry 2 names no known marketplace: give a code such as DE or a marketplace id" in message
+
+
+@pytest.mark.os_agnostic
+def test_secrets_are_redacted_in_the_settings_repr() -> None:
+    settings = AmazonSettings.model_validate({"client_id": "app", "client_secret": SECRET, "refresh_token": "refresh-value"})
+
+    assert SECRET not in repr(settings)
+    assert "refresh-value" not in repr(settings)
+    assert settings.credentials().client_secret == SECRET
+
+
+@pytest.mark.os_agnostic
+def test_missing_credentials_or_region_are_named() -> None:
+    with pytest.raises(ConfigurationError, match="client_id and client_secret"):
+        AmazonSettings().credentials()
+    with pytest.raises(ConfigurationError, match="region"):
+        AmazonSettings().required_region()
+
+
+@pytest.mark.os_agnostic
+def test_the_rate_limit_partner_is_the_scope_the_seller_or_the_token_hash() -> None:
+    settings = AmazonSettings.model_validate({"client_id": "app", "client_secret": "s", "refresh_token": "r"})
+
+    assert settings.partner(GrantlessScope.NOTIFICATIONS) == "sellingpartnerapi::notifications"
+    assert settings.partner(None).startswith("app:refresh:")
+    assert settings.model_copy(update={"seller_id": "S1"}).partner(None) == "S1"
+
+
+@pytest.mark.os_agnostic
+def test_the_token_cache_lives_in_the_user_cache_folder(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "xdg"))
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "local"))
+
+    path = default_token_cache_path()
+
+    assert path.name == "lwa_tokens.json"
+    assert path.parent.name == "lib_amazon_api"

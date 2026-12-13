@@ -1,0 +1,209 @@
+# Changelog
+
+All notable changes to this project will be documented in this file following
+the [Keep a Changelog](https://keepachangelog.com/) format.
+
+## [Unreleased]
+
+### Added
+
+- Typed models of Amazon's report, notification and feed documents, generated from the JSON Schema
+  files under `spec/schemas/`: `lib_amazon_api.schemas.{reports,notifications,feeds}.<module>`, one
+  module per file, and a registry keyed by report type, notification type plus payload version, and
+  feed type. Report and notification models parse like API answers (unknown fields kept, enums
+  open, every field optional); the listings feed and its message are strict request models, the
+  message a union discriminated on `operationType`. `scripts/generate_schemas.py --check` reports
+  drift.
+- Reading and writing those documents (`lib_amazon_api.schemas`): `iter_rows(chunks, model)` hands
+  a JSON report out row by row with flat memory, `parse_document(chunks, model)` reads it whole up to
+  a byte limit, and `report_model(report_type, audience=None)` finds its root model;
+  `ReportContent.parse` and `ReportContent.rows` do the same for a download. Two settings bound them:
+  `[amazon.documents] max_document_bytes` (32 MiB) and `max_row_bytes` (1 MiB). UTF-8 and
+  single-byte charsets that keep ASCII are read; other charsets raise `DocumentError`.
+- `parse_notification(body)` reads an SQS notification in either envelope spelling into its model,
+  or into the typed `NotificationEnvelope` with the payload as JSON values when no model fits.
+  `FEED_PROCESSING_FINISHED` and `REPORT_PROCESSING_FINISHED` at payload version `1.0` (the version
+  Amazon's documentation names) read into the same model as at `2020-09-04` (the version their
+  schema files name); a registry row lists such versions in `extra_payload_versions`.
+- `listings_feed_json(header, messages)` writes a `JSON_LISTINGS_FEED` piece by piece after checking
+  each message against its model and limits; `FeedDocuments.upload_listings_feed` uploads it.
+- `lib_amazon_api.apis._runtime.check_request_body(value, operation=...)` checks one body against the
+  limits its models state, the same check an operation runs when it builds its request.
+- Supported platforms: Python 3.11 to 3.15, on Linux and Windows.
+- Every enum, generated and hand-written, is a `StrEnum`: `str()`, an f-string and `format()` give
+  the value Amazon sends and expects, and the JSON wire form is the value.
+- Project scaffold from the bitranox library template.
+- Generated clients for all 73 SP-API model files, read from Amazon's models vendored under `spec/` at a
+  pinned commit: one package per model file, `lib_amazon_api.apis.<api>_<version>`, holding a client
+  class, pydantic models and typed keyword parameters. An operation that pages with a token also gets
+  an `iter_<operation>_pages` method; where the model says the token goes alone ("include this
+  token as the only parameter"), later pages carry only the token and the required parameters. A
+  deprecated operation warns with `DeprecationWarning` pointing at the line that called it; its
+  pager warns once, at the first page. Each parameter and model-field docstring names the limits
+  the model states (item count, length, range, pattern), including those an alias definition
+  brings. The method of an operation in Amazon's list of restricted operations says in its
+  docstring how its Restricted Data Token is sent.
+  `scripts/generate_apis.py --check` reports any generated file that differs from the models.
+- Client class names: the API name (`SellersClient`); when more than one version of an API is
+  generated, every version carries its own (`OrdersV0Client`, `Orders20260101Client`).
+- Response models accept an answer that leaves out a field the model marks required (the field is
+  `None`), a field the model does not declare, and an enum value added after the model was
+  generated; request models refuse all three. A request body that carries a model answers carry too
+  is refused with a `TypeError` naming `<Model>.<field>` when it leaves out a field the model
+  requires, adds a field the model does not declare (unless the model allows undeclared fields), or
+  holds a value its enum does not have.
+- Date-time fields of response models (`lib_amazon_api.apis._runtime.AmazonDatetime`) read ISO 8601
+  and also the `Mon Oct 28 18:49:32 UTC 2019` form some of Amazon's answers use (productFeesV0
+  `TimeOfFeesEstimation`), as an aware UTC `datetime`, whatever the machine's locale; a dump writes
+  ISO 8601. The day may be two digits or one digit after one or two spaces. In that form a weekday
+  that contradicts the date, a day or time that does not exist, a zone word other than `UTC`, and
+  surrounding whitespace fail the answer, as does any other text that names no time (such as the
+  impossible `2024-02-30`). Request models and parameters still take and send ISO 8601 only.
+- Input refused before sending is not an `AmazonApiError`: a `TypeError` for an unknown or missing
+  parameter and for such a request body, a `ValueError` for a value that cannot be sent (pydantic's
+  `ValidationError` when a request-only model is built, `ParameterValueError` from
+  `lib_amazon_api.domain.errors` for a path value that is empty, `.` or `..` and for a datetime
+  without a timezone, and for a value of a comma-separated query parameter that holds a comma).
+  Each generated method's docstring names the exceptions it raises. A 2xx answer that does not fit
+  its model even when read leniently raises `UnexpectedResponseError` (an `AmazonApiError` in
+  `lib_amazon_api.domain.errors`, naming each field and reason, never the value).
+- Requests are held to the limits Amazon's models declare, before anything is sent: `minItems` and
+  `maxItems` (a comma-separated query list counts its values, not its characters), `uniqueItems`
+  (items compared as JSON values: `1` equals `1.0`, `True` does not equal `1`, a model or dict by its
+  JSON form with object keys in any order; the message names the repeated item's index and the
+  earlier one's), `minLength` and `maxLength` (counted in code points), `minimum`, `maximum` and
+  their exclusive forms, `multipleOf` (compared as written in decimal), and `pattern`, on path, query and header parameters and on every field of a request body, in models
+  only requests carry and in models answers carry too. A value outside a limit raises
+  `RequestLimitError` (a `ParameterValueError` in `lib_amazon_api.domain.errors`) naming the
+  operation, the parameter or `<Model>.<field>`, and the limit, never the value. Patterns run in
+  pydantic-core's regex engine (Rust regex): unanchored unless the pattern anchors itself, `$`
+  only at the very end, `\d`, `\w` and `\s` matching Unicode, `\p{L}` classes supported. The
+  generator refuses a request pattern that engine cannot compile (none of the 19 distinct
+  patterns requests are checked against does), limits on a map's values and a list with both `minItems`/`maxItems` and
+  `minLength`/`maxLength`. It reads `minLength` and `maxLength` on a list as its item counts (the
+  messaging attachment lists of `sendInvoice`, `confirmCustomizationDetails`,
+  `createLegalDisclosure`, `CreateWarranty` and `createDigitalAccessKey` take at most 5
+  attachments, and those of `sendInvoice` and `CreateWarranty` at least 1 when a list is given;
+  the list stays optional), and the refusal names the keyword the model writes (`must hold at
+  most 5 items (maxLength 5 in the model)`). It leaves out any other keyword written on a kind of
+  value it does not apply to (`pattern` on the vehicles `Year` and `Month` numbers). Its report
+  names each length read as a count and each keyword left out. Answers are never checked against limits: an
+  answer outside them still decodes.
+- The `[amazon]` configuration section (credentials, region, marketplaces, seller id, sandbox) with
+  `[amazon.token_cache]`, `[amazon.http]`, `[amazon.documents]` and `[amazon.restricted_data]`,
+  loaded through lib_layered_config and overridable from the environment.
+- The SP-API transport (`lib_amazon_api.composition.create_transport`): Login with Amazon access
+  tokens for a refresh token or a grantless scope, kept in a file cache several processes share;
+  client-side rate limits per caller and operation, from the models plus Amazon's rate-limit pages;
+  retries of a 429, and of a 5xx or a connection that failed before an answer arrived for an
+  idempotent method, with jittered exponential backoff; a hard
+  deadline per exchange; typed errors (`AuthenticationError`, `ApiError`, `ThrottledError`,
+  `RequestTimeoutError`, `NetworkError`, `SandboxOnlyOperationError`); the sandbox hosts.
+  An answer's `x-amzn-RateLimit-Limit` header moves the operation's bucket to the rate it states,
+  but never below 0.0056 requests per second (`MIN_OBSERVED_RATE` in
+  `lib_amazon_api.adapters.rate_limiter`, the lowest rate Amazon documents): a lower header is
+  clamped to it and logged as a warning once per operation, so one broken header cannot make
+  later calls wait for hours.
+  `close()` (or a `with` block) releases its connections. A token request that fails before the
+  call is sent (a failed connection, a 5xx or 408, a Login with Amazon 429) is retried with the
+  same backoff and budget for every method; a Login with Amazon 429 beyond that budget is a
+  `ThrottledError`. `AuthenticationError.operation` names the refused operation.
+  A call the SP-API refuses twice (401 or 403, the second time with a fresh token) raises an
+  `AuthenticationError` whose message names the possible causes without picking one (a role the
+  application lacks, an API not served on the region's host, a grantless operation called with a
+  seller's refresh token: Amazon answers 403 "Access to requested resource is denied." for each)
+  and ends with Amazon's first error code and message. In every exception message, a word of
+  Amazon's error text shaped like an access, refresh or Restricted Data Token or a client secret
+  is replaced with `***`.
+- A budget for the whole call: `[amazon.http] call_timeout` (seconds, above 0 and at most 2147483,
+  default 600) bounds one call of a generated method, its rate-limiter waits, Login with Amazon and
+  Tokens API requests, every exchange, retry and backoff included; each page of a pager is one call.
+  A wait that would reach the end of the budget raises `CallTimeoutError` (a `RequestTimeoutError`,
+  in `lib_amazon_api.domain.errors`) at once, without sleeping; a backoff cut that way raises it
+  from the failure it would have retried. Each exchange gets the smaller of its own timeout
+  (`request_timeout`, or `lwa_timeout` for a Login with Amazon request) and what is left.
+  Feed and report document transfers are not counted.
+- Restricted Data Tokens: an operation that returns personal data is sent with a token from the
+  Tokens API, asked for once per operation path and kept until shortly before it expires.
+  `[amazon.restricted_data]` switches this off or names the data elements to ask for;
+  `report_documents = true` sends Reports `getReportDocument` with a token too, for reports that
+  hold personal data; that token is asked for the concrete document path of each call (Amazon allows
+  no generic path for this operation) and is not kept. When the Tokens API answers it with 400
+  `InvalidInput` "Invalid or unsupported document ID found" (case, runs of whitespace and a trailing
+  period ignored), the call is sent with the access token and a WARNING is logged on
+  `lib_amazon_api.adapters.restricted_tokens`, naming the operation and the document path; every
+  other refusal still raises. With
+  `sandbox = true` the token comes from the production Tokens API, as a sandbox call needs. A
+  token request for one operation never holds up a call to another. A token the Tokens API refuses
+  raises an error that names the operation called, what its token was asked for, the possible
+  causes, the `[amazon.restricted_data]` settings that send such calls without one, and ends with
+  Amazon's first error code and message (token-shaped words hidden): an `AuthenticationError` for
+  401 or 403 twice (cause named: the application holds none of the roles the Tokens API requires),
+  an `ApiError` for 400 (causes named, as measured against production: a missing role for the data
+  elements asked for, and a path the Tokens API issues no token for, answered for the document of a
+  report that holds no personal data). `status`, `errors` and `operation`
+  (`createRestrictedDataToken`) stay the Tokens API's. `lib_amazon_api.domain.RESTRICTED_OPERATIONS` is a read-only
+  mapping keyed by `OperationKey(api, operation_id)`.
+- Feed and report documents (`lib_amazon_api.documents`): `FeedDocuments` uploads a file, bytes or an
+  iterable of bytes to the presigned URL and reads the processing report; `ReportDocuments` downloads a
+  report. Content streams in pieces, GZIP is decompressed on the way, and `save` replaces the target
+  file only when the document is complete. On POSIX the saved file is mode 0600 (owner only), also
+  when it replaces a file that had another mode; on Windows it takes its folder's access list.
+  GZIP is decompressed in windows of 64 KiB, so one large piece takes time in proportion to its
+  size. Content declared GZIP that is empty or cut short is a `DocumentError`, and `save` writes
+  no file for it. `ReportDocuments.download` starts a report download and returns a `ReportContent`
+  that names the storage service's `content_type` and its `charset` parameter (`None` when absent;
+  quotes removed, the name matched in any case, the value as written) before any content is read,
+  and can be iterated or saved; the content is never decoded to text. `charset_of` reads that
+  parameter from a header. `DocumentTransfer.download` takes an optional `on_content_type` callback
+  for it.
+- Feed and report document transfers are retried after HTTP 500, 502, 503 or 504 from the storage
+  service, a dropped connection or a socket timeout, as the `[amazon.documents]` section says
+  (`max_retries = 4` for the whole transfer, `backoff_base = 1.0`, `backoff_cap = 30.0`, the same
+  ranges and the same equal-jitter backoff as `[amazon.http]`; `backoff_base` above `backoff_cap`
+  is a `ConfigurationError`). A download (`save`, `chunks`, iterating a `ReportContent`,
+  `save_result`, `result_chunks`) continues from the next byte with `Range: bytes=<n>-`: a 206
+  starting there is read on, a 200 is read again with the first `n` bytes dropped, a 206 starting
+  elsewhere is a `DocumentError`; GZIP decompression keeps its state across the break. A URL
+  younger than 4 minutes (`URL_REUSE_SECONDS`; Amazon's URLs expire after 5) is used again, an
+  older one is replaced through `getReportDocument` or `getFeedDocument`; a 403 gets one fresh URL
+  at once, a second 403 is raised. `FeedDocuments.upload` sends a file, bytes or a spooled iterable
+  again whole, to the same URL, only while it is younger than 4 minutes, and never creates a second
+  feed document; then, when no retry is left, or for an iterable given with `size` (read once), it
+  raises a `DocumentError` naming the feed document, so the caller can call `upload()` again. An
+  iterable without `size` is spooled before `createFeedDocument`. `DocumentTransfer.download`
+  takes a keyword `start=0` (the helpers pass it only when continuing), and
+  `create_document_transfer` an optional `overrides` (its clock and jitter).
+- Command line: `health` (getMarketplaceParticipations), `call <api> <operation> --param name=value`
+  for any generated operation, `asin-for-sku <sku>` and `catalog-search --identifier <ean>` (both
+  ask each marketplace in its own call, as the operations take one at a time). Each
+  takes `--json` for one envelope `{ok, command, data, skipped}` on stdout; errors and warnings go to
+  stderr; exit code 0 yes, 1 no, 2 error. Under `--json` a usage error is an envelope as well
+  (exit 2). Text from Amazon (item names, store names, error messages) is printed with its
+  non-printable characters replaced. A marketplace of another region than `[amazon] region` is
+  refused, in the configuration and as `-m`. `catalog-search` reads every page and sends
+  `[amazon] seller_id` for a SKU search, refusing one without it. `call` reads a number only as
+  JSON writes one (`10`, `2.5`), and for an operation id the model gives two HTTP methods it asks
+  for one of the two method names. `info` prints the package metadata; these five are the only
+  commands, and the package root `lib_amazon_api` exports only `print_info`.
+- `lib_amazon_api.cli` is a package: its root module holds the root group, `info`, `main`,
+  `CliEnvironment`, `CliContext`, the exit codes and `CLICK_CONTEXT_SETTINGS`; the SP-API commands
+  `cli_health`, `cli_call`, `cli_asin_for_sku` and `cli_catalog_search` are in
+  `lib_amazon_api.cli.sp_api` and not in `lib_amazon_api.cli.__all__`. That module is
+  imported only when an SP-API command runs or shows its own help, so `--version`, `--help` and
+  `info` load none of the SP-API code (the generated clients, the transport, the configuration).
+  `CliEnvironment.settings` and `CliEnvironment.transports` default to None, which means the
+  layered configuration and Amazon's hosts.
+- Integration tests against Amazon's hosted SP-API sandbox (`tests/integration/`, markers
+  `integration` and `local_only`, run by `make testintegration`, never by `make test` or CI). They
+  read a sandbox application's credentials from the key=value file that
+  `LIB_AMAZON_API_TEST_CREDENTIALS_FILE` names, or from `LIB_AMAZON_API___AMAZON__CLIENT_ID`,
+  `_CLIENT_SECRET` and `_REFRESH_TOKEN`, and skip without them; README "Integration tests" gives the
+  file format. Every static sandbox entry of every model is sent through the generated client and
+  its answer compared with the model's: to the one sandbox host that serves its operation where the
+  sandbox serves it on one host only (measured), else to the sandbox host of the region of the
+  marketplace it names, else to the NA host; entries the sandbox answers differently are strict `xfail` with the reason in
+  `tests/integration/sandbox_known.py`. The FBA Inventory dynamic sandbox runs end to end, `health
+  --json` and `catalog-search` run through `main()`, and a report downloads through the library. No
+  production host is called: Restricted Data Tokens are off and the production endpoint points at an
+  unreachable local port, so the Restricted Data Token tests skip.
