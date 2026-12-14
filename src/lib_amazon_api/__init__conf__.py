@@ -27,7 +27,7 @@ name = "lib_amazon_api"
 #: Human-readable summary shown in CLI help output.
 title = "Typed Python client for the whole Amazon Selling Partner API (SP-API), generated from Amazon's models"
 #: Current release version pulled from ``pyproject.toml`` by automation.
-version = "0.1.0"
+version = "0.1.1"
 #: Repository homepage presented to users.
 homepage = "https://github.com/bitranox/lib_amazon_api"
 #: Author attribution surfaced in CLI output.

@@ -38,7 +38,7 @@ What it does:
   `asin-for-sku` and `catalog-search` answer two everyday questions; `--json` gives scripts one
   envelope, and the exit code says yes (0), no (1) or error (2).
 
-**Status: released on PyPI (0.1.0), in active development.** The
+**Status: released on PyPI (0.1.1), in active development.** The
 [module reference](docs/systemdesign/module_reference.md) describes the code as it is.
 
 ## Contents

@@ -2,7 +2,7 @@
 
 ## Status
 
-Released on PyPI as 0.1.0; in active development.
+Released on PyPI as 0.1.1; in active development.
 
 ## Links & References
 
