@@ -77,7 +77,9 @@ domain
    content-encoding did not decode, the last two a `NetworkError`) is retried with backoff;
    anything else raises a typed error. An answer's `x-amzn-RateLimit-Limit` header moves the
    operation's bucket to the rate it states, never below `MIN_OBSERVED_RATE` (0.0056 per second,
-   the lowest rate Amazon documents); a lower header is clamped and warned once per operation.
+   the lowest rate Amazon documents); a lower header is clamped and warned once per operation. A
+   header that is not a plain decimal number, or states more than `MAX_OBSERVED_RATE` (1000 per
+   second), is ignored.
 4. The whole call, steps 2 and 3 with every retry included, runs under one `CallBudget` of
    `[amazon.http] call_timeout` seconds (default 600): a limiter wait or a backoff that would reach
    its end raises `CallTimeoutError` (a `RequestTimeoutError`) at once, without sleeping, and each

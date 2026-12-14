@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import logging
 import math
+import re
 import threading
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
@@ -35,6 +36,7 @@ if TYPE_CHECKING:
     from .call_budget import CallBudget
 
 __all__ = [
+    "MAX_OBSERVED_RATE",
     "MIN_OBSERVED_RATE",
     "SANDBOX_BURST",
     "SANDBOX_RATE",
@@ -53,6 +55,15 @@ SANDBOX_BURST = 15
 #: broken or hostile answer, not from a usage plan anyone documents, and trusting it would let one
 #: header stall every later call of the operation (0.0001 means a 10000 second wait).
 MIN_OBSERVED_RATE = 0.0056
+
+#: The highest rate an ``x-amzn-RateLimit-Limit`` header may state, in requests per second: the
+#: ceiling ``[amazon.rate_limit]`` overrides have, twice the highest rate any model documents
+#: (500). A higher header comes from a broken or hostile answer and is ignored, because trusting
+#: it would switch the client-side pacing of the operation off.
+MAX_OBSERVED_RATE = 1000.0
+
+# Up to 6 digits, an optional fraction of up to 6 digits: every rate Amazon documents (0.0056 to 500).
+_RATE_HEADER = re.compile(r"[0-9]{1,6}(?:\.[0-9]{1,6})?")
 
 logger = logging.getLogger(__name__)
 
@@ -78,19 +89,20 @@ class CallerIdentity:
 def parse_rate_header(value: str | None) -> float | None:
     """Return the rate an ``x-amzn-RateLimit-Limit`` header states, or None when unusable.
 
+    Only a plain decimal number (ASCII digits, an optional fraction) above 0 and at most
+    :data:`MAX_OBSERVED_RATE` is read: ``float()`` alone would also take ``1_000``, exponents and
+    digits of other scripts, and a garbled header must not move the bucket.
+
     Examples:
         >>> parse_rate_header("2.0"), parse_rate_header("0.0167")
         (2.0, 0.0167)
-        >>> parse_rate_header(None), parse_rate_header("fast"), parse_rate_header("0"), parse_rate_header("nan")
+        >>> parse_rate_header(None), parse_rate_header("fast"), parse_rate_header("0"), parse_rate_header("1e300")
         (None, None, None, None)
     """
-    if value is None:
+    if value is None or _RATE_HEADER.fullmatch(value.strip(" \t")) is None:
         return None
-    try:
-        rate = float(value.strip())
-    except ValueError:
-        return None
-    return rate if math.isfinite(rate) and rate > 0 else None
+    rate = float(value)
+    return rate if 0 < rate <= MAX_OBSERVED_RATE else None
 
 
 class RateLimiter:
