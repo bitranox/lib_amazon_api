@@ -17,10 +17,23 @@ import os
 import sys
 from functools import lru_cache
 from pathlib import Path
-from typing import Annotated, Self
+from typing import Annotated, Self, cast
 
 from lib_layered_config import Config, read_config
-from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, Field, SecretStr, ValidationError, ValidationInfo, field_validator, model_validator
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    BeforeValidator,
+    ConfigDict,
+    Field,
+    PlainSerializer,
+    SecretStr,
+    StringConstraints,
+    ValidationError,
+    ValidationInfo,
+    field_validator,
+    model_validator,
+)
 
 from . import __init__conf__
 from .domain.credentials import GrantlessScope, LwaCredentials
@@ -85,12 +98,29 @@ def _absolute_cache_path(path: Path | None) -> Path | None:
     return expanded
 
 
-def _is_marketplace(text: str) -> bool:
-    try:
-        resolve_marketplace(text)
-    except ValueError:
-        return False
-    return True
+def _resolved_marketplaces(value: object) -> object:
+    # Each entry is resolved once, here; a Marketplace (a settings dump validated again keeps its
+    # ids, but code may pass the type itself) is kept. The refusal names the entry by position: a
+    # value pasted into the wrong key (a secret, say) must not reach a log through the error.
+    entries = _split_list(value)
+    if not isinstance(entries, (list, tuple)):
+        return entries
+    return tuple(_resolved_entry(entry, position=position) for position, entry in enumerate(cast("list[object] | tuple[object, ...]", entries), start=1))
+
+
+def _resolved_entry(entry: object, *, position: int) -> Marketplace:
+    if isinstance(entry, Marketplace):
+        return entry
+    if isinstance(entry, str):
+        try:
+            return resolve_marketplace(entry)
+        except ValueError:
+            pass
+    raise ValueError(f"entry {position} names no known marketplace: give a code such as DE or a marketplace id")
+
+
+def _marketplace_id(marketplace: Marketplace) -> str:
+    return marketplace.marketplace_id
 
 
 class _Section(BaseModel):
@@ -259,15 +289,18 @@ class AmazonSettings(_Section):
     """``[amazon]``: credentials, region, stores and the five subsections.
 
     Attributes:
-        client_id: The LWA client id of the application.
-        client_secret: The LWA client secret.
-        refresh_token: The selling partner's refresh token; empty for grantless calls only.
-        region: NA, EU or FE.
-        marketplace_ids: Stores by code (``DE``) or marketplace id; empty means none chosen.
-        seller_id: The selling partner id (used by some operations, and to key rate limits).
+        client_id: The LWA client id of the application; None when not set (an empty value).
+        client_secret: The LWA client secret; None when not set.
+        refresh_token: The selling partner's refresh token; None for grantless calls only.
+        region: NA, EU or FE; None when not set.
+        marketplace_ids: The stores, given by code (``DE``) or marketplace id and resolved when
+            the settings load; empty means none chosen. A dump holds their marketplace ids.
+        seller_id: The selling partner id (used by some operations, and to key rate limits);
+            None when not set.
         sandbox: Call the sandbox hosts; a Restricted Data Token is still requested from the
             region's production host.
-        application: ``Name/Version`` of the application, put in front of the user agent.
+        application: ``Name/Version`` of the application, put in front of the user agent; None
+            when not set.
         token_cache: ``[amazon.token_cache]``.
         http: ``[amazon.http]``.
         documents: ``[amazon.documents]``.
@@ -275,14 +308,14 @@ class AmazonSettings(_Section):
         rate_limit: ``[amazon.rate_limit]``.
     """
 
-    client_id: str = ""
-    client_secret: SecretStr = SecretStr("")
+    client_id: Annotated[str | None, BeforeValidator(_blank_to_none)] = None
+    client_secret: Annotated[SecretStr | None, BeforeValidator(_blank_to_none)] = None
     refresh_token: Annotated[SecretStr | None, BeforeValidator(_blank_to_none)] = None
     region: Annotated[Region | None, BeforeValidator(_blank_to_none)] = None
-    marketplace_ids: Annotated[tuple[str, ...], BeforeValidator(_split_list)] = ()
-    seller_id: str = ""
+    marketplace_ids: Annotated[tuple[Annotated[Marketplace, PlainSerializer(_marketplace_id)], ...], BeforeValidator(_resolved_marketplaces)] = ()
+    seller_id: Annotated[str | None, BeforeValidator(_blank_to_none)] = None
     sandbox: bool = False
-    application: str = Field(default="", max_length=200)
+    application: Annotated[Annotated[str, StringConstraints(max_length=200)] | None, BeforeValidator(_blank_to_none)] = None
     token_cache: TokenCacheSettings = TokenCacheSettings()
     http: HttpSettings = HttpSettings()
     documents: DocumentSettings = DocumentSettings()
@@ -296,16 +329,11 @@ class AmazonSettings(_Section):
 
     @field_validator("marketplace_ids")
     @classmethod
-    def _known_marketplaces(cls, value: tuple[str, ...], info: ValidationInfo) -> tuple[str, ...]:
-        # The refusal names the entry by position: a value pasted into the wrong key (a secret,
-        # say) must not reach a log through the ConfigurationError.
-        unknown = next((position for position, item in enumerate(value, start=1) if not _is_marketplace(item)), None)
-        if unknown is not None:
-            raise ValueError(f"entry {unknown} names no known marketplace: give a code such as DE or a marketplace id")
+    def _stores_of_the_region(cls, value: tuple[Marketplace, ...], info: ValidationInfo) -> tuple[Marketplace, ...]:
         # region is declared first, so it is validated (or missing, when invalid) by now. The
         # region's host does not serve another region's store.
         region = info.data.get("region")
-        foreign = next((position for position, item in enumerate(value, start=1) if region and resolve_marketplace(item).region is not region), None)
+        foreign = next((position for position, item in enumerate(value, start=1) if region and item.region is not region), None)
         if foreign is not None:
             raise ValueError(f"entry {foreign} is a store of another region than {region}")
         return value
@@ -316,8 +344,8 @@ class AmazonSettings(_Section):
         Raises:
             ConfigurationError: client_id or client_secret is not set.
         """
-        secret = self.client_secret.get_secret_value()
-        if not self.client_id or not secret:
+        secret = self.client_secret.get_secret_value() if self.client_secret is not None else ""
+        if self.client_id is None or not secret:
             raise ConfigurationError("[amazon] client_id and client_secret must be set")
         refresh = self.refresh_token.get_secret_value() if self.refresh_token is not None else None
         return LwaCredentials(client_id=self.client_id, client_secret=secret, refresh_token=refresh)
@@ -332,15 +360,11 @@ class AmazonSettings(_Section):
             raise ConfigurationError("[amazon] region must be set to NA, EU or FE")
         return self.region
 
-    def marketplaces(self) -> tuple[Marketplace, ...]:
-        """Return the configured stores, resolved."""
-        return tuple(resolve_marketplace(item) for item in self.marketplace_ids)
-
     def partner(self, scope: GrantlessScope | None) -> str:
         """Return the rate-limit partner key: the grantless scope, the seller id, or the token's hash."""
         if scope is not None:
             return scope.value
-        return self.seller_id or self.credentials().cache_identity(None)
+        return self.seller_id if self.seller_id is not None else self.credentials().cache_identity(None)
 
 
 def get_default_config_path() -> Path:

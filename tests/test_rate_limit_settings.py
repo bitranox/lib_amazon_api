@@ -250,7 +250,7 @@ def _catalog(sp: FakeServer, settings: AmazonSettings) -> CatalogItems20220401Cl
 
 
 def _identity(settings: AmazonSettings) -> CallerIdentity:
-    return CallerIdentity(application=settings.client_id, partner=settings.partner(None), region="EU")
+    return CallerIdentity(application=settings.credentials().client_id, partner=settings.partner(None), region="EU")
 
 
 @pytest.mark.os_agnostic

@@ -290,8 +290,8 @@ def _target(settings: AmazonSettings, *, scope: GrantlessScope | None, chosen: T
     endpoint = _check_url(chosen.endpoint, name="endpoint") if chosen.endpoint else region.endpoint(sandbox=settings.sandbox)
     return TransportTarget(
         endpoint=endpoint,
-        identity=CallerIdentity(application=settings.client_id, partner=settings.partner(scope), region=region.value),
-        user_agent=build_user_agent(library_version=__init__conf__.version, application=settings.application or None),
+        identity=CallerIdentity(application=settings.credentials().client_id, partner=settings.partner(scope), region=region.value),
+        user_agent=build_user_agent(library_version=__init__conf__.version, application=settings.application),
         retry=_retry_policy(settings.http, jitter=chosen.jitter),
         sandbox=settings.sandbox,
         call_timeout=settings.http.call_timeout,

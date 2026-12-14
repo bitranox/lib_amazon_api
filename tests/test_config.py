@@ -22,6 +22,7 @@ from lib_amazon_api.config import (
     settings_from_section,
 )
 from lib_amazon_api.domain import DocumentLimits, GrantlessScope, Region
+from lib_amazon_api.domain.marketplaces import resolve_marketplace
 from lib_amazon_api.domain.restricted import DataElement
 
 if TYPE_CHECKING:
@@ -65,7 +66,7 @@ def _isolated_config(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Config:
 def test_the_bundled_defaults_load_as_settings_with_nothing_set(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     settings = load_settings(_isolated_config(tmp_path, monkeypatch))
 
-    assert (settings.client_id, settings.region, settings.refresh_token, settings.marketplace_ids) == ("", None, None, ())
+    assert (settings.client_id, settings.region, settings.refresh_token, settings.marketplace_ids) == (None, None, None, ())
     assert settings.token_cache.path is None
     assert settings.http.max_retries == 4
     assert settings.documents == DocumentSettings(max_retries=4, backoff_base=1.0, backoff_cap=30.0, max_document_bytes=33554432, max_row_bytes=1048576)
@@ -123,7 +124,7 @@ def test_environment_values_reach_the_settings(tmp_path: Path, monkeypatch: pyte
     settings = load_settings(_isolated_config(tmp_path, monkeypatch))
 
     assert settings.region is Region.EU
-    assert [m.code for m in settings.marketplaces()] == ["DE", "FR"]
+    assert [m.code for m in settings.marketplace_ids] == ["DE", "FR"]
     assert (settings.http.max_retries, settings.sandbox) == (7, True)
     assert settings.documents == DocumentSettings(max_retries=9, backoff_base=0.25, backoff_cap=12.0, max_document_bytes=1000, max_row_bytes=200)
     assert settings.documents.limits == DocumentLimits(max_document_bytes=1000, max_row_bytes=200)
@@ -201,15 +202,15 @@ def test_a_store_of_another_region_is_refused_by_its_position() -> None:
     with pytest.raises(ConfigurationError, match=r"amazon\.marketplace_ids: Value error, entry 2 is a store of another region than EU"):
         settings_from_section({"region": "EU", "marketplace_ids": ["DE", "US"]})
 
-    assert settings_from_section({"region": "NA", "marketplace_ids": ["US", "CA"]}).marketplace_ids == ("US", "CA")
-    assert settings_from_section({"marketplace_ids": ["DE", "US"]}).marketplace_ids == ("DE", "US")
+    assert [m.code for m in settings_from_section({"region": "NA", "marketplace_ids": ["US", "CA"]}).marketplace_ids] == ["US", "CA"]
+    assert [m.code for m in settings_from_section({"marketplace_ids": ["DE", "US"]}).marketplace_ids] == ["DE", "US"]
 
 
 @pytest.mark.os_agnostic
 def test_a_non_amazon_marketplace_is_configured_by_its_code_or_its_id() -> None:
     settings = settings_from_section({"region": "EU", "marketplace_ids": ["DE", "de-nonamazon", "A1ZFFQZ3HTUKT9"]})
 
-    assert [(m.code, m.marketplace_id) for m in settings.marketplaces()] == [
+    assert [(m.code, m.marketplace_id) for m in settings.marketplace_ids] == [
         ("DE", "A1PA6795UKMFR9"),
         ("DE-NONAMAZON", "A38D8NSA03LJTC"),
         ("FR-NONAMAZON", "A1ZFFQZ3HTUKT9"),
@@ -314,3 +315,30 @@ def test_a_backoff_base_equal_to_its_cap_is_kept(section: str) -> None:
     settings = settings_from_section({section: {"backoff_base": 10, "backoff_cap": 10}})
 
     assert (getattr(settings, section).backoff_base, getattr(settings, section).backoff_cap) == (10.0, 10.0)
+
+
+@pytest.mark.os_agnostic
+def test_the_configured_stores_are_resolved_once_when_the_settings_load() -> None:
+    settings = settings_from_section({"region": "EU", "marketplace_ids": "de, A13V1IB3VIYZZH"})
+
+    assert settings.marketplace_ids == (resolve_marketplace("DE"), resolve_marketplace("FR"))
+
+
+@pytest.mark.os_agnostic
+@pytest.mark.parametrize("blank", [None, "", "  "])
+def test_an_unset_text_setting_is_none(blank: str | None) -> None:
+    section = {"client_id": blank, "client_secret": blank, "seller_id": blank, "application": blank}
+
+    settings = settings_from_section({key: value for key, value in section.items() if value is not None})
+
+    assert (settings.client_id, settings.client_secret, settings.seller_id, settings.application) == (None, None, None, None)
+
+
+@pytest.mark.os_agnostic
+def test_the_settings_dump_validates_back_to_the_same_settings() -> None:
+    settings = settings_from_section(
+        {"client_id": "app", "client_secret": SECRET, "region": "EU", "marketplace_ids": ["DE", "FR-NONAMAZON"], "seller_id": "S1", "application": "Shop/1.0"}
+    )
+
+    assert settings_from_section(settings.model_dump()) == settings
+    assert settings.model_dump()["marketplace_ids"] == ("A1PA6795UKMFR9", "A1ZFFQZ3HTUKT9")

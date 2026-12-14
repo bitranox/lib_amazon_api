@@ -237,6 +237,9 @@ document transfer to `ReportContent`.
   path` is empty.
 * `AmazonSettings` with `TokenCacheSettings`, `HttpSettings`, `DocumentSettings`, `RestrictedDataSettings`,
   `RateLimitSettings` (with `RateOverrideSettings`; its `policy` is the domain `RatePolicy`).
+  `marketplace_ids` holds the stores resolved to `Marketplace` values when the settings load (a
+  dump writes their ids); a text setting that is not set (`client_id`, `client_secret`,
+  `refresh_token`, `seller_id`, `application`) is None, never an empty string.
 * `ConfigurationError` names the key and the reason, never the value.
 
 ---

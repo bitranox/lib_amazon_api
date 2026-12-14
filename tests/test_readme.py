@@ -218,7 +218,7 @@ def test_the_readme_dotenv_block_is_not_outranked_by_the_developer_s_shell(devel
 def test_the_readme_dotenv_block_gives_complete_settings(readers_directory: Path) -> None:
     settings = load_settings()
 
-    assert (settings.region, [item.code for item in settings.marketplaces()], settings.seller_id) == (Region.EU, ["DE", "FR"], "A2EXAMPLESELLER")
+    assert (settings.region, [item.code for item in settings.marketplace_ids], settings.seller_id) == (Region.EU, ["DE", "FR"], "A2EXAMPLESELLER")
     assert settings.credentials().client_id == "amzn1.application-oa2-client.example"
 
 

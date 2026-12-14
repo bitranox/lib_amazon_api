@@ -115,7 +115,7 @@ def marketplace_ids(settings: AmazonSettings, given: Sequence[str]) -> list[str]
             raise CommandError(f"marketplace {item!r} is in region {marketplace.region.value}, not in the configured region {settings.region.value}")
         ids.append(marketplace.marketplace_id)
     if not given:
-        ids = [item.marketplace_id for item in settings.marketplaces()]
+        ids = [item.marketplace_id for item in settings.marketplace_ids]
     if not ids:
         raise ConfigurationError("no marketplace: pass --marketplace or set [amazon] marketplace_ids")
     return ids
@@ -131,7 +131,7 @@ def seller_id(settings: AmazonSettings, *, needed_by: str) -> str:
     Raises:
         ConfigurationError: ``[amazon] seller_id`` is not set.
     """
-    if not settings.seller_id:
+    if settings.seller_id is None:
         raise ConfigurationError(f"[amazon] seller_id must be set for {needed_by}")
     return settings.seller_id
 
