@@ -511,10 +511,27 @@ def test_an_upload_is_sent_again_only_while_its_url_is_younger_than_the_reuse_li
 
 
 @pytest.mark.os_agnostic
-def test_a_refused_upload_is_not_sent_again(world_for: Callable[..., World]) -> None:
+def test_a_refused_upload_is_not_sent_again_and_says_to_upload_again(world_for: Callable[..., World]) -> None:
+    # S3 answers 403 to a URL that has expired, which can happen before URL_REUSE_SECONDS on the
+    # library's clock when the machine was paused (time.monotonic does not count a suspend).
     world = world_for([status(403)])
 
-    with pytest.raises(DocumentError, match=r"^the storage service answered the upload with HTTP 403$"):
+    with pytest.raises(DocumentError) as caught:
+        world.feeds.upload(DOCUMENT, content_type="application/octet-stream")
+
+    assert str(caught.value) == (
+        f"the upload of feed document {FEED_ID} failed (the storage service answered the upload with HTTP 403); "
+        "the storage service refused the URL, as it does once the URL has expired: call upload() again, which creates a new feed document"
+    )
+    assert (caught.value.status, str(caught.value.__cause__)) == (403, "the storage service answered the upload with HTTP 403")
+    assert (len(_puts(world)), world.clock.sleeps) == (1, [])
+
+
+@pytest.mark.os_agnostic
+def test_an_upload_refused_for_another_reason_raises_the_storage_answer(world_for: Callable[..., World]) -> None:
+    world = world_for([status(400)])
+
+    with pytest.raises(DocumentError, match=r"^the storage service answered the upload with HTTP 400$"):
         world.feeds.upload(DOCUMENT, content_type="application/octet-stream")
 
     assert len(_puts(world)) == 1

@@ -601,11 +601,18 @@ def _why_not_again(body: _UploadBody, *, retries: int, retry: RetryPolicy, age: 
     return None
 
 
+#: Why an upload the storage service answered 403 is not sent again. S3 answers 403 to a presigned
+#: URL that has expired, which can happen before URL_REUSE_SECONDS on the library's clock: the
+#: monotonic clock does not count the time a machine spends suspended or paused.
+_URL_REFUSED = "the storage service refused the URL, as it does once the URL has expired"
+
+
 def _put(target: _UploadTarget, *, body: _UploadBody, transfer: DocumentTransfer, policy: DocumentPolicy) -> None:
     """PUT ``body`` to ``target``'s URL; send it again to the same URL after a failure that may pass, while that URL is young enough.
 
     Raises:
-        DocumentError: The retried kind of failure, when it is not sent again; names the feed document.
+        DocumentError: The retried kind of failure, when it is not sent again, or a 403 for the
+            URL; names the feed document and says to call ``upload()`` again.
         lib_amazon_api.domain.errors.AmazonApiError: Any other failure, as the transfer raised it.
     """
     retry, clock = policy.retry, policy.clock
@@ -616,21 +623,24 @@ def _put(target: _UploadTarget, *, body: _UploadBody, transfer: DocumentTransfer
             with body.opened() as (chunks, length):
                 transfer.upload(target.url, content_type=target.content_type, chunks=chunks, size=length)
         except AmazonApiError as failure:
-            if not _retryable(failure):
+            url_refused = isinstance(failure, DocumentError) and failure.status == HTTPStatus.FORBIDDEN
+            if not url_refused and not _retryable(failure):
                 raise
             wait = retry.wait(retries + 1)
-            reason = _why_not_again(body, retries=retries, retry=retry, age=clock.monotonic() - issued + wait)
+            reason = _URL_REFUSED if url_refused else _why_not_again(body, retries=retries, retry=retry, age=clock.monotonic() - issued + wait)
             if reason is not None:
-                status = failure.status if isinstance(failure, DocumentError) else None
-                message = (
-                    f"the upload of feed document {target.feed_document_id} failed ({failure}); {reason}: "
-                    "call upload() again, which creates a new feed document"
-                )
-                raise DocumentError(message, status=status) from failure
+                raise _upload_failed(target, failure=failure, reason=reason) from failure
             retries += 1
             clock.sleep(wait)
         else:
             return
+
+
+def _upload_failed(target: _UploadTarget, *, failure: AmazonApiError, reason: str) -> DocumentError:
+    """Return the refusal of an upload that is not sent again: it names the feed document and what to do."""
+    status = failure.status if isinstance(failure, DocumentError) else None
+    message = f"the upload of feed document {target.feed_document_id} failed ({failure}); {reason}: call upload() again, which creates a new feed document"
+    return DocumentError(message, status=status)
 
 
 class ReportDocuments:

@@ -270,7 +270,8 @@ document transfer to `ReportContent`.
 * Retries below the decompression: a download continues from the next byte (`Range`, or the whole
   document with the bytes already read dropped), with a fresh URL from `getReportDocument` /
   `getFeedDocument` once it is `URL_REUSE_SECONDS` (240) old or after a 403; an upload is sent again
-  to the same URL only while it is younger than that, never to a second feed document.
+  to the same URL only while it is younger than that, never to a second feed document; a 403 on an
+  upload (an expired URL) is refused at once with the same "call upload() again" message.
 
 ---
 

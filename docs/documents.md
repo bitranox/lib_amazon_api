@@ -75,7 +75,10 @@ once.
   older than 240 seconds, and a new URL would mean a new feed document: call upload() again, which
   creates a new feed document`. A file, bytes and an iterable given without `size` (spooled to a
   temporary file before `createFeedDocument`) are sent again; an iterable given with `size` is read
-  once and its upload is not retried. A 403 on an upload is raised at once.
+  once and its upload is not retried. A 403 on an upload is not sent again either: the storage
+  service answers it to an expired URL, which a machine that was suspended or paused can meet
+  before 4 minutes have passed on the library's clock. `upload` then raises `DocumentError` with
+  status 403, naming the feed document and saying to call `upload()` again.
 - A `DocumentTransfer` of your own receives `start=` only when a download continues; one written
   without that keyword still downloads, but a resume then fails with its `TypeError`. The retries
   and parse limits are not the transfer's: `FeedDocuments` and `ReportDocuments` take them as
