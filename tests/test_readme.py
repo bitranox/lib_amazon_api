@@ -97,6 +97,13 @@ class AmazonAndStorage:
                 {"sku": SKU, "summaries": [{"marketplaceId": "A1PA6795UKMFR9", "asin": "B000TEST01"}]}
             ),
             ("GET", "/orders/v0/orders/123-1234567-1234567"): _json({"payload": {"AmazonOrderId": "123-1234567-1234567"}}),
+            # Finding your seller id: an order, the offers on its ASIN (another seller's first), and a
+            # listings search that answers only for the seller the credentials belong to.
+            ("GET", "/orders/2026-01-01/orders"): _json({"orders": [{"orderId": "123-1234567-1234567", "orderItems": [{"product": {"asin": "B000TEST01"}}]}]}),
+            ("GET", "/products/pricing/v0/items/B000TEST01/offers"): _json(
+                {"payload": {"ASIN": "B000TEST01", "Offers": [{"SellerId": "A3OTHERSELLER"}, {"SellerId": "A2EXAMPLESELLER"}]}}
+            ),
+            ("GET", "/listings/2021-08-01/items/A2EXAMPLESELLER"): _json({"numberOfResults": 1, "items": []}),
             ("POST", "/feeds/2021-06-30/documents"): _json({"feedDocumentId": "FEED-DOC-1", "url": self.base + "/storage/upload"}),
             ("POST", "/feeds/2021-06-30/feeds"): _json({"feedId": "FEED-1"}),
             ("GET", "/reports/2021-06-30/documents/amzn1.spdoc.1.4.eu.EXAMPLE"): _json(
@@ -183,6 +190,7 @@ def test_the_readme_toml_block_is_a_valid_configuration() -> None:
 _PYTHON_OUTPUT = [
     "DE True\nFR False\n",
     "2 rate=0.5 burst=30\n",
+    "your seller id: A2EXAMPLESELLER\n",
     "B000TEST01\nB000TEST02\n404 ['NotFound']\n",
     "searchCatalogItems: 'marketplaceIds' must hold at most 1 item (maxItems 1 in the model)\nsearchCatalogItems 'marketplaceIds' maxItems 1\n",
     "FEED-1\n21 bytes\nUTF-8\n",
@@ -192,14 +200,24 @@ _PYTHON_OUTPUT = [
 ]
 # The settings example changes settings in code and the notification example parses a message
 # body: neither calls an API.
-_WITHOUT_TRANSPORT = {1, 6}
+_WITHOUT_TRANSPORT = {1, 7}
 
 
 @pytest.mark.os_agnostic
 @pytest.mark.parametrize(
     "index",
     range(len(_PYTHON_OUTPUT)),
-    ids=["quick-start", "settings-in-code", "calling-an-api", "request-validation", "documents", "json-reports", "notifications", "listings-feeds"],
+    ids=[
+        "quick-start",
+        "settings-in-code",
+        "finding-the-seller-id",
+        "calling-an-api",
+        "request-validation",
+        "documents",
+        "json-reports",
+        "notifications",
+        "listings-feeds",
+    ],
 )
 def test_each_readme_python_example_runs_and_prints_what_it_should(
     index: int, amazon: tuple[FakeServer, AmazonAndStorage], readers_directory: Path, capsys: pytest.CaptureFixture[str]
@@ -215,10 +233,14 @@ def test_each_readme_python_example_runs_and_prints_what_it_should(
     runpy.run_path(str(script), init_globals={"README_OVERRIDES": _overrides(server)})
 
     assert capsys.readouterr().out == _PYTHON_OUTPUT[index]
-    if index == 4:
+    if index == 2:
+        # Every seller found on the offers was tried; only the own one answered (the printed line).
+        searched = [request.path for request in server.requests if request.path.startswith("/listings/2021-08-01/items/")]
+        assert searched == ["/listings/2021-08-01/items/A2EXAMPLESELLER", "/listings/2021-08-01/items/A3OTHERSELLER"]
+    if index == 5:
         assert fake.uploaded == (readers_directory / "listings.json").read_bytes()
         assert (readers_directory / "report.tsv").read_bytes() == b"sku\tprice\nSKU-1\t9.99\n"
-    if index == 7:
+    if index == 8:
         assert json.loads(fake.uploaded) == {
             "header": {"sellerId": "A2EXAMPLESELLER", "version": "2.0"},
             "messages": [{"messageId": 1, "sku": "SKU-1", "operationType": "DELETE"}, {"messageId": 2, "sku": "SKU-2", "operationType": "DELETE"}],

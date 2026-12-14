@@ -127,7 +127,7 @@ client_secret = "example-client-secret"
 refresh_token = "Atzr|example-refresh-token"
 region = "EU"                        # NA, EU or FE
 marketplace_ids = ["DE", "FR"]       # store codes or marketplace ids, all of the region above
-seller_id = "A2EXAMPLESELLER"        # needed by asin-for-sku and catalog-search --type SKU
+seller_id = "A2EXAMPLESELLER"        # needed by asin-for-sku and catalog-search --type SKU; see "Finding your seller id"
 sandbox = false                      # true: calls go to the sandbox hosts; a Restricted Data Token still comes from production
 application = "my-tool/1.0"          # Name/Version put in front of the user-agent, at most 200 characters
 
@@ -263,6 +263,59 @@ reads `profile/staging/` below each of these directories (for example
 `~/.config/lib_amazon_api/profile/staging/config.toml`) in place of the files above; the bundled
 defaults, the `.env` file and the environment still apply, and `load_settings(get_config(profile="staging"))`
 validates the result.
+
+### Finding your seller id
+
+`seller_id` is the seller id Amazon also calls the merchant token: 14 characters beginning with
+`A`. Listings Items, `asin-for-sku` and `catalog-search --type SKU` need it, and no SP-API operation
+returns it to you directly (Sellers `getAccount` has no such field).
+
+Seller Central's account details page (`https://sellercentral-europe.amazon.com/account/details`
+for the European stores) is not the place to copy it from: it shows more than one identifier of
+that shape, and the one labelled "Kontokennung" (account identifier) on the German page was refused
+with HTTP 400 "Invalid 'sellerId' provided".
+
+The id appears on your own offers instead. Every offer lists the `SellerId` of the seller behind
+it, so the ASINs of your recent orders lead to it. Listings Items answers only for the seller your
+credentials belong to, which picks yours out of the other sellers of the same products:
+
+```python
+from datetime import UTC, datetime, timedelta
+
+from lib_amazon_api.apis.listings_items_2021_08_01 import ListingsItems20210801Client
+from lib_amazon_api.apis.orders_2026_01_01 import Orders20260101Client
+from lib_amazon_api.apis.product_pricing_v0 import ProductPricingV0Client
+from lib_amazon_api.apis.product_pricing_v0.models import GetItemOffersItemCondition
+from lib_amazon_api.composition import create_transport
+from lib_amazon_api.config import load_settings
+from lib_amazon_api.domain.errors import ApiError
+
+MARKETPLACE = "A1PA6795UKMFR9"  # the store your orders come from, here amazon.de
+
+settings = load_settings()
+with create_transport(settings) as transport:
+    # 1. The ASINs of your recent orders: you sell each of them.
+    orders = Orders20260101Client(transport).search_orders(
+        created_after=datetime.now(UTC) - timedelta(days=30), marketplace_ids=[MARKETPLACE], max_results_per_page=5
+    )
+    asins = {item.product.asin for order in orders.orders or [] for item in order.order_items or [] if item.product and item.product.asin}
+    # 2. The sellers offering those ASINs: one of them is you.
+    candidates: set[str] = set()
+    for asin in sorted(asins)[:3]:
+        offers = ProductPricingV0Client(transport).get_item_offers(marketplace_id=MARKETPLACE, asin=asin, item_condition=GetItemOffersItemCondition.NEW)
+        candidates |= {offer.seller_id for offer in (offers.payload.offers if offers.payload else None) or [] if offer.seller_id}
+    # 3. Listings Items answers only for the seller your credentials belong to.
+    for candidate in sorted(candidates):
+        try:
+            ListingsItems20210801Client(transport).search_listings_items(seller_id=candidate, marketplace_ids=[MARKETPLACE], page_size=1)
+        except ApiError:
+            continue
+        print("your seller id:", candidate)
+```
+
+It sends one `searchOrders`, up to three `getItemOffers` (at most one every two seconds) and one
+`searchListingsItems` per seller found, and needs an order of the last 30 days in that store. The
+seller profile `https://www.amazon.de/sp?seller=<id>` (the TLD of your store) then shows your shop.
 
 ## Calling an API
 
@@ -757,13 +810,9 @@ client call goes through a guard that refuses any operation that is not a GET be
 process. The one exception is a Listings Items submission in Amazon's validation-only mode
 (`mode=VALIDATION_PREVIEW`), which Amazon checks and does not save, so a run changes nothing on the
 account. Those tests submit a stock of 0 for one of the seller's own listings and a new offer with
-a stock of 0, then read back that nothing changed and nothing was created. They need the seller id,
-(the merchant token), which no read operation answers, and skip without it. Seller Central lists the
-account's identifiers on its account details page, for the European stores at
-<https://sellercentral-europe.amazon.com/account/details>; not every id there is the seller id (an
-"account identifier" was refused with HTTP 400 "Invalid 'sellerId' provided"). The seller id is the
-`SellerId` that Product Pricing `getItemOffers` shows on the seller's own offers. Give it as a
-`seller_id=` line in the credentials file, or in the environment (which wins):
+a stock of 0, then read back that nothing changed and nothing was created. They need the seller id
+([Finding your seller id](#finding-your-seller-id)) and skip without it. Give it as a `seller_id=`
+line in the credentials file, or in the environment (which wins):
 
 ```bash
 export LIB_AMAZON_API_TEST_PRODUCTION_SELLER_ID=A1EXAMPLESELLER
