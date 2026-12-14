@@ -38,6 +38,8 @@ from sp_api_fakes import (
 )
 
 from lib_amazon_api import apis
+from lib_amazon_api.adapters.http import HttpxSender
+from lib_amazon_api.adapters.lwa import LwaTokenClient, LwaTokenProvider
 from lib_amazon_api.adapters.rate_limiter import MIN_OBSERVED_RATE, CallerIdentity, RateLimiter
 from lib_amazon_api.adapters.sp_api_transport import RetryPolicy, SpApiTransport, TokenSources, TransportTarget
 from lib_amazon_api.apis._runtime import UnexpectedResponseError
@@ -52,6 +54,8 @@ from lib_amazon_api.domain import (
     AuthenticationError,
     CallTimeoutError,
     GrantlessScope,
+    LwaCredentials,
+    LwaGrant,
     NetworkError,
     RateLimitSpec,
     RateSource,
@@ -1027,3 +1031,51 @@ def test_the_transport_checks_the_budget_before_sending_whatever_the_sender(cloc
             transport.call(request)
 
     assert sender.sent == (["POST https://sp.example/things createThing"] if sent else [])
+
+
+class _RenewedMeanwhile:
+    """An :class:`HttpSender` whose first exchange is refused while another thread renews the shared token.
+
+    Another thread meeting the same refusal first invalidates T1 and fetches T2; this call's own
+    invalidate(T1) then finds T2 already held.
+    """
+
+    def __init__(self, provider: LwaTokenProvider, clock: FakeClock) -> None:
+        self.provider = provider
+        self.clock = clock
+        self.tokens: list[str] = []
+
+    def close(self) -> None:
+        """Nothing to release."""
+
+    def send(self, request: HttpRequest, *, operation: str) -> RawResponse:
+        del operation
+        token = dict(request.headers)["x-amz-access-token"]
+        self.tokens.append(token)
+        if len(self.tokens) > 1:
+            return RawResponse(status=200, headers={}, body=json.dumps(ITEM).encode())
+        assert self.provider.invalidate(AccessToken(value=token, expires_at=self.clock.now() + timedelta(hours=1)))
+        self.provider.access_token()
+        return RawResponse(status=403, headers={}, body=b'{"errors":[{"code":"Unauthorized","message":"expired"}]}')
+
+
+@pytest.mark.os_agnostic
+def test_a_refusal_of_a_token_another_thread_already_replaced_is_sent_again_with_the_new_one(lwa: FakeServer, clock: FakeClock) -> None:
+    grant = LwaGrant(LwaCredentials(client_id=TEST_CLIENT_ID, client_secret=CLIENT_SECRET, refresh_token=REFRESH_TOKEN))
+    client = LwaTokenClient(sender=HttpxSender(timeout=DEADLINE), url=lwa.url + "/auth/o2/token")
+    provider = lwa.owns(LwaTokenProvider(grant=grant, client=client, clock=clock, refresh_margin=60.0))
+    sender = _RenewedMeanwhile(provider, clock)
+    target = TransportTarget(
+        endpoint="https://sp.example",
+        identity=CallerIdentity(application="app", partner="SELLER1", region="EU"),
+        user_agent="ua",
+        retry=RetryPolicy(max_retries=0, backoff_base=1.0, backoff_cap=1.0),
+        call_timeout=10.0,
+    )
+    transport = SpApiTransport(target=target, sender=sender, tokens=TokenSources(access=provider), limiter=RateLimiter(clock=clock), clock=clock)
+
+    item = CatalogItems20220401Client(transport).get_catalog_item(asin="A", marketplace_ids=["X"])
+
+    assert sender.tokens == ["Atza|token-1", "Atza|token-2"]
+    assert len(lwa.requests) == 2
+    assert item.asin == "B000TEST01"
