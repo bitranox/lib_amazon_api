@@ -138,6 +138,24 @@ def test_an_unknown_marketplace_is_refused() -> None:
 
 
 @pytest.mark.os_agnostic
+@pytest.mark.parametrize(
+    ("code", "marketplace_id"),
+    [
+        ("DE-NONAMAZON", "A38D8NSA03LJTC"),
+        ("FR-NONAMAZON", "A1ZFFQZ3HTUKT9"),
+        ("IT-NONAMAZON", "A62U237T8HV6N"),
+        ("ES-NONAMAZON", "AFQLKURYRPEL8"),
+        ("UK-NONAMAZON", "AZMDEXL2RVFNN"),
+    ],
+)
+def test_a_non_amazon_marketplace_resolves_by_its_code_and_its_id_in_the_eu_region(code: str, marketplace_id: str) -> None:
+    by_code = resolve_marketplace(code.lower())
+    by_id = resolve_marketplace(marketplace_id)
+
+    assert (by_code.marketplace_id, by_id.code, by_id.region) == (marketplace_id, code, Region.EU)
+
+
+@pytest.mark.os_agnostic
 def test_the_marketplace_table_has_unique_codes_and_ids() -> None:
     assert len({m.code for m in MARKETPLACES}) == len(MARKETPLACES)
     assert len({m.marketplace_id for m in MARKETPLACES}) == len(MARKETPLACES)

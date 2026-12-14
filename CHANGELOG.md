@@ -16,6 +16,10 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
   2026-01-01 searchOrders, the report-document token fallback, a settlement report download, a
   Range request to its storage, and, with `LIB_AMAZON_API_TEST_PRODUCTION_SELLER_ID` set, a stock
   of 0 for an own listing and a new offer with a stock of 0, both validated and not saved.
+- The five Non-Amazon marketplaces (ids Amazon gives sales outside its storefronts) are in the
+  marketplace table as `DE-NONAMAZON`, `FR-NONAMAZON`, `IT-NONAMAZON`, `ES-NONAMAZON` and
+  `UK-NONAMAZON`, so `[amazon] marketplace_ids` and `--marketplace` accept them by code or id.
+  Their ids were seen on one seller account; whether every seller has the same ids is unverified.
 - README section "Finding your seller id": the seller id is not the account identifier Seller
   Central's account details page shows, and a short script finds it from the offers on the ASINs of
   recent orders, confirmed by Listings Items.

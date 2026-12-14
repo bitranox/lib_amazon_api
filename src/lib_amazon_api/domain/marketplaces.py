@@ -4,6 +4,12 @@ Sources (docs/systemdesign/sp-api-facts.md, section 5): the "SP-API Endpoints" p
 production hosts, the "SP-API sandbox" page for the sandbox hosts, and the "Store identifiers"
 page for the 23 marketplace ids. The region of each marketplace follows from the endpoint
 table's country lists. The United Kingdom is ``UK`` there, not the ISO code ``GB``.
+
+Five "Non-Amazon" marketplaces follow the stores: ids Amazon gives sales outside its storefronts
+(Multi-Channel Fulfillment), which getMarketplaceParticipations lists and getOrders accepts. No
+Amazon page lists them; they were measured on one seller account of the EU region (sp-api-facts.md,
+section 6), and whether every seller has the same ids is unverified. Their codes add
+``-NONAMAZON`` to the store's code, since each shares its country with a store.
 """
 
 from __future__ import annotations
@@ -48,10 +54,11 @@ class Region(StrEnum):
 
 @dataclass(frozen=True, slots=True)
 class Marketplace:
-    """One Amazon store.
+    """One Amazon store, or a Non-Amazon marketplace of a store's country.
 
     Attributes:
-        code: The country code the Store identifiers page uses (``DE``, ``UK``).
+        code: The country code the Store identifiers page uses (``DE``, ``UK``); a Non-Amazon
+            marketplace adds ``-NONAMAZON`` (``DE-NONAMAZON``).
         marketplace_id: The SP-API marketplace id.
         country: The country name.
         region: The selling region whose endpoint serves the store.
@@ -87,6 +94,11 @@ MARKETPLACES: tuple[Marketplace, ...] = (
     Marketplace("SG", "A19VAU5U5O7RUS", "Singapore", Region.FE),
     Marketplace("AU", "A39IBJ37TRP1C6", "Australia", Region.FE),
     Marketplace("JP", "A1VC38T7YXB528", "Japan", Region.FE),
+    Marketplace("DE-NONAMAZON", "A38D8NSA03LJTC", "Germany (Non-Amazon)", Region.EU),
+    Marketplace("FR-NONAMAZON", "A1ZFFQZ3HTUKT9", "France (Non-Amazon)", Region.EU),
+    Marketplace("IT-NONAMAZON", "A62U237T8HV6N", "Italy (Non-Amazon)", Region.EU),
+    Marketplace("ES-NONAMAZON", "AFQLKURYRPEL8", "Spain (Non-Amazon)", Region.EU),
+    Marketplace("UK-NONAMAZON", "AZMDEXL2RVFNN", "United Kingdom (Non-Amazon)", Region.EU),
 )
 
 _BY_KEY: dict[str, Marketplace] = {m.code: m for m in MARKETPLACES} | {m.marketplace_id: m for m in MARKETPLACES}
@@ -98,7 +110,8 @@ def resolve_marketplace(code_or_id: str) -> Marketplace:
     Codes are matched case-insensitively; ids exactly, as Amazon prints them.
 
     Args:
-        code_or_id: A code such as ``DE`` or ``de``, or an id such as ``A1PA6795UKMFR9``.
+        code_or_id: A code such as ``DE``, ``de`` or ``DE-NONAMAZON``, or an id such as
+            ``A1PA6795UKMFR9``.
 
     Returns:
         The matching marketplace.
@@ -111,6 +124,8 @@ def resolve_marketplace(code_or_id: str) -> Marketplace:
         'A1PA6795UKMFR9'
         >>> resolve_marketplace("ATVPDKIKX0DER").code
         'US'
+        >>> resolve_marketplace("de-nonamazon").marketplace_id
+        'A38D8NSA03LJTC'
     """
     text = code_or_id.strip()
     found = _BY_KEY.get(text) or _BY_KEY.get(text.upper())

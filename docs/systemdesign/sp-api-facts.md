@@ -479,8 +479,12 @@ account on the EU host:
   "Non-Amazon UK", each participating, with the country and currency of its store but an id of its
   own (`A38D8NSA03LJTC` for DE, `A1ZFFQZ3HTUKT9` FR, `A62U237T8HV6N` IT, `AFQLKURYRPEL8` ES,
   `AZMDEXL2RVFNN` UK) and a domain under `stores.amazon.<tld>`. None of these ids is on Amazon's
-  marketplace id page (section 5), and the library's table of stores does not hold them. getOrders
-  accepts them in `MarketplaceIds`.
+  marketplace id page (section 5). getOrders accepts them in `MarketplaceIds`. The library's
+  table holds them under the codes `DE-NONAMAZON`, `FR-NONAMAZON`, `IT-NONAMAZON`, `ES-NONAMAZON`
+  and `UK-NONAMAZON`; whether every seller has the same ids is UNVERIFIED (one account seen, and
+  no Amazon page or other source found names them).
+- On the same account Amazon reports `hasSuspendedListings` true for every Amazon store but
+  amazon.de, and false for the Non-Amazon marketplaces.
 - Listings Items 2021-08-01 needs the seller id (merchant token), and no operation answers it for
   the seller: Sellers getAccount has no such field. An "account identifier" copied from Seller
   Central's account details page (same shape: 14 characters, beginning with `A`) was refused by

@@ -206,6 +206,19 @@ def test_a_store_of_another_region_is_refused_by_its_position() -> None:
 
 
 @pytest.mark.os_agnostic
+def test_a_non_amazon_marketplace_is_configured_by_its_code_or_its_id() -> None:
+    settings = settings_from_section({"region": "EU", "marketplace_ids": ["DE", "de-nonamazon", "A1ZFFQZ3HTUKT9"]})
+
+    assert [(m.code, m.marketplace_id) for m in settings.marketplaces()] == [
+        ("DE", "A1PA6795UKMFR9"),
+        ("DE-NONAMAZON", "A38D8NSA03LJTC"),
+        ("FR-NONAMAZON", "A1ZFFQZ3HTUKT9"),
+    ]
+    with pytest.raises(ConfigurationError, match=r"entry 1 is a store of another region than NA"):
+        settings_from_section({"region": "NA", "marketplace_ids": ["UK-NONAMAZON"]})
+
+
+@pytest.mark.os_agnostic
 def test_an_unknown_marketplace_is_refused_by_its_position_without_its_value() -> None:
     with pytest.raises(ConfigurationError) as caught:
         settings_from_section({"marketplace_ids": ["DE", "VALUE-PASTED-INTO-THE-WRONG-KEY"]})

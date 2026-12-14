@@ -144,8 +144,8 @@ def participations(plain: ReadOnlyTransport) -> dict[str, Participation]:
 
 def _stores(participations: dict[str, Participation]) -> list[str]:
     # A seller also participates in "Non-Amazon" marketplaces (measured: domains such as
-    # si-prod-marketplace-de.stores.amazon.de), ids of their own for sales outside Amazon that the
-    # library's table of stores does not hold. The stores are the ones served at www.amazon.<tld>.
+    # si-prod-marketplace-de.stores.amazon.de), ids of their own for sales outside Amazon, which
+    # hold no listings. The stores are the ones served at www.amazon.<tld>.
     return sorted(marketplace_id for marketplace_id, seen in participations.items() if seen.domain.startswith("www.amazon."))
 
 
@@ -179,12 +179,12 @@ def settlement_document_id(plain: ReadOnlyTransport) -> str:
     pytest.skip("the account holds no finished settlement report")
 
 
-def test_every_amazon_store_the_seller_participates_in_is_in_the_library_s_table_for_its_region(
+def test_every_marketplace_the_seller_participates_in_is_in_the_library_s_table_for_its_region(
     account: ProductionAccount, participations: dict[str, Participation]
 ) -> None:
-    stores = _stores(participations)
-    assert stores, "the seller participates in no Amazon store"
-    regions = {marketplace_id: resolve_marketplace(marketplace_id).region for marketplace_id in stores}
+    assert _stores(participations), "the seller participates in no Amazon store"
+    # The Non-Amazon marketplaces included: the table holds them under a -NONAMAZON code.
+    regions = {marketplace_id: resolve_marketplace(marketplace_id).region for marketplace_id in participations}
     assert set(regions.values()) == {account.region}, regions
 
 

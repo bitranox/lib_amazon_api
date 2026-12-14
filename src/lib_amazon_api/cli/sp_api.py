@@ -209,7 +209,7 @@ _marketplace_option = option(
     "-m",
     "marketplaces",
     multiple=True,
-    help="A store by code (DE) or marketplace id of the configured region; repeat for several. Default: [amazon] marketplace_ids",
+    help="A store by code (DE, DE-NONAMAZON) or marketplace id of the configured region; repeat for several. Default: [amazon] marketplace_ids",
 )
 
 
