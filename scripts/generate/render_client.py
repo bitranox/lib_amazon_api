@@ -21,9 +21,9 @@ from dataclasses import dataclass, field
 from http import HTTPStatus
 from typing import TYPE_CHECKING
 
-from .ir import ListOf, MapOf, Named, NamedKind, OperationDecl, PaginationDecl, ParamDecl, ParamLocation, Prim, TypeExpr
+from .ir import ListOf, Named, NamedKind, OperationDecl, PaginationDecl, ParamDecl, ParamLocation, Prim, TypeExpr
 from .limits import render_limits
-from .render_models import model_refs, render_type
+from .render_models import named_leaves, render_type
 from .text import LINE_LENGTH, append_docstring, one_paragraph
 
 if TYPE_CHECKING:
@@ -89,7 +89,7 @@ def _params_class(operation: OperationDecl, *, pages: bool) -> str:
 
 def _param_annotation(param: ParamDecl, imports: _Imports) -> str:
     text = render_type(param.type, response=False, needs=imports.needs)
-    imports.typing_models |= _enum_and_model_names(param.type)
+    imports.typing_models |= {leaf.name for leaf in named_leaves(param.type)}
     if param.collection is not None and text.startswith("list["):
         imports.needs.add("sequence")
         text = "Sequence[" + text[len("list[") :]
@@ -97,16 +97,6 @@ def _param_annotation(param: ParamDecl, imports: _Imports) -> str:
         return text
     imports.needs.add("not_required")
     return f"NotRequired[{text}]"
-
-
-def _enum_and_model_names(type_expr: TypeExpr) -> set[str]:
-    if isinstance(type_expr, Named):
-        return {type_expr.name}
-    if isinstance(type_expr, ListOf):
-        return _enum_and_model_names(type_expr.item)
-    if isinstance(type_expr, MapOf):
-        return _enum_and_model_names(type_expr.value)
-    return set()
 
 
 def _render_params_classes(operation: OperationDecl, imports: _Imports) -> list[str]:
@@ -186,7 +176,7 @@ def _return_annotation(operation: OperationDecl, imports: _Imports) -> str:
     texts: list[str] = []
     for response_type in operation.return_types:
         texts.append(render_type(response_type, response=True, needs=imports.needs))
-        imports.runtime_models |= _enum_and_model_names(response_type)
+        imports.runtime_models |= {leaf.name for leaf in named_leaves(response_type)}
     return " | ".join(texts + (["None"] if operation.may_return_none else []))
 
 
@@ -417,7 +407,7 @@ def _adapter_lines(module: ClientModule, imports: _Imports) -> list[str]:
                 continue
             imports.needs.add("type_adapter")
             text = render_type(response_type, response=True, needs=imports.runtime_needs)
-            imports.runtime_models |= model_refs(response_type) | _enum_and_model_names(response_type)
+            imports.runtime_models |= {leaf.name for leaf in named_leaves(response_type)}
             lines.append(f"{_adapter_name(operation, status)} = TypeAdapter({text})")
     return lines
 

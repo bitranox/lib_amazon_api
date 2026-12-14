@@ -34,10 +34,14 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
+from typing import TYPE_CHECKING
 
 from .ir import NONE, AliasDecl, EnumDecl, FieldDecl, ListOf, LiteralOf, MapOf, ModelDecl, Named, NamedKind, Prim, TypeExpr, UnionOf
 from .limits import render_limits
 from .text import LINE_LENGTH, append_docstring, docstring_lines
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
 
 __all__ = [
     "DOCUMENT_REQUIRED_NOTE",
@@ -45,6 +49,7 @@ __all__ = [
     "ModelsModule",
     "enum_ref",
     "model_refs",
+    "named_leaves",
     "render_models",
     "render_type",
 ]
@@ -102,6 +107,25 @@ class ModelsModule:
     required_note: str = REQUIRED_NOTE
 
 
+def named_leaves(type_expr: TypeExpr) -> Iterator[Named]:
+    """Yield every class a type expression names: as a value, in a list or map, or in a union.
+
+    Examples:
+        >>> kinds = UnionOf((ListOf(Named("Item", NamedKind.MODEL)), MapOf(Named("Kind", NamedKind.ENUM)), NONE))
+        >>> [leaf.name for leaf in named_leaves(kinds)]
+        ['Item', 'Kind']
+    """
+    if isinstance(type_expr, Named):
+        yield type_expr
+    elif isinstance(type_expr, ListOf):
+        yield from named_leaves(type_expr.item)
+    elif isinstance(type_expr, MapOf):
+        yield from named_leaves(type_expr.value)
+    elif isinstance(type_expr, UnionOf):
+        for member in type_expr.members:
+            yield from named_leaves(member)
+
+
 def model_refs(type_expr: TypeExpr) -> set[str]:
     """Return the model class names a type expression names.
 
@@ -109,15 +133,7 @@ def model_refs(type_expr: TypeExpr) -> set[str]:
         >>> sorted(model_refs(ListOf(Named("Item", NamedKind.MODEL))))
         ['Item']
     """
-    if isinstance(type_expr, Named):
-        return {type_expr.name} if type_expr.kind is NamedKind.MODEL else set()
-    if isinstance(type_expr, ListOf):
-        return model_refs(type_expr.item)
-    if isinstance(type_expr, MapOf):
-        return model_refs(type_expr.value)
-    if isinstance(type_expr, UnionOf):
-        return set[str]().union(*(model_refs(member) for member in type_expr.members))
-    return set()
+    return {leaf.name for leaf in named_leaves(type_expr) if leaf.kind is NamedKind.MODEL}
 
 
 def enum_ref(type_expr: TypeExpr) -> str | None:
