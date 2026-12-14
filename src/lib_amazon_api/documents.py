@@ -445,8 +445,7 @@ class ReportContent:
 
     def close(self) -> None:
         """Stop the download and release its connection; the rest of the content is not read."""
-        if isinstance(self._raw, _Closable):
-            self._raw.close()
+        _closed(self._raw)
 
     def save(self, target: Path) -> int:
         """Write the rest of the content to ``target``, as :meth:`ReportDocuments.save` does.
