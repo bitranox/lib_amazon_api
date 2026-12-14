@@ -318,7 +318,8 @@ character write one it lacks as a backslash escape instead of raising `UnicodeEn
 * `freshness` - `refresh_margin_from`, `is_fresh`: the refresh-margin rule both token providers keep.
 * `rate_limiter` - `RateLimiter`, a token bucket per caller identity and operation, plus an
   application-wide bucket where Amazon's page names one, under a `RatePolicy`; `parse_rate_header`.
-* `token_cache` - `JsonFileTokenCache`, one JSON file under a file lock.
+* `token_cache` - `JsonFileTokenCache`, one JSON file under a file lock; `files` - `atomic_write`
+  (a temporary file beside the target, renamed over it), used by the token cache and the document saves.
 * `http` - `HttpxSender` (an answer read up to `MAX_ANSWER_BYTES`), `pooled_client`,
   `request_failure`; `deadline` - `call_with_deadline`, `validate_timeout`.
 * `documents_http` - `HttpxDocumentTransfer` (PUT with content-length, raw streamed GET from a

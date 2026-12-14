@@ -75,6 +75,7 @@ from itertools import chain
 from pathlib import Path
 from typing import IO, TYPE_CHECKING, Protocol, runtime_checkable
 
+from .adapters.files import atomic_write
 from .apis._runtime import is_header_text
 from .apis.feeds_2021_06_30.models import CreateFeedDocumentSpecification, FeedDocumentCompressionAlgorithm
 from .apis.reports_2021_06_30.models import ReportDocumentCompressionAlgorithm
@@ -494,7 +495,7 @@ class ReportContent:
             DocumentError: Damaged content, or the storage service failed mid-way.
             OSError: ``target`` cannot be written.
         """
-        return _write(self, target)
+        return atomic_write(target, self, suffix=".part")
 
     def parse(self, model: type[_M]) -> _M:
         """Read the rest of the content, a JSON report, into its root model (:func:`~lib_amazon_api.schemas.parse_document`).
@@ -531,34 +532,6 @@ class ReportContent:
                 charset, damaged content, or a failure of the storage service mid-way.
         """
         return iter_rows(self, model, charset=self.charset, limits=self.limits)
-
-
-def _write(chunks: Iterable[bytes], target: Path) -> int:
-    """Write ``chunks`` to ``target`` through a temporary file beside it; return the byte count.
-
-    The temporary file gets a fresh random name and is created exclusively (never through a link
-    someone planted). On POSIX it is mode 0600, readable by its owner only, as a report can carry
-    personal data; the replaced target takes that mode. On Windows the mode sets no access list:
-    the file takes its folder's, on every Python release.
-    Two saves of one target never mix their bytes; on Windows, a save whose replace meets
-    another save's replace of the same target raises ``PermissionError`` and leaves the other's
-    complete file in place.
-    """
-    # mkstemp: O_CREAT | O_EXCL (O_NOFOLLOW where the OS has it), mode 0600, a random name;
-    # each save, also of one target from two threads, writes its own file.
-    handle, name = tempfile.mkstemp(dir=target.parent, prefix=f".{target.name}.", suffix=".part")
-    part_file = Path(name)
-    written = 0
-    try:
-        with os.fdopen(handle, "wb") as out:
-            for chunk in chunks:
-                out.write(chunk)
-                written += len(chunk)
-        part_file.replace(target)
-    finally:
-        # A failure leaves the previous target untouched and no partial file behind.
-        part_file.unlink(missing_ok=True)
-    return written
 
 
 def _file_chunks(stream: IO[bytes]) -> Iterator[bytes]:
@@ -870,4 +843,4 @@ class FeedDocuments:
             DocumentError: See :meth:`result_chunks`.
             OSError: ``target`` cannot be written.
         """
-        return _write(self.result_chunks(feed_document_id), target)
+        return atomic_write(target, self.result_chunks(feed_document_id), suffix=".part")

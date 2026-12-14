@@ -13,19 +13,18 @@ from __future__ import annotations
 
 import json
 import logging
-import os
-import tempfile
 import threading
-from pathlib import Path
 from typing import TYPE_CHECKING
 
 from filelock import FileLock, Timeout
 
 from .call_budget import active_budget
+from .files import atomic_write
 from .wire import parse_json_object
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+    from pathlib import Path
 
     from filelock import AcquireReturnProxy
 
@@ -164,12 +163,4 @@ class JsonFileTokenCache:
         return {key: value for key, value in loaded.items() if isinstance(value, str)}
 
     def _write(self, data: dict[str, str]) -> None:
-        # mkstemp: O_CREAT | O_EXCL (O_NOFOLLOW where the OS has it), binary, mode 0600, a random name.
-        descriptor, name = tempfile.mkstemp(dir=self.path.parent, prefix=f".{self.path.name}.", suffix=".tmp")
-        temporary = Path(name)
-        try:
-            with os.fdopen(descriptor, "wb") as sink:
-                sink.write(json.dumps(data, sort_keys=True).encode("utf-8"))
-            temporary.replace(self.path)
-        finally:
-            temporary.unlink(missing_ok=True)
+        atomic_write(self.path, [json.dumps(data, sort_keys=True).encode("utf-8")], suffix=".tmp")
