@@ -123,7 +123,17 @@ class TokenCache(Protocol):
 
 
 class HttpSender(Protocol):
-    """Performs one HTTP exchange and returns its answer, whatever the status."""
+    """Performs one HTTP exchange and returns its answer, whatever the status.
+
+    The whole-call budget (``[amazon.http] call_timeout``) is not a parameter: it reaches a
+    sender through a context variable, because the token requests behind the other ports send
+    through a sender too, without the operation call in their signature. An implementation must
+    bound each exchange by its own deadline AND by what is left of the running call's budget,
+    read from ``lib_amazon_api.adapters.call_budget.active_budget()`` (``exchange_timeout``),
+    and raise ``RequestTimeoutError`` when the shorter one passes. A sender that reads only its
+    own deadline lets one exchange run past the call's budget; the transport checks the budget
+    only between exchanges. ``HttpxSender`` does both.
+    """
 
     def close(self) -> None:
         """Release the pooled connections."""
@@ -140,7 +150,8 @@ class HttpSender(Protocol):
             The answer, any status.
 
         Raises:
-            lib_amazon_api.domain.errors.RequestTimeoutError: No complete answer in time.
+            lib_amazon_api.domain.errors.RequestTimeoutError: No complete answer within the
+                sender's deadline or the rest of the running call's budget.
             lib_amazon_api.domain.errors.NetworkError: The connection failed, or the answer's
                 content-encoding did not decode.
         """

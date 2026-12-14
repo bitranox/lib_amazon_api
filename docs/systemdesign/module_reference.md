@@ -316,7 +316,9 @@ character write one it lacks as a backslash escape instead of raising `UnicodeEn
 
 **Purpose:** what an operation is (`OperationSpec`, `OperationRequest`, `HttpRequest`, `RawResponse`)
 and the ports: `OperationTransport`, `HttpSender`, `AccessTokenSource`, `TokenCache`, `Clock`,
-`RestrictedTokenSource`, `RestrictedTokenIssuer`, `DocumentTransfer`.
+`RestrictedTokenSource`, `RestrictedTokenIssuer`, `DocumentTransfer`. An `HttpSender` bounds each
+exchange by its own deadline and by the rest of the running call's budget, which reaches it through
+`adapters.call_budget.active_budget()` rather than a parameter.
 
 ---
 
