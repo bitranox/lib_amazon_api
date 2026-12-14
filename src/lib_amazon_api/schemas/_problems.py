@@ -67,6 +67,6 @@ def problems(error: ValidationError) -> str:
         a: Input should be a valid integer, unable to parse string as an integer; b: Field required
     """
     items = error.errors(include_input=False, include_url=False)
-    lines = [problem_line(item["loc"], item["msg"], empty="<value>") for item in items[:SHOWN_PROBLEMS]]
+    lines = [problem_line(item["loc"], message=item["msg"], empty="<value>") for item in items[:SHOWN_PROBLEMS]]
     more = len(items) - SHOWN_PROBLEMS
     return "; ".join(lines) + (f"; and {more} more" if more > 0 else "")

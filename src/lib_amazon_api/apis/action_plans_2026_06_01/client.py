@@ -184,13 +184,13 @@ class ActionPlansClient:
                 comma-separated list value that holds a comma.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_action_plan", params, allowed=_GET_ACTION_PLAN_NAMES, required=_GET_ACTION_PLAN_REQUIRED)
+        check_params("get_action_plan", params=params, allowed=_GET_ACTION_PLAN_NAMES, required=_GET_ACTION_PLAN_REQUIRED)
         builder = RequestBuilder(_GET_ACTION_PLAN)
-        builder.path("actionPlanId", params["action_plan_id"])
-        builder.query("locale", params.get("locale"))
-        builder.query_csv("includedData", params.get("included_data"))
+        builder.path("actionPlanId", value=params["action_plan_id"])
+        builder.query("locale", value=params.get("locale"))
+        builder.query_csv("includedData", values=params.get("included_data"))
         response = self._transport.call(builder.build())
-        return decode_model(GetActionPlanResponse, response, operation="getActionPlan")
+        return decode_model(GetActionPlanResponse, response=response, operation="getActionPlan")
 
     def list_action_plans(self, **params: Unpack[ListActionPlansParams]) -> ListActionPlansResponse:
         """Returns a paginated list of the seller's action plans, sorted newest first by `createdDate`. Multiple filters are combined with a logical AND.
@@ -223,19 +223,19 @@ class ActionPlansClient:
                 comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("list_action_plans", params, allowed=_LIST_ACTION_PLANS_NAMES, required=_LIST_ACTION_PLANS_REQUIRED)
+        check_params("list_action_plans", params=params, allowed=_LIST_ACTION_PLANS_NAMES, required=_LIST_ACTION_PLANS_REQUIRED)
         builder = RequestBuilder(_LIST_ACTION_PLANS)
-        builder.query_csv("statuses", params.get("statuses"))
-        builder.query_csv("planTemplateIds", params.get("plan_template_ids"))
-        builder.query_csv("actionItemIds", params.get("action_item_ids"))
-        builder.query("createdAfter", params.get("created_after"))
-        builder.query("createdBefore", params.get("created_before"))
-        builder.query("pageSize", params.get("page_size"), limits=_LIST_ACTION_PLANS_LIMITS["pageSize"])
-        builder.query("pageToken", params.get("page_token"))
-        builder.query("locale", params.get("locale"))
-        builder.query_csv("includedData", params.get("included_data"))
+        builder.query_csv("statuses", values=params.get("statuses"))
+        builder.query_csv("planTemplateIds", values=params.get("plan_template_ids"))
+        builder.query_csv("actionItemIds", values=params.get("action_item_ids"))
+        builder.query("createdAfter", value=params.get("created_after"))
+        builder.query("createdBefore", value=params.get("created_before"))
+        builder.query("pageSize", value=params.get("page_size"), limits=_LIST_ACTION_PLANS_LIMITS["pageSize"])
+        builder.query("pageToken", value=params.get("page_token"))
+        builder.query("locale", value=params.get("locale"))
+        builder.query_csv("includedData", values=params.get("included_data"))
         response = self._transport.call(builder.build())
-        return decode_model(ListActionPlansResponse, response, operation="listActionPlans")
+        return decode_model(ListActionPlansResponse, response=response, operation="listActionPlans")
 
     def iter_list_action_plans_pages(self, **params: Unpack[ListActionPlansPageParams]) -> Iterator[ListActionPlansResponse]:
         """Yield every page of list_action_plans(), following ``pagination.nextToken`` into ``pageToken``.
@@ -289,13 +289,13 @@ class ActionPlansClient:
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("create_action_plan", params, allowed=_CREATE_ACTION_PLAN_NAMES, required=_CREATE_ACTION_PLAN_REQUIRED)
+        check_params("create_action_plan", params=params, allowed=_CREATE_ACTION_PLAN_NAMES, required=_CREATE_ACTION_PLAN_REQUIRED)
         builder = RequestBuilder(_CREATE_ACTION_PLAN)
         builder.json_body(params["body"])
-        builder.query("mode", params.get("mode"))
-        builder.query("locale", params.get("locale"))
+        builder.query("mode", value=params.get("mode"))
+        builder.query("locale", value=params.get("locale"))
         response = self._transport.call(builder.build())
-        return decode_model(GetActionPlanResponse, response, operation="createActionPlan")
+        return decode_model(GetActionPlanResponse, response=response, operation="createActionPlan")
 
 
 def _next_token_list_action_plans(page: ListActionPlansResponse) -> str | None:

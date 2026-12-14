@@ -13,7 +13,7 @@ if TYPE_CHECKING:
 __all__ = ["atomic_write"]
 
 
-def atomic_write(target: Path, chunks: Iterable[bytes], *, suffix: str) -> int:
+def atomic_write(target: Path, *, chunks: Iterable[bytes], suffix: str) -> int:
     """Write ``chunks`` to ``target`` through a temporary file beside it; return the byte count.
 
     The temporary file (``.<target name>.<random><suffix>``) gets a fresh random name and is
@@ -39,7 +39,7 @@ def atomic_write(target: Path, chunks: Iterable[bytes], *, suffix: str) -> int:
     Examples:
         >>> import tempfile
         >>> folder = Path(tempfile.mkdtemp())
-        >>> atomic_write(folder / "a.txt", [b"ab", b"c"], suffix=".tmp")
+        >>> atomic_write(folder / "a.txt", chunks=[b"ab", b"c"], suffix=".tmp")
         3
         >>> sorted(path.name for path in folder.iterdir())
         ['a.txt']

@@ -129,13 +129,13 @@ class ListingsRestrictionsClient:
                 comma.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_listings_restrictions", params, allowed=_GET_LISTINGS_RESTRICTIONS_NAMES, required=_GET_LISTINGS_RESTRICTIONS_REQUIRED)
+        check_params("get_listings_restrictions", params=params, allowed=_GET_LISTINGS_RESTRICTIONS_NAMES, required=_GET_LISTINGS_RESTRICTIONS_REQUIRED)
         builder = RequestBuilder(_GET_LISTINGS_RESTRICTIONS)
-        builder.query("asin", params["asin"])
-        builder.query("sellerId", params["seller_id"])
-        builder.query_csv("marketplaceIds", params["marketplace_ids"])
-        builder.query("conditionType", params.get("condition_type"))
-        builder.query("reasonLocale", params.get("reason_locale"))
-        builder.query("productType", params.get("product_type"))
+        builder.query("asin", value=params["asin"])
+        builder.query("sellerId", value=params["seller_id"])
+        builder.query_csv("marketplaceIds", values=params["marketplace_ids"])
+        builder.query("conditionType", value=params.get("condition_type"))
+        builder.query("reasonLocale", value=params.get("reason_locale"))
+        builder.query("productType", value=params.get("product_type"))
         response = self._transport.call(builder.build())
-        return decode_model(RestrictionList, response, operation="getListingsRestrictions")
+        return decode_model(RestrictionList, response=response, operation="getListingsRestrictions")

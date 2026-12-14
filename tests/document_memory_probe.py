@@ -238,7 +238,7 @@ def main() -> None:
         sum(len(piece) for piece in warm_reports.chunks(document))
     warm_feeds.upload(_zeros(_MIB), content_type="text/plain", size=_MIB)
     _read_rows(warm_reports)
-    warm_feeds.upload_listings_feed(Header(seller_id="A1EXAMPLE"), _messages(_MIB // _BYTES_PER_MESSAGE))
+    warm_feeds.upload_listings_feed(Header(seller_id="A1EXAMPLE"), messages=_messages(_MIB // _BYTES_PER_MESSAGE))
 
     reports, feeds = _run(size, storage_url)
     tracemalloc.start()
@@ -248,7 +248,7 @@ def main() -> None:
     resumed, resumed_peak = _rise(lambda: sum(len(piece) for piece in reports.chunks("RESUMED")))
     skipped, skipped_peak = _rise(lambda: sum(len(piece) for piece in reports.chunks("SKIPPED")))
     rows, rows_peak = _rise(lambda: _read_rows(reports))
-    _, feed_peak = _rise(lambda: feeds.upload_listings_feed(Header(seller_id="A1EXAMPLE"), _messages(size // _BYTES_PER_MESSAGE)))
+    _, feed_peak = _rise(lambda: feeds.upload_listings_feed(Header(seller_id="A1EXAMPLE"), messages=_messages(size // _BYTES_PER_MESSAGE)))
     tracemalloc.stop()
     measured = {
         "downloaded": downloaded,

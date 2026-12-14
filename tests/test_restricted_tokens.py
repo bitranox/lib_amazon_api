@@ -223,7 +223,7 @@ def test_a_restricted_data_token_request_gets_no_more_than_the_call_budget(lwa: 
         rate_limit=RateLimitSpec(rate=0.5, burst=30, source=RateSource.MODEL),
     )
     for _ in range(30):
-        limiter.acquire(CallerIdentity(application=TEST_CLIENT_ID, partner="SELLER1", region="EU"), get_order)
+        limiter.acquire(CallerIdentity(application=TEST_CLIENT_ID, partner="SELLER1", region="EU"), spec=get_order)
     settings = make_settings(seller_id="SELLER1", http={"request_timeout": 30.0, "lwa_timeout": 30.0, "max_retries": 0, "call_timeout": 3.0})
     with running_server(silent_tokens_api) as sp:
         overrides = local_overrides(sp, lwa, clock, jitter=lambda: 0.0, limiter=limiter)

@@ -231,16 +231,16 @@ class TransfersClient:
                 comma-separated list value that holds a comma.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("list_payouts", params, allowed=_LIST_PAYOUTS_NAMES, required=_LIST_PAYOUTS_REQUIRED)
+        check_params("list_payouts", params=params, allowed=_LIST_PAYOUTS_NAMES, required=_LIST_PAYOUTS_REQUIRED)
         builder = RequestBuilder(_LIST_PAYOUTS)
-        builder.query_csv("marketplaceIds", params.get("marketplace_ids"))
-        builder.query("createdAfter", params.get("created_after"))
-        builder.query("createdBefore", params.get("created_before"))
-        builder.query("payoutId", params.get("payout_id"))
-        builder.query("accountType", params.get("account_type"))
-        builder.query("nextToken", params.get("next_token"))
+        builder.query_csv("marketplaceIds", values=params.get("marketplace_ids"))
+        builder.query("createdAfter", value=params.get("created_after"))
+        builder.query("createdBefore", value=params.get("created_before"))
+        builder.query("payoutId", value=params.get("payout_id"))
+        builder.query("accountType", value=params.get("account_type"))
+        builder.query("nextToken", value=params.get("next_token"))
         response = self._transport.call(builder.build())
-        return decode_model(ListPayoutsResponse, response, operation="listPayouts")
+        return decode_model(ListPayoutsResponse, response=response, operation="listPayouts")
 
     def iter_list_payouts_pages(self, **params: Unpack[ListPayoutsPageParams]) -> Iterator[ListPayoutsResponse]:
         """Yield every page of list_payouts(), following ``nextToken`` into ``nextToken``.
@@ -301,11 +301,11 @@ class TransfersClient:
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("initiate_payout", params, allowed=_INITIATE_PAYOUT_NAMES, required=_INITIATE_PAYOUT_REQUIRED)
+        check_params("initiate_payout", params=params, allowed=_INITIATE_PAYOUT_NAMES, required=_INITIATE_PAYOUT_REQUIRED)
         builder = RequestBuilder(_INITIATE_PAYOUT)
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(InitiatePayoutResponse, response, operation="initiatePayout")
+        return decode_model(InitiatePayoutResponse, response=response, operation="initiatePayout")
 
     def get_payment_methods(self, **params: Unpack[GetPaymentMethodsParams]) -> GetPaymentMethodsResponse:
         """Returns the list of payment methods for the seller, which can be filtered by method type.
@@ -340,12 +340,12 @@ class TransfersClient:
                 comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_payment_methods", params, allowed=_GET_PAYMENT_METHODS_NAMES, required=_GET_PAYMENT_METHODS_REQUIRED)
+        check_params("get_payment_methods", params=params, allowed=_GET_PAYMENT_METHODS_NAMES, required=_GET_PAYMENT_METHODS_REQUIRED)
         builder = RequestBuilder(_GET_PAYMENT_METHODS)
-        builder.query("marketplaceId", params["marketplace_id"])
-        builder.query_csv("paymentMethodTypes", params.get("payment_method_types"), limits=_GET_PAYMENT_METHODS_LIMITS["paymentMethodTypes"])
+        builder.query("marketplaceId", value=params["marketplace_id"])
+        builder.query_csv("paymentMethodTypes", values=params.get("payment_method_types"), limits=_GET_PAYMENT_METHODS_LIMITS["paymentMethodTypes"])
         response = self._transport.call(builder.build())
-        return decode_model(GetPaymentMethodsResponse, response, operation="getPaymentMethods")
+        return decode_model(GetPaymentMethodsResponse, response=response, operation="getPaymentMethods")
 
     def list_expected_payouts(self, **params: Unpack[ListExpectedPayoutsParams]) -> ListExpectedPayoutsResponse:
         """Returns the upcoming expected payouts from Amazon associated with a partner's account for the specified parameters.
@@ -383,13 +383,13 @@ class TransfersClient:
                 comma.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("list_expected_payouts", params, allowed=_LIST_EXPECTED_PAYOUTS_NAMES, required=_LIST_EXPECTED_PAYOUTS_REQUIRED)
+        check_params("list_expected_payouts", params=params, allowed=_LIST_EXPECTED_PAYOUTS_NAMES, required=_LIST_EXPECTED_PAYOUTS_REQUIRED)
         builder = RequestBuilder(_LIST_EXPECTED_PAYOUTS)
-        builder.query_csv("marketplaceIds", params.get("marketplace_ids"))
-        builder.query("accountType", params.get("account_type"))
-        builder.query("nextToken", params.get("next_token"))
+        builder.query_csv("marketplaceIds", values=params.get("marketplace_ids"))
+        builder.query("accountType", value=params.get("account_type"))
+        builder.query("nextToken", value=params.get("next_token"))
         response = self._transport.call(builder.build())
-        return decode_model(ListExpectedPayoutsResponse, response, operation="listExpectedPayouts")
+        return decode_model(ListExpectedPayoutsResponse, response=response, operation="listExpectedPayouts")
 
     def iter_list_expected_payouts_pages(self, **params: Unpack[ListExpectedPayoutsPageParams]) -> Iterator[ListExpectedPayoutsResponse]:
         """Yield every page of list_expected_payouts(), following ``nextToken`` into ``nextToken``.

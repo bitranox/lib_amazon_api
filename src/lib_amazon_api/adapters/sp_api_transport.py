@@ -100,7 +100,7 @@ def build_user_agent(*, library_version: str, application: str | None = None) ->
 
 
 def _errors(body: bytes) -> tuple[ApiErrorDetail, ...]:
-    parsed = parse_or_none(SpApiErrorBody, body)
+    parsed = parse_or_none(SpApiErrorBody, body=body)
     if parsed is None:
         return ()
     return tuple(ApiErrorDetail(code=entry.code, message=entry.message, details=entry.details) for entry in parsed.errors)
@@ -283,7 +283,7 @@ class SpApiTransport:
 
     def _send_once(self, request: OperationRequest, budget: CallBudget, attempts: _Attempts) -> RawResponse:
         spec = request.spec
-        self._limiter.acquire(self._identity, spec, budget=budget)
+        self._limiter.acquire(self._identity, spec=spec, budget=budget)
         try:
             sent = attempts.token = self._token(spec, path=request.path)
             # A token request, or the wait for another caller's, may have used up what was left.
@@ -291,7 +291,7 @@ class SpApiTransport:
         except Exception:
             # Nothing went to the SP-API host, so Amazon counted nothing: a retry must not wait
             # for a token this attempt never used.
-            self._limiter.give_back(self._identity, spec)
+            self._limiter.give_back(self._identity, spec=spec)
             raise
         headers = {
             **request.headers,
@@ -304,7 +304,7 @@ class SpApiTransport:
             headers["content-type"] = "application/json"
         http_request = HttpRequest(method=spec.method, url=self._endpoint + request.path, headers=headers, body=request.body, query=request.query)
         response = self._sender.send(http_request, operation=spec.operation_id)
-        self._limiter.observe_rate(self._identity, spec, response.header("x-amzn-ratelimit-limit"))
+        self._limiter.observe_rate(self._identity, spec=spec, header=response.header("x-amzn-ratelimit-limit"))
         return response
 
     def _token(self, spec: OperationSpec, *, path: str) -> _SentToken:
@@ -345,7 +345,7 @@ class SpApiTransport:
                 return
             raise AuthenticationError.refused_again(operation=spec.operation_id, status=response.status, errors=errors)
         if response.status == HTTPStatus.TOO_MANY_REQUESTS:
-            self._limiter.throttled(self._identity, spec)
+            self._limiter.throttled(self._identity, spec=spec)
             throttled = ThrottledError(operation=spec.operation_id, attempts=attempts.sent, errors=errors, request_id=request_id)
             if self._backoff(attempts, budget, cause=throttled):
                 return

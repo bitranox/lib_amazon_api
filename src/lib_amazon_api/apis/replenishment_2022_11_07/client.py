@@ -146,12 +146,12 @@ class ReplenishmentClient:
                 RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_selling_partner_metrics", params, allowed=_GET_SELLING_PARTNER_METRICS_NAMES, required=_GET_SELLING_PARTNER_METRICS_REQUIRED)
+        check_params("get_selling_partner_metrics", params=params, allowed=_GET_SELLING_PARTNER_METRICS_NAMES, required=_GET_SELLING_PARTNER_METRICS_REQUIRED)
         builder = RequestBuilder(_GET_SELLING_PARTNER_METRICS)
         if "body" in params:
             builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(GetSellingPartnerMetricsResponse, response, operation="getSellingPartnerMetrics")
+        return decode_model(GetSellingPartnerMetricsResponse, response=response, operation="getSellingPartnerMetrics")
 
     def list_offer_metrics(self, **params: Unpack[ListOfferMetricsParams]) -> ListOfferMetricsResponse:
         """Returns aggregated replenishment program metrics for a selling partner's offers.
@@ -184,12 +184,12 @@ class ReplenishmentClient:
                 RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("list_offer_metrics", params, allowed=_LIST_OFFER_METRICS_NAMES, required=_LIST_OFFER_METRICS_REQUIRED)
+        check_params("list_offer_metrics", params=params, allowed=_LIST_OFFER_METRICS_NAMES, required=_LIST_OFFER_METRICS_REQUIRED)
         builder = RequestBuilder(_LIST_OFFER_METRICS)
         if "body" in params:
             builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(ListOfferMetricsResponse, response, operation="listOfferMetrics")
+        return decode_model(ListOfferMetricsResponse, response=response, operation="listOfferMetrics")
 
     def list_offers(self, **params: Unpack[ListOffersParams]) -> ListOffersResponse:
         """Returns the details of a selling partner's replenishment program offers.
@@ -222,9 +222,9 @@ class ReplenishmentClient:
                 RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("list_offers", params, allowed=_LIST_OFFERS_NAMES, required=_LIST_OFFERS_REQUIRED)
+        check_params("list_offers", params=params, allowed=_LIST_OFFERS_NAMES, required=_LIST_OFFERS_REQUIRED)
         builder = RequestBuilder(_LIST_OFFERS)
         if "body" in params:
             builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(ListOffersResponse, response, operation="listOffers")
+        return decode_model(ListOffersResponse, response=response, operation="listOffers")

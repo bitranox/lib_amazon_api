@@ -14,7 +14,7 @@ K = LimitKeyword
 
 def _refusal(value: object, limits: Limits) -> RequestLimitError:
     with pytest.raises(RequestLimitError) as caught:
-        check_limits(value, limits, operation="op", field="'value'")
+        check_limits(value, limits=limits, operation="op", field="'value'")
     return caught.value
 
 
@@ -51,7 +51,7 @@ def test_the_refusal_carries_the_keyword_and_the_bound_and_names_them_in_its_mes
 @pytest.mark.os_agnostic
 def test_a_listings_feed_without_messages_is_refused_with_the_keyword_and_the_bound() -> None:
     with pytest.raises(RequestLimitError) as caught:
-        list(listings_feed_json({"sellerId": "S", "version": "2.0"}, []))
+        list(listings_feed_json({"sellerId": "S", "version": "2.0"}, messages=[]))
 
     assert (caught.value.keyword, caught.value.bound) == (LimitKeyword.MIN_ITEMS, 1)
     assert str(caught.value).endswith("(minItems 1 in the model)")

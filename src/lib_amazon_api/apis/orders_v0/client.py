@@ -577,32 +577,32 @@ class OrdersV0Client:
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         warn_deprecated("getOrders")
-        check_params("get_orders", params, allowed=_GET_ORDERS_NAMES, required=_GET_ORDERS_REQUIRED)
+        check_params("get_orders", params=params, allowed=_GET_ORDERS_NAMES, required=_GET_ORDERS_REQUIRED)
         builder = RequestBuilder(_GET_ORDERS)
-        builder.query_csv("MarketplaceIds", params["marketplace_ids"], limits=_GET_ORDERS_LIMITS["MarketplaceIds"])
-        builder.query("CreatedAfter", params.get("created_after"))
-        builder.query("CreatedBefore", params.get("created_before"))
-        builder.query("LastUpdatedAfter", params.get("last_updated_after"))
-        builder.query("LastUpdatedBefore", params.get("last_updated_before"))
-        builder.query_csv("OrderStatuses", params.get("order_statuses"))
-        builder.query_csv("FulfillmentChannels", params.get("fulfillment_channels"))
-        builder.query_csv("PaymentMethods", params.get("payment_methods"))
-        builder.query("BuyerEmail", params.get("buyer_email"))
-        builder.query("SellerOrderId", params.get("seller_order_id"))
-        builder.query("MaxResultsPerPage", params.get("max_results_per_page"))
-        builder.query_csv("EasyShipShipmentStatuses", params.get("easy_ship_shipment_statuses"))
-        builder.query_csv("ElectronicInvoiceStatuses", params.get("electronic_invoice_statuses"))
-        builder.query("NextToken", params.get("next_token"))
-        builder.query_csv("AmazonOrderIds", params.get("amazon_order_ids"), limits=_GET_ORDERS_LIMITS["AmazonOrderIds"])
-        builder.query("ActualFulfillmentSupplySourceId", params.get("actual_fulfillment_supply_source_id"))
-        builder.query("IsISPU", params.get("is_ispu"))
-        builder.query("StoreChainStoreId", params.get("store_chain_store_id"))
-        builder.query("EarliestDeliveryDateBefore", params.get("earliest_delivery_date_before"))
-        builder.query("EarliestDeliveryDateAfter", params.get("earliest_delivery_date_after"))
-        builder.query("LatestDeliveryDateBefore", params.get("latest_delivery_date_before"))
-        builder.query("LatestDeliveryDateAfter", params.get("latest_delivery_date_after"))
+        builder.query_csv("MarketplaceIds", values=params["marketplace_ids"], limits=_GET_ORDERS_LIMITS["MarketplaceIds"])
+        builder.query("CreatedAfter", value=params.get("created_after"))
+        builder.query("CreatedBefore", value=params.get("created_before"))
+        builder.query("LastUpdatedAfter", value=params.get("last_updated_after"))
+        builder.query("LastUpdatedBefore", value=params.get("last_updated_before"))
+        builder.query_csv("OrderStatuses", values=params.get("order_statuses"))
+        builder.query_csv("FulfillmentChannels", values=params.get("fulfillment_channels"))
+        builder.query_csv("PaymentMethods", values=params.get("payment_methods"))
+        builder.query("BuyerEmail", value=params.get("buyer_email"))
+        builder.query("SellerOrderId", value=params.get("seller_order_id"))
+        builder.query("MaxResultsPerPage", value=params.get("max_results_per_page"))
+        builder.query_csv("EasyShipShipmentStatuses", values=params.get("easy_ship_shipment_statuses"))
+        builder.query_csv("ElectronicInvoiceStatuses", values=params.get("electronic_invoice_statuses"))
+        builder.query("NextToken", value=params.get("next_token"))
+        builder.query_csv("AmazonOrderIds", values=params.get("amazon_order_ids"), limits=_GET_ORDERS_LIMITS["AmazonOrderIds"])
+        builder.query("ActualFulfillmentSupplySourceId", value=params.get("actual_fulfillment_supply_source_id"))
+        builder.query("IsISPU", value=params.get("is_ispu"))
+        builder.query("StoreChainStoreId", value=params.get("store_chain_store_id"))
+        builder.query("EarliestDeliveryDateBefore", value=params.get("earliest_delivery_date_before"))
+        builder.query("EarliestDeliveryDateAfter", value=params.get("earliest_delivery_date_after"))
+        builder.query("LatestDeliveryDateBefore", value=params.get("latest_delivery_date_before"))
+        builder.query("LatestDeliveryDateAfter", value=params.get("latest_delivery_date_after"))
         response = self._transport.call(builder.build())
-        return decode_model(GetOrdersResponse, response, operation="getOrders")
+        return decode_model(GetOrdersResponse, response=response, operation="getOrders")
 
     def iter_get_orders_pages(self, **params: Unpack[GetOrdersPageParams]) -> Iterator[GetOrdersResponse]:
         """Yield every page of get_orders(), following ``payload.NextToken`` into ``NextToken``.
@@ -671,11 +671,11 @@ class OrdersV0Client:
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         warn_deprecated("getOrder")
-        check_params("get_order", params, allowed=_GET_ORDER_NAMES, required=_GET_ORDER_REQUIRED)
+        check_params("get_order", params=params, allowed=_GET_ORDER_NAMES, required=_GET_ORDER_REQUIRED)
         builder = RequestBuilder(_GET_ORDER)
-        builder.path("orderId", params["order_id"])
+        builder.path("orderId", value=params["order_id"])
         response = self._transport.call(builder.build())
-        return decode_model(GetOrderResponse, response, operation="getOrder")
+        return decode_model(GetOrderResponse, response=response, operation="getOrder")
 
     def get_order_buyer_info(self, **params: Unpack[GetOrderBuyerInfoParams]) -> GetOrderBuyerInfoResponse:
         """Returns buyer information for the order that you specify.
@@ -712,11 +712,11 @@ class OrdersV0Client:
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         warn_deprecated("getOrderBuyerInfo")
-        check_params("get_order_buyer_info", params, allowed=_GET_ORDER_BUYER_INFO_NAMES, required=_GET_ORDER_BUYER_INFO_REQUIRED)
+        check_params("get_order_buyer_info", params=params, allowed=_GET_ORDER_BUYER_INFO_NAMES, required=_GET_ORDER_BUYER_INFO_REQUIRED)
         builder = RequestBuilder(_GET_ORDER_BUYER_INFO)
-        builder.path("orderId", params["order_id"])
+        builder.path("orderId", value=params["order_id"])
         response = self._transport.call(builder.build())
-        return decode_model(GetOrderBuyerInfoResponse, response, operation="getOrderBuyerInfo")
+        return decode_model(GetOrderBuyerInfoResponse, response=response, operation="getOrderBuyerInfo")
 
     def get_order_address(self, **params: Unpack[GetOrderAddressParams]) -> GetOrderAddressResponse:
         """Returns the shipping address for the order that you specify.
@@ -753,11 +753,11 @@ class OrdersV0Client:
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         warn_deprecated("getOrderAddress")
-        check_params("get_order_address", params, allowed=_GET_ORDER_ADDRESS_NAMES, required=_GET_ORDER_ADDRESS_REQUIRED)
+        check_params("get_order_address", params=params, allowed=_GET_ORDER_ADDRESS_NAMES, required=_GET_ORDER_ADDRESS_REQUIRED)
         builder = RequestBuilder(_GET_ORDER_ADDRESS)
-        builder.path("orderId", params["order_id"])
+        builder.path("orderId", value=params["order_id"])
         response = self._transport.call(builder.build())
-        return decode_model(GetOrderAddressResponse, response, operation="getOrderAddress")
+        return decode_model(GetOrderAddressResponse, response=response, operation="getOrderAddress")
 
     def get_order_items(self, **params: Unpack[GetOrderItemsParams]) -> GetOrderItemsResponse:
         """Returns detailed order item information for the order that you specify. If `NextToken` is provided, it's used to retrieve the next page of order
@@ -802,12 +802,12 @@ class OrdersV0Client:
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         warn_deprecated("getOrderItems")
-        check_params("get_order_items", params, allowed=_GET_ORDER_ITEMS_NAMES, required=_GET_ORDER_ITEMS_REQUIRED)
+        check_params("get_order_items", params=params, allowed=_GET_ORDER_ITEMS_NAMES, required=_GET_ORDER_ITEMS_REQUIRED)
         builder = RequestBuilder(_GET_ORDER_ITEMS)
-        builder.path("orderId", params["order_id"])
-        builder.query("NextToken", params.get("next_token"))
+        builder.path("orderId", value=params["order_id"])
+        builder.query("NextToken", value=params.get("next_token"))
         response = self._transport.call(builder.build())
-        return decode_model(GetOrderItemsResponse, response, operation="getOrderItems")
+        return decode_model(GetOrderItemsResponse, response=response, operation="getOrderItems")
 
     def iter_get_order_items_pages(self, **params: Unpack[GetOrderItemsPageParams]) -> Iterator[GetOrderItemsResponse]:
         """Yield every page of get_order_items(), following ``payload.NextToken`` into ``NextToken``.
@@ -875,12 +875,12 @@ class OrdersV0Client:
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         warn_deprecated("getOrderItemsBuyerInfo")
-        check_params("get_order_items_buyer_info", params, allowed=_GET_ORDER_ITEMS_BUYER_INFO_NAMES, required=_GET_ORDER_ITEMS_BUYER_INFO_REQUIRED)
+        check_params("get_order_items_buyer_info", params=params, allowed=_GET_ORDER_ITEMS_BUYER_INFO_NAMES, required=_GET_ORDER_ITEMS_BUYER_INFO_REQUIRED)
         builder = RequestBuilder(_GET_ORDER_ITEMS_BUYER_INFO)
-        builder.path("orderId", params["order_id"])
-        builder.query("NextToken", params.get("next_token"))
+        builder.path("orderId", value=params["order_id"])
+        builder.query("NextToken", value=params.get("next_token"))
         response = self._transport.call(builder.build())
-        return decode_model(GetOrderItemsBuyerInfoResponse, response, operation="getOrderItemsBuyerInfo")
+        return decode_model(GetOrderItemsBuyerInfoResponse, response=response, operation="getOrderItemsBuyerInfo")
 
     def iter_get_order_items_buyer_info_pages(self, **params: Unpack[GetOrderItemsBuyerInfoPageParams]) -> Iterator[GetOrderItemsBuyerInfoResponse]:
         """Yield every page of get_order_items_buyer_info(), following ``payload.NextToken`` into ``NextToken``.
@@ -943,9 +943,9 @@ class OrdersV0Client:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("update_shipment_status", params, allowed=_UPDATE_SHIPMENT_STATUS_NAMES, required=_UPDATE_SHIPMENT_STATUS_REQUIRED)
+        check_params("update_shipment_status", params=params, allowed=_UPDATE_SHIPMENT_STATUS_NAMES, required=_UPDATE_SHIPMENT_STATUS_REQUIRED)
         builder = RequestBuilder(_UPDATE_SHIPMENT_STATUS)
-        builder.path("orderId", params["order_id"])
+        builder.path("orderId", value=params["order_id"])
         builder.json_body(params["payload"])
         self._transport.call(builder.build())
 
@@ -981,11 +981,11 @@ class OrdersV0Client:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_order_regulated_info", params, allowed=_GET_ORDER_REGULATED_INFO_NAMES, required=_GET_ORDER_REGULATED_INFO_REQUIRED)
+        check_params("get_order_regulated_info", params=params, allowed=_GET_ORDER_REGULATED_INFO_NAMES, required=_GET_ORDER_REGULATED_INFO_REQUIRED)
         builder = RequestBuilder(_GET_ORDER_REGULATED_INFO)
-        builder.path("orderId", params["order_id"])
+        builder.path("orderId", value=params["order_id"])
         response = self._transport.call(builder.build())
-        return decode_model(GetOrderRegulatedInfoResponse, response, operation="getOrderRegulatedInfo")
+        return decode_model(GetOrderRegulatedInfoResponse, response=response, operation="getOrderRegulatedInfo")
 
     def update_verification_status(self, **params: Unpack[UpdateVerificationStatusParams]) -> None:
         """Updates (approves or rejects) the verification status of an order containing regulated products.
@@ -1019,9 +1019,9 @@ class OrdersV0Client:
                 value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("update_verification_status", params, allowed=_UPDATE_VERIFICATION_STATUS_NAMES, required=_UPDATE_VERIFICATION_STATUS_REQUIRED)
+        check_params("update_verification_status", params=params, allowed=_UPDATE_VERIFICATION_STATUS_NAMES, required=_UPDATE_VERIFICATION_STATUS_REQUIRED)
         builder = RequestBuilder(_UPDATE_VERIFICATION_STATUS)
-        builder.path("orderId", params["order_id"])
+        builder.path("orderId", value=params["order_id"])
         builder.json_body(params["payload"])
         self._transport.call(builder.build())
 
@@ -1056,9 +1056,9 @@ class OrdersV0Client:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("confirm_shipment", params, allowed=_CONFIRM_SHIPMENT_NAMES, required=_CONFIRM_SHIPMENT_REQUIRED)
+        check_params("confirm_shipment", params=params, allowed=_CONFIRM_SHIPMENT_NAMES, required=_CONFIRM_SHIPMENT_REQUIRED)
         builder = RequestBuilder(_CONFIRM_SHIPMENT)
-        builder.path("orderId", params["order_id"])
+        builder.path("orderId", value=params["order_id"])
         builder.json_body(params["payload"])
         self._transport.call(builder.build())
 

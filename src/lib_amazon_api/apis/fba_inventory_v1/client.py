@@ -230,18 +230,18 @@ class FbaInventoryClient:
                 comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_inventory_summaries", params, allowed=_GET_INVENTORY_SUMMARIES_NAMES, required=_GET_INVENTORY_SUMMARIES_REQUIRED)
+        check_params("get_inventory_summaries", params=params, allowed=_GET_INVENTORY_SUMMARIES_NAMES, required=_GET_INVENTORY_SUMMARIES_REQUIRED)
         builder = RequestBuilder(_GET_INVENTORY_SUMMARIES)
-        builder.query("granularityType", params["granularity_type"])
-        builder.query("granularityId", params["granularity_id"])
-        builder.query_csv("marketplaceIds", params["marketplace_ids"], limits=_GET_INVENTORY_SUMMARIES_LIMITS["marketplaceIds"])
-        builder.query("details", params.get("details"))
-        builder.query("startDateTime", params.get("start_date_time"))
-        builder.query_csv("sellerSkus", params.get("seller_skus"), limits=_GET_INVENTORY_SUMMARIES_LIMITS["sellerSkus"])
-        builder.query("sellerSku", params.get("seller_sku"))
-        builder.query("nextToken", params.get("next_token"))
+        builder.query("granularityType", value=params["granularity_type"])
+        builder.query("granularityId", value=params["granularity_id"])
+        builder.query_csv("marketplaceIds", values=params["marketplace_ids"], limits=_GET_INVENTORY_SUMMARIES_LIMITS["marketplaceIds"])
+        builder.query("details", value=params.get("details"))
+        builder.query("startDateTime", value=params.get("start_date_time"))
+        builder.query_csv("sellerSkus", values=params.get("seller_skus"), limits=_GET_INVENTORY_SUMMARIES_LIMITS["sellerSkus"])
+        builder.query("sellerSku", value=params.get("seller_sku"))
+        builder.query("nextToken", value=params.get("next_token"))
         response = self._transport.call(builder.build())
-        return decode_model(GetInventorySummariesResponse, response, operation="getInventorySummaries")
+        return decode_model(GetInventorySummariesResponse, response=response, operation="getInventorySummaries")
 
     def iter_get_inventory_summaries_pages(self, **params: Unpack[GetInventorySummariesPageParams]) -> Iterator[GetInventorySummariesResponse]:
         """Yield every page of get_inventory_summaries(), following ``pagination.nextToken`` into ``nextToken``.
@@ -295,11 +295,11 @@ class FbaInventoryClient:
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("create_inventory_item", params, allowed=_CREATE_INVENTORY_ITEM_NAMES, required=_CREATE_INVENTORY_ITEM_REQUIRED)
+        check_params("create_inventory_item", params=params, allowed=_CREATE_INVENTORY_ITEM_NAMES, required=_CREATE_INVENTORY_ITEM_REQUIRED)
         builder = RequestBuilder(_CREATE_INVENTORY_ITEM)
         builder.json_body(params["create_inventory_item_request_body"])
         response = self._transport.call(builder.build())
-        return decode_model(CreateInventoryItemResponse, response, operation="createInventoryItem")
+        return decode_model(CreateInventoryItemResponse, response=response, operation="createInventoryItem")
 
     def delete_inventory_item(self, **params: Unpack[DeleteInventoryItemParams]) -> DeleteInventoryItemResponse:
         """Requests that Amazon Deletes an item from the Sandbox Inventory in the sandbox environment. This is a sandbox-only operation and must be
@@ -325,12 +325,12 @@ class FbaInventoryClient:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("delete_inventory_item", params, allowed=_DELETE_INVENTORY_ITEM_NAMES, required=_DELETE_INVENTORY_ITEM_REQUIRED)
+        check_params("delete_inventory_item", params=params, allowed=_DELETE_INVENTORY_ITEM_NAMES, required=_DELETE_INVENTORY_ITEM_REQUIRED)
         builder = RequestBuilder(_DELETE_INVENTORY_ITEM)
-        builder.path("sellerSku", params["seller_sku"])
-        builder.query("marketplaceId", params["marketplace_id"])
+        builder.path("sellerSku", value=params["seller_sku"])
+        builder.query("marketplaceId", value=params["marketplace_id"])
         response = self._transport.call(builder.build())
-        return decode_model(DeleteInventoryItemResponse, response, operation="deleteInventoryItem")
+        return decode_model(DeleteInventoryItemResponse, response=response, operation="deleteInventoryItem")
 
     def add_inventory(self, **params: Unpack[AddInventoryParams]) -> AddInventoryResponse:
         """Requests that Amazon add items to the Sandbox Inventory with desired amount of quantity in the sandbox environment. This is a sandbox-only
@@ -356,12 +356,12 @@ class FbaInventoryClient:
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("add_inventory", params, allowed=_ADD_INVENTORY_NAMES, required=_ADD_INVENTORY_REQUIRED)
+        check_params("add_inventory", params=params, allowed=_ADD_INVENTORY_NAMES, required=_ADD_INVENTORY_REQUIRED)
         builder = RequestBuilder(_ADD_INVENTORY)
-        builder.header("x-amzn-idempotency-token", params["x_amzn_idempotency_token"])
+        builder.header("x-amzn-idempotency-token", value=params["x_amzn_idempotency_token"])
         builder.json_body(params["add_inventory_request_body"])
         response = self._transport.call(builder.build())
-        return decode_model(AddInventoryResponse, response, operation="addInventory")
+        return decode_model(AddInventoryResponse, response=response, operation="addInventory")
 
 
 def _next_token_get_inventory_summaries(page: GetInventorySummariesResponse) -> str | None:

@@ -50,7 +50,7 @@ def _policy(*, enabled: bool = True, share: float = 1.0, overrides: dict[str, Ra
 
 
 def _waits(limiter: RateLimiter, count: int) -> list[float]:
-    return [limiter.acquire(IDENTITY, SPEC) for _ in range(count)]
+    return [limiter.acquire(IDENTITY, spec=SPEC) for _ in range(count)]
 
 
 # The limiter under a policy.
@@ -63,7 +63,7 @@ def test_a_share_cuts_the_rate_and_the_burst() -> None:
 
     # Burst 4 * 0.5 = 2 calls at once, then one every 1 / (2.0 * 0.5) = 1 second.
     assert _waits(limiter, 3) == [0.0, 0.0, 1.0]
-    assert limiter.rate_of(IDENTITY, SPEC) == 1.0
+    assert limiter.rate_of(IDENTITY, spec=SPEC) == 1.0
 
 
 @pytest.mark.os_agnostic
@@ -98,21 +98,21 @@ def test_an_override_of_another_api_leaves_the_operation_alone() -> None:
 @pytest.mark.os_agnostic
 def test_an_answer_header_moves_the_rate_cut_to_the_share() -> None:
     limiter = RateLimiter(clock=FakeClock(), policy=_policy(share=0.5))
-    limiter.acquire(IDENTITY, SPEC)
+    limiter.acquire(IDENTITY, spec=SPEC)
 
-    limiter.observe_rate(IDENTITY, SPEC, "10.0")
+    limiter.observe_rate(IDENTITY, spec=SPEC, header="10.0")
 
-    assert limiter.rate_of(IDENTITY, SPEC) == 5.0
+    assert limiter.rate_of(IDENTITY, spec=SPEC) == 5.0
 
 
 @pytest.mark.os_agnostic
 def test_an_answer_header_does_not_move_an_overridden_operation() -> None:
     limiter = RateLimiter(clock=FakeClock(), policy=_policy(overrides={"orders_v0.getOrder": RatePlan(rate=8.0, burst=6)}))
-    limiter.acquire(IDENTITY, SPEC)
+    limiter.acquire(IDENTITY, spec=SPEC)
 
-    limiter.observe_rate(IDENTITY, SPEC, "0.5")
+    limiter.observe_rate(IDENTITY, spec=SPEC, header="0.5")
 
-    assert limiter.rate_of(IDENTITY, SPEC) == 8.0
+    assert limiter.rate_of(IDENTITY, spec=SPEC) == 8.0
 
 
 @pytest.mark.os_agnostic
@@ -139,17 +139,17 @@ def test_an_override_above_the_application_rate_sets_the_pace() -> None:
     limiter = RateLimiter(clock=FakeClock(), policy=_policy(overrides={"catalog_items_v0.listCatalogCategories": RatePlan(rate=5.0, burst=5)}))
 
     # Burst 5 at once, then one every 1 / 5 seconds: the application-wide bucket follows the override.
-    assert [limiter.acquire(IDENTITY, CAPPED) for _ in range(6)] == [0.0, 0.0, 0.0, 0.0, 0.0, pytest.approx(0.2)]
+    assert [limiter.acquire(IDENTITY, spec=CAPPED) for _ in range(6)] == [0.0, 0.0, 0.0, 0.0, 0.0, pytest.approx(0.2)]
 
 
 @pytest.mark.os_agnostic
 def test_a_raised_application_bucket_is_still_shared_by_every_selling_partner() -> None:
     limiter = RateLimiter(clock=FakeClock(), policy=_policy(overrides={"catalog_items_v0.listCatalogCategories": RatePlan(rate=5.0, burst=5)}))
     for _ in range(5):
-        limiter.acquire(IDENTITY, CAPPED)
+        limiter.acquire(IDENTITY, spec=CAPPED)
 
     # The other seller's own bucket is full, the application's is empty.
-    assert limiter.acquire(OTHER_SELLER, CAPPED) == pytest.approx(0.2)
+    assert limiter.acquire(OTHER_SELLER, spec=CAPPED) == pytest.approx(0.2)
 
 
 @pytest.mark.os_agnostic
@@ -164,15 +164,15 @@ def test_an_override_below_the_application_rate_leaves_it_to_the_other_selling_p
     limiter = RateLimiter(clock=FakeClock(), policy=_policy(overrides={"catalog_items_v0.listCatalogCategories": RatePlan(rate=0.5, burst=1)}))
 
     # Lowered to the override, the application's burst of 2 would make the second seller wait.
-    assert [limiter.acquire(IDENTITY, lowered), limiter.acquire(OTHER_SELLER, lowered)] == [0.0, 0.0]
+    assert [limiter.acquire(IDENTITY, spec=lowered), limiter.acquire(OTHER_SELLER, spec=lowered)] == [0.0, 0.0]
 
 
 @pytest.mark.os_agnostic
 def test_without_an_override_the_application_rate_holds_every_selling_partner_back() -> None:
     limiter = RateLimiter(clock=FakeClock())
-    limiter.acquire(IDENTITY, CAPPED)
+    limiter.acquire(IDENTITY, spec=CAPPED)
 
-    assert limiter.acquire(OTHER_SELLER, CAPPED) == 1.0
+    assert limiter.acquire(OTHER_SELLER, spec=CAPPED) == 1.0
 
 
 @pytest.mark.os_agnostic
@@ -266,7 +266,7 @@ def test_the_share_reaches_the_process_wide_limiter(sp: FakeServer) -> None:
 
     _catalog(sp, settings).get_catalog_item(asin="A", marketplace_ids=["X"])
 
-    assert shared_rate_limiter(sandbox=False, policy=settings.rate_limit.policy).rate_of(_identity(settings), CATALOG) == 1.0
+    assert shared_rate_limiter(sandbox=False, policy=settings.rate_limit.policy).rate_of(_identity(settings), spec=CATALOG) == 1.0
 
 
 @pytest.mark.os_agnostic
@@ -275,7 +275,7 @@ def test_an_override_reaches_the_process_wide_limiter(sp: FakeServer) -> None:
 
     _catalog(sp, settings).get_catalog_item(asin="A", marketplace_ids=["X"])
 
-    assert shared_rate_limiter(sandbox=False, policy=settings.rate_limit.policy).rate_of(_identity(settings), CATALOG) == 7.0
+    assert shared_rate_limiter(sandbox=False, policy=settings.rate_limit.policy).rate_of(_identity(settings), spec=CATALOG) == 7.0
 
 
 @pytest.mark.os_agnostic
@@ -317,9 +317,9 @@ LINK_POST = _generated_spec("POST")  # rate 5, burst 10
 def _rates(overrides: dict[str, Any]) -> tuple[float | None, float | None]:
     """Return the rates the PUT and the POST of linkCarrierAccount get under ``overrides``."""
     limiter = RateLimiter(clock=FakeClock(), policy=RateLimitSettings.model_validate({"overrides": overrides}).policy)
-    limiter.acquire(IDENTITY, LINK_PUT)
-    limiter.acquire(IDENTITY, LINK_POST)
-    return limiter.rate_of(IDENTITY, LINK_PUT), limiter.rate_of(IDENTITY, LINK_POST)
+    limiter.acquire(IDENTITY, spec=LINK_PUT)
+    limiter.acquire(IDENTITY, spec=LINK_POST)
+    return limiter.rate_of(IDENTITY, spec=LINK_PUT), limiter.rate_of(IDENTITY, spec=LINK_POST)
 
 
 @pytest.mark.os_agnostic

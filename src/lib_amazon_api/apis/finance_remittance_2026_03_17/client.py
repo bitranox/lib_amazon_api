@@ -144,14 +144,14 @@ class FinanceRemittanceClient:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_remittance_headers", params, allowed=_GET_REMITTANCE_HEADERS_NAMES, required=_GET_REMITTANCE_HEADERS_REQUIRED)
+        check_params("get_remittance_headers", params=params, allowed=_GET_REMITTANCE_HEADERS_NAMES, required=_GET_REMITTANCE_HEADERS_REQUIRED)
         builder = RequestBuilder(_GET_REMITTANCE_HEADERS)
-        builder.query("marketplaceId", params["marketplace_id"])
-        builder.query("startDate", params.get("start_date"))
-        builder.query("endDate", params.get("end_date"))
-        builder.query("nextToken", params.get("next_token"))
+        builder.query("marketplaceId", value=params["marketplace_id"])
+        builder.query("startDate", value=params.get("start_date"))
+        builder.query("endDate", value=params.get("end_date"))
+        builder.query("nextToken", value=params.get("next_token"))
         response = self._transport.call(builder.build())
-        return decode_model(GetRemittancesResponse, response, operation="getRemittanceHeaders")
+        return decode_model(GetRemittancesResponse, response=response, operation="getRemittanceHeaders")
 
     def iter_get_remittance_headers_pages(self, **params: Unpack[GetRemittanceHeadersPageParams]) -> Iterator[GetRemittancesResponse]:
         """Yield every page of get_remittance_headers(), following ``nextToken`` into ``nextToken``.
@@ -201,13 +201,13 @@ class FinanceRemittanceClient:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_remittance", params, allowed=_GET_REMITTANCE_NAMES, required=_GET_REMITTANCE_REQUIRED)
+        check_params("get_remittance", params=params, allowed=_GET_REMITTANCE_NAMES, required=_GET_REMITTANCE_REQUIRED)
         builder = RequestBuilder(_GET_REMITTANCE)
-        builder.path("uniquePaymentId", params["unique_payment_id"])
-        builder.query("marketplaceId", params["marketplace_id"])
-        builder.query("nextTokenForLineItems", params.get("next_token_for_line_items"))
+        builder.path("uniquePaymentId", value=params["unique_payment_id"])
+        builder.query("marketplaceId", value=params["marketplace_id"])
+        builder.query("nextTokenForLineItems", value=params.get("next_token_for_line_items"))
         response = self._transport.call(builder.build())
-        return decode_model(GetRemittanceResponse, response, operation="getRemittance")
+        return decode_model(GetRemittanceResponse, response=response, operation="getRemittance")
 
     def iter_get_remittance_pages(self, **params: Unpack[GetRemittancePageParams]) -> Iterator[GetRemittanceResponse]:
         """Yield every page of get_remittance(), following ``nextTokenForLineItems`` into ``nextTokenForLineItems``.

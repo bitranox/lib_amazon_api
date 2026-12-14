@@ -663,10 +663,10 @@ def test_a_header_below_the_floor_is_clamped_and_warned(clock: FakeClock, caplog
     identity = CallerIdentity(application="app", partner="SELLER1", region="EU")
 
     with caplog.at_level(logging.WARNING, logger="lib_amazon_api.adapters.rate_limiter"):
-        limiter.observe_rate(identity, SPEC_POST, header)
+        limiter.observe_rate(identity, spec=SPEC_POST, header=header)
 
     assert MIN_OBSERVED_RATE == 0.0056
-    assert limiter.rate_of(identity, SPEC_POST) == rate
+    assert limiter.rate_of(identity, spec=SPEC_POST) == rate
     assert [record.levelno for record in caplog.records] == ([logging.WARNING] if warned else [])
 
 
@@ -693,11 +693,11 @@ def test_a_clamped_rate_header_is_warned_once_per_operation(clock: FakeClock, ca
 
     with caplog.at_level(logging.WARNING, logger="lib_amazon_api.adapters.rate_limiter"):
         for header in ("0.0001", "0.001", "0"):
-            limiter.observe_rate(identity, SPEC_POST, header)
+            limiter.observe_rate(identity, spec=SPEC_POST, header=header)
 
     assert len(caplog.records) == 1
     assert str(SPEC_POST.key) in caplog.records[0].getMessage()
-    assert limiter.rate_of(identity, SPEC_POST) == MIN_OBSERVED_RATE
+    assert limiter.rate_of(identity, spec=SPEC_POST) == MIN_OBSERVED_RATE
 
 
 @pytest.mark.os_agnostic
@@ -715,10 +715,10 @@ def test_the_limiter_reports_the_rate_a_header_set(clock: FakeClock) -> None:
     limiter = RateLimiter(clock=clock)
     identity = CallerIdentity(application="app", partner="SELLER1", region="EU")
 
-    limiter.acquire(identity, SPEC_POST)
-    limiter.observe_rate(identity, SPEC_POST, "2.5")
+    limiter.acquire(identity, spec=SPEC_POST)
+    limiter.observe_rate(identity, spec=SPEC_POST, header="2.5")
 
-    assert limiter.rate_of(identity, SPEC_POST) == 2.5
+    assert limiter.rate_of(identity, spec=SPEC_POST) == 2.5
 
 
 @pytest.mark.os_agnostic
@@ -740,10 +740,10 @@ def test_one_operation_id_on_two_methods_gets_two_buckets(clock: FakeClock) -> N
         rate_limit=RateLimitSpec(rate=80.0, burst=100, source=RateSource.MODEL),
     )
 
-    waits = [limiter.acquire(identity, slow), limiter.acquire(identity, fast), limiter.acquire(identity, fast)]
+    waits = [limiter.acquire(identity, spec=slow), limiter.acquire(identity, spec=fast), limiter.acquire(identity, spec=fast)]
 
     assert waits == [0.0, 0.0, 0.0]
-    assert (limiter.rate_of(identity, slow), limiter.rate_of(identity, fast)) == (1.0, 80.0)
+    assert (limiter.rate_of(identity, spec=slow), limiter.rate_of(identity, spec=fast)) == (1.0, 80.0)
 
 
 SPEC_APP_WIDE = OperationSpec(
@@ -761,7 +761,7 @@ def test_an_application_wide_rate_is_shared_by_every_seller(clock: FakeClock) ->
     seller_a = CallerIdentity(application="app", partner="A", region="EU")
     seller_b = CallerIdentity(application="app", partner="B", region="EU")
 
-    waits = [limiter.acquire(seller_a, SPEC_APP_WIDE), limiter.acquire(seller_b, SPEC_APP_WIDE)]
+    waits = [limiter.acquire(seller_a, spec=SPEC_APP_WIDE), limiter.acquire(seller_b, spec=SPEC_APP_WIDE)]
 
     # Each seller's own bucket (burst 10) is full; the shared one (1 per second, burst 1) is not.
     assert waits == [0.0, 1.0]
@@ -772,12 +772,12 @@ def test_the_sandbox_uses_its_own_rate_and_ignores_rate_headers(clock: FakeClock
     limiter = RateLimiter(clock=clock, sandbox=True)
     identity = CallerIdentity(application="app", partner="A", region="EU")
 
-    waits = [limiter.acquire(identity, SPEC_APP_WIDE) for _ in range(16)]
-    limiter.observe_rate(identity, SPEC_APP_WIDE, "0.1")
+    waits = [limiter.acquire(identity, spec=SPEC_APP_WIDE) for _ in range(16)]
+    limiter.observe_rate(identity, spec=SPEC_APP_WIDE, header="0.1")
 
     # Burst 15, then one token at 5 per second.
     assert waits == [0.0] * 15 + [0.2]
-    assert limiter.rate_of(identity, SPEC_APP_WIDE) == 5.0
+    assert limiter.rate_of(identity, spec=SPEC_APP_WIDE) == 5.0
 
 
 def _lwa_token(number: int) -> Reply:

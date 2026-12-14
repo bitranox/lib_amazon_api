@@ -99,7 +99,7 @@ class Notification(typing.NamedTuple):
         return self.document is not None
 
 
-def notification_model(notification_type: str, payload_version: str | None) -> NotificationSchema | None:
+def notification_model(notification_type: str, *, payload_version: str | None) -> NotificationSchema | None:
     """Return the registry row that models a notification type in a payload version, or None.
 
     A row with a payload version serves that version and its extra payload versions (versions
@@ -115,11 +115,12 @@ def notification_model(notification_type: str, payload_version: str | None) -> N
         The registry row, or None when no schema in Amazon's spec models it.
 
     Examples:
-        >>> notification_model("LISTINGS_ITEM_ISSUES_CHANGE", "2023-12-13").module
+        >>> notification_model("LISTINGS_ITEM_ISSUES_CHANGE", payload_version="2023-12-13").module
         'notifications.listings_item_issues_change_notification_2023_12_13'
-        >>> notification_model("ANY_OFFER_CHANGED", "9.9") is None
+        >>> notification_model("ANY_OFFER_CHANGED", payload_version="9.9") is None
         True
-        >>> notification_model("FEED_PROCESSING_FINISHED", "1.0") is notification_model("FEED_PROCESSING_FINISHED", "2020-09-04")
+        >>> legacy = notification_model("FEED_PROCESSING_FINISHED", payload_version="1.0")
+        >>> legacy is notification_model("FEED_PROCESSING_FINISHED", payload_version="2020-09-04")
         True
     """
     rows = [row for row in NOTIFICATIONS if row.notification_type == notification_type]
@@ -184,7 +185,7 @@ def parse_notification(body: str | bytes | bytearray) -> Notification:
     """
     parsed = _json_object(body)
     envelope = _envelope(parsed)
-    row = notification_model(envelope.notification_type, envelope.payload_version)
+    row = notification_model(envelope.notification_type, payload_version=envelope.payload_version)
     if row is None:
         return Notification(envelope=envelope, document=None)
     try:

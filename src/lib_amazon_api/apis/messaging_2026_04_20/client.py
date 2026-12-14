@@ -226,16 +226,18 @@ class Messaging20260420Client:
                 comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("list_automation_configurations", params, allowed=_LIST_AUTOMATION_CONFIGURATIONS_NAMES, required=_LIST_AUTOMATION_CONFIGURATIONS_REQUIRED)
+        check_params(
+            "list_automation_configurations", params=params, allowed=_LIST_AUTOMATION_CONFIGURATIONS_NAMES, required=_LIST_AUTOMATION_CONFIGURATIONS_REQUIRED
+        )
         builder = RequestBuilder(_LIST_AUTOMATION_CONFIGURATIONS)
-        builder.query_csv("marketplaceIds", params["marketplace_ids"])
-        builder.query("automationType", params.get("automation_type"))
-        builder.query("automationSubType", params.get("automation_sub_type"))
-        builder.query("includeMarketplaceAutomations", params.get("include_marketplace_automations"))
-        builder.query("pageSize", params.get("page_size"), limits=_LIST_AUTOMATION_CONFIGURATIONS_LIMITS["pageSize"])
-        builder.query("paginationToken", params.get("pagination_token"))
+        builder.query_csv("marketplaceIds", values=params["marketplace_ids"])
+        builder.query("automationType", value=params.get("automation_type"))
+        builder.query("automationSubType", value=params.get("automation_sub_type"))
+        builder.query("includeMarketplaceAutomations", value=params.get("include_marketplace_automations"))
+        builder.query("pageSize", value=params.get("page_size"), limits=_LIST_AUTOMATION_CONFIGURATIONS_LIMITS["pageSize"])
+        builder.query("paginationToken", value=params.get("pagination_token"))
         response = self._transport.call(builder.build())
-        return decode_model(ListAutomationConfigsResponse, response, operation="listAutomationConfigurations")
+        return decode_model(ListAutomationConfigsResponse, response=response, operation="listAutomationConfigurations")
 
     def iter_list_automation_configurations_pages(self, **params: Unpack[ListAutomationConfigurationsPageParams]) -> Iterator[ListAutomationConfigsResponse]:
         """Yield every page of list_automation_configurations(), following ``pagination.nextToken`` into ``paginationToken``.
@@ -291,13 +293,13 @@ class Messaging20260420Client:
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
-            "create_automation_configuration", params, allowed=_CREATE_AUTOMATION_CONFIGURATION_NAMES, required=_CREATE_AUTOMATION_CONFIGURATION_REQUIRED
+            "create_automation_configuration", params=params, allowed=_CREATE_AUTOMATION_CONFIGURATION_NAMES, required=_CREATE_AUTOMATION_CONFIGURATION_REQUIRED
         )
         builder = RequestBuilder(_CREATE_AUTOMATION_CONFIGURATION)
-        builder.query_csv("marketplaceIds", params["marketplace_ids"])
+        builder.query_csv("marketplaceIds", values=params["marketplace_ids"])
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(AutomationConfiguration, response, operation="createAutomationConfiguration")
+        return decode_model(AutomationConfiguration, response=response, operation="createAutomationConfiguration")
 
     def get_automation_configuration(self, **params: Unpack[GetAutomationConfigurationParams]) -> AutomationConfiguration:
         """Returns the details of a specific automation configuration, including its store-specific automation entries with response content and trigger
@@ -322,12 +324,14 @@ class Messaging20260420Client:
                 comma-separated list value that holds a comma.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_automation_configuration", params, allowed=_GET_AUTOMATION_CONFIGURATION_NAMES, required=_GET_AUTOMATION_CONFIGURATION_REQUIRED)
+        check_params(
+            "get_automation_configuration", params=params, allowed=_GET_AUTOMATION_CONFIGURATION_NAMES, required=_GET_AUTOMATION_CONFIGURATION_REQUIRED
+        )
         builder = RequestBuilder(_GET_AUTOMATION_CONFIGURATION)
-        builder.path("automationId", params["automation_id"])
-        builder.query_csv("marketplaceIds", params["marketplace_ids"])
+        builder.path("automationId", value=params["automation_id"])
+        builder.query_csv("marketplaceIds", values=params["marketplace_ids"])
         response = self._transport.call(builder.build())
-        return decode_model(AutomationConfiguration, response, operation="getAutomationConfiguration")
+        return decode_model(AutomationConfiguration, response=response, operation="getAutomationConfiguration")
 
     def update_automation_configuration(self, **params: Unpack[UpdateAutomationConfigurationParams]) -> AutomationConfiguration:
         """Updates an existing automation configuration. This is a full replacement operation using `PUT` semantics; you must provide the complete desired
@@ -357,14 +361,14 @@ class Messaging20260420Client:
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
-            "update_automation_configuration", params, allowed=_UPDATE_AUTOMATION_CONFIGURATION_NAMES, required=_UPDATE_AUTOMATION_CONFIGURATION_REQUIRED
+            "update_automation_configuration", params=params, allowed=_UPDATE_AUTOMATION_CONFIGURATION_NAMES, required=_UPDATE_AUTOMATION_CONFIGURATION_REQUIRED
         )
         builder = RequestBuilder(_UPDATE_AUTOMATION_CONFIGURATION)
-        builder.path("automationId", params["automation_id"])
-        builder.query_csv("marketplaceIds", params["marketplace_ids"])
+        builder.path("automationId", value=params["automation_id"])
+        builder.query_csv("marketplaceIds", values=params["marketplace_ids"])
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(AutomationConfiguration, response, operation="updateAutomationConfiguration")
+        return decode_model(AutomationConfiguration, response=response, operation="updateAutomationConfiguration")
 
 
 def _next_token_list_automation_configurations(page: ListAutomationConfigsResponse) -> str | None:

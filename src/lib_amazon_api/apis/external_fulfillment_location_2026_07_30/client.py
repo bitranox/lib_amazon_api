@@ -91,8 +91,8 @@ class ExternalFulfillmentLocationClient:
                 RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("create_sandbox_location", params, allowed=_CREATE_SANDBOX_LOCATION_NAMES, required=_CREATE_SANDBOX_LOCATION_REQUIRED)
+        check_params("create_sandbox_location", params=params, allowed=_CREATE_SANDBOX_LOCATION_NAMES, required=_CREATE_SANDBOX_LOCATION_REQUIRED)
         builder = RequestBuilder(_CREATE_SANDBOX_LOCATION)
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(CreateSandboxLocationResponse, response, operation="createSandboxLocation")
+        return decode_model(CreateSandboxLocationResponse, response=response, operation="createSandboxLocation")

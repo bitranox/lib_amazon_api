@@ -568,12 +568,12 @@ class AplusContentClient:
                 RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("search_content_documents", params, allowed=_SEARCH_CONTENT_DOCUMENTS_NAMES, required=_SEARCH_CONTENT_DOCUMENTS_REQUIRED)
+        check_params("search_content_documents", params=params, allowed=_SEARCH_CONTENT_DOCUMENTS_NAMES, required=_SEARCH_CONTENT_DOCUMENTS_REQUIRED)
         builder = RequestBuilder(_SEARCH_CONTENT_DOCUMENTS)
-        builder.query("marketplaceId", params["marketplace_id"], limits=_SEARCH_CONTENT_DOCUMENTS_LIMITS["marketplaceId"])
-        builder.query("pageToken", params.get("page_token"), limits=_SEARCH_CONTENT_DOCUMENTS_LIMITS["pageToken"])
+        builder.query("marketplaceId", value=params["marketplace_id"], limits=_SEARCH_CONTENT_DOCUMENTS_LIMITS["marketplaceId"])
+        builder.query("pageToken", value=params.get("page_token"), limits=_SEARCH_CONTENT_DOCUMENTS_LIMITS["pageToken"])
         response = self._transport.call(builder.build())
-        return decode_model(SearchContentDocumentsResponse, response, operation="searchContentDocuments")
+        return decode_model(SearchContentDocumentsResponse, response=response, operation="searchContentDocuments")
 
     def iter_search_content_documents_pages(self, **params: Unpack[SearchContentDocumentsPageParams]) -> Iterator[SearchContentDocumentsResponse]:
         """Yield every page of search_content_documents(), following ``nextPageToken`` into ``pageToken``.
@@ -641,12 +641,12 @@ class AplusContentClient:
                 RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("create_content_document", params, allowed=_CREATE_CONTENT_DOCUMENT_NAMES, required=_CREATE_CONTENT_DOCUMENT_REQUIRED)
+        check_params("create_content_document", params=params, allowed=_CREATE_CONTENT_DOCUMENT_NAMES, required=_CREATE_CONTENT_DOCUMENT_REQUIRED)
         builder = RequestBuilder(_CREATE_CONTENT_DOCUMENT)
-        builder.query("marketplaceId", params["marketplace_id"], limits=_CREATE_CONTENT_DOCUMENT_LIMITS["marketplaceId"])
+        builder.query("marketplaceId", value=params["marketplace_id"], limits=_CREATE_CONTENT_DOCUMENT_LIMITS["marketplaceId"])
         builder.json_body(params["post_content_document_request"])
         response = self._transport.call(builder.build())
-        return decode_model(PostContentDocumentResponse, response, operation="createContentDocument")
+        return decode_model(PostContentDocumentResponse, response=response, operation="createContentDocument")
 
     def get_content_document(self, **params: Unpack[GetContentDocumentParams]) -> GetContentDocumentResponse:
         """Retrieve an A+ Content document, if available.
@@ -684,13 +684,13 @@ class AplusContentClient:
                 comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_content_document", params, allowed=_GET_CONTENT_DOCUMENT_NAMES, required=_GET_CONTENT_DOCUMENT_REQUIRED)
+        check_params("get_content_document", params=params, allowed=_GET_CONTENT_DOCUMENT_NAMES, required=_GET_CONTENT_DOCUMENT_REQUIRED)
         builder = RequestBuilder(_GET_CONTENT_DOCUMENT)
-        builder.path("contentReferenceKey", params["content_reference_key"], limits=_GET_CONTENT_DOCUMENT_LIMITS["contentReferenceKey"])
-        builder.query("marketplaceId", params["marketplace_id"], limits=_GET_CONTENT_DOCUMENT_LIMITS["marketplaceId"])
-        builder.query_csv("includedDataSet", params["included_data_set"], limits=_GET_CONTENT_DOCUMENT_LIMITS["includedDataSet"])
+        builder.path("contentReferenceKey", value=params["content_reference_key"], limits=_GET_CONTENT_DOCUMENT_LIMITS["contentReferenceKey"])
+        builder.query("marketplaceId", value=params["marketplace_id"], limits=_GET_CONTENT_DOCUMENT_LIMITS["marketplaceId"])
+        builder.query_csv("includedDataSet", values=params["included_data_set"], limits=_GET_CONTENT_DOCUMENT_LIMITS["includedDataSet"])
         response = self._transport.call(builder.build())
-        return decode_model(GetContentDocumentResponse, response, operation="getContentDocument")
+        return decode_model(GetContentDocumentResponse, response=response, operation="getContentDocument")
 
     def update_content_document(self, **params: Unpack[UpdateContentDocumentParams]) -> PostContentDocumentResponse:
         """Update an existing A+ Content document.
@@ -728,13 +728,13 @@ class AplusContentClient:
                 value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("update_content_document", params, allowed=_UPDATE_CONTENT_DOCUMENT_NAMES, required=_UPDATE_CONTENT_DOCUMENT_REQUIRED)
+        check_params("update_content_document", params=params, allowed=_UPDATE_CONTENT_DOCUMENT_NAMES, required=_UPDATE_CONTENT_DOCUMENT_REQUIRED)
         builder = RequestBuilder(_UPDATE_CONTENT_DOCUMENT)
-        builder.path("contentReferenceKey", params["content_reference_key"], limits=_UPDATE_CONTENT_DOCUMENT_LIMITS["contentReferenceKey"])
-        builder.query("marketplaceId", params["marketplace_id"], limits=_UPDATE_CONTENT_DOCUMENT_LIMITS["marketplaceId"])
+        builder.path("contentReferenceKey", value=params["content_reference_key"], limits=_UPDATE_CONTENT_DOCUMENT_LIMITS["contentReferenceKey"])
+        builder.query("marketplaceId", value=params["marketplace_id"], limits=_UPDATE_CONTENT_DOCUMENT_LIMITS["marketplaceId"])
         builder.json_body(params["post_content_document_request"])
         response = self._transport.call(builder.build())
-        return decode_model(PostContentDocumentResponse, response, operation="updateContentDocument")
+        return decode_model(PostContentDocumentResponse, response=response, operation="updateContentDocument")
 
     def list_content_document_asin_relations(self, **params: Unpack[ListContentDocumentAsinRelationsParams]) -> ListContentDocumentAsinRelationsResponse:
         """Retrieve a list of ASINs related to the specified A+ Content document, if available. If you do not include the `asinSet` parameter, the
@@ -781,18 +781,18 @@ class AplusContentClient:
         """
         check_params(
             "list_content_document_asin_relations",
-            params,
+            params=params,
             allowed=_LIST_CONTENT_DOCUMENT_ASIN_RELATIONS_NAMES,
             required=_LIST_CONTENT_DOCUMENT_ASIN_RELATIONS_REQUIRED,
         )
         builder = RequestBuilder(_LIST_CONTENT_DOCUMENT_ASIN_RELATIONS)
-        builder.path("contentReferenceKey", params["content_reference_key"], limits=_LIST_CONTENT_DOCUMENT_ASIN_RELATIONS_LIMITS["contentReferenceKey"])
-        builder.query("marketplaceId", params["marketplace_id"], limits=_LIST_CONTENT_DOCUMENT_ASIN_RELATIONS_LIMITS["marketplaceId"])
-        builder.query_csv("includedDataSet", params.get("included_data_set"), limits=_LIST_CONTENT_DOCUMENT_ASIN_RELATIONS_LIMITS["includedDataSet"])
-        builder.query_csv("asinSet", params.get("asin_set"), limits=_LIST_CONTENT_DOCUMENT_ASIN_RELATIONS_LIMITS["asinSet"])
-        builder.query("pageToken", params.get("page_token"), limits=_LIST_CONTENT_DOCUMENT_ASIN_RELATIONS_LIMITS["pageToken"])
+        builder.path("contentReferenceKey", value=params["content_reference_key"], limits=_LIST_CONTENT_DOCUMENT_ASIN_RELATIONS_LIMITS["contentReferenceKey"])
+        builder.query("marketplaceId", value=params["marketplace_id"], limits=_LIST_CONTENT_DOCUMENT_ASIN_RELATIONS_LIMITS["marketplaceId"])
+        builder.query_csv("includedDataSet", values=params.get("included_data_set"), limits=_LIST_CONTENT_DOCUMENT_ASIN_RELATIONS_LIMITS["includedDataSet"])
+        builder.query_csv("asinSet", values=params.get("asin_set"), limits=_LIST_CONTENT_DOCUMENT_ASIN_RELATIONS_LIMITS["asinSet"])
+        builder.query("pageToken", value=params.get("page_token"), limits=_LIST_CONTENT_DOCUMENT_ASIN_RELATIONS_LIMITS["pageToken"])
         response = self._transport.call(builder.build())
-        return decode_model(ListContentDocumentAsinRelationsResponse, response, operation="listContentDocumentAsinRelations")
+        return decode_model(ListContentDocumentAsinRelationsResponse, response=response, operation="listContentDocumentAsinRelations")
 
     def iter_list_content_document_asin_relations_pages(
         self, **params: Unpack[ListContentDocumentAsinRelationsPageParams]
@@ -870,16 +870,16 @@ class AplusContentClient:
         """
         check_params(
             "post_content_document_asin_relations",
-            params,
+            params=params,
             allowed=_POST_CONTENT_DOCUMENT_ASIN_RELATIONS_NAMES,
             required=_POST_CONTENT_DOCUMENT_ASIN_RELATIONS_REQUIRED,
         )
         builder = RequestBuilder(_POST_CONTENT_DOCUMENT_ASIN_RELATIONS)
-        builder.path("contentReferenceKey", params["content_reference_key"], limits=_POST_CONTENT_DOCUMENT_ASIN_RELATIONS_LIMITS["contentReferenceKey"])
-        builder.query("marketplaceId", params["marketplace_id"], limits=_POST_CONTENT_DOCUMENT_ASIN_RELATIONS_LIMITS["marketplaceId"])
+        builder.path("contentReferenceKey", value=params["content_reference_key"], limits=_POST_CONTENT_DOCUMENT_ASIN_RELATIONS_LIMITS["contentReferenceKey"])
+        builder.query("marketplaceId", value=params["marketplace_id"], limits=_POST_CONTENT_DOCUMENT_ASIN_RELATIONS_LIMITS["marketplaceId"])
         builder.json_body(params["post_content_document_asin_relations_request"])
         response = self._transport.call(builder.build())
-        return decode_model(PostContentDocumentAsinRelationsResponse, response, operation="postContentDocumentAsinRelations")
+        return decode_model(PostContentDocumentAsinRelationsResponse, response=response, operation="postContentDocumentAsinRelations")
 
     def validate_content_document_asin_relations(
         self, **params: Unpack[ValidateContentDocumentAsinRelationsParams]
@@ -919,16 +919,16 @@ class AplusContentClient:
         """
         check_params(
             "validate_content_document_asin_relations",
-            params,
+            params=params,
             allowed=_VALIDATE_CONTENT_DOCUMENT_ASIN_RELATIONS_NAMES,
             required=_VALIDATE_CONTENT_DOCUMENT_ASIN_RELATIONS_REQUIRED,
         )
         builder = RequestBuilder(_VALIDATE_CONTENT_DOCUMENT_ASIN_RELATIONS)
-        builder.query("marketplaceId", params["marketplace_id"], limits=_VALIDATE_CONTENT_DOCUMENT_ASIN_RELATIONS_LIMITS["marketplaceId"])
+        builder.query("marketplaceId", value=params["marketplace_id"], limits=_VALIDATE_CONTENT_DOCUMENT_ASIN_RELATIONS_LIMITS["marketplaceId"])
         builder.json_body(params["post_content_document_request"])
-        builder.query_csv("asinSet", params.get("asin_set"), limits=_VALIDATE_CONTENT_DOCUMENT_ASIN_RELATIONS_LIMITS["asinSet"])
+        builder.query_csv("asinSet", values=params.get("asin_set"), limits=_VALIDATE_CONTENT_DOCUMENT_ASIN_RELATIONS_LIMITS["asinSet"])
         response = self._transport.call(builder.build())
-        return decode_model(ValidateContentDocumentAsinRelationsResponse, response, operation="validateContentDocumentAsinRelations")
+        return decode_model(ValidateContentDocumentAsinRelationsResponse, response=response, operation="validateContentDocumentAsinRelations")
 
     def search_content_publish_records(self, **params: Unpack[SearchContentPublishRecordsParams]) -> SearchContentPublishRecordsResponse:
         """Searches for A+ Content publishing records, if available.
@@ -967,13 +967,15 @@ class AplusContentClient:
                 RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("search_content_publish_records", params, allowed=_SEARCH_CONTENT_PUBLISH_RECORDS_NAMES, required=_SEARCH_CONTENT_PUBLISH_RECORDS_REQUIRED)
+        check_params(
+            "search_content_publish_records", params=params, allowed=_SEARCH_CONTENT_PUBLISH_RECORDS_NAMES, required=_SEARCH_CONTENT_PUBLISH_RECORDS_REQUIRED
+        )
         builder = RequestBuilder(_SEARCH_CONTENT_PUBLISH_RECORDS)
-        builder.query("marketplaceId", params["marketplace_id"], limits=_SEARCH_CONTENT_PUBLISH_RECORDS_LIMITS["marketplaceId"])
-        builder.query("asin", params["asin"], limits=_SEARCH_CONTENT_PUBLISH_RECORDS_LIMITS["asin"])
-        builder.query("pageToken", params.get("page_token"), limits=_SEARCH_CONTENT_PUBLISH_RECORDS_LIMITS["pageToken"])
+        builder.query("marketplaceId", value=params["marketplace_id"], limits=_SEARCH_CONTENT_PUBLISH_RECORDS_LIMITS["marketplaceId"])
+        builder.query("asin", value=params["asin"], limits=_SEARCH_CONTENT_PUBLISH_RECORDS_LIMITS["asin"])
+        builder.query("pageToken", value=params.get("page_token"), limits=_SEARCH_CONTENT_PUBLISH_RECORDS_LIMITS["pageToken"])
         response = self._transport.call(builder.build())
-        return decode_model(SearchContentPublishRecordsResponse, response, operation="searchContentPublishRecords")
+        return decode_model(SearchContentPublishRecordsResponse, response=response, operation="searchContentPublishRecords")
 
     def iter_search_content_publish_records_pages(
         self, **params: Unpack[SearchContentPublishRecordsPageParams]
@@ -1048,15 +1050,17 @@ class AplusContentClient:
         """
         check_params(
             "post_content_document_approval_submission",
-            params,
+            params=params,
             allowed=_POST_CONTENT_DOCUMENT_APPROVAL_SUBMISSION_NAMES,
             required=_POST_CONTENT_DOCUMENT_APPROVAL_SUBMISSION_REQUIRED,
         )
         builder = RequestBuilder(_POST_CONTENT_DOCUMENT_APPROVAL_SUBMISSION)
-        builder.path("contentReferenceKey", params["content_reference_key"], limits=_POST_CONTENT_DOCUMENT_APPROVAL_SUBMISSION_LIMITS["contentReferenceKey"])
-        builder.query("marketplaceId", params["marketplace_id"], limits=_POST_CONTENT_DOCUMENT_APPROVAL_SUBMISSION_LIMITS["marketplaceId"])
+        builder.path(
+            "contentReferenceKey", value=params["content_reference_key"], limits=_POST_CONTENT_DOCUMENT_APPROVAL_SUBMISSION_LIMITS["contentReferenceKey"]
+        )
+        builder.query("marketplaceId", value=params["marketplace_id"], limits=_POST_CONTENT_DOCUMENT_APPROVAL_SUBMISSION_LIMITS["marketplaceId"])
         response = self._transport.call(builder.build())
-        return decode_model(PostContentDocumentApprovalSubmissionResponse, response, operation="postContentDocumentApprovalSubmission")
+        return decode_model(PostContentDocumentApprovalSubmissionResponse, response=response, operation="postContentDocumentApprovalSubmission")
 
     def post_content_document_suspend_submission(
         self, **params: Unpack[PostContentDocumentSuspendSubmissionParams]
@@ -1096,15 +1100,17 @@ class AplusContentClient:
         """
         check_params(
             "post_content_document_suspend_submission",
-            params,
+            params=params,
             allowed=_POST_CONTENT_DOCUMENT_SUSPEND_SUBMISSION_NAMES,
             required=_POST_CONTENT_DOCUMENT_SUSPEND_SUBMISSION_REQUIRED,
         )
         builder = RequestBuilder(_POST_CONTENT_DOCUMENT_SUSPEND_SUBMISSION)
-        builder.path("contentReferenceKey", params["content_reference_key"], limits=_POST_CONTENT_DOCUMENT_SUSPEND_SUBMISSION_LIMITS["contentReferenceKey"])
-        builder.query("marketplaceId", params["marketplace_id"], limits=_POST_CONTENT_DOCUMENT_SUSPEND_SUBMISSION_LIMITS["marketplaceId"])
+        builder.path(
+            "contentReferenceKey", value=params["content_reference_key"], limits=_POST_CONTENT_DOCUMENT_SUSPEND_SUBMISSION_LIMITS["contentReferenceKey"]
+        )
+        builder.query("marketplaceId", value=params["marketplace_id"], limits=_POST_CONTENT_DOCUMENT_SUSPEND_SUBMISSION_LIMITS["marketplaceId"])
         response = self._transport.call(builder.build())
-        return decode_model(PostContentDocumentSuspendSubmissionResponse, response, operation="postContentDocumentSuspendSubmission")
+        return decode_model(PostContentDocumentSuspendSubmissionResponse, response=response, operation="postContentDocumentSuspendSubmission")
 
     def create_media(self, **params: Unpack[CreateMediaParams]) -> CreateMediaResponse:
         """Create a media asset record. The `mediaType` field determines the type of asset to create.
@@ -1142,11 +1148,11 @@ class AplusContentClient:
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("create_media", params, allowed=_CREATE_MEDIA_NAMES, required=_CREATE_MEDIA_REQUIRED)
+        check_params("create_media", params=params, allowed=_CREATE_MEDIA_NAMES, required=_CREATE_MEDIA_REQUIRED)
         builder = RequestBuilder(_CREATE_MEDIA)
         builder.json_body(params["create_media_request"])
         response = self._transport.call(builder.build())
-        return decode_model(CreateMediaResponse, response, operation="createMedia")
+        return decode_model(CreateMediaResponse, response=response, operation="createMedia")
 
     def get_media(self, **params: Unpack[GetMediaParams]) -> GetMediaResponse:
         """Retrieve media metadata and related media for a given media ID. The response uses the unified Media shape. Related media associations are also
@@ -1181,12 +1187,12 @@ class AplusContentClient:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_media", params, allowed=_GET_MEDIA_NAMES, required=_GET_MEDIA_REQUIRED)
+        check_params("get_media", params=params, allowed=_GET_MEDIA_NAMES, required=_GET_MEDIA_REQUIRED)
         builder = RequestBuilder(_GET_MEDIA)
-        builder.path("mediaId", params["media_id"])
-        builder.query("associatedMediaId", params.get("associated_media_id"))
+        builder.path("mediaId", value=params["media_id"])
+        builder.query("associatedMediaId", value=params.get("associated_media_id"))
         response = self._transport.call(builder.build())
-        return decode_model(GetMediaResponse, response, operation="getMedia")
+        return decode_model(GetMediaResponse, response=response, operation="getMedia")
 
     def update_media(self, **params: Unpack[UpdateMediaParams]) -> UpdateMediaResponse:
         """Update metadata on an existing media asset. The `mediaId` path parameter identifies the target asset. For video-image pairing title updates,
@@ -1229,13 +1235,13 @@ class AplusContentClient:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("update_media", params, allowed=_UPDATE_MEDIA_NAMES, required=_UPDATE_MEDIA_REQUIRED)
+        check_params("update_media", params=params, allowed=_UPDATE_MEDIA_NAMES, required=_UPDATE_MEDIA_REQUIRED)
         builder = RequestBuilder(_UPDATE_MEDIA)
-        builder.path("mediaId", params["media_id"])
+        builder.path("mediaId", value=params["media_id"])
         builder.json_body(params["update_media_request"])
-        builder.query("associatedMediaId", params.get("associated_media_id"))
+        builder.query("associatedMediaId", value=params.get("associated_media_id"))
         response = self._transport.call(builder.build())
-        return decode_model(UpdateMediaResponse, response, operation="updateMedia")
+        return decode_model(UpdateMediaResponse, response=response, operation="updateMedia")
 
 
 def _next_token_search_content_documents(page: SearchContentDocumentsResponse) -> str | None:

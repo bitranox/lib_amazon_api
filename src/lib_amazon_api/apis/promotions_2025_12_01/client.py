@@ -325,26 +325,26 @@ class PromotionsClient:
                 comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("search_promotions", params, allowed=_SEARCH_PROMOTIONS_NAMES, required=_SEARCH_PROMOTIONS_REQUIRED)
+        check_params("search_promotions", params=params, allowed=_SEARCH_PROMOTIONS_NAMES, required=_SEARCH_PROMOTIONS_REQUIRED)
         builder = RequestBuilder(_SEARCH_PROMOTIONS)
-        builder.query_csv("marketplaceIds", params["marketplace_ids"], limits=_SEARCH_PROMOTIONS_LIMITS["marketplaceIds"])
-        builder.query("locale", params.get("locale"), limits=_SEARCH_PROMOTIONS_LIMITS["locale"])
-        builder.query_csv("statuses", params.get("statuses"))
-        builder.query_csv("asins", params.get("asins"), limits=_SEARCH_PROMOTIONS_LIMITS["asins"])
-        builder.query_csv("skus", params.get("skus"), limits=_SEARCH_PROMOTIONS_LIMITS["skus"])
-        builder.query_csv("promotionTypes", params.get("promotion_types"))
-        builder.query("startDateBefore", params.get("start_date_before"))
-        builder.query("startDateAfter", params.get("start_date_after"))
-        builder.query("endDateBefore", params.get("end_date_before"))
-        builder.query("endDateAfter", params.get("end_date_after"))
-        builder.query("updateDateAfter", params.get("update_date_after"))
-        builder.query("updateDateBefore", params.get("update_date_before"))
-        builder.query("paginationToken", params.get("pagination_token"))
-        builder.query("revision", params.get("revision"))
-        builder.query("limit", params.get("limit"), limits=_SEARCH_PROMOTIONS_LIMITS["limit"])
-        builder.query_csv("includedData", params.get("included_data"))
+        builder.query_csv("marketplaceIds", values=params["marketplace_ids"], limits=_SEARCH_PROMOTIONS_LIMITS["marketplaceIds"])
+        builder.query("locale", value=params.get("locale"), limits=_SEARCH_PROMOTIONS_LIMITS["locale"])
+        builder.query_csv("statuses", values=params.get("statuses"))
+        builder.query_csv("asins", values=params.get("asins"), limits=_SEARCH_PROMOTIONS_LIMITS["asins"])
+        builder.query_csv("skus", values=params.get("skus"), limits=_SEARCH_PROMOTIONS_LIMITS["skus"])
+        builder.query_csv("promotionTypes", values=params.get("promotion_types"))
+        builder.query("startDateBefore", value=params.get("start_date_before"))
+        builder.query("startDateAfter", value=params.get("start_date_after"))
+        builder.query("endDateBefore", value=params.get("end_date_before"))
+        builder.query("endDateAfter", value=params.get("end_date_after"))
+        builder.query("updateDateAfter", value=params.get("update_date_after"))
+        builder.query("updateDateBefore", value=params.get("update_date_before"))
+        builder.query("paginationToken", value=params.get("pagination_token"))
+        builder.query("revision", value=params.get("revision"))
+        builder.query("limit", value=params.get("limit"), limits=_SEARCH_PROMOTIONS_LIMITS["limit"])
+        builder.query_csv("includedData", values=params.get("included_data"))
         response = self._transport.call(builder.build())
-        return decode_model(SearchPromotionsResponse, response, operation="searchPromotions")
+        return decode_model(SearchPromotionsResponse, response=response, operation="searchPromotions")
 
     def iter_search_promotions_pages(self, **params: Unpack[SearchPromotionsPageParams]) -> Iterator[SearchPromotionsResponse]:
         """Yield every page of search_promotions(), following ``pagination.nextToken`` into ``paginationToken``.
@@ -408,13 +408,13 @@ class PromotionsClient:
                 comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_promotion", params, allowed=_GET_PROMOTION_NAMES, required=_GET_PROMOTION_REQUIRED)
+        check_params("get_promotion", params=params, allowed=_GET_PROMOTION_NAMES, required=_GET_PROMOTION_REQUIRED)
         builder = RequestBuilder(_GET_PROMOTION)
-        builder.path("promotionId", params["promotion_id"])
-        builder.query_csv("includedData", params.get("included_data"))
-        builder.query("locale", params.get("locale"), limits=_GET_PROMOTION_LIMITS["locale"])
+        builder.path("promotionId", value=params["promotion_id"])
+        builder.query_csv("includedData", values=params.get("included_data"))
+        builder.query("locale", value=params.get("locale"), limits=_GET_PROMOTION_LIMITS["locale"])
         response = self._transport.call(builder.build())
-        return decode_model(GetPromotionResponse, response, operation="getPromotion")
+        return decode_model(GetPromotionResponse, response=response, operation="getPromotion")
 
     def get_selection(self, **params: Unpack[GetSelectionParams]) -> GetSelectionResponse:
         """Retrieve up to 100 product items that are associated with a specified promotion. This operation only supports items found in
@@ -460,17 +460,17 @@ class PromotionsClient:
                 comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_selection", params, allowed=_GET_SELECTION_NAMES, required=_GET_SELECTION_REQUIRED)
+        check_params("get_selection", params=params, allowed=_GET_SELECTION_NAMES, required=_GET_SELECTION_REQUIRED)
         builder = RequestBuilder(_GET_SELECTION)
-        builder.path("promotionId", params["promotion_id"])
-        builder.path("selectionId", params["selection_id"])
-        builder.query("revisionId", params["revision_id"], limits=_GET_SELECTION_LIMITS["revisionId"])
-        builder.query("locale", params.get("locale"), limits=_GET_SELECTION_LIMITS["locale"])
-        builder.query("paginationToken", params.get("pagination_token"))
-        builder.query("limit", params.get("limit"), limits=_GET_SELECTION_LIMITS["limit"])
-        builder.query_csv("includedData", params.get("included_data"))
+        builder.path("promotionId", value=params["promotion_id"])
+        builder.path("selectionId", value=params["selection_id"])
+        builder.query("revisionId", value=params["revision_id"], limits=_GET_SELECTION_LIMITS["revisionId"])
+        builder.query("locale", value=params.get("locale"), limits=_GET_SELECTION_LIMITS["locale"])
+        builder.query("paginationToken", value=params.get("pagination_token"))
+        builder.query("limit", value=params.get("limit"), limits=_GET_SELECTION_LIMITS["limit"])
+        builder.query_csv("includedData", values=params.get("included_data"))
         response = self._transport.call(builder.build())
-        return decode_model(GetSelectionResponse, response, operation="getSelection")
+        return decode_model(GetSelectionResponse, response=response, operation="getSelection")
 
     def iter_get_selection_pages(self, **params: Unpack[GetSelectionPageParams]) -> Iterator[GetSelectionResponse]:
         """Yield every page of get_selection(), following ``selection.selectionDetails.pagination.nextToken`` into ``paginationToken``.

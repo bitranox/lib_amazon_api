@@ -180,11 +180,11 @@ class Limits:
         items: The limits of each item of a list.
 
     Examples:
-        >>> check_limits(["A", "B"], Limits(max_items=1), operation="getItems", field="'ids'")
+        >>> check_limits(["A", "B"], limits=Limits(max_items=1), operation="getItems", field="'ids'")
         Traceback (most recent call last):
         ...
         lib_amazon_api.domain.errors.RequestLimitError: getItems: 'ids' must hold at most 1 item (maxItems 1 in the model)
-        >>> check_limits([], Limits(min_items=1, lengths_count_items=True), operation="op", field="M.attachments")
+        >>> check_limits([], limits=Limits(min_items=1, lengths_count_items=True), operation="op", field="M.attachments")
         Traceback (most recent call last):
         ...
         lib_amazon_api.domain.errors.RequestLimitError: op: M.attachments must hold at least 1 item (minLength 1 in the model)
@@ -352,7 +352,7 @@ def _limit_error(breach: _Breach, *, operation: str, field: str) -> RequestLimit
     return RequestLimitError(operation=operation, field=field + breach.inside, keyword=breach.keyword, bound=breach.bound, requirement=breach.requirement)
 
 
-def check_limits(value: object, limits: Limits | None, *, operation: str, field: str) -> None:
+def check_limits(value: object, *, limits: Limits | None, operation: str, field: str) -> None:
     """Refuse a request value outside the limits the model declares for it.
 
     Args:
@@ -365,12 +365,12 @@ def check_limits(value: object, limits: Limits | None, *, operation: str, field:
         RequestLimitError: The value breaks one of the limits; the message names the limit, not the value.
 
     Examples:
-        >>> check_limits("abc", Limits(max_length=5, pattern="^[a-z]+$"), operation="op", field="'name'")
-        >>> check_limits("ab1", Limits(pattern="^[a-z]+$"), operation="op", field="'name'")
+        >>> check_limits("abc", limits=Limits(max_length=5, pattern="^[a-z]+$"), operation="op", field="'name'")
+        >>> check_limits("ab1", limits=Limits(pattern="^[a-z]+$"), operation="op", field="'name'")
         Traceback (most recent call last):
         ...
         lib_amazon_api.domain.errors.RequestLimitError: op: 'name' must match the pattern '^[a-z]+$' (pattern ^[a-z]+$ in the model)
-        >>> check_limits({}, Limits(min_properties=1), operation="op", field="'attributes'")
+        >>> check_limits({}, limits=Limits(min_properties=1), operation="op", field="'attributes'")
         Traceback (most recent call last):
         ...
         lib_amazon_api.domain.errors.RequestLimitError: op: 'attributes' must hold at least 1 entry (minProperties 1 in the model)
@@ -675,9 +675,9 @@ class RequestBuilder:
         >>> spec = OperationSpec(api="a", operation_id="getItem", method=HTTPMethod.GET, path="/items/{asin}",
         ...                      rate_limit=RateLimitSpec(rate=1.0, burst=1, source=RateSource.MODEL))
         >>> builder = RequestBuilder(spec)
-        >>> builder.path("asin", "B0 1/2")
-        >>> builder.query_csv("marketplaceIds", ["A", "B"])
-        >>> builder.query("pageSize", None)
+        >>> builder.path("asin", value="B0 1/2")
+        >>> builder.query_csv("marketplaceIds", values=["A", "B"])
+        >>> builder.query("pageSize", value=None)
         >>> request = builder.build()
         >>> request.path, request.query
         ('/items/B0%201%2F2', (('marketplaceIds', 'A,B'),))
@@ -695,7 +695,7 @@ class RequestBuilder:
         self._headers: dict[str, str] = {}
         self._body: bytes | None = None
 
-    def path(self, name: str, value: Scalar, *, limits: Limits | None = None) -> None:
+    def path(self, name: str, *, value: Scalar, limits: Limits | None = None) -> None:
         """Fill the ``{name}`` placeholder, escaping every reserved character (``/`` included).
 
         Args:
@@ -717,9 +717,9 @@ class RequestBuilder:
         self._fill(name, urllib.parse.quote(text, safe=""))
 
     def _check(self, name: str, value: object, limits: Limits | None) -> None:
-        check_limits(value, limits, operation=self._spec.operation_id, field=repr(name))
+        check_limits(value, limits=limits, operation=self._spec.operation_id, field=repr(name))
 
-    def greedy_path(self, name: str, value: str, *, limits: Limits | None = None) -> None:
+    def greedy_path(self, name: str, *, value: str, limits: Limits | None = None) -> None:
         """Fill a placeholder whose value is itself a path (``x-amazon-spds-greedy-path-parameter``).
 
         The slashes between segments are kept and every other reserved character is escaped. A
@@ -743,7 +743,7 @@ class RequestBuilder:
             >>> spec = OperationSpec(api="u", operation_id="createUpload", method=HTTPMethod.POST, path="/uploads/{resource}",
             ...                      rate_limit=RateLimitSpec(rate=1.0, burst=1, source=RateSource.MODEL))
             >>> builder = RequestBuilder(spec)
-            >>> builder.greedy_path("resource", "/messaging/v1/orders/123-4 5/messages")
+            >>> builder.greedy_path("resource", value="/messaging/v1/orders/123-4 5/messages")
             >>> builder.build().path
             '/uploads/messaging/v1/orders/123-4%205/messages'
         """
@@ -759,7 +759,7 @@ class RequestBuilder:
             raise ValueError(f"{self._spec.operation_id} has no path parameter {name!r}")
         self._path = self._path.replace(placeholder, encoded)
 
-    def query(self, name: str, value: Scalar | None, *, limits: Limits | None = None) -> None:
+    def query(self, name: str, *, value: Scalar | None, limits: Limits | None = None) -> None:
         """Add a query parameter; None leaves it out.
 
         Args:
@@ -775,7 +775,7 @@ class RequestBuilder:
             self._check(name, value, limits)
             self._query.append((name, text))
 
-    def query_csv(self, name: str, values: Sequence[Scalar] | None, *, limits: Limits | None = None) -> None:
+    def query_csv(self, name: str, *, values: Sequence[Scalar] | None, limits: Limits | None = None) -> None:
         """Add an array parameter as one comma-separated value (``collectionFormat: csv``).
 
         Args:
@@ -800,7 +800,7 @@ class RequestBuilder:
         self._check(name, values, limits)
         self._query.append((name, ",".join(texts)))
 
-    def query_multi(self, name: str, values: Sequence[Scalar] | None, *, limits: Limits | None = None) -> None:
+    def query_multi(self, name: str, *, values: Sequence[Scalar] | None, limits: Limits | None = None) -> None:
         """Add an array parameter as one repeated parameter per value (``collectionFormat: multi``).
 
         Args:
@@ -816,7 +816,7 @@ class RequestBuilder:
             self._check(name, values, limits)
             self._query.extend((name, text) for text in texts)
 
-    def header(self, name: str, value: Scalar | None, *, limits: Limits | None = None) -> None:
+    def header(self, name: str, *, value: Scalar | None, limits: Limits | None = None) -> None:
         """Add a header parameter; None leaves it out.
 
         Args:
@@ -871,7 +871,7 @@ class RequestBuilder:
         return OperationRequest(spec=self._spec, path=self._path, query=tuple(self._query), headers=dict(self._headers), body=self._body)
 
 
-def check_params(method: str, params: Mapping[str, object], *, allowed: frozenset[str], required: frozenset[str]) -> None:
+def check_params(method: str, *, params: Mapping[str, object], allowed: frozenset[str], required: frozenset[str]) -> None:
     """Refuse unknown and missing keyword arguments, as a plain signature would.
 
     The generated methods take ``**params`` typed by a ``TypedDict``: a type checker sees every
@@ -887,8 +887,8 @@ def check_params(method: str, params: Mapping[str, object], *, allowed: frozense
         TypeError: An unknown name, or a required one missing.
 
     Examples:
-        >>> check_params("get_item", {"asin": "B0"}, allowed=frozenset({"asin"}), required=frozenset({"asin"}))
-        >>> check_params("get_item", {"asn": "B0"}, allowed=frozenset({"asin"}), required=frozenset())
+        >>> check_params("get_item", params={"asin": "B0"}, allowed=frozenset({"asin"}), required=frozenset({"asin"}))
+        >>> check_params("get_item", params={"asn": "B0"}, allowed=frozenset({"asin"}), required=frozenset())
         Traceback (most recent call last):
         ...
         TypeError: get_item() got an unexpected keyword argument 'asn'
@@ -902,10 +902,10 @@ def check_params(method: str, params: Mapping[str, object], *, allowed: frozense
 
 
 def _problems(error: ValidationError) -> tuple[str, ...]:
-    return tuple(problem_line(item["loc"], item["msg"], empty="<body>") for item in error.errors(include_input=False, include_url=False))
+    return tuple(problem_line(item["loc"], message=item["msg"], empty="<body>") for item in error.errors(include_input=False, include_url=False))
 
 
-def decode_model(model: type[_M], response: RawResponse, *, operation: str) -> _M:
+def decode_model(model: type[_M], *, response: RawResponse, operation: str) -> _M:
     """Validate a JSON answer into a generated model.
 
     Args:
@@ -922,7 +922,7 @@ def decode_model(model: type[_M], response: RawResponse, *, operation: str) -> _
     return _decoded(model.model_validate_json, response, operation=operation)
 
 
-def decode_adapter(adapter: TypeAdapter[_T], response: RawResponse, *, operation: str) -> _T:
+def decode_adapter(adapter: TypeAdapter[_T], *, response: RawResponse, operation: str) -> _T:
     """Validate a JSON answer whose schema is not a model (a list, a map, a scalar).
 
     Args:

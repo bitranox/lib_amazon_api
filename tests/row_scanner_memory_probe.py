@@ -36,7 +36,7 @@ def _peak_bytes() -> int:
 def main() -> None:
     """Read the row and print the JSON object the module docstring describes."""
     before = _peak_bytes()
-    parts = list(iter_rows([b'{"salesByAsin": [', ROW, b"]}"], VendorSalesReport, limits=DocumentLimits(max_row_bytes=len(ROW))))
+    parts = list(iter_rows([b'{"salesByAsin": [', ROW, b"]}"], model=VendorSalesReport, limits=DocumentLimits(max_row_bytes=len(ROW))))
     rise = _peak_bytes() - before
     row = parts[0].value
     strings = len(row.model_extra["z"]) if isinstance(row, SalesByAsin) and row.model_extra else 0

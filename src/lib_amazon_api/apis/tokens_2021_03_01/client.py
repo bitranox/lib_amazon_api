@@ -105,8 +105,10 @@ class TokensClient:
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("create_restricted_data_token", params, allowed=_CREATE_RESTRICTED_DATA_TOKEN_NAMES, required=_CREATE_RESTRICTED_DATA_TOKEN_REQUIRED)
+        check_params(
+            "create_restricted_data_token", params=params, allowed=_CREATE_RESTRICTED_DATA_TOKEN_NAMES, required=_CREATE_RESTRICTED_DATA_TOKEN_REQUIRED
+        )
         builder = RequestBuilder(_CREATE_RESTRICTED_DATA_TOKEN)
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(CreateRestrictedDataTokenResponse, response, operation="createRestrictedDataToken")
+        return decode_model(CreateRestrictedDataTokenResponse, response=response, operation="createRestrictedDataToken")

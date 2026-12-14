@@ -15,6 +15,6 @@ import lib_amazon_api
 from lib_amazon_api.adapters.deadline import call_with_deadline
 
 try:
-    call_with_deadline(lambda: time.sleep(60), 0.2)
+    call_with_deadline(lambda: time.sleep(60), timeout=0.2)
 except FutureTimeoutError:
     print("timed-out", lib_amazon_api.__file__)

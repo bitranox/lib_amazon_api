@@ -30,7 +30,7 @@ def test_a_symlink_planted_at_a_predictable_temporary_name_is_left_alone(tmp_pat
     planted.symlink_to(victim)
     cache = JsonFileTokenCache(tmp_path / "tokens.json", lock_timeout=10.0)
 
-    cache.set("key", "Atza|token", stale=_keep_all)
+    cache.set("key", value="Atza|token", stale=_keep_all)
 
     assert victim.read_bytes() == b"precious user data"
     assert (planted.is_symlink(), planted.resolve()) == (True, victim.resolve())
@@ -41,7 +41,7 @@ def test_a_symlink_planted_at_a_predictable_temporary_name_is_left_alone(tmp_pat
 def test_the_cache_file_is_readable_by_its_owner_only(tmp_path: Path) -> None:
     cache = JsonFileTokenCache(tmp_path / "tokens.json", lock_timeout=10.0)
 
-    cache.set("key", "Atza|token", stale=_keep_all)
+    cache.set("key", value="Atza|token", stale=_keep_all)
 
     assert (tmp_path / "tokens.json").stat().st_mode & 0o777 == 0o600
 
@@ -50,7 +50,7 @@ def test_the_cache_file_is_readable_by_its_owner_only(tmp_path: Path) -> None:
 def test_a_write_leaves_only_the_cache_file_and_its_lock(tmp_path: Path) -> None:
     cache = JsonFileTokenCache(tmp_path / "tokens.json", lock_timeout=10.0)
 
-    cache.set("key", "Atza|token", stale=_keep_all)
+    cache.set("key", value="Atza|token", stale=_keep_all)
     cache.delete("key")
 
     # filelock keeps the lock file on POSIX and removes it on release on Windows.
@@ -62,7 +62,7 @@ def test_a_write_leaves_only_the_cache_file_and_its_lock(tmp_path: Path) -> None
 @pytest.mark.os_agnostic
 def test_a_conditional_delete_removes_only_the_value_it_was_told_of(tmp_path: Path) -> None:
     cache = JsonFileTokenCache(tmp_path / "tokens.json", lock_timeout=10.0)
-    cache.set("key", "newer", stale=_keep_all)
+    cache.set("key", value="newer", stale=_keep_all)
 
     cache.delete("key", holding=lambda stored: stored == "refused")
     kept = cache.get("key")
@@ -83,7 +83,7 @@ def test_a_cache_folder_made_on_the_first_use_is_its_owner_s_only(tmp_path: Path
         if first == "get":
             cache.get("key")
         else:
-            cache.set("key", "Atza|token", stale=_keep_all)
+            cache.set("key", value="Atza|token", stale=_keep_all)
     finally:
         os.umask(previous)
 
@@ -99,7 +99,7 @@ _LONG_LOCK_WAIT = 30.0
 def test_a_lock_held_elsewhere_is_waited_for_only_as_long_as_the_call_budget_lasts(tmp_path: Path, step: str) -> None:
     path = tmp_path / "tokens.json"
     cache = JsonFileTokenCache(path, lock_timeout=_LONG_LOCK_WAIT)
-    cache.set("key", "Atza|old", stale=_keep_all)
+    cache.set("key", value="Atza|old", stale=_keep_all)
     held = FileLock(path.with_name(path.name + ".lock"))
 
     with held, call_budget(SystemClock(), operation="getOrder", seconds=0.5):
@@ -107,7 +107,7 @@ def test_a_lock_held_elsewhere_is_waited_for_only_as_long_as_the_call_budget_las
         if step == "get":
             assert cache.get("key") is None
         else:
-            cache.set("key", "Atza|new", stale=_keep_all)
+            cache.set("key", value="Atza|new", stale=_keep_all)
         waited = time.perf_counter() - started
 
     assert waited < _LONG_LOCK_WAIT / 3
@@ -117,7 +117,7 @@ def test_a_lock_held_elsewhere_is_waited_for_only_as_long_as_the_call_budget_las
 @pytest.mark.os_agnostic
 def test_a_spent_call_budget_still_reads_a_free_cache(tmp_path: Path) -> None:
     cache = JsonFileTokenCache(tmp_path / "tokens.json", lock_timeout=_LONG_LOCK_WAIT)
-    cache.set("key", "Atza|token", stale=_keep_all)
+    cache.set("key", value="Atza|token", stale=_keep_all)
 
     with call_budget(SystemClock(), operation="getOrder", seconds=0.000001):
         time.sleep(0.01)
@@ -129,9 +129,9 @@ def test_a_spent_call_budget_still_reads_a_free_cache(tmp_path: Path) -> None:
 @pytest.mark.os_agnostic
 def test_a_write_drops_the_other_entries_its_stale_predicate_names(tmp_path: Path) -> None:
     cache = JsonFileTokenCache(tmp_path / "tokens.json", lock_timeout=10.0)
-    cache.set("old", "stale", stale=_keep_all)
-    cache.set("other", "live", stale=_keep_all)
+    cache.set("old", value="stale", stale=_keep_all)
+    cache.set("other", value="live", stale=_keep_all)
 
-    cache.set("mine", "stale", stale=lambda value: value == "stale")
+    cache.set("mine", value="stale", stale=lambda value: value == "stale")
 
     assert [cache.get(key) for key in ("old", "other", "mine")] == [None, "live", "stale"]

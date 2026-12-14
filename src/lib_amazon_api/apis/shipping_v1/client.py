@@ -280,11 +280,11 @@ class ShippingV1Client:
                 RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("create_shipment", params, allowed=_CREATE_SHIPMENT_NAMES, required=_CREATE_SHIPMENT_REQUIRED)
+        check_params("create_shipment", params=params, allowed=_CREATE_SHIPMENT_NAMES, required=_CREATE_SHIPMENT_REQUIRED)
         builder = RequestBuilder(_CREATE_SHIPMENT)
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(CreateShipmentResponse, response, operation="createShipment")
+        return decode_model(CreateShipmentResponse, response=response, operation="createShipment")
 
     def get_shipment(self, **params: Unpack[GetShipmentParams]) -> GetShipmentResponse:
         """Return the entire shipment object for the shipmentId.
@@ -315,11 +315,11 @@ class ShippingV1Client:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_shipment", params, allowed=_GET_SHIPMENT_NAMES, required=_GET_SHIPMENT_REQUIRED)
+        check_params("get_shipment", params=params, allowed=_GET_SHIPMENT_NAMES, required=_GET_SHIPMENT_REQUIRED)
         builder = RequestBuilder(_GET_SHIPMENT)
-        builder.path("shipmentId", params["shipment_id"])
+        builder.path("shipmentId", value=params["shipment_id"])
         response = self._transport.call(builder.build())
-        return decode_model(GetShipmentResponse, response, operation="getShipment")
+        return decode_model(GetShipmentResponse, response=response, operation="getShipment")
 
     def cancel_shipment(self, **params: Unpack[CancelShipmentParams]) -> CancelShipmentResponse:
         """Cancel a shipment by the given shipmentId.
@@ -347,11 +347,11 @@ class ShippingV1Client:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("cancel_shipment", params, allowed=_CANCEL_SHIPMENT_NAMES, required=_CANCEL_SHIPMENT_REQUIRED)
+        check_params("cancel_shipment", params=params, allowed=_CANCEL_SHIPMENT_NAMES, required=_CANCEL_SHIPMENT_REQUIRED)
         builder = RequestBuilder(_CANCEL_SHIPMENT)
-        builder.path("shipmentId", params["shipment_id"])
+        builder.path("shipmentId", value=params["shipment_id"])
         response = self._transport.call(builder.build())
-        return decode_model(CancelShipmentResponse, response, operation="cancelShipment")
+        return decode_model(CancelShipmentResponse, response=response, operation="cancelShipment")
 
     def purchase_labels(self, **params: Unpack[PurchaseLabelsParams]) -> PurchaseLabelsResponse:
         """Purchase shipping labels based on a given rate.
@@ -381,12 +381,12 @@ class ShippingV1Client:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("purchase_labels", params, allowed=_PURCHASE_LABELS_NAMES, required=_PURCHASE_LABELS_REQUIRED)
+        check_params("purchase_labels", params=params, allowed=_PURCHASE_LABELS_NAMES, required=_PURCHASE_LABELS_REQUIRED)
         builder = RequestBuilder(_PURCHASE_LABELS)
-        builder.path("shipmentId", params["shipment_id"])
+        builder.path("shipmentId", value=params["shipment_id"])
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(PurchaseLabelsResponse, response, operation="purchaseLabels")
+        return decode_model(PurchaseLabelsResponse, response=response, operation="purchaseLabels")
 
     def retrieve_shipping_label(self, **params: Unpack[RetrieveShippingLabelParams]) -> RetrieveShippingLabelResponse:
         """Retrieve shipping label based on the shipment id and tracking id.
@@ -417,13 +417,13 @@ class ShippingV1Client:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("retrieve_shipping_label", params, allowed=_RETRIEVE_SHIPPING_LABEL_NAMES, required=_RETRIEVE_SHIPPING_LABEL_REQUIRED)
+        check_params("retrieve_shipping_label", params=params, allowed=_RETRIEVE_SHIPPING_LABEL_NAMES, required=_RETRIEVE_SHIPPING_LABEL_REQUIRED)
         builder = RequestBuilder(_RETRIEVE_SHIPPING_LABEL)
-        builder.path("shipmentId", params["shipment_id"])
-        builder.path("trackingId", params["tracking_id"])
+        builder.path("shipmentId", value=params["shipment_id"])
+        builder.path("trackingId", value=params["tracking_id"])
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(RetrieveShippingLabelResponse, response, operation="retrieveShippingLabel")
+        return decode_model(RetrieveShippingLabelResponse, response=response, operation="retrieveShippingLabel")
 
     def purchase_shipment(self, **params: Unpack[PurchaseShipmentParams]) -> PurchaseShipmentResponse:
         """Purchase shipping labels.
@@ -453,11 +453,11 @@ class ShippingV1Client:
                 RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("purchase_shipment", params, allowed=_PURCHASE_SHIPMENT_NAMES, required=_PURCHASE_SHIPMENT_REQUIRED)
+        check_params("purchase_shipment", params=params, allowed=_PURCHASE_SHIPMENT_NAMES, required=_PURCHASE_SHIPMENT_REQUIRED)
         builder = RequestBuilder(_PURCHASE_SHIPMENT)
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(PurchaseShipmentResponse, response, operation="purchaseShipment")
+        return decode_model(PurchaseShipmentResponse, response=response, operation="purchaseShipment")
 
     def get_rates(self, **params: Unpack[GetRatesParams]) -> GetRatesResponse:
         """Get service rates.
@@ -487,11 +487,11 @@ class ShippingV1Client:
                 RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_rates", params, allowed=_GET_RATES_NAMES, required=_GET_RATES_REQUIRED)
+        check_params("get_rates", params=params, allowed=_GET_RATES_NAMES, required=_GET_RATES_REQUIRED)
         builder = RequestBuilder(_GET_RATES)
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(GetRatesResponse, response, operation="getRates")
+        return decode_model(GetRatesResponse, response=response, operation="getRates")
 
     def get_account(self, **params: Unpack[GetAccountParams]) -> GetAccountResponse:
         """Verify if the current account is valid.
@@ -513,10 +513,10 @@ class ShippingV1Client:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_account", params, allowed=_GET_ACCOUNT_NAMES, required=_GET_ACCOUNT_REQUIRED)
+        check_params("get_account", params=params, allowed=_GET_ACCOUNT_NAMES, required=_GET_ACCOUNT_REQUIRED)
         builder = RequestBuilder(_GET_ACCOUNT)
         response = self._transport.call(builder.build())
-        return decode_model(GetAccountResponse, response, operation="getAccount")
+        return decode_model(GetAccountResponse, response=response, operation="getAccount")
 
     def get_tracking_information(self, **params: Unpack[GetTrackingInformationParams]) -> GetTrackingInformationResponse:
         """Return the tracking information of a shipment.
@@ -544,8 +544,8 @@ class ShippingV1Client:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_tracking_information", params, allowed=_GET_TRACKING_INFORMATION_NAMES, required=_GET_TRACKING_INFORMATION_REQUIRED)
+        check_params("get_tracking_information", params=params, allowed=_GET_TRACKING_INFORMATION_NAMES, required=_GET_TRACKING_INFORMATION_REQUIRED)
         builder = RequestBuilder(_GET_TRACKING_INFORMATION)
-        builder.path("trackingId", params["tracking_id"])
+        builder.path("trackingId", value=params["tracking_id"])
         response = self._transport.call(builder.build())
-        return decode_model(GetTrackingInformationResponse, response, operation="getTrackingInformation")
+        return decode_model(GetTrackingInformationResponse, response=response, operation="getTrackingInformation")

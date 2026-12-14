@@ -92,8 +92,8 @@ class VendorDirectFulfillmentTransactions20211228Client:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_transaction_status", params, allowed=_GET_TRANSACTION_STATUS_NAMES, required=_GET_TRANSACTION_STATUS_REQUIRED)
+        check_params("get_transaction_status", params=params, allowed=_GET_TRANSACTION_STATUS_NAMES, required=_GET_TRANSACTION_STATUS_REQUIRED)
         builder = RequestBuilder(_GET_TRANSACTION_STATUS)
-        builder.path("transactionId", params["transaction_id"])
+        builder.path("transactionId", value=params["transaction_id"])
         response = self._transport.call(builder.build())
-        return decode_model(TransactionStatus, response, operation="getTransactionStatus")
+        return decode_model(TransactionStatus, response=response, operation="getTransactionStatus")

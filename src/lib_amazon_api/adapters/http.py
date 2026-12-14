@@ -175,7 +175,7 @@ class HttpxSender:
                 )
 
         try:
-            return call_with_deadline(exchange, timeout)
+            return call_with_deadline(exchange, timeout=timeout)
         except FuturesTimeoutError:
             abandoned.set()
             failure: Exception = RequestTimeoutError(operation=operation, timeout=timeout)

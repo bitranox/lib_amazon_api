@@ -57,7 +57,7 @@ class JsonFileTokenCache:
         >>> import tempfile
         >>> from pathlib import Path
         >>> cache = JsonFileTokenCache(Path(tempfile.mkdtemp()) / "tokens.json", lock_timeout=10.0)
-        >>> cache.set("k", "v", stale=lambda value: False)
+        >>> cache.set("k", value="v", stale=lambda value: False)
         >>> cache.get("k"), cache.get("other")
         ('v', None)
     """
@@ -99,7 +99,7 @@ class JsonFileTokenCache:
             logger.debug("token cache read failed: %s", type(exc).__name__)
             return None
 
-    def set(self, key: str, value: str, *, stale: Callable[[str], bool]) -> None:
+    def set(self, key: str, *, value: str, stale: Callable[[str], bool]) -> None:
         """Store ``value`` under ``key``; a storage failure is logged and ignored.
 
         Args:
@@ -163,4 +163,4 @@ class JsonFileTokenCache:
         return {key: value for key, value in loaded.items() if isinstance(value, str)}
 
     def _write(self, data: dict[str, str]) -> None:
-        atomic_write(self.path, [json.dumps(data, sort_keys=True).encode("utf-8")], suffix=".tmp")
+        atomic_write(self.path, chunks=[json.dumps(data, sort_keys=True).encode("utf-8")], suffix=".tmp")

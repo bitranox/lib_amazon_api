@@ -21,7 +21,7 @@ def test_a_call_past_its_deadline_gives_control_back_on_time() -> None:
     started = time.monotonic()
 
     with pytest.raises(FutureTimeoutError):
-        call_with_deadline(lambda: time.sleep(5), 0.2)
+        call_with_deadline(lambda: time.sleep(5), timeout=0.2)
 
     assert time.monotonic() - started < 2
 
@@ -32,7 +32,7 @@ def test_an_exception_of_the_work_reaches_the_caller() -> None:
         raise LookupError("from the worker")
 
     with pytest.raises(LookupError, match="from the worker"):
-        call_with_deadline(fail, 1.0)
+        call_with_deadline(fail, timeout=1.0)
 
 
 @pytest.mark.os_agnostic

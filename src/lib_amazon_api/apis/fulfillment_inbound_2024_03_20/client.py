@@ -1838,15 +1838,15 @@ class FulfillmentInbound20240320Client:
                 RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("list_inbound_plans", params, allowed=_LIST_INBOUND_PLANS_NAMES, required=_LIST_INBOUND_PLANS_REQUIRED)
+        check_params("list_inbound_plans", params=params, allowed=_LIST_INBOUND_PLANS_NAMES, required=_LIST_INBOUND_PLANS_REQUIRED)
         builder = RequestBuilder(_LIST_INBOUND_PLANS)
-        builder.query("pageSize", params.get("page_size"), limits=_LIST_INBOUND_PLANS_LIMITS["pageSize"])
-        builder.query("paginationToken", params.get("pagination_token"), limits=_LIST_INBOUND_PLANS_LIMITS["paginationToken"])
-        builder.query("status", params.get("status"))
-        builder.query("sortBy", params.get("sort_by"))
-        builder.query("sortOrder", params.get("sort_order"))
+        builder.query("pageSize", value=params.get("page_size"), limits=_LIST_INBOUND_PLANS_LIMITS["pageSize"])
+        builder.query("paginationToken", value=params.get("pagination_token"), limits=_LIST_INBOUND_PLANS_LIMITS["paginationToken"])
+        builder.query("status", value=params.get("status"))
+        builder.query("sortBy", value=params.get("sort_by"))
+        builder.query("sortOrder", value=params.get("sort_order"))
         response = self._transport.call(builder.build())
-        return decode_model(ListInboundPlansResponse, response, operation="listInboundPlans")
+        return decode_model(ListInboundPlansResponse, response=response, operation="listInboundPlans")
 
     def iter_list_inbound_plans_pages(self, **params: Unpack[ListInboundPlansPageParams]) -> Iterator[ListInboundPlansResponse]:
         """Yield every page of list_inbound_plans(), following ``pagination.nextToken`` into ``paginationToken``.
@@ -1908,11 +1908,11 @@ class FulfillmentInbound20240320Client:
                 RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("create_inbound_plan", params, allowed=_CREATE_INBOUND_PLAN_NAMES, required=_CREATE_INBOUND_PLAN_REQUIRED)
+        check_params("create_inbound_plan", params=params, allowed=_CREATE_INBOUND_PLAN_NAMES, required=_CREATE_INBOUND_PLAN_REQUIRED)
         builder = RequestBuilder(_CREATE_INBOUND_PLAN)
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(CreateInboundPlanResponse, response, operation="createInboundPlan")
+        return decode_model(CreateInboundPlanResponse, response=response, operation="createInboundPlan")
 
     def get_inbound_plan(self, **params: Unpack[GetInboundPlanParams]) -> InboundPlan:
         """Fetches the top level information about an inbound plan.
@@ -1945,11 +1945,11 @@ class FulfillmentInbound20240320Client:
                 value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_inbound_plan", params, allowed=_GET_INBOUND_PLAN_NAMES, required=_GET_INBOUND_PLAN_REQUIRED)
+        check_params("get_inbound_plan", params=params, allowed=_GET_INBOUND_PLAN_NAMES, required=_GET_INBOUND_PLAN_REQUIRED)
         builder = RequestBuilder(_GET_INBOUND_PLAN)
-        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_GET_INBOUND_PLAN_LIMITS["inboundPlanId"])
+        builder.path("inboundPlanId", value=params["inbound_plan_id"], limits=_GET_INBOUND_PLAN_LIMITS["inboundPlanId"])
         response = self._transport.call(builder.build())
-        return decode_model(InboundPlan, response, operation="getInboundPlan")
+        return decode_model(InboundPlan, response=response, operation="getInboundPlan")
 
     def list_inbound_plan_boxes(self, **params: Unpack[ListInboundPlanBoxesParams]) -> ListInboundPlanBoxesResponse:
         """Provides a paginated list of box packages in an inbound plan.
@@ -1986,13 +1986,13 @@ class FulfillmentInbound20240320Client:
                 value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("list_inbound_plan_boxes", params, allowed=_LIST_INBOUND_PLAN_BOXES_NAMES, required=_LIST_INBOUND_PLAN_BOXES_REQUIRED)
+        check_params("list_inbound_plan_boxes", params=params, allowed=_LIST_INBOUND_PLAN_BOXES_NAMES, required=_LIST_INBOUND_PLAN_BOXES_REQUIRED)
         builder = RequestBuilder(_LIST_INBOUND_PLAN_BOXES)
-        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_LIST_INBOUND_PLAN_BOXES_LIMITS["inboundPlanId"])
-        builder.query("pageSize", params.get("page_size"), limits=_LIST_INBOUND_PLAN_BOXES_LIMITS["pageSize"])
-        builder.query("paginationToken", params.get("pagination_token"), limits=_LIST_INBOUND_PLAN_BOXES_LIMITS["paginationToken"])
+        builder.path("inboundPlanId", value=params["inbound_plan_id"], limits=_LIST_INBOUND_PLAN_BOXES_LIMITS["inboundPlanId"])
+        builder.query("pageSize", value=params.get("page_size"), limits=_LIST_INBOUND_PLAN_BOXES_LIMITS["pageSize"])
+        builder.query("paginationToken", value=params.get("pagination_token"), limits=_LIST_INBOUND_PLAN_BOXES_LIMITS["paginationToken"])
         response = self._transport.call(builder.build())
-        return decode_model(ListInboundPlanBoxesResponse, response, operation="listInboundPlanBoxes")
+        return decode_model(ListInboundPlanBoxesResponse, response=response, operation="listInboundPlanBoxes")
 
     def iter_list_inbound_plan_boxes_pages(self, **params: Unpack[ListInboundPlanBoxesPageParams]) -> Iterator[ListInboundPlanBoxesResponse]:
         """Yield every page of list_inbound_plan_boxes(), following ``pagination.nextToken`` into ``paginationToken``.
@@ -2055,11 +2055,11 @@ class FulfillmentInbound20240320Client:
                 value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("cancel_inbound_plan", params, allowed=_CANCEL_INBOUND_PLAN_NAMES, required=_CANCEL_INBOUND_PLAN_REQUIRED)
+        check_params("cancel_inbound_plan", params=params, allowed=_CANCEL_INBOUND_PLAN_NAMES, required=_CANCEL_INBOUND_PLAN_REQUIRED)
         builder = RequestBuilder(_CANCEL_INBOUND_PLAN)
-        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_CANCEL_INBOUND_PLAN_LIMITS["inboundPlanId"])
+        builder.path("inboundPlanId", value=params["inbound_plan_id"], limits=_CANCEL_INBOUND_PLAN_LIMITS["inboundPlanId"])
         response = self._transport.call(builder.build())
-        return decode_model(CancelInboundPlanResponse, response, operation="cancelInboundPlan")
+        return decode_model(CancelInboundPlanResponse, response=response, operation="cancelInboundPlan")
 
     def list_inbound_plan_items(self, **params: Unpack[ListInboundPlanItemsParams]) -> ListInboundPlanItemsResponse:
         """Provides a paginated list of item packages in an inbound plan.
@@ -2096,13 +2096,13 @@ class FulfillmentInbound20240320Client:
                 value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("list_inbound_plan_items", params, allowed=_LIST_INBOUND_PLAN_ITEMS_NAMES, required=_LIST_INBOUND_PLAN_ITEMS_REQUIRED)
+        check_params("list_inbound_plan_items", params=params, allowed=_LIST_INBOUND_PLAN_ITEMS_NAMES, required=_LIST_INBOUND_PLAN_ITEMS_REQUIRED)
         builder = RequestBuilder(_LIST_INBOUND_PLAN_ITEMS)
-        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_LIST_INBOUND_PLAN_ITEMS_LIMITS["inboundPlanId"])
-        builder.query("pageSize", params.get("page_size"), limits=_LIST_INBOUND_PLAN_ITEMS_LIMITS["pageSize"])
-        builder.query("paginationToken", params.get("pagination_token"), limits=_LIST_INBOUND_PLAN_ITEMS_LIMITS["paginationToken"])
+        builder.path("inboundPlanId", value=params["inbound_plan_id"], limits=_LIST_INBOUND_PLAN_ITEMS_LIMITS["inboundPlanId"])
+        builder.query("pageSize", value=params.get("page_size"), limits=_LIST_INBOUND_PLAN_ITEMS_LIMITS["pageSize"])
+        builder.query("paginationToken", value=params.get("pagination_token"), limits=_LIST_INBOUND_PLAN_ITEMS_LIMITS["paginationToken"])
         response = self._transport.call(builder.build())
-        return decode_model(ListInboundPlanItemsResponse, response, operation="listInboundPlanItems")
+        return decode_model(ListInboundPlanItemsResponse, response=response, operation="listInboundPlanItems")
 
     def iter_list_inbound_plan_items_pages(self, **params: Unpack[ListInboundPlanItemsPageParams]) -> Iterator[ListInboundPlanItemsResponse]:
         """Yield every page of list_inbound_plan_items(), following ``pagination.nextToken`` into ``paginationToken``.
@@ -2166,9 +2166,9 @@ class FulfillmentInbound20240320Client:
                 value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("update_inbound_plan_name", params, allowed=_UPDATE_INBOUND_PLAN_NAME_NAMES, required=_UPDATE_INBOUND_PLAN_NAME_REQUIRED)
+        check_params("update_inbound_plan_name", params=params, allowed=_UPDATE_INBOUND_PLAN_NAME_NAMES, required=_UPDATE_INBOUND_PLAN_NAME_REQUIRED)
         builder = RequestBuilder(_UPDATE_INBOUND_PLAN_NAME)
-        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_UPDATE_INBOUND_PLAN_NAME_LIMITS["inboundPlanId"])
+        builder.path("inboundPlanId", value=params["inbound_plan_id"], limits=_UPDATE_INBOUND_PLAN_NAME_LIMITS["inboundPlanId"])
         builder.json_body(params["body"])
         self._transport.call(builder.build())
 
@@ -2211,14 +2211,14 @@ class FulfillmentInbound20240320Client:
                 value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("list_packing_group_boxes", params, allowed=_LIST_PACKING_GROUP_BOXES_NAMES, required=_LIST_PACKING_GROUP_BOXES_REQUIRED)
+        check_params("list_packing_group_boxes", params=params, allowed=_LIST_PACKING_GROUP_BOXES_NAMES, required=_LIST_PACKING_GROUP_BOXES_REQUIRED)
         builder = RequestBuilder(_LIST_PACKING_GROUP_BOXES)
-        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_LIST_PACKING_GROUP_BOXES_LIMITS["inboundPlanId"])
-        builder.path("packingGroupId", params["packing_group_id"], limits=_LIST_PACKING_GROUP_BOXES_LIMITS["packingGroupId"])
-        builder.query("pageSize", params.get("page_size"), limits=_LIST_PACKING_GROUP_BOXES_LIMITS["pageSize"])
-        builder.query("paginationToken", params.get("pagination_token"), limits=_LIST_PACKING_GROUP_BOXES_LIMITS["paginationToken"])
+        builder.path("inboundPlanId", value=params["inbound_plan_id"], limits=_LIST_PACKING_GROUP_BOXES_LIMITS["inboundPlanId"])
+        builder.path("packingGroupId", value=params["packing_group_id"], limits=_LIST_PACKING_GROUP_BOXES_LIMITS["packingGroupId"])
+        builder.query("pageSize", value=params.get("page_size"), limits=_LIST_PACKING_GROUP_BOXES_LIMITS["pageSize"])
+        builder.query("paginationToken", value=params.get("pagination_token"), limits=_LIST_PACKING_GROUP_BOXES_LIMITS["paginationToken"])
         response = self._transport.call(builder.build())
-        return decode_model(ListPackingGroupBoxesResponse, response, operation="listPackingGroupBoxes")
+        return decode_model(ListPackingGroupBoxesResponse, response=response, operation="listPackingGroupBoxes")
 
     def iter_list_packing_group_boxes_pages(self, **params: Unpack[ListPackingGroupBoxesPageParams]) -> Iterator[ListPackingGroupBoxesResponse]:
         """Yield every page of list_packing_group_boxes(), following ``pagination.nextToken`` into ``paginationToken``.
@@ -2288,14 +2288,14 @@ class FulfillmentInbound20240320Client:
                 value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("list_packing_group_items", params, allowed=_LIST_PACKING_GROUP_ITEMS_NAMES, required=_LIST_PACKING_GROUP_ITEMS_REQUIRED)
+        check_params("list_packing_group_items", params=params, allowed=_LIST_PACKING_GROUP_ITEMS_NAMES, required=_LIST_PACKING_GROUP_ITEMS_REQUIRED)
         builder = RequestBuilder(_LIST_PACKING_GROUP_ITEMS)
-        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_LIST_PACKING_GROUP_ITEMS_LIMITS["inboundPlanId"])
-        builder.path("packingGroupId", params["packing_group_id"], limits=_LIST_PACKING_GROUP_ITEMS_LIMITS["packingGroupId"])
-        builder.query("pageSize", params.get("page_size"), limits=_LIST_PACKING_GROUP_ITEMS_LIMITS["pageSize"])
-        builder.query("paginationToken", params.get("pagination_token"), limits=_LIST_PACKING_GROUP_ITEMS_LIMITS["paginationToken"])
+        builder.path("inboundPlanId", value=params["inbound_plan_id"], limits=_LIST_PACKING_GROUP_ITEMS_LIMITS["inboundPlanId"])
+        builder.path("packingGroupId", value=params["packing_group_id"], limits=_LIST_PACKING_GROUP_ITEMS_LIMITS["packingGroupId"])
+        builder.query("pageSize", value=params.get("page_size"), limits=_LIST_PACKING_GROUP_ITEMS_LIMITS["pageSize"])
+        builder.query("paginationToken", value=params.get("pagination_token"), limits=_LIST_PACKING_GROUP_ITEMS_LIMITS["paginationToken"])
         response = self._transport.call(builder.build())
-        return decode_model(ListPackingGroupItemsResponse, response, operation="listPackingGroupItems")
+        return decode_model(ListPackingGroupItemsResponse, response=response, operation="listPackingGroupItems")
 
     def iter_list_packing_group_items_pages(self, **params: Unpack[ListPackingGroupItemsPageParams]) -> Iterator[ListPackingGroupItemsResponse]:
         """Yield every page of list_packing_group_items(), following ``pagination.nextToken`` into ``paginationToken``.
@@ -2360,12 +2360,12 @@ class FulfillmentInbound20240320Client:
                 value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("set_packing_information", params, allowed=_SET_PACKING_INFORMATION_NAMES, required=_SET_PACKING_INFORMATION_REQUIRED)
+        check_params("set_packing_information", params=params, allowed=_SET_PACKING_INFORMATION_NAMES, required=_SET_PACKING_INFORMATION_REQUIRED)
         builder = RequestBuilder(_SET_PACKING_INFORMATION)
-        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_SET_PACKING_INFORMATION_LIMITS["inboundPlanId"])
+        builder.path("inboundPlanId", value=params["inbound_plan_id"], limits=_SET_PACKING_INFORMATION_LIMITS["inboundPlanId"])
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(SetPackingInformationResponse, response, operation="setPackingInformation")
+        return decode_model(SetPackingInformationResponse, response=response, operation="setPackingInformation")
 
     def list_packing_options(self, **params: Unpack[ListPackingOptionsParams]) -> ListPackingOptionsResponse:
         """Retrieves a list of all packing options for an inbound plan. Packing options must first be generated by the corresponding operation before
@@ -2404,13 +2404,13 @@ class FulfillmentInbound20240320Client:
                 value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("list_packing_options", params, allowed=_LIST_PACKING_OPTIONS_NAMES, required=_LIST_PACKING_OPTIONS_REQUIRED)
+        check_params("list_packing_options", params=params, allowed=_LIST_PACKING_OPTIONS_NAMES, required=_LIST_PACKING_OPTIONS_REQUIRED)
         builder = RequestBuilder(_LIST_PACKING_OPTIONS)
-        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_LIST_PACKING_OPTIONS_LIMITS["inboundPlanId"])
-        builder.query("pageSize", params.get("page_size"), limits=_LIST_PACKING_OPTIONS_LIMITS["pageSize"])
-        builder.query("paginationToken", params.get("pagination_token"), limits=_LIST_PACKING_OPTIONS_LIMITS["paginationToken"])
+        builder.path("inboundPlanId", value=params["inbound_plan_id"], limits=_LIST_PACKING_OPTIONS_LIMITS["inboundPlanId"])
+        builder.query("pageSize", value=params.get("page_size"), limits=_LIST_PACKING_OPTIONS_LIMITS["pageSize"])
+        builder.query("paginationToken", value=params.get("pagination_token"), limits=_LIST_PACKING_OPTIONS_LIMITS["paginationToken"])
         response = self._transport.call(builder.build())
-        return decode_model(ListPackingOptionsResponse, response, operation="listPackingOptions")
+        return decode_model(ListPackingOptionsResponse, response=response, operation="listPackingOptions")
 
     def iter_list_packing_options_pages(self, **params: Unpack[ListPackingOptionsPageParams]) -> Iterator[ListPackingOptionsResponse]:
         """Yield every page of list_packing_options(), following ``pagination.nextToken`` into ``paginationToken``.
@@ -2472,11 +2472,11 @@ class FulfillmentInbound20240320Client:
                 value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("generate_packing_options", params, allowed=_GENERATE_PACKING_OPTIONS_NAMES, required=_GENERATE_PACKING_OPTIONS_REQUIRED)
+        check_params("generate_packing_options", params=params, allowed=_GENERATE_PACKING_OPTIONS_NAMES, required=_GENERATE_PACKING_OPTIONS_REQUIRED)
         builder = RequestBuilder(_GENERATE_PACKING_OPTIONS)
-        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_GENERATE_PACKING_OPTIONS_LIMITS["inboundPlanId"])
+        builder.path("inboundPlanId", value=params["inbound_plan_id"], limits=_GENERATE_PACKING_OPTIONS_LIMITS["inboundPlanId"])
         response = self._transport.call(builder.build())
-        return decode_model(GeneratePackingOptionsResponse, response, operation="generatePackingOptions")
+        return decode_model(GeneratePackingOptionsResponse, response=response, operation="generatePackingOptions")
 
     def confirm_packing_option(self, **params: Unpack[ConfirmPackingOptionParams]) -> ConfirmPackingOptionResponse:
         """Confirms the packing option for an inbound plan.
@@ -2511,12 +2511,12 @@ class FulfillmentInbound20240320Client:
                 value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("confirm_packing_option", params, allowed=_CONFIRM_PACKING_OPTION_NAMES, required=_CONFIRM_PACKING_OPTION_REQUIRED)
+        check_params("confirm_packing_option", params=params, allowed=_CONFIRM_PACKING_OPTION_NAMES, required=_CONFIRM_PACKING_OPTION_REQUIRED)
         builder = RequestBuilder(_CONFIRM_PACKING_OPTION)
-        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_CONFIRM_PACKING_OPTION_LIMITS["inboundPlanId"])
-        builder.path("packingOptionId", params["packing_option_id"], limits=_CONFIRM_PACKING_OPTION_LIMITS["packingOptionId"])
+        builder.path("inboundPlanId", value=params["inbound_plan_id"], limits=_CONFIRM_PACKING_OPTION_LIMITS["inboundPlanId"])
+        builder.path("packingOptionId", value=params["packing_option_id"], limits=_CONFIRM_PACKING_OPTION_LIMITS["packingOptionId"])
         response = self._transport.call(builder.build())
-        return decode_model(ConfirmPackingOptionResponse, response, operation="confirmPackingOption")
+        return decode_model(ConfirmPackingOptionResponse, response=response, operation="confirmPackingOption")
 
     def list_inbound_plan_pallets(self, **params: Unpack[ListInboundPlanPalletsParams]) -> ListInboundPlanPalletsResponse:
         """Provides a paginated list of pallet packages in an inbound plan. An inbound plan will have pallets when the related details are provided after
@@ -2555,13 +2555,13 @@ class FulfillmentInbound20240320Client:
                 value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("list_inbound_plan_pallets", params, allowed=_LIST_INBOUND_PLAN_PALLETS_NAMES, required=_LIST_INBOUND_PLAN_PALLETS_REQUIRED)
+        check_params("list_inbound_plan_pallets", params=params, allowed=_LIST_INBOUND_PLAN_PALLETS_NAMES, required=_LIST_INBOUND_PLAN_PALLETS_REQUIRED)
         builder = RequestBuilder(_LIST_INBOUND_PLAN_PALLETS)
-        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_LIST_INBOUND_PLAN_PALLETS_LIMITS["inboundPlanId"])
-        builder.query("pageSize", params.get("page_size"), limits=_LIST_INBOUND_PLAN_PALLETS_LIMITS["pageSize"])
-        builder.query("paginationToken", params.get("pagination_token"), limits=_LIST_INBOUND_PLAN_PALLETS_LIMITS["paginationToken"])
+        builder.path("inboundPlanId", value=params["inbound_plan_id"], limits=_LIST_INBOUND_PLAN_PALLETS_LIMITS["inboundPlanId"])
+        builder.query("pageSize", value=params.get("page_size"), limits=_LIST_INBOUND_PLAN_PALLETS_LIMITS["pageSize"])
+        builder.query("paginationToken", value=params.get("pagination_token"), limits=_LIST_INBOUND_PLAN_PALLETS_LIMITS["paginationToken"])
         response = self._transport.call(builder.build())
-        return decode_model(ListInboundPlanPalletsResponse, response, operation="listInboundPlanPallets")
+        return decode_model(ListInboundPlanPalletsResponse, response=response, operation="listInboundPlanPallets")
 
     def iter_list_inbound_plan_pallets_pages(self, **params: Unpack[ListInboundPlanPalletsPageParams]) -> Iterator[ListInboundPlanPalletsResponse]:
         """Yield every page of list_inbound_plan_pallets(), following ``pagination.nextToken`` into ``paginationToken``.
@@ -2629,13 +2629,13 @@ class FulfillmentInbound20240320Client:
                 value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("list_placement_options", params, allowed=_LIST_PLACEMENT_OPTIONS_NAMES, required=_LIST_PLACEMENT_OPTIONS_REQUIRED)
+        check_params("list_placement_options", params=params, allowed=_LIST_PLACEMENT_OPTIONS_NAMES, required=_LIST_PLACEMENT_OPTIONS_REQUIRED)
         builder = RequestBuilder(_LIST_PLACEMENT_OPTIONS)
-        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_LIST_PLACEMENT_OPTIONS_LIMITS["inboundPlanId"])
-        builder.query("pageSize", params.get("page_size"), limits=_LIST_PLACEMENT_OPTIONS_LIMITS["pageSize"])
-        builder.query("paginationToken", params.get("pagination_token"), limits=_LIST_PLACEMENT_OPTIONS_LIMITS["paginationToken"])
+        builder.path("inboundPlanId", value=params["inbound_plan_id"], limits=_LIST_PLACEMENT_OPTIONS_LIMITS["inboundPlanId"])
+        builder.query("pageSize", value=params.get("page_size"), limits=_LIST_PLACEMENT_OPTIONS_LIMITS["pageSize"])
+        builder.query("paginationToken", value=params.get("pagination_token"), limits=_LIST_PLACEMENT_OPTIONS_LIMITS["paginationToken"])
         response = self._transport.call(builder.build())
-        return decode_model(ListPlacementOptionsResponse, response, operation="listPlacementOptions")
+        return decode_model(ListPlacementOptionsResponse, response=response, operation="listPlacementOptions")
 
     def iter_list_placement_options_pages(self, **params: Unpack[ListPlacementOptionsPageParams]) -> Iterator[ListPlacementOptionsResponse]:
         """Yield every page of list_placement_options(), following ``pagination.nextToken`` into ``paginationToken``.
@@ -2699,12 +2699,12 @@ class FulfillmentInbound20240320Client:
                 value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("generate_placement_options", params, allowed=_GENERATE_PLACEMENT_OPTIONS_NAMES, required=_GENERATE_PLACEMENT_OPTIONS_REQUIRED)
+        check_params("generate_placement_options", params=params, allowed=_GENERATE_PLACEMENT_OPTIONS_NAMES, required=_GENERATE_PLACEMENT_OPTIONS_REQUIRED)
         builder = RequestBuilder(_GENERATE_PLACEMENT_OPTIONS)
-        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_GENERATE_PLACEMENT_OPTIONS_LIMITS["inboundPlanId"])
+        builder.path("inboundPlanId", value=params["inbound_plan_id"], limits=_GENERATE_PLACEMENT_OPTIONS_LIMITS["inboundPlanId"])
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(GeneratePlacementOptionsResponse, response, operation="generatePlacementOptions")
+        return decode_model(GeneratePlacementOptionsResponse, response=response, operation="generatePlacementOptions")
 
     def confirm_placement_option(self, **params: Unpack[ConfirmPlacementOptionParams]) -> ConfirmPlacementOptionResponse:
         """Confirms the placement option for an inbound plan. Once confirmed, it cannot be changed for the Inbound Plan.
@@ -2739,12 +2739,12 @@ class FulfillmentInbound20240320Client:
                 value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("confirm_placement_option", params, allowed=_CONFIRM_PLACEMENT_OPTION_NAMES, required=_CONFIRM_PLACEMENT_OPTION_REQUIRED)
+        check_params("confirm_placement_option", params=params, allowed=_CONFIRM_PLACEMENT_OPTION_NAMES, required=_CONFIRM_PLACEMENT_OPTION_REQUIRED)
         builder = RequestBuilder(_CONFIRM_PLACEMENT_OPTION)
-        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_CONFIRM_PLACEMENT_OPTION_LIMITS["inboundPlanId"])
-        builder.path("placementOptionId", params["placement_option_id"], limits=_CONFIRM_PLACEMENT_OPTION_LIMITS["placementOptionId"])
+        builder.path("inboundPlanId", value=params["inbound_plan_id"], limits=_CONFIRM_PLACEMENT_OPTION_LIMITS["inboundPlanId"])
+        builder.path("placementOptionId", value=params["placement_option_id"], limits=_CONFIRM_PLACEMENT_OPTION_LIMITS["placementOptionId"])
         response = self._transport.call(builder.build())
-        return decode_model(ConfirmPlacementOptionResponse, response, operation="confirmPlacementOption")
+        return decode_model(ConfirmPlacementOptionResponse, response=response, operation="confirmPlacementOption")
 
     def get_shipment(self, **params: Unpack[GetShipmentParams]) -> Shipment:
         """Provides the full details for a specific shipment within an inbound plan. The `transportationOptionId` inside `acceptedTransportationSelection`
@@ -2780,12 +2780,12 @@ class FulfillmentInbound20240320Client:
                 value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_shipment", params, allowed=_GET_SHIPMENT_NAMES, required=_GET_SHIPMENT_REQUIRED)
+        check_params("get_shipment", params=params, allowed=_GET_SHIPMENT_NAMES, required=_GET_SHIPMENT_REQUIRED)
         builder = RequestBuilder(_GET_SHIPMENT)
-        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_GET_SHIPMENT_LIMITS["inboundPlanId"])
-        builder.path("shipmentId", params["shipment_id"], limits=_GET_SHIPMENT_LIMITS["shipmentId"])
+        builder.path("inboundPlanId", value=params["inbound_plan_id"], limits=_GET_SHIPMENT_LIMITS["inboundPlanId"])
+        builder.path("shipmentId", value=params["shipment_id"], limits=_GET_SHIPMENT_LIMITS["shipmentId"])
         response = self._transport.call(builder.build())
-        return decode_model(Shipment, response, operation="getShipment")
+        return decode_model(Shipment, response=response, operation="getShipment")
 
     def list_shipment_boxes(self, **params: Unpack[ListShipmentBoxesParams]) -> ListShipmentBoxesResponse:
         """Provides a paginated list of box packages in a shipment.
@@ -2824,14 +2824,14 @@ class FulfillmentInbound20240320Client:
                 value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("list_shipment_boxes", params, allowed=_LIST_SHIPMENT_BOXES_NAMES, required=_LIST_SHIPMENT_BOXES_REQUIRED)
+        check_params("list_shipment_boxes", params=params, allowed=_LIST_SHIPMENT_BOXES_NAMES, required=_LIST_SHIPMENT_BOXES_REQUIRED)
         builder = RequestBuilder(_LIST_SHIPMENT_BOXES)
-        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_LIST_SHIPMENT_BOXES_LIMITS["inboundPlanId"])
-        builder.path("shipmentId", params["shipment_id"], limits=_LIST_SHIPMENT_BOXES_LIMITS["shipmentId"])
-        builder.query("pageSize", params.get("page_size"), limits=_LIST_SHIPMENT_BOXES_LIMITS["pageSize"])
-        builder.query("paginationToken", params.get("pagination_token"), limits=_LIST_SHIPMENT_BOXES_LIMITS["paginationToken"])
+        builder.path("inboundPlanId", value=params["inbound_plan_id"], limits=_LIST_SHIPMENT_BOXES_LIMITS["inboundPlanId"])
+        builder.path("shipmentId", value=params["shipment_id"], limits=_LIST_SHIPMENT_BOXES_LIMITS["shipmentId"])
+        builder.query("pageSize", value=params.get("page_size"), limits=_LIST_SHIPMENT_BOXES_LIMITS["pageSize"])
+        builder.query("paginationToken", value=params.get("pagination_token"), limits=_LIST_SHIPMENT_BOXES_LIMITS["paginationToken"])
         response = self._transport.call(builder.build())
-        return decode_model(ListShipmentBoxesResponse, response, operation="listShipmentBoxes")
+        return decode_model(ListShipmentBoxesResponse, response=response, operation="listShipmentBoxes")
 
     def iter_list_shipment_boxes_pages(self, **params: Unpack[ListShipmentBoxesPageParams]) -> Iterator[ListShipmentBoxesResponse]:
         """Yield every page of list_shipment_boxes(), following ``pagination.nextToken`` into ``paginationToken``.
@@ -2903,17 +2903,17 @@ class FulfillmentInbound20240320Client:
         """
         check_params(
             "list_shipment_content_update_previews",
-            params,
+            params=params,
             allowed=_LIST_SHIPMENT_CONTENT_UPDATE_PREVIEWS_NAMES,
             required=_LIST_SHIPMENT_CONTENT_UPDATE_PREVIEWS_REQUIRED,
         )
         builder = RequestBuilder(_LIST_SHIPMENT_CONTENT_UPDATE_PREVIEWS)
-        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_LIST_SHIPMENT_CONTENT_UPDATE_PREVIEWS_LIMITS["inboundPlanId"])
-        builder.path("shipmentId", params["shipment_id"], limits=_LIST_SHIPMENT_CONTENT_UPDATE_PREVIEWS_LIMITS["shipmentId"])
-        builder.query("pageSize", params.get("page_size"), limits=_LIST_SHIPMENT_CONTENT_UPDATE_PREVIEWS_LIMITS["pageSize"])
-        builder.query("paginationToken", params.get("pagination_token"), limits=_LIST_SHIPMENT_CONTENT_UPDATE_PREVIEWS_LIMITS["paginationToken"])
+        builder.path("inboundPlanId", value=params["inbound_plan_id"], limits=_LIST_SHIPMENT_CONTENT_UPDATE_PREVIEWS_LIMITS["inboundPlanId"])
+        builder.path("shipmentId", value=params["shipment_id"], limits=_LIST_SHIPMENT_CONTENT_UPDATE_PREVIEWS_LIMITS["shipmentId"])
+        builder.query("pageSize", value=params.get("page_size"), limits=_LIST_SHIPMENT_CONTENT_UPDATE_PREVIEWS_LIMITS["pageSize"])
+        builder.query("paginationToken", value=params.get("pagination_token"), limits=_LIST_SHIPMENT_CONTENT_UPDATE_PREVIEWS_LIMITS["paginationToken"])
         response = self._transport.call(builder.build())
-        return decode_model(ListShipmentContentUpdatePreviewsResponse, response, operation="listShipmentContentUpdatePreviews")
+        return decode_model(ListShipmentContentUpdatePreviewsResponse, response=response, operation="listShipmentContentUpdatePreviews")
 
     def iter_list_shipment_content_update_previews_pages(
         self, **params: Unpack[ListShipmentContentUpdatePreviewsPageParams]
@@ -2990,16 +2990,16 @@ class FulfillmentInbound20240320Client:
         """
         check_params(
             "generate_shipment_content_update_previews",
-            params,
+            params=params,
             allowed=_GENERATE_SHIPMENT_CONTENT_UPDATE_PREVIEWS_NAMES,
             required=_GENERATE_SHIPMENT_CONTENT_UPDATE_PREVIEWS_REQUIRED,
         )
         builder = RequestBuilder(_GENERATE_SHIPMENT_CONTENT_UPDATE_PREVIEWS)
-        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_GENERATE_SHIPMENT_CONTENT_UPDATE_PREVIEWS_LIMITS["inboundPlanId"])
-        builder.path("shipmentId", params["shipment_id"], limits=_GENERATE_SHIPMENT_CONTENT_UPDATE_PREVIEWS_LIMITS["shipmentId"])
+        builder.path("inboundPlanId", value=params["inbound_plan_id"], limits=_GENERATE_SHIPMENT_CONTENT_UPDATE_PREVIEWS_LIMITS["inboundPlanId"])
+        builder.path("shipmentId", value=params["shipment_id"], limits=_GENERATE_SHIPMENT_CONTENT_UPDATE_PREVIEWS_LIMITS["shipmentId"])
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(GenerateShipmentContentUpdatePreviewsResponse, response, operation="generateShipmentContentUpdatePreviews")
+        return decode_model(GenerateShipmentContentUpdatePreviewsResponse, response=response, operation="generateShipmentContentUpdatePreviews")
 
     def get_shipment_content_update_preview(self, **params: Unpack[GetShipmentContentUpdatePreviewParams]) -> ContentUpdatePreview:
         """Retrieve a shipment content update preview which provides a summary of the requested shipment content changes along with the transportation cost
@@ -3039,18 +3039,18 @@ class FulfillmentInbound20240320Client:
         """
         check_params(
             "get_shipment_content_update_preview",
-            params,
+            params=params,
             allowed=_GET_SHIPMENT_CONTENT_UPDATE_PREVIEW_NAMES,
             required=_GET_SHIPMENT_CONTENT_UPDATE_PREVIEW_REQUIRED,
         )
         builder = RequestBuilder(_GET_SHIPMENT_CONTENT_UPDATE_PREVIEW)
-        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_GET_SHIPMENT_CONTENT_UPDATE_PREVIEW_LIMITS["inboundPlanId"])
-        builder.path("shipmentId", params["shipment_id"], limits=_GET_SHIPMENT_CONTENT_UPDATE_PREVIEW_LIMITS["shipmentId"])
+        builder.path("inboundPlanId", value=params["inbound_plan_id"], limits=_GET_SHIPMENT_CONTENT_UPDATE_PREVIEW_LIMITS["inboundPlanId"])
+        builder.path("shipmentId", value=params["shipment_id"], limits=_GET_SHIPMENT_CONTENT_UPDATE_PREVIEW_LIMITS["shipmentId"])
         builder.path(
-            "contentUpdatePreviewId", params["content_update_preview_id"], limits=_GET_SHIPMENT_CONTENT_UPDATE_PREVIEW_LIMITS["contentUpdatePreviewId"]
+            "contentUpdatePreviewId", value=params["content_update_preview_id"], limits=_GET_SHIPMENT_CONTENT_UPDATE_PREVIEW_LIMITS["contentUpdatePreviewId"]
         )
         response = self._transport.call(builder.build())
-        return decode_model(ContentUpdatePreview, response, operation="getShipmentContentUpdatePreview")
+        return decode_model(ContentUpdatePreview, response=response, operation="getShipmentContentUpdatePreview")
 
     def confirm_shipment_content_update_preview(
         self, **params: Unpack[ConfirmShipmentContentUpdatePreviewParams]
@@ -3091,18 +3091,20 @@ class FulfillmentInbound20240320Client:
         """
         check_params(
             "confirm_shipment_content_update_preview",
-            params,
+            params=params,
             allowed=_CONFIRM_SHIPMENT_CONTENT_UPDATE_PREVIEW_NAMES,
             required=_CONFIRM_SHIPMENT_CONTENT_UPDATE_PREVIEW_REQUIRED,
         )
         builder = RequestBuilder(_CONFIRM_SHIPMENT_CONTENT_UPDATE_PREVIEW)
-        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_CONFIRM_SHIPMENT_CONTENT_UPDATE_PREVIEW_LIMITS["inboundPlanId"])
-        builder.path("shipmentId", params["shipment_id"], limits=_CONFIRM_SHIPMENT_CONTENT_UPDATE_PREVIEW_LIMITS["shipmentId"])
+        builder.path("inboundPlanId", value=params["inbound_plan_id"], limits=_CONFIRM_SHIPMENT_CONTENT_UPDATE_PREVIEW_LIMITS["inboundPlanId"])
+        builder.path("shipmentId", value=params["shipment_id"], limits=_CONFIRM_SHIPMENT_CONTENT_UPDATE_PREVIEW_LIMITS["shipmentId"])
         builder.path(
-            "contentUpdatePreviewId", params["content_update_preview_id"], limits=_CONFIRM_SHIPMENT_CONTENT_UPDATE_PREVIEW_LIMITS["contentUpdatePreviewId"]
+            "contentUpdatePreviewId",
+            value=params["content_update_preview_id"],
+            limits=_CONFIRM_SHIPMENT_CONTENT_UPDATE_PREVIEW_LIMITS["contentUpdatePreviewId"],
         )
         response = self._transport.call(builder.build())
-        return decode_model(ConfirmShipmentContentUpdatePreviewResponse, response, operation="confirmShipmentContentUpdatePreview")
+        return decode_model(ConfirmShipmentContentUpdatePreviewResponse, response=response, operation="confirmShipmentContentUpdatePreview")
 
     def get_delivery_challan_document(self, **params: Unpack[GetDeliveryChallanDocumentParams]) -> GetDeliveryChallanDocumentResponse:
         """Provide delivery challan document for PCP transportation in IN marketplace.
@@ -3137,12 +3139,14 @@ class FulfillmentInbound20240320Client:
                 value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_delivery_challan_document", params, allowed=_GET_DELIVERY_CHALLAN_DOCUMENT_NAMES, required=_GET_DELIVERY_CHALLAN_DOCUMENT_REQUIRED)
+        check_params(
+            "get_delivery_challan_document", params=params, allowed=_GET_DELIVERY_CHALLAN_DOCUMENT_NAMES, required=_GET_DELIVERY_CHALLAN_DOCUMENT_REQUIRED
+        )
         builder = RequestBuilder(_GET_DELIVERY_CHALLAN_DOCUMENT)
-        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_GET_DELIVERY_CHALLAN_DOCUMENT_LIMITS["inboundPlanId"])
-        builder.path("shipmentId", params["shipment_id"], limits=_GET_DELIVERY_CHALLAN_DOCUMENT_LIMITS["shipmentId"])
+        builder.path("inboundPlanId", value=params["inbound_plan_id"], limits=_GET_DELIVERY_CHALLAN_DOCUMENT_LIMITS["inboundPlanId"])
+        builder.path("shipmentId", value=params["shipment_id"], limits=_GET_DELIVERY_CHALLAN_DOCUMENT_LIMITS["shipmentId"])
         response = self._transport.call(builder.build())
-        return decode_model(GetDeliveryChallanDocumentResponse, response, operation="getDeliveryChallanDocument")
+        return decode_model(GetDeliveryChallanDocumentResponse, response=response, operation="getDeliveryChallanDocument")
 
     def list_delivery_window_options(self, **params: Unpack[ListDeliveryWindowOptionsParams]) -> ListDeliveryWindowOptionsResponse:
         """Retrieves all delivery window options for a shipment. Delivery window options must first be generated by the `generateDeliveryWindowOptions`
@@ -3183,14 +3187,16 @@ class FulfillmentInbound20240320Client:
                 value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("list_delivery_window_options", params, allowed=_LIST_DELIVERY_WINDOW_OPTIONS_NAMES, required=_LIST_DELIVERY_WINDOW_OPTIONS_REQUIRED)
+        check_params(
+            "list_delivery_window_options", params=params, allowed=_LIST_DELIVERY_WINDOW_OPTIONS_NAMES, required=_LIST_DELIVERY_WINDOW_OPTIONS_REQUIRED
+        )
         builder = RequestBuilder(_LIST_DELIVERY_WINDOW_OPTIONS)
-        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_LIST_DELIVERY_WINDOW_OPTIONS_LIMITS["inboundPlanId"])
-        builder.path("shipmentId", params["shipment_id"], limits=_LIST_DELIVERY_WINDOW_OPTIONS_LIMITS["shipmentId"])
-        builder.query("pageSize", params.get("page_size"), limits=_LIST_DELIVERY_WINDOW_OPTIONS_LIMITS["pageSize"])
-        builder.query("paginationToken", params.get("pagination_token"), limits=_LIST_DELIVERY_WINDOW_OPTIONS_LIMITS["paginationToken"])
+        builder.path("inboundPlanId", value=params["inbound_plan_id"], limits=_LIST_DELIVERY_WINDOW_OPTIONS_LIMITS["inboundPlanId"])
+        builder.path("shipmentId", value=params["shipment_id"], limits=_LIST_DELIVERY_WINDOW_OPTIONS_LIMITS["shipmentId"])
+        builder.query("pageSize", value=params.get("page_size"), limits=_LIST_DELIVERY_WINDOW_OPTIONS_LIMITS["pageSize"])
+        builder.query("paginationToken", value=params.get("pagination_token"), limits=_LIST_DELIVERY_WINDOW_OPTIONS_LIMITS["paginationToken"])
         response = self._transport.call(builder.build())
-        return decode_model(ListDeliveryWindowOptionsResponse, response, operation="listDeliveryWindowOptions")
+        return decode_model(ListDeliveryWindowOptionsResponse, response=response, operation="listDeliveryWindowOptions")
 
     def iter_list_delivery_window_options_pages(self, **params: Unpack[ListDeliveryWindowOptionsPageParams]) -> Iterator[ListDeliveryWindowOptionsResponse]:
         """Yield every page of list_delivery_window_options(), following ``pagination.nextToken`` into ``paginationToken``.
@@ -3255,13 +3261,16 @@ class FulfillmentInbound20240320Client:
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
-            "generate_delivery_window_options", params, allowed=_GENERATE_DELIVERY_WINDOW_OPTIONS_NAMES, required=_GENERATE_DELIVERY_WINDOW_OPTIONS_REQUIRED
+            "generate_delivery_window_options",
+            params=params,
+            allowed=_GENERATE_DELIVERY_WINDOW_OPTIONS_NAMES,
+            required=_GENERATE_DELIVERY_WINDOW_OPTIONS_REQUIRED,
         )
         builder = RequestBuilder(_GENERATE_DELIVERY_WINDOW_OPTIONS)
-        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_GENERATE_DELIVERY_WINDOW_OPTIONS_LIMITS["inboundPlanId"])
-        builder.path("shipmentId", params["shipment_id"], limits=_GENERATE_DELIVERY_WINDOW_OPTIONS_LIMITS["shipmentId"])
+        builder.path("inboundPlanId", value=params["inbound_plan_id"], limits=_GENERATE_DELIVERY_WINDOW_OPTIONS_LIMITS["inboundPlanId"])
+        builder.path("shipmentId", value=params["shipment_id"], limits=_GENERATE_DELIVERY_WINDOW_OPTIONS_LIMITS["shipmentId"])
         response = self._transport.call(builder.build())
-        return decode_model(GenerateDeliveryWindowOptionsResponse, response, operation="generateDeliveryWindowOptions")
+        return decode_model(GenerateDeliveryWindowOptionsResponse, response=response, operation="generateDeliveryWindowOptions")
 
     def confirm_delivery_window_options(self, **params: Unpack[ConfirmDeliveryWindowOptionsParams]) -> ConfirmDeliveryWindowOptionsResponse:
         """Confirms the delivery window option for chosen shipment within an inbound plan. A placement option must be confirmed prior to use of this API.
@@ -3302,14 +3311,16 @@ class FulfillmentInbound20240320Client:
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
-            "confirm_delivery_window_options", params, allowed=_CONFIRM_DELIVERY_WINDOW_OPTIONS_NAMES, required=_CONFIRM_DELIVERY_WINDOW_OPTIONS_REQUIRED
+            "confirm_delivery_window_options", params=params, allowed=_CONFIRM_DELIVERY_WINDOW_OPTIONS_NAMES, required=_CONFIRM_DELIVERY_WINDOW_OPTIONS_REQUIRED
         )
         builder = RequestBuilder(_CONFIRM_DELIVERY_WINDOW_OPTIONS)
-        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_CONFIRM_DELIVERY_WINDOW_OPTIONS_LIMITS["inboundPlanId"])
-        builder.path("shipmentId", params["shipment_id"], limits=_CONFIRM_DELIVERY_WINDOW_OPTIONS_LIMITS["shipmentId"])
-        builder.path("deliveryWindowOptionId", params["delivery_window_option_id"], limits=_CONFIRM_DELIVERY_WINDOW_OPTIONS_LIMITS["deliveryWindowOptionId"])
+        builder.path("inboundPlanId", value=params["inbound_plan_id"], limits=_CONFIRM_DELIVERY_WINDOW_OPTIONS_LIMITS["inboundPlanId"])
+        builder.path("shipmentId", value=params["shipment_id"], limits=_CONFIRM_DELIVERY_WINDOW_OPTIONS_LIMITS["shipmentId"])
+        builder.path(
+            "deliveryWindowOptionId", value=params["delivery_window_option_id"], limits=_CONFIRM_DELIVERY_WINDOW_OPTIONS_LIMITS["deliveryWindowOptionId"]
+        )
         response = self._transport.call(builder.build())
-        return decode_model(ConfirmDeliveryWindowOptionsResponse, response, operation="confirmDeliveryWindowOptions")
+        return decode_model(ConfirmDeliveryWindowOptionsResponse, response=response, operation="confirmDeliveryWindowOptions")
 
     def list_shipment_items(self, **params: Unpack[ListShipmentItemsParams]) -> ListShipmentItemsResponse:
         """Provides a paginated list of item packages in a shipment.
@@ -3348,14 +3359,14 @@ class FulfillmentInbound20240320Client:
                 value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("list_shipment_items", params, allowed=_LIST_SHIPMENT_ITEMS_NAMES, required=_LIST_SHIPMENT_ITEMS_REQUIRED)
+        check_params("list_shipment_items", params=params, allowed=_LIST_SHIPMENT_ITEMS_NAMES, required=_LIST_SHIPMENT_ITEMS_REQUIRED)
         builder = RequestBuilder(_LIST_SHIPMENT_ITEMS)
-        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_LIST_SHIPMENT_ITEMS_LIMITS["inboundPlanId"])
-        builder.path("shipmentId", params["shipment_id"], limits=_LIST_SHIPMENT_ITEMS_LIMITS["shipmentId"])
-        builder.query("pageSize", params.get("page_size"), limits=_LIST_SHIPMENT_ITEMS_LIMITS["pageSize"])
-        builder.query("paginationToken", params.get("pagination_token"), limits=_LIST_SHIPMENT_ITEMS_LIMITS["paginationToken"])
+        builder.path("inboundPlanId", value=params["inbound_plan_id"], limits=_LIST_SHIPMENT_ITEMS_LIMITS["inboundPlanId"])
+        builder.path("shipmentId", value=params["shipment_id"], limits=_LIST_SHIPMENT_ITEMS_LIMITS["shipmentId"])
+        builder.query("pageSize", value=params.get("page_size"), limits=_LIST_SHIPMENT_ITEMS_LIMITS["pageSize"])
+        builder.query("paginationToken", value=params.get("pagination_token"), limits=_LIST_SHIPMENT_ITEMS_LIMITS["paginationToken"])
         response = self._transport.call(builder.build())
-        return decode_model(ListShipmentItemsResponse, response, operation="listShipmentItems")
+        return decode_model(ListShipmentItemsResponse, response=response, operation="listShipmentItems")
 
     def iter_list_shipment_items_pages(self, **params: Unpack[ListShipmentItemsPageParams]) -> Iterator[ListShipmentItemsResponse]:
         """Yield every page of list_shipment_items(), following ``pagination.nextToken`` into ``paginationToken``.
@@ -3421,10 +3432,10 @@ class FulfillmentInbound20240320Client:
                 value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("update_shipment_name", params, allowed=_UPDATE_SHIPMENT_NAME_NAMES, required=_UPDATE_SHIPMENT_NAME_REQUIRED)
+        check_params("update_shipment_name", params=params, allowed=_UPDATE_SHIPMENT_NAME_NAMES, required=_UPDATE_SHIPMENT_NAME_REQUIRED)
         builder = RequestBuilder(_UPDATE_SHIPMENT_NAME)
-        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_UPDATE_SHIPMENT_NAME_LIMITS["inboundPlanId"])
-        builder.path("shipmentId", params["shipment_id"], limits=_UPDATE_SHIPMENT_NAME_LIMITS["shipmentId"])
+        builder.path("inboundPlanId", value=params["inbound_plan_id"], limits=_UPDATE_SHIPMENT_NAME_LIMITS["inboundPlanId"])
+        builder.path("shipmentId", value=params["shipment_id"], limits=_UPDATE_SHIPMENT_NAME_LIMITS["shipmentId"])
         builder.json_body(params["body"])
         self._transport.call(builder.build())
 
@@ -3467,14 +3478,14 @@ class FulfillmentInbound20240320Client:
                 value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("list_shipment_pallets", params, allowed=_LIST_SHIPMENT_PALLETS_NAMES, required=_LIST_SHIPMENT_PALLETS_REQUIRED)
+        check_params("list_shipment_pallets", params=params, allowed=_LIST_SHIPMENT_PALLETS_NAMES, required=_LIST_SHIPMENT_PALLETS_REQUIRED)
         builder = RequestBuilder(_LIST_SHIPMENT_PALLETS)
-        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_LIST_SHIPMENT_PALLETS_LIMITS["inboundPlanId"])
-        builder.path("shipmentId", params["shipment_id"], limits=_LIST_SHIPMENT_PALLETS_LIMITS["shipmentId"])
-        builder.query("pageSize", params.get("page_size"), limits=_LIST_SHIPMENT_PALLETS_LIMITS["pageSize"])
-        builder.query("paginationToken", params.get("pagination_token"), limits=_LIST_SHIPMENT_PALLETS_LIMITS["paginationToken"])
+        builder.path("inboundPlanId", value=params["inbound_plan_id"], limits=_LIST_SHIPMENT_PALLETS_LIMITS["inboundPlanId"])
+        builder.path("shipmentId", value=params["shipment_id"], limits=_LIST_SHIPMENT_PALLETS_LIMITS["shipmentId"])
+        builder.query("pageSize", value=params.get("page_size"), limits=_LIST_SHIPMENT_PALLETS_LIMITS["pageSize"])
+        builder.query("paginationToken", value=params.get("pagination_token"), limits=_LIST_SHIPMENT_PALLETS_LIMITS["paginationToken"])
         response = self._transport.call(builder.build())
-        return decode_model(ListShipmentPalletsResponse, response, operation="listShipmentPallets")
+        return decode_model(ListShipmentPalletsResponse, response=response, operation="listShipmentPallets")
 
     def iter_list_shipment_pallets_pages(self, **params: Unpack[ListShipmentPalletsPageParams]) -> Iterator[ListShipmentPalletsResponse]:
         """Yield every page of list_shipment_pallets(), following ``pagination.nextToken`` into ``paginationToken``.
@@ -3541,13 +3552,15 @@ class FulfillmentInbound20240320Client:
                 value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("cancel_self_ship_appointment", params, allowed=_CANCEL_SELF_SHIP_APPOINTMENT_NAMES, required=_CANCEL_SELF_SHIP_APPOINTMENT_REQUIRED)
+        check_params(
+            "cancel_self_ship_appointment", params=params, allowed=_CANCEL_SELF_SHIP_APPOINTMENT_NAMES, required=_CANCEL_SELF_SHIP_APPOINTMENT_REQUIRED
+        )
         builder = RequestBuilder(_CANCEL_SELF_SHIP_APPOINTMENT)
-        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_CANCEL_SELF_SHIP_APPOINTMENT_LIMITS["inboundPlanId"])
-        builder.path("shipmentId", params["shipment_id"], limits=_CANCEL_SELF_SHIP_APPOINTMENT_LIMITS["shipmentId"])
+        builder.path("inboundPlanId", value=params["inbound_plan_id"], limits=_CANCEL_SELF_SHIP_APPOINTMENT_LIMITS["inboundPlanId"])
+        builder.path("shipmentId", value=params["shipment_id"], limits=_CANCEL_SELF_SHIP_APPOINTMENT_LIMITS["shipmentId"])
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(CancelSelfShipAppointmentResponse, response, operation="cancelSelfShipAppointment")
+        return decode_model(CancelSelfShipAppointmentResponse, response=response, operation="cancelSelfShipAppointment")
 
     def get_self_ship_appointment_slots(self, **params: Unpack[GetSelfShipAppointmentSlotsParams]) -> GetSelfShipAppointmentSlotsResponse:
         """Retrieves a list of available self-ship appointment slots used to drop off a shipment at a warehouse. Only available in the following
@@ -3589,15 +3602,15 @@ class FulfillmentInbound20240320Client:
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
-            "get_self_ship_appointment_slots", params, allowed=_GET_SELF_SHIP_APPOINTMENT_SLOTS_NAMES, required=_GET_SELF_SHIP_APPOINTMENT_SLOTS_REQUIRED
+            "get_self_ship_appointment_slots", params=params, allowed=_GET_SELF_SHIP_APPOINTMENT_SLOTS_NAMES, required=_GET_SELF_SHIP_APPOINTMENT_SLOTS_REQUIRED
         )
         builder = RequestBuilder(_GET_SELF_SHIP_APPOINTMENT_SLOTS)
-        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_GET_SELF_SHIP_APPOINTMENT_SLOTS_LIMITS["inboundPlanId"])
-        builder.path("shipmentId", params["shipment_id"], limits=_GET_SELF_SHIP_APPOINTMENT_SLOTS_LIMITS["shipmentId"])
-        builder.query("pageSize", params.get("page_size"), limits=_GET_SELF_SHIP_APPOINTMENT_SLOTS_LIMITS["pageSize"])
-        builder.query("paginationToken", params.get("pagination_token"), limits=_GET_SELF_SHIP_APPOINTMENT_SLOTS_LIMITS["paginationToken"])
+        builder.path("inboundPlanId", value=params["inbound_plan_id"], limits=_GET_SELF_SHIP_APPOINTMENT_SLOTS_LIMITS["inboundPlanId"])
+        builder.path("shipmentId", value=params["shipment_id"], limits=_GET_SELF_SHIP_APPOINTMENT_SLOTS_LIMITS["shipmentId"])
+        builder.query("pageSize", value=params.get("page_size"), limits=_GET_SELF_SHIP_APPOINTMENT_SLOTS_LIMITS["pageSize"])
+        builder.query("paginationToken", value=params.get("pagination_token"), limits=_GET_SELF_SHIP_APPOINTMENT_SLOTS_LIMITS["paginationToken"])
         response = self._transport.call(builder.build())
-        return decode_model(GetSelfShipAppointmentSlotsResponse, response, operation="getSelfShipAppointmentSlots")
+        return decode_model(GetSelfShipAppointmentSlotsResponse, response=response, operation="getSelfShipAppointmentSlots")
 
     def iter_get_self_ship_appointment_slots_pages(
         self, **params: Unpack[GetSelfShipAppointmentSlotsPageParams]
@@ -3668,16 +3681,16 @@ class FulfillmentInbound20240320Client:
         """
         check_params(
             "generate_self_ship_appointment_slots",
-            params,
+            params=params,
             allowed=_GENERATE_SELF_SHIP_APPOINTMENT_SLOTS_NAMES,
             required=_GENERATE_SELF_SHIP_APPOINTMENT_SLOTS_REQUIRED,
         )
         builder = RequestBuilder(_GENERATE_SELF_SHIP_APPOINTMENT_SLOTS)
-        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_GENERATE_SELF_SHIP_APPOINTMENT_SLOTS_LIMITS["inboundPlanId"])
-        builder.path("shipmentId", params["shipment_id"], limits=_GENERATE_SELF_SHIP_APPOINTMENT_SLOTS_LIMITS["shipmentId"])
+        builder.path("inboundPlanId", value=params["inbound_plan_id"], limits=_GENERATE_SELF_SHIP_APPOINTMENT_SLOTS_LIMITS["inboundPlanId"])
+        builder.path("shipmentId", value=params["shipment_id"], limits=_GENERATE_SELF_SHIP_APPOINTMENT_SLOTS_LIMITS["shipmentId"])
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(GenerateSelfShipAppointmentSlotsResponse, response, operation="generateSelfShipAppointmentSlots")
+        return decode_model(GenerateSelfShipAppointmentSlotsResponse, response=response, operation="generateSelfShipAppointmentSlots")
 
     def schedule_self_ship_appointment(self, **params: Unpack[ScheduleSelfShipAppointmentParams]) -> ScheduleSelfShipAppointmentResponse:
         """Confirms or reschedules a self-ship appointment slot against a shipment. Only available in the following
@@ -3717,14 +3730,16 @@ class FulfillmentInbound20240320Client:
                 value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("schedule_self_ship_appointment", params, allowed=_SCHEDULE_SELF_SHIP_APPOINTMENT_NAMES, required=_SCHEDULE_SELF_SHIP_APPOINTMENT_REQUIRED)
+        check_params(
+            "schedule_self_ship_appointment", params=params, allowed=_SCHEDULE_SELF_SHIP_APPOINTMENT_NAMES, required=_SCHEDULE_SELF_SHIP_APPOINTMENT_REQUIRED
+        )
         builder = RequestBuilder(_SCHEDULE_SELF_SHIP_APPOINTMENT)
-        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_SCHEDULE_SELF_SHIP_APPOINTMENT_LIMITS["inboundPlanId"])
-        builder.path("shipmentId", params["shipment_id"], limits=_SCHEDULE_SELF_SHIP_APPOINTMENT_LIMITS["shipmentId"])
-        builder.path("slotId", params["slot_id"], limits=_SCHEDULE_SELF_SHIP_APPOINTMENT_LIMITS["slotId"])
+        builder.path("inboundPlanId", value=params["inbound_plan_id"], limits=_SCHEDULE_SELF_SHIP_APPOINTMENT_LIMITS["inboundPlanId"])
+        builder.path("shipmentId", value=params["shipment_id"], limits=_SCHEDULE_SELF_SHIP_APPOINTMENT_LIMITS["shipmentId"])
+        builder.path("slotId", value=params["slot_id"], limits=_SCHEDULE_SELF_SHIP_APPOINTMENT_LIMITS["slotId"])
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(ScheduleSelfShipAppointmentResponse, response, operation="scheduleSelfShipAppointment")
+        return decode_model(ScheduleSelfShipAppointmentResponse, response=response, operation="scheduleSelfShipAppointment")
 
     def update_shipment_source_address(self, **params: Unpack[UpdateShipmentSourceAddressParams]) -> UpdateShipmentSourceAddressResponse:
         """Updates the source address of an existing shipment. The shipment source address can only be updated prior to the confirmation of the shipment
@@ -3763,13 +3778,15 @@ class FulfillmentInbound20240320Client:
                 value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("update_shipment_source_address", params, allowed=_UPDATE_SHIPMENT_SOURCE_ADDRESS_NAMES, required=_UPDATE_SHIPMENT_SOURCE_ADDRESS_REQUIRED)
+        check_params(
+            "update_shipment_source_address", params=params, allowed=_UPDATE_SHIPMENT_SOURCE_ADDRESS_NAMES, required=_UPDATE_SHIPMENT_SOURCE_ADDRESS_REQUIRED
+        )
         builder = RequestBuilder(_UPDATE_SHIPMENT_SOURCE_ADDRESS)
-        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_UPDATE_SHIPMENT_SOURCE_ADDRESS_LIMITS["inboundPlanId"])
-        builder.path("shipmentId", params["shipment_id"], limits=_UPDATE_SHIPMENT_SOURCE_ADDRESS_LIMITS["shipmentId"])
+        builder.path("inboundPlanId", value=params["inbound_plan_id"], limits=_UPDATE_SHIPMENT_SOURCE_ADDRESS_LIMITS["inboundPlanId"])
+        builder.path("shipmentId", value=params["shipment_id"], limits=_UPDATE_SHIPMENT_SOURCE_ADDRESS_LIMITS["shipmentId"])
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(UpdateShipmentSourceAddressResponse, response, operation="updateShipmentSourceAddress")
+        return decode_model(UpdateShipmentSourceAddressResponse, response=response, operation="updateShipmentSourceAddress")
 
     def update_shipment_tracking_details(self, **params: Unpack[UpdateShipmentTrackingDetailsParams]) -> UpdateShipmentTrackingDetailsResponse:
         """Updates a shipment's tracking details.
@@ -3807,14 +3824,17 @@ class FulfillmentInbound20240320Client:
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
-            "update_shipment_tracking_details", params, allowed=_UPDATE_SHIPMENT_TRACKING_DETAILS_NAMES, required=_UPDATE_SHIPMENT_TRACKING_DETAILS_REQUIRED
+            "update_shipment_tracking_details",
+            params=params,
+            allowed=_UPDATE_SHIPMENT_TRACKING_DETAILS_NAMES,
+            required=_UPDATE_SHIPMENT_TRACKING_DETAILS_REQUIRED,
         )
         builder = RequestBuilder(_UPDATE_SHIPMENT_TRACKING_DETAILS)
-        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_UPDATE_SHIPMENT_TRACKING_DETAILS_LIMITS["inboundPlanId"])
-        builder.path("shipmentId", params["shipment_id"], limits=_UPDATE_SHIPMENT_TRACKING_DETAILS_LIMITS["shipmentId"])
+        builder.path("inboundPlanId", value=params["inbound_plan_id"], limits=_UPDATE_SHIPMENT_TRACKING_DETAILS_LIMITS["inboundPlanId"])
+        builder.path("shipmentId", value=params["shipment_id"], limits=_UPDATE_SHIPMENT_TRACKING_DETAILS_LIMITS["shipmentId"])
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(UpdateShipmentTrackingDetailsResponse, response, operation="updateShipmentTrackingDetails")
+        return decode_model(UpdateShipmentTrackingDetailsResponse, response=response, operation="updateShipmentTrackingDetails")
 
     def list_transportation_options(self, **params: Unpack[ListTransportationOptionsParams]) -> ListTransportationOptionsResponse:
         """Retrieves all transportation options for a shipment. Transportation options must first be generated by the `generateTransportationOptions`
@@ -3857,15 +3877,15 @@ class FulfillmentInbound20240320Client:
                 value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("list_transportation_options", params, allowed=_LIST_TRANSPORTATION_OPTIONS_NAMES, required=_LIST_TRANSPORTATION_OPTIONS_REQUIRED)
+        check_params("list_transportation_options", params=params, allowed=_LIST_TRANSPORTATION_OPTIONS_NAMES, required=_LIST_TRANSPORTATION_OPTIONS_REQUIRED)
         builder = RequestBuilder(_LIST_TRANSPORTATION_OPTIONS)
-        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_LIST_TRANSPORTATION_OPTIONS_LIMITS["inboundPlanId"])
-        builder.query("pageSize", params.get("page_size"), limits=_LIST_TRANSPORTATION_OPTIONS_LIMITS["pageSize"])
-        builder.query("paginationToken", params.get("pagination_token"), limits=_LIST_TRANSPORTATION_OPTIONS_LIMITS["paginationToken"])
-        builder.query("placementOptionId", params.get("placement_option_id"), limits=_LIST_TRANSPORTATION_OPTIONS_LIMITS["placementOptionId"])
-        builder.query("shipmentId", params.get("shipment_id"), limits=_LIST_TRANSPORTATION_OPTIONS_LIMITS["shipmentId"])
+        builder.path("inboundPlanId", value=params["inbound_plan_id"], limits=_LIST_TRANSPORTATION_OPTIONS_LIMITS["inboundPlanId"])
+        builder.query("pageSize", value=params.get("page_size"), limits=_LIST_TRANSPORTATION_OPTIONS_LIMITS["pageSize"])
+        builder.query("paginationToken", value=params.get("pagination_token"), limits=_LIST_TRANSPORTATION_OPTIONS_LIMITS["paginationToken"])
+        builder.query("placementOptionId", value=params.get("placement_option_id"), limits=_LIST_TRANSPORTATION_OPTIONS_LIMITS["placementOptionId"])
+        builder.query("shipmentId", value=params.get("shipment_id"), limits=_LIST_TRANSPORTATION_OPTIONS_LIMITS["shipmentId"])
         response = self._transport.call(builder.build())
-        return decode_model(ListTransportationOptionsResponse, response, operation="listTransportationOptions")
+        return decode_model(ListTransportationOptionsResponse, response=response, operation="listTransportationOptions")
 
     def iter_list_transportation_options_pages(self, **params: Unpack[ListTransportationOptionsPageParams]) -> Iterator[ListTransportationOptionsResponse]:
         """Yield every page of list_transportation_options(), following ``pagination.nextToken`` into ``paginationToken``.
@@ -3930,13 +3950,13 @@ class FulfillmentInbound20240320Client:
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
-            "generate_transportation_options", params, allowed=_GENERATE_TRANSPORTATION_OPTIONS_NAMES, required=_GENERATE_TRANSPORTATION_OPTIONS_REQUIRED
+            "generate_transportation_options", params=params, allowed=_GENERATE_TRANSPORTATION_OPTIONS_NAMES, required=_GENERATE_TRANSPORTATION_OPTIONS_REQUIRED
         )
         builder = RequestBuilder(_GENERATE_TRANSPORTATION_OPTIONS)
-        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_GENERATE_TRANSPORTATION_OPTIONS_LIMITS["inboundPlanId"])
+        builder.path("inboundPlanId", value=params["inbound_plan_id"], limits=_GENERATE_TRANSPORTATION_OPTIONS_LIMITS["inboundPlanId"])
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(GenerateTransportationOptionsResponse, response, operation="generateTransportationOptions")
+        return decode_model(GenerateTransportationOptionsResponse, response=response, operation="generateTransportationOptions")
 
     def confirm_transportation_options(self, **params: Unpack[ConfirmTransportationOptionsParams]) -> ConfirmTransportationOptionsResponse:
         """Confirms all the transportation options for an inbound plan. A placement option must be confirmed prior to use of this API. Once confirmed, new
@@ -3972,12 +3992,14 @@ class FulfillmentInbound20240320Client:
                 value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("confirm_transportation_options", params, allowed=_CONFIRM_TRANSPORTATION_OPTIONS_NAMES, required=_CONFIRM_TRANSPORTATION_OPTIONS_REQUIRED)
+        check_params(
+            "confirm_transportation_options", params=params, allowed=_CONFIRM_TRANSPORTATION_OPTIONS_NAMES, required=_CONFIRM_TRANSPORTATION_OPTIONS_REQUIRED
+        )
         builder = RequestBuilder(_CONFIRM_TRANSPORTATION_OPTIONS)
-        builder.path("inboundPlanId", params["inbound_plan_id"], limits=_CONFIRM_TRANSPORTATION_OPTIONS_LIMITS["inboundPlanId"])
+        builder.path("inboundPlanId", value=params["inbound_plan_id"], limits=_CONFIRM_TRANSPORTATION_OPTIONS_LIMITS["inboundPlanId"])
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(ConfirmTransportationOptionsResponse, response, operation="confirmTransportationOptions")
+        return decode_model(ConfirmTransportationOptionsResponse, response=response, operation="confirmTransportationOptions")
 
     def list_item_compliance_details(self, **params: Unpack[ListItemComplianceDetailsParams]) -> ListItemComplianceDetailsResponse:
         """List the inbound compliance details for MSKUs in a given marketplace.
@@ -4023,12 +4045,14 @@ class FulfillmentInbound20240320Client:
                 RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("list_item_compliance_details", params, allowed=_LIST_ITEM_COMPLIANCE_DETAILS_NAMES, required=_LIST_ITEM_COMPLIANCE_DETAILS_REQUIRED)
+        check_params(
+            "list_item_compliance_details", params=params, allowed=_LIST_ITEM_COMPLIANCE_DETAILS_NAMES, required=_LIST_ITEM_COMPLIANCE_DETAILS_REQUIRED
+        )
         builder = RequestBuilder(_LIST_ITEM_COMPLIANCE_DETAILS)
-        builder.query_multi("mskus", params["mskus"], limits=_LIST_ITEM_COMPLIANCE_DETAILS_LIMITS["mskus"])
-        builder.query("marketplaceId", params["marketplace_id"], limits=_LIST_ITEM_COMPLIANCE_DETAILS_LIMITS["marketplaceId"])
+        builder.query_multi("mskus", values=params["mskus"], limits=_LIST_ITEM_COMPLIANCE_DETAILS_LIMITS["mskus"])
+        builder.query("marketplaceId", value=params["marketplace_id"], limits=_LIST_ITEM_COMPLIANCE_DETAILS_LIMITS["marketplaceId"])
         response = self._transport.call(builder.build())
-        return decode_model(ListItemComplianceDetailsResponse, response, operation="listItemComplianceDetails")
+        return decode_model(ListItemComplianceDetailsResponse, response=response, operation="listItemComplianceDetails")
 
     def update_item_compliance_details(self, **params: Unpack[UpdateItemComplianceDetailsParams]) -> UpdateItemComplianceDetailsResponse:
         """Update compliance details for a list of MSKUs. The details provided here are only used for the India (IN - A21TJRUUN4KGV) marketplace compliance
@@ -4064,12 +4088,14 @@ class FulfillmentInbound20240320Client:
                 RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("update_item_compliance_details", params, allowed=_UPDATE_ITEM_COMPLIANCE_DETAILS_NAMES, required=_UPDATE_ITEM_COMPLIANCE_DETAILS_REQUIRED)
+        check_params(
+            "update_item_compliance_details", params=params, allowed=_UPDATE_ITEM_COMPLIANCE_DETAILS_NAMES, required=_UPDATE_ITEM_COMPLIANCE_DETAILS_REQUIRED
+        )
         builder = RequestBuilder(_UPDATE_ITEM_COMPLIANCE_DETAILS)
-        builder.query("marketplaceId", params["marketplace_id"], limits=_UPDATE_ITEM_COMPLIANCE_DETAILS_LIMITS["marketplaceId"])
+        builder.query("marketplaceId", value=params["marketplace_id"], limits=_UPDATE_ITEM_COMPLIANCE_DETAILS_LIMITS["marketplaceId"])
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(UpdateItemComplianceDetailsResponse, response, operation="updateItemComplianceDetails")
+        return decode_model(UpdateItemComplianceDetailsResponse, response=response, operation="updateItemComplianceDetails")
 
     def create_marketplace_item_labels(self, **params: Unpack[CreateMarketplaceItemLabelsParams]) -> CreateMarketplaceItemLabelsResponse:
         """For a given marketplace - creates labels for a list of MSKUs.
@@ -4102,11 +4128,13 @@ class FulfillmentInbound20240320Client:
                 RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("create_marketplace_item_labels", params, allowed=_CREATE_MARKETPLACE_ITEM_LABELS_NAMES, required=_CREATE_MARKETPLACE_ITEM_LABELS_REQUIRED)
+        check_params(
+            "create_marketplace_item_labels", params=params, allowed=_CREATE_MARKETPLACE_ITEM_LABELS_NAMES, required=_CREATE_MARKETPLACE_ITEM_LABELS_REQUIRED
+        )
         builder = RequestBuilder(_CREATE_MARKETPLACE_ITEM_LABELS)
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(CreateMarketplaceItemLabelsResponse, response, operation="createMarketplaceItemLabels")
+        return decode_model(CreateMarketplaceItemLabelsResponse, response=response, operation="createMarketplaceItemLabels")
 
     def list_prep_details(self, **params: Unpack[ListPrepDetailsParams]) -> ListPrepDetailsResponse:
         """Get preparation details for a list of MSKUs in a specified marketplace.
@@ -4152,12 +4180,12 @@ class FulfillmentInbound20240320Client:
                 RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("list_prep_details", params, allowed=_LIST_PREP_DETAILS_NAMES, required=_LIST_PREP_DETAILS_REQUIRED)
+        check_params("list_prep_details", params=params, allowed=_LIST_PREP_DETAILS_NAMES, required=_LIST_PREP_DETAILS_REQUIRED)
         builder = RequestBuilder(_LIST_PREP_DETAILS)
-        builder.query("marketplaceId", params["marketplace_id"], limits=_LIST_PREP_DETAILS_LIMITS["marketplaceId"])
-        builder.query_multi("mskus", params["mskus"], limits=_LIST_PREP_DETAILS_LIMITS["mskus"])
+        builder.query("marketplaceId", value=params["marketplace_id"], limits=_LIST_PREP_DETAILS_LIMITS["marketplaceId"])
+        builder.query_multi("mskus", values=params["mskus"], limits=_LIST_PREP_DETAILS_LIMITS["mskus"])
         response = self._transport.call(builder.build())
-        return decode_model(ListPrepDetailsResponse, response, operation="listPrepDetails")
+        return decode_model(ListPrepDetailsResponse, response=response, operation="listPrepDetails")
 
     def set_prep_details(self, **params: Unpack[SetPrepDetailsParams]) -> SetPrepDetailsResponse:
         """Set the preparation details for a list of MSKUs in a specified marketplace.
@@ -4190,11 +4218,11 @@ class FulfillmentInbound20240320Client:
                 RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("set_prep_details", params, allowed=_SET_PREP_DETAILS_NAMES, required=_SET_PREP_DETAILS_REQUIRED)
+        check_params("set_prep_details", params=params, allowed=_SET_PREP_DETAILS_NAMES, required=_SET_PREP_DETAILS_REQUIRED)
         builder = RequestBuilder(_SET_PREP_DETAILS)
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(SetPrepDetailsResponse, response, operation="setPrepDetails")
+        return decode_model(SetPrepDetailsResponse, response=response, operation="setPrepDetails")
 
     def get_inbound_operation_status(self, **params: Unpack[GetInboundOperationStatusParams]) -> InboundOperationStatus:
         """Gets the status of the processing of an asynchronous API call.
@@ -4227,11 +4255,13 @@ class FulfillmentInbound20240320Client:
                 value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_inbound_operation_status", params, allowed=_GET_INBOUND_OPERATION_STATUS_NAMES, required=_GET_INBOUND_OPERATION_STATUS_REQUIRED)
+        check_params(
+            "get_inbound_operation_status", params=params, allowed=_GET_INBOUND_OPERATION_STATUS_NAMES, required=_GET_INBOUND_OPERATION_STATUS_REQUIRED
+        )
         builder = RequestBuilder(_GET_INBOUND_OPERATION_STATUS)
-        builder.path("operationId", params["operation_id"], limits=_GET_INBOUND_OPERATION_STATUS_LIMITS["operationId"])
+        builder.path("operationId", value=params["operation_id"], limits=_GET_INBOUND_OPERATION_STATUS_LIMITS["operationId"])
         response = self._transport.call(builder.build())
-        return decode_model(InboundOperationStatus, response, operation="getInboundOperationStatus")
+        return decode_model(InboundOperationStatus, response=response, operation="getInboundOperationStatus")
 
 
 def _next_token_list_inbound_plans(page: ListInboundPlansResponse) -> str | None:

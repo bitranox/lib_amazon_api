@@ -85,7 +85,10 @@ class ApplicationClient:
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
-            "rotate_application_client_secret", params, allowed=_ROTATE_APPLICATION_CLIENT_SECRET_NAMES, required=_ROTATE_APPLICATION_CLIENT_SECRET_REQUIRED
+            "rotate_application_client_secret",
+            params=params,
+            allowed=_ROTATE_APPLICATION_CLIENT_SECRET_NAMES,
+            required=_ROTATE_APPLICATION_CLIENT_SECRET_REQUIRED,
         )
         builder = RequestBuilder(_ROTATE_APPLICATION_CLIENT_SECRET)
         self._transport.call(builder.build())

@@ -96,8 +96,8 @@ class VendorInvoicesClient:
                 RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("submit_invoices", params, allowed=_SUBMIT_INVOICES_NAMES, required=_SUBMIT_INVOICES_REQUIRED)
+        check_params("submit_invoices", params=params, allowed=_SUBMIT_INVOICES_NAMES, required=_SUBMIT_INVOICES_REQUIRED)
         builder = RequestBuilder(_SUBMIT_INVOICES)
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(SubmitInvoicesResponse, response, operation="submitInvoices")
+        return decode_model(SubmitInvoicesResponse, response=response, operation="submitInvoices")

@@ -289,14 +289,14 @@ class FinancesV0Client:
                 a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("list_financial_event_groups", params, allowed=_LIST_FINANCIAL_EVENT_GROUPS_NAMES, required=_LIST_FINANCIAL_EVENT_GROUPS_REQUIRED)
+        check_params("list_financial_event_groups", params=params, allowed=_LIST_FINANCIAL_EVENT_GROUPS_NAMES, required=_LIST_FINANCIAL_EVENT_GROUPS_REQUIRED)
         builder = RequestBuilder(_LIST_FINANCIAL_EVENT_GROUPS)
-        builder.query("MaxResultsPerPage", params.get("max_results_per_page"), limits=_LIST_FINANCIAL_EVENT_GROUPS_LIMITS["MaxResultsPerPage"])
-        builder.query("FinancialEventGroupStartedBefore", params.get("financial_event_group_started_before"))
-        builder.query("FinancialEventGroupStartedAfter", params.get("financial_event_group_started_after"))
-        builder.query("NextToken", params.get("next_token"))
+        builder.query("MaxResultsPerPage", value=params.get("max_results_per_page"), limits=_LIST_FINANCIAL_EVENT_GROUPS_LIMITS["MaxResultsPerPage"])
+        builder.query("FinancialEventGroupStartedBefore", value=params.get("financial_event_group_started_before"))
+        builder.query("FinancialEventGroupStartedAfter", value=params.get("financial_event_group_started_after"))
+        builder.query("NextToken", value=params.get("next_token"))
         response = self._transport.call(builder.build())
-        return decode_model(ListFinancialEventGroupsResponse, response, operation="listFinancialEventGroups")
+        return decode_model(ListFinancialEventGroupsResponse, response=response, operation="listFinancialEventGroups")
 
     def iter_list_financial_event_groups_pages(self, **params: Unpack[ListFinancialEventGroupsPageParams]) -> Iterator[ListFinancialEventGroupsResponse]:
         """Yield every page of list_financial_event_groups(), following ``payload.NextToken`` into ``NextToken``.
@@ -376,16 +376,19 @@ class FinancesV0Client:
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
-            "list_financial_events_by_group_id", params, allowed=_LIST_FINANCIAL_EVENTS_BY_GROUP_ID_NAMES, required=_LIST_FINANCIAL_EVENTS_BY_GROUP_ID_REQUIRED
+            "list_financial_events_by_group_id",
+            params=params,
+            allowed=_LIST_FINANCIAL_EVENTS_BY_GROUP_ID_NAMES,
+            required=_LIST_FINANCIAL_EVENTS_BY_GROUP_ID_REQUIRED,
         )
         builder = RequestBuilder(_LIST_FINANCIAL_EVENTS_BY_GROUP_ID)
-        builder.path("eventGroupId", params["event_group_id"])
-        builder.query("MaxResultsPerPage", params.get("max_results_per_page"), limits=_LIST_FINANCIAL_EVENTS_BY_GROUP_ID_LIMITS["MaxResultsPerPage"])
-        builder.query("PostedAfter", params.get("posted_after"))
-        builder.query("PostedBefore", params.get("posted_before"))
-        builder.query("NextToken", params.get("next_token"))
+        builder.path("eventGroupId", value=params["event_group_id"])
+        builder.query("MaxResultsPerPage", value=params.get("max_results_per_page"), limits=_LIST_FINANCIAL_EVENTS_BY_GROUP_ID_LIMITS["MaxResultsPerPage"])
+        builder.query("PostedAfter", value=params.get("posted_after"))
+        builder.query("PostedBefore", value=params.get("posted_before"))
+        builder.query("NextToken", value=params.get("next_token"))
         response = self._transport.call(builder.build())
-        return decode_model(ListFinancialEventsResponse, response, operation="listFinancialEventsByGroupId")
+        return decode_model(ListFinancialEventsResponse, response=response, operation="listFinancialEventsByGroupId")
 
     def iter_list_financial_events_by_group_id_pages(self, **params: Unpack[ListFinancialEventsByGroupIdPageParams]) -> Iterator[ListFinancialEventsResponse]:
         """Yield every page of list_financial_events_by_group_id(), following ``payload.NextToken`` into ``NextToken``.
@@ -454,14 +457,17 @@ class FinancesV0Client:
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
-            "list_financial_events_by_order_id", params, allowed=_LIST_FINANCIAL_EVENTS_BY_ORDER_ID_NAMES, required=_LIST_FINANCIAL_EVENTS_BY_ORDER_ID_REQUIRED
+            "list_financial_events_by_order_id",
+            params=params,
+            allowed=_LIST_FINANCIAL_EVENTS_BY_ORDER_ID_NAMES,
+            required=_LIST_FINANCIAL_EVENTS_BY_ORDER_ID_REQUIRED,
         )
         builder = RequestBuilder(_LIST_FINANCIAL_EVENTS_BY_ORDER_ID)
-        builder.path("orderId", params["order_id"])
-        builder.query("MaxResultsPerPage", params.get("max_results_per_page"), limits=_LIST_FINANCIAL_EVENTS_BY_ORDER_ID_LIMITS["MaxResultsPerPage"])
-        builder.query("NextToken", params.get("next_token"))
+        builder.path("orderId", value=params["order_id"])
+        builder.query("MaxResultsPerPage", value=params.get("max_results_per_page"), limits=_LIST_FINANCIAL_EVENTS_BY_ORDER_ID_LIMITS["MaxResultsPerPage"])
+        builder.query("NextToken", value=params.get("next_token"))
         response = self._transport.call(builder.build())
-        return decode_model(ListFinancialEventsResponse, response, operation="listFinancialEventsByOrderId")
+        return decode_model(ListFinancialEventsResponse, response=response, operation="listFinancialEventsByOrderId")
 
     def iter_list_financial_events_by_order_id_pages(self, **params: Unpack[ListFinancialEventsByOrderIdPageParams]) -> Iterator[ListFinancialEventsResponse]:
         """Yield every page of list_financial_events_by_order_id(), following ``payload.NextToken`` into ``NextToken``.
@@ -536,14 +542,14 @@ class FinancesV0Client:
                 a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("list_financial_events", params, allowed=_LIST_FINANCIAL_EVENTS_NAMES, required=_LIST_FINANCIAL_EVENTS_REQUIRED)
+        check_params("list_financial_events", params=params, allowed=_LIST_FINANCIAL_EVENTS_NAMES, required=_LIST_FINANCIAL_EVENTS_REQUIRED)
         builder = RequestBuilder(_LIST_FINANCIAL_EVENTS)
-        builder.query("MaxResultsPerPage", params.get("max_results_per_page"), limits=_LIST_FINANCIAL_EVENTS_LIMITS["MaxResultsPerPage"])
-        builder.query("PostedAfter", params.get("posted_after"))
-        builder.query("PostedBefore", params.get("posted_before"))
-        builder.query("NextToken", params.get("next_token"))
+        builder.query("MaxResultsPerPage", value=params.get("max_results_per_page"), limits=_LIST_FINANCIAL_EVENTS_LIMITS["MaxResultsPerPage"])
+        builder.query("PostedAfter", value=params.get("posted_after"))
+        builder.query("PostedBefore", value=params.get("posted_before"))
+        builder.query("NextToken", value=params.get("next_token"))
         response = self._transport.call(builder.build())
-        return decode_model(ListFinancialEventsResponse, response, operation="listFinancialEvents")
+        return decode_model(ListFinancialEventsResponse, response=response, operation="listFinancialEvents")
 
     def iter_list_financial_events_pages(self, **params: Unpack[ListFinancialEventsPageParams]) -> Iterator[ListFinancialEventsResponse]:
         """Yield every page of list_financial_events(), following ``payload.NextToken`` into ``NextToken``.

@@ -160,11 +160,11 @@ class SupportClient:
                 RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("list_cases", params, allowed=_LIST_CASES_NAMES, required=_LIST_CASES_REQUIRED)
+        check_params("list_cases", params=params, allowed=_LIST_CASES_NAMES, required=_LIST_CASES_REQUIRED)
         builder = RequestBuilder(_LIST_CASES)
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(ListCasesResult, response, operation="listCases")
+        return decode_model(ListCasesResult, response=response, operation="listCases")
 
     def get_case(self, **params: Unpack[GetCaseParams]) -> Case:
         """Retrieve a specific support case.
@@ -195,11 +195,11 @@ class SupportClient:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_case", params, allowed=_GET_CASE_NAMES, required=_GET_CASE_REQUIRED)
+        check_params("get_case", params=params, allowed=_GET_CASE_NAMES, required=_GET_CASE_REQUIRED)
         builder = RequestBuilder(_GET_CASE)
-        builder.path("caseId", params["case_id"])
+        builder.path("caseId", value=params["case_id"])
         response = self._transport.call(builder.build())
-        return decode_model(Case, response, operation="getCase")
+        return decode_model(Case, response=response, operation="getCase")
 
     def list_contacts(self, **params: Unpack[ListContactsParams]) -> ListContactsResult:
         """Retrieve contacts for a specific support case.
@@ -237,14 +237,14 @@ class SupportClient:
                 value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("list_contacts", params, allowed=_LIST_CONTACTS_NAMES, required=_LIST_CONTACTS_REQUIRED)
+        check_params("list_contacts", params=params, allowed=_LIST_CONTACTS_NAMES, required=_LIST_CONTACTS_REQUIRED)
         builder = RequestBuilder(_LIST_CONTACTS)
-        builder.path("caseId", params["case_id"])
-        builder.query("maxResults", params.get("max_results"), limits=_LIST_CONTACTS_LIMITS["maxResults"])
-        builder.query("nextToken", params.get("next_token"))
-        builder.query("sortOrder", params.get("sort_order"))
+        builder.path("caseId", value=params["case_id"])
+        builder.query("maxResults", value=params.get("max_results"), limits=_LIST_CONTACTS_LIMITS["maxResults"])
+        builder.query("nextToken", value=params.get("next_token"))
+        builder.query("sortOrder", value=params.get("sort_order"))
         response = self._transport.call(builder.build())
-        return decode_model(ListContactsResult, response, operation="listContacts")
+        return decode_model(ListContactsResult, response=response, operation="listContacts")
 
     def iter_list_contacts_pages(self, **params: Unpack[ListContactsPageParams]) -> Iterator[ListContactsResult]:
         """Yield every page of list_contacts(), following ``nextToken`` into ``nextToken``.

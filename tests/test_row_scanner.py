@@ -34,9 +34,9 @@ def _pieces(content: bytes, size: int) -> list[bytes]:
 @pytest.mark.os_agnostic
 @pytest.mark.parametrize("size", [1, 2, 3, 5, 7, 11, 64, 65536])
 def test_each_row_reads_as_the_whole_document_reads_it_in_pieces_of_any_size(size: int) -> None:
-    whole = parse_document([DOCUMENT], VendorSalesReport).sales_by_asin
+    whole = parse_document([DOCUMENT], model=VendorSalesReport).sales_by_asin
 
-    rows = [part.value for part in iter_rows(_pieces(DOCUMENT, size), VendorSalesReport) if part.name == "sales_by_asin"]
+    rows = [part.value for part in iter_rows(_pieces(DOCUMENT, size), model=VendorSalesReport) if part.name == "sales_by_asin"]
 
     assert rows == whole
     assert [row.model_dump(by_alias=True, exclude_none=True) for row in rows if isinstance(row, SalesByAsin)] == ROWS
@@ -47,7 +47,7 @@ def test_each_row_reads_as_the_whole_document_reads_it_in_pieces_of_any_size(siz
 def test_a_member_name_and_a_string_member_end_at_their_closing_quote(size: int) -> None:
     content = b'{"comment": "a [plain] string", "salesByAsin": [{"asin": "B0ONE00001"}], "trailer": "x"}'
 
-    parts = [(part.name, part.value) for part in iter_rows(_pieces(content, size), VendorSalesReport)]
+    parts = [(part.name, part.value) for part in iter_rows(_pieces(content, size), model=VendorSalesReport)]
 
     assert parts == [("comment", "a [plain] string"), ("sales_by_asin", SalesByAsin(asin="B0ONE00001")), ("trailer", "x")]
 

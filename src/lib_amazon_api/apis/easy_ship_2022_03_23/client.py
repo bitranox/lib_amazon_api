@@ -203,12 +203,12 @@ class EasyShipClient:
                 RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("list_handover_slots", params, allowed=_LIST_HANDOVER_SLOTS_NAMES, required=_LIST_HANDOVER_SLOTS_REQUIRED)
+        check_params("list_handover_slots", params=params, allowed=_LIST_HANDOVER_SLOTS_NAMES, required=_LIST_HANDOVER_SLOTS_REQUIRED)
         builder = RequestBuilder(_LIST_HANDOVER_SLOTS)
         if "list_handover_slots_request" in params:
             builder.json_body(params["list_handover_slots_request"])
         response = self._transport.call(builder.build())
-        return decode_model(ListHandoverSlotsResponse, response, operation="listHandoverSlots")
+        return decode_model(ListHandoverSlotsResponse, response=response, operation="listHandoverSlots")
 
     def get_scheduled_package(self, **params: Unpack[GetScheduledPackageParams]) -> Package:
         """Returns information about a package, including dimensions, weight, time slot information for handover, invoice and item information, and status.
@@ -243,12 +243,12 @@ class EasyShipClient:
                 RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_scheduled_package", params, allowed=_GET_SCHEDULED_PACKAGE_NAMES, required=_GET_SCHEDULED_PACKAGE_REQUIRED)
+        check_params("get_scheduled_package", params=params, allowed=_GET_SCHEDULED_PACKAGE_NAMES, required=_GET_SCHEDULED_PACKAGE_REQUIRED)
         builder = RequestBuilder(_GET_SCHEDULED_PACKAGE)
-        builder.query("amazonOrderId", params["amazon_order_id"], limits=_GET_SCHEDULED_PACKAGE_LIMITS["amazonOrderId"])
-        builder.query("marketplaceId", params["marketplace_id"], limits=_GET_SCHEDULED_PACKAGE_LIMITS["marketplaceId"])
+        builder.query("amazonOrderId", value=params["amazon_order_id"], limits=_GET_SCHEDULED_PACKAGE_LIMITS["amazonOrderId"])
+        builder.query("marketplaceId", value=params["marketplace_id"], limits=_GET_SCHEDULED_PACKAGE_LIMITS["marketplaceId"])
         response = self._transport.call(builder.build())
-        return decode_model(Package, response, operation="getScheduledPackage")
+        return decode_model(Package, response=response, operation="getScheduledPackage")
 
     def create_scheduled_package(self, **params: Unpack[CreateScheduledPackageParams]) -> Package:
         """Schedules an Easy Ship order and returns the scheduled package information.
@@ -296,11 +296,11 @@ class EasyShipClient:
                 RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("create_scheduled_package", params, allowed=_CREATE_SCHEDULED_PACKAGE_NAMES, required=_CREATE_SCHEDULED_PACKAGE_REQUIRED)
+        check_params("create_scheduled_package", params=params, allowed=_CREATE_SCHEDULED_PACKAGE_NAMES, required=_CREATE_SCHEDULED_PACKAGE_REQUIRED)
         builder = RequestBuilder(_CREATE_SCHEDULED_PACKAGE)
         builder.json_body(params["create_scheduled_package_request"])
         response = self._transport.call(builder.build())
-        return decode_model(Package, response, operation="createScheduledPackage")
+        return decode_model(Package, response=response, operation="createScheduledPackage")
 
     def update_scheduled_packages(self, **params: Unpack[UpdateScheduledPackagesParams]) -> Packages:
         """Updates the time slot for handing over the package indicated by the specified `scheduledPackageId`. You can get the new `slotId` value for the
@@ -337,12 +337,12 @@ class EasyShipClient:
                 RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("update_scheduled_packages", params, allowed=_UPDATE_SCHEDULED_PACKAGES_NAMES, required=_UPDATE_SCHEDULED_PACKAGES_REQUIRED)
+        check_params("update_scheduled_packages", params=params, allowed=_UPDATE_SCHEDULED_PACKAGES_NAMES, required=_UPDATE_SCHEDULED_PACKAGES_REQUIRED)
         builder = RequestBuilder(_UPDATE_SCHEDULED_PACKAGES)
         if "update_scheduled_packages_request" in params:
             builder.json_body(params["update_scheduled_packages_request"])
         response = self._transport.call(builder.build())
-        return decode_model(Packages, response, operation="updateScheduledPackages")
+        return decode_model(Packages, response=response, operation="updateScheduledPackages")
 
     def create_scheduled_package_bulk(self, **params: Unpack[CreateScheduledPackageBulkParams]) -> CreateScheduledPackagesResponse:
         """This operation automatically schedules a time slot for all the `amazonOrderId`s given as input, generating the associated shipping labels, along
@@ -394,8 +394,10 @@ class EasyShipClient:
                 RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("create_scheduled_package_bulk", params, allowed=_CREATE_SCHEDULED_PACKAGE_BULK_NAMES, required=_CREATE_SCHEDULED_PACKAGE_BULK_REQUIRED)
+        check_params(
+            "create_scheduled_package_bulk", params=params, allowed=_CREATE_SCHEDULED_PACKAGE_BULK_NAMES, required=_CREATE_SCHEDULED_PACKAGE_BULK_REQUIRED
+        )
         builder = RequestBuilder(_CREATE_SCHEDULED_PACKAGE_BULK)
         builder.json_body(params["create_scheduled_packages_request"])
         response = self._transport.call(builder.build())
-        return decode_model(CreateScheduledPackagesResponse, response, operation="createScheduledPackageBulk")
+        return decode_model(CreateScheduledPackagesResponse, response=response, operation="createScheduledPackageBulk")

@@ -443,13 +443,13 @@ class MessagingV1Client:
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
-            "get_messaging_actions_for_order", params, allowed=_GET_MESSAGING_ACTIONS_FOR_ORDER_NAMES, required=_GET_MESSAGING_ACTIONS_FOR_ORDER_REQUIRED
+            "get_messaging_actions_for_order", params=params, allowed=_GET_MESSAGING_ACTIONS_FOR_ORDER_NAMES, required=_GET_MESSAGING_ACTIONS_FOR_ORDER_REQUIRED
         )
         builder = RequestBuilder(_GET_MESSAGING_ACTIONS_FOR_ORDER)
-        builder.path("amazonOrderId", params["amazon_order_id"])
-        builder.query_csv("marketplaceIds", params["marketplace_ids"], limits=_GET_MESSAGING_ACTIONS_FOR_ORDER_LIMITS["marketplaceIds"])
+        builder.path("amazonOrderId", value=params["amazon_order_id"])
+        builder.query_csv("marketplaceIds", values=params["marketplace_ids"], limits=_GET_MESSAGING_ACTIONS_FOR_ORDER_LIMITS["marketplaceIds"])
         response = self._transport.call(builder.build())
-        return decode_model(GetMessagingActionsForOrderResponse, response, operation="getMessagingActionsForOrder")
+        return decode_model(GetMessagingActionsForOrderResponse, response=response, operation="getMessagingActionsForOrder")
 
     def confirm_customization_details(self, **params: Unpack[ConfirmCustomizationDetailsParams]) -> CreateConfirmCustomizationDetailsResponse:
         """Sends a message asking a buyer to provide or verify customization details such as name spelling, images, initials, etc.
@@ -485,13 +485,15 @@ class MessagingV1Client:
                 comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("confirm_customization_details", params, allowed=_CONFIRM_CUSTOMIZATION_DETAILS_NAMES, required=_CONFIRM_CUSTOMIZATION_DETAILS_REQUIRED)
+        check_params(
+            "confirm_customization_details", params=params, allowed=_CONFIRM_CUSTOMIZATION_DETAILS_NAMES, required=_CONFIRM_CUSTOMIZATION_DETAILS_REQUIRED
+        )
         builder = RequestBuilder(_CONFIRM_CUSTOMIZATION_DETAILS)
-        builder.path("amazonOrderId", params["amazon_order_id"])
-        builder.query_csv("marketplaceIds", params["marketplace_ids"], limits=_CONFIRM_CUSTOMIZATION_DETAILS_LIMITS["marketplaceIds"])
+        builder.path("amazonOrderId", value=params["amazon_order_id"])
+        builder.query_csv("marketplaceIds", values=params["marketplace_ids"], limits=_CONFIRM_CUSTOMIZATION_DETAILS_LIMITS["marketplaceIds"])
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(CreateConfirmCustomizationDetailsResponse, response, operation="confirmCustomizationDetails")
+        return decode_model(CreateConfirmCustomizationDetailsResponse, response=response, operation="confirmCustomizationDetails")
 
     def create_confirm_delivery_details(self, **params: Unpack[CreateConfirmDeliveryDetailsParams]) -> CreateConfirmDeliveryDetailsResponse:
         """Sends a message to a buyer to arrange a delivery or to confirm contact information for making a delivery.
@@ -528,14 +530,14 @@ class MessagingV1Client:
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
-            "create_confirm_delivery_details", params, allowed=_CREATE_CONFIRM_DELIVERY_DETAILS_NAMES, required=_CREATE_CONFIRM_DELIVERY_DETAILS_REQUIRED
+            "create_confirm_delivery_details", params=params, allowed=_CREATE_CONFIRM_DELIVERY_DETAILS_NAMES, required=_CREATE_CONFIRM_DELIVERY_DETAILS_REQUIRED
         )
         builder = RequestBuilder(_CREATE_CONFIRM_DELIVERY_DETAILS)
-        builder.path("amazonOrderId", params["amazon_order_id"])
-        builder.query_csv("marketplaceIds", params["marketplace_ids"], limits=_CREATE_CONFIRM_DELIVERY_DETAILS_LIMITS["marketplaceIds"])
+        builder.path("amazonOrderId", value=params["amazon_order_id"])
+        builder.query_csv("marketplaceIds", values=params["marketplace_ids"], limits=_CREATE_CONFIRM_DELIVERY_DETAILS_LIMITS["marketplaceIds"])
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(CreateConfirmDeliveryDetailsResponse, response, operation="createConfirmDeliveryDetails")
+        return decode_model(CreateConfirmDeliveryDetailsResponse, response=response, operation="createConfirmDeliveryDetails")
 
     def create_legal_disclosure(self, **params: Unpack[CreateLegalDisclosureParams]) -> CreateLegalDisclosureResponse:
         """Sends a critical message that contains documents that a seller is legally obligated to provide to the buyer. This message should only be used to
@@ -572,13 +574,13 @@ class MessagingV1Client:
                 comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("create_legal_disclosure", params, allowed=_CREATE_LEGAL_DISCLOSURE_NAMES, required=_CREATE_LEGAL_DISCLOSURE_REQUIRED)
+        check_params("create_legal_disclosure", params=params, allowed=_CREATE_LEGAL_DISCLOSURE_NAMES, required=_CREATE_LEGAL_DISCLOSURE_REQUIRED)
         builder = RequestBuilder(_CREATE_LEGAL_DISCLOSURE)
-        builder.path("amazonOrderId", params["amazon_order_id"])
-        builder.query_csv("marketplaceIds", params["marketplace_ids"], limits=_CREATE_LEGAL_DISCLOSURE_LIMITS["marketplaceIds"])
+        builder.path("amazonOrderId", value=params["amazon_order_id"])
+        builder.query_csv("marketplaceIds", values=params["marketplace_ids"], limits=_CREATE_LEGAL_DISCLOSURE_LIMITS["marketplaceIds"])
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(CreateLegalDisclosureResponse, response, operation="createLegalDisclosure")
+        return decode_model(CreateLegalDisclosureResponse, response=response, operation="createLegalDisclosure")
 
     def create_confirm_order_details(self, **params: Unpack[CreateConfirmOrderDetailsParams]) -> CreateConfirmOrderDetailsResponse:
         """Sends a message to ask a buyer an order-related question prior to shipping their order.
@@ -614,13 +616,15 @@ class MessagingV1Client:
                 comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("create_confirm_order_details", params, allowed=_CREATE_CONFIRM_ORDER_DETAILS_NAMES, required=_CREATE_CONFIRM_ORDER_DETAILS_REQUIRED)
+        check_params(
+            "create_confirm_order_details", params=params, allowed=_CREATE_CONFIRM_ORDER_DETAILS_NAMES, required=_CREATE_CONFIRM_ORDER_DETAILS_REQUIRED
+        )
         builder = RequestBuilder(_CREATE_CONFIRM_ORDER_DETAILS)
-        builder.path("amazonOrderId", params["amazon_order_id"])
-        builder.query_csv("marketplaceIds", params["marketplace_ids"], limits=_CREATE_CONFIRM_ORDER_DETAILS_LIMITS["marketplaceIds"])
+        builder.path("amazonOrderId", value=params["amazon_order_id"])
+        builder.query_csv("marketplaceIds", values=params["marketplace_ids"], limits=_CREATE_CONFIRM_ORDER_DETAILS_LIMITS["marketplaceIds"])
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(CreateConfirmOrderDetailsResponse, response, operation="createConfirmOrderDetails")
+        return decode_model(CreateConfirmOrderDetailsResponse, response=response, operation="createConfirmOrderDetails")
 
     def create_confirm_service_details(self, **params: Unpack[CreateConfirmServiceDetailsParams]) -> CreateConfirmServiceDetailsResponse:
         """Sends a message to contact a Home Service customer to arrange a service call or to gather information prior to a service call.
@@ -656,13 +660,15 @@ class MessagingV1Client:
                 comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("create_confirm_service_details", params, allowed=_CREATE_CONFIRM_SERVICE_DETAILS_NAMES, required=_CREATE_CONFIRM_SERVICE_DETAILS_REQUIRED)
+        check_params(
+            "create_confirm_service_details", params=params, allowed=_CREATE_CONFIRM_SERVICE_DETAILS_NAMES, required=_CREATE_CONFIRM_SERVICE_DETAILS_REQUIRED
+        )
         builder = RequestBuilder(_CREATE_CONFIRM_SERVICE_DETAILS)
-        builder.path("amazonOrderId", params["amazon_order_id"])
-        builder.query_csv("marketplaceIds", params["marketplace_ids"], limits=_CREATE_CONFIRM_SERVICE_DETAILS_LIMITS["marketplaceIds"])
+        builder.path("amazonOrderId", value=params["amazon_order_id"])
+        builder.query_csv("marketplaceIds", values=params["marketplace_ids"], limits=_CREATE_CONFIRM_SERVICE_DETAILS_LIMITS["marketplaceIds"])
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(CreateConfirmServiceDetailsResponse, response, operation="createConfirmServiceDetails")
+        return decode_model(CreateConfirmServiceDetailsResponse, response=response, operation="createConfirmServiceDetails")
 
     def create_warranty(self, **params: Unpack[CreateWarrantyParams]) -> CreateWarrantyResponse:
         """Sends a message to a buyer to provide details about warranty information on a purchase in their order.
@@ -698,13 +704,13 @@ class MessagingV1Client:
                 comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("create_warranty", params, allowed=_CREATE_WARRANTY_NAMES, required=_CREATE_WARRANTY_REQUIRED)
+        check_params("create_warranty", params=params, allowed=_CREATE_WARRANTY_NAMES, required=_CREATE_WARRANTY_REQUIRED)
         builder = RequestBuilder(_CREATE_WARRANTY)
-        builder.path("amazonOrderId", params["amazon_order_id"])
-        builder.query_csv("marketplaceIds", params["marketplace_ids"], limits=_CREATE_WARRANTY_LIMITS["marketplaceIds"])
+        builder.path("amazonOrderId", value=params["amazon_order_id"])
+        builder.query_csv("marketplaceIds", values=params["marketplace_ids"], limits=_CREATE_WARRANTY_LIMITS["marketplaceIds"])
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(CreateWarrantyResponse, response, operation="CreateWarranty")
+        return decode_model(CreateWarrantyResponse, response=response, operation="CreateWarranty")
 
     def get_attributes(self, **params: Unpack[GetAttributesParams]) -> GetAttributesResponse:
         """Returns a response containing attributes related to an order. This includes buyer preferences.
@@ -733,12 +739,12 @@ class MessagingV1Client:
                 comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_attributes", params, allowed=_GET_ATTRIBUTES_NAMES, required=_GET_ATTRIBUTES_REQUIRED)
+        check_params("get_attributes", params=params, allowed=_GET_ATTRIBUTES_NAMES, required=_GET_ATTRIBUTES_REQUIRED)
         builder = RequestBuilder(_GET_ATTRIBUTES)
-        builder.path("amazonOrderId", params["amazon_order_id"])
-        builder.query_csv("marketplaceIds", params["marketplace_ids"], limits=_GET_ATTRIBUTES_LIMITS["marketplaceIds"])
+        builder.path("amazonOrderId", value=params["amazon_order_id"])
+        builder.query_csv("marketplaceIds", values=params["marketplace_ids"], limits=_GET_ATTRIBUTES_LIMITS["marketplaceIds"])
         response = self._transport.call(builder.build())
-        return decode_model(GetAttributesResponse, response, operation="GetAttributes")
+        return decode_model(GetAttributesResponse, response=response, operation="GetAttributes")
 
     def create_digital_access_key(self, **params: Unpack[CreateDigitalAccessKeyParams]) -> CreateDigitalAccessKeyResponse:
         """Sends a buyer a message to share a digital access key that is required to utilize digital content in their order.
@@ -774,13 +780,13 @@ class MessagingV1Client:
                 comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("create_digital_access_key", params, allowed=_CREATE_DIGITAL_ACCESS_KEY_NAMES, required=_CREATE_DIGITAL_ACCESS_KEY_REQUIRED)
+        check_params("create_digital_access_key", params=params, allowed=_CREATE_DIGITAL_ACCESS_KEY_NAMES, required=_CREATE_DIGITAL_ACCESS_KEY_REQUIRED)
         builder = RequestBuilder(_CREATE_DIGITAL_ACCESS_KEY)
-        builder.path("amazonOrderId", params["amazon_order_id"])
-        builder.query_csv("marketplaceIds", params["marketplace_ids"], limits=_CREATE_DIGITAL_ACCESS_KEY_LIMITS["marketplaceIds"])
+        builder.path("amazonOrderId", value=params["amazon_order_id"])
+        builder.query_csv("marketplaceIds", values=params["marketplace_ids"], limits=_CREATE_DIGITAL_ACCESS_KEY_LIMITS["marketplaceIds"])
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(CreateDigitalAccessKeyResponse, response, operation="createDigitalAccessKey")
+        return decode_model(CreateDigitalAccessKeyResponse, response=response, operation="createDigitalAccessKey")
 
     def create_unexpected_problem(self, **params: Unpack[CreateUnexpectedProblemParams]) -> CreateUnexpectedProblemResponse:
         """Sends a critical message to a buyer that an unexpected problem was encountered affecting the completion of the order.
@@ -816,13 +822,13 @@ class MessagingV1Client:
                 comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("create_unexpected_problem", params, allowed=_CREATE_UNEXPECTED_PROBLEM_NAMES, required=_CREATE_UNEXPECTED_PROBLEM_REQUIRED)
+        check_params("create_unexpected_problem", params=params, allowed=_CREATE_UNEXPECTED_PROBLEM_NAMES, required=_CREATE_UNEXPECTED_PROBLEM_REQUIRED)
         builder = RequestBuilder(_CREATE_UNEXPECTED_PROBLEM)
-        builder.path("amazonOrderId", params["amazon_order_id"])
-        builder.query_csv("marketplaceIds", params["marketplace_ids"], limits=_CREATE_UNEXPECTED_PROBLEM_LIMITS["marketplaceIds"])
+        builder.path("amazonOrderId", value=params["amazon_order_id"])
+        builder.query_csv("marketplaceIds", values=params["marketplace_ids"], limits=_CREATE_UNEXPECTED_PROBLEM_LIMITS["marketplaceIds"])
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(CreateUnexpectedProblemResponse, response, operation="createUnexpectedProblem")
+        return decode_model(CreateUnexpectedProblemResponse, response=response, operation="createUnexpectedProblem")
 
     def send_invoice(self, **params: Unpack[SendInvoiceParams]) -> InvoiceResponse:
         """Sends a message providing the buyer an invoice
@@ -847,10 +853,10 @@ class MessagingV1Client:
                 comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("send_invoice", params, allowed=_SEND_INVOICE_NAMES, required=_SEND_INVOICE_REQUIRED)
+        check_params("send_invoice", params=params, allowed=_SEND_INVOICE_NAMES, required=_SEND_INVOICE_REQUIRED)
         builder = RequestBuilder(_SEND_INVOICE)
-        builder.path("amazonOrderId", params["amazon_order_id"])
-        builder.query_csv("marketplaceIds", params["marketplace_ids"], limits=_SEND_INVOICE_LIMITS["marketplaceIds"])
+        builder.path("amazonOrderId", value=params["amazon_order_id"])
+        builder.query_csv("marketplaceIds", values=params["marketplace_ids"], limits=_SEND_INVOICE_LIMITS["marketplaceIds"])
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(InvoiceResponse, response, operation="sendInvoice")
+        return decode_model(InvoiceResponse, response=response, operation="sendInvoice")

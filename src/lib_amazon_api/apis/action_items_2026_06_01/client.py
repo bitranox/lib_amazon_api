@@ -218,22 +218,22 @@ class ActionItemsClient:
                 comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("list_action_items", params, allowed=_LIST_ACTION_ITEMS_NAMES, required=_LIST_ACTION_ITEMS_REQUIRED)
+        check_params("list_action_items", params=params, allowed=_LIST_ACTION_ITEMS_NAMES, required=_LIST_ACTION_ITEMS_REQUIRED)
         builder = RequestBuilder(_LIST_ACTION_ITEMS)
-        builder.query_csv("statuses", params.get("statuses"))
-        builder.query_csv("classifications", params.get("classifications"))
-        builder.query_csv("typeDefinitionIds", params.get("type_definition_ids"))
-        builder.query_csv("marketplaceIds", params.get("marketplace_ids"))
-        builder.query("updatedAfter", params.get("updated_after"))
-        builder.query("updatedBefore", params.get("updated_before"))
-        builder.query_csv("includedData", params.get("included_data"))
-        builder.query("sortBy", params.get("sort_by"))
-        builder.query("sortOrder", params.get("sort_order"))
-        builder.query("pageSize", params.get("page_size"), limits=_LIST_ACTION_ITEMS_LIMITS["pageSize"])
-        builder.query("pageToken", params.get("page_token"))
-        builder.query("locale", params.get("locale"))
+        builder.query_csv("statuses", values=params.get("statuses"))
+        builder.query_csv("classifications", values=params.get("classifications"))
+        builder.query_csv("typeDefinitionIds", values=params.get("type_definition_ids"))
+        builder.query_csv("marketplaceIds", values=params.get("marketplace_ids"))
+        builder.query("updatedAfter", value=params.get("updated_after"))
+        builder.query("updatedBefore", value=params.get("updated_before"))
+        builder.query_csv("includedData", values=params.get("included_data"))
+        builder.query("sortBy", value=params.get("sort_by"))
+        builder.query("sortOrder", value=params.get("sort_order"))
+        builder.query("pageSize", value=params.get("page_size"), limits=_LIST_ACTION_ITEMS_LIMITS["pageSize"])
+        builder.query("pageToken", value=params.get("page_token"))
+        builder.query("locale", value=params.get("locale"))
         response = self._transport.call(builder.build())
-        return decode_model(ListActionItemsResponse, response, operation="listActionItems")
+        return decode_model(ListActionItemsResponse, response=response, operation="listActionItems")
 
     def iter_list_action_items_pages(self, **params: Unpack[ListActionItemsPageParams]) -> Iterator[ListActionItemsResponse]:
         """Yield every page of list_action_items(), following ``pagination.nextToken`` into ``pageToken``.
@@ -285,13 +285,13 @@ class ActionItemsClient:
                 comma-separated list value that holds a comma.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_action_item", params, allowed=_GET_ACTION_ITEM_NAMES, required=_GET_ACTION_ITEM_REQUIRED)
+        check_params("get_action_item", params=params, allowed=_GET_ACTION_ITEM_NAMES, required=_GET_ACTION_ITEM_REQUIRED)
         builder = RequestBuilder(_GET_ACTION_ITEM)
-        builder.path("actionItemId", params["action_item_id"])
-        builder.query("locale", params.get("locale"))
-        builder.query_csv("includedData", params.get("included_data"))
+        builder.path("actionItemId", value=params["action_item_id"])
+        builder.query("locale", value=params.get("locale"))
+        builder.query_csv("includedData", values=params.get("included_data"))
         response = self._transport.call(builder.build())
-        return decode_model(GetActionItemResponse, response, operation="getActionItem")
+        return decode_model(GetActionItemResponse, response=response, operation="getActionItem")
 
     def dismiss_action_item(self, **params: Unpack[DismissActionItemParams]) -> DismissActionItemResponse:
         """Dismiss the specified action item. An optional reason can be provided.
@@ -314,12 +314,12 @@ class ActionItemsClient:
                 value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("dismiss_action_item", params, allowed=_DISMISS_ACTION_ITEM_NAMES, required=_DISMISS_ACTION_ITEM_REQUIRED)
+        check_params("dismiss_action_item", params=params, allowed=_DISMISS_ACTION_ITEM_NAMES, required=_DISMISS_ACTION_ITEM_REQUIRED)
         builder = RequestBuilder(_DISMISS_ACTION_ITEM)
-        builder.path("actionItemId", params["action_item_id"])
+        builder.path("actionItemId", value=params["action_item_id"])
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(DismissActionItemResponse, response, operation="dismissActionItem")
+        return decode_model(DismissActionItemResponse, response=response, operation="dismissActionItem")
 
 
 def _next_token_list_action_items(page: ListActionItemsResponse) -> str | None:

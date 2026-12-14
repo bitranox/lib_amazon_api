@@ -164,15 +164,15 @@ class FinancesInvoicesClient:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_invoice_headers", params, allowed=_GET_INVOICE_HEADERS_NAMES, required=_GET_INVOICE_HEADERS_REQUIRED)
+        check_params("get_invoice_headers", params=params, allowed=_GET_INVOICE_HEADERS_NAMES, required=_GET_INVOICE_HEADERS_REQUIRED)
         builder = RequestBuilder(_GET_INVOICE_HEADERS)
-        builder.query("marketplaceId", params["marketplace_id"])
-        builder.query("nextToken", params.get("next_token"))
-        builder.query("fromIssueDate", params.get("from_issue_date"))
-        builder.query("toIssueDate", params.get("to_issue_date"))
-        builder.query("invoicesModifiedAfter", params.get("invoices_modified_after"))
+        builder.query("marketplaceId", value=params["marketplace_id"])
+        builder.query("nextToken", value=params.get("next_token"))
+        builder.query("fromIssueDate", value=params.get("from_issue_date"))
+        builder.query("toIssueDate", value=params.get("to_issue_date"))
+        builder.query("invoicesModifiedAfter", value=params.get("invoices_modified_after"))
         response = self._transport.call(builder.build())
-        return decode_model(GetInvoicesResponse, response, operation="getInvoiceHeaders")
+        return decode_model(GetInvoicesResponse, response=response, operation="getInvoiceHeaders")
 
     def iter_get_invoice_headers_pages(self, **params: Unpack[GetInvoiceHeadersPageParams]) -> Iterator[GetInvoicesResponse]:
         """Yield every page of get_invoice_headers(), following ``nextToken`` into ``nextToken``.
@@ -227,13 +227,13 @@ class FinancesInvoicesClient:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_invoice", params, allowed=_GET_INVOICE_NAMES, required=_GET_INVOICE_REQUIRED)
+        check_params("get_invoice", params=params, allowed=_GET_INVOICE_NAMES, required=_GET_INVOICE_REQUIRED)
         builder = RequestBuilder(_GET_INVOICE)
-        builder.query("marketplaceId", params["marketplace_id"])
-        builder.path("invoiceIdentifier", params["invoice_identifier"])
-        builder.query("nextTokenForLineItems", params.get("next_token_for_line_items"))
+        builder.query("marketplaceId", value=params["marketplace_id"])
+        builder.path("invoiceIdentifier", value=params["invoice_identifier"])
+        builder.query("nextTokenForLineItems", value=params.get("next_token_for_line_items"))
         response = self._transport.call(builder.build())
-        return decode_model(GetInvoiceResponse, response, operation="getInvoice")
+        return decode_model(GetInvoiceResponse, response=response, operation="getInvoice")
 
     def iter_get_invoice_pages(self, **params: Unpack[GetInvoicePageParams]) -> Iterator[GetInvoiceResponse]:
         """Yield every page of get_invoice(), following ``nextTokenForLineItems`` into ``nextTokenForLineItems``.

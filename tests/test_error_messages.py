@@ -49,7 +49,7 @@ def test_a_json_key_in_an_unfitting_answer_reaches_the_message_escaped() -> None
     body = json.dumps({"a\r\nINFO forged\x1b[2J": "not a number"}).encode()
 
     with pytest.raises(UnexpectedResponseError) as caught:
-        decode_adapter(TypeAdapter(dict[str, int]), RawResponse(status=200, headers={}, body=body), operation="getThing")
+        decode_adapter(TypeAdapter(dict[str, int]), response=RawResponse(status=200, headers={}, body=body), operation="getThing")
 
     assert str(caught.value).isprintable()
     assert "a\\u000d\\u000aINFO forged\\u001b[2J" in str(caught.value)
@@ -89,6 +89,6 @@ def test_an_unfitting_answer_leaves_pydantics_error_behind() -> None:
     body = json.dumps({"key": "the answer's value"}).encode()
 
     with pytest.raises(UnexpectedResponseError) as caught:
-        decode_adapter(TypeAdapter(dict[str, int]), RawResponse(status=200, headers={}, body=body), operation="getThing")
+        decode_adapter(TypeAdapter(dict[str, int]), response=RawResponse(status=200, headers={}, body=body), operation="getThing")
 
     assert (caught.value.__cause__, caught.value.__context__) == (None, None)

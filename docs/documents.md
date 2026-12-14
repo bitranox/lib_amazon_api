@@ -26,7 +26,7 @@ with create_transport(settings) as transport, create_document_transfer(settings)
     print(feed.feed_id)
 
     reports = ReportDocuments(reports=ReportsClient(transport), transfer=transfer, policy=policy)
-    written = reports.save("amzn1.spdoc.1.4.eu.EXAMPLE", Path("report.tsv"))
+    written = reports.save("amzn1.spdoc.1.4.eu.EXAMPLE", target=Path("report.tsv"))
     print(written, "bytes")
 
     with reports.download("amzn1.spdoc.1.4.eu.EXAMPLE") as content:

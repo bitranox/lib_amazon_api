@@ -495,7 +495,7 @@ class ReportContent:
             DocumentError: Damaged content, or the storage service failed mid-way.
             OSError: ``target`` cannot be written.
         """
-        return atomic_write(target, self, suffix=".part")
+        return atomic_write(target, chunks=self, suffix=".part")
 
     def parse(self, model: type[_M]) -> _M:
         """Read the rest of the content, a JSON report, into its root model (:func:`~lib_amazon_api.schemas.parse_document`).
@@ -512,7 +512,7 @@ class ReportContent:
                 before the rest is read), is not valid JSON or does not fit the model, the charset
                 is not supported, the content is damaged, or the storage service failed mid-way.
         """
-        return parse_document(self, model, charset=self.charset, limits=self.limits)
+        return parse_document(self, model=model, charset=self.charset, limits=self.limits)
 
     def rows(self, model: type[BaseModel]) -> Iterator[DocumentPart]:
         """Hand out the rest of the content, a JSON report, row by row (:func:`~lib_amazon_api.schemas.iter_rows`).
@@ -531,7 +531,7 @@ class ReportContent:
                 object of rows or is cut short, a row that does not fit its model, an unsupported
                 charset, damaged content, or a failure of the storage service mid-way.
         """
-        return iter_rows(self, model, charset=self.charset, limits=self.limits)
+        return iter_rows(self, model=model, charset=self.charset, limits=self.limits)
 
 
 def _file_chunks(stream: IO[bytes]) -> Iterator[bytes]:
@@ -718,7 +718,7 @@ class ReportDocuments:
         with self.download(report_document_id) as content:
             yield from content
 
-    def save(self, report_document_id: str, target: Path) -> int:
+    def save(self, report_document_id: str, *, target: Path) -> int:
         """Write the report's content, decompressed, to ``target``.
 
         The content goes to a temporary file beside ``target`` first and replaces it only when
@@ -794,7 +794,7 @@ class FeedDocuments:
             _put(target, body=body, transfer=self._transfer, policy=self._policy)
         return created.feed_document_id
 
-    def upload_listings_feed(self, header: object, messages: Iterable[object]) -> str:
+    def upload_listings_feed(self, header: object, *, messages: Iterable[object]) -> str:
         """Check a ``JSON_LISTINGS_FEED`` against its models and upload it (:func:`~lib_amazon_api.schemas.listings_feed_json`).
 
         The JSON is written message by message, never built as one string, and spooled to a
@@ -818,7 +818,7 @@ class FeedDocuments:
             DocumentError: See :meth:`upload`.
             lib_amazon_api.domain.errors.AmazonApiError: The ``createFeedDocument`` call failed.
         """
-        return self.upload(listings_feed_json(header, messages), content_type=LISTINGS_FEED_CONTENT_TYPE)
+        return self.upload(listings_feed_json(header, messages=messages), content_type=LISTINGS_FEED_CONTENT_TYPE)
 
     def result_chunks(self, feed_document_id: str) -> Iterator[bytes]:
         """Yield a feed document's content (a processing report), decompressed, piece by piece.
@@ -837,7 +837,7 @@ class FeedDocuments:
         fetch = partial(self._feeds.get_feed_document, feed_document_id=feed_document_id)
         yield from _document_content(fetch, kind=_FEED_DOCUMENT, transfer=self._transfer, policy=self._policy)
 
-    def save_result(self, feed_document_id: str, target: Path) -> int:
+    def save_result(self, feed_document_id: str, *, target: Path) -> int:
         """Write a feed document's content, decompressed, to ``target`` (as :meth:`ReportDocuments.save`).
 
         Args:
@@ -851,4 +851,4 @@ class FeedDocuments:
             DocumentError: See :meth:`result_chunks`.
             OSError: ``target`` cannot be written.
         """
-        return atomic_write(target, self.result_chunks(feed_document_id), suffix=".part")
+        return atomic_write(target, chunks=self.result_chunks(feed_document_id), suffix=".part")

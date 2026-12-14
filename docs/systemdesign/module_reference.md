@@ -181,11 +181,11 @@ evidence each rests on are hand-kept in `scripts/generate/schema_types.py`.
 
 **Reading and writing (hand-written, exported from `lib_amazon_api.schemas`; no model is):**
 
-* `_reading.py`: `iter_rows(chunks, model, *, charset=None, limits=None) -> Iterator[DocumentPart]`
+* `_reading.py`: `iter_rows(chunks, *, model, charset=None, limits=None) -> Iterator[DocumentPart]`
   scans the JSON bytes as they arrive (nesting depth, strings, an escape split across pieces) and
   validates each element of a root array as its row model, each other root member whole, in
   document order; `DocumentPart(name, value)` names the root model's attribute (an undeclared member
-  keeps its JSON name and is read as JSON values). `parse_document(chunks, model, ...)` counts the
+  keeps its JSON name and is read as JSON values). `parse_document(chunks, *, model, ...)` counts the
   bytes against `DocumentLimits.max_document_bytes` while reading, then validates once. Both parse
   with `pydantic_core.from_json(cache_strings=False)` plus `validate_python` and raise
   `DocumentError` naming the row and field, never a value. Charset: UTF-8, ASCII or none read as
@@ -194,7 +194,7 @@ evidence each rests on are hand-kept in `scripts/generate/schema_types.py`.
   `parse_document` whole; any other charset refused with `DocumentError`.
   `report_model(report_type, *, audience=None)` looks up the registry.
 * `_notifications.py`: `parse_notification(body) -> Notification(envelope, document)`; the
-  `NotificationEnvelope` accepts both spellings (`AliasChoices`), `notification_model(type, version)`
+  `NotificationEnvelope` accepts both spellings (`AliasChoices`), `notification_model(type, *, payload_version)`
   takes a row naming the payload version, as its own or as one of its `extra_payload_versions`,
   before a row that names none; no row means `document is None`. Extra versions are hand-kept in
   `schema_types.py` where Amazon's documentation names a version the schema file does not
@@ -204,7 +204,7 @@ evidence each rests on are hand-kept in `scripts/generate/schema_types.py`.
   (`pydantic_core.from_json` without a string cache and refusing `NaN` and `Infinity`), and
   `problems(error)`, their refusal text: the first `domain.errors.SHOWN_PROBLEMS` (3) problems, each
   rendered by `domain.errors.problem_line`, then `; and N more`.
-* `_feeds.py`: `listings_feed_json(header, messages)` yields the header, then one piece per message,
+* `_feeds.py`: `listings_feed_json(header, *, messages)` yields the header, then one piece per message,
   each validated into the feed's own model (`from_attributes`, so single-message-schema models and
   mappings pass) and checked with `apis._runtime.check_request_body`; the 1 to 25,000 message count
   is checked as the messages go by.
@@ -265,12 +265,12 @@ document transfer to `ReportContent`.
 * `DocumentPolicy` (retry, limits, clock): how the helpers retry a transfer and bound a typed parse,
   taken apart from the transfer so a transfer of the caller's own keeps the configured values.
 * `FeedDocuments(feeds=, transfer=, policy=)`: `upload(source, *, content_type, size=None) -> str` (the feed
-  document id), `result_chunks(id)`, `save_result(id, target) -> int`.
+  document id), `result_chunks(id)`, `save_result(id, *, target) -> int`.
 * `ReportDocuments(reports=, transfer=, policy=)`: `download(id) -> ReportContent`, `chunks(id)`,
-  `save(id, target) -> int`. `ReportContent` carries the storage answer's `content_type` and
+  `save(id, *, target) -> int`. `ReportContent` carries the storage answer's `content_type` and
   `charset` (`charset_of(header)`, None when absent), iterates the content and `save(target)`s it;
   `parse(model)` and `rows(model)` read a JSON report through `schemas` with that charset and the
-  policy's `limits`. `FeedDocuments.upload_listings_feed(header, messages)` uploads
+  policy's `limits`. `FeedDocuments.upload_listings_feed(header, *, messages)` uploads
   `listings_feed_json` with content type `application/json; charset=UTF-8`.
 * `gunzip_chunks(chunks)` - multi-member GZIP, at most 64 KiB of output per step.
 * Retries below the decompression: a download continues from the next byte (`Range`, or the whole
@@ -286,7 +286,7 @@ document transfer to `ReportContent`.
 **Purpose:** the command line. `commands` has `health`, `call_operation`, `asins_for_sku`,
 `catalog_search`, each over a transport, returning data (`MarketplaceStatus`,
 `ListingAsin`, `CatalogMatch`) and raising `CommandError` for unusable input; `call_operation` takes
-`CommandParam` (`NAME=VALUE`, the value still text), and `marketplace_ids(settings, given)` and
+`CommandParam` (`NAME=VALUE`, the value still text), and `marketplace_ids(settings, *, given)` and
 `seller_id(settings, *, needed_by=...)` resolve a command's marketplaces and seller id. `cli` (a package) has the root group with `info` (the package metadata), the
 exit codes `EXIT_YES` (0), `EXIT_NO` (1), `EXIT_ERROR` (2) and `main(argv, *, environment=None)`,
 which takes a `CliEnvironment` (settings source and transport factory, None for the production

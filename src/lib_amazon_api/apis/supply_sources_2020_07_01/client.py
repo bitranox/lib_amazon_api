@@ -198,12 +198,12 @@ class SupplySourcesClient:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_supply_sources", params, allowed=_GET_SUPPLY_SOURCES_NAMES, required=_GET_SUPPLY_SOURCES_REQUIRED)
+        check_params("get_supply_sources", params=params, allowed=_GET_SUPPLY_SOURCES_NAMES, required=_GET_SUPPLY_SOURCES_REQUIRED)
         builder = RequestBuilder(_GET_SUPPLY_SOURCES)
-        builder.query("nextPageToken", params.get("next_page_token"))
-        builder.query("pageSize", params.get("page_size"))
+        builder.query("nextPageToken", value=params.get("next_page_token"))
+        builder.query("pageSize", value=params.get("page_size"))
         response = self._transport.call(builder.build())
-        return decode_model(GetSupplySourcesResponse, response, operation="getSupplySources")
+        return decode_model(GetSupplySourcesResponse, response=response, operation="getSupplySources")
 
     def iter_get_supply_sources_pages(self, **params: Unpack[GetSupplySourcesPageParams]) -> Iterator[GetSupplySourcesResponse]:
         """Yield every page of get_supply_sources(), following ``nextPageToken`` into ``nextPageToken``.
@@ -250,11 +250,11 @@ class SupplySourcesClient:
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("create_supply_source", params, allowed=_CREATE_SUPPLY_SOURCE_NAMES, required=_CREATE_SUPPLY_SOURCE_REQUIRED)
+        check_params("create_supply_source", params=params, allowed=_CREATE_SUPPLY_SOURCE_NAMES, required=_CREATE_SUPPLY_SOURCE_REQUIRED)
         builder = RequestBuilder(_CREATE_SUPPLY_SOURCE)
         builder.json_body(params["payload"])
         response = self._transport.call(builder.build())
-        return decode_model(CreateSupplySourceResponse, response, operation="createSupplySource")
+        return decode_model(CreateSupplySourceResponse, response=response, operation="createSupplySource")
 
     def get_supply_source(self, **params: Unpack[GetSupplySourceParams]) -> SupplySource:
         """Retrieve a supply source.
@@ -274,11 +274,11 @@ class SupplySourcesClient:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_supply_source", params, allowed=_GET_SUPPLY_SOURCE_NAMES, required=_GET_SUPPLY_SOURCE_REQUIRED)
+        check_params("get_supply_source", params=params, allowed=_GET_SUPPLY_SOURCE_NAMES, required=_GET_SUPPLY_SOURCE_REQUIRED)
         builder = RequestBuilder(_GET_SUPPLY_SOURCE)
-        builder.path("supplySourceId", params["supply_source_id"])
+        builder.path("supplySourceId", value=params["supply_source_id"])
         response = self._transport.call(builder.build())
-        return decode_model(SupplySource, response, operation="getSupplySource")
+        return decode_model(SupplySource, response=response, operation="getSupplySource")
 
     def update_supply_source(self, **params: Unpack[UpdateSupplySourceParams]) -> None:
         """Update the configuration and capabilities of a supply source.
@@ -301,9 +301,9 @@ class SupplySourcesClient:
                 value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("update_supply_source", params, allowed=_UPDATE_SUPPLY_SOURCE_NAMES, required=_UPDATE_SUPPLY_SOURCE_REQUIRED)
+        check_params("update_supply_source", params=params, allowed=_UPDATE_SUPPLY_SOURCE_NAMES, required=_UPDATE_SUPPLY_SOURCE_REQUIRED)
         builder = RequestBuilder(_UPDATE_SUPPLY_SOURCE)
-        builder.path("supplySourceId", params["supply_source_id"])
+        builder.path("supplySourceId", value=params["supply_source_id"])
         if "payload" in params:
             builder.json_body(params["payload"])
         self._transport.call(builder.build())
@@ -326,9 +326,9 @@ class SupplySourcesClient:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("archive_supply_source", params, allowed=_ARCHIVE_SUPPLY_SOURCE_NAMES, required=_ARCHIVE_SUPPLY_SOURCE_REQUIRED)
+        check_params("archive_supply_source", params=params, allowed=_ARCHIVE_SUPPLY_SOURCE_NAMES, required=_ARCHIVE_SUPPLY_SOURCE_REQUIRED)
         builder = RequestBuilder(_ARCHIVE_SUPPLY_SOURCE)
-        builder.path("supplySourceId", params["supply_source_id"])
+        builder.path("supplySourceId", value=params["supply_source_id"])
         self._transport.call(builder.build())
 
     def update_supply_source_status(self, **params: Unpack[UpdateSupplySourceStatusParams]) -> None:
@@ -351,9 +351,9 @@ class SupplySourcesClient:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("update_supply_source_status", params, allowed=_UPDATE_SUPPLY_SOURCE_STATUS_NAMES, required=_UPDATE_SUPPLY_SOURCE_STATUS_REQUIRED)
+        check_params("update_supply_source_status", params=params, allowed=_UPDATE_SUPPLY_SOURCE_STATUS_NAMES, required=_UPDATE_SUPPLY_SOURCE_STATUS_REQUIRED)
         builder = RequestBuilder(_UPDATE_SUPPLY_SOURCE_STATUS)
-        builder.path("supplySourceId", params["supply_source_id"])
+        builder.path("supplySourceId", value=params["supply_source_id"])
         if "payload" in params:
             builder.json_body(params["payload"])
         self._transport.call(builder.build())

@@ -61,7 +61,7 @@ class Shelf(RequestModel):
 
 def _refusal(value: object, limits: Limits) -> str | None:
     try:
-        check_limits(value, limits, operation="putThing", field="'x'")
+        check_limits(value, limits=limits, operation="putThing", field="'x'")
     except RequestLimitError as exc:
         return str(exc)
     return None
@@ -156,7 +156,7 @@ def test_unique_items_compares_items_as_json_does(value: list[object], repeated:
 
 
 def _unique_check(items: list[dict[str, int]]) -> Callable[[], object]:
-    return lambda: check_limits(items, Limits(unique_items=True), operation="putThing", field="'x'")
+    return lambda: check_limits(items, limits=Limits(unique_items=True), operation="putThing", field="'x'")
 
 
 @pytest.mark.os_agnostic
@@ -201,7 +201,7 @@ def test_the_refusal_never_echoes_the_value() -> None:
     secret = "Atzr|IwEBIexample-refresh-token"
 
     with pytest.raises(RequestLimitError) as caught:
-        check_limits(secret, Limits(max_length=10, pattern="^[a-z]+$"), operation="putThing", field="'token'")
+        check_limits(secret, limits=Limits(max_length=10, pattern="^[a-z]+$"), operation="putThing", field="'token'")
 
     assert secret not in str(caught.value)
     assert (caught.value.operation, caught.value.field, caught.value.keyword, caught.value.bound) == ("putThing", "'token'", LimitKeyword.MAX_LENGTH, 10)
@@ -223,12 +223,12 @@ def test_the_refusal_never_echoes_the_value() -> None:
 def test_every_parameter_place_refuses_a_value_outside_its_limits(place: str, message: str) -> None:
     builder = RequestBuilder(SPEC)
     calls = {
-        "path": lambda: builder.path("thingId", "abcd", limits=Limits(max_length=3)),
-        "greedy_path": lambda: builder.greedy_path("rest", "a/B", limits=Limits(pattern="^[a-z/]+$")),
-        "query": lambda: builder.query("pageSize", 21, limits=Limits(maximum=20)),
-        "query_csv": lambda: builder.query_csv("ids", ["a", "b", "c"], limits=Limits(max_items=2)),
-        "query_multi": lambda: builder.query_multi("tags", ["a"], limits=Limits(items=Limits(min_length=2))),
-        "header": lambda: builder.header("x-amzn-Trace", "X-1", limits=Limits(pattern="^T-")),
+        "path": lambda: builder.path("thingId", value="abcd", limits=Limits(max_length=3)),
+        "greedy_path": lambda: builder.greedy_path("rest", value="a/B", limits=Limits(pattern="^[a-z/]+$")),
+        "query": lambda: builder.query("pageSize", value=21, limits=Limits(maximum=20)),
+        "query_csv": lambda: builder.query_csv("ids", values=["a", "b", "c"], limits=Limits(max_items=2)),
+        "query_multi": lambda: builder.query_multi("tags", values=["a"], limits=Limits(items=Limits(min_length=2))),
+        "header": lambda: builder.header("x-amzn-Trace", value="X-1", limits=Limits(pattern="^T-")),
     }
 
     with pytest.raises(RequestLimitError) as caught:
@@ -240,12 +240,12 @@ def test_every_parameter_place_refuses_a_value_outside_its_limits(place: str, me
 @pytest.mark.os_agnostic
 def test_values_inside_their_limits_are_sent_and_a_csv_limit_counts_values_not_characters() -> None:
     builder = RequestBuilder(SPEC)
-    builder.path("thingId", "abc", limits=Limits(max_length=3))
-    builder.greedy_path("rest", "a/b", limits=Limits(pattern="^[a-z/]+$"))
-    builder.query("pageSize", 20, limits=Limits(maximum=20))
-    builder.query_csv("ids", ["aaaaaaaa", "bbbbbbbb"], limits=Limits(max_items=2))
-    builder.query_multi("tags", ["ab"], limits=Limits(items=Limits(min_length=2)))
-    builder.header("x-amzn-Trace", "T-1", limits=Limits(pattern="^T-"))
+    builder.path("thingId", value="abc", limits=Limits(max_length=3))
+    builder.greedy_path("rest", value="a/b", limits=Limits(pattern="^[a-z/]+$"))
+    builder.query("pageSize", value=20, limits=Limits(maximum=20))
+    builder.query_csv("ids", values=["aaaaaaaa", "bbbbbbbb"], limits=Limits(max_items=2))
+    builder.query_multi("tags", values=["ab"], limits=Limits(items=Limits(min_length=2)))
+    builder.header("x-amzn-Trace", value="T-1", limits=Limits(pattern="^T-"))
 
     request = builder.build()
 
@@ -259,9 +259,9 @@ def test_a_refusal_the_builder_made_before_limits_existed_keeps_its_message() ->
     builder = RequestBuilder(SPEC)
 
     with pytest.raises(ParameterValueError, match=r"must not be empty, '\.' or '\.\.'") as path_refusal:
-        builder.path("thingId", "", limits=Limits(min_length=1))
+        builder.path("thingId", value="", limits=Limits(min_length=1))
     with pytest.raises(ParameterValueError, match="values must not hold a comma") as csv_refusal:
-        builder.query_csv("ids", ["1,2", "3", "4"], limits=Limits(max_items=2))
+        builder.query_csv("ids", values=["1,2", "3", "4"], limits=Limits(max_items=2))
 
     assert not isinstance(path_refusal.value, RequestLimitError)
     assert not isinstance(csv_refusal.value, RequestLimitError)
@@ -313,6 +313,6 @@ def test_a_body_that_breaks_a_shared_model_rule_too_is_refused_for_that_rule_as_
 def test_an_answer_outside_the_limits_a_request_is_held_to_still_decodes() -> None:
     answer_body = RawResponse(status=200, headers={}, body=b'{"text": "far longer than three"}')
 
-    label = decode_model(Label, answer_body, operation="getThing")
+    label = decode_model(Label, response=answer_body, operation="getThing")
 
     assert label.text == "far longer than three"

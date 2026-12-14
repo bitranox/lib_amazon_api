@@ -186,11 +186,13 @@ class MerchantFulfillmentClient:
                 RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_eligible_shipment_services", params, allowed=_GET_ELIGIBLE_SHIPMENT_SERVICES_NAMES, required=_GET_ELIGIBLE_SHIPMENT_SERVICES_REQUIRED)
+        check_params(
+            "get_eligible_shipment_services", params=params, allowed=_GET_ELIGIBLE_SHIPMENT_SERVICES_NAMES, required=_GET_ELIGIBLE_SHIPMENT_SERVICES_REQUIRED
+        )
         builder = RequestBuilder(_GET_ELIGIBLE_SHIPMENT_SERVICES)
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(GetEligibleShipmentServicesResponse, response, operation="getEligibleShipmentServices")
+        return decode_model(GetEligibleShipmentServicesResponse, response=response, operation="getEligibleShipmentServices")
 
     def get_shipment(self, **params: Unpack[GetShipmentParams]) -> GetShipmentResponse:
         """Returns the shipment information for an existing shipment.
@@ -226,11 +228,11 @@ class MerchantFulfillmentClient:
                 value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_shipment", params, allowed=_GET_SHIPMENT_NAMES, required=_GET_SHIPMENT_REQUIRED)
+        check_params("get_shipment", params=params, allowed=_GET_SHIPMENT_NAMES, required=_GET_SHIPMENT_REQUIRED)
         builder = RequestBuilder(_GET_SHIPMENT)
-        builder.path("shipmentId", params["shipment_id"], limits=_GET_SHIPMENT_LIMITS["shipmentId"])
+        builder.path("shipmentId", value=params["shipment_id"], limits=_GET_SHIPMENT_LIMITS["shipmentId"])
         response = self._transport.call(builder.build())
-        return decode_model(GetShipmentResponse, response, operation="getShipment")
+        return decode_model(GetShipmentResponse, response=response, operation="getShipment")
 
     def cancel_shipment(self, **params: Unpack[CancelShipmentParams]) -> CancelShipmentResponse:
         """Cancel the shipment indicated by the specified shipment identifier.
@@ -266,11 +268,11 @@ class MerchantFulfillmentClient:
                 value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("cancel_shipment", params, allowed=_CANCEL_SHIPMENT_NAMES, required=_CANCEL_SHIPMENT_REQUIRED)
+        check_params("cancel_shipment", params=params, allowed=_CANCEL_SHIPMENT_NAMES, required=_CANCEL_SHIPMENT_REQUIRED)
         builder = RequestBuilder(_CANCEL_SHIPMENT)
-        builder.path("shipmentId", params["shipment_id"], limits=_CANCEL_SHIPMENT_LIMITS["shipmentId"])
+        builder.path("shipmentId", value=params["shipment_id"], limits=_CANCEL_SHIPMENT_LIMITS["shipmentId"])
         response = self._transport.call(builder.build())
-        return decode_model(CancelShipmentResponse, response, operation="cancelShipment")
+        return decode_model(CancelShipmentResponse, response=response, operation="cancelShipment")
 
     def create_shipment(self, **params: Unpack[CreateShipmentParams]) -> CreateShipmentResponse:
         """Create a shipment with the information provided.
@@ -306,11 +308,11 @@ class MerchantFulfillmentClient:
                 RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("create_shipment", params, allowed=_CREATE_SHIPMENT_NAMES, required=_CREATE_SHIPMENT_REQUIRED)
+        check_params("create_shipment", params=params, allowed=_CREATE_SHIPMENT_NAMES, required=_CREATE_SHIPMENT_REQUIRED)
         builder = RequestBuilder(_CREATE_SHIPMENT)
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(CreateShipmentResponse, response, operation="createShipment")
+        return decode_model(CreateShipmentResponse, response=response, operation="createShipment")
 
     def get_additional_seller_inputs(self, **params: Unpack[GetAdditionalSellerInputsParams]) -> GetAdditionalSellerInputsResponse:
         """Gets a list of additional seller inputs required for a ship method. This is generally used for international shipping.
@@ -343,8 +345,10 @@ class MerchantFulfillmentClient:
                 RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_additional_seller_inputs", params, allowed=_GET_ADDITIONAL_SELLER_INPUTS_NAMES, required=_GET_ADDITIONAL_SELLER_INPUTS_REQUIRED)
+        check_params(
+            "get_additional_seller_inputs", params=params, allowed=_GET_ADDITIONAL_SELLER_INPUTS_NAMES, required=_GET_ADDITIONAL_SELLER_INPUTS_REQUIRED
+        )
         builder = RequestBuilder(_GET_ADDITIONAL_SELLER_INPUTS)
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(GetAdditionalSellerInputsResponse, response, operation="getAdditionalSellerInputs")
+        return decode_model(GetAdditionalSellerInputsResponse, response=response, operation="getAdditionalSellerInputs")

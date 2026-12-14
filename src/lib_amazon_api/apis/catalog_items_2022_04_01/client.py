@@ -236,22 +236,22 @@ class CatalogItems20220401Client:
                 comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("search_catalog_items", params, allowed=_SEARCH_CATALOG_ITEMS_NAMES, required=_SEARCH_CATALOG_ITEMS_REQUIRED)
+        check_params("search_catalog_items", params=params, allowed=_SEARCH_CATALOG_ITEMS_NAMES, required=_SEARCH_CATALOG_ITEMS_REQUIRED)
         builder = RequestBuilder(_SEARCH_CATALOG_ITEMS)
-        builder.query_csv("marketplaceIds", params["marketplace_ids"], limits=_SEARCH_CATALOG_ITEMS_LIMITS["marketplaceIds"])
-        builder.query_csv("identifiers", params.get("identifiers"), limits=_SEARCH_CATALOG_ITEMS_LIMITS["identifiers"])
-        builder.query("identifiersType", params.get("identifiers_type"))
-        builder.query_csv("includedData", params.get("included_data"))
-        builder.query("locale", params.get("locale"))
-        builder.query("sellerId", params.get("seller_id"))
-        builder.query_csv("keywords", params.get("keywords"), limits=_SEARCH_CATALOG_ITEMS_LIMITS["keywords"])
-        builder.query_csv("brandNames", params.get("brand_names"))
-        builder.query_csv("classificationIds", params.get("classification_ids"))
-        builder.query("pageSize", params.get("page_size"), limits=_SEARCH_CATALOG_ITEMS_LIMITS["pageSize"])
-        builder.query("pageToken", params.get("page_token"))
-        builder.query("keywordsLocale", params.get("keywords_locale"))
+        builder.query_csv("marketplaceIds", values=params["marketplace_ids"], limits=_SEARCH_CATALOG_ITEMS_LIMITS["marketplaceIds"])
+        builder.query_csv("identifiers", values=params.get("identifiers"), limits=_SEARCH_CATALOG_ITEMS_LIMITS["identifiers"])
+        builder.query("identifiersType", value=params.get("identifiers_type"))
+        builder.query_csv("includedData", values=params.get("included_data"))
+        builder.query("locale", value=params.get("locale"))
+        builder.query("sellerId", value=params.get("seller_id"))
+        builder.query_csv("keywords", values=params.get("keywords"), limits=_SEARCH_CATALOG_ITEMS_LIMITS["keywords"])
+        builder.query_csv("brandNames", values=params.get("brand_names"))
+        builder.query_csv("classificationIds", values=params.get("classification_ids"))
+        builder.query("pageSize", value=params.get("page_size"), limits=_SEARCH_CATALOG_ITEMS_LIMITS["pageSize"])
+        builder.query("pageToken", value=params.get("page_token"))
+        builder.query("keywordsLocale", value=params.get("keywords_locale"))
         response = self._transport.call(builder.build())
-        return decode_model(ItemSearchResults, response, operation="searchCatalogItems")
+        return decode_model(ItemSearchResults, response=response, operation="searchCatalogItems")
 
     def iter_search_catalog_items_pages(self, **params: Unpack[SearchCatalogItemsPageParams]) -> Iterator[ItemSearchResults]:
         """Yield every page of search_catalog_items(), following ``pagination.nextToken`` into ``pageToken``.
@@ -316,14 +316,14 @@ class CatalogItems20220401Client:
                 comma-separated list value that holds a comma.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_catalog_item", params, allowed=_GET_CATALOG_ITEM_NAMES, required=_GET_CATALOG_ITEM_REQUIRED)
+        check_params("get_catalog_item", params=params, allowed=_GET_CATALOG_ITEM_NAMES, required=_GET_CATALOG_ITEM_REQUIRED)
         builder = RequestBuilder(_GET_CATALOG_ITEM)
-        builder.path("asin", params["asin"])
-        builder.query_csv("marketplaceIds", params["marketplace_ids"])
-        builder.query_csv("includedData", params.get("included_data"))
-        builder.query("locale", params.get("locale"))
+        builder.path("asin", value=params["asin"])
+        builder.query_csv("marketplaceIds", values=params["marketplace_ids"])
+        builder.query_csv("includedData", values=params.get("included_data"))
+        builder.query("locale", value=params.get("locale"))
         response = self._transport.call(builder.build())
-        return decode_model(Item, response, operation="getCatalogItem")
+        return decode_model(Item, response=response, operation="getCatalogItem")
 
 
 def _next_token_search_catalog_items(page: ItemSearchResults) -> str | None:

@@ -67,7 +67,7 @@ def _examples() -> Iterator[tuple[str, dict[str, Any]]]:
 def test_every_amazon_example_notification_reads_into_the_model_its_registry_row_names(name: str, example: dict[str, Any]) -> None:
     notification = parse_notification(json.dumps(example).encode())
 
-    row = notification_model(notification.envelope.notification_type, notification.envelope.payload_version)
+    row = notification_model(notification.envelope.notification_type, payload_version=notification.envelope.payload_version)
     assert row is not None
     assert f"{row.module}[" in name
     assert notification.has_model
@@ -121,8 +121,8 @@ def test_a_payload_version_the_registry_lacks_comes_back_without_a_model_and_an_
     later = _envelope(issues[0], version="2099-01-01")
 
     assert not parse_notification(json.dumps(later)).has_model
-    assert [notification_model("LISTINGS_ITEM_ISSUES_CHANGE", row.payload_version) for row in issues] == issues
-    assert notification_model("ANY_OFFER_CHANGED", None) is None
+    assert [notification_model("LISTINGS_ITEM_ISSUES_CHANGE", payload_version=row.payload_version) for row in issues] == issues
+    assert notification_model("ANY_OFFER_CHANGED", payload_version=None) is None
 
 
 @pytest.mark.os_agnostic
@@ -130,7 +130,7 @@ def test_a_row_without_a_payload_version_serves_its_type_in_any_version() -> Non
     (row,) = [row for row in NOTIFICATIONS if row.notification_type == "B2B_ANY_OFFER_CHANGED"]
 
     assert row.payload_version is None
-    assert notification_model("B2B_ANY_OFFER_CHANGED", "1.0") is row
+    assert notification_model("B2B_ANY_OFFER_CHANGED", payload_version="1.0") is row
     assert parse_notification(json.dumps(_envelope(row, version="2.0"))).has_model
 
 
@@ -209,7 +209,7 @@ def _example_feed() -> ListingsFeed:
 def test_the_example_feed_is_written_header_first_then_one_piece_per_message_and_reads_back_as_itself() -> None:
     feed = _example_feed()
 
-    pieces = list(listings_feed_json(feed.header, feed.messages))
+    pieces = list(listings_feed_json(feed.header, messages=feed.messages))
 
     assert len(pieces) == len(feed.messages) + 2
     assert pieces[0].startswith(b'{"header":{"sellerId":')
@@ -226,7 +226,7 @@ def test_messages_of_the_single_message_schema_and_mappings_are_written_as_feed_
         MessagesDelete(message_id=3, sku="SKU-3"),
     ]
 
-    written = json.loads(b"".join(listings_feed_json({"sellerId": "A1EXAMPLE"}, messages)))
+    written = json.loads(b"".join(listings_feed_json({"sellerId": "A1EXAMPLE"}, messages=messages)))
 
     assert written == {
         "header": {"sellerId": "A1EXAMPLE", "version": "2.0"},
@@ -239,7 +239,7 @@ def test_the_feed_caps_message_id_where_the_single_message_schema_does_not() -> 
     message = ListingsFeedMessageUpdate(message_id=2**31, sku="SKU-1", product_type="SHIRT", attributes={"a": [1]})
 
     with pytest.raises(RequestLimitError, match=r"MessagesUpdate.message_id must be at most 2147483647"):
-        list(listings_feed_json(Header(seller_id="A1EXAMPLE"), [message]))
+        list(listings_feed_json(Header(seller_id="A1EXAMPLE"), messages=[message]))
 
 
 @pytest.mark.os_agnostic
@@ -248,10 +248,12 @@ def test_a_message_outside_its_limits_or_model_stops_the_feed_before_its_bytes_a
     written: list[bytes] = []
 
     with pytest.raises(RequestLimitError, match=r"MessagesUpdate.attributes must hold at least 1 entry \(minProperties 1"):
-        written.extend(listings_feed_json(Header(seller_id="A1EXAMPLE"), [good, MessagesUpdate(message_id=2, sku="S", product_type="P", attributes={})]))
+        written.extend(
+            listings_feed_json(Header(seller_id="A1EXAMPLE"), messages=[good, MessagesUpdate(message_id=2, sku="S", product_type="P", attributes={})])
+        )
     assert len(written) == 2
     with pytest.raises(ValidationError, match="attributes"):
-        list(listings_feed_json(Header(seller_id="A1EXAMPLE"), [{"messageId": 1, "sku": "S", "operationType": "DELETE", "attributes": {"a": [1]}}]))
+        list(listings_feed_json(Header(seller_id="A1EXAMPLE"), messages=[{"messageId": 1, "sku": "S", "operationType": "DELETE", "attributes": {"a": [1]}}]))
 
 
 def _deletes(count: int) -> Iterator[MessagesDelete]:
@@ -264,12 +266,12 @@ def test_a_feed_holds_one_to_25000_messages_and_the_25001st_is_refused_before_it
     header = Header(seller_id="A1EXAMPLE")
     written: list[bytes] = []
 
-    assert json.loads(b"".join(listings_feed_json(header, _deletes(25000))))["messages"][-1]["messageId"] == 25000
+    assert json.loads(b"".join(listings_feed_json(header, messages=_deletes(25000))))["messages"][-1]["messageId"] == 25000
     with pytest.raises(RequestLimitError, match=r"ListingsFeed.messages must hold at most 25000 items \(maxItems 25000 in the model\)"):
-        written.extend(listings_feed_json(header, _deletes(25001)))
+        written.extend(listings_feed_json(header, messages=_deletes(25001)))
     assert len(written) == 25001
     with pytest.raises(RequestLimitError, match=r"ListingsFeed.messages must hold at least 1 item \(minItems 1 in the model\)"):
-        list(listings_feed_json(header, []))
+        list(listings_feed_json(header, messages=[]))
 
 
 @pytest.mark.os_agnostic
@@ -277,4 +279,4 @@ def test_a_header_outside_its_limits_is_refused_before_anything_is_written() -> 
     header = Header.model_validate({"sellerId": "A1EXAMPLE", "report": {"includedData": [], "apiVersion": "2021-08-01"}})
 
     with pytest.raises(RequestLimitError, match=r"HeaderReport.included_data must hold at least 1 item"):
-        next(listings_feed_json(header, _deletes(1)))
+        next(listings_feed_json(header, messages=_deletes(1)))

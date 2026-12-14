@@ -106,11 +106,11 @@ class VendorDirectFulfillmentSandboxDataClient:
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("generate_order_scenarios", params, allowed=_GENERATE_ORDER_SCENARIOS_NAMES, required=_GENERATE_ORDER_SCENARIOS_REQUIRED)
+        check_params("generate_order_scenarios", params=params, allowed=_GENERATE_ORDER_SCENARIOS_NAMES, required=_GENERATE_ORDER_SCENARIOS_REQUIRED)
         builder = RequestBuilder(_GENERATE_ORDER_SCENARIOS)
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(TransactionReference, response, operation="generateOrderScenarios")
+        return decode_model(TransactionReference, response=response, operation="generateOrderScenarios")
 
     def get_order_scenarios(self, **params: Unpack[GetOrderScenariosParams]) -> TransactionStatus:
         """Returns the status of the transaction indicated by the specified transactionId. If the transaction was successful, also returns the requested
@@ -134,8 +134,8 @@ class VendorDirectFulfillmentSandboxDataClient:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_order_scenarios", params, allowed=_GET_ORDER_SCENARIOS_NAMES, required=_GET_ORDER_SCENARIOS_REQUIRED)
+        check_params("get_order_scenarios", params=params, allowed=_GET_ORDER_SCENARIOS_NAMES, required=_GET_ORDER_SCENARIOS_REQUIRED)
         builder = RequestBuilder(_GET_ORDER_SCENARIOS)
-        builder.path("transactionId", params["transaction_id"])
+        builder.path("transactionId", value=params["transaction_id"])
         response = self._transport.call(builder.build())
-        return decode_model(TransactionStatus, response, operation="getOrderScenarios")
+        return decode_model(TransactionStatus, response=response, operation="getOrderScenarios")

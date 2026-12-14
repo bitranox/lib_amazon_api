@@ -109,7 +109,7 @@ class TokenCache(Protocol):
         """Return the stored value, or None."""
         ...
 
-    def set(self, key: str, value: str, *, stale: Callable[[str], bool]) -> None:
+    def set(self, key: str, *, value: str, stale: Callable[[str], bool]) -> None:
         """Store ``value`` under ``key``, dropping every other entry for which ``stale(value)`` is True.
 
         ``stale`` names the entries nobody can use any more (an expired or damaged token), so a

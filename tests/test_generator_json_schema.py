@@ -292,7 +292,7 @@ def test_min_properties_on_a_request_map_is_a_checked_limit(tmp_path: Path) -> N
 
     assert limits == Limits(min_properties=1)
     with pytest.raises(RequestLimitError, match=r"'attributes' must hold at least 1 entry \(minProperties 1 in the model\)"):
-        check_limits({}, limits, operation="upload", field="'attributes'")
+        check_limits({}, limits=limits, operation="upload", field="'attributes'")
 
 
 @pytest.mark.os_agnostic

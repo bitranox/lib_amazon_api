@@ -189,18 +189,18 @@ class VendorDirectFulfillmentOrdersV1Client:
                 a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_orders", params, allowed=_GET_ORDERS_NAMES, required=_GET_ORDERS_REQUIRED)
+        check_params("get_orders", params=params, allowed=_GET_ORDERS_NAMES, required=_GET_ORDERS_REQUIRED)
         builder = RequestBuilder(_GET_ORDERS)
-        builder.query("createdAfter", params["created_after"])
-        builder.query("createdBefore", params["created_before"])
-        builder.query("shipFromPartyId", params.get("ship_from_party_id"))
-        builder.query("status", params.get("status"))
-        builder.query("limit", params.get("limit"), limits=_GET_ORDERS_LIMITS["limit"])
-        builder.query("sortOrder", params.get("sort_order"))
-        builder.query("nextToken", params.get("next_token"))
-        builder.query("includeDetails", params.get("include_details"))
+        builder.query("createdAfter", value=params["created_after"])
+        builder.query("createdBefore", value=params["created_before"])
+        builder.query("shipFromPartyId", value=params.get("ship_from_party_id"))
+        builder.query("status", value=params.get("status"))
+        builder.query("limit", value=params.get("limit"), limits=_GET_ORDERS_LIMITS["limit"])
+        builder.query("sortOrder", value=params.get("sort_order"))
+        builder.query("nextToken", value=params.get("next_token"))
+        builder.query("includeDetails", value=params.get("include_details"))
         response = self._transport.call(builder.build())
-        return decode_model(GetOrdersResponse, response, operation="getOrders")
+        return decode_model(GetOrdersResponse, response=response, operation="getOrders")
 
     def iter_get_orders_pages(self, **params: Unpack[GetOrdersPageParams]) -> Iterator[GetOrdersResponse]:
         """Yield every page of get_orders(), following ``payload.pagination.nextToken`` into ``nextToken``.
@@ -263,11 +263,11 @@ class VendorDirectFulfillmentOrdersV1Client:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_order", params, allowed=_GET_ORDER_NAMES, required=_GET_ORDER_REQUIRED)
+        check_params("get_order", params=params, allowed=_GET_ORDER_NAMES, required=_GET_ORDER_REQUIRED)
         builder = RequestBuilder(_GET_ORDER)
-        builder.path("purchaseOrderNumber", params["purchase_order_number"])
+        builder.path("purchaseOrderNumber", value=params["purchase_order_number"])
         response = self._transport.call(builder.build())
-        return decode_model(GetOrderResponse, response, operation="getOrder")
+        return decode_model(GetOrderResponse, response=response, operation="getOrder")
 
     def submit_acknowledgement(self, **params: Unpack[SubmitAcknowledgementParams]) -> SubmitAcknowledgementResponse:
         """Submits acknowledgements for one or more purchase orders.
@@ -298,11 +298,11 @@ class VendorDirectFulfillmentOrdersV1Client:
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("submit_acknowledgement", params, allowed=_SUBMIT_ACKNOWLEDGEMENT_NAMES, required=_SUBMIT_ACKNOWLEDGEMENT_REQUIRED)
+        check_params("submit_acknowledgement", params=params, allowed=_SUBMIT_ACKNOWLEDGEMENT_NAMES, required=_SUBMIT_ACKNOWLEDGEMENT_REQUIRED)
         builder = RequestBuilder(_SUBMIT_ACKNOWLEDGEMENT)
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(SubmitAcknowledgementResponse, response, operation="submitAcknowledgement")
+        return decode_model(SubmitAcknowledgementResponse, response=response, operation="submitAcknowledgement")
 
 
 def _next_token_get_orders(page: GetOrdersResponse) -> str | None:

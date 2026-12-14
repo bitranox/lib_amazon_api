@@ -116,7 +116,7 @@ def test_a_nan_query_parameter_sends_nothing() -> None:
 @pytest.mark.parametrize("literal", ["NaN", "Infinity", "-Infinity"])
 def test_an_answer_with_a_non_json_number_in_a_float_field_is_refused(literal: str) -> None:
     with pytest.raises(UnexpectedResponseError, match="finite number"):
-        decode_model(_Priced, RawResponse(status=200, headers={}, body=f'{{"amount": {literal}}}'.encode()), operation="getPrice")
+        decode_model(_Priced, response=RawResponse(status=200, headers={}, body=f'{{"amount": {literal}}}'.encode()), operation="getPrice")
 
 
 @pytest.mark.os_agnostic
@@ -125,9 +125,9 @@ def test_a_report_document_with_a_non_json_number_is_refused(literal: str) -> No
     content = f'{{"salesByAsin": [{{"asin": "B0", "orderedRevenue": {{"amount": {literal}, "currencyCode": "EUR"}}}}]}}'.encode()
 
     with pytest.raises(DocumentError):
-        parse_document([content], VendorSalesReport)
+        parse_document([content], model=VendorSalesReport)
     with pytest.raises(DocumentError):
-        list(iter_rows([content], VendorSalesReport))
+        list(iter_rows([content], model=VendorSalesReport))
 
 
 @pytest.mark.os_agnostic
@@ -143,7 +143,7 @@ def test_a_notification_with_a_non_json_number_is_refused(literal: str) -> None:
 @pytest.mark.parametrize("value", ["key\r\nx-injected: 1", "a\x00b", "a\tb", "M" + chr(0xFC) + "ller"], ids=["crlf", "nul", "tab", "non-ascii"])
 def test_a_header_value_that_is_not_printable_ascii_is_refused_without_echoing_it(value: str) -> None:
     with pytest.raises(ParameterValueError) as refused:
-        _builder().header("x-amzn-idempotency-token", value)
+        _builder().header("x-amzn-idempotency-token", value=value)
 
     assert str(refused.value) == "putThing: header 'x-amzn-idempotency-token' must be printable ASCII, without line breaks or control characters"
 
@@ -151,7 +151,7 @@ def test_a_header_value_that_is_not_printable_ascii_is_refused_without_echoing_i
 @pytest.mark.os_agnostic
 def test_a_printable_header_value_is_kept() -> None:
     builder = _builder()
-    builder.header("Accept-Language", "de-DE")
+    builder.header("Accept-Language", value="de-DE")
 
     assert builder.build().headers == {"Accept-Language": "de-DE"}
 

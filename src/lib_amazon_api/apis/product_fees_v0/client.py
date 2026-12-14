@@ -162,12 +162,14 @@ class ProductFeesClient:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_my_fees_estimate_for_sku", params, allowed=_GET_MY_FEES_ESTIMATE_FOR_SKU_NAMES, required=_GET_MY_FEES_ESTIMATE_FOR_SKU_REQUIRED)
+        check_params(
+            "get_my_fees_estimate_for_sku", params=params, allowed=_GET_MY_FEES_ESTIMATE_FOR_SKU_NAMES, required=_GET_MY_FEES_ESTIMATE_FOR_SKU_REQUIRED
+        )
         builder = RequestBuilder(_GET_MY_FEES_ESTIMATE_FOR_SKU)
         builder.json_body(params["body"])
-        builder.path("SellerSKU", params["seller_sku"])
+        builder.path("SellerSKU", value=params["seller_sku"])
         response = self._transport.call(builder.build())
-        return decode_model(GetMyFeesEstimateResponse, response, operation="getMyFeesEstimateForSKU")
+        return decode_model(GetMyFeesEstimateResponse, response=response, operation="getMyFeesEstimateForSKU")
 
     def get_my_fees_estimate_for_asin(self, **params: Unpack[GetMyFeesEstimateForAsinParams]) -> GetMyFeesEstimateResponse:
         """Returns the estimated fees for the item indicated by the specified ASIN in the marketplace specified in the request body.
@@ -210,12 +212,14 @@ class ProductFeesClient:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_my_fees_estimate_for_asin", params, allowed=_GET_MY_FEES_ESTIMATE_FOR_ASIN_NAMES, required=_GET_MY_FEES_ESTIMATE_FOR_ASIN_REQUIRED)
+        check_params(
+            "get_my_fees_estimate_for_asin", params=params, allowed=_GET_MY_FEES_ESTIMATE_FOR_ASIN_NAMES, required=_GET_MY_FEES_ESTIMATE_FOR_ASIN_REQUIRED
+        )
         builder = RequestBuilder(_GET_MY_FEES_ESTIMATE_FOR_ASIN)
         builder.json_body(params["body"])
-        builder.path("Asin", params["asin"])
+        builder.path("Asin", value=params["asin"])
         response = self._transport.call(builder.build())
-        return decode_model(GetMyFeesEstimateResponse, response, operation="getMyFeesEstimateForASIN")
+        return decode_model(GetMyFeesEstimateResponse, response=response, operation="getMyFeesEstimateForASIN")
 
     def get_my_fees_estimates(self, **params: Unpack[GetMyFeesEstimatesParams]) -> list[FeesEstimateResult]:
         """Returns the estimated fees for a list of products.
@@ -246,8 +250,8 @@ class ProductFeesClient:
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_my_fees_estimates", params, allowed=_GET_MY_FEES_ESTIMATES_NAMES, required=_GET_MY_FEES_ESTIMATES_REQUIRED)
+        check_params("get_my_fees_estimates", params=params, allowed=_GET_MY_FEES_ESTIMATES_NAMES, required=_GET_MY_FEES_ESTIMATES_REQUIRED)
         builder = RequestBuilder(_GET_MY_FEES_ESTIMATES)
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_adapter(_GET_MY_FEES_ESTIMATES_ADAPTER, response, operation="getMyFeesEstimates")
+        return decode_adapter(_GET_MY_FEES_ESTIMATES_ADAPTER, response=response, operation="getMyFeesEstimates")

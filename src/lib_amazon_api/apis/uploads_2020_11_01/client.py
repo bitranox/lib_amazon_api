@@ -132,14 +132,14 @@ class UploadsClient:
         """
         check_params(
             "create_upload_destination_for_resource",
-            params,
+            params=params,
             allowed=_CREATE_UPLOAD_DESTINATION_FOR_RESOURCE_NAMES,
             required=_CREATE_UPLOAD_DESTINATION_FOR_RESOURCE_REQUIRED,
         )
         builder = RequestBuilder(_CREATE_UPLOAD_DESTINATION_FOR_RESOURCE)
-        builder.query_csv("marketplaceIds", params["marketplace_ids"], limits=_CREATE_UPLOAD_DESTINATION_FOR_RESOURCE_LIMITS["marketplaceIds"])
-        builder.query("contentMD5", params["content_md5"])
-        builder.greedy_path("resource", params["resource"])
-        builder.query("contentType", params.get("content_type"))
+        builder.query_csv("marketplaceIds", values=params["marketplace_ids"], limits=_CREATE_UPLOAD_DESTINATION_FOR_RESOURCE_LIMITS["marketplaceIds"])
+        builder.query("contentMD5", value=params["content_md5"])
+        builder.greedy_path("resource", value=params["resource"])
+        builder.query("contentType", value=params.get("content_type"))
         response = self._transport.call(builder.build())
-        return decode_model(CreateUploadDestinationResponse, response, operation="createUploadDestinationForResource")
+        return decode_model(CreateUploadDestinationResponse, response=response, operation="createUploadDestinationForResource")

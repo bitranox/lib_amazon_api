@@ -144,11 +144,11 @@ class ShipmentInvoicingClient:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_shipment_details", params, allowed=_GET_SHIPMENT_DETAILS_NAMES, required=_GET_SHIPMENT_DETAILS_REQUIRED)
+        check_params("get_shipment_details", params=params, allowed=_GET_SHIPMENT_DETAILS_NAMES, required=_GET_SHIPMENT_DETAILS_REQUIRED)
         builder = RequestBuilder(_GET_SHIPMENT_DETAILS)
-        builder.path("shipmentId", params["shipment_id"])
+        builder.path("shipmentId", value=params["shipment_id"])
         response = self._transport.call(builder.build())
-        return decode_model(GetShipmentDetailsResponse, response, operation="getShipmentDetails")
+        return decode_model(GetShipmentDetailsResponse, response=response, operation="getShipmentDetails")
 
     def submit_invoice(self, **params: Unpack[SubmitInvoiceParams]) -> SubmitInvoiceResponse:
         """Submits a shipment invoice document for a given shipment.
@@ -181,12 +181,12 @@ class ShipmentInvoicingClient:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("submit_invoice", params, allowed=_SUBMIT_INVOICE_NAMES, required=_SUBMIT_INVOICE_REQUIRED)
+        check_params("submit_invoice", params=params, allowed=_SUBMIT_INVOICE_NAMES, required=_SUBMIT_INVOICE_REQUIRED)
         builder = RequestBuilder(_SUBMIT_INVOICE)
-        builder.path("shipmentId", params["shipment_id"])
+        builder.path("shipmentId", value=params["shipment_id"])
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(SubmitInvoiceResponse, response, operation="submitInvoice")
+        return decode_model(SubmitInvoiceResponse, response=response, operation="submitInvoice")
 
     def get_invoice_status(self, **params: Unpack[GetInvoiceStatusParams]) -> GetInvoiceStatusResponse:
         """Returns the invoice status for the shipment you specify.
@@ -217,8 +217,8 @@ class ShipmentInvoicingClient:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_invoice_status", params, allowed=_GET_INVOICE_STATUS_NAMES, required=_GET_INVOICE_STATUS_REQUIRED)
+        check_params("get_invoice_status", params=params, allowed=_GET_INVOICE_STATUS_NAMES, required=_GET_INVOICE_STATUS_REQUIRED)
         builder = RequestBuilder(_GET_INVOICE_STATUS)
-        builder.path("shipmentId", params["shipment_id"])
+        builder.path("shipmentId", value=params["shipment_id"])
         response = self._transport.call(builder.build())
-        return decode_model(GetInvoiceStatusResponse, response, operation="getInvoiceStatus")
+        return decode_model(GetInvoiceStatusResponse, response=response, operation="getInvoiceStatus")

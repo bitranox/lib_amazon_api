@@ -80,13 +80,13 @@ def is_header_token(text: str) -> bool:
     return _HEADER_TEXT_MATCH.fullmatch(text) is not None
 
 
-def parse_or_none(model: type[_M], body: bytes | str) -> _M | None:
+def parse_or_none(model: type[_M], *, body: bytes | str) -> _M | None:
     """Return ``body`` parsed as ``model``, or None when it is not JSON of that shape.
 
     Examples:
-        >>> parse_or_none(SpApiErrorBody, b'{"errors": [{"code": "X", "message": "m"}]}').errors[0].code
+        >>> parse_or_none(SpApiErrorBody, body=b'{"errors": [{"code": "X", "message": "m"}]}').errors[0].code
         'X'
-        >>> parse_or_none(SpApiErrorBody, b"<html>") is None
+        >>> parse_or_none(SpApiErrorBody, body=b"<html>") is None
         True
     """
     try:

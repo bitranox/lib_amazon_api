@@ -273,7 +273,7 @@ def cli_asin_for_sku(ctx: click.Context, *, sku: str, marketplaces: tuple[str, .
 
     def work(settings: AmazonSettings, transport: SpApiTransport) -> tuple[ListingAsin, ...] | None:
         seller = seller_id(settings, needed_by="asin-for-sku")
-        return asins_for_sku(transport, seller_id=seller, sku=sku, marketplace_ids=marketplace_ids(settings, marketplaces))
+        return asins_for_sku(transport, seller_id=seller, sku=sku, marketplace_ids=marketplace_ids(settings, given=marketplaces))
 
     found = _guarded(ctx, as_json=as_json, work=work)
     listings = found or ()
@@ -308,7 +308,7 @@ def cli_catalog_search(ctx: click.Context, *, identifier: str, identifier_type: 
             transport,
             identifier=identifier,
             identifier_type=wanted,
-            marketplace_ids=marketplace_ids(settings, marketplaces),
+            marketplace_ids=marketplace_ids(settings, given=marketplaces),
             seller_id=seller,
         )
 

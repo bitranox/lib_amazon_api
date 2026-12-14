@@ -195,15 +195,15 @@ class ListingsItems20200901Client:
                 comma-separated list value that holds a comma.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("put_listings_item", params, allowed=_PUT_LISTINGS_ITEM_NAMES, required=_PUT_LISTINGS_ITEM_REQUIRED)
+        check_params("put_listings_item", params=params, allowed=_PUT_LISTINGS_ITEM_NAMES, required=_PUT_LISTINGS_ITEM_REQUIRED)
         builder = RequestBuilder(_PUT_LISTINGS_ITEM)
-        builder.path("sellerId", params["seller_id"])
-        builder.path("sku", params["sku"])
-        builder.query_csv("marketplaceIds", params["marketplace_ids"])
+        builder.path("sellerId", value=params["seller_id"])
+        builder.path("sku", value=params["sku"])
+        builder.query_csv("marketplaceIds", values=params["marketplace_ids"])
         builder.json_body(params["body"])
-        builder.query("issueLocale", params.get("issue_locale"))
+        builder.query("issueLocale", value=params.get("issue_locale"))
         response = self._transport.call(builder.build())
-        return decode_model(ListingsItemSubmissionResponse, response, operation="putListingsItem")
+        return decode_model(ListingsItemSubmissionResponse, response=response, operation="putListingsItem")
 
     def delete_listings_item(self, **params: Unpack[DeleteListingsItemParams]) -> ListingsItemSubmissionResponse:
         """Delete a listings item for a selling partner.
@@ -243,14 +243,14 @@ class ListingsItems20200901Client:
                 comma-separated list value that holds a comma.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("delete_listings_item", params, allowed=_DELETE_LISTINGS_ITEM_NAMES, required=_DELETE_LISTINGS_ITEM_REQUIRED)
+        check_params("delete_listings_item", params=params, allowed=_DELETE_LISTINGS_ITEM_NAMES, required=_DELETE_LISTINGS_ITEM_REQUIRED)
         builder = RequestBuilder(_DELETE_LISTINGS_ITEM)
-        builder.path("sellerId", params["seller_id"])
-        builder.path("sku", params["sku"])
-        builder.query_csv("marketplaceIds", params["marketplace_ids"])
-        builder.query("issueLocale", params.get("issue_locale"))
+        builder.path("sellerId", value=params["seller_id"])
+        builder.path("sku", value=params["sku"])
+        builder.query_csv("marketplaceIds", values=params["marketplace_ids"])
+        builder.query("issueLocale", value=params.get("issue_locale"))
         response = self._transport.call(builder.build())
-        return decode_model(ListingsItemSubmissionResponse, response, operation="deleteListingsItem")
+        return decode_model(ListingsItemSubmissionResponse, response=response, operation="deleteListingsItem")
 
     def patch_listings_item(self, **params: Unpack[PatchListingsItemParams]) -> ListingsItemSubmissionResponse:
         """Partially update (patch) a listings item for a selling partner. Only top-level listings item attributes can be patched. Patching nested
@@ -293,12 +293,12 @@ class ListingsItems20200901Client:
                 comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("patch_listings_item", params, allowed=_PATCH_LISTINGS_ITEM_NAMES, required=_PATCH_LISTINGS_ITEM_REQUIRED)
+        check_params("patch_listings_item", params=params, allowed=_PATCH_LISTINGS_ITEM_NAMES, required=_PATCH_LISTINGS_ITEM_REQUIRED)
         builder = RequestBuilder(_PATCH_LISTINGS_ITEM)
-        builder.path("sellerId", params["seller_id"])
-        builder.path("sku", params["sku"])
-        builder.query_csv("marketplaceIds", params["marketplace_ids"])
+        builder.path("sellerId", value=params["seller_id"])
+        builder.path("sku", value=params["sku"])
+        builder.query_csv("marketplaceIds", values=params["marketplace_ids"])
         builder.json_body(params["body"])
-        builder.query("issueLocale", params.get("issue_locale"))
+        builder.query("issueLocale", value=params.get("issue_locale"))
         response = self._transport.call(builder.build())
-        return decode_model(ListingsItemSubmissionResponse, response, operation="patchListingsItem")
+        return decode_model(ListingsItemSubmissionResponse, response=response, operation="patchListingsItem")

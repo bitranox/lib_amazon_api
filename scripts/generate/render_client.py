@@ -167,7 +167,8 @@ def _builder_line(operation: OperationDecl, param: ParamDecl) -> list[str]:
         call = f"query_{param.collection}"
     if param.greedy:
         call = "greedy_path"
-    return [f"        builder.{call}({param.wire_name!r}, {value}{limits})"]
+    keyword = "values" if param.collection is not None else "value"
+    return [f"        builder.{call}({param.wire_name!r}, {keyword}={value}{limits})"]
 
 
 def _return_annotation(operation: OperationDecl, imports: _Imports) -> str:
@@ -196,9 +197,9 @@ def _adapter_name(operation: OperationDecl, status: int | None) -> str:
 def _decode_call(operation: OperationDecl, type_expr: TypeExpr, status: int | None, imports: _Imports) -> str:
     if isinstance(type_expr, Named) and type_expr.kind is NamedKind.MODEL:
         imports.needs.add("decode_model")
-        return f"decode_model({type_expr.name}, response, operation={operation.operation_id!r})"
+        return f"decode_model({type_expr.name}, response=response, operation={operation.operation_id!r})"
     imports.needs.add("decode_adapter")
-    return f"decode_adapter({_adapter_name(operation, status)}, response, operation={operation.operation_id!r})"
+    return f"decode_adapter({_adapter_name(operation, status)}, response=response, operation={operation.operation_id!r})"
 
 
 def _decode_lines(operation: OperationDecl, imports: _Imports) -> list[str]:
@@ -312,7 +313,7 @@ def _render_method(operation: OperationDecl, imports: _Imports) -> list[str]:
         imports.needs.add("warn_deprecated")
         lines.append(f"        warn_deprecated({json.dumps(operation.operation_id)})")
     constant = _constant(operation)
-    lines.append(f"        check_params({operation.method_name!r}, params, allowed={constant}_NAMES, required={constant}_REQUIRED)")
+    lines.append(f"        check_params({operation.method_name!r}, params=params, allowed={constant}_NAMES, required={constant}_REQUIRED)")
     lines.append(f"        builder = RequestBuilder({constant})")
     for param in operation.params:
         lines += _builder_line(operation, param)

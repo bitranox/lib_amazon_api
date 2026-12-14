@@ -384,14 +384,16 @@ class FulfillmentOutbound20260704Client:
                 RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_order_preview", params, allowed=_GET_ORDER_PREVIEW_NAMES, required=_GET_ORDER_PREVIEW_REQUIRED)
+        check_params("get_order_preview", params=params, allowed=_GET_ORDER_PREVIEW_NAMES, required=_GET_ORDER_PREVIEW_REQUIRED)
         builder = RequestBuilder(_GET_ORDER_PREVIEW)
         builder.json_body(params["body"])
         builder.header(
-            "x-amzn-fulfillment-service-id", params.get("x_amzn_fulfillment_service_id"), limits=_GET_ORDER_PREVIEW_LIMITS["x-amzn-fulfillment-service-id"]
+            "x-amzn-fulfillment-service-id",
+            value=params.get("x_amzn_fulfillment_service_id"),
+            limits=_GET_ORDER_PREVIEW_LIMITS["x-amzn-fulfillment-service-id"],
         )
         response = self._transport.call(builder.build())
-        return decode_model(GetOrderPreviewResponse, response, operation="getOrderPreview")
+        return decode_model(GetOrderPreviewResponse, response=response, operation="getOrderPreview")
 
     def get_offers(self, **params: Unpack[GetOffersParams]) -> GetOffersResponse:
         """Retrieve delivery options that include an estimated delivery date and offer expiration, based on criteria that you specify.
@@ -426,12 +428,14 @@ class FulfillmentOutbound20260704Client:
                 RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_offers", params, allowed=_GET_OFFERS_NAMES, required=_GET_OFFERS_REQUIRED)
+        check_params("get_offers", params=params, allowed=_GET_OFFERS_NAMES, required=_GET_OFFERS_REQUIRED)
         builder = RequestBuilder(_GET_OFFERS)
         builder.json_body(params["body"])
-        builder.header("x-amzn-fulfillment-service-id", params.get("x_amzn_fulfillment_service_id"), limits=_GET_OFFERS_LIMITS["x-amzn-fulfillment-service-id"])
+        builder.header(
+            "x-amzn-fulfillment-service-id", value=params.get("x_amzn_fulfillment_service_id"), limits=_GET_OFFERS_LIMITS["x-amzn-fulfillment-service-id"]
+        )
         response = self._transport.call(builder.build())
-        return decode_model(GetOffersResponse, response, operation="getOffers")
+        return decode_model(GetOffersResponse, response=response, operation="getOffers")
 
     def cancel_order(self, **params: Unpack[CancelOrderParams]) -> dict[str, _JsonValue]:
         """Request that Amazon stop attempting to fulfill a fulfillment order.
@@ -465,14 +469,14 @@ class FulfillmentOutbound20260704Client:
                 value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("cancel_order", params, allowed=_CANCEL_ORDER_NAMES, required=_CANCEL_ORDER_REQUIRED)
+        check_params("cancel_order", params=params, allowed=_CANCEL_ORDER_NAMES, required=_CANCEL_ORDER_REQUIRED)
         builder = RequestBuilder(_CANCEL_ORDER)
-        builder.path("orderId", params["order_id"], limits=_CANCEL_ORDER_LIMITS["orderId"])
+        builder.path("orderId", value=params["order_id"], limits=_CANCEL_ORDER_LIMITS["orderId"])
         builder.header(
-            "x-amzn-fulfillment-service-id", params.get("x_amzn_fulfillment_service_id"), limits=_CANCEL_ORDER_LIMITS["x-amzn-fulfillment-service-id"]
+            "x-amzn-fulfillment-service-id", value=params.get("x_amzn_fulfillment_service_id"), limits=_CANCEL_ORDER_LIMITS["x-amzn-fulfillment-service-id"]
         )
         response = self._transport.call(builder.build())
-        return decode_adapter(_CANCEL_ORDER_ADAPTER, response, operation="cancelOrder")
+        return decode_adapter(_CANCEL_ORDER_ADAPTER, response=response, operation="cancelOrder")
 
     def update_order_status(self, **params: Unpack[UpdateOrderStatusParams]) -> None:
         """Request that Amazon update the status of an order in the sandbox testing environment. This is a sandbox-only operation and must be directed to a
@@ -503,12 +507,14 @@ class FulfillmentOutbound20260704Client:
                 value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("update_order_status", params, allowed=_UPDATE_ORDER_STATUS_NAMES, required=_UPDATE_ORDER_STATUS_REQUIRED)
+        check_params("update_order_status", params=params, allowed=_UPDATE_ORDER_STATUS_NAMES, required=_UPDATE_ORDER_STATUS_REQUIRED)
         builder = RequestBuilder(_UPDATE_ORDER_STATUS)
-        builder.path("orderId", params["order_id"], limits=_UPDATE_ORDER_STATUS_LIMITS["orderId"])
+        builder.path("orderId", value=params["order_id"], limits=_UPDATE_ORDER_STATUS_LIMITS["orderId"])
         builder.json_body(params["body"])
         builder.header(
-            "x-amzn-fulfillment-service-id", params.get("x_amzn_fulfillment_service_id"), limits=_UPDATE_ORDER_STATUS_LIMITS["x-amzn-fulfillment-service-id"]
+            "x-amzn-fulfillment-service-id",
+            value=params.get("x_amzn_fulfillment_service_id"),
+            limits=_UPDATE_ORDER_STATUS_LIMITS["x-amzn-fulfillment-service-id"],
         )
         self._transport.call(builder.build())
 
@@ -543,13 +549,13 @@ class FulfillmentOutbound20260704Client:
                 value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("update_package", params, allowed=_UPDATE_PACKAGE_NAMES, required=_UPDATE_PACKAGE_REQUIRED)
+        check_params("update_package", params=params, allowed=_UPDATE_PACKAGE_NAMES, required=_UPDATE_PACKAGE_REQUIRED)
         builder = RequestBuilder(_UPDATE_PACKAGE)
-        builder.path("orderId", params["order_id"], limits=_UPDATE_PACKAGE_LIMITS["orderId"])
-        builder.path("packageId", params["package_id"])
+        builder.path("orderId", value=params["order_id"], limits=_UPDATE_PACKAGE_LIMITS["orderId"])
+        builder.path("packageId", value=params["package_id"])
         builder.json_body(params["body"])
         builder.header(
-            "x-amzn-fulfillment-service-id", params.get("x_amzn_fulfillment_service_id"), limits=_UPDATE_PACKAGE_LIMITS["x-amzn-fulfillment-service-id"]
+            "x-amzn-fulfillment-service-id", value=params.get("x_amzn_fulfillment_service_id"), limits=_UPDATE_PACKAGE_LIMITS["x-amzn-fulfillment-service-id"]
         )
         self._transport.call(builder.build())
 
@@ -586,13 +592,15 @@ class FulfillmentOutbound20260704Client:
                 value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_order", params, allowed=_GET_ORDER_NAMES, required=_GET_ORDER_REQUIRED)
+        check_params("get_order", params=params, allowed=_GET_ORDER_NAMES, required=_GET_ORDER_REQUIRED)
         builder = RequestBuilder(_GET_ORDER)
-        builder.path("orderId", params["order_id"], limits=_GET_ORDER_LIMITS["orderId"])
-        builder.header("x-amzn-fulfillment-service-id", params.get("x_amzn_fulfillment_service_id"), limits=_GET_ORDER_LIMITS["x-amzn-fulfillment-service-id"])
-        builder.query("shipments", params.get("shipments"))
+        builder.path("orderId", value=params["order_id"], limits=_GET_ORDER_LIMITS["orderId"])
+        builder.header(
+            "x-amzn-fulfillment-service-id", value=params.get("x_amzn_fulfillment_service_id"), limits=_GET_ORDER_LIMITS["x-amzn-fulfillment-service-id"]
+        )
+        builder.query("shipments", value=params.get("shipments"))
         response = self._transport.call(builder.build())
-        return decode_model(GetOrderResponse, response, operation="getOrder")
+        return decode_model(GetOrderResponse, response=response, operation="getOrder")
 
     def update_order(self, **params: Unpack[UpdateOrderParams]) -> dict[str, _JsonValue]:
         """Update and/or request shipment for a fulfillment order with an order hold on it.
@@ -629,15 +637,15 @@ class FulfillmentOutbound20260704Client:
                 value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("update_order", params, allowed=_UPDATE_ORDER_NAMES, required=_UPDATE_ORDER_REQUIRED)
+        check_params("update_order", params=params, allowed=_UPDATE_ORDER_NAMES, required=_UPDATE_ORDER_REQUIRED)
         builder = RequestBuilder(_UPDATE_ORDER)
-        builder.path("orderId", params["order_id"], limits=_UPDATE_ORDER_LIMITS["orderId"])
+        builder.path("orderId", value=params["order_id"], limits=_UPDATE_ORDER_LIMITS["orderId"])
         builder.json_body(params["body"])
         builder.header(
-            "x-amzn-fulfillment-service-id", params.get("x_amzn_fulfillment_service_id"), limits=_UPDATE_ORDER_LIMITS["x-amzn-fulfillment-service-id"]
+            "x-amzn-fulfillment-service-id", value=params.get("x_amzn_fulfillment_service_id"), limits=_UPDATE_ORDER_LIMITS["x-amzn-fulfillment-service-id"]
         )
         response = self._transport.call(builder.build())
-        return decode_adapter(_UPDATE_ORDER_ADAPTER, response, operation="updateOrder")
+        return decode_adapter(_UPDATE_ORDER_ADAPTER, response=response, operation="updateOrder")
 
     def list_orders(self, **params: Unpack[ListOrdersParams]) -> ListOrdersResponse:
         """Retrieve a list of fulfillment orders that match the criteria you specify.
@@ -676,16 +684,16 @@ class FulfillmentOutbound20260704Client:
                 a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("list_orders", params, allowed=_LIST_ORDERS_NAMES, required=_LIST_ORDERS_REQUIRED)
+        check_params("list_orders", params=params, allowed=_LIST_ORDERS_NAMES, required=_LIST_ORDERS_REQUIRED)
         builder = RequestBuilder(_LIST_ORDERS)
         builder.header(
-            "x-amzn-fulfillment-service-id", params.get("x_amzn_fulfillment_service_id"), limits=_LIST_ORDERS_LIMITS["x-amzn-fulfillment-service-id"]
+            "x-amzn-fulfillment-service-id", value=params.get("x_amzn_fulfillment_service_id"), limits=_LIST_ORDERS_LIMITS["x-amzn-fulfillment-service-id"]
         )
-        builder.query("updatedAfter", params.get("updated_after"))
-        builder.query("pageToken", params.get("page_token"))
-        builder.query("shipments", params.get("shipments"))
+        builder.query("updatedAfter", value=params.get("updated_after"))
+        builder.query("pageToken", value=params.get("page_token"))
+        builder.query("shipments", value=params.get("shipments"))
         response = self._transport.call(builder.build())
-        return decode_model(ListOrdersResponse, response, operation="listOrders")
+        return decode_model(ListOrdersResponse, response=response, operation="listOrders")
 
     def iter_list_orders_pages(self, **params: Unpack[ListOrdersPageParams]) -> Iterator[ListOrdersResponse]:
         """Yield every page of list_orders(), following ``pagination.nextToken`` into ``pageToken``.
@@ -749,16 +757,16 @@ class FulfillmentOutbound20260704Client:
                 RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("create_order", params, allowed=_CREATE_ORDER_NAMES, required=_CREATE_ORDER_REQUIRED)
+        check_params("create_order", params=params, allowed=_CREATE_ORDER_NAMES, required=_CREATE_ORDER_REQUIRED)
         builder = RequestBuilder(_CREATE_ORDER)
         builder.json_body(params["body"])
         builder.header(
-            "x-amzn-fulfillment-service-id", params.get("x_amzn_fulfillment_service_id"), limits=_CREATE_ORDER_LIMITS["x-amzn-fulfillment-service-id"]
+            "x-amzn-fulfillment-service-id", value=params.get("x_amzn_fulfillment_service_id"), limits=_CREATE_ORDER_LIMITS["x-amzn-fulfillment-service-id"]
         )
         response = self._transport.call(builder.build())
         if response.status == HTTPStatus.ACCEPTED:
-            return decode_model(CreateOrderAcceptedResponse, response, operation="createOrder")
-        return decode_model(CreateOrderResponse, response, operation="createOrder")
+            return decode_model(CreateOrderAcceptedResponse, response=response, operation="createOrder")
+        return decode_model(CreateOrderResponse, response=response, operation="createOrder")
 
 
 def _next_token_list_orders(page: ListOrdersResponse) -> str | None:

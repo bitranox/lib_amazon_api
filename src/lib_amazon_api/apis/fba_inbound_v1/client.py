@@ -118,10 +118,12 @@ class FbaInboundClient:
                 comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_item_eligibility_preview", params, allowed=_GET_ITEM_ELIGIBILITY_PREVIEW_NAMES, required=_GET_ITEM_ELIGIBILITY_PREVIEW_REQUIRED)
+        check_params(
+            "get_item_eligibility_preview", params=params, allowed=_GET_ITEM_ELIGIBILITY_PREVIEW_NAMES, required=_GET_ITEM_ELIGIBILITY_PREVIEW_REQUIRED
+        )
         builder = RequestBuilder(_GET_ITEM_ELIGIBILITY_PREVIEW)
-        builder.query("asin", params["asin"])
-        builder.query("program", params["program"])
-        builder.query_csv("marketplaceIds", params.get("marketplace_ids"), limits=_GET_ITEM_ELIGIBILITY_PREVIEW_LIMITS["marketplaceIds"])
+        builder.query("asin", value=params["asin"])
+        builder.query("program", value=params["program"])
+        builder.query_csv("marketplaceIds", values=params.get("marketplace_ids"), limits=_GET_ITEM_ELIGIBILITY_PREVIEW_LIMITS["marketplaceIds"])
         response = self._transport.call(builder.build())
-        return decode_model(GetItemEligibilityPreviewResponse, response, operation="getItemEligibilityPreview")
+        return decode_model(GetItemEligibilityPreviewResponse, response=response, operation="getItemEligibilityPreview")

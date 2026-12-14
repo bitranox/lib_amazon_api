@@ -88,8 +88,8 @@ class ExternalFulfillmentInventoryClient:
                 RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("batch_inventory", params, allowed=_BATCH_INVENTORY_NAMES, required=_BATCH_INVENTORY_REQUIRED)
+        check_params("batch_inventory", params=params, allowed=_BATCH_INVENTORY_NAMES, required=_BATCH_INVENTORY_REQUIRED)
         builder = RequestBuilder(_BATCH_INVENTORY)
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(BatchInventoryResponse, response, operation="batchInventory")
+        return decode_model(BatchInventoryResponse, response=response, operation="batchInventory")

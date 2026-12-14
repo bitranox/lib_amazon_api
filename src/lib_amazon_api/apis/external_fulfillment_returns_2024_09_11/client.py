@@ -204,22 +204,22 @@ class ExternalFulfillmentReturnsClient:
                 a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("list_returns", params, allowed=_LIST_RETURNS_NAMES, required=_LIST_RETURNS_REQUIRED)
+        check_params("list_returns", params=params, allowed=_LIST_RETURNS_NAMES, required=_LIST_RETURNS_REQUIRED)
         builder = RequestBuilder(_LIST_RETURNS)
-        builder.query("returnLocationId", params.get("return_location_id"))
-        builder.query("rmaId", params.get("rma_id"))
-        builder.query("status", params.get("status"))
-        builder.query("reverseTrackingId", params.get("reverse_tracking_id"))
-        builder.query("createdSince", params.get("created_since"))
-        builder.query("createdUntil", params.get("created_until"))
-        builder.query("lastUpdatedSince", params.get("last_updated_since"))
-        builder.query("lastUpdatedUntil", params.get("last_updated_until"))
-        builder.query("lastUpdatedAfter", params.get("last_updated_after"))
-        builder.query("lastUpdatedBefore", params.get("last_updated_before"))
-        builder.query("maxResults", params.get("max_results"), limits=_LIST_RETURNS_LIMITS["maxResults"])
-        builder.query("nextToken", params.get("next_token"))
+        builder.query("returnLocationId", value=params.get("return_location_id"))
+        builder.query("rmaId", value=params.get("rma_id"))
+        builder.query("status", value=params.get("status"))
+        builder.query("reverseTrackingId", value=params.get("reverse_tracking_id"))
+        builder.query("createdSince", value=params.get("created_since"))
+        builder.query("createdUntil", value=params.get("created_until"))
+        builder.query("lastUpdatedSince", value=params.get("last_updated_since"))
+        builder.query("lastUpdatedUntil", value=params.get("last_updated_until"))
+        builder.query("lastUpdatedAfter", value=params.get("last_updated_after"))
+        builder.query("lastUpdatedBefore", value=params.get("last_updated_before"))
+        builder.query("maxResults", value=params.get("max_results"), limits=_LIST_RETURNS_LIMITS["maxResults"])
+        builder.query("nextToken", value=params.get("next_token"))
         response = self._transport.call(builder.build())
-        return decode_model(ReturnsResponse, response, operation="listReturns")
+        return decode_model(ReturnsResponse, response=response, operation="listReturns")
 
     def iter_list_returns_pages(self, **params: Unpack[ListReturnsPageParams]) -> Iterator[ReturnsResponse]:
         """Yield every page of list_returns(), following ``nextToken`` into ``nextToken``.
@@ -268,11 +268,11 @@ class ExternalFulfillmentReturnsClient:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_return", params, allowed=_GET_RETURN_NAMES, required=_GET_RETURN_REQUIRED)
+        check_params("get_return", params=params, allowed=_GET_RETURN_NAMES, required=_GET_RETURN_REQUIRED)
         builder = RequestBuilder(_GET_RETURN)
-        builder.path("returnId", params["return_id"])
+        builder.path("returnId", value=params["return_id"])
         response = self._transport.call(builder.build())
-        return decode_model(Return, response, operation="getReturn")
+        return decode_model(Return, response=response, operation="getReturn")
 
 
 def _next_token_list_returns(page: ReturnsResponse) -> str | None:

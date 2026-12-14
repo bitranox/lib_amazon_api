@@ -438,11 +438,11 @@ class SellerWalletClient:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("list_accounts", params, allowed=_LIST_ACCOUNTS_NAMES, required=_LIST_ACCOUNTS_REQUIRED)
+        check_params("list_accounts", params=params, allowed=_LIST_ACCOUNTS_NAMES, required=_LIST_ACCOUNTS_REQUIRED)
         builder = RequestBuilder(_LIST_ACCOUNTS)
-        builder.query("marketplaceId", params["marketplace_id"])
+        builder.query("marketplaceId", value=params["marketplace_id"])
         response = self._transport.call(builder.build())
-        return decode_model(BankAccountListing, response, operation="listAccounts")
+        return decode_model(BankAccountListing, response=response, operation="listAccounts")
 
     def get_account(self, **params: Unpack[GetAccountParams]) -> BankAccount:
         """Retrieve a Seller Wallet bank account by Amazon account identifier.
@@ -465,12 +465,12 @@ class SellerWalletClient:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_account", params, allowed=_GET_ACCOUNT_NAMES, required=_GET_ACCOUNT_REQUIRED)
+        check_params("get_account", params=params, allowed=_GET_ACCOUNT_NAMES, required=_GET_ACCOUNT_REQUIRED)
         builder = RequestBuilder(_GET_ACCOUNT)
-        builder.path("accountId", params["account_id"])
-        builder.query("marketplaceId", params["marketplace_id"])
+        builder.path("accountId", value=params["account_id"])
+        builder.query("marketplaceId", value=params["marketplace_id"])
         response = self._transport.call(builder.build())
-        return decode_model(BankAccount, response, operation="getAccount")
+        return decode_model(BankAccount, response=response, operation="getAccount")
 
     def list_account_balances(self, **params: Unpack[ListAccountBalancesParams]) -> BalanceListing:
         """Retrieve the balance in a given Seller Wallet bank account.
@@ -493,12 +493,12 @@ class SellerWalletClient:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("list_account_balances", params, allowed=_LIST_ACCOUNT_BALANCES_NAMES, required=_LIST_ACCOUNT_BALANCES_REQUIRED)
+        check_params("list_account_balances", params=params, allowed=_LIST_ACCOUNT_BALANCES_NAMES, required=_LIST_ACCOUNT_BALANCES_REQUIRED)
         builder = RequestBuilder(_LIST_ACCOUNT_BALANCES)
-        builder.path("accountId", params["account_id"])
-        builder.query("marketplaceId", params["marketplace_id"])
+        builder.path("accountId", value=params["account_id"])
+        builder.query("marketplaceId", value=params["marketplace_id"])
         response = self._transport.call(builder.build())
-        return decode_model(BalanceListing, response, operation="listAccountBalances")
+        return decode_model(BalanceListing, response=response, operation="listAccountBalances")
 
     def get_transfer_preview(self, **params: Unpack[GetTransferPreviewParams]) -> TransferRatePreview:
         """Retrieve a list of potential fees on a transaction.
@@ -524,16 +524,16 @@ class SellerWalletClient:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_transfer_preview", params, allowed=_GET_TRANSFER_PREVIEW_NAMES, required=_GET_TRANSFER_PREVIEW_REQUIRED)
+        check_params("get_transfer_preview", params=params, allowed=_GET_TRANSFER_PREVIEW_NAMES, required=_GET_TRANSFER_PREVIEW_REQUIRED)
         builder = RequestBuilder(_GET_TRANSFER_PREVIEW)
-        builder.query("sourceCountryCode", params["source_country_code"])
-        builder.query("sourceCurrencyCode", params["source_currency_code"])
-        builder.query("destinationCountryCode", params["destination_country_code"])
-        builder.query("destinationCurrencyCode", params["destination_currency_code"])
-        builder.query("baseAmount", params["base_amount"])
-        builder.query("marketplaceId", params["marketplace_id"])
+        builder.query("sourceCountryCode", value=params["source_country_code"])
+        builder.query("sourceCurrencyCode", value=params["source_currency_code"])
+        builder.query("destinationCountryCode", value=params["destination_country_code"])
+        builder.query("destinationCurrencyCode", value=params["destination_currency_code"])
+        builder.query("baseAmount", value=params["base_amount"])
+        builder.query("marketplaceId", value=params["marketplace_id"])
         response = self._transport.call(builder.build())
-        return decode_model(TransferRatePreview, response, operation="getTransferPreview")
+        return decode_model(TransferRatePreview, response=response, operation="getTransferPreview")
 
     def list_account_transactions(self, **params: Unpack[ListAccountTransactionsParams]) -> TransactionListing:
         """Retrieve a list of transactions for a given Seller Wallet bank account.
@@ -559,13 +559,13 @@ class SellerWalletClient:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("list_account_transactions", params, allowed=_LIST_ACCOUNT_TRANSACTIONS_NAMES, required=_LIST_ACCOUNT_TRANSACTIONS_REQUIRED)
+        check_params("list_account_transactions", params=params, allowed=_LIST_ACCOUNT_TRANSACTIONS_NAMES, required=_LIST_ACCOUNT_TRANSACTIONS_REQUIRED)
         builder = RequestBuilder(_LIST_ACCOUNT_TRANSACTIONS)
-        builder.query("accountId", params["account_id"])
-        builder.query("marketplaceId", params["marketplace_id"])
-        builder.query("nextPageToken", params.get("next_page_token"))
+        builder.query("accountId", value=params["account_id"])
+        builder.query("marketplaceId", value=params["marketplace_id"])
+        builder.query("nextPageToken", value=params.get("next_page_token"))
         response = self._transport.call(builder.build())
-        return decode_model(TransactionListing, response, operation="listAccountTransactions")
+        return decode_model(TransactionListing, response=response, operation="listAccountTransactions")
 
     def iter_list_account_transactions_pages(self, **params: Unpack[ListAccountTransactionsPageParams]) -> Iterator[TransactionListing]:
         """Yield every page of list_account_transactions(), following ``nextPageToken`` into ``nextPageToken``.
@@ -620,14 +620,14 @@ class SellerWalletClient:
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("create_transaction", params, allowed=_CREATE_TRANSACTION_NAMES, required=_CREATE_TRANSACTION_REQUIRED)
+        check_params("create_transaction", params=params, allowed=_CREATE_TRANSACTION_NAMES, required=_CREATE_TRANSACTION_REQUIRED)
         builder = RequestBuilder(_CREATE_TRANSACTION)
         builder.json_body(params["body"])
-        builder.header("destAccountDigitalSignature", params["dest_account_digital_signature"])
-        builder.header("amountDigitalSignature", params["amount_digital_signature"])
-        builder.query("marketplaceId", params["marketplace_id"])
+        builder.header("destAccountDigitalSignature", value=params["dest_account_digital_signature"])
+        builder.header("amountDigitalSignature", value=params["amount_digital_signature"])
+        builder.query("marketplaceId", value=params["marketplace_id"])
         response = self._transport.call(builder.build())
-        return decode_model(CreateTransactionResponse, response, operation="createTransaction")
+        return decode_model(CreateTransactionResponse, response=response, operation="createTransaction")
 
     def get_transaction(self, **params: Unpack[GetTransactionParams]) -> Transaction:
         """Find a transaction by the Amazon transaction identifier.
@@ -650,12 +650,12 @@ class SellerWalletClient:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_transaction", params, allowed=_GET_TRANSACTION_NAMES, required=_GET_TRANSACTION_REQUIRED)
+        check_params("get_transaction", params=params, allowed=_GET_TRANSACTION_NAMES, required=_GET_TRANSACTION_REQUIRED)
         builder = RequestBuilder(_GET_TRANSACTION)
-        builder.path("transactionId", params["transaction_id"])
-        builder.query("marketplaceId", params["marketplace_id"])
+        builder.path("transactionId", value=params["transaction_id"])
+        builder.query("marketplaceId", value=params["marketplace_id"])
         response = self._transport.call(builder.build())
-        return decode_model(Transaction, response, operation="getTransaction")
+        return decode_model(Transaction, response=response, operation="getTransaction")
 
     def list_transfer_schedules(self, **params: Unpack[ListTransferSchedulesParams]) -> TransferScheduleListing:
         """Retrieve transfer schedules of a Seller Wallet bank account.
@@ -681,13 +681,13 @@ class SellerWalletClient:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("list_transfer_schedules", params, allowed=_LIST_TRANSFER_SCHEDULES_NAMES, required=_LIST_TRANSFER_SCHEDULES_REQUIRED)
+        check_params("list_transfer_schedules", params=params, allowed=_LIST_TRANSFER_SCHEDULES_NAMES, required=_LIST_TRANSFER_SCHEDULES_REQUIRED)
         builder = RequestBuilder(_LIST_TRANSFER_SCHEDULES)
-        builder.query("accountId", params["account_id"])
-        builder.query("marketplaceId", params["marketplace_id"])
-        builder.query("nextPageToken", params.get("next_page_token"))
+        builder.query("accountId", value=params["account_id"])
+        builder.query("marketplaceId", value=params["marketplace_id"])
+        builder.query("nextPageToken", value=params.get("next_page_token"))
         response = self._transport.call(builder.build())
-        return decode_model(TransferScheduleListing, response, operation="listTransferSchedules")
+        return decode_model(TransferScheduleListing, response=response, operation="listTransferSchedules")
 
     def iter_list_transfer_schedules_pages(self, **params: Unpack[ListTransferSchedulesPageParams]) -> Iterator[TransferScheduleListing]:
         """Yield every page of list_transfer_schedules(), following ``nextPageToken`` into ``nextPageToken``.
@@ -739,14 +739,14 @@ class SellerWalletClient:
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("update_transfer_schedule", params, allowed=_UPDATE_TRANSFER_SCHEDULE_NAMES, required=_UPDATE_TRANSFER_SCHEDULE_REQUIRED)
+        check_params("update_transfer_schedule", params=params, allowed=_UPDATE_TRANSFER_SCHEDULE_NAMES, required=_UPDATE_TRANSFER_SCHEDULE_REQUIRED)
         builder = RequestBuilder(_UPDATE_TRANSFER_SCHEDULE)
         builder.json_body(params["body"])
-        builder.header("destAccountDigitalSignature", params["dest_account_digital_signature"])
-        builder.header("amountDigitalSignature", params["amount_digital_signature"])
-        builder.query("marketplaceId", params["marketplace_id"])
+        builder.header("destAccountDigitalSignature", value=params["dest_account_digital_signature"])
+        builder.header("amountDigitalSignature", value=params["amount_digital_signature"])
+        builder.query("marketplaceId", value=params["marketplace_id"])
         response = self._transport.call(builder.build())
-        return decode_model(TransferSchedule, response, operation="updateTransferSchedule")
+        return decode_model(TransferSchedule, response=response, operation="updateTransferSchedule")
 
     def create_transfer_schedule(self, **params: Unpack[CreateTransferScheduleParams]) -> TransferSchedule:
         """Create a transfer schedule request from a Seller Wallet account to another customer-provided account.
@@ -771,14 +771,14 @@ class SellerWalletClient:
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("create_transfer_schedule", params, allowed=_CREATE_TRANSFER_SCHEDULE_NAMES, required=_CREATE_TRANSFER_SCHEDULE_REQUIRED)
+        check_params("create_transfer_schedule", params=params, allowed=_CREATE_TRANSFER_SCHEDULE_NAMES, required=_CREATE_TRANSFER_SCHEDULE_REQUIRED)
         builder = RequestBuilder(_CREATE_TRANSFER_SCHEDULE)
         builder.json_body(params["body"])
-        builder.header("destAccountDigitalSignature", params["dest_account_digital_signature"])
-        builder.header("amountDigitalSignature", params["amount_digital_signature"])
-        builder.query("marketplaceId", params["marketplace_id"])
+        builder.header("destAccountDigitalSignature", value=params["dest_account_digital_signature"])
+        builder.header("amountDigitalSignature", value=params["amount_digital_signature"])
+        builder.query("marketplaceId", value=params["marketplace_id"])
         response = self._transport.call(builder.build())
-        return decode_model(TransferSchedule, response, operation="createTransferSchedule")
+        return decode_model(TransferSchedule, response=response, operation="createTransferSchedule")
 
     def get_transfer_schedule(self, **params: Unpack[GetTransferScheduleParams]) -> TransferSchedule:
         """Find a particular Amazon Seller Wallet account transfer schedule.
@@ -801,12 +801,12 @@ class SellerWalletClient:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_transfer_schedule", params, allowed=_GET_TRANSFER_SCHEDULE_NAMES, required=_GET_TRANSFER_SCHEDULE_REQUIRED)
+        check_params("get_transfer_schedule", params=params, allowed=_GET_TRANSFER_SCHEDULE_NAMES, required=_GET_TRANSFER_SCHEDULE_REQUIRED)
         builder = RequestBuilder(_GET_TRANSFER_SCHEDULE)
-        builder.path("transferScheduleId", params["transfer_schedule_id"])
-        builder.query("marketplaceId", params["marketplace_id"])
+        builder.path("transferScheduleId", value=params["transfer_schedule_id"])
+        builder.query("marketplaceId", value=params["marketplace_id"])
         response = self._transport.call(builder.build())
-        return decode_model(TransferSchedule, response, operation="getTransferSchedule")
+        return decode_model(TransferSchedule, response=response, operation="getTransferSchedule")
 
     def delete_schedule_transaction(self, **params: Unpack[DeleteScheduleTransactionParams]) -> DeleteTransferSchedule:
         """Delete a transaction request that is scheduled from Amazon Seller Wallet account to another customer-provided account.
@@ -829,12 +829,12 @@ class SellerWalletClient:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("delete_schedule_transaction", params, allowed=_DELETE_SCHEDULE_TRANSACTION_NAMES, required=_DELETE_SCHEDULE_TRANSACTION_REQUIRED)
+        check_params("delete_schedule_transaction", params=params, allowed=_DELETE_SCHEDULE_TRANSACTION_NAMES, required=_DELETE_SCHEDULE_TRANSACTION_REQUIRED)
         builder = RequestBuilder(_DELETE_SCHEDULE_TRANSACTION)
-        builder.path("transferScheduleId", params["transfer_schedule_id"])
-        builder.query("marketplaceId", params["marketplace_id"])
+        builder.path("transferScheduleId", value=params["transfer_schedule_id"])
+        builder.query("marketplaceId", value=params["marketplace_id"])
         response = self._transport.call(builder.build())
-        return decode_model(DeleteTransferSchedule, response, operation="deleteScheduleTransaction")
+        return decode_model(DeleteTransferSchedule, response=response, operation="deleteScheduleTransaction")
 
 
 def _next_token_list_account_transactions(page: TransactionListing) -> str | None:

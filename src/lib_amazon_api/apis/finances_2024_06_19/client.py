@@ -285,17 +285,17 @@ class Finances20240619Client:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("list_transactions", params, allowed=_LIST_TRANSACTIONS_NAMES, required=_LIST_TRANSACTIONS_REQUIRED)
+        check_params("list_transactions", params=params, allowed=_LIST_TRANSACTIONS_NAMES, required=_LIST_TRANSACTIONS_REQUIRED)
         builder = RequestBuilder(_LIST_TRANSACTIONS)
-        builder.query("postedAfter", params.get("posted_after"))
-        builder.query("postedBefore", params.get("posted_before"))
-        builder.query("marketplaceId", params.get("marketplace_id"))
-        builder.query("transactionStatus", params.get("transaction_status"))
-        builder.query("relatedIdentifierName", params.get("related_identifier_name"))
-        builder.query("relatedIdentifierValue", params.get("related_identifier_value"))
-        builder.query("nextToken", params.get("next_token"))
+        builder.query("postedAfter", value=params.get("posted_after"))
+        builder.query("postedBefore", value=params.get("posted_before"))
+        builder.query("marketplaceId", value=params.get("marketplace_id"))
+        builder.query("transactionStatus", value=params.get("transaction_status"))
+        builder.query("relatedIdentifierName", value=params.get("related_identifier_name"))
+        builder.query("relatedIdentifierValue", value=params.get("related_identifier_value"))
+        builder.query("nextToken", value=params.get("next_token"))
         response = self._transport.call(builder.build())
-        return decode_model(ListTransactionsResponse, response, operation="listTransactions")
+        return decode_model(ListTransactionsResponse, response=response, operation="listTransactions")
 
     def iter_list_transactions_pages(self, **params: Unpack[ListTransactionsPageParams]) -> Iterator[ListTransactionsResponse]:
         """Yield every page of list_transactions(), following ``payload.nextToken`` into ``nextToken``.
@@ -367,15 +367,15 @@ class Finances20240619Client:
                 comma.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("list_balances", params, allowed=_LIST_BALANCES_NAMES, required=_LIST_BALANCES_REQUIRED)
+        check_params("list_balances", params=params, allowed=_LIST_BALANCES_NAMES, required=_LIST_BALANCES_REQUIRED)
         builder = RequestBuilder(_LIST_BALANCES)
-        builder.query_csv("marketplaceIds", params.get("marketplace_ids"))
-        builder.query("balanceType", params.get("balance_type"))
-        builder.query("accountType", params.get("account_type"))
-        builder.query("asOfDate", params.get("as_of_date"))
-        builder.query("nextToken", params.get("next_token"))
+        builder.query_csv("marketplaceIds", values=params.get("marketplace_ids"))
+        builder.query("balanceType", value=params.get("balance_type"))
+        builder.query("accountType", value=params.get("account_type"))
+        builder.query("asOfDate", value=params.get("as_of_date"))
+        builder.query("nextToken", value=params.get("next_token"))
         response = self._transport.call(builder.build())
-        return decode_model(ListBalancesResponse, response, operation="listBalances")
+        return decode_model(ListBalancesResponse, response=response, operation="listBalances")
 
     def iter_list_balances_pages(self, **params: Unpack[ListBalancesPageParams]) -> Iterator[ListBalancesResponse]:
         """Yield every page of list_balances(), following ``nextToken`` into ``nextToken``.
@@ -451,17 +451,17 @@ class Finances20240619Client:
                 comma.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("list_summary", params, allowed=_LIST_SUMMARY_NAMES, required=_LIST_SUMMARY_REQUIRED)
+        check_params("list_summary", params=params, allowed=_LIST_SUMMARY_NAMES, required=_LIST_SUMMARY_REQUIRED)
         builder = RequestBuilder(_LIST_SUMMARY)
-        builder.query_csv("marketplaceIds", params.get("marketplace_ids"))
-        builder.query("accountType", params.get("account_type"))
-        builder.query("relatedIdentifierName", params.get("related_identifier_name"))
-        builder.query("relatedIdentifierValue", params.get("related_identifier_value"))
-        builder.query("periodStart", params.get("period_start"))
-        builder.query("periodEnd", params.get("period_end"))
-        builder.query("nextToken", params.get("next_token"))
+        builder.query_csv("marketplaceIds", values=params.get("marketplace_ids"))
+        builder.query("accountType", value=params.get("account_type"))
+        builder.query("relatedIdentifierName", value=params.get("related_identifier_name"))
+        builder.query("relatedIdentifierValue", value=params.get("related_identifier_value"))
+        builder.query("periodStart", value=params.get("period_start"))
+        builder.query("periodEnd", value=params.get("period_end"))
+        builder.query("nextToken", value=params.get("next_token"))
         response = self._transport.call(builder.build())
-        return decode_model(SummaryResponse, response, operation="listSummary")
+        return decode_model(SummaryResponse, response=response, operation="listSummary")
 
     def iter_list_summary_pages(self, **params: Unpack[ListSummaryPageParams]) -> Iterator[SummaryResponse]:
         """Yield every page of list_summary(), following ``nextToken`` into ``nextToken``.

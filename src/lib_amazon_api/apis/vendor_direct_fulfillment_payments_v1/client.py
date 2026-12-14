@@ -94,8 +94,8 @@ class VendorDirectFulfillmentPaymentsClient:
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("submit_invoice", params, allowed=_SUBMIT_INVOICE_NAMES, required=_SUBMIT_INVOICE_REQUIRED)
+        check_params("submit_invoice", params=params, allowed=_SUBMIT_INVOICE_NAMES, required=_SUBMIT_INVOICE_REQUIRED)
         builder = RequestBuilder(_SUBMIT_INVOICE)
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(SubmitInvoiceResponse, response, operation="submitInvoice")
+        return decode_model(SubmitInvoiceResponse, response=response, operation="submitInvoice")

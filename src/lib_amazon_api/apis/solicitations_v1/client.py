@@ -146,15 +146,15 @@ class SolicitationsClient:
         """
         check_params(
             "get_solicitation_actions_for_order",
-            params,
+            params=params,
             allowed=_GET_SOLICITATION_ACTIONS_FOR_ORDER_NAMES,
             required=_GET_SOLICITATION_ACTIONS_FOR_ORDER_REQUIRED,
         )
         builder = RequestBuilder(_GET_SOLICITATION_ACTIONS_FOR_ORDER)
-        builder.path("amazonOrderId", params["amazon_order_id"])
-        builder.query_csv("marketplaceIds", params["marketplace_ids"], limits=_GET_SOLICITATION_ACTIONS_FOR_ORDER_LIMITS["marketplaceIds"])
+        builder.path("amazonOrderId", value=params["amazon_order_id"])
+        builder.query_csv("marketplaceIds", values=params["marketplace_ids"], limits=_GET_SOLICITATION_ACTIONS_FOR_ORDER_LIMITS["marketplaceIds"])
         response = self._transport.call(builder.build())
-        return decode_model(GetSolicitationActionsForOrderResponse, response, operation="getSolicitationActionsForOrder")
+        return decode_model(GetSolicitationActionsForOrderResponse, response=response, operation="getSolicitationActionsForOrder")
 
     def create_product_review_and_seller_feedback_solicitation(
         self, **params: Unpack[CreateProductReviewAndSellerFeedbackSolicitationParams]
@@ -193,12 +193,16 @@ class SolicitationsClient:
         """
         check_params(
             "create_product_review_and_seller_feedback_solicitation",
-            params,
+            params=params,
             allowed=_CREATE_PRODUCT_REVIEW_AND_SELLER_FEEDBACK_SOLICITATION_NAMES,
             required=_CREATE_PRODUCT_REVIEW_AND_SELLER_FEEDBACK_SOLICITATION_REQUIRED,
         )
         builder = RequestBuilder(_CREATE_PRODUCT_REVIEW_AND_SELLER_FEEDBACK_SOLICITATION)
-        builder.path("amazonOrderId", params["amazon_order_id"])
-        builder.query_csv("marketplaceIds", params["marketplace_ids"], limits=_CREATE_PRODUCT_REVIEW_AND_SELLER_FEEDBACK_SOLICITATION_LIMITS["marketplaceIds"])
+        builder.path("amazonOrderId", value=params["amazon_order_id"])
+        builder.query_csv(
+            "marketplaceIds", values=params["marketplace_ids"], limits=_CREATE_PRODUCT_REVIEW_AND_SELLER_FEEDBACK_SOLICITATION_LIMITS["marketplaceIds"]
+        )
         response = self._transport.call(builder.build())
-        return decode_model(CreateProductReviewAndSellerFeedbackSolicitationResponse, response, operation="createProductReviewAndSellerFeedbackSolicitation")
+        return decode_model(
+            CreateProductReviewAndSellerFeedbackSolicitationResponse, response=response, operation="createProductReviewAndSellerFeedbackSolicitation"
+        )

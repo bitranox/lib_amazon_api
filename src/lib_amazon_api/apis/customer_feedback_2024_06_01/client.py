@@ -264,15 +264,15 @@ class CustomerFeedbackClient:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_item_review_topics", params, allowed=_GET_ITEM_REVIEW_TOPICS_NAMES, required=_GET_ITEM_REVIEW_TOPICS_REQUIRED)
+        check_params("get_item_review_topics", params=params, allowed=_GET_ITEM_REVIEW_TOPICS_NAMES, required=_GET_ITEM_REVIEW_TOPICS_REQUIRED)
         builder = RequestBuilder(_GET_ITEM_REVIEW_TOPICS)
-        builder.path("asin", params["asin"])
-        builder.query("marketplaceId", params["marketplace_id"])
-        builder.query("sortBy", params["sort_by"])
+        builder.path("asin", value=params["asin"])
+        builder.query("marketplaceId", value=params["marketplace_id"])
+        builder.query("sortBy", value=params["sort_by"])
         response = self._transport.call(builder.build())
         if response.status == HTTPStatus.NO_CONTENT:
             return None
-        return decode_model(ItemReviewTopicsResponse, response, operation="getItemReviewTopics")
+        return decode_model(ItemReviewTopicsResponse, response=response, operation="getItemReviewTopics")
 
     def get_item_browse_node(self, **params: Unpack[GetItemBrowseNodeParams]) -> BrowseNodeResponse | None:
         """This API returns the associated browse node of the requested ASIN. A browse node is a location in a browse tree that is used for navigation,
@@ -295,14 +295,14 @@ class CustomerFeedbackClient:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_item_browse_node", params, allowed=_GET_ITEM_BROWSE_NODE_NAMES, required=_GET_ITEM_BROWSE_NODE_REQUIRED)
+        check_params("get_item_browse_node", params=params, allowed=_GET_ITEM_BROWSE_NODE_NAMES, required=_GET_ITEM_BROWSE_NODE_REQUIRED)
         builder = RequestBuilder(_GET_ITEM_BROWSE_NODE)
-        builder.path("asin", params["asin"])
-        builder.query("marketplaceId", params["marketplace_id"])
+        builder.path("asin", value=params["asin"])
+        builder.query("marketplaceId", value=params["marketplace_id"])
         response = self._transport.call(builder.build())
         if response.status == HTTPStatus.NO_CONTENT:
             return None
-        return decode_model(BrowseNodeResponse, response, operation="getItemBrowseNode")
+        return decode_model(BrowseNodeResponse, response=response, operation="getItemBrowseNode")
 
     def get_browse_node_review_topics(self, **params: Unpack[GetBrowseNodeReviewTopicsParams]) -> BrowseNodeReviewTopicsResponse | None:
         """Retrieve a browse node's ten most positive and ten most negative review topics.
@@ -326,15 +326,17 @@ class CustomerFeedbackClient:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_browse_node_review_topics", params, allowed=_GET_BROWSE_NODE_REVIEW_TOPICS_NAMES, required=_GET_BROWSE_NODE_REVIEW_TOPICS_REQUIRED)
+        check_params(
+            "get_browse_node_review_topics", params=params, allowed=_GET_BROWSE_NODE_REVIEW_TOPICS_NAMES, required=_GET_BROWSE_NODE_REVIEW_TOPICS_REQUIRED
+        )
         builder = RequestBuilder(_GET_BROWSE_NODE_REVIEW_TOPICS)
-        builder.path("browseNodeId", params["browse_node_id"])
-        builder.query("marketplaceId", params["marketplace_id"])
-        builder.query("sortBy", params["sort_by"])
+        builder.path("browseNodeId", value=params["browse_node_id"])
+        builder.query("marketplaceId", value=params["marketplace_id"])
+        builder.query("sortBy", value=params["sort_by"])
         response = self._transport.call(builder.build())
         if response.status == HTTPStatus.NO_CONTENT:
             return None
-        return decode_model(BrowseNodeReviewTopicsResponse, response, operation="getBrowseNodeReviewTopics")
+        return decode_model(BrowseNodeReviewTopicsResponse, response=response, operation="getBrowseNodeReviewTopics")
 
     def get_item_review_trends(self, **params: Unpack[GetItemReviewTrendsParams]) -> ItemReviewTrendsResponse | None:
         """Retrieve an item's positive and negative review trends for the past six months.
@@ -357,14 +359,14 @@ class CustomerFeedbackClient:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_item_review_trends", params, allowed=_GET_ITEM_REVIEW_TRENDS_NAMES, required=_GET_ITEM_REVIEW_TRENDS_REQUIRED)
+        check_params("get_item_review_trends", params=params, allowed=_GET_ITEM_REVIEW_TRENDS_NAMES, required=_GET_ITEM_REVIEW_TRENDS_REQUIRED)
         builder = RequestBuilder(_GET_ITEM_REVIEW_TRENDS)
-        builder.path("asin", params["asin"])
-        builder.query("marketplaceId", params["marketplace_id"])
+        builder.path("asin", value=params["asin"])
+        builder.query("marketplaceId", value=params["marketplace_id"])
         response = self._transport.call(builder.build())
         if response.status == HTTPStatus.NO_CONTENT:
             return None
-        return decode_model(ItemReviewTrendsResponse, response, operation="getItemReviewTrends")
+        return decode_model(ItemReviewTrendsResponse, response=response, operation="getItemReviewTrends")
 
     def get_browse_node_review_trends(self, **params: Unpack[GetBrowseNodeReviewTrendsParams]) -> BrowseNodeReviewTrendsResponse | None:
         """Retrieve the positive and negative review trends of items in a browse node for the past six months.
@@ -387,14 +389,16 @@ class CustomerFeedbackClient:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_browse_node_review_trends", params, allowed=_GET_BROWSE_NODE_REVIEW_TRENDS_NAMES, required=_GET_BROWSE_NODE_REVIEW_TRENDS_REQUIRED)
+        check_params(
+            "get_browse_node_review_trends", params=params, allowed=_GET_BROWSE_NODE_REVIEW_TRENDS_NAMES, required=_GET_BROWSE_NODE_REVIEW_TRENDS_REQUIRED
+        )
         builder = RequestBuilder(_GET_BROWSE_NODE_REVIEW_TRENDS)
-        builder.path("browseNodeId", params["browse_node_id"])
-        builder.query("marketplaceId", params["marketplace_id"])
+        builder.path("browseNodeId", value=params["browse_node_id"])
+        builder.query("marketplaceId", value=params["marketplace_id"])
         response = self._transport.call(builder.build())
         if response.status == HTTPStatus.NO_CONTENT:
             return None
-        return decode_model(BrowseNodeReviewTrendsResponse, response, operation="getBrowseNodeReviewTrends")
+        return decode_model(BrowseNodeReviewTrendsResponse, response=response, operation="getBrowseNodeReviewTrends")
 
     def get_browse_node_return_topics(self, **params: Unpack[GetBrowseNodeReturnTopicsParams]) -> BrowseNodeReturnTopicsResponse | None:
         """Retrieve the topics that customers mention when they return items in a browse node.
@@ -417,14 +421,16 @@ class CustomerFeedbackClient:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_browse_node_return_topics", params, allowed=_GET_BROWSE_NODE_RETURN_TOPICS_NAMES, required=_GET_BROWSE_NODE_RETURN_TOPICS_REQUIRED)
+        check_params(
+            "get_browse_node_return_topics", params=params, allowed=_GET_BROWSE_NODE_RETURN_TOPICS_NAMES, required=_GET_BROWSE_NODE_RETURN_TOPICS_REQUIRED
+        )
         builder = RequestBuilder(_GET_BROWSE_NODE_RETURN_TOPICS)
-        builder.path("browseNodeId", params["browse_node_id"])
-        builder.query("marketplaceId", params["marketplace_id"])
+        builder.path("browseNodeId", value=params["browse_node_id"])
+        builder.query("marketplaceId", value=params["marketplace_id"])
         response = self._transport.call(builder.build())
         if response.status == HTTPStatus.NO_CONTENT:
             return None
-        return decode_model(BrowseNodeReturnTopicsResponse, response, operation="getBrowseNodeReturnTopics")
+        return decode_model(BrowseNodeReturnTopicsResponse, response=response, operation="getBrowseNodeReturnTopics")
 
     def get_browse_node_return_trends(self, **params: Unpack[GetBrowseNodeReturnTrendsParams]) -> BrowseNodeReturnTrendsResponse | None:
         """Retrieve the trends of topics that customers mention when they return items in a browse node.
@@ -447,11 +453,13 @@ class CustomerFeedbackClient:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_browse_node_return_trends", params, allowed=_GET_BROWSE_NODE_RETURN_TRENDS_NAMES, required=_GET_BROWSE_NODE_RETURN_TRENDS_REQUIRED)
+        check_params(
+            "get_browse_node_return_trends", params=params, allowed=_GET_BROWSE_NODE_RETURN_TRENDS_NAMES, required=_GET_BROWSE_NODE_RETURN_TRENDS_REQUIRED
+        )
         builder = RequestBuilder(_GET_BROWSE_NODE_RETURN_TRENDS)
-        builder.path("browseNodeId", params["browse_node_id"])
-        builder.query("marketplaceId", params["marketplace_id"])
+        builder.path("browseNodeId", value=params["browse_node_id"])
+        builder.query("marketplaceId", value=params["marketplace_id"])
         response = self._transport.call(builder.build())
         if response.status == HTTPStatus.NO_CONTENT:
             return None
-        return decode_model(BrowseNodeReturnTrendsResponse, response, operation="getBrowseNodeReturnTrends")
+        return decode_model(BrowseNodeReturnTrendsResponse, response=response, operation="getBrowseNodeReturnTrends")

@@ -181,16 +181,19 @@ class DefinitionsProductTypesClient:
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
-            "search_definitions_product_types", params, allowed=_SEARCH_DEFINITIONS_PRODUCT_TYPES_NAMES, required=_SEARCH_DEFINITIONS_PRODUCT_TYPES_REQUIRED
+            "search_definitions_product_types",
+            params=params,
+            allowed=_SEARCH_DEFINITIONS_PRODUCT_TYPES_NAMES,
+            required=_SEARCH_DEFINITIONS_PRODUCT_TYPES_REQUIRED,
         )
         builder = RequestBuilder(_SEARCH_DEFINITIONS_PRODUCT_TYPES)
-        builder.query_csv("marketplaceIds", params["marketplace_ids"])
-        builder.query_csv("keywords", params.get("keywords"))
-        builder.query("itemName", params.get("item_name"))
-        builder.query("locale", params.get("locale"))
-        builder.query("searchLocale", params.get("search_locale"))
+        builder.query_csv("marketplaceIds", values=params["marketplace_ids"])
+        builder.query_csv("keywords", values=params.get("keywords"))
+        builder.query("itemName", value=params.get("item_name"))
+        builder.query("locale", value=params.get("locale"))
+        builder.query("searchLocale", value=params.get("search_locale"))
         response = self._transport.call(builder.build())
-        return decode_model(ProductTypeList, response, operation="searchDefinitionsProductTypes")
+        return decode_model(ProductTypeList, response=response, operation="searchDefinitionsProductTypes")
 
     def get_definitions_product_type(self, **params: Unpack[GetDefinitionsProductTypeParams]) -> ProductTypeDefinition:
         """Retrieve an Amazon product type definition.
@@ -237,15 +240,17 @@ class DefinitionsProductTypesClient:
                 comma-separated list value that holds a comma.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_definitions_product_type", params, allowed=_GET_DEFINITIONS_PRODUCT_TYPE_NAMES, required=_GET_DEFINITIONS_PRODUCT_TYPE_REQUIRED)
+        check_params(
+            "get_definitions_product_type", params=params, allowed=_GET_DEFINITIONS_PRODUCT_TYPE_NAMES, required=_GET_DEFINITIONS_PRODUCT_TYPE_REQUIRED
+        )
         builder = RequestBuilder(_GET_DEFINITIONS_PRODUCT_TYPE)
-        builder.path("productType", params["product_type"])
-        builder.query_csv("marketplaceIds", params["marketplace_ids"])
-        builder.query("sellerId", params.get("seller_id"))
-        builder.query("productTypeVersion", params.get("product_type_version"))
-        builder.query("requirements", params.get("requirements"))
-        builder.query("requirementsEnforced", params.get("requirements_enforced"))
-        builder.query("locale", params.get("locale"))
-        builder.query("parentageLevel", params.get("parentage_level"))
+        builder.path("productType", value=params["product_type"])
+        builder.query_csv("marketplaceIds", values=params["marketplace_ids"])
+        builder.query("sellerId", value=params.get("seller_id"))
+        builder.query("productTypeVersion", value=params.get("product_type_version"))
+        builder.query("requirements", value=params.get("requirements"))
+        builder.query("requirementsEnforced", value=params.get("requirements_enforced"))
+        builder.query("locale", value=params.get("locale"))
+        builder.query("parentageLevel", value=params.get("parentage_level"))
         response = self._transport.call(builder.build())
-        return decode_model(ProductTypeDefinition, response, operation="getDefinitionsProductType")
+        return decode_model(ProductTypeDefinition, response=response, operation="getDefinitionsProductType")

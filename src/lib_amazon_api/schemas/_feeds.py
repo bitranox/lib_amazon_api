@@ -71,7 +71,7 @@ def _count_error(keyword: LimitKeyword, bound: int) -> RequestLimitError:
     )
 
 
-def listings_feed_json(header: object, messages: Iterable[object]) -> Iterator[bytes]:
+def listings_feed_json(header: object, *, messages: Iterable[object]) -> Iterator[bytes]:
     """Yield a listings feed's JSON: the header, then each message, each checked before it is written.
 
     For a built ``ListingsFeed`` pass ``feed.header, feed.messages``. A message may be a model of
@@ -95,7 +95,7 @@ def listings_feed_json(header: object, messages: Iterable[object]) -> Iterator[b
 
     Examples:
         >>> from lib_amazon_api.schemas.feeds.listings_feed_schema_v2 import Header, MessagesDelete
-        >>> b"".join(listings_feed_json(Header(seller_id="A1EXAMPLE"), [MessagesDelete(message_id=1, sku="SKU-1")]))
+        >>> b"".join(listings_feed_json(Header(seller_id="A1EXAMPLE"), messages=[MessagesDelete(message_id=1, sku="SKU-1")]))
         b'{"header":{"sellerId":"A1EXAMPLE","version":"2.0"},"messages":[{"messageId":1,"sku":"SKU-1","operationType":"DELETE"}]}'
     """
     types = _feed_types()

@@ -367,14 +367,14 @@ class NotificationsClient:
                 comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_subscriptions", params, allowed=_GET_SUBSCRIPTIONS_NAMES, required=_GET_SUBSCRIPTIONS_REQUIRED)
+        check_params("get_subscriptions", params=params, allowed=_GET_SUBSCRIPTIONS_NAMES, required=_GET_SUBSCRIPTIONS_REQUIRED)
         builder = RequestBuilder(_GET_SUBSCRIPTIONS)
-        builder.query_csv("notificationTypes", params["notification_types"], limits=_GET_SUBSCRIPTIONS_LIMITS["notificationTypes"])
-        builder.query("payloadVersion", params.get("payload_version"))
-        builder.query("pageSize", params.get("page_size"), limits=_GET_SUBSCRIPTIONS_LIMITS["pageSize"])
-        builder.query("nextToken", params.get("next_token"))
+        builder.query_csv("notificationTypes", values=params["notification_types"], limits=_GET_SUBSCRIPTIONS_LIMITS["notificationTypes"])
+        builder.query("payloadVersion", value=params.get("payload_version"))
+        builder.query("pageSize", value=params.get("page_size"), limits=_GET_SUBSCRIPTIONS_LIMITS["pageSize"])
+        builder.query("nextToken", value=params.get("next_token"))
         response = self._transport.call(builder.build())
-        return decode_model(GetSubscriptionsResponse, response, operation="getSubscriptions")
+        return decode_model(GetSubscriptionsResponse, response=response, operation="getSubscriptions")
 
     def iter_get_subscriptions_pages(self, **params: Unpack[GetSubscriptionsPageParams]) -> Iterator[GetSubscriptionsResponse]:
         """Yield every page of get_subscriptions(), following ``payload.nextToken`` into ``nextToken``.
@@ -438,12 +438,12 @@ class NotificationsClient:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_subscription", params, allowed=_GET_SUBSCRIPTION_NAMES, required=_GET_SUBSCRIPTION_REQUIRED)
+        check_params("get_subscription", params=params, allowed=_GET_SUBSCRIPTION_NAMES, required=_GET_SUBSCRIPTION_REQUIRED)
         builder = RequestBuilder(_GET_SUBSCRIPTION)
-        builder.path("notificationType", params["notification_type"])
-        builder.query("payloadVersion", params.get("payload_version"))
+        builder.path("notificationType", value=params["notification_type"])
+        builder.query("payloadVersion", value=params.get("payload_version"))
         response = self._transport.call(builder.build())
-        return decode_model(GetSubscriptionResponse, response, operation="getSubscription")
+        return decode_model(GetSubscriptionResponse, response=response, operation="getSubscription")
 
     def create_subscription(self, **params: Unpack[CreateSubscriptionParams]) -> CreateSubscriptionResponse:
         """Creates a subscription for the specified notification type to be delivered to the specified destination. Before you can subscribe, you must
@@ -481,12 +481,12 @@ class NotificationsClient:
                 value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("create_subscription", params, allowed=_CREATE_SUBSCRIPTION_NAMES, required=_CREATE_SUBSCRIPTION_REQUIRED)
+        check_params("create_subscription", params=params, allowed=_CREATE_SUBSCRIPTION_NAMES, required=_CREATE_SUBSCRIPTION_REQUIRED)
         builder = RequestBuilder(_CREATE_SUBSCRIPTION)
         builder.json_body(params["body"])
-        builder.path("notificationType", params["notification_type"])
+        builder.path("notificationType", value=params["notification_type"])
         response = self._transport.call(builder.build())
-        return decode_model(CreateSubscriptionResponse, response, operation="createSubscription")
+        return decode_model(CreateSubscriptionResponse, response=response, operation="createSubscription")
 
     def get_subscription_by_id(self, **params: Unpack[GetSubscriptionByIdParams]) -> GetSubscriptionByIdResponse:
         """Returns information about a subscription for the specified notification type. The `getSubscriptionById` operation is grantless. For more
@@ -521,12 +521,12 @@ class NotificationsClient:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_subscription_by_id", params, allowed=_GET_SUBSCRIPTION_BY_ID_NAMES, required=_GET_SUBSCRIPTION_BY_ID_REQUIRED)
+        check_params("get_subscription_by_id", params=params, allowed=_GET_SUBSCRIPTION_BY_ID_NAMES, required=_GET_SUBSCRIPTION_BY_ID_REQUIRED)
         builder = RequestBuilder(_GET_SUBSCRIPTION_BY_ID)
-        builder.path("subscriptionId", params["subscription_id"])
-        builder.path("notificationType", params["notification_type"])
+        builder.path("subscriptionId", value=params["subscription_id"])
+        builder.path("notificationType", value=params["notification_type"])
         response = self._transport.call(builder.build())
-        return decode_model(GetSubscriptionByIdResponse, response, operation="getSubscriptionById")
+        return decode_model(GetSubscriptionByIdResponse, response=response, operation="getSubscriptionById")
 
     def delete_subscription_by_id(self, **params: Unpack[DeleteSubscriptionByIdParams]) -> DeleteSubscriptionByIdResponse:
         """Deletes the subscription indicated by the subscription identifier and notification type that you specify. The subscription identifier can be for
@@ -562,12 +562,12 @@ class NotificationsClient:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("delete_subscription_by_id", params, allowed=_DELETE_SUBSCRIPTION_BY_ID_NAMES, required=_DELETE_SUBSCRIPTION_BY_ID_REQUIRED)
+        check_params("delete_subscription_by_id", params=params, allowed=_DELETE_SUBSCRIPTION_BY_ID_NAMES, required=_DELETE_SUBSCRIPTION_BY_ID_REQUIRED)
         builder = RequestBuilder(_DELETE_SUBSCRIPTION_BY_ID)
-        builder.path("subscriptionId", params["subscription_id"])
-        builder.path("notificationType", params["notification_type"])
+        builder.path("subscriptionId", value=params["subscription_id"])
+        builder.path("notificationType", value=params["notification_type"])
         response = self._transport.call(builder.build())
-        return decode_model(DeleteSubscriptionByIdResponse, response, operation="deleteSubscriptionById")
+        return decode_model(DeleteSubscriptionByIdResponse, response=response, operation="deleteSubscriptionById")
 
     def send_test_notification(self, **params: Unpack[SendTestNotificationParams]) -> SendTestNotificationResponse:
         """Sends a mock notification of the specified type to your SQS. The `sendTestNotification` API is grantless. For more information, see "Grantless
@@ -604,12 +604,12 @@ class NotificationsClient:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("send_test_notification", params, allowed=_SEND_TEST_NOTIFICATION_NAMES, required=_SEND_TEST_NOTIFICATION_REQUIRED)
+        check_params("send_test_notification", params=params, allowed=_SEND_TEST_NOTIFICATION_NAMES, required=_SEND_TEST_NOTIFICATION_REQUIRED)
         builder = RequestBuilder(_SEND_TEST_NOTIFICATION)
         builder.json_body(params["body"])
-        builder.path("notificationType", params["notification_type"])
+        builder.path("notificationType", value=params["notification_type"])
         response = self._transport.call(builder.build())
-        return decode_model(SendTestNotificationResponse, response, operation="sendTestNotification")
+        return decode_model(SendTestNotificationResponse, response=response, operation="sendTestNotification")
 
     def get_destinations(self, **params: Unpack[GetDestinationsParams]) -> GetDestinationsResponse:
         """Returns information about all destinations. The `getDestinations` operation is grantless. For more information, refer to [Grantless
@@ -635,10 +635,10 @@ class NotificationsClient:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_destinations", params, allowed=_GET_DESTINATIONS_NAMES, required=_GET_DESTINATIONS_REQUIRED)
+        check_params("get_destinations", params=params, allowed=_GET_DESTINATIONS_NAMES, required=_GET_DESTINATIONS_REQUIRED)
         builder = RequestBuilder(_GET_DESTINATIONS)
         response = self._transport.call(builder.build())
-        return decode_model(GetDestinationsResponse, response, operation="getDestinations")
+        return decode_model(GetDestinationsResponse, response=response, operation="getDestinations")
 
     def create_destination(self, **params: Unpack[CreateDestinationParams]) -> CreateDestinationResponse:
         """Creates a destination resource to receive notifications. The `createDestination` operation is grantless. For more information, refer to
@@ -672,11 +672,11 @@ class NotificationsClient:
                 RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("create_destination", params, allowed=_CREATE_DESTINATION_NAMES, required=_CREATE_DESTINATION_REQUIRED)
+        check_params("create_destination", params=params, allowed=_CREATE_DESTINATION_NAMES, required=_CREATE_DESTINATION_REQUIRED)
         builder = RequestBuilder(_CREATE_DESTINATION)
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(CreateDestinationResponse, response, operation="createDestination")
+        return decode_model(CreateDestinationResponse, response=response, operation="createDestination")
 
     def get_destination(self, **params: Unpack[GetDestinationParams]) -> GetDestinationResponse:
         """Returns information about the destination that you specify. The `getDestination` operation is grantless. For more information, refer to
@@ -708,11 +708,11 @@ class NotificationsClient:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_destination", params, allowed=_GET_DESTINATION_NAMES, required=_GET_DESTINATION_REQUIRED)
+        check_params("get_destination", params=params, allowed=_GET_DESTINATION_NAMES, required=_GET_DESTINATION_REQUIRED)
         builder = RequestBuilder(_GET_DESTINATION)
-        builder.path("destinationId", params["destination_id"])
+        builder.path("destinationId", value=params["destination_id"])
         response = self._transport.call(builder.build())
-        return decode_model(GetDestinationResponse, response, operation="getDestination")
+        return decode_model(GetDestinationResponse, response=response, operation="getDestination")
 
     def delete_destination(self, **params: Unpack[DeleteDestinationParams]) -> DeleteDestinationResponse:
         """Deletes the destination that you specify. The `deleteDestination` operation is grantless. For more information, refer to [Grantless
@@ -744,11 +744,11 @@ class NotificationsClient:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("delete_destination", params, allowed=_DELETE_DESTINATION_NAMES, required=_DELETE_DESTINATION_REQUIRED)
+        check_params("delete_destination", params=params, allowed=_DELETE_DESTINATION_NAMES, required=_DELETE_DESTINATION_REQUIRED)
         builder = RequestBuilder(_DELETE_DESTINATION)
-        builder.path("destinationId", params["destination_id"])
+        builder.path("destinationId", value=params["destination_id"])
         response = self._transport.call(builder.build())
-        return decode_model(DeleteDestinationResponse, response, operation="deleteDestination")
+        return decode_model(DeleteDestinationResponse, response=response, operation="deleteDestination")
 
 
 def _next_token_get_subscriptions(page: GetSubscriptionsResponse) -> str | None:

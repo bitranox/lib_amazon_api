@@ -218,15 +218,15 @@ class DataKioskClient:
                 comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_queries", params, allowed=_GET_QUERIES_NAMES, required=_GET_QUERIES_REQUIRED)
+        check_params("get_queries", params=params, allowed=_GET_QUERIES_NAMES, required=_GET_QUERIES_REQUIRED)
         builder = RequestBuilder(_GET_QUERIES)
-        builder.query_csv("processingStatuses", params.get("processing_statuses"), limits=_GET_QUERIES_LIMITS["processingStatuses"])
-        builder.query("pageSize", params.get("page_size"), limits=_GET_QUERIES_LIMITS["pageSize"])
-        builder.query("createdSince", params.get("created_since"))
-        builder.query("createdUntil", params.get("created_until"))
-        builder.query("paginationToken", params.get("pagination_token"))
+        builder.query_csv("processingStatuses", values=params.get("processing_statuses"), limits=_GET_QUERIES_LIMITS["processingStatuses"])
+        builder.query("pageSize", value=params.get("page_size"), limits=_GET_QUERIES_LIMITS["pageSize"])
+        builder.query("createdSince", value=params.get("created_since"))
+        builder.query("createdUntil", value=params.get("created_until"))
+        builder.query("paginationToken", value=params.get("pagination_token"))
         response = self._transport.call(builder.build())
-        return decode_model(GetQueriesResponse, response, operation="getQueries")
+        return decode_model(GetQueriesResponse, response=response, operation="getQueries")
 
     def iter_get_queries_pages(self, **params: Unpack[GetQueriesPageParams]) -> Iterator[GetQueriesResponse]:
         """Yield every page of get_queries(), following ``pagination.nextToken`` into ``paginationToken``.
@@ -290,11 +290,11 @@ class DataKioskClient:
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("create_query", params, allowed=_CREATE_QUERY_NAMES, required=_CREATE_QUERY_REQUIRED)
+        check_params("create_query", params=params, allowed=_CREATE_QUERY_NAMES, required=_CREATE_QUERY_REQUIRED)
         builder = RequestBuilder(_CREATE_QUERY)
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(CreateQueryResponse, response, operation="createQuery")
+        return decode_model(CreateQueryResponse, response=response, operation="createQuery")
 
     def get_query(self, **params: Unpack[GetQueryParams]) -> Query:
         """Returns query details for the query specified by the `queryId` parameter. See the `createQuery` operation for details about query retention.
@@ -325,11 +325,11 @@ class DataKioskClient:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_query", params, allowed=_GET_QUERY_NAMES, required=_GET_QUERY_REQUIRED)
+        check_params("get_query", params=params, allowed=_GET_QUERY_NAMES, required=_GET_QUERY_REQUIRED)
         builder = RequestBuilder(_GET_QUERY)
-        builder.path("queryId", params["query_id"])
+        builder.path("queryId", value=params["query_id"])
         response = self._transport.call(builder.build())
-        return decode_model(Query, response, operation="getQuery")
+        return decode_model(Query, response=response, operation="getQuery")
 
     def cancel_query(self, **params: Unpack[CancelQueryParams]) -> None:
         """Cancels the query specified by the `queryId` parameter. Only queries with a non-terminal `processingStatus` (`IN_QUEUE`, `IN_PROGRESS`) can be
@@ -363,9 +363,9 @@ class DataKioskClient:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("cancel_query", params, allowed=_CANCEL_QUERY_NAMES, required=_CANCEL_QUERY_REQUIRED)
+        check_params("cancel_query", params=params, allowed=_CANCEL_QUERY_NAMES, required=_CANCEL_QUERY_REQUIRED)
         builder = RequestBuilder(_CANCEL_QUERY)
-        builder.path("queryId", params["query_id"])
+        builder.path("queryId", value=params["query_id"])
         self._transport.call(builder.build())
 
     def get_document(self, **params: Unpack[GetDocumentParams]) -> GetDocumentResponse:
@@ -398,11 +398,11 @@ class DataKioskClient:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_document", params, allowed=_GET_DOCUMENT_NAMES, required=_GET_DOCUMENT_REQUIRED)
+        check_params("get_document", params=params, allowed=_GET_DOCUMENT_NAMES, required=_GET_DOCUMENT_REQUIRED)
         builder = RequestBuilder(_GET_DOCUMENT)
-        builder.path("documentId", params["document_id"])
+        builder.path("documentId", value=params["document_id"])
         response = self._transport.call(builder.build())
-        return decode_model(GetDocumentResponse, response, operation="getDocument")
+        return decode_model(GetDocumentResponse, response=response, operation="getDocument")
 
 
 def _next_token_get_queries(page: GetQueriesResponse) -> str | None:

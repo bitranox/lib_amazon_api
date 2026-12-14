@@ -452,12 +452,12 @@ class InvoicesClient:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_invoices_attributes", params, allowed=_GET_INVOICES_ATTRIBUTES_NAMES, required=_GET_INVOICES_ATTRIBUTES_REQUIRED)
+        check_params("get_invoices_attributes", params=params, allowed=_GET_INVOICES_ATTRIBUTES_NAMES, required=_GET_INVOICES_ATTRIBUTES_REQUIRED)
         builder = RequestBuilder(_GET_INVOICES_ATTRIBUTES)
-        builder.query("marketplaceId", params["marketplace_id"])
-        builder.query("warehouseCode", params.get("warehouse_code"))
+        builder.query("marketplaceId", value=params["marketplace_id"])
+        builder.query("warehouseCode", value=params.get("warehouse_code"))
         response = self._transport.call(builder.build())
-        return decode_model(GetInvoicesAttributesResponse, response, operation="getInvoicesAttributes")
+        return decode_model(GetInvoicesAttributesResponse, response=response, operation="getInvoicesAttributes")
 
     def get_invoices_document(self, **params: Unpack[GetInvoicesDocumentParams]) -> GetInvoicesDocumentResponse:
         """Returns the invoice document's ID and URL. Use the URL to download the ZIP file, which contains the invoices from the corresponding
@@ -480,12 +480,12 @@ class InvoicesClient:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_invoices_document", params, allowed=_GET_INVOICES_DOCUMENT_NAMES, required=_GET_INVOICES_DOCUMENT_REQUIRED)
+        check_params("get_invoices_document", params=params, allowed=_GET_INVOICES_DOCUMENT_NAMES, required=_GET_INVOICES_DOCUMENT_REQUIRED)
         builder = RequestBuilder(_GET_INVOICES_DOCUMENT)
-        builder.path("invoicesDocumentId", params["invoices_document_id"])
-        builder.query("warehouseCode", params.get("warehouse_code"))
+        builder.path("invoicesDocumentId", value=params["invoices_document_id"])
+        builder.query("warehouseCode", value=params.get("warehouse_code"))
         response = self._transport.call(builder.build())
-        return decode_model(GetInvoicesDocumentResponse, response, operation="getInvoicesDocument")
+        return decode_model(GetInvoicesDocumentResponse, response=response, operation="getInvoicesDocument")
 
     def get_invoices_exports(self, **params: Unpack[GetInvoicesExportsParams]) -> GetInvoicesExportsResponse:
         """Returns invoice exports details for exports that match the filters that you specify.
@@ -516,17 +516,17 @@ class InvoicesClient:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_invoices_exports", params, allowed=_GET_INVOICES_EXPORTS_NAMES, required=_GET_INVOICES_EXPORTS_REQUIRED)
+        check_params("get_invoices_exports", params=params, allowed=_GET_INVOICES_EXPORTS_NAMES, required=_GET_INVOICES_EXPORTS_REQUIRED)
         builder = RequestBuilder(_GET_INVOICES_EXPORTS)
-        builder.query("marketplaceId", params["marketplace_id"])
-        builder.query("dateStart", params.get("date_start"))
-        builder.query("nextToken", params.get("next_token"))
-        builder.query("pageSize", params.get("page_size"))
-        builder.query("dateEnd", params.get("date_end"))
-        builder.query("status", params.get("status"))
-        builder.query("warehouseCode", params.get("warehouse_code"))
+        builder.query("marketplaceId", value=params["marketplace_id"])
+        builder.query("dateStart", value=params.get("date_start"))
+        builder.query("nextToken", value=params.get("next_token"))
+        builder.query("pageSize", value=params.get("page_size"))
+        builder.query("dateEnd", value=params.get("date_end"))
+        builder.query("status", value=params.get("status"))
+        builder.query("warehouseCode", value=params.get("warehouse_code"))
         response = self._transport.call(builder.build())
-        return decode_model(GetInvoicesExportsResponse, response, operation="getInvoicesExports")
+        return decode_model(GetInvoicesExportsResponse, response=response, operation="getInvoicesExports")
 
     def iter_get_invoices_exports_pages(self, **params: Unpack[GetInvoicesExportsPageParams]) -> Iterator[GetInvoicesExportsResponse]:
         """Yield every page of get_invoices_exports(), following ``nextToken`` into ``nextToken``.
@@ -576,11 +576,11 @@ class InvoicesClient:
                 RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("create_invoices_export", params, allowed=_CREATE_INVOICES_EXPORT_NAMES, required=_CREATE_INVOICES_EXPORT_REQUIRED)
+        check_params("create_invoices_export", params=params, allowed=_CREATE_INVOICES_EXPORT_NAMES, required=_CREATE_INVOICES_EXPORT_REQUIRED)
         builder = RequestBuilder(_CREATE_INVOICES_EXPORT)
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(ExportInvoicesResponse, response, operation="createInvoicesExport")
+        return decode_model(ExportInvoicesResponse, response=response, operation="createInvoicesExport")
 
     def get_invoices_export(self, **params: Unpack[GetInvoicesExportParams]) -> GetInvoicesExportResponse:
         """Returns invoice export details (including the `exportDocumentId`, if available) for the export that you specify.
@@ -602,12 +602,12 @@ class InvoicesClient:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_invoices_export", params, allowed=_GET_INVOICES_EXPORT_NAMES, required=_GET_INVOICES_EXPORT_REQUIRED)
+        check_params("get_invoices_export", params=params, allowed=_GET_INVOICES_EXPORT_NAMES, required=_GET_INVOICES_EXPORT_REQUIRED)
         builder = RequestBuilder(_GET_INVOICES_EXPORT)
-        builder.path("exportId", params["export_id"])
-        builder.query("warehouseCode", params.get("warehouse_code"))
+        builder.path("exportId", value=params["export_id"])
+        builder.query("warehouseCode", value=params.get("warehouse_code"))
         response = self._transport.call(builder.build())
-        return decode_model(GetInvoicesExportResponse, response, operation="getInvoicesExport")
+        return decode_model(GetInvoicesExportResponse, response=response, operation="getInvoicesExport")
 
     def get_government_invoice_status(self, **params: Unpack[GetGovernmentInvoiceStatusParams]) -> GovernmentInvoiceStatusResponse:
         """Retrieve the status of an invoice generation request.
@@ -632,15 +632,17 @@ class InvoicesClient:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_government_invoice_status", params, allowed=_GET_GOVERNMENT_INVOICE_STATUS_NAMES, required=_GET_GOVERNMENT_INVOICE_STATUS_REQUIRED)
+        check_params(
+            "get_government_invoice_status", params=params, allowed=_GET_GOVERNMENT_INVOICE_STATUS_NAMES, required=_GET_GOVERNMENT_INVOICE_STATUS_REQUIRED
+        )
         builder = RequestBuilder(_GET_GOVERNMENT_INVOICE_STATUS)
-        builder.query("marketplaceId", params["marketplace_id"])
-        builder.query("transactionType", params["transaction_type"])
-        builder.query("shipmentId", params["shipment_id"])
-        builder.query("invoiceType", params["invoice_type"])
-        builder.query("inboundPlanId", params.get("inbound_plan_id"))
+        builder.query("marketplaceId", value=params["marketplace_id"])
+        builder.query("transactionType", value=params["transaction_type"])
+        builder.query("shipmentId", value=params["shipment_id"])
+        builder.query("invoiceType", value=params["invoice_type"])
+        builder.query("inboundPlanId", value=params.get("inbound_plan_id"))
         response = self._transport.call(builder.build())
-        return decode_model(GovernmentInvoiceStatusResponse, response, operation="getGovernmentInvoiceStatus")
+        return decode_model(GovernmentInvoiceStatusResponse, response=response, operation="getGovernmentInvoiceStatus")
 
     def create_government_invoice(self, **params: Unpack[CreateGovernmentInvoiceParams]) -> None:
         """Submit an asynchronous request to create a government invoice.
@@ -660,7 +662,7 @@ class InvoicesClient:
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("create_government_invoice", params, allowed=_CREATE_GOVERNMENT_INVOICE_NAMES, required=_CREATE_GOVERNMENT_INVOICE_REQUIRED)
+        check_params("create_government_invoice", params=params, allowed=_CREATE_GOVERNMENT_INVOICE_NAMES, required=_CREATE_GOVERNMENT_INVOICE_REQUIRED)
         builder = RequestBuilder(_CREATE_GOVERNMENT_INVOICE)
         builder.json_body(params["body"])
         self._transport.call(builder.build())
@@ -691,17 +693,17 @@ class InvoicesClient:
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
-            "get_government_invoice_document", params, allowed=_GET_GOVERNMENT_INVOICE_DOCUMENT_NAMES, required=_GET_GOVERNMENT_INVOICE_DOCUMENT_REQUIRED
+            "get_government_invoice_document", params=params, allowed=_GET_GOVERNMENT_INVOICE_DOCUMENT_NAMES, required=_GET_GOVERNMENT_INVOICE_DOCUMENT_REQUIRED
         )
         builder = RequestBuilder(_GET_GOVERNMENT_INVOICE_DOCUMENT)
-        builder.query("marketplaceId", params["marketplace_id"])
-        builder.query("transactionType", params["transaction_type"])
-        builder.path("shipmentId", params["shipment_id"])
-        builder.query("invoiceType", params["invoice_type"])
-        builder.query("inboundPlanId", params.get("inbound_plan_id"))
-        builder.query("fileFormat", params.get("file_format"))
+        builder.query("marketplaceId", value=params["marketplace_id"])
+        builder.query("transactionType", value=params["transaction_type"])
+        builder.path("shipmentId", value=params["shipment_id"])
+        builder.query("invoiceType", value=params["invoice_type"])
+        builder.query("inboundPlanId", value=params.get("inbound_plan_id"))
+        builder.query("fileFormat", value=params.get("file_format"))
         response = self._transport.call(builder.build())
-        return decode_model(GovtInvoiceDocumentResponse, response, operation="getGovernmentInvoiceDocument")
+        return decode_model(GovtInvoiceDocumentResponse, response=response, operation="getGovernmentInvoiceDocument")
 
     def get_invoices(self, **params: Unpack[GetInvoicesParams]) -> GetInvoicesResponse:
         """Returns invoice details for the invoices that match the filters that you specify.
@@ -748,25 +750,25 @@ class InvoicesClient:
                 comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_invoices", params, allowed=_GET_INVOICES_NAMES, required=_GET_INVOICES_REQUIRED)
+        check_params("get_invoices", params=params, allowed=_GET_INVOICES_NAMES, required=_GET_INVOICES_REQUIRED)
         builder = RequestBuilder(_GET_INVOICES)
-        builder.query("marketplaceId", params["marketplace_id"])
-        builder.query("transactionIdentifierName", params.get("transaction_identifier_name"))
-        builder.query("pageSize", params.get("page_size"))
-        builder.query("dateEnd", params.get("date_end"))
-        builder.query("transactionType", params.get("transaction_type"))
-        builder.query("transactionIdentifierId", params.get("transaction_identifier_id"))
-        builder.query("dateStart", params.get("date_start"))
-        builder.query("series", params.get("series"))
-        builder.query("nextToken", params.get("next_token"))
-        builder.query("sortOrder", params.get("sort_order"))
-        builder.query("invoiceType", params.get("invoice_type"))
-        builder.query_csv("statuses", params.get("statuses"), limits=_GET_INVOICES_LIMITS["statuses"])
-        builder.query("externalInvoiceId", params.get("external_invoice_id"))
-        builder.query("sortBy", params.get("sort_by"))
-        builder.query("warehouseCode", params.get("warehouse_code"))
+        builder.query("marketplaceId", value=params["marketplace_id"])
+        builder.query("transactionIdentifierName", value=params.get("transaction_identifier_name"))
+        builder.query("pageSize", value=params.get("page_size"))
+        builder.query("dateEnd", value=params.get("date_end"))
+        builder.query("transactionType", value=params.get("transaction_type"))
+        builder.query("transactionIdentifierId", value=params.get("transaction_identifier_id"))
+        builder.query("dateStart", value=params.get("date_start"))
+        builder.query("series", value=params.get("series"))
+        builder.query("nextToken", value=params.get("next_token"))
+        builder.query("sortOrder", value=params.get("sort_order"))
+        builder.query("invoiceType", value=params.get("invoice_type"))
+        builder.query_csv("statuses", values=params.get("statuses"), limits=_GET_INVOICES_LIMITS["statuses"])
+        builder.query("externalInvoiceId", value=params.get("external_invoice_id"))
+        builder.query("sortBy", value=params.get("sort_by"))
+        builder.query("warehouseCode", value=params.get("warehouse_code"))
         response = self._transport.call(builder.build())
-        return decode_model(GetInvoicesResponse, response, operation="getInvoices")
+        return decode_model(GetInvoicesResponse, response=response, operation="getInvoices")
 
     def iter_get_invoices_pages(self, **params: Unpack[GetInvoicesPageParams]) -> Iterator[GetInvoicesResponse]:
         """Yield every page of get_invoices(), following ``nextToken`` into ``nextToken``.
@@ -820,13 +822,13 @@ class InvoicesClient:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_invoice", params, allowed=_GET_INVOICE_NAMES, required=_GET_INVOICE_REQUIRED)
+        check_params("get_invoice", params=params, allowed=_GET_INVOICE_NAMES, required=_GET_INVOICE_REQUIRED)
         builder = RequestBuilder(_GET_INVOICE)
-        builder.query("marketplaceId", params["marketplace_id"])
-        builder.path("invoiceId", params["invoice_id"])
-        builder.query("warehouseCode", params.get("warehouse_code"))
+        builder.query("marketplaceId", value=params["marketplace_id"])
+        builder.path("invoiceId", value=params["invoice_id"])
+        builder.query("warehouseCode", value=params.get("warehouse_code"))
         response = self._transport.call(builder.build())
-        return decode_model(GetInvoiceResponse, response, operation="getInvoice")
+        return decode_model(GetInvoiceResponse, response=response, operation="getInvoice")
 
 
 def _next_token_get_invoices_exports(page: GetInvoicesExportsResponse) -> str | None:

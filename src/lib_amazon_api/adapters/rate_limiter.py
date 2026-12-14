@@ -214,7 +214,7 @@ class RateLimiter:
             buckets[shared] = self._held(shared, self._application_plan(application_rate, override), now=now)
         return buckets
 
-    def acquire(self, identity: CallerIdentity, spec: OperationSpec, *, budget: CallBudget | None = None) -> float:
+    def acquire(self, identity: CallerIdentity, *, spec: OperationSpec, budget: CallBudget | None = None) -> float:
         """Wait until the call may go, then take its tokens.
 
         Args:
@@ -246,7 +246,7 @@ class RateLimiter:
             self._clock.sleep(wait)
             waited += wait
 
-    def give_back(self, identity: CallerIdentity, spec: OperationSpec) -> None:
+    def give_back(self, identity: CallerIdentity, *, spec: OperationSpec) -> None:
         """Put back the tokens :meth:`acquire` took for a call that was then not sent.
 
         Args:
@@ -260,7 +260,7 @@ class RateLimiter:
             for key, held in self._buckets_for(identity, spec, now).items():
                 self._keep(key, held, held.bucket.given_back(now=now), now=now)
 
-    def observe_rate(self, identity: CallerIdentity, spec: OperationSpec, header: str | None) -> None:
+    def observe_rate(self, identity: CallerIdentity, *, spec: OperationSpec, header: str | None) -> None:
         """Move the operation's bucket to the rate an answer header states, cut to the policy's share.
 
         Ignored in the sandbox and for an operation the policy overrides. A rate below
@@ -286,7 +286,7 @@ class RateLimiter:
             held = self._held(own, self._plan(spec, None), now=now)
             self._keep(own, held, held.bucket if held.bucket.rate == rate else held.bucket.with_rate(rate, now=now), now=now)
 
-    def throttled(self, identity: CallerIdentity, spec: OperationSpec) -> None:
+    def throttled(self, identity: CallerIdentity, *, spec: OperationSpec) -> None:
         """Empty the operation's bucket after a 429 answer.
 
         Args:
@@ -300,7 +300,7 @@ class RateLimiter:
             held = self._buckets_for(identity, spec, now)[own]
             self._keep(own, held, held.bucket.drained(now=now), now=now)
 
-    def rate_of(self, identity: CallerIdentity, spec: OperationSpec) -> float | None:
+    def rate_of(self, identity: CallerIdentity, *, spec: OperationSpec) -> float | None:
         """Return the current rate of the operation's bucket, or None while none is held.
 
         None before the operation's first call, and again once its bucket was dropped: a full

@@ -395,15 +395,15 @@ class ListingsItems20210801Client:
                 comma-separated list value that holds a comma.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_listings_item", params, allowed=_GET_LISTINGS_ITEM_NAMES, required=_GET_LISTINGS_ITEM_REQUIRED)
+        check_params("get_listings_item", params=params, allowed=_GET_LISTINGS_ITEM_NAMES, required=_GET_LISTINGS_ITEM_REQUIRED)
         builder = RequestBuilder(_GET_LISTINGS_ITEM)
-        builder.path("sellerId", params["seller_id"])
-        builder.path("sku", params["sku"])
-        builder.query_csv("marketplaceIds", params["marketplace_ids"])
-        builder.query("issueLocale", params.get("issue_locale"))
-        builder.query_csv("includedData", params.get("included_data"))
+        builder.path("sellerId", value=params["seller_id"])
+        builder.path("sku", value=params["sku"])
+        builder.query_csv("marketplaceIds", values=params["marketplace_ids"])
+        builder.query("issueLocale", value=params.get("issue_locale"))
+        builder.query_csv("includedData", values=params.get("included_data"))
         response = self._transport.call(builder.build())
-        return decode_model(Item, response, operation="getListingsItem")
+        return decode_model(Item, response=response, operation="getListingsItem")
 
     def put_listings_item(self, **params: Unpack[PutListingsItemParams]) -> ListingsItemSubmissionResponse:
         """Creates a new or fully updates an existing listings item for a selling partner.
@@ -445,17 +445,17 @@ class ListingsItems20210801Client:
                 comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("put_listings_item", params, allowed=_PUT_LISTINGS_ITEM_NAMES, required=_PUT_LISTINGS_ITEM_REQUIRED)
+        check_params("put_listings_item", params=params, allowed=_PUT_LISTINGS_ITEM_NAMES, required=_PUT_LISTINGS_ITEM_REQUIRED)
         builder = RequestBuilder(_PUT_LISTINGS_ITEM)
-        builder.path("sellerId", params["seller_id"])
-        builder.path("sku", params["sku"])
-        builder.query_csv("marketplaceIds", params["marketplace_ids"], limits=_PUT_LISTINGS_ITEM_LIMITS["marketplaceIds"])
+        builder.path("sellerId", value=params["seller_id"])
+        builder.path("sku", value=params["sku"])
+        builder.query_csv("marketplaceIds", values=params["marketplace_ids"], limits=_PUT_LISTINGS_ITEM_LIMITS["marketplaceIds"])
         builder.json_body(params["body"])
-        builder.query_csv("includedData", params.get("included_data"))
-        builder.query("mode", params.get("mode"))
-        builder.query("issueLocale", params.get("issue_locale"))
+        builder.query_csv("includedData", values=params.get("included_data"))
+        builder.query("mode", value=params.get("mode"))
+        builder.query("issueLocale", value=params.get("issue_locale"))
         response = self._transport.call(builder.build())
-        return decode_model(ListingsItemSubmissionResponse, response, operation="putListingsItem")
+        return decode_model(ListingsItemSubmissionResponse, response=response, operation="putListingsItem")
 
     def delete_listings_item(self, **params: Unpack[DeleteListingsItemParams]) -> ListingsItemSubmissionResponse:
         """Deletes a listings item for a selling partner.
@@ -493,14 +493,14 @@ class ListingsItems20210801Client:
                 comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("delete_listings_item", params, allowed=_DELETE_LISTINGS_ITEM_NAMES, required=_DELETE_LISTINGS_ITEM_REQUIRED)
+        check_params("delete_listings_item", params=params, allowed=_DELETE_LISTINGS_ITEM_NAMES, required=_DELETE_LISTINGS_ITEM_REQUIRED)
         builder = RequestBuilder(_DELETE_LISTINGS_ITEM)
-        builder.path("sellerId", params["seller_id"])
-        builder.path("sku", params["sku"])
-        builder.query_csv("marketplaceIds", params["marketplace_ids"], limits=_DELETE_LISTINGS_ITEM_LIMITS["marketplaceIds"])
-        builder.query("issueLocale", params.get("issue_locale"))
+        builder.path("sellerId", value=params["seller_id"])
+        builder.path("sku", value=params["sku"])
+        builder.query_csv("marketplaceIds", values=params["marketplace_ids"], limits=_DELETE_LISTINGS_ITEM_LIMITS["marketplaceIds"])
+        builder.query("issueLocale", value=params.get("issue_locale"))
         response = self._transport.call(builder.build())
-        return decode_model(ListingsItemSubmissionResponse, response, operation="deleteListingsItem")
+        return decode_model(ListingsItemSubmissionResponse, response=response, operation="deleteListingsItem")
 
     def patch_listings_item(self, **params: Unpack[PatchListingsItemParams]) -> ListingsItemSubmissionResponse:
         """Partially update (patch) a listings item for a selling partner. Only top-level listings item attributes can be patched. Patching nested
@@ -542,17 +542,17 @@ class ListingsItems20210801Client:
                 comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("patch_listings_item", params, allowed=_PATCH_LISTINGS_ITEM_NAMES, required=_PATCH_LISTINGS_ITEM_REQUIRED)
+        check_params("patch_listings_item", params=params, allowed=_PATCH_LISTINGS_ITEM_NAMES, required=_PATCH_LISTINGS_ITEM_REQUIRED)
         builder = RequestBuilder(_PATCH_LISTINGS_ITEM)
-        builder.path("sellerId", params["seller_id"])
-        builder.path("sku", params["sku"])
-        builder.query_csv("marketplaceIds", params["marketplace_ids"])
+        builder.path("sellerId", value=params["seller_id"])
+        builder.path("sku", value=params["sku"])
+        builder.query_csv("marketplaceIds", values=params["marketplace_ids"])
         builder.json_body(params["body"])
-        builder.query_csv("includedData", params.get("included_data"))
-        builder.query("mode", params.get("mode"))
-        builder.query("issueLocale", params.get("issue_locale"))
+        builder.query_csv("includedData", values=params.get("included_data"))
+        builder.query("mode", value=params.get("mode"))
+        builder.query("issueLocale", value=params.get("issue_locale"))
         response = self._transport.call(builder.build())
-        return decode_model(ListingsItemSubmissionResponse, response, operation="patchListingsItem")
+        return decode_model(ListingsItemSubmissionResponse, response=response, operation="patchListingsItem")
 
     def search_listings_items(self, **params: Unpack[SearchListingsItemsParams]) -> ItemSearchResults:
         """Search for and return a list of selling partner listings items and their respective details.
@@ -615,29 +615,29 @@ class ListingsItems20210801Client:
                 RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("search_listings_items", params, allowed=_SEARCH_LISTINGS_ITEMS_NAMES, required=_SEARCH_LISTINGS_ITEMS_REQUIRED)
+        check_params("search_listings_items", params=params, allowed=_SEARCH_LISTINGS_ITEMS_NAMES, required=_SEARCH_LISTINGS_ITEMS_REQUIRED)
         builder = RequestBuilder(_SEARCH_LISTINGS_ITEMS)
-        builder.path("sellerId", params["seller_id"])
-        builder.query_csv("marketplaceIds", params["marketplace_ids"])
-        builder.query("issueLocale", params.get("issue_locale"))
-        builder.query_csv("includedData", params.get("included_data"))
-        builder.query_csv("identifiers", params.get("identifiers"), limits=_SEARCH_LISTINGS_ITEMS_LIMITS["identifiers"])
-        builder.query("identifiersType", params.get("identifiers_type"))
-        builder.query("variationParentSku", params.get("variation_parent_sku"))
-        builder.query("packageHierarchySku", params.get("package_hierarchy_sku"))
-        builder.query("createdAfter", params.get("created_after"))
-        builder.query("createdBefore", params.get("created_before"))
-        builder.query("lastUpdatedAfter", params.get("last_updated_after"))
-        builder.query("lastUpdatedBefore", params.get("last_updated_before"))
-        builder.query_csv("withIssueSeverity", params.get("with_issue_severity"))
-        builder.query_csv("withStatus", params.get("with_status"))
-        builder.query_csv("withoutStatus", params.get("without_status"))
-        builder.query("sortBy", params.get("sort_by"))
-        builder.query("sortOrder", params.get("sort_order"))
-        builder.query("pageSize", params.get("page_size"), limits=_SEARCH_LISTINGS_ITEMS_LIMITS["pageSize"])
-        builder.query("pageToken", params.get("page_token"))
+        builder.path("sellerId", value=params["seller_id"])
+        builder.query_csv("marketplaceIds", values=params["marketplace_ids"])
+        builder.query("issueLocale", value=params.get("issue_locale"))
+        builder.query_csv("includedData", values=params.get("included_data"))
+        builder.query_csv("identifiers", values=params.get("identifiers"), limits=_SEARCH_LISTINGS_ITEMS_LIMITS["identifiers"])
+        builder.query("identifiersType", value=params.get("identifiers_type"))
+        builder.query("variationParentSku", value=params.get("variation_parent_sku"))
+        builder.query("packageHierarchySku", value=params.get("package_hierarchy_sku"))
+        builder.query("createdAfter", value=params.get("created_after"))
+        builder.query("createdBefore", value=params.get("created_before"))
+        builder.query("lastUpdatedAfter", value=params.get("last_updated_after"))
+        builder.query("lastUpdatedBefore", value=params.get("last_updated_before"))
+        builder.query_csv("withIssueSeverity", values=params.get("with_issue_severity"))
+        builder.query_csv("withStatus", values=params.get("with_status"))
+        builder.query_csv("withoutStatus", values=params.get("without_status"))
+        builder.query("sortBy", value=params.get("sort_by"))
+        builder.query("sortOrder", value=params.get("sort_order"))
+        builder.query("pageSize", value=params.get("page_size"), limits=_SEARCH_LISTINGS_ITEMS_LIMITS["pageSize"])
+        builder.query("pageToken", value=params.get("page_token"))
         response = self._transport.call(builder.build())
-        return decode_model(ItemSearchResults, response, operation="searchListingsItems")
+        return decode_model(ItemSearchResults, response=response, operation="searchListingsItems")
 
     def iter_search_listings_items_pages(self, **params: Unpack[SearchListingsItemsPageParams]) -> Iterator[ItemSearchResults]:
         """Yield every page of search_listings_items(), following ``pagination.nextToken`` into ``pageToken``.

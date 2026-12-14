@@ -104,10 +104,10 @@ class CatalogItemsV0Client:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("list_catalog_categories", params, allowed=_LIST_CATALOG_CATEGORIES_NAMES, required=_LIST_CATALOG_CATEGORIES_REQUIRED)
+        check_params("list_catalog_categories", params=params, allowed=_LIST_CATALOG_CATEGORIES_NAMES, required=_LIST_CATALOG_CATEGORIES_REQUIRED)
         builder = RequestBuilder(_LIST_CATALOG_CATEGORIES)
-        builder.query("MarketplaceId", params["marketplace_id"])
-        builder.query("ASIN", params.get("asin"))
-        builder.query("SellerSKU", params.get("seller_sku"))
+        builder.query("MarketplaceId", value=params["marketplace_id"])
+        builder.query("ASIN", value=params.get("asin"))
+        builder.query("SellerSKU", value=params.get("seller_sku"))
         response = self._transport.call(builder.build())
-        return decode_model(ListCatalogCategoriesResponse, response, operation="listCatalogCategories")
+        return decode_model(ListCatalogCategoriesResponse, response=response, operation="listCatalogCategories")

@@ -87,7 +87,7 @@ class CommandParam(NamedTuple):
     text: str
 
 
-def marketplace_ids(settings: AmazonSettings, given: Sequence[str]) -> list[str]:
+def marketplace_ids(settings: AmazonSettings, *, given: Sequence[str]) -> list[str]:
     """Return the marketplace ids a command asks about: the ones ``given``, else the configured ones.
 
     Args:

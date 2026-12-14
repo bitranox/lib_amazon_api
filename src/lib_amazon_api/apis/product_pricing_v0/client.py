@@ -289,16 +289,16 @@ class ProductPricingV0Client:
                 comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_pricing", params, allowed=_GET_PRICING_NAMES, required=_GET_PRICING_REQUIRED)
+        check_params("get_pricing", params=params, allowed=_GET_PRICING_NAMES, required=_GET_PRICING_REQUIRED)
         builder = RequestBuilder(_GET_PRICING)
-        builder.query("MarketplaceId", params["marketplace_id"])
-        builder.query("ItemType", params["item_type"])
-        builder.query_csv("Asins", params.get("asins"), limits=_GET_PRICING_LIMITS["Asins"])
-        builder.query_csv("Skus", params.get("skus"), limits=_GET_PRICING_LIMITS["Skus"])
-        builder.query("ItemCondition", params.get("item_condition"))
-        builder.query("OfferType", params.get("offer_type"))
+        builder.query("MarketplaceId", value=params["marketplace_id"])
+        builder.query("ItemType", value=params["item_type"])
+        builder.query_csv("Asins", values=params.get("asins"), limits=_GET_PRICING_LIMITS["Asins"])
+        builder.query_csv("Skus", values=params.get("skus"), limits=_GET_PRICING_LIMITS["Skus"])
+        builder.query("ItemCondition", value=params.get("item_condition"))
+        builder.query("OfferType", value=params.get("offer_type"))
         response = self._transport.call(builder.build())
-        return decode_model(GetPricingResponse, response, operation="getPricing")
+        return decode_model(GetPricingResponse, response=response, operation="getPricing")
 
     def get_competitive_pricing(self, **params: Unpack[GetCompetitivePricingParams]) -> GetPricingResponse:
         """Returns competitive pricing information for a seller's offer listings based on seller SKU or ASIN.
@@ -342,15 +342,15 @@ class ProductPricingV0Client:
                 comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_competitive_pricing", params, allowed=_GET_COMPETITIVE_PRICING_NAMES, required=_GET_COMPETITIVE_PRICING_REQUIRED)
+        check_params("get_competitive_pricing", params=params, allowed=_GET_COMPETITIVE_PRICING_NAMES, required=_GET_COMPETITIVE_PRICING_REQUIRED)
         builder = RequestBuilder(_GET_COMPETITIVE_PRICING)
-        builder.query("MarketplaceId", params["marketplace_id"])
-        builder.query("ItemType", params["item_type"])
-        builder.query_csv("Asins", params.get("asins"), limits=_GET_COMPETITIVE_PRICING_LIMITS["Asins"])
-        builder.query_csv("Skus", params.get("skus"), limits=_GET_COMPETITIVE_PRICING_LIMITS["Skus"])
-        builder.query("CustomerType", params.get("customer_type"))
+        builder.query("MarketplaceId", value=params["marketplace_id"])
+        builder.query("ItemType", value=params["item_type"])
+        builder.query_csv("Asins", values=params.get("asins"), limits=_GET_COMPETITIVE_PRICING_LIMITS["Asins"])
+        builder.query_csv("Skus", values=params.get("skus"), limits=_GET_COMPETITIVE_PRICING_LIMITS["Skus"])
+        builder.query("CustomerType", value=params.get("customer_type"))
         response = self._transport.call(builder.build())
-        return decode_model(GetPricingResponse, response, operation="getCompetitivePricing")
+        return decode_model(GetPricingResponse, response=response, operation="getCompetitivePricing")
 
     def get_listing_offers(self, **params: Unpack[GetListingOffersParams]) -> GetOffersResponse:
         """Returns the lowest priced offers for a single SKU listing.
@@ -389,14 +389,14 @@ class ProductPricingV0Client:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_listing_offers", params, allowed=_GET_LISTING_OFFERS_NAMES, required=_GET_LISTING_OFFERS_REQUIRED)
+        check_params("get_listing_offers", params=params, allowed=_GET_LISTING_OFFERS_NAMES, required=_GET_LISTING_OFFERS_REQUIRED)
         builder = RequestBuilder(_GET_LISTING_OFFERS)
-        builder.query("MarketplaceId", params["marketplace_id"])
-        builder.query("ItemCondition", params["item_condition"])
-        builder.path("SellerSKU", params["seller_sku"])
-        builder.query("CustomerType", params.get("customer_type"))
+        builder.query("MarketplaceId", value=params["marketplace_id"])
+        builder.query("ItemCondition", value=params["item_condition"])
+        builder.path("SellerSKU", value=params["seller_sku"])
+        builder.query("CustomerType", value=params.get("customer_type"))
         response = self._transport.call(builder.build())
-        return decode_model(GetOffersResponse, response, operation="getListingOffers")
+        return decode_model(GetOffersResponse, response=response, operation="getListingOffers")
 
     def get_item_offers(self, **params: Unpack[GetItemOffersParams]) -> GetOffersResponse:
         """Returns the lowest priced offers for a single item based on ASIN.
@@ -431,14 +431,14 @@ class ProductPricingV0Client:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_item_offers", params, allowed=_GET_ITEM_OFFERS_NAMES, required=_GET_ITEM_OFFERS_REQUIRED)
+        check_params("get_item_offers", params=params, allowed=_GET_ITEM_OFFERS_NAMES, required=_GET_ITEM_OFFERS_REQUIRED)
         builder = RequestBuilder(_GET_ITEM_OFFERS)
-        builder.query("MarketplaceId", params["marketplace_id"])
-        builder.query("ItemCondition", params["item_condition"])
-        builder.path("Asin", params["asin"])
-        builder.query("CustomerType", params.get("customer_type"))
+        builder.query("MarketplaceId", value=params["marketplace_id"])
+        builder.query("ItemCondition", value=params["item_condition"])
+        builder.path("Asin", value=params["asin"])
+        builder.query("CustomerType", value=params.get("customer_type"))
         response = self._transport.call(builder.build())
-        return decode_model(GetOffersResponse, response, operation="getItemOffers")
+        return decode_model(GetOffersResponse, response=response, operation="getItemOffers")
 
     def get_item_offers_batch(self, **params: Unpack[GetItemOffersBatchParams]) -> GetItemOffersBatchResponse:
         """Returns the lowest priced offers for a batch of items based on ASIN.
@@ -471,11 +471,11 @@ class ProductPricingV0Client:
                 RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_item_offers_batch", params, allowed=_GET_ITEM_OFFERS_BATCH_NAMES, required=_GET_ITEM_OFFERS_BATCH_REQUIRED)
+        check_params("get_item_offers_batch", params=params, allowed=_GET_ITEM_OFFERS_BATCH_NAMES, required=_GET_ITEM_OFFERS_BATCH_REQUIRED)
         builder = RequestBuilder(_GET_ITEM_OFFERS_BATCH)
         builder.json_body(params["get_item_offers_batch_request_body"])
         response = self._transport.call(builder.build())
-        return decode_model(GetItemOffersBatchResponse, response, operation="getItemOffersBatch")
+        return decode_model(GetItemOffersBatchResponse, response=response, operation="getItemOffersBatch")
 
     def get_listing_offers_batch(self, **params: Unpack[GetListingOffersBatchParams]) -> GetListingOffersBatchResponse:
         """Returns the lowest priced offers for a batch of listings by SKU.
@@ -508,8 +508,8 @@ class ProductPricingV0Client:
                 RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_listing_offers_batch", params, allowed=_GET_LISTING_OFFERS_BATCH_NAMES, required=_GET_LISTING_OFFERS_BATCH_REQUIRED)
+        check_params("get_listing_offers_batch", params=params, allowed=_GET_LISTING_OFFERS_BATCH_NAMES, required=_GET_LISTING_OFFERS_BATCH_REQUIRED)
         builder = RequestBuilder(_GET_LISTING_OFFERS_BATCH)
         builder.json_body(params["get_listing_offers_batch_request_body"])
         response = self._transport.call(builder.build())
-        return decode_model(GetListingOffersBatchResponse, response, operation="getListingOffersBatch")
+        return decode_model(GetListingOffersBatchResponse, response=response, operation="getListingOffersBatch")

@@ -105,14 +105,14 @@ class VehiclesClient:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_vehicles", params, allowed=_GET_VEHICLES_NAMES, required=_GET_VEHICLES_REQUIRED)
+        check_params("get_vehicles", params=params, allowed=_GET_VEHICLES_NAMES, required=_GET_VEHICLES_REQUIRED)
         builder = RequestBuilder(_GET_VEHICLES)
-        builder.query("marketplaceId", params["marketplace_id"])
-        builder.query("vehicleType", params["vehicle_type"])
-        builder.query("pageToken", params.get("page_token"))
-        builder.query("updatedAfter", params.get("updated_after"))
+        builder.query("marketplaceId", value=params["marketplace_id"])
+        builder.query("vehicleType", value=params["vehicle_type"])
+        builder.query("pageToken", value=params.get("page_token"))
+        builder.query("updatedAfter", value=params.get("updated_after"))
         response = self._transport.call(builder.build())
-        return decode_model(VehiclesResponse, response, operation="getVehicles")
+        return decode_model(VehiclesResponse, response=response, operation="getVehicles")
 
     def iter_get_vehicles_pages(self, **params: Unpack[GetVehiclesPageParams]) -> Iterator[VehiclesResponse]:
         """Yield every page of get_vehicles(), following ``pagination.nextToken`` into ``pageToken``.

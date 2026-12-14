@@ -61,7 +61,7 @@ def validate_timeout(timeout: object) -> float:
     return seconds
 
 
-def call_with_deadline(work: Callable[[], _T], timeout: float) -> _T:
+def call_with_deadline(work: Callable[[], _T], *, timeout: float) -> _T:
     """Run ``work`` on a worker thread; give the caller control back after ``timeout`` seconds.
 
     The worker is never waited for. On a timeout it may run on in the background until the
@@ -80,7 +80,7 @@ def call_with_deadline(work: Callable[[], _T], timeout: float) -> _T:
         Exception: Whatever ``work`` raised.
 
     Examples:
-        >>> call_with_deadline(lambda: 42, 1.0)
+        >>> call_with_deadline(lambda: 42, timeout=1.0)
         42
     """
     # Not a ThreadPoolExecutor: Python joins its threads at interpreter exit, so a worker left

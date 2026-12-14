@@ -147,7 +147,7 @@ def test_feed_bytes_are_put_as_they_are(storage: FakeServer) -> None:
 def test_a_plain_report_is_saved_as_it_is_stored(storage: FakeServer, tmp_path: Path) -> None:
     target = tmp_path / "report.tsv"
     with running_server(SpApi(storage.url)) as sp:
-        written = _reports(sp).save("amzn1.spdoc.1.4.eu.DOC", target)
+        written = _reports(sp).save("amzn1.spdoc.1.4.eu.DOC", target=target)
 
         assert sp.requests[-1].path == "/reports/2021-06-30/documents/amzn1.spdoc.1.4.eu.DOC"
     assert (written, target.read_bytes()) == (len(TAB_REPORT), TAB_REPORT)
@@ -165,7 +165,7 @@ def test_a_symlink_planted_at_a_predictable_partial_name_is_left_alone(storage: 
     planted.symlink_to(victim)
     target = tmp_path / "report.tsv"
     with running_server(SpApi(storage.url)) as sp:
-        _reports(sp).save("amzn1.spdoc.1.4.eu.DOC", target)
+        _reports(sp).save("amzn1.spdoc.1.4.eu.DOC", target=target)
 
     assert victim.read_bytes() == b"precious user data"
     assert (planted.is_symlink(), planted.resolve()) == (True, victim.resolve())
@@ -176,7 +176,7 @@ def test_a_symlink_planted_at_a_predictable_partial_name_is_left_alone(storage: 
 def test_a_saved_report_is_readable_by_its_owner_only(storage: FakeServer, tmp_path: Path) -> None:
     target = tmp_path / "report.tsv"
     with running_server(SpApi(storage.url)) as sp:
-        _reports(sp).save("amzn1.spdoc.1.4.eu.DOC", target)
+        _reports(sp).save("amzn1.spdoc.1.4.eu.DOC", target=target)
 
     assert stat.S_IMODE(target.stat().st_mode) == 0o600
 
@@ -209,7 +209,7 @@ def test_two_threads_saving_one_target_leave_one_complete_file(storage: FakeServ
     target = tmp_path / "report.tsv"
     with running_server(SpApi(storage.url)) as sp, ThreadPoolExecutor(max_workers=len(contents)) as pool:
         documents = ReportDocuments(reports=_clients(sp)[1], transfer=_InterleavedDownloads(contents), policy=POLICY)
-        saves = [pool.submit(documents.save, "amzn1.spdoc.1.4.eu.DOC", target) for _ in contents]
+        saves = [pool.submit(documents.save, "amzn1.spdoc.1.4.eu.DOC", target=target) for _ in contents]
         failures = [save.exception(timeout=30) for save in saves]
 
     # Windows refuses to replace a file while another rename replaces it: the later save then
@@ -326,7 +326,7 @@ def test_a_feed_processing_report_is_downloaded_and_decompressed(tmp_path: Path)
     stored = gzip.compress(b'{"processingSummary": {"messagesProcessed": 1}}')
     target = tmp_path / "result.json"
     with running_server([Reply(body=stored)]) as storage, running_server(SpApi(storage.url, compression="GZIP")) as sp:
-        _feeds(sp).save_result("amzn1.tortuga.4.eu.RESULT", target)
+        _feeds(sp).save_result("amzn1.tortuga.4.eu.RESULT", target=target)
 
         assert sp.requests[-1].path == "/feeds/2021-06-30/documents/amzn1.tortuga.4.eu.RESULT"
     assert target.read_bytes() == b'{"processingSummary": {"messagesProcessed": 1}}'
@@ -342,7 +342,7 @@ def test_a_report_cut_short_leaves_the_existing_file_and_no_partial_one(tmp_path
         running_server(SpApi(storage.url, compression="GZIP")) as sp,
         pytest.raises(DocumentError, match="cut short"),
     ):
-        _reports(sp).save("amzn1.spdoc.1.4.eu.DOC", target)
+        _reports(sp).save("amzn1.spdoc.1.4.eu.DOC", target=target)
 
     assert target.read_bytes() == b"yesterday's report"
     assert list(tmp_path.iterdir()) == [target]
@@ -447,7 +447,7 @@ def test_an_empty_gzip_report_is_refused_and_no_file_is_written(tmp_path: Path) 
         running_server(SpApi(storage.url, compression="GZIP")) as sp,
         pytest.raises(DocumentError, match="declared GZIP but is empty"),
     ):
-        _reports(sp).save("amzn1.spdoc.1.4.eu.DOC", target)
+        _reports(sp).save("amzn1.spdoc.1.4.eu.DOC", target=target)
 
     assert list(tmp_path.iterdir()) == []
 
@@ -581,8 +581,8 @@ def test_a_feed_processing_report_parses_through_the_same_functions_over_its_chu
     example = (_SPEC / "feeds" / "listings-feed-processing-report-schema-v2.example.json").read_bytes()
     with running_server([Reply(body=gzip.compress(example))] * 2) as storage, running_server(SpApi(storage.url, compression="GZIP")) as sp:
         feeds = _feeds(sp)
-        report = parse_document(feeds.result_chunks("amzn1.tortuga.4.eu.RESULT"), ListingsFeedProcessingReport)
-        names = [part.name for part in iter_rows(feeds.result_chunks("amzn1.tortuga.4.eu.RESULT"), ListingsFeedProcessingReport)]
+        report = parse_document(feeds.result_chunks("amzn1.tortuga.4.eu.RESULT"), model=ListingsFeedProcessingReport)
+        names = [part.name for part in iter_rows(feeds.result_chunks("amzn1.tortuga.4.eu.RESULT"), model=ListingsFeedProcessingReport)]
 
     assert report.summary is not None
     assert names.count("issues") == len(report.issues or [])
@@ -596,7 +596,7 @@ def _listings_header() -> Header:
 def test_a_listings_feed_is_uploaded_as_json_built_from_its_models(storage: FakeServer) -> None:
     feed = ListingsFeed.model_validate_json((_SPEC / "feeds" / "listings-feed-schema-v2.example.json").read_bytes())
     with running_server(SpApi(storage.url)) as sp:
-        document_id = _feeds(sp).upload_listings_feed(feed.header, feed.messages)
+        document_id = _feeds(sp).upload_listings_feed(feed.header, messages=feed.messages)
 
         created = next(request for request in sp.requests if request.path == "/feeds/2021-06-30/documents")
         assert json.loads(created.body) == {"contentType": "application/json; charset=UTF-8"}
@@ -611,7 +611,7 @@ def test_a_listings_feed_with_a_message_outside_its_limits_sends_nothing(storage
     messages = [MessagesDelete(message_id=1, sku="SKU-1"), MessagesDelete(message_id=2, sku="")]
     with running_server(SpApi(storage.url)) as sp:
         with pytest.raises(RequestLimitError, match=r"JSON_LISTINGS_FEED: MessagesDelete.sku must be at least 1 character long"):
-            _feeds(sp).upload_listings_feed(_listings_header(), messages)
+            _feeds(sp).upload_listings_feed(_listings_header(), messages=messages)
 
         assert sp.requests == []
     assert storage.requests == []

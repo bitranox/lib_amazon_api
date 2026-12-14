@@ -428,18 +428,18 @@ class ExternalFulfillmentShipmentsClient:
                 a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_shipments", params, allowed=_GET_SHIPMENTS_NAMES, required=_GET_SHIPMENTS_REQUIRED)
+        check_params("get_shipments", params=params, allowed=_GET_SHIPMENTS_NAMES, required=_GET_SHIPMENTS_REQUIRED)
         builder = RequestBuilder(_GET_SHIPMENTS)
-        builder.query("status", params["status"])
-        builder.query("locationId", params.get("location_id"), limits=_GET_SHIPMENTS_LIMITS["locationId"])
-        builder.query("marketplaceId", params.get("marketplace_id"))
-        builder.query("channelName", params.get("channel_name"), limits=_GET_SHIPMENTS_LIMITS["channelName"])
-        builder.query("lastUpdatedAfter", params.get("last_updated_after"))
-        builder.query("lastUpdatedBefore", params.get("last_updated_before"))
-        builder.query("maxResults", params.get("max_results"), limits=_GET_SHIPMENTS_LIMITS["maxResults"])
-        builder.query("paginationToken", params.get("pagination_token"))
+        builder.query("status", value=params["status"])
+        builder.query("locationId", value=params.get("location_id"), limits=_GET_SHIPMENTS_LIMITS["locationId"])
+        builder.query("marketplaceId", value=params.get("marketplace_id"))
+        builder.query("channelName", value=params.get("channel_name"), limits=_GET_SHIPMENTS_LIMITS["channelName"])
+        builder.query("lastUpdatedAfter", value=params.get("last_updated_after"))
+        builder.query("lastUpdatedBefore", value=params.get("last_updated_before"))
+        builder.query("maxResults", value=params.get("max_results"), limits=_GET_SHIPMENTS_LIMITS["maxResults"])
+        builder.query("paginationToken", value=params.get("pagination_token"))
         response = self._transport.call(builder.build())
-        return decode_model(ShipmentsResponse, response, operation="getShipments")
+        return decode_model(ShipmentsResponse, response=response, operation="getShipments")
 
     def iter_get_shipments_pages(self, **params: Unpack[GetShipmentsPageParams]) -> Iterator[ShipmentsResponse]:
         """Yield every page of get_shipments(), following ``pagination.nextToken`` into ``paginationToken``.
@@ -494,11 +494,11 @@ class ExternalFulfillmentShipmentsClient:
                 RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("create_sandbox_shipment", params, allowed=_CREATE_SANDBOX_SHIPMENT_NAMES, required=_CREATE_SANDBOX_SHIPMENT_REQUIRED)
+        check_params("create_sandbox_shipment", params=params, allowed=_CREATE_SANDBOX_SHIPMENT_NAMES, required=_CREATE_SANDBOX_SHIPMENT_REQUIRED)
         builder = RequestBuilder(_CREATE_SANDBOX_SHIPMENT)
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(CreateSandboxShipmentResponse, response, operation="createSandboxShipment")
+        return decode_model(CreateSandboxShipmentResponse, response=response, operation="createSandboxShipment")
 
     def get_shipment(self, **params: Unpack[GetShipmentParams]) -> Shipment:
         """Get a single shipment with the ID you specify.
@@ -518,11 +518,11 @@ class ExternalFulfillmentShipmentsClient:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_shipment", params, allowed=_GET_SHIPMENT_NAMES, required=_GET_SHIPMENT_REQUIRED)
+        check_params("get_shipment", params=params, allowed=_GET_SHIPMENT_NAMES, required=_GET_SHIPMENT_REQUIRED)
         builder = RequestBuilder(_GET_SHIPMENT)
-        builder.path("shipmentId", params["shipment_id"])
+        builder.path("shipmentId", value=params["shipment_id"])
         response = self._transport.call(builder.build())
-        return decode_model(Shipment, response, operation="getShipment")
+        return decode_model(Shipment, response=response, operation="getShipment")
 
     def process_shipment(self, **params: Unpack[ProcessShipmentParams]) -> None:
         """Confirm or reject the specified shipment.
@@ -546,10 +546,10 @@ class ExternalFulfillmentShipmentsClient:
                 value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("process_shipment", params, allowed=_PROCESS_SHIPMENT_NAMES, required=_PROCESS_SHIPMENT_REQUIRED)
+        check_params("process_shipment", params=params, allowed=_PROCESS_SHIPMENT_NAMES, required=_PROCESS_SHIPMENT_REQUIRED)
         builder = RequestBuilder(_PROCESS_SHIPMENT)
-        builder.path("shipmentId", params["shipment_id"])
-        builder.query("operation", params["operation"])
+        builder.path("shipmentId", value=params["shipment_id"])
+        builder.query("operation", value=params["operation"])
         if "body" in params:
             builder.json_body(params["body"])
         self._transport.call(builder.build())
@@ -577,9 +577,9 @@ class ExternalFulfillmentShipmentsClient:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("update_sandbox_shipment", params, allowed=_UPDATE_SANDBOX_SHIPMENT_NAMES, required=_UPDATE_SANDBOX_SHIPMENT_REQUIRED)
+        check_params("update_sandbox_shipment", params=params, allowed=_UPDATE_SANDBOX_SHIPMENT_NAMES, required=_UPDATE_SANDBOX_SHIPMENT_REQUIRED)
         builder = RequestBuilder(_UPDATE_SANDBOX_SHIPMENT)
-        builder.path("shipmentId", params["shipment_id"])
+        builder.path("shipmentId", value=params["shipment_id"])
         builder.json_body(params["body"])
         self._transport.call(builder.build())
 
@@ -604,9 +604,9 @@ class ExternalFulfillmentShipmentsClient:
                 value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("create_packages", params, allowed=_CREATE_PACKAGES_NAMES, required=_CREATE_PACKAGES_REQUIRED)
+        check_params("create_packages", params=params, allowed=_CREATE_PACKAGES_NAMES, required=_CREATE_PACKAGES_REQUIRED)
         builder = RequestBuilder(_CREATE_PACKAGES)
-        builder.path("shipmentId", params["shipment_id"])
+        builder.path("shipmentId", value=params["shipment_id"])
         builder.json_body(params["body"])
         self._transport.call(builder.build())
 
@@ -632,10 +632,10 @@ class ExternalFulfillmentShipmentsClient:
                 value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("update_package", params, allowed=_UPDATE_PACKAGE_NAMES, required=_UPDATE_PACKAGE_REQUIRED)
+        check_params("update_package", params=params, allowed=_UPDATE_PACKAGE_NAMES, required=_UPDATE_PACKAGE_REQUIRED)
         builder = RequestBuilder(_UPDATE_PACKAGE)
-        builder.path("shipmentId", params["shipment_id"])
-        builder.path("packageId", params["package_id"])
+        builder.path("shipmentId", value=params["shipment_id"])
+        builder.path("packageId", value=params["package_id"])
         builder.json_body(params["body"])
         self._transport.call(builder.build())
 
@@ -663,11 +663,11 @@ class ExternalFulfillmentShipmentsClient:
                 value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("update_package_status", params, allowed=_UPDATE_PACKAGE_STATUS_NAMES, required=_UPDATE_PACKAGE_STATUS_REQUIRED)
+        check_params("update_package_status", params=params, allowed=_UPDATE_PACKAGE_STATUS_NAMES, required=_UPDATE_PACKAGE_STATUS_REQUIRED)
         builder = RequestBuilder(_UPDATE_PACKAGE_STATUS)
-        builder.path("shipmentId", params["shipment_id"])
-        builder.path("packageId", params["package_id"])
-        builder.query("status", params.get("status"))
+        builder.path("shipmentId", value=params["shipment_id"])
+        builder.path("packageId", value=params["package_id"])
+        builder.query("status", value=params.get("status"))
         if "body" in params:
             builder.json_body(params["body"])
         self._transport.call(builder.build())
@@ -692,12 +692,12 @@ class ExternalFulfillmentShipmentsClient:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("retrieve_shipping_options", params, allowed=_RETRIEVE_SHIPPING_OPTIONS_NAMES, required=_RETRIEVE_SHIPPING_OPTIONS_REQUIRED)
+        check_params("retrieve_shipping_options", params=params, allowed=_RETRIEVE_SHIPPING_OPTIONS_NAMES, required=_RETRIEVE_SHIPPING_OPTIONS_REQUIRED)
         builder = RequestBuilder(_RETRIEVE_SHIPPING_OPTIONS)
-        builder.path("shipmentId", params["shipment_id"])
-        builder.query("packageId", params["package_id"])
+        builder.path("shipmentId", value=params["shipment_id"])
+        builder.query("packageId", value=params["package_id"])
         response = self._transport.call(builder.build())
-        return decode_model(ShippingOptionsResponse, response, operation="retrieveShippingOptions")
+        return decode_model(ShippingOptionsResponse, response=response, operation="retrieveShippingOptions")
 
     def retrieve_invoice(self, **params: Unpack[RetrieveInvoiceParams]) -> InvoiceResponse:
         """Retrieve invoices for the shipment you specify.
@@ -717,11 +717,11 @@ class ExternalFulfillmentShipmentsClient:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("retrieve_invoice", params, allowed=_RETRIEVE_INVOICE_NAMES, required=_RETRIEVE_INVOICE_REQUIRED)
+        check_params("retrieve_invoice", params=params, allowed=_RETRIEVE_INVOICE_NAMES, required=_RETRIEVE_INVOICE_REQUIRED)
         builder = RequestBuilder(_RETRIEVE_INVOICE)
-        builder.path("shipmentId", params["shipment_id"])
+        builder.path("shipmentId", value=params["shipment_id"])
         response = self._transport.call(builder.build())
-        return decode_model(InvoiceResponse, response, operation="retrieveInvoice")
+        return decode_model(InvoiceResponse, response=response, operation="retrieveInvoice")
 
     def generate_invoice(self, **params: Unpack[GenerateInvoiceParams]) -> InvoiceResponse:
         """Get invoices for the shipment you specify.
@@ -741,11 +741,11 @@ class ExternalFulfillmentShipmentsClient:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("generate_invoice", params, allowed=_GENERATE_INVOICE_NAMES, required=_GENERATE_INVOICE_REQUIRED)
+        check_params("generate_invoice", params=params, allowed=_GENERATE_INVOICE_NAMES, required=_GENERATE_INVOICE_REQUIRED)
         builder = RequestBuilder(_GENERATE_INVOICE)
-        builder.path("shipmentId", params["shipment_id"])
+        builder.path("shipmentId", value=params["shipment_id"])
         response = self._transport.call(builder.build())
-        return decode_model(InvoiceResponse, response, operation="generateInvoice")
+        return decode_model(InvoiceResponse, response=response, operation="generateInvoice")
 
     def generate_ship_labels(self, **params: Unpack[GenerateShipLabelsParams]) -> ShipLabelsResponse:
         """Generate and retrieve all shipping labels for one or more packages in the shipment you specify.
@@ -771,15 +771,15 @@ class ExternalFulfillmentShipmentsClient:
                 value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("generate_ship_labels", params, allowed=_GENERATE_SHIP_LABELS_NAMES, required=_GENERATE_SHIP_LABELS_REQUIRED)
+        check_params("generate_ship_labels", params=params, allowed=_GENERATE_SHIP_LABELS_NAMES, required=_GENERATE_SHIP_LABELS_REQUIRED)
         builder = RequestBuilder(_GENERATE_SHIP_LABELS)
-        builder.path("shipmentId", params["shipment_id"])
-        builder.query("operation", params["operation"])
-        builder.query("shippingOptionId", params.get("shipping_option_id"))
+        builder.path("shipmentId", value=params["shipment_id"])
+        builder.query("operation", value=params["operation"])
+        builder.query("shippingOptionId", value=params.get("shipping_option_id"))
         if "body" in params:
             builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(ShipLabelsResponse, response, operation="generateShipLabels")
+        return decode_model(ShipLabelsResponse, response=response, operation="generateShipLabels")
 
 
 def _next_token_get_shipments(page: ShipmentsResponse) -> str | None:

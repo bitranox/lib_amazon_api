@@ -99,9 +99,9 @@ class VendorDirectFulfillmentInventoryClient:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("submit_inventory_update", params, allowed=_SUBMIT_INVENTORY_UPDATE_NAMES, required=_SUBMIT_INVENTORY_UPDATE_REQUIRED)
+        check_params("submit_inventory_update", params=params, allowed=_SUBMIT_INVENTORY_UPDATE_NAMES, required=_SUBMIT_INVENTORY_UPDATE_REQUIRED)
         builder = RequestBuilder(_SUBMIT_INVENTORY_UPDATE)
         builder.json_body(params["body"])
-        builder.path("warehouseId", params["warehouse_id"])
+        builder.path("warehouseId", value=params["warehouse_id"])
         response = self._transport.call(builder.build())
-        return decode_model(SubmitInventoryUpdateResponse, response, operation="submitInventoryUpdate")
+        return decode_model(SubmitInventoryUpdateResponse, response=response, operation="submitInventoryUpdate")

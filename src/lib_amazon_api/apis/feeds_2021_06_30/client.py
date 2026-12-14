@@ -265,17 +265,17 @@ class FeedsClient:
                 comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_feeds", params, allowed=_GET_FEEDS_NAMES, required=_GET_FEEDS_REQUIRED)
+        check_params("get_feeds", params=params, allowed=_GET_FEEDS_NAMES, required=_GET_FEEDS_REQUIRED)
         builder = RequestBuilder(_GET_FEEDS)
-        builder.query_csv("feedTypes", params.get("feed_types"), limits=_GET_FEEDS_LIMITS["feedTypes"])
-        builder.query_csv("marketplaceIds", params.get("marketplace_ids"), limits=_GET_FEEDS_LIMITS["marketplaceIds"])
-        builder.query("pageSize", params.get("page_size"), limits=_GET_FEEDS_LIMITS["pageSize"])
-        builder.query_csv("processingStatuses", params.get("processing_statuses"), limits=_GET_FEEDS_LIMITS["processingStatuses"])
-        builder.query("createdSince", params.get("created_since"))
-        builder.query("createdUntil", params.get("created_until"))
-        builder.query("nextToken", params.get("next_token"))
+        builder.query_csv("feedTypes", values=params.get("feed_types"), limits=_GET_FEEDS_LIMITS["feedTypes"])
+        builder.query_csv("marketplaceIds", values=params.get("marketplace_ids"), limits=_GET_FEEDS_LIMITS["marketplaceIds"])
+        builder.query("pageSize", value=params.get("page_size"), limits=_GET_FEEDS_LIMITS["pageSize"])
+        builder.query_csv("processingStatuses", values=params.get("processing_statuses"), limits=_GET_FEEDS_LIMITS["processingStatuses"])
+        builder.query("createdSince", value=params.get("created_since"))
+        builder.query("createdUntil", value=params.get("created_until"))
+        builder.query("nextToken", value=params.get("next_token"))
         response = self._transport.call(builder.build())
-        return decode_model(GetFeedsResponse, response, operation="getFeeds")
+        return decode_model(GetFeedsResponse, response=response, operation="getFeeds")
 
     def iter_get_feeds_pages(self, **params: Unpack[GetFeedsPageParams]) -> Iterator[GetFeedsResponse]:
         """Yield every page of get_feeds(), following ``nextToken`` into ``nextToken``.
@@ -342,11 +342,11 @@ class FeedsClient:
                 RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("create_feed", params, allowed=_CREATE_FEED_NAMES, required=_CREATE_FEED_REQUIRED)
+        check_params("create_feed", params=params, allowed=_CREATE_FEED_NAMES, required=_CREATE_FEED_REQUIRED)
         builder = RequestBuilder(_CREATE_FEED)
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(CreateFeedResponse, response, operation="createFeed")
+        return decode_model(CreateFeedResponse, response=response, operation="createFeed")
 
     def get_feed(self, **params: Unpack[GetFeedParams]) -> Feed:
         """Returns feed details (including the `feedDocumentId`, if available) for the feed that you specify.
@@ -377,11 +377,11 @@ class FeedsClient:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_feed", params, allowed=_GET_FEED_NAMES, required=_GET_FEED_REQUIRED)
+        check_params("get_feed", params=params, allowed=_GET_FEED_NAMES, required=_GET_FEED_REQUIRED)
         builder = RequestBuilder(_GET_FEED)
-        builder.path("feedId", params["feed_id"])
+        builder.path("feedId", value=params["feed_id"])
         response = self._transport.call(builder.build())
-        return decode_model(Feed, response, operation="getFeed")
+        return decode_model(Feed, response=response, operation="getFeed")
 
     def cancel_feed(self, **params: Unpack[CancelFeedParams]) -> None:
         """Cancels the feed that you specify. Only feeds with `processingStatus=IN_QUEUE` can be cancelled. Cancelled feeds are returned in subsequent
@@ -414,9 +414,9 @@ class FeedsClient:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("cancel_feed", params, allowed=_CANCEL_FEED_NAMES, required=_CANCEL_FEED_REQUIRED)
+        check_params("cancel_feed", params=params, allowed=_CANCEL_FEED_NAMES, required=_CANCEL_FEED_REQUIRED)
         builder = RequestBuilder(_CANCEL_FEED)
-        builder.path("feedId", params["feed_id"])
+        builder.path("feedId", value=params["feed_id"])
         self._transport.call(builder.build())
 
     def create_feed_document(self, **params: Unpack[CreateFeedDocumentParams]) -> CreateFeedDocumentResponse:
@@ -450,11 +450,11 @@ class FeedsClient:
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("create_feed_document", params, allowed=_CREATE_FEED_DOCUMENT_NAMES, required=_CREATE_FEED_DOCUMENT_REQUIRED)
+        check_params("create_feed_document", params=params, allowed=_CREATE_FEED_DOCUMENT_NAMES, required=_CREATE_FEED_DOCUMENT_REQUIRED)
         builder = RequestBuilder(_CREATE_FEED_DOCUMENT)
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(CreateFeedDocumentResponse, response, operation="createFeedDocument")
+        return decode_model(CreateFeedDocumentResponse, response=response, operation="createFeedDocument")
 
     def get_feed_document(self, **params: Unpack[GetFeedDocumentParams]) -> FeedDocument:
         """Returns the information required for retrieving a feed document's contents.
@@ -487,12 +487,12 @@ class FeedsClient:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_feed_document", params, allowed=_GET_FEED_DOCUMENT_NAMES, required=_GET_FEED_DOCUMENT_REQUIRED)
+        check_params("get_feed_document", params=params, allowed=_GET_FEED_DOCUMENT_NAMES, required=_GET_FEED_DOCUMENT_REQUIRED)
         builder = RequestBuilder(_GET_FEED_DOCUMENT)
-        builder.path("feedDocumentId", params["feed_document_id"])
-        builder.query("enableContentEncodingUrlHeader", params.get("enable_content_encoding_url_header"))
+        builder.path("feedDocumentId", value=params["feed_document_id"])
+        builder.query("enableContentEncodingUrlHeader", value=params.get("enable_content_encoding_url_header"))
         response = self._transport.call(builder.build())
-        return decode_model(FeedDocument, response, operation="getFeedDocument")
+        return decode_model(FeedDocument, response=response, operation="getFeedDocument")
 
 
 def _next_token_get_feeds(page: GetFeedsResponse) -> str | None:

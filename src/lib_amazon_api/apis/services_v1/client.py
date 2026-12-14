@@ -780,12 +780,15 @@ class ServicesClient:
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
-            "get_service_job_by_service_job_id", params, allowed=_GET_SERVICE_JOB_BY_SERVICE_JOB_ID_NAMES, required=_GET_SERVICE_JOB_BY_SERVICE_JOB_ID_REQUIRED
+            "get_service_job_by_service_job_id",
+            params=params,
+            allowed=_GET_SERVICE_JOB_BY_SERVICE_JOB_ID_NAMES,
+            required=_GET_SERVICE_JOB_BY_SERVICE_JOB_ID_REQUIRED,
         )
         builder = RequestBuilder(_GET_SERVICE_JOB_BY_SERVICE_JOB_ID)
-        builder.path("serviceJobId", params["service_job_id"], limits=_GET_SERVICE_JOB_BY_SERVICE_JOB_ID_LIMITS["serviceJobId"])
+        builder.path("serviceJobId", value=params["service_job_id"], limits=_GET_SERVICE_JOB_BY_SERVICE_JOB_ID_LIMITS["serviceJobId"])
         response = self._transport.call(builder.build())
-        return decode_model(GetServiceJobByServiceJobIdResponse, response, operation="getServiceJobByServiceJobId")
+        return decode_model(GetServiceJobByServiceJobIdResponse, response=response, operation="getServiceJobByServiceJobId")
 
     def cancel_service_job_by_service_job_id(self, **params: Unpack[CancelServiceJobByServiceJobIdParams]) -> CancelServiceJobByServiceJobIdResponse:
         """Cancels the service job indicated by the service job identifier specified.
@@ -822,17 +825,17 @@ class ServicesClient:
         """
         check_params(
             "cancel_service_job_by_service_job_id",
-            params,
+            params=params,
             allowed=_CANCEL_SERVICE_JOB_BY_SERVICE_JOB_ID_NAMES,
             required=_CANCEL_SERVICE_JOB_BY_SERVICE_JOB_ID_REQUIRED,
         )
         builder = RequestBuilder(_CANCEL_SERVICE_JOB_BY_SERVICE_JOB_ID)
-        builder.path("serviceJobId", params["service_job_id"], limits=_CANCEL_SERVICE_JOB_BY_SERVICE_JOB_ID_LIMITS["serviceJobId"])
+        builder.path("serviceJobId", value=params["service_job_id"], limits=_CANCEL_SERVICE_JOB_BY_SERVICE_JOB_ID_LIMITS["serviceJobId"])
         builder.query(
-            "cancellationReasonCode", params["cancellation_reason_code"], limits=_CANCEL_SERVICE_JOB_BY_SERVICE_JOB_ID_LIMITS["cancellationReasonCode"]
+            "cancellationReasonCode", value=params["cancellation_reason_code"], limits=_CANCEL_SERVICE_JOB_BY_SERVICE_JOB_ID_LIMITS["cancellationReasonCode"]
         )
         response = self._transport.call(builder.build())
-        return decode_model(CancelServiceJobByServiceJobIdResponse, response, operation="cancelServiceJobByServiceJobId")
+        return decode_model(CancelServiceJobByServiceJobIdResponse, response=response, operation="cancelServiceJobByServiceJobId")
 
     def complete_service_job_by_service_job_id(self, **params: Unpack[CompleteServiceJobByServiceJobIdParams]) -> CompleteServiceJobByServiceJobIdResponse:
         """Completes the service job indicated by the service job identifier specified.
@@ -867,14 +870,14 @@ class ServicesClient:
         """
         check_params(
             "complete_service_job_by_service_job_id",
-            params,
+            params=params,
             allowed=_COMPLETE_SERVICE_JOB_BY_SERVICE_JOB_ID_NAMES,
             required=_COMPLETE_SERVICE_JOB_BY_SERVICE_JOB_ID_REQUIRED,
         )
         builder = RequestBuilder(_COMPLETE_SERVICE_JOB_BY_SERVICE_JOB_ID)
-        builder.path("serviceJobId", params["service_job_id"], limits=_COMPLETE_SERVICE_JOB_BY_SERVICE_JOB_ID_LIMITS["serviceJobId"])
+        builder.path("serviceJobId", value=params["service_job_id"], limits=_COMPLETE_SERVICE_JOB_BY_SERVICE_JOB_ID_LIMITS["serviceJobId"])
         response = self._transport.call(builder.build())
-        return decode_model(CompleteServiceJobByServiceJobIdResponse, response, operation="completeServiceJobByServiceJobId")
+        return decode_model(CompleteServiceJobByServiceJobIdResponse, response=response, operation="completeServiceJobByServiceJobId")
 
     def get_service_jobs(self, **params: Unpack[GetServiceJobsParams]) -> GetServiceJobsResponse:
         """Gets service job details for the specified filter query.
@@ -939,33 +942,33 @@ class ServicesClient:
                 comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_service_jobs", params, allowed=_GET_SERVICE_JOBS_NAMES, required=_GET_SERVICE_JOBS_REQUIRED)
+        check_params("get_service_jobs", params=params, allowed=_GET_SERVICE_JOBS_NAMES, required=_GET_SERVICE_JOBS_REQUIRED)
         builder = RequestBuilder(_GET_SERVICE_JOBS)
-        builder.query_csv("marketplaceIds", params["marketplace_ids"], limits=_GET_SERVICE_JOBS_LIMITS["marketplaceIds"])
-        builder.query_csv("serviceOrderIds", params.get("service_order_ids"), limits=_GET_SERVICE_JOBS_LIMITS["serviceOrderIds"])
-        builder.query_csv("productOrderIds", params.get("product_order_ids"), limits=_GET_SERVICE_JOBS_LIMITS["productOrderIds"])
-        builder.query_csv("trackingIds", params.get("tracking_ids"), limits=_GET_SERVICE_JOBS_LIMITS["trackingIds"])
-        builder.query_csv("serviceJobStatus", params.get("service_job_status"))
-        builder.query("pageToken", params.get("page_token"))
-        builder.query("pageSize", params.get("page_size"), limits=_GET_SERVICE_JOBS_LIMITS["pageSize"])
-        builder.query("sortField", params.get("sort_field"))
-        builder.query("sortOrder", params.get("sort_order"))
-        builder.query("createdAfter", params.get("created_after"))
-        builder.query("createdBefore", params.get("created_before"))
-        builder.query("lastUpdatedAfter", params.get("last_updated_after"))
-        builder.query("lastUpdatedBefore", params.get("last_updated_before"))
-        builder.query("scheduleStartDate", params.get("schedule_start_date"))
-        builder.query("scheduleEndDate", params.get("schedule_end_date"))
-        builder.query_csv("asins", params.get("asins"), limits=_GET_SERVICE_JOBS_LIMITS["asins"])
-        builder.query_csv("requiredSkills", params.get("required_skills"), limits=_GET_SERVICE_JOBS_LIMITS["requiredSkills"])
-        builder.query_csv("storeIds", params.get("store_ids"), limits=_GET_SERVICE_JOBS_LIMITS["storeIds"])
+        builder.query_csv("marketplaceIds", values=params["marketplace_ids"], limits=_GET_SERVICE_JOBS_LIMITS["marketplaceIds"])
+        builder.query_csv("serviceOrderIds", values=params.get("service_order_ids"), limits=_GET_SERVICE_JOBS_LIMITS["serviceOrderIds"])
+        builder.query_csv("productOrderIds", values=params.get("product_order_ids"), limits=_GET_SERVICE_JOBS_LIMITS["productOrderIds"])
+        builder.query_csv("trackingIds", values=params.get("tracking_ids"), limits=_GET_SERVICE_JOBS_LIMITS["trackingIds"])
+        builder.query_csv("serviceJobStatus", values=params.get("service_job_status"))
+        builder.query("pageToken", value=params.get("page_token"))
+        builder.query("pageSize", value=params.get("page_size"), limits=_GET_SERVICE_JOBS_LIMITS["pageSize"])
+        builder.query("sortField", value=params.get("sort_field"))
+        builder.query("sortOrder", value=params.get("sort_order"))
+        builder.query("createdAfter", value=params.get("created_after"))
+        builder.query("createdBefore", value=params.get("created_before"))
+        builder.query("lastUpdatedAfter", value=params.get("last_updated_after"))
+        builder.query("lastUpdatedBefore", value=params.get("last_updated_before"))
+        builder.query("scheduleStartDate", value=params.get("schedule_start_date"))
+        builder.query("scheduleEndDate", value=params.get("schedule_end_date"))
+        builder.query_csv("asins", values=params.get("asins"), limits=_GET_SERVICE_JOBS_LIMITS["asins"])
+        builder.query_csv("requiredSkills", values=params.get("required_skills"), limits=_GET_SERVICE_JOBS_LIMITS["requiredSkills"])
+        builder.query_csv("storeIds", values=params.get("store_ids"), limits=_GET_SERVICE_JOBS_LIMITS["storeIds"])
         builder.query_csv(
             "providerServiceJobReferenceIds",
-            params.get("provider_service_job_reference_ids"),
+            values=params.get("provider_service_job_reference_ids"),
             limits=_GET_SERVICE_JOBS_LIMITS["providerServiceJobReferenceIds"],
         )
         response = self._transport.call(builder.build())
-        return decode_model(GetServiceJobsResponse, response, operation="getServiceJobs")
+        return decode_model(GetServiceJobsResponse, response=response, operation="getServiceJobs")
 
     def iter_get_service_jobs_pages(self, **params: Unpack[GetServiceJobsPageParams]) -> Iterator[GetServiceJobsResponse]:
         """Yield every page of get_service_jobs(), following ``payload.nextPageToken`` into ``pageToken``.
@@ -1031,15 +1034,15 @@ class ServicesClient:
         """
         check_params(
             "add_appointment_for_service_job_by_service_job_id",
-            params,
+            params=params,
             allowed=_ADD_APPOINTMENT_FOR_SERVICE_JOB_BY_SERVICE_JOB_ID_NAMES,
             required=_ADD_APPOINTMENT_FOR_SERVICE_JOB_BY_SERVICE_JOB_ID_REQUIRED,
         )
         builder = RequestBuilder(_ADD_APPOINTMENT_FOR_SERVICE_JOB_BY_SERVICE_JOB_ID)
-        builder.path("serviceJobId", params["service_job_id"], limits=_ADD_APPOINTMENT_FOR_SERVICE_JOB_BY_SERVICE_JOB_ID_LIMITS["serviceJobId"])
+        builder.path("serviceJobId", value=params["service_job_id"], limits=_ADD_APPOINTMENT_FOR_SERVICE_JOB_BY_SERVICE_JOB_ID_LIMITS["serviceJobId"])
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(SetAppointmentResponse, response, operation="addAppointmentForServiceJobByServiceJobId")
+        return decode_model(SetAppointmentResponse, response=response, operation="addAppointmentForServiceJobByServiceJobId")
 
     def reschedule_appointment_for_service_job_by_service_job_id(
         self, **params: Unpack[RescheduleAppointmentForServiceJobByServiceJobIdParams]
@@ -1080,16 +1083,16 @@ class ServicesClient:
         """
         check_params(
             "reschedule_appointment_for_service_job_by_service_job_id",
-            params,
+            params=params,
             allowed=_RESCHEDULE_APPOINTMENT_FOR_SERVICE_JOB_BY_SERVICE_JOB_ID_NAMES,
             required=_RESCHEDULE_APPOINTMENT_FOR_SERVICE_JOB_BY_SERVICE_JOB_ID_REQUIRED,
         )
         builder = RequestBuilder(_RESCHEDULE_APPOINTMENT_FOR_SERVICE_JOB_BY_SERVICE_JOB_ID)
-        builder.path("serviceJobId", params["service_job_id"], limits=_RESCHEDULE_APPOINTMENT_FOR_SERVICE_JOB_BY_SERVICE_JOB_ID_LIMITS["serviceJobId"])
-        builder.path("appointmentId", params["appointment_id"], limits=_RESCHEDULE_APPOINTMENT_FOR_SERVICE_JOB_BY_SERVICE_JOB_ID_LIMITS["appointmentId"])
+        builder.path("serviceJobId", value=params["service_job_id"], limits=_RESCHEDULE_APPOINTMENT_FOR_SERVICE_JOB_BY_SERVICE_JOB_ID_LIMITS["serviceJobId"])
+        builder.path("appointmentId", value=params["appointment_id"], limits=_RESCHEDULE_APPOINTMENT_FOR_SERVICE_JOB_BY_SERVICE_JOB_ID_LIMITS["appointmentId"])
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(SetAppointmentResponse, response, operation="rescheduleAppointmentForServiceJobByServiceJobId")
+        return decode_model(SetAppointmentResponse, response=response, operation="rescheduleAppointmentForServiceJobByServiceJobId")
 
     def assign_appointment_resources(self, **params: Unpack[AssignAppointmentResourcesParams]) -> AssignAppointmentResourcesResponse:
         """Assigns new resource(s) or overwrite/update the existing one(s) to a service job appointment.
@@ -1126,13 +1129,15 @@ class ServicesClient:
                 value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("assign_appointment_resources", params, allowed=_ASSIGN_APPOINTMENT_RESOURCES_NAMES, required=_ASSIGN_APPOINTMENT_RESOURCES_REQUIRED)
+        check_params(
+            "assign_appointment_resources", params=params, allowed=_ASSIGN_APPOINTMENT_RESOURCES_NAMES, required=_ASSIGN_APPOINTMENT_RESOURCES_REQUIRED
+        )
         builder = RequestBuilder(_ASSIGN_APPOINTMENT_RESOURCES)
-        builder.path("serviceJobId", params["service_job_id"], limits=_ASSIGN_APPOINTMENT_RESOURCES_LIMITS["serviceJobId"])
-        builder.path("appointmentId", params["appointment_id"], limits=_ASSIGN_APPOINTMENT_RESOURCES_LIMITS["appointmentId"])
+        builder.path("serviceJobId", value=params["service_job_id"], limits=_ASSIGN_APPOINTMENT_RESOURCES_LIMITS["serviceJobId"])
+        builder.path("appointmentId", value=params["appointment_id"], limits=_ASSIGN_APPOINTMENT_RESOURCES_LIMITS["appointmentId"])
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(AssignAppointmentResourcesResponse, response, operation="assignAppointmentResources")
+        return decode_model(AssignAppointmentResourcesResponse, response=response, operation="assignAppointmentResources")
 
     def set_appointment_fulfillment_data(self, **params: Unpack[SetAppointmentFulfillmentDataParams]) -> None:
         """Updates the appointment fulfillment data related to a given `jobID` and `appointmentID`.
@@ -1170,11 +1175,14 @@ class ServicesClient:
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
-            "set_appointment_fulfillment_data", params, allowed=_SET_APPOINTMENT_FULFILLMENT_DATA_NAMES, required=_SET_APPOINTMENT_FULFILLMENT_DATA_REQUIRED
+            "set_appointment_fulfillment_data",
+            params=params,
+            allowed=_SET_APPOINTMENT_FULFILLMENT_DATA_NAMES,
+            required=_SET_APPOINTMENT_FULFILLMENT_DATA_REQUIRED,
         )
         builder = RequestBuilder(_SET_APPOINTMENT_FULFILLMENT_DATA)
-        builder.path("serviceJobId", params["service_job_id"], limits=_SET_APPOINTMENT_FULFILLMENT_DATA_LIMITS["serviceJobId"])
-        builder.path("appointmentId", params["appointment_id"], limits=_SET_APPOINTMENT_FULFILLMENT_DATA_LIMITS["appointmentId"])
+        builder.path("serviceJobId", value=params["service_job_id"], limits=_SET_APPOINTMENT_FULFILLMENT_DATA_LIMITS["serviceJobId"])
+        builder.path("appointmentId", value=params["appointment_id"], limits=_SET_APPOINTMENT_FULFILLMENT_DATA_LIMITS["appointmentId"])
         builder.json_body(params["body"])
         self._transport.call(builder.build())
 
@@ -1212,14 +1220,14 @@ class ServicesClient:
                 comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_range_slot_capacity", params, allowed=_GET_RANGE_SLOT_CAPACITY_NAMES, required=_GET_RANGE_SLOT_CAPACITY_REQUIRED)
+        check_params("get_range_slot_capacity", params=params, allowed=_GET_RANGE_SLOT_CAPACITY_NAMES, required=_GET_RANGE_SLOT_CAPACITY_REQUIRED)
         builder = RequestBuilder(_GET_RANGE_SLOT_CAPACITY)
-        builder.path("resourceId", params["resource_id"], limits=_GET_RANGE_SLOT_CAPACITY_LIMITS["resourceId"])
+        builder.path("resourceId", value=params["resource_id"], limits=_GET_RANGE_SLOT_CAPACITY_LIMITS["resourceId"])
         builder.json_body(params["body"])
-        builder.query_csv("marketplaceIds", params["marketplace_ids"], limits=_GET_RANGE_SLOT_CAPACITY_LIMITS["marketplaceIds"])
-        builder.query("nextPageToken", params.get("next_page_token"))
+        builder.query_csv("marketplaceIds", values=params["marketplace_ids"], limits=_GET_RANGE_SLOT_CAPACITY_LIMITS["marketplaceIds"])
+        builder.query("nextPageToken", value=params.get("next_page_token"))
         response = self._transport.call(builder.build())
-        return decode_model(RangeSlotCapacity, response, operation="getRangeSlotCapacity")
+        return decode_model(RangeSlotCapacity, response=response, operation="getRangeSlotCapacity")
 
     def iter_get_range_slot_capacity_pages(self, **params: Unpack[GetRangeSlotCapacityPageParams]) -> Iterator[RangeSlotCapacity]:
         """Yield every page of get_range_slot_capacity(), following ``nextPageToken`` into ``nextPageToken``.
@@ -1285,14 +1293,14 @@ class ServicesClient:
                 comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_fixed_slot_capacity", params, allowed=_GET_FIXED_SLOT_CAPACITY_NAMES, required=_GET_FIXED_SLOT_CAPACITY_REQUIRED)
+        check_params("get_fixed_slot_capacity", params=params, allowed=_GET_FIXED_SLOT_CAPACITY_NAMES, required=_GET_FIXED_SLOT_CAPACITY_REQUIRED)
         builder = RequestBuilder(_GET_FIXED_SLOT_CAPACITY)
-        builder.path("resourceId", params["resource_id"], limits=_GET_FIXED_SLOT_CAPACITY_LIMITS["resourceId"])
+        builder.path("resourceId", value=params["resource_id"], limits=_GET_FIXED_SLOT_CAPACITY_LIMITS["resourceId"])
         builder.json_body(params["body"])
-        builder.query_csv("marketplaceIds", params["marketplace_ids"], limits=_GET_FIXED_SLOT_CAPACITY_LIMITS["marketplaceIds"])
-        builder.query("nextPageToken", params.get("next_page_token"))
+        builder.query_csv("marketplaceIds", values=params["marketplace_ids"], limits=_GET_FIXED_SLOT_CAPACITY_LIMITS["marketplaceIds"])
+        builder.query("nextPageToken", value=params.get("next_page_token"))
         response = self._transport.call(builder.build())
-        return decode_model(FixedSlotCapacity, response, operation="getFixedSlotCapacity")
+        return decode_model(FixedSlotCapacity, response=response, operation="getFixedSlotCapacity")
 
     def iter_get_fixed_slot_capacity_pages(self, **params: Unpack[GetFixedSlotCapacityPageParams]) -> Iterator[FixedSlotCapacity]:
         """Yield every page of get_fixed_slot_capacity(), following ``nextPageToken`` into ``nextPageToken``.
@@ -1357,13 +1365,13 @@ class ServicesClient:
                 comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("update_schedule", params, allowed=_UPDATE_SCHEDULE_NAMES, required=_UPDATE_SCHEDULE_REQUIRED)
+        check_params("update_schedule", params=params, allowed=_UPDATE_SCHEDULE_NAMES, required=_UPDATE_SCHEDULE_REQUIRED)
         builder = RequestBuilder(_UPDATE_SCHEDULE)
-        builder.path("resourceId", params["resource_id"], limits=_UPDATE_SCHEDULE_LIMITS["resourceId"])
+        builder.path("resourceId", value=params["resource_id"], limits=_UPDATE_SCHEDULE_LIMITS["resourceId"])
         builder.json_body(params["body"])
-        builder.query_csv("marketplaceIds", params["marketplace_ids"], limits=_UPDATE_SCHEDULE_LIMITS["marketplaceIds"])
+        builder.query_csv("marketplaceIds", values=params["marketplace_ids"], limits=_UPDATE_SCHEDULE_LIMITS["marketplaceIds"])
         response = self._transport.call(builder.build())
-        return decode_model(UpdateScheduleResponse, response, operation="updateSchedule")
+        return decode_model(UpdateScheduleResponse, response=response, operation="updateSchedule")
 
     def create_reservation(self, **params: Unpack[CreateReservationParams]) -> CreateReservationResponse:
         """Create a reservation.
@@ -1397,12 +1405,12 @@ class ServicesClient:
                 comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("create_reservation", params, allowed=_CREATE_RESERVATION_NAMES, required=_CREATE_RESERVATION_REQUIRED)
+        check_params("create_reservation", params=params, allowed=_CREATE_RESERVATION_NAMES, required=_CREATE_RESERVATION_REQUIRED)
         builder = RequestBuilder(_CREATE_RESERVATION)
         builder.json_body(params["body"])
-        builder.query_csv("marketplaceIds", params["marketplace_ids"], limits=_CREATE_RESERVATION_LIMITS["marketplaceIds"])
+        builder.query_csv("marketplaceIds", values=params["marketplace_ids"], limits=_CREATE_RESERVATION_LIMITS["marketplaceIds"])
         response = self._transport.call(builder.build())
-        return decode_model(CreateReservationResponse, response, operation="createReservation")
+        return decode_model(CreateReservationResponse, response=response, operation="createReservation")
 
     def update_reservation(self, **params: Unpack[UpdateReservationParams]) -> UpdateReservationResponse:
         """Update a reservation.
@@ -1437,13 +1445,13 @@ class ServicesClient:
                 comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("update_reservation", params, allowed=_UPDATE_RESERVATION_NAMES, required=_UPDATE_RESERVATION_REQUIRED)
+        check_params("update_reservation", params=params, allowed=_UPDATE_RESERVATION_NAMES, required=_UPDATE_RESERVATION_REQUIRED)
         builder = RequestBuilder(_UPDATE_RESERVATION)
-        builder.path("reservationId", params["reservation_id"], limits=_UPDATE_RESERVATION_LIMITS["reservationId"])
+        builder.path("reservationId", value=params["reservation_id"], limits=_UPDATE_RESERVATION_LIMITS["reservationId"])
         builder.json_body(params["body"])
-        builder.query_csv("marketplaceIds", params["marketplace_ids"], limits=_UPDATE_RESERVATION_LIMITS["marketplaceIds"])
+        builder.query_csv("marketplaceIds", values=params["marketplace_ids"], limits=_UPDATE_RESERVATION_LIMITS["marketplaceIds"])
         response = self._transport.call(builder.build())
-        return decode_model(UpdateReservationResponse, response, operation="updateReservation")
+        return decode_model(UpdateReservationResponse, response=response, operation="updateReservation")
 
     def cancel_reservation(self, **params: Unpack[CancelReservationParams]) -> None:
         """Cancel a reservation.
@@ -1476,10 +1484,10 @@ class ServicesClient:
                 comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("cancel_reservation", params, allowed=_CANCEL_RESERVATION_NAMES, required=_CANCEL_RESERVATION_REQUIRED)
+        check_params("cancel_reservation", params=params, allowed=_CANCEL_RESERVATION_NAMES, required=_CANCEL_RESERVATION_REQUIRED)
         builder = RequestBuilder(_CANCEL_RESERVATION)
-        builder.path("reservationId", params["reservation_id"], limits=_CANCEL_RESERVATION_LIMITS["reservationId"])
-        builder.query_csv("marketplaceIds", params["marketplace_ids"], limits=_CANCEL_RESERVATION_LIMITS["marketplaceIds"])
+        builder.path("reservationId", value=params["reservation_id"], limits=_CANCEL_RESERVATION_LIMITS["reservationId"])
+        builder.query_csv("marketplaceIds", values=params["marketplace_ids"], limits=_CANCEL_RESERVATION_LIMITS["marketplaceIds"])
         self._transport.call(builder.build())
 
     def get_appointmment_slots_by_job_id(self, **params: Unpack[GetAppointmmentSlotsByJobIdParams]) -> GetAppointmentSlotsResponse:
@@ -1520,15 +1528,18 @@ class ServicesClient:
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
-            "get_appointmment_slots_by_job_id", params, allowed=_GET_APPOINTMMENT_SLOTS_BY_JOB_ID_NAMES, required=_GET_APPOINTMMENT_SLOTS_BY_JOB_ID_REQUIRED
+            "get_appointmment_slots_by_job_id",
+            params=params,
+            allowed=_GET_APPOINTMMENT_SLOTS_BY_JOB_ID_NAMES,
+            required=_GET_APPOINTMMENT_SLOTS_BY_JOB_ID_REQUIRED,
         )
         builder = RequestBuilder(_GET_APPOINTMMENT_SLOTS_BY_JOB_ID)
-        builder.path("serviceJobId", params["service_job_id"], limits=_GET_APPOINTMMENT_SLOTS_BY_JOB_ID_LIMITS["serviceJobId"])
-        builder.query_csv("marketplaceIds", params["marketplace_ids"], limits=_GET_APPOINTMMENT_SLOTS_BY_JOB_ID_LIMITS["marketplaceIds"])
-        builder.query("startTime", params.get("start_time"))
-        builder.query("endTime", params.get("end_time"))
+        builder.path("serviceJobId", value=params["service_job_id"], limits=_GET_APPOINTMMENT_SLOTS_BY_JOB_ID_LIMITS["serviceJobId"])
+        builder.query_csv("marketplaceIds", values=params["marketplace_ids"], limits=_GET_APPOINTMMENT_SLOTS_BY_JOB_ID_LIMITS["marketplaceIds"])
+        builder.query("startTime", value=params.get("start_time"))
+        builder.query("endTime", value=params.get("end_time"))
         response = self._transport.call(builder.build())
-        return decode_model(GetAppointmentSlotsResponse, response, operation="getAppointmmentSlotsByJobId")
+        return decode_model(GetAppointmentSlotsResponse, response=response, operation="getAppointmmentSlotsByJobId")
 
     def get_appointment_slots(self, **params: Unpack[GetAppointmentSlotsParams]) -> GetAppointmentSlotsResponse:
         """Gets appointment slots as per the service context specified.
@@ -1569,15 +1580,15 @@ class ServicesClient:
                 comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_appointment_slots", params, allowed=_GET_APPOINTMENT_SLOTS_NAMES, required=_GET_APPOINTMENT_SLOTS_REQUIRED)
+        check_params("get_appointment_slots", params=params, allowed=_GET_APPOINTMENT_SLOTS_NAMES, required=_GET_APPOINTMENT_SLOTS_REQUIRED)
         builder = RequestBuilder(_GET_APPOINTMENT_SLOTS)
-        builder.query("asin", params["asin"])
-        builder.query("storeId", params["store_id"], limits=_GET_APPOINTMENT_SLOTS_LIMITS["storeId"])
-        builder.query_csv("marketplaceIds", params["marketplace_ids"], limits=_GET_APPOINTMENT_SLOTS_LIMITS["marketplaceIds"])
-        builder.query("startTime", params.get("start_time"))
-        builder.query("endTime", params.get("end_time"))
+        builder.query("asin", value=params["asin"])
+        builder.query("storeId", value=params["store_id"], limits=_GET_APPOINTMENT_SLOTS_LIMITS["storeId"])
+        builder.query_csv("marketplaceIds", values=params["marketplace_ids"], limits=_GET_APPOINTMENT_SLOTS_LIMITS["marketplaceIds"])
+        builder.query("startTime", value=params.get("start_time"))
+        builder.query("endTime", value=params.get("end_time"))
         response = self._transport.call(builder.build())
-        return decode_model(GetAppointmentSlotsResponse, response, operation="getAppointmentSlots")
+        return decode_model(GetAppointmentSlotsResponse, response=response, operation="getAppointmentSlots")
 
     def create_service_document_upload_destination(
         self, **params: Unpack[CreateServiceDocumentUploadDestinationParams]
@@ -1614,14 +1625,14 @@ class ServicesClient:
         """
         check_params(
             "create_service_document_upload_destination",
-            params,
+            params=params,
             allowed=_CREATE_SERVICE_DOCUMENT_UPLOAD_DESTINATION_NAMES,
             required=_CREATE_SERVICE_DOCUMENT_UPLOAD_DESTINATION_REQUIRED,
         )
         builder = RequestBuilder(_CREATE_SERVICE_DOCUMENT_UPLOAD_DESTINATION)
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(CreateServiceDocumentUploadDestination, response, operation="createServiceDocumentUploadDestination")
+        return decode_model(CreateServiceDocumentUploadDestination, response=response, operation="createServiceDocumentUploadDestination")
 
 
 def _next_token_get_service_jobs(page: GetServiceJobsResponse) -> str | None:

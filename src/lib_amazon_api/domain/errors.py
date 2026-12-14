@@ -111,7 +111,7 @@ def _escape(char: str) -> str:
 SHOWN_PROBLEMS = 3
 
 
-def problem_line(location: Sequence[str | int], message: str, *, empty: str) -> str:
+def problem_line(location: Sequence[str | int], *, message: str, empty: str) -> str:
     """Render one validation problem as ``<location joined with dots>: <message>``.
 
     The one rendering of a pydantic refusal the response decoder, the document and notification
@@ -128,9 +128,9 @@ def problem_line(location: Sequence[str | int], message: str, *, empty: str) -> 
         The line.
 
     Examples:
-        >>> problem_line(("items", 2, "asin"), "Field required", empty="<body>")
+        >>> problem_line(("items", 2, "asin"), message="Field required", empty="<body>")
         'items.2.asin: Field required'
-        >>> problem_line((), "Input should be a valid list", empty="<body>")
+        >>> problem_line((), message="Input should be a valid list", empty="<body>")
         '<body>: Input should be a valid list'
     """
     where = ".".join(shown_text(str(part)) for part in location) or empty

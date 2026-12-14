@@ -337,17 +337,17 @@ class ReportsClient:
                 comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_reports", params, allowed=_GET_REPORTS_NAMES, required=_GET_REPORTS_REQUIRED)
+        check_params("get_reports", params=params, allowed=_GET_REPORTS_NAMES, required=_GET_REPORTS_REQUIRED)
         builder = RequestBuilder(_GET_REPORTS)
-        builder.query_csv("reportTypes", params.get("report_types"), limits=_GET_REPORTS_LIMITS["reportTypes"])
-        builder.query_csv("processingStatuses", params.get("processing_statuses"), limits=_GET_REPORTS_LIMITS["processingStatuses"])
-        builder.query_csv("marketplaceIds", params.get("marketplace_ids"), limits=_GET_REPORTS_LIMITS["marketplaceIds"])
-        builder.query("pageSize", params.get("page_size"), limits=_GET_REPORTS_LIMITS["pageSize"])
-        builder.query("createdSince", params.get("created_since"))
-        builder.query("createdUntil", params.get("created_until"))
-        builder.query("nextToken", params.get("next_token"))
+        builder.query_csv("reportTypes", values=params.get("report_types"), limits=_GET_REPORTS_LIMITS["reportTypes"])
+        builder.query_csv("processingStatuses", values=params.get("processing_statuses"), limits=_GET_REPORTS_LIMITS["processingStatuses"])
+        builder.query_csv("marketplaceIds", values=params.get("marketplace_ids"), limits=_GET_REPORTS_LIMITS["marketplaceIds"])
+        builder.query("pageSize", value=params.get("page_size"), limits=_GET_REPORTS_LIMITS["pageSize"])
+        builder.query("createdSince", value=params.get("created_since"))
+        builder.query("createdUntil", value=params.get("created_until"))
+        builder.query("nextToken", value=params.get("next_token"))
         response = self._transport.call(builder.build())
-        return decode_model(GetReportsResponse, response, operation="getReports")
+        return decode_model(GetReportsResponse, response=response, operation="getReports")
 
     def iter_get_reports_pages(self, **params: Unpack[GetReportsPageParams]) -> Iterator[GetReportsResponse]:
         """Yield every page of get_reports(), following ``nextToken`` into ``nextToken``.
@@ -409,11 +409,11 @@ class ReportsClient:
                 RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("create_report", params, allowed=_CREATE_REPORT_NAMES, required=_CREATE_REPORT_REQUIRED)
+        check_params("create_report", params=params, allowed=_CREATE_REPORT_NAMES, required=_CREATE_REPORT_REQUIRED)
         builder = RequestBuilder(_CREATE_REPORT)
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(CreateReportResponse, response, operation="createReport")
+        return decode_model(CreateReportResponse, response=response, operation="createReport")
 
     def get_report(self, **params: Unpack[GetReportParams]) -> Report:
         """Returns report details (including the `reportDocumentId`, if available) for the report that you specify.
@@ -444,11 +444,11 @@ class ReportsClient:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_report", params, allowed=_GET_REPORT_NAMES, required=_GET_REPORT_REQUIRED)
+        check_params("get_report", params=params, allowed=_GET_REPORT_NAMES, required=_GET_REPORT_REQUIRED)
         builder = RequestBuilder(_GET_REPORT)
-        builder.path("reportId", params["report_id"])
+        builder.path("reportId", value=params["report_id"])
         response = self._transport.call(builder.build())
-        return decode_model(Report, response, operation="getReport")
+        return decode_model(Report, response=response, operation="getReport")
 
     def cancel_report(self, **params: Unpack[CancelReportParams]) -> None:
         """Cancels the report that you specify. Only reports with `processingStatus=IN_QUEUE` can be cancelled. Cancelled reports are returned in
@@ -480,9 +480,9 @@ class ReportsClient:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("cancel_report", params, allowed=_CANCEL_REPORT_NAMES, required=_CANCEL_REPORT_REQUIRED)
+        check_params("cancel_report", params=params, allowed=_CANCEL_REPORT_NAMES, required=_CANCEL_REPORT_REQUIRED)
         builder = RequestBuilder(_CANCEL_REPORT)
-        builder.path("reportId", params["report_id"])
+        builder.path("reportId", value=params["report_id"])
         self._transport.call(builder.build())
 
     def get_report_schedules(self, **params: Unpack[GetReportSchedulesParams]) -> ReportScheduleList:
@@ -517,11 +517,11 @@ class ReportsClient:
                 comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_report_schedules", params, allowed=_GET_REPORT_SCHEDULES_NAMES, required=_GET_REPORT_SCHEDULES_REQUIRED)
+        check_params("get_report_schedules", params=params, allowed=_GET_REPORT_SCHEDULES_NAMES, required=_GET_REPORT_SCHEDULES_REQUIRED)
         builder = RequestBuilder(_GET_REPORT_SCHEDULES)
-        builder.query_csv("reportTypes", params["report_types"], limits=_GET_REPORT_SCHEDULES_LIMITS["reportTypes"])
+        builder.query_csv("reportTypes", values=params["report_types"], limits=_GET_REPORT_SCHEDULES_LIMITS["reportTypes"])
         response = self._transport.call(builder.build())
-        return decode_model(ReportScheduleList, response, operation="getReportSchedules")
+        return decode_model(ReportScheduleList, response=response, operation="getReportSchedules")
 
     def create_report_schedule(self, **params: Unpack[CreateReportScheduleParams]) -> CreateReportScheduleResponse:
         """Creates a report schedule. If a report schedule with the same report type and marketplace IDs already exists, it will be cancelled and replaced
@@ -555,11 +555,11 @@ class ReportsClient:
                 RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("create_report_schedule", params, allowed=_CREATE_REPORT_SCHEDULE_NAMES, required=_CREATE_REPORT_SCHEDULE_REQUIRED)
+        check_params("create_report_schedule", params=params, allowed=_CREATE_REPORT_SCHEDULE_NAMES, required=_CREATE_REPORT_SCHEDULE_REQUIRED)
         builder = RequestBuilder(_CREATE_REPORT_SCHEDULE)
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(CreateReportScheduleResponse, response, operation="createReportSchedule")
+        return decode_model(CreateReportScheduleResponse, response=response, operation="createReportSchedule")
 
     def get_report_schedule(self, **params: Unpack[GetReportScheduleParams]) -> ReportSchedule:
         """Returns report schedule details for the report schedule that you specify.
@@ -591,11 +591,11 @@ class ReportsClient:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_report_schedule", params, allowed=_GET_REPORT_SCHEDULE_NAMES, required=_GET_REPORT_SCHEDULE_REQUIRED)
+        check_params("get_report_schedule", params=params, allowed=_GET_REPORT_SCHEDULE_NAMES, required=_GET_REPORT_SCHEDULE_REQUIRED)
         builder = RequestBuilder(_GET_REPORT_SCHEDULE)
-        builder.path("reportScheduleId", params["report_schedule_id"])
+        builder.path("reportScheduleId", value=params["report_schedule_id"])
         response = self._transport.call(builder.build())
-        return decode_model(ReportSchedule, response, operation="getReportSchedule")
+        return decode_model(ReportSchedule, response=response, operation="getReportSchedule")
 
     def cancel_report_schedule(self, **params: Unpack[CancelReportScheduleParams]) -> None:
         """Cancels the report schedule that you specify.
@@ -627,9 +627,9 @@ class ReportsClient:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("cancel_report_schedule", params, allowed=_CANCEL_REPORT_SCHEDULE_NAMES, required=_CANCEL_REPORT_SCHEDULE_REQUIRED)
+        check_params("cancel_report_schedule", params=params, allowed=_CANCEL_REPORT_SCHEDULE_NAMES, required=_CANCEL_REPORT_SCHEDULE_REQUIRED)
         builder = RequestBuilder(_CANCEL_REPORT_SCHEDULE)
-        builder.path("reportScheduleId", params["report_schedule_id"])
+        builder.path("reportScheduleId", value=params["report_schedule_id"])
         self._transport.call(builder.build())
 
     def get_report_document(self, **params: Unpack[GetReportDocumentParams]) -> ReportDocument:
@@ -667,12 +667,12 @@ class ReportsClient:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_report_document", params, allowed=_GET_REPORT_DOCUMENT_NAMES, required=_GET_REPORT_DOCUMENT_REQUIRED)
+        check_params("get_report_document", params=params, allowed=_GET_REPORT_DOCUMENT_NAMES, required=_GET_REPORT_DOCUMENT_REQUIRED)
         builder = RequestBuilder(_GET_REPORT_DOCUMENT)
-        builder.path("reportDocumentId", params["report_document_id"])
-        builder.query("enableContentEncodingUrlHeader", params.get("enable_content_encoding_url_header"))
+        builder.path("reportDocumentId", value=params["report_document_id"])
+        builder.query("enableContentEncodingUrlHeader", value=params.get("enable_content_encoding_url_header"))
         response = self._transport.call(builder.build())
-        return decode_model(ReportDocument, response, operation="getReportDocument")
+        return decode_model(ReportDocument, response=response, operation="getReportDocument")
 
 
 def _next_token_get_reports(page: GetReportsResponse) -> str | None:

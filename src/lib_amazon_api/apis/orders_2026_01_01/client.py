@@ -238,20 +238,20 @@ class Orders20260101Client:
                 comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("search_orders", params, allowed=_SEARCH_ORDERS_NAMES, required=_SEARCH_ORDERS_REQUIRED)
+        check_params("search_orders", params=params, allowed=_SEARCH_ORDERS_NAMES, required=_SEARCH_ORDERS_REQUIRED)
         builder = RequestBuilder(_SEARCH_ORDERS)
-        builder.query("createdAfter", params.get("created_after"))
-        builder.query("createdBefore", params.get("created_before"))
-        builder.query("lastUpdatedAfter", params.get("last_updated_after"))
-        builder.query("lastUpdatedBefore", params.get("last_updated_before"))
-        builder.query_csv("fulfillmentStatuses", params.get("fulfillment_statuses"))
-        builder.query_csv("marketplaceIds", params.get("marketplace_ids"), limits=_SEARCH_ORDERS_LIMITS["marketplaceIds"])
-        builder.query_csv("fulfilledBy", params.get("fulfilled_by"))
-        builder.query("maxResultsPerPage", params.get("max_results_per_page"))
-        builder.query("paginationToken", params.get("pagination_token"))
-        builder.query_csv("includedData", params.get("included_data"))
+        builder.query("createdAfter", value=params.get("created_after"))
+        builder.query("createdBefore", value=params.get("created_before"))
+        builder.query("lastUpdatedAfter", value=params.get("last_updated_after"))
+        builder.query("lastUpdatedBefore", value=params.get("last_updated_before"))
+        builder.query_csv("fulfillmentStatuses", values=params.get("fulfillment_statuses"))
+        builder.query_csv("marketplaceIds", values=params.get("marketplace_ids"), limits=_SEARCH_ORDERS_LIMITS["marketplaceIds"])
+        builder.query_csv("fulfilledBy", values=params.get("fulfilled_by"))
+        builder.query("maxResultsPerPage", value=params.get("max_results_per_page"))
+        builder.query("paginationToken", value=params.get("pagination_token"))
+        builder.query_csv("includedData", values=params.get("included_data"))
         response = self._transport.call(builder.build())
-        return decode_model(SearchOrdersResponse, response, operation="searchOrders")
+        return decode_model(SearchOrdersResponse, response=response, operation="searchOrders")
 
     def iter_search_orders_pages(self, **params: Unpack[SearchOrdersPageParams]) -> Iterator[SearchOrdersResponse]:
         """Yield every page of search_orders(), following ``pagination.nextToken`` into ``paginationToken``.
@@ -313,12 +313,12 @@ class Orders20260101Client:
                 comma-separated list value that holds a comma.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_order", params, allowed=_GET_ORDER_NAMES, required=_GET_ORDER_REQUIRED)
+        check_params("get_order", params=params, allowed=_GET_ORDER_NAMES, required=_GET_ORDER_REQUIRED)
         builder = RequestBuilder(_GET_ORDER)
-        builder.path("orderId", params["order_id"])
-        builder.query_csv("includedData", params.get("included_data"))
+        builder.path("orderId", value=params["order_id"])
+        builder.query_csv("includedData", values=params.get("included_data"))
         response = self._transport.call(builder.build())
-        return decode_model(GetOrderResponse, response, operation="getOrder")
+        return decode_model(GetOrderResponse, response=response, operation="getOrder")
 
 
 def _next_token_search_orders(page: SearchOrdersResponse) -> str | None:

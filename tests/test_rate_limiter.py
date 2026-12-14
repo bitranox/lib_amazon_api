@@ -135,15 +135,15 @@ def test_a_bucket_that_refilled_to_its_planned_state_is_dropped_once_many_are_he
     clock = FakeClock()
     limiter = RateLimiter(clock=clock)
     for number in range(_FIRST_ROUND):
-        limiter.acquire(_seller(number), FAST_GET)
-    limiter.observe_rate(_seller(1), FAST_GET, "2.5")
+        limiter.acquire(_seller(number), spec=FAST_GET)
+    limiter.observe_rate(_seller(1), spec=FAST_GET, header="2.5")
     clock.advance(60.0)
-    limiter.acquire(_seller(2), FAST_GET)
+    limiter.acquire(_seller(2), spec=FAST_GET)
 
     for number in range(_FIRST_ROUND, _FIRST_ROUND + _SECOND_ROUND):
-        limiter.acquire(_seller(number), FAST_GET)
+        limiter.acquire(_seller(number), spec=FAST_GET)
 
-    rates = {number: limiter.rate_of(_seller(number), FAST_GET) for number in (0, 1, 2, _LAST_SELLER)}
+    rates = {number: limiter.rate_of(_seller(number), spec=FAST_GET) for number in (0, 1, 2, _LAST_SELLER)}
     # 0 is full at the model's rate, as a new bucket would be; 1 keeps the rate a header set;
     # 2 has just spent a token; the last seller's bucket was just made.
     assert rates == {0: None, 1: 2.5, 2: 10.0, _LAST_SELLER: 10.0}
@@ -154,12 +154,12 @@ def test_a_dropped_bucket_comes_back_full() -> None:
     clock = FakeClock()
     limiter = RateLimiter(clock=clock)
     for number in range(_FIRST_ROUND):
-        limiter.acquire(_seller(number), FAST_GET)
+        limiter.acquire(_seller(number), spec=FAST_GET)
     clock.advance(60.0)
     for number in range(_FIRST_ROUND, _FIRST_ROUND + _SECOND_ROUND):
-        limiter.acquire(_seller(number), FAST_GET)
-    assert limiter.rate_of(_seller(0), FAST_GET) is None
+        limiter.acquire(_seller(number), spec=FAST_GET)
+    assert limiter.rate_of(_seller(0), spec=FAST_GET) is None
 
-    waits = [limiter.acquire(_seller(0), FAST_GET) for _ in range(11)]
+    waits = [limiter.acquire(_seller(0), spec=FAST_GET) for _ in range(11)]
 
     assert waits == [0.0] * 10 + [0.1]

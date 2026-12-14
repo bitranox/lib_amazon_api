@@ -401,7 +401,9 @@ def get_config(*, profile: str | None = None, start_dir: str | None = None) -> C
 
 
 def _problem_lines(error: ValidationError) -> str:
-    return "; ".join(problem_line(("amazon", *item["loc"]), item["msg"], empty="amazon") for item in error.errors(include_input=False, include_url=False))
+    return "; ".join(
+        problem_line(("amazon", *item["loc"]), message=item["msg"], empty="amazon") for item in error.errors(include_input=False, include_url=False)
+    )
 
 
 def load_settings(config: Config | None = None) -> AmazonSettings:

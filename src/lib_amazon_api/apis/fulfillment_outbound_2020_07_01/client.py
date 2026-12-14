@@ -458,11 +458,11 @@ class FulfillmentOutbound20200701Client:
                 RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_fulfillment_preview", params, allowed=_GET_FULFILLMENT_PREVIEW_NAMES, required=_GET_FULFILLMENT_PREVIEW_REQUIRED)
+        check_params("get_fulfillment_preview", params=params, allowed=_GET_FULFILLMENT_PREVIEW_NAMES, required=_GET_FULFILLMENT_PREVIEW_REQUIRED)
         builder = RequestBuilder(_GET_FULFILLMENT_PREVIEW)
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(GetFulfillmentPreviewResponse, response, operation="getFulfillmentPreview")
+        return decode_model(GetFulfillmentPreviewResponse, response=response, operation="getFulfillmentPreview")
 
     def delivery_offers(self, **params: Unpack[DeliveryOffersParams]) -> GetDeliveryOffersResponse:
         """Returns delivery options that include an estimated delivery date and offer expiration, based on criteria that you specify.
@@ -495,11 +495,11 @@ class FulfillmentOutbound20200701Client:
                 RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("delivery_offers", params, allowed=_DELIVERY_OFFERS_NAMES, required=_DELIVERY_OFFERS_REQUIRED)
+        check_params("delivery_offers", params=params, allowed=_DELIVERY_OFFERS_NAMES, required=_DELIVERY_OFFERS_REQUIRED)
         builder = RequestBuilder(_DELIVERY_OFFERS)
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(GetDeliveryOffersResponse, response, operation="deliveryOffers")
+        return decode_model(GetDeliveryOffersResponse, response=response, operation="deliveryOffers")
 
     def list_all_fulfillment_orders(self, **params: Unpack[ListAllFulfillmentOrdersParams]) -> ListAllFulfillmentOrdersResponse:
         """Returns a list of fulfillment orders fulfilled after (or at) a specified date-time, or indicated by the `nextToken` parameter.
@@ -532,12 +532,12 @@ class FulfillmentOutbound20200701Client:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("list_all_fulfillment_orders", params, allowed=_LIST_ALL_FULFILLMENT_ORDERS_NAMES, required=_LIST_ALL_FULFILLMENT_ORDERS_REQUIRED)
+        check_params("list_all_fulfillment_orders", params=params, allowed=_LIST_ALL_FULFILLMENT_ORDERS_NAMES, required=_LIST_ALL_FULFILLMENT_ORDERS_REQUIRED)
         builder = RequestBuilder(_LIST_ALL_FULFILLMENT_ORDERS)
-        builder.query("queryStartDate", params.get("query_start_date"))
-        builder.query("nextToken", params.get("next_token"))
+        builder.query("queryStartDate", value=params.get("query_start_date"))
+        builder.query("nextToken", value=params.get("next_token"))
         response = self._transport.call(builder.build())
-        return decode_model(ListAllFulfillmentOrdersResponse, response, operation="listAllFulfillmentOrders")
+        return decode_model(ListAllFulfillmentOrdersResponse, response=response, operation="listAllFulfillmentOrders")
 
     def iter_list_all_fulfillment_orders_pages(self, **params: Unpack[ListAllFulfillmentOrdersPageParams]) -> Iterator[ListAllFulfillmentOrdersResponse]:
         """Yield every page of list_all_fulfillment_orders(), following ``payload.nextToken`` into ``nextToken``.
@@ -598,11 +598,11 @@ class FulfillmentOutbound20200701Client:
                 RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("create_fulfillment_order", params, allowed=_CREATE_FULFILLMENT_ORDER_NAMES, required=_CREATE_FULFILLMENT_ORDER_REQUIRED)
+        check_params("create_fulfillment_order", params=params, allowed=_CREATE_FULFILLMENT_ORDER_NAMES, required=_CREATE_FULFILLMENT_ORDER_REQUIRED)
         builder = RequestBuilder(_CREATE_FULFILLMENT_ORDER)
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(CreateFulfillmentOrderResponse, response, operation="createFulfillmentOrder")
+        return decode_model(CreateFulfillmentOrderResponse, response=response, operation="createFulfillmentOrder")
 
     def get_package_tracking_details(self, **params: Unpack[GetPackageTrackingDetailsParams]) -> GetPackageTrackingDetailsResponse:
         """Returns delivery tracking information for a package in an outbound shipment for a Multi-Channel Fulfillment order.
@@ -632,11 +632,13 @@ class FulfillmentOutbound20200701Client:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_package_tracking_details", params, allowed=_GET_PACKAGE_TRACKING_DETAILS_NAMES, required=_GET_PACKAGE_TRACKING_DETAILS_REQUIRED)
+        check_params(
+            "get_package_tracking_details", params=params, allowed=_GET_PACKAGE_TRACKING_DETAILS_NAMES, required=_GET_PACKAGE_TRACKING_DETAILS_REQUIRED
+        )
         builder = RequestBuilder(_GET_PACKAGE_TRACKING_DETAILS)
-        builder.query("packageNumber", params["package_number"])
+        builder.query("packageNumber", value=params["package_number"])
         response = self._transport.call(builder.build())
-        return decode_model(GetPackageTrackingDetailsResponse, response, operation="getPackageTrackingDetails")
+        return decode_model(GetPackageTrackingDetailsResponse, response=response, operation="getPackageTrackingDetails")
 
     def list_return_reason_codes(self, **params: Unpack[ListReturnReasonCodesParams]) -> ListReturnReasonCodesResponse:
         """Returns a list of return reason codes for a seller SKU in a given marketplace. The parameters for this operation may contain special characters
@@ -673,14 +675,14 @@ class FulfillmentOutbound20200701Client:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("list_return_reason_codes", params, allowed=_LIST_RETURN_REASON_CODES_NAMES, required=_LIST_RETURN_REASON_CODES_REQUIRED)
+        check_params("list_return_reason_codes", params=params, allowed=_LIST_RETURN_REASON_CODES_NAMES, required=_LIST_RETURN_REASON_CODES_REQUIRED)
         builder = RequestBuilder(_LIST_RETURN_REASON_CODES)
-        builder.query("sellerSku", params["seller_sku"])
-        builder.query("marketplaceId", params.get("marketplace_id"))
-        builder.query("sellerFulfillmentOrderId", params.get("seller_fulfillment_order_id"))
-        builder.query("language", params.get("language"))
+        builder.query("sellerSku", value=params["seller_sku"])
+        builder.query("marketplaceId", value=params.get("marketplace_id"))
+        builder.query("sellerFulfillmentOrderId", value=params.get("seller_fulfillment_order_id"))
+        builder.query("language", value=params.get("language"))
         response = self._transport.call(builder.build())
-        return decode_model(ListReturnReasonCodesResponse, response, operation="listReturnReasonCodes")
+        return decode_model(ListReturnReasonCodesResponse, response=response, operation="listReturnReasonCodes")
 
     def create_fulfillment_return(self, **params: Unpack[CreateFulfillmentReturnParams]) -> CreateFulfillmentReturnResponse:
         """Creates a fulfillment return.
@@ -715,12 +717,12 @@ class FulfillmentOutbound20200701Client:
                 value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("create_fulfillment_return", params, allowed=_CREATE_FULFILLMENT_RETURN_NAMES, required=_CREATE_FULFILLMENT_RETURN_REQUIRED)
+        check_params("create_fulfillment_return", params=params, allowed=_CREATE_FULFILLMENT_RETURN_NAMES, required=_CREATE_FULFILLMENT_RETURN_REQUIRED)
         builder = RequestBuilder(_CREATE_FULFILLMENT_RETURN)
         builder.json_body(params["body"])
-        builder.path("sellerFulfillmentOrderId", params["seller_fulfillment_order_id"])
+        builder.path("sellerFulfillmentOrderId", value=params["seller_fulfillment_order_id"])
         response = self._transport.call(builder.build())
-        return decode_model(CreateFulfillmentReturnResponse, response, operation="createFulfillmentReturn")
+        return decode_model(CreateFulfillmentReturnResponse, response=response, operation="createFulfillmentReturn")
 
     def get_fulfillment_order(self, **params: Unpack[GetFulfillmentOrderParams]) -> GetFulfillmentOrderResponse:
         """Returns the fulfillment order indicated by the specified order identifier.
@@ -753,11 +755,11 @@ class FulfillmentOutbound20200701Client:
                 value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_fulfillment_order", params, allowed=_GET_FULFILLMENT_ORDER_NAMES, required=_GET_FULFILLMENT_ORDER_REQUIRED)
+        check_params("get_fulfillment_order", params=params, allowed=_GET_FULFILLMENT_ORDER_NAMES, required=_GET_FULFILLMENT_ORDER_REQUIRED)
         builder = RequestBuilder(_GET_FULFILLMENT_ORDER)
-        builder.path("sellerFulfillmentOrderId", params["seller_fulfillment_order_id"], limits=_GET_FULFILLMENT_ORDER_LIMITS["sellerFulfillmentOrderId"])
+        builder.path("sellerFulfillmentOrderId", value=params["seller_fulfillment_order_id"], limits=_GET_FULFILLMENT_ORDER_LIMITS["sellerFulfillmentOrderId"])
         response = self._transport.call(builder.build())
-        return decode_model(GetFulfillmentOrderResponse, response, operation="getFulfillmentOrder")
+        return decode_model(GetFulfillmentOrderResponse, response=response, operation="getFulfillmentOrder")
 
     def update_fulfillment_order(self, **params: Unpack[UpdateFulfillmentOrderParams]) -> UpdateFulfillmentOrderResponse:
         """Updates and/or requests shipment for a fulfillment order with an order hold on it.
@@ -792,12 +794,14 @@ class FulfillmentOutbound20200701Client:
                 value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("update_fulfillment_order", params, allowed=_UPDATE_FULFILLMENT_ORDER_NAMES, required=_UPDATE_FULFILLMENT_ORDER_REQUIRED)
+        check_params("update_fulfillment_order", params=params, allowed=_UPDATE_FULFILLMENT_ORDER_NAMES, required=_UPDATE_FULFILLMENT_ORDER_REQUIRED)
         builder = RequestBuilder(_UPDATE_FULFILLMENT_ORDER)
         builder.json_body(params["body"])
-        builder.path("sellerFulfillmentOrderId", params["seller_fulfillment_order_id"], limits=_UPDATE_FULFILLMENT_ORDER_LIMITS["sellerFulfillmentOrderId"])
+        builder.path(
+            "sellerFulfillmentOrderId", value=params["seller_fulfillment_order_id"], limits=_UPDATE_FULFILLMENT_ORDER_LIMITS["sellerFulfillmentOrderId"]
+        )
         response = self._transport.call(builder.build())
-        return decode_model(UpdateFulfillmentOrderResponse, response, operation="updateFulfillmentOrder")
+        return decode_model(UpdateFulfillmentOrderResponse, response=response, operation="updateFulfillmentOrder")
 
     def cancel_fulfillment_order(self, **params: Unpack[CancelFulfillmentOrderParams]) -> CancelFulfillmentOrderResponse:
         """Requests that Amazon stop attempting to fulfill the fulfillment order indicated by the specified order identifier.
@@ -830,11 +834,13 @@ class FulfillmentOutbound20200701Client:
                 value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("cancel_fulfillment_order", params, allowed=_CANCEL_FULFILLMENT_ORDER_NAMES, required=_CANCEL_FULFILLMENT_ORDER_REQUIRED)
+        check_params("cancel_fulfillment_order", params=params, allowed=_CANCEL_FULFILLMENT_ORDER_NAMES, required=_CANCEL_FULFILLMENT_ORDER_REQUIRED)
         builder = RequestBuilder(_CANCEL_FULFILLMENT_ORDER)
-        builder.path("sellerFulfillmentOrderId", params["seller_fulfillment_order_id"], limits=_CANCEL_FULFILLMENT_ORDER_LIMITS["sellerFulfillmentOrderId"])
+        builder.path(
+            "sellerFulfillmentOrderId", value=params["seller_fulfillment_order_id"], limits=_CANCEL_FULFILLMENT_ORDER_LIMITS["sellerFulfillmentOrderId"]
+        )
         response = self._transport.call(builder.build())
-        return decode_model(CancelFulfillmentOrderResponse, response, operation="cancelFulfillmentOrder")
+        return decode_model(CancelFulfillmentOrderResponse, response=response, operation="cancelFulfillmentOrder")
 
     def submit_fulfillment_order_status_update(self, **params: Unpack[SubmitFulfillmentOrderStatusUpdateParams]) -> SubmitFulfillmentOrderStatusUpdateResponse:
         """Requests that Amazon update the status of an order in the sandbox testing environment. This is a sandbox-only operation and must be directed to
@@ -866,17 +872,19 @@ class FulfillmentOutbound20200701Client:
         """
         check_params(
             "submit_fulfillment_order_status_update",
-            params,
+            params=params,
             allowed=_SUBMIT_FULFILLMENT_ORDER_STATUS_UPDATE_NAMES,
             required=_SUBMIT_FULFILLMENT_ORDER_STATUS_UPDATE_REQUIRED,
         )
         builder = RequestBuilder(_SUBMIT_FULFILLMENT_ORDER_STATUS_UPDATE)
         builder.path(
-            "sellerFulfillmentOrderId", params["seller_fulfillment_order_id"], limits=_SUBMIT_FULFILLMENT_ORDER_STATUS_UPDATE_LIMITS["sellerFulfillmentOrderId"]
+            "sellerFulfillmentOrderId",
+            value=params["seller_fulfillment_order_id"],
+            limits=_SUBMIT_FULFILLMENT_ORDER_STATUS_UPDATE_LIMITS["sellerFulfillmentOrderId"],
         )
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(SubmitFulfillmentOrderStatusUpdateResponse, response, operation="submitFulfillmentOrderStatusUpdate")
+        return decode_model(SubmitFulfillmentOrderStatusUpdateResponse, response=response, operation="submitFulfillmentOrderStatusUpdate")
 
     def get_features(self, **params: Unpack[GetFeaturesParams]) -> GetFeaturesResponse:
         """Returns a list of features available for Multi-Channel Fulfillment orders in the marketplace you specify, and whether the seller for which you
@@ -907,11 +915,11 @@ class FulfillmentOutbound20200701Client:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_features", params, allowed=_GET_FEATURES_NAMES, required=_GET_FEATURES_REQUIRED)
+        check_params("get_features", params=params, allowed=_GET_FEATURES_NAMES, required=_GET_FEATURES_REQUIRED)
         builder = RequestBuilder(_GET_FEATURES)
-        builder.query("marketplaceId", params["marketplace_id"])
+        builder.query("marketplaceId", value=params["marketplace_id"])
         response = self._transport.call(builder.build())
-        return decode_model(GetFeaturesResponse, response, operation="getFeatures")
+        return decode_model(GetFeaturesResponse, response=response, operation="getFeatures")
 
     def get_feature_inventory(self, **params: Unpack[GetFeatureInventoryParams]) -> GetFeatureInventoryResponse:
         """Returns a list of inventory items that are eligible for the fulfillment feature you specify.
@@ -948,14 +956,14 @@ class FulfillmentOutbound20200701Client:
                 datetime without a timezone.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_feature_inventory", params, allowed=_GET_FEATURE_INVENTORY_NAMES, required=_GET_FEATURE_INVENTORY_REQUIRED)
+        check_params("get_feature_inventory", params=params, allowed=_GET_FEATURE_INVENTORY_NAMES, required=_GET_FEATURE_INVENTORY_REQUIRED)
         builder = RequestBuilder(_GET_FEATURE_INVENTORY)
-        builder.query("marketplaceId", params["marketplace_id"])
-        builder.path("featureName", params["feature_name"])
-        builder.query("nextToken", params.get("next_token"))
-        builder.query("queryStartDate", params.get("query_start_date"))
+        builder.query("marketplaceId", value=params["marketplace_id"])
+        builder.path("featureName", value=params["feature_name"])
+        builder.query("nextToken", value=params.get("next_token"))
+        builder.query("queryStartDate", value=params.get("query_start_date"))
         response = self._transport.call(builder.build())
-        return decode_model(GetFeatureInventoryResponse, response, operation="getFeatureInventory")
+        return decode_model(GetFeatureInventoryResponse, response=response, operation="getFeatureInventory")
 
     def iter_get_feature_inventory_pages(self, **params: Unpack[GetFeatureInventoryPageParams]) -> Iterator[GetFeatureInventoryResponse]:
         """Yield every page of get_feature_inventory(), following ``payload.nextToken`` into ``nextToken``.
@@ -1021,13 +1029,13 @@ class FulfillmentOutbound20200701Client:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_feature_sku", params, allowed=_GET_FEATURE_SKU_NAMES, required=_GET_FEATURE_SKU_REQUIRED)
+        check_params("get_feature_sku", params=params, allowed=_GET_FEATURE_SKU_NAMES, required=_GET_FEATURE_SKU_REQUIRED)
         builder = RequestBuilder(_GET_FEATURE_SKU)
-        builder.query("marketplaceId", params["marketplace_id"])
-        builder.path("featureName", params["feature_name"])
-        builder.path("sellerSku", params["seller_sku"])
+        builder.query("marketplaceId", value=params["marketplace_id"])
+        builder.path("featureName", value=params["feature_name"])
+        builder.path("sellerSku", value=params["seller_sku"])
         response = self._transport.call(builder.build())
-        return decode_model(GetFeatureSkuResponse, response, operation="getFeatureSKU")
+        return decode_model(GetFeatureSkuResponse, response=response, operation="getFeatureSKU")
 
 
 def _next_token_list_all_fulfillment_orders(page: ListAllFulfillmentOrdersResponse) -> str | None:

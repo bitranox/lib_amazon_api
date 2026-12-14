@@ -684,11 +684,11 @@ class AwdClient:
                 RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("create_inbound", params, allowed=_CREATE_INBOUND_NAMES, required=_CREATE_INBOUND_REQUIRED)
+        check_params("create_inbound", params=params, allowed=_CREATE_INBOUND_NAMES, required=_CREATE_INBOUND_REQUIRED)
         builder = RequestBuilder(_CREATE_INBOUND)
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(InboundOrderReference, response, operation="createInbound")
+        return decode_model(InboundOrderReference, response=response, operation="createInbound")
 
     def get_inbound(self, **params: Unpack[GetInboundParams]) -> InboundOrder:
         """Retrieves an AWD inbound order.
@@ -719,11 +719,11 @@ class AwdClient:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_inbound", params, allowed=_GET_INBOUND_NAMES, required=_GET_INBOUND_REQUIRED)
+        check_params("get_inbound", params=params, allowed=_GET_INBOUND_NAMES, required=_GET_INBOUND_REQUIRED)
         builder = RequestBuilder(_GET_INBOUND)
-        builder.path("orderId", params["order_id"])
+        builder.path("orderId", value=params["order_id"])
         response = self._transport.call(builder.build())
-        return decode_model(InboundOrder, response, operation="getInbound")
+        return decode_model(InboundOrder, response=response, operation="getInbound")
 
     def update_inbound(self, **params: Unpack[UpdateInboundParams]) -> None:
         """Updates an AWD inbound order that is in `DRAFT` status and not yet confirmed. Use this operation to update the `packagesToInbound`,
@@ -758,9 +758,9 @@ class AwdClient:
                 value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("update_inbound", params, allowed=_UPDATE_INBOUND_NAMES, required=_UPDATE_INBOUND_REQUIRED)
+        check_params("update_inbound", params=params, allowed=_UPDATE_INBOUND_NAMES, required=_UPDATE_INBOUND_REQUIRED)
         builder = RequestBuilder(_UPDATE_INBOUND)
-        builder.path("orderId", params["order_id"])
+        builder.path("orderId", value=params["order_id"])
         builder.json_body(params["body"])
         self._transport.call(builder.build())
 
@@ -793,9 +793,9 @@ class AwdClient:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("cancel_inbound", params, allowed=_CANCEL_INBOUND_NAMES, required=_CANCEL_INBOUND_REQUIRED)
+        check_params("cancel_inbound", params=params, allowed=_CANCEL_INBOUND_NAMES, required=_CANCEL_INBOUND_REQUIRED)
         builder = RequestBuilder(_CANCEL_INBOUND)
-        builder.path("orderId", params["order_id"])
+        builder.path("orderId", value=params["order_id"])
         self._transport.call(builder.build())
 
     def confirm_inbound(self, **params: Unpack[ConfirmInboundParams]) -> None:
@@ -827,9 +827,9 @@ class AwdClient:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("confirm_inbound", params, allowed=_CONFIRM_INBOUND_NAMES, required=_CONFIRM_INBOUND_REQUIRED)
+        check_params("confirm_inbound", params=params, allowed=_CONFIRM_INBOUND_NAMES, required=_CONFIRM_INBOUND_REQUIRED)
         builder = RequestBuilder(_CONFIRM_INBOUND)
-        builder.path("orderId", params["order_id"])
+        builder.path("orderId", value=params["order_id"])
         self._transport.call(builder.build())
 
     def get_inbound_shipment(self, **params: Unpack[GetInboundShipmentParams]) -> InboundShipment:
@@ -865,12 +865,12 @@ class AwdClient:
                 value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_inbound_shipment", params, allowed=_GET_INBOUND_SHIPMENT_NAMES, required=_GET_INBOUND_SHIPMENT_REQUIRED)
+        check_params("get_inbound_shipment", params=params, allowed=_GET_INBOUND_SHIPMENT_NAMES, required=_GET_INBOUND_SHIPMENT_REQUIRED)
         builder = RequestBuilder(_GET_INBOUND_SHIPMENT)
-        builder.path("shipmentId", params["shipment_id"], limits=_GET_INBOUND_SHIPMENT_LIMITS["shipmentId"])
-        builder.query("skuQuantities", params.get("sku_quantities"))
+        builder.path("shipmentId", value=params["shipment_id"], limits=_GET_INBOUND_SHIPMENT_LIMITS["shipmentId"])
+        builder.query("skuQuantities", value=params.get("sku_quantities"))
         response = self._transport.call(builder.build())
-        return decode_model(InboundShipment, response, operation="getInboundShipment")
+        return decode_model(InboundShipment, response=response, operation="getInboundShipment")
 
     def get_inbound_shipment_labels(self, **params: Unpack[GetInboundShipmentLabelsParams]) -> ShipmentLabels:
         """Retrieves the box labels for a shipment ID that you specify. This is an asynchronous operation. If the label status is `GENERATED`, then the
@@ -905,13 +905,13 @@ class AwdClient:
                 value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_inbound_shipment_labels", params, allowed=_GET_INBOUND_SHIPMENT_LABELS_NAMES, required=_GET_INBOUND_SHIPMENT_LABELS_REQUIRED)
+        check_params("get_inbound_shipment_labels", params=params, allowed=_GET_INBOUND_SHIPMENT_LABELS_NAMES, required=_GET_INBOUND_SHIPMENT_LABELS_REQUIRED)
         builder = RequestBuilder(_GET_INBOUND_SHIPMENT_LABELS)
-        builder.path("shipmentId", params["shipment_id"], limits=_GET_INBOUND_SHIPMENT_LABELS_LIMITS["shipmentId"])
-        builder.query("pageType", params.get("page_type"))
-        builder.query("formatType", params.get("format_type"))
+        builder.path("shipmentId", value=params["shipment_id"], limits=_GET_INBOUND_SHIPMENT_LABELS_LIMITS["shipmentId"])
+        builder.query("pageType", value=params.get("page_type"))
+        builder.query("formatType", value=params.get("format_type"))
         response = self._transport.call(builder.build())
-        return decode_model(ShipmentLabels, response, operation="getInboundShipmentLabels")
+        return decode_model(ShipmentLabels, response=response, operation="getInboundShipmentLabels")
 
     def get_label_page_types(self, **params: Unpack[GetLabelPageTypesParams]) -> ShipmentLabelPageTypes:
         """Retrieves the available label page types for a shipment ID that you specify. This is an asynchronous operation. If the label status is
@@ -944,11 +944,11 @@ class AwdClient:
                 value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_label_page_types", params, allowed=_GET_LABEL_PAGE_TYPES_NAMES, required=_GET_LABEL_PAGE_TYPES_REQUIRED)
+        check_params("get_label_page_types", params=params, allowed=_GET_LABEL_PAGE_TYPES_NAMES, required=_GET_LABEL_PAGE_TYPES_REQUIRED)
         builder = RequestBuilder(_GET_LABEL_PAGE_TYPES)
-        builder.path("shipmentId", params["shipment_id"], limits=_GET_LABEL_PAGE_TYPES_LIMITS["shipmentId"])
+        builder.path("shipmentId", value=params["shipment_id"], limits=_GET_LABEL_PAGE_TYPES_LIMITS["shipmentId"])
         response = self._transport.call(builder.build())
-        return decode_model(ShipmentLabelPageTypes, response, operation="getLabelPageTypes")
+        return decode_model(ShipmentLabelPageTypes, response=response, operation="getLabelPageTypes")
 
     def update_inbound_shipment_transport_details(self, **params: Unpack[UpdateInboundShipmentTransportDetailsParams]) -> None:
         """Updates transport details for an AWD shipment.
@@ -984,12 +984,12 @@ class AwdClient:
         """
         check_params(
             "update_inbound_shipment_transport_details",
-            params,
+            params=params,
             allowed=_UPDATE_INBOUND_SHIPMENT_TRANSPORT_DETAILS_NAMES,
             required=_UPDATE_INBOUND_SHIPMENT_TRANSPORT_DETAILS_REQUIRED,
         )
         builder = RequestBuilder(_UPDATE_INBOUND_SHIPMENT_TRANSPORT_DETAILS)
-        builder.path("shipmentId", params["shipment_id"], limits=_UPDATE_INBOUND_SHIPMENT_TRANSPORT_DETAILS_LIMITS["shipmentId"])
+        builder.path("shipmentId", value=params["shipment_id"], limits=_UPDATE_INBOUND_SHIPMENT_TRANSPORT_DETAILS_LIMITS["shipmentId"])
         builder.json_body(params["body"])
         self._transport.call(builder.build())
 
@@ -1024,11 +1024,11 @@ class AwdClient:
                 RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("check_inbound_eligibility", params, allowed=_CHECK_INBOUND_ELIGIBILITY_NAMES, required=_CHECK_INBOUND_ELIGIBILITY_REQUIRED)
+        check_params("check_inbound_eligibility", params=params, allowed=_CHECK_INBOUND_ELIGIBILITY_NAMES, required=_CHECK_INBOUND_ELIGIBILITY_REQUIRED)
         builder = RequestBuilder(_CHECK_INBOUND_ELIGIBILITY)
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(InboundEligibility, response, operation="checkInboundEligibility")
+        return decode_model(InboundEligibility, response=response, operation="checkInboundEligibility")
 
     def list_inbound_shipments(self, **params: Unpack[ListInboundShipmentsParams]) -> ShipmentListing:
         """Retrieves a summary of all the inbound AWD shipments associated with a merchant, with the ability to apply optional filters.
@@ -1071,17 +1071,17 @@ class AwdClient:
                 a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("list_inbound_shipments", params, allowed=_LIST_INBOUND_SHIPMENTS_NAMES, required=_LIST_INBOUND_SHIPMENTS_REQUIRED)
+        check_params("list_inbound_shipments", params=params, allowed=_LIST_INBOUND_SHIPMENTS_NAMES, required=_LIST_INBOUND_SHIPMENTS_REQUIRED)
         builder = RequestBuilder(_LIST_INBOUND_SHIPMENTS)
-        builder.query("sortBy", params.get("sort_by"))
-        builder.query("sortOrder", params.get("sort_order"))
-        builder.query("shipmentStatus", params.get("shipment_status"))
-        builder.query("updatedAfter", params.get("updated_after"))
-        builder.query("updatedBefore", params.get("updated_before"))
-        builder.query("maxResults", params.get("max_results"), limits=_LIST_INBOUND_SHIPMENTS_LIMITS["maxResults"])
-        builder.query("nextToken", params.get("next_token"))
+        builder.query("sortBy", value=params.get("sort_by"))
+        builder.query("sortOrder", value=params.get("sort_order"))
+        builder.query("shipmentStatus", value=params.get("shipment_status"))
+        builder.query("updatedAfter", value=params.get("updated_after"))
+        builder.query("updatedBefore", value=params.get("updated_before"))
+        builder.query("maxResults", value=params.get("max_results"), limits=_LIST_INBOUND_SHIPMENTS_LIMITS["maxResults"])
+        builder.query("nextToken", value=params.get("next_token"))
         response = self._transport.call(builder.build())
-        return decode_model(ShipmentListing, response, operation="listInboundShipments")
+        return decode_model(ShipmentListing, response=response, operation="listInboundShipments")
 
     def iter_list_inbound_shipments_pages(self, **params: Unpack[ListInboundShipmentsPageParams]) -> Iterator[ShipmentListing]:
         """Yield every page of list_inbound_shipments(), following ``nextToken`` into ``nextToken``.
@@ -1150,15 +1150,15 @@ class AwdClient:
                 RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("list_inventory", params, allowed=_LIST_INVENTORY_NAMES, required=_LIST_INVENTORY_REQUIRED)
+        check_params("list_inventory", params=params, allowed=_LIST_INVENTORY_NAMES, required=_LIST_INVENTORY_REQUIRED)
         builder = RequestBuilder(_LIST_INVENTORY)
-        builder.query("sku", params.get("sku"))
-        builder.query("sortOrder", params.get("sort_order"))
-        builder.query("details", params.get("details"))
-        builder.query("nextToken", params.get("next_token"))
-        builder.query("maxResults", params.get("max_results"), limits=_LIST_INVENTORY_LIMITS["maxResults"])
+        builder.query("sku", value=params.get("sku"))
+        builder.query("sortOrder", value=params.get("sort_order"))
+        builder.query("details", value=params.get("details"))
+        builder.query("nextToken", value=params.get("next_token"))
+        builder.query("maxResults", value=params.get("max_results"), limits=_LIST_INVENTORY_LIMITS["maxResults"])
         response = self._transport.call(builder.build())
-        return decode_model(InventoryListing, response, operation="listInventory")
+        return decode_model(InventoryListing, response=response, operation="listInventory")
 
     def iter_list_inventory_pages(self, **params: Unpack[ListInventoryPageParams]) -> Iterator[InventoryListing]:
         """Yield every page of list_inventory(), following ``nextToken`` into ``nextToken``.
@@ -1229,15 +1229,15 @@ class AwdClient:
                 a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("list_outbounds", params, allowed=_LIST_OUTBOUNDS_NAMES, required=_LIST_OUTBOUNDS_REQUIRED)
+        check_params("list_outbounds", params=params, allowed=_LIST_OUTBOUNDS_NAMES, required=_LIST_OUTBOUNDS_REQUIRED)
         builder = RequestBuilder(_LIST_OUTBOUNDS)
-        builder.query("updatedAfter", params.get("updated_after"))
-        builder.query("updatedBefore", params.get("updated_before"))
-        builder.query("sortOrder", params.get("sort_order"))
-        builder.query("maxResults", params.get("max_results"), limits=_LIST_OUTBOUNDS_LIMITS["maxResults"])
-        builder.query("nextToken", params.get("next_token"))
+        builder.query("updatedAfter", value=params.get("updated_after"))
+        builder.query("updatedBefore", value=params.get("updated_before"))
+        builder.query("sortOrder", value=params.get("sort_order"))
+        builder.query("maxResults", value=params.get("max_results"), limits=_LIST_OUTBOUNDS_LIMITS["maxResults"])
+        builder.query("nextToken", value=params.get("next_token"))
         response = self._transport.call(builder.build())
-        return decode_model(OutboundListing, response, operation="listOutbounds")
+        return decode_model(OutboundListing, response=response, operation="listOutbounds")
 
     def iter_list_outbounds_pages(self, **params: Unpack[ListOutboundsPageParams]) -> Iterator[OutboundListing]:
         """Yield every page of list_outbounds(), following ``nextToken`` into ``nextToken``.
@@ -1298,11 +1298,11 @@ class AwdClient:
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("create_outbound", params, allowed=_CREATE_OUTBOUND_NAMES, required=_CREATE_OUTBOUND_REQUIRED)
+        check_params("create_outbound", params=params, allowed=_CREATE_OUTBOUND_NAMES, required=_CREATE_OUTBOUND_REQUIRED)
         builder = RequestBuilder(_CREATE_OUTBOUND)
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(OutboundOrderReference, response, operation="createOutbound")
+        return decode_model(OutboundOrderReference, response=response, operation="createOutbound")
 
     def get_outbound(self, **params: Unpack[GetOutboundParams]) -> OutboundOrder:
         """Retrieves an AWD outbound order with a set of shipments that contain items that are outbound into a destination channel. If the order is not
@@ -1336,11 +1336,11 @@ class AwdClient:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_outbound", params, allowed=_GET_OUTBOUND_NAMES, required=_GET_OUTBOUND_REQUIRED)
+        check_params("get_outbound", params=params, allowed=_GET_OUTBOUND_NAMES, required=_GET_OUTBOUND_REQUIRED)
         builder = RequestBuilder(_GET_OUTBOUND)
-        builder.path("orderId", params["order_id"])
+        builder.path("orderId", value=params["order_id"])
         response = self._transport.call(builder.build())
-        return decode_model(OutboundOrder, response, operation="getOutbound")
+        return decode_model(OutboundOrder, response=response, operation="getOutbound")
 
     def update_outbound(self, **params: Unpack[UpdateOutboundParams]) -> OutboundOrderReference:
         """Updates an AWD outbound order that is in `DRAFT`, `ELIGIBLE`, or `INELIGIBLE` status. This API allows updates on `productsToOutbound` and
@@ -1374,12 +1374,12 @@ class AwdClient:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("update_outbound", params, allowed=_UPDATE_OUTBOUND_NAMES, required=_UPDATE_OUTBOUND_REQUIRED)
+        check_params("update_outbound", params=params, allowed=_UPDATE_OUTBOUND_NAMES, required=_UPDATE_OUTBOUND_REQUIRED)
         builder = RequestBuilder(_UPDATE_OUTBOUND)
-        builder.path("orderId", params["order_id"])
+        builder.path("orderId", value=params["order_id"])
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(OutboundOrderReference, response, operation="updateOutbound")
+        return decode_model(OutboundOrderReference, response=response, operation="updateOutbound")
 
     def confirm_outbound(self, **params: Unpack[ConfirmOutboundParams]) -> None:
         """Confirms an AWD outbound order for a set of shipments that contain items that must be outbound to a destination node. You can confirm the order
@@ -1411,9 +1411,9 @@ class AwdClient:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("confirm_outbound", params, allowed=_CONFIRM_OUTBOUND_NAMES, required=_CONFIRM_OUTBOUND_REQUIRED)
+        check_params("confirm_outbound", params=params, allowed=_CONFIRM_OUTBOUND_NAMES, required=_CONFIRM_OUTBOUND_REQUIRED)
         builder = RequestBuilder(_CONFIRM_OUTBOUND)
-        builder.path("orderId", params["order_id"])
+        builder.path("orderId", value=params["order_id"])
         self._transport.call(builder.build())
 
     def list_replenishment_orders(self, **params: Unpack[ListReplenishmentOrdersParams]) -> ReplenishmentOrderListing:
@@ -1445,15 +1445,15 @@ class AwdClient:
                 a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("list_replenishment_orders", params, allowed=_LIST_REPLENISHMENT_ORDERS_NAMES, required=_LIST_REPLENISHMENT_ORDERS_REQUIRED)
+        check_params("list_replenishment_orders", params=params, allowed=_LIST_REPLENISHMENT_ORDERS_NAMES, required=_LIST_REPLENISHMENT_ORDERS_REQUIRED)
         builder = RequestBuilder(_LIST_REPLENISHMENT_ORDERS)
-        builder.query("updatedAfter", params.get("updated_after"))
-        builder.query("updatedBefore", params.get("updated_before"))
-        builder.query("sortOrder", params.get("sort_order"))
-        builder.query("maxResults", params.get("max_results"), limits=_LIST_REPLENISHMENT_ORDERS_LIMITS["maxResults"])
-        builder.query("nextToken", params.get("next_token"))
+        builder.query("updatedAfter", value=params.get("updated_after"))
+        builder.query("updatedBefore", value=params.get("updated_before"))
+        builder.query("sortOrder", value=params.get("sort_order"))
+        builder.query("maxResults", value=params.get("max_results"), limits=_LIST_REPLENISHMENT_ORDERS_LIMITS["maxResults"])
+        builder.query("nextToken", value=params.get("next_token"))
         response = self._transport.call(builder.build())
-        return decode_model(ReplenishmentOrderListing, response, operation="listReplenishmentOrders")
+        return decode_model(ReplenishmentOrderListing, response=response, operation="listReplenishmentOrders")
 
     def iter_list_replenishment_orders_pages(self, **params: Unpack[ListReplenishmentOrdersPageParams]) -> Iterator[ReplenishmentOrderListing]:
         """Yield every page of list_replenishment_orders(), following ``nextToken`` into ``nextToken``.
@@ -1504,11 +1504,11 @@ class AwdClient:
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("create_replenishment_order", params, allowed=_CREATE_REPLENISHMENT_ORDER_NAMES, required=_CREATE_REPLENISHMENT_ORDER_REQUIRED)
+        check_params("create_replenishment_order", params=params, allowed=_CREATE_REPLENISHMENT_ORDER_NAMES, required=_CREATE_REPLENISHMENT_ORDER_REQUIRED)
         builder = RequestBuilder(_CREATE_REPLENISHMENT_ORDER)
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(ReplenishmentOrderReference, response, operation="createReplenishmentOrder")
+        return decode_model(ReplenishmentOrderReference, response=response, operation="createReplenishmentOrder")
 
     def get_replenishment_order(self, **params: Unpack[GetReplenishmentOrderParams]) -> ReplenishmentOrder:
         """Retrieves an AWD Replenishment order with a set of shipments containing items that is/was planned to be replenished into an FBA node.
@@ -1528,11 +1528,11 @@ class AwdClient:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_replenishment_order", params, allowed=_GET_REPLENISHMENT_ORDER_NAMES, required=_GET_REPLENISHMENT_ORDER_REQUIRED)
+        check_params("get_replenishment_order", params=params, allowed=_GET_REPLENISHMENT_ORDER_NAMES, required=_GET_REPLENISHMENT_ORDER_REQUIRED)
         builder = RequestBuilder(_GET_REPLENISHMENT_ORDER)
-        builder.path("orderId", params["order_id"])
+        builder.path("orderId", value=params["order_id"])
         response = self._transport.call(builder.build())
-        return decode_model(ReplenishmentOrder, response, operation="getReplenishmentOrder")
+        return decode_model(ReplenishmentOrder, response=response, operation="getReplenishmentOrder")
 
     def confirm_replenishment_order(self, **params: Unpack[ConfirmReplenishmentOrderParams]) -> None:
         """Confirms an AWD replenishment order in ELIGIBLE state with a set of shipments containing items that are needed to be replenished to an FBA node.
@@ -1553,9 +1553,9 @@ class AwdClient:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("confirm_replenishment_order", params, allowed=_CONFIRM_REPLENISHMENT_ORDER_NAMES, required=_CONFIRM_REPLENISHMENT_ORDER_REQUIRED)
+        check_params("confirm_replenishment_order", params=params, allowed=_CONFIRM_REPLENISHMENT_ORDER_NAMES, required=_CONFIRM_REPLENISHMENT_ORDER_REQUIRED)
         builder = RequestBuilder(_CONFIRM_REPLENISHMENT_ORDER)
-        builder.path("orderId", params["order_id"])
+        builder.path("orderId", value=params["order_id"])
         self._transport.call(builder.build())
 
 

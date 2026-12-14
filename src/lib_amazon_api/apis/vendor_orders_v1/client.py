@@ -331,22 +331,22 @@ class VendorOrdersClient:
                 a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_purchase_orders", params, allowed=_GET_PURCHASE_ORDERS_NAMES, required=_GET_PURCHASE_ORDERS_REQUIRED)
+        check_params("get_purchase_orders", params=params, allowed=_GET_PURCHASE_ORDERS_NAMES, required=_GET_PURCHASE_ORDERS_REQUIRED)
         builder = RequestBuilder(_GET_PURCHASE_ORDERS)
-        builder.query("limit", params.get("limit"), limits=_GET_PURCHASE_ORDERS_LIMITS["limit"])
-        builder.query("createdAfter", params.get("created_after"))
-        builder.query("createdBefore", params.get("created_before"))
-        builder.query("sortOrder", params.get("sort_order"))
-        builder.query("nextToken", params.get("next_token"))
-        builder.query("includeDetails", params.get("include_details"))
-        builder.query("changedAfter", params.get("changed_after"))
-        builder.query("changedBefore", params.get("changed_before"))
-        builder.query("poItemState", params.get("po_item_state"))
-        builder.query("isPOChanged", params.get("is_po_changed"))
-        builder.query("purchaseOrderState", params.get("purchase_order_state"))
-        builder.query("orderingVendorCode", params.get("ordering_vendor_code"))
+        builder.query("limit", value=params.get("limit"), limits=_GET_PURCHASE_ORDERS_LIMITS["limit"])
+        builder.query("createdAfter", value=params.get("created_after"))
+        builder.query("createdBefore", value=params.get("created_before"))
+        builder.query("sortOrder", value=params.get("sort_order"))
+        builder.query("nextToken", value=params.get("next_token"))
+        builder.query("includeDetails", value=params.get("include_details"))
+        builder.query("changedAfter", value=params.get("changed_after"))
+        builder.query("changedBefore", value=params.get("changed_before"))
+        builder.query("poItemState", value=params.get("po_item_state"))
+        builder.query("isPOChanged", value=params.get("is_po_changed"))
+        builder.query("purchaseOrderState", value=params.get("purchase_order_state"))
+        builder.query("orderingVendorCode", value=params.get("ordering_vendor_code"))
         response = self._transport.call(builder.build())
-        return decode_model(GetPurchaseOrdersResponse, response, operation="getPurchaseOrders")
+        return decode_model(GetPurchaseOrdersResponse, response=response, operation="getPurchaseOrders")
 
     def iter_get_purchase_orders_pages(self, **params: Unpack[GetPurchaseOrdersPageParams]) -> Iterator[GetPurchaseOrdersResponse]:
         """Yield every page of get_purchase_orders(), following ``payload.pagination.nextToken`` into ``nextToken``.
@@ -407,11 +407,11 @@ class VendorOrdersClient:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_purchase_order", params, allowed=_GET_PURCHASE_ORDER_NAMES, required=_GET_PURCHASE_ORDER_REQUIRED)
+        check_params("get_purchase_order", params=params, allowed=_GET_PURCHASE_ORDER_NAMES, required=_GET_PURCHASE_ORDER_REQUIRED)
         builder = RequestBuilder(_GET_PURCHASE_ORDER)
-        builder.path("purchaseOrderNumber", params["purchase_order_number"])
+        builder.path("purchaseOrderNumber", value=params["purchase_order_number"])
         response = self._transport.call(builder.build())
-        return decode_model(GetPurchaseOrderResponse, response, operation="getPurchaseOrder")
+        return decode_model(GetPurchaseOrderResponse, response=response, operation="getPurchaseOrder")
 
     def submit_acknowledgement(self, **params: Unpack[SubmitAcknowledgementParams]) -> SubmitAcknowledgementResponse:
         """Submits acknowledgements for one or more purchase orders.
@@ -444,11 +444,11 @@ class VendorOrdersClient:
                 RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("submit_acknowledgement", params, allowed=_SUBMIT_ACKNOWLEDGEMENT_NAMES, required=_SUBMIT_ACKNOWLEDGEMENT_REQUIRED)
+        check_params("submit_acknowledgement", params=params, allowed=_SUBMIT_ACKNOWLEDGEMENT_NAMES, required=_SUBMIT_ACKNOWLEDGEMENT_REQUIRED)
         builder = RequestBuilder(_SUBMIT_ACKNOWLEDGEMENT)
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(SubmitAcknowledgementResponse, response, operation="submitAcknowledgement")
+        return decode_model(SubmitAcknowledgementResponse, response=response, operation="submitAcknowledgement")
 
     def get_purchase_orders_status(self, **params: Unpack[GetPurchaseOrdersStatusParams]) -> GetPurchaseOrdersStatusResponse:
         """Returns purchase order statuses based on the filters that you specify. Date range to search must not be more than 7 days. You can return a list
@@ -504,23 +504,23 @@ class VendorOrdersClient:
                 a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_purchase_orders_status", params, allowed=_GET_PURCHASE_ORDERS_STATUS_NAMES, required=_GET_PURCHASE_ORDERS_STATUS_REQUIRED)
+        check_params("get_purchase_orders_status", params=params, allowed=_GET_PURCHASE_ORDERS_STATUS_NAMES, required=_GET_PURCHASE_ORDERS_STATUS_REQUIRED)
         builder = RequestBuilder(_GET_PURCHASE_ORDERS_STATUS)
-        builder.query("limit", params.get("limit"), limits=_GET_PURCHASE_ORDERS_STATUS_LIMITS["limit"])
-        builder.query("sortOrder", params.get("sort_order"))
-        builder.query("nextToken", params.get("next_token"))
-        builder.query("createdAfter", params.get("created_after"))
-        builder.query("createdBefore", params.get("created_before"))
-        builder.query("updatedAfter", params.get("updated_after"))
-        builder.query("updatedBefore", params.get("updated_before"))
-        builder.query("purchaseOrderNumber", params.get("purchase_order_number"))
-        builder.query("purchaseOrderStatus", params.get("purchase_order_status"))
-        builder.query("itemConfirmationStatus", params.get("item_confirmation_status"))
-        builder.query("itemReceiveStatus", params.get("item_receive_status"))
-        builder.query("orderingVendorCode", params.get("ordering_vendor_code"))
-        builder.query("shipToPartyId", params.get("ship_to_party_id"))
+        builder.query("limit", value=params.get("limit"), limits=_GET_PURCHASE_ORDERS_STATUS_LIMITS["limit"])
+        builder.query("sortOrder", value=params.get("sort_order"))
+        builder.query("nextToken", value=params.get("next_token"))
+        builder.query("createdAfter", value=params.get("created_after"))
+        builder.query("createdBefore", value=params.get("created_before"))
+        builder.query("updatedAfter", value=params.get("updated_after"))
+        builder.query("updatedBefore", value=params.get("updated_before"))
+        builder.query("purchaseOrderNumber", value=params.get("purchase_order_number"))
+        builder.query("purchaseOrderStatus", value=params.get("purchase_order_status"))
+        builder.query("itemConfirmationStatus", value=params.get("item_confirmation_status"))
+        builder.query("itemReceiveStatus", value=params.get("item_receive_status"))
+        builder.query("orderingVendorCode", value=params.get("ordering_vendor_code"))
+        builder.query("shipToPartyId", value=params.get("ship_to_party_id"))
         response = self._transport.call(builder.build())
-        return decode_model(GetPurchaseOrdersStatusResponse, response, operation="getPurchaseOrdersStatus")
+        return decode_model(GetPurchaseOrdersStatusResponse, response=response, operation="getPurchaseOrdersStatus")
 
     def iter_get_purchase_orders_status_pages(self, **params: Unpack[GetPurchaseOrdersStatusPageParams]) -> Iterator[GetPurchaseOrdersStatusResponse]:
         """Yield every page of get_purchase_orders_status(), following ``payload.pagination.nextToken`` into ``nextToken``.

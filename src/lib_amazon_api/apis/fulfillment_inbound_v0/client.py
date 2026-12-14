@@ -331,13 +331,13 @@ class FulfillmentInboundV0Client:
                 comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_prep_instructions", params, allowed=_GET_PREP_INSTRUCTIONS_NAMES, required=_GET_PREP_INSTRUCTIONS_REQUIRED)
+        check_params("get_prep_instructions", params=params, allowed=_GET_PREP_INSTRUCTIONS_NAMES, required=_GET_PREP_INSTRUCTIONS_REQUIRED)
         builder = RequestBuilder(_GET_PREP_INSTRUCTIONS)
-        builder.query("ShipToCountryCode", params["ship_to_country_code"])
-        builder.query_csv("SellerSKUList", params.get("seller_sku_list"), limits=_GET_PREP_INSTRUCTIONS_LIMITS["SellerSKUList"])
-        builder.query_csv("ASINList", params.get("asin_list"), limits=_GET_PREP_INSTRUCTIONS_LIMITS["ASINList"])
+        builder.query("ShipToCountryCode", value=params["ship_to_country_code"])
+        builder.query_csv("SellerSKUList", values=params.get("seller_sku_list"), limits=_GET_PREP_INSTRUCTIONS_LIMITS["SellerSKUList"])
+        builder.query_csv("ASINList", values=params.get("asin_list"), limits=_GET_PREP_INSTRUCTIONS_LIMITS["ASINList"])
         response = self._transport.call(builder.build())
-        return decode_model(GetPrepInstructionsResponse, response, operation="getPrepInstructions")
+        return decode_model(GetPrepInstructionsResponse, response=response, operation="getPrepInstructions")
 
     def get_labels(self, **params: Unpack[GetLabelsParams]) -> GetLabelsResponse:
         """Returns package/pallet labels for faster and more accurate shipment processing at the Amazon fulfillment center.
@@ -385,18 +385,18 @@ class FulfillmentInboundV0Client:
                 comma-separated list value that holds a comma.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_labels", params, allowed=_GET_LABELS_NAMES, required=_GET_LABELS_REQUIRED)
+        check_params("get_labels", params=params, allowed=_GET_LABELS_NAMES, required=_GET_LABELS_REQUIRED)
         builder = RequestBuilder(_GET_LABELS)
-        builder.path("shipmentId", params["shipment_id"])
-        builder.query("PageType", params["page_type"])
-        builder.query("LabelType", params["label_type"])
-        builder.query("NumberOfPackages", params.get("number_of_packages"))
-        builder.query_csv("PackageLabelsToPrint", params.get("package_labels_to_print"))
-        builder.query("NumberOfPallets", params.get("number_of_pallets"))
-        builder.query("PageSize", params.get("page_size"))
-        builder.query("PageStartIndex", params.get("page_start_index"))
+        builder.path("shipmentId", value=params["shipment_id"])
+        builder.query("PageType", value=params["page_type"])
+        builder.query("LabelType", value=params["label_type"])
+        builder.query("NumberOfPackages", value=params.get("number_of_packages"))
+        builder.query_csv("PackageLabelsToPrint", values=params.get("package_labels_to_print"))
+        builder.query("NumberOfPallets", value=params.get("number_of_pallets"))
+        builder.query("PageSize", value=params.get("page_size"))
+        builder.query("PageStartIndex", value=params.get("page_start_index"))
         response = self._transport.call(builder.build())
-        return decode_model(GetLabelsResponse, response, operation="getLabels")
+        return decode_model(GetLabelsResponse, response=response, operation="getLabels")
 
     def get_bill_of_lading(self, **params: Unpack[GetBillOfLadingParams]) -> GetBillOfLadingResponse:
         """Returns a bill of lading for a Less Than Truckload/Full Truckload (LTL/FTL) shipment. The getBillOfLading operation returns PDF document data
@@ -428,11 +428,11 @@ class FulfillmentInboundV0Client:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a path value that is empty, "." or "..".
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_bill_of_lading", params, allowed=_GET_BILL_OF_LADING_NAMES, required=_GET_BILL_OF_LADING_REQUIRED)
+        check_params("get_bill_of_lading", params=params, allowed=_GET_BILL_OF_LADING_NAMES, required=_GET_BILL_OF_LADING_REQUIRED)
         builder = RequestBuilder(_GET_BILL_OF_LADING)
-        builder.path("shipmentId", params["shipment_id"])
+        builder.path("shipmentId", value=params["shipment_id"])
         response = self._transport.call(builder.build())
-        return decode_model(GetBillOfLadingResponse, response, operation="getBillOfLading")
+        return decode_model(GetBillOfLadingResponse, response=response, operation="getBillOfLading")
 
     def get_shipments(self, **params: Unpack[GetShipmentsParams]) -> GetShipmentsResponse:
         """Returns a list of inbound shipments based on criteria that you specify.
@@ -476,17 +476,17 @@ class FulfillmentInboundV0Client:
                 comma-separated list value that holds a comma; a value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_shipments", params, allowed=_GET_SHIPMENTS_NAMES, required=_GET_SHIPMENTS_REQUIRED)
+        check_params("get_shipments", params=params, allowed=_GET_SHIPMENTS_NAMES, required=_GET_SHIPMENTS_REQUIRED)
         builder = RequestBuilder(_GET_SHIPMENTS)
-        builder.query("QueryType", params["query_type"])
-        builder.query("MarketplaceId", params["marketplace_id"])
-        builder.query_csv("ShipmentStatusList", params.get("shipment_status_list"))
-        builder.query_csv("ShipmentIdList", params.get("shipment_id_list"), limits=_GET_SHIPMENTS_LIMITS["ShipmentIdList"])
-        builder.query("LastUpdatedAfter", params.get("last_updated_after"))
-        builder.query("LastUpdatedBefore", params.get("last_updated_before"))
-        builder.query("NextToken", params.get("next_token"))
+        builder.query("QueryType", value=params["query_type"])
+        builder.query("MarketplaceId", value=params["marketplace_id"])
+        builder.query_csv("ShipmentStatusList", values=params.get("shipment_status_list"))
+        builder.query_csv("ShipmentIdList", values=params.get("shipment_id_list"), limits=_GET_SHIPMENTS_LIMITS["ShipmentIdList"])
+        builder.query("LastUpdatedAfter", value=params.get("last_updated_after"))
+        builder.query("LastUpdatedBefore", value=params.get("last_updated_before"))
+        builder.query("NextToken", value=params.get("next_token"))
         response = self._transport.call(builder.build())
-        return decode_model(GetShipmentsResponse, response, operation="getShipments")
+        return decode_model(GetShipmentsResponse, response=response, operation="getShipments")
 
     def iter_get_shipments_pages(self, **params: Unpack[GetShipmentsPageParams]) -> Iterator[GetShipmentsResponse]:
         """Yield every page of get_shipments(), following ``payload.NextToken`` into ``NextToken``.
@@ -548,13 +548,16 @@ class FulfillmentInboundV0Client:
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         check_params(
-            "get_shipment_items_by_shipment_id", params, allowed=_GET_SHIPMENT_ITEMS_BY_SHIPMENT_ID_NAMES, required=_GET_SHIPMENT_ITEMS_BY_SHIPMENT_ID_REQUIRED
+            "get_shipment_items_by_shipment_id",
+            params=params,
+            allowed=_GET_SHIPMENT_ITEMS_BY_SHIPMENT_ID_NAMES,
+            required=_GET_SHIPMENT_ITEMS_BY_SHIPMENT_ID_REQUIRED,
         )
         builder = RequestBuilder(_GET_SHIPMENT_ITEMS_BY_SHIPMENT_ID)
-        builder.path("shipmentId", params["shipment_id"])
-        builder.query("MarketplaceId", params.get("marketplace_id"))
+        builder.path("shipmentId", value=params["shipment_id"])
+        builder.query("MarketplaceId", value=params.get("marketplace_id"))
         response = self._transport.call(builder.build())
-        return decode_model(GetShipmentItemsResponse, response, operation="getShipmentItemsByShipmentId")
+        return decode_model(GetShipmentItemsResponse, response=response, operation="getShipmentItemsByShipmentId")
 
     def get_shipment_items(self, **params: Unpack[GetShipmentItemsParams]) -> GetShipmentItemsResponse:
         """Returns a list of items in a specified inbound shipment, or a list of items that were updated within a specified time frame.
@@ -592,15 +595,15 @@ class FulfillmentInboundV0Client:
             lib_amazon_api.domain.errors.ParameterValueError: A value that cannot be sent (a ValueError): a datetime without a timezone.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_shipment_items", params, allowed=_GET_SHIPMENT_ITEMS_NAMES, required=_GET_SHIPMENT_ITEMS_REQUIRED)
+        check_params("get_shipment_items", params=params, allowed=_GET_SHIPMENT_ITEMS_NAMES, required=_GET_SHIPMENT_ITEMS_REQUIRED)
         builder = RequestBuilder(_GET_SHIPMENT_ITEMS)
-        builder.query("QueryType", params["query_type"])
-        builder.query("MarketplaceId", params["marketplace_id"])
-        builder.query("LastUpdatedAfter", params.get("last_updated_after"))
-        builder.query("LastUpdatedBefore", params.get("last_updated_before"))
-        builder.query("NextToken", params.get("next_token"))
+        builder.query("QueryType", value=params["query_type"])
+        builder.query("MarketplaceId", value=params["marketplace_id"])
+        builder.query("LastUpdatedAfter", value=params.get("last_updated_after"))
+        builder.query("LastUpdatedBefore", value=params.get("last_updated_before"))
+        builder.query("NextToken", value=params.get("next_token"))
         response = self._transport.call(builder.build())
-        return decode_model(GetShipmentItemsResponse, response, operation="getShipmentItems")
+        return decode_model(GetShipmentItemsResponse, response=response, operation="getShipmentItems")
 
     def iter_get_shipment_items_pages(self, **params: Unpack[GetShipmentItemsPageParams]) -> Iterator[GetShipmentItemsResponse]:
         """Yield every page of get_shipment_items(), following ``payload.NextToken`` into ``NextToken``.

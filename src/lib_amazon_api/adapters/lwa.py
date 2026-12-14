@@ -64,7 +64,7 @@ def _refusal(status: int, body: bytes) -> Exception:
         return ThrottledError(operation=LWA_OPERATION, attempts=1)
     if is_transient_refusal(status):
         return ApiError(status=status, operation=LWA_OPERATION)
-    answer = parse_or_none(LwaAnswer, body)
+    answer = parse_or_none(LwaAnswer, body=body)
     parts = (answer.error, answer.error_description) if answer is not None else ()
     reason = shown_text(": ".join(part for part in parts if part)) or "no error details"
     return AuthenticationError(f"Login with Amazon refused the token request (HTTP {status}): {reason}", status=status, operation=LWA_OPERATION)
@@ -109,7 +109,7 @@ class LwaTokenClient:
         response = self._sender.send(request, operation=LWA_OPERATION)
         if response.status != HTTPStatus.OK:
             raise _refusal(response.status, response.body)
-        answer = parse_or_none(LwaAnswer, response.body)
+        answer = parse_or_none(LwaAnswer, body=response.body)
         if answer is None or not answer.access_token or answer.expires_in is None:
             raise AuthenticationError(
                 "Login with Amazon answered without a usable access_token and expires_in", status=HTTPStatus.OK.value, operation=LWA_OPERATION
@@ -131,7 +131,7 @@ def _encode(held: _HeldToken) -> str:
 
 def _decode(text: str) -> _HeldToken | None:
     """Return the cached token with its renewed mark, or None for a damaged entry."""
-    cached = parse_or_none(CachedToken, text)
+    cached = parse_or_none(CachedToken, body=text)
     if cached is None:
         return None
     return _HeldToken(token=AccessToken(value=cached.access_token, expires_at=cached.expires_at), renewed=cached.renewed)
@@ -229,7 +229,7 @@ class LwaTokenProvider:
                 held = _HeldToken(token=self._client.fetch(self._grant, now=self._clock.now()), renewed=self._refused is not None)
                 if self._cache is not None:
                     now = self._clock.now()
-                    self._cache.set(self._grant.cache_key, _encode(held), stale=lambda text: _stale(text, now=now))
+                    self._cache.set(self._grant.cache_key, value=_encode(held), stale=lambda text: _stale(text, now=now))
             self._held = held
             self._refused = None
             return held.token

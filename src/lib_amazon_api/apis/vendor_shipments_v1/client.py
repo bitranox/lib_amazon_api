@@ -343,11 +343,13 @@ class VendorShipmentsClient:
                 RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("submit_shipment_confirmations", params, allowed=_SUBMIT_SHIPMENT_CONFIRMATIONS_NAMES, required=_SUBMIT_SHIPMENT_CONFIRMATIONS_REQUIRED)
+        check_params(
+            "submit_shipment_confirmations", params=params, allowed=_SUBMIT_SHIPMENT_CONFIRMATIONS_NAMES, required=_SUBMIT_SHIPMENT_CONFIRMATIONS_REQUIRED
+        )
         builder = RequestBuilder(_SUBMIT_SHIPMENT_CONFIRMATIONS)
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(SubmitShipmentConfirmationsResponse, response, operation="SubmitShipmentConfirmations")
+        return decode_model(SubmitShipmentConfirmationsResponse, response=response, operation="SubmitShipmentConfirmations")
 
     def get_shipment_details(self, **params: Unpack[GetShipmentDetailsParams]) -> GetShipmentDetailsResponse:
         """Returns the Details about Shipment, Carrier Details,  status of the shipment, container details and other details related to shipment based on
@@ -421,34 +423,34 @@ class VendorShipmentsClient:
                 a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_shipment_details", params, allowed=_GET_SHIPMENT_DETAILS_NAMES, required=_GET_SHIPMENT_DETAILS_REQUIRED)
+        check_params("get_shipment_details", params=params, allowed=_GET_SHIPMENT_DETAILS_NAMES, required=_GET_SHIPMENT_DETAILS_REQUIRED)
         builder = RequestBuilder(_GET_SHIPMENT_DETAILS)
-        builder.query("limit", params.get("limit"), limits=_GET_SHIPMENT_DETAILS_LIMITS["limit"])
-        builder.query("sortOrder", params.get("sort_order"))
-        builder.query("nextToken", params.get("next_token"))
-        builder.query("createdAfter", params.get("created_after"))
-        builder.query("createdBefore", params.get("created_before"))
-        builder.query("shipmentConfirmedBefore", params.get("shipment_confirmed_before"))
-        builder.query("shipmentConfirmedAfter", params.get("shipment_confirmed_after"))
-        builder.query("packageLabelCreatedBefore", params.get("package_label_created_before"))
-        builder.query("packageLabelCreatedAfter", params.get("package_label_created_after"))
-        builder.query("shippedBefore", params.get("shipped_before"))
-        builder.query("shippedAfter", params.get("shipped_after"))
-        builder.query("estimatedDeliveryBefore", params.get("estimated_delivery_before"))
-        builder.query("estimatedDeliveryAfter", params.get("estimated_delivery_after"))
-        builder.query("shipmentDeliveryBefore", params.get("shipment_delivery_before"))
-        builder.query("shipmentDeliveryAfter", params.get("shipment_delivery_after"))
-        builder.query("requestedPickUpBefore", params.get("requested_pick_up_before"))
-        builder.query("requestedPickUpAfter", params.get("requested_pick_up_after"))
-        builder.query("scheduledPickUpBefore", params.get("scheduled_pick_up_before"))
-        builder.query("scheduledPickUpAfter", params.get("scheduled_pick_up_after"))
-        builder.query("currentShipmentStatus", params.get("current_shipment_status"))
-        builder.query("vendorShipmentIdentifier", params.get("vendor_shipment_identifier"))
-        builder.query("buyerReferenceNumber", params.get("buyer_reference_number"))
-        builder.query("buyerWarehouseCode", params.get("buyer_warehouse_code"))
-        builder.query("sellerWarehouseCode", params.get("seller_warehouse_code"))
+        builder.query("limit", value=params.get("limit"), limits=_GET_SHIPMENT_DETAILS_LIMITS["limit"])
+        builder.query("sortOrder", value=params.get("sort_order"))
+        builder.query("nextToken", value=params.get("next_token"))
+        builder.query("createdAfter", value=params.get("created_after"))
+        builder.query("createdBefore", value=params.get("created_before"))
+        builder.query("shipmentConfirmedBefore", value=params.get("shipment_confirmed_before"))
+        builder.query("shipmentConfirmedAfter", value=params.get("shipment_confirmed_after"))
+        builder.query("packageLabelCreatedBefore", value=params.get("package_label_created_before"))
+        builder.query("packageLabelCreatedAfter", value=params.get("package_label_created_after"))
+        builder.query("shippedBefore", value=params.get("shipped_before"))
+        builder.query("shippedAfter", value=params.get("shipped_after"))
+        builder.query("estimatedDeliveryBefore", value=params.get("estimated_delivery_before"))
+        builder.query("estimatedDeliveryAfter", value=params.get("estimated_delivery_after"))
+        builder.query("shipmentDeliveryBefore", value=params.get("shipment_delivery_before"))
+        builder.query("shipmentDeliveryAfter", value=params.get("shipment_delivery_after"))
+        builder.query("requestedPickUpBefore", value=params.get("requested_pick_up_before"))
+        builder.query("requestedPickUpAfter", value=params.get("requested_pick_up_after"))
+        builder.query("scheduledPickUpBefore", value=params.get("scheduled_pick_up_before"))
+        builder.query("scheduledPickUpAfter", value=params.get("scheduled_pick_up_after"))
+        builder.query("currentShipmentStatus", value=params.get("current_shipment_status"))
+        builder.query("vendorShipmentIdentifier", value=params.get("vendor_shipment_identifier"))
+        builder.query("buyerReferenceNumber", value=params.get("buyer_reference_number"))
+        builder.query("buyerWarehouseCode", value=params.get("buyer_warehouse_code"))
+        builder.query("sellerWarehouseCode", value=params.get("seller_warehouse_code"))
         response = self._transport.call(builder.build())
-        return decode_model(GetShipmentDetailsResponse, response, operation="GetShipmentDetails")
+        return decode_model(GetShipmentDetailsResponse, response=response, operation="GetShipmentDetails")
 
     def iter_get_shipment_details_pages(self, **params: Unpack[GetShipmentDetailsPageParams]) -> Iterator[GetShipmentDetailsResponse]:
         """Yield every page of get_shipment_details(), following ``payload.pagination.nextToken`` into ``nextToken``.
@@ -510,11 +512,11 @@ class VendorShipmentsClient:
                 RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("submit_shipments", params, allowed=_SUBMIT_SHIPMENTS_NAMES, required=_SUBMIT_SHIPMENTS_REQUIRED)
+        check_params("submit_shipments", params=params, allowed=_SUBMIT_SHIPMENTS_NAMES, required=_SUBMIT_SHIPMENTS_REQUIRED)
         builder = RequestBuilder(_SUBMIT_SHIPMENTS)
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(SubmitShipmentConfirmationsResponse, response, operation="SubmitShipments")
+        return decode_model(SubmitShipmentConfirmationsResponse, response=response, operation="SubmitShipments")
 
     def get_shipment_labels(self, **params: Unpack[GetShipmentLabelsParams]) -> GetShipmentLabels:
         """Returns small parcel shipment labels based on the filters that you specify.
@@ -559,18 +561,18 @@ class VendorShipmentsClient:
                 a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_shipment_labels", params, allowed=_GET_SHIPMENT_LABELS_NAMES, required=_GET_SHIPMENT_LABELS_REQUIRED)
+        check_params("get_shipment_labels", params=params, allowed=_GET_SHIPMENT_LABELS_NAMES, required=_GET_SHIPMENT_LABELS_REQUIRED)
         builder = RequestBuilder(_GET_SHIPMENT_LABELS)
-        builder.query("limit", params.get("limit"), limits=_GET_SHIPMENT_LABELS_LIMITS["limit"])
-        builder.query("sortOrder", params.get("sort_order"))
-        builder.query("nextToken", params.get("next_token"))
-        builder.query("labelCreatedAfter", params.get("label_created_after"))
-        builder.query("labelCreatedBefore", params.get("label_created_before"))
-        builder.query("buyerReferenceNumber", params.get("buyer_reference_number"))
-        builder.query("vendorShipmentIdentifier", params.get("vendor_shipment_identifier"))
-        builder.query("sellerWarehouseCode", params.get("seller_warehouse_code"))
+        builder.query("limit", value=params.get("limit"), limits=_GET_SHIPMENT_LABELS_LIMITS["limit"])
+        builder.query("sortOrder", value=params.get("sort_order"))
+        builder.query("nextToken", value=params.get("next_token"))
+        builder.query("labelCreatedAfter", value=params.get("label_created_after"))
+        builder.query("labelCreatedBefore", value=params.get("label_created_before"))
+        builder.query("buyerReferenceNumber", value=params.get("buyer_reference_number"))
+        builder.query("vendorShipmentIdentifier", value=params.get("vendor_shipment_identifier"))
+        builder.query("sellerWarehouseCode", value=params.get("seller_warehouse_code"))
         response = self._transport.call(builder.build())
-        return decode_model(GetShipmentLabels, response, operation="GetShipmentLabels")
+        return decode_model(GetShipmentLabels, response=response, operation="GetShipmentLabels")
 
     def iter_get_shipment_labels_pages(self, **params: Unpack[GetShipmentLabelsPageParams]) -> Iterator[GetShipmentLabels]:
         """Yield every page of get_shipment_labels(), following ``payload.pagination.nextToken`` into ``nextToken``.

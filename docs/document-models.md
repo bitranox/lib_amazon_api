@@ -64,7 +64,7 @@ list. So does content that is not a JSON object of rows, is cut short, or has a 
 fit its model; the message names the row and the field, never the value.
 
 A feed's processing report reads the same way, through the functions the two methods call:
-`parse_document(chunks, ListingsFeedProcessingReport, limits=policy.limits)` or `iter_rows(...)`
+`parse_document(chunks, model=ListingsFeedProcessingReport, limits=policy.limits)` or `iter_rows(...)`
 over `FeedDocuments.result_chunks(feed_document_id)`.
 
 ## Notifications
@@ -97,11 +97,11 @@ library does not guess where the notification sits in it.
 
 ## Listings feeds
 
-`FeedDocuments.upload_listings_feed(header, messages)` checks every message against the feed's
+`FeedDocuments.upload_listings_feed(header, messages=...)` checks every message against the feed's
 models and their limits, writes the `JSON_LISTINGS_FEED` message by message and uploads it with the
 content type `application/json; charset=UTF-8`. A message that breaks its model or a limit raises
 before anything is sent; a generator of messages keeps the feed out of memory.
-`listings_feed_json(header, messages)` is the writer alone, for a caller that sends the bytes itself.
+`listings_feed_json(header, messages=...)` is the writer alone, for a caller that sends the bytes itself.
 
 ```python
 from lib_amazon_api.apis.feeds_2021_06_30 import FeedsClient
@@ -123,14 +123,14 @@ policy = create_document_policy(settings)  # [amazon.documents]: retries and par
 with create_transport(settings) as transport, create_document_transfer(settings) as transfer:
     feeds = FeedsClient(transport)
     documents = FeedDocuments(feeds=feeds, transfer=transfer, policy=policy)
-    document_id = documents.upload_listings_feed(Header(seller_id="A2EXAMPLESELLER"), deletions(["SKU-1", "SKU-2"]))
+    document_id = documents.upload_listings_feed(Header(seller_id="A2EXAMPLESELLER"), messages=deletions(["SKU-1", "SKU-2"]))
     feed = feeds.create_feed(
         body=CreateFeedSpecification(feed_type="JSON_LISTINGS_FEED", marketplace_ids=["A1PA6795UKMFR9"], input_feed_document_id=document_id)
     )
     print(document_id, feed.feed_id)
 
     try:
-        documents.upload_listings_feed(Header(seller_id="A2EXAMPLESELLER"), deletions(["SKU-3", ""]))
+        documents.upload_listings_feed(Header(seller_id="A2EXAMPLESELLER"), messages=deletions(["SKU-3", ""]))
     except RequestLimitError as refused:
         print(refused)
 ```

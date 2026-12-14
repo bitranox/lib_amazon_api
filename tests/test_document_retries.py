@@ -205,7 +205,7 @@ def world_for() -> Iterator[Callable[..., World]]:
 
 def _report_bytes(world: World, how: str, target: Path) -> bytes:
     if how == "save":
-        world.reports.save(REPORT_ID, target)
+        world.reports.save(REPORT_ID, target=target)
         return target.read_bytes()
     if how == "chunks":
         return b"".join(world.reports.chunks(REPORT_ID))
@@ -405,7 +405,7 @@ def test_a_feed_result_download_continues_and_asks_get_feed_document_for_a_fresh
     world = world_for([cut(100_000)], content=stored, compression="GZIP", late={0: URL_REUSE_SECONDS})
     target = tmp_path / "result.bin"
 
-    written = world.feeds.save_result(FEED_ID, target)
+    written = world.feeds.save_result(FEED_ID, target=target)
 
     assert (written, target.read_bytes()) == (len(DOCUMENT), DOCUMENT)
     assert world.document_calls() == [f"/feeds/2021-06-30/documents/{FEED_ID}"] * 2

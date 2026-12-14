@@ -142,13 +142,13 @@ class DeliveryShipmentInvoiceClient:
                 model requires, carries a field its model does not declare, or holds a value its enum does not have.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("submit_invoice", params, allowed=_SUBMIT_INVOICE_NAMES, required=_SUBMIT_INVOICE_REQUIRED)
+        check_params("submit_invoice", params=params, allowed=_SUBMIT_INVOICE_NAMES, required=_SUBMIT_INVOICE_REQUIRED)
         builder = RequestBuilder(_SUBMIT_INVOICE)
         builder.json_body(params["body"])
-        builder.query("orderId", params.get("order_id"))
-        builder.query("shipmentId", params.get("shipment_id"))
+        builder.query("orderId", value=params.get("order_id"))
+        builder.query("shipmentId", value=params.get("shipment_id"))
         response = self._transport.call(builder.build())
-        return decode_model(SubmitInvoiceResponse, response, operation="submitInvoice")
+        return decode_model(SubmitInvoiceResponse, response=response, operation="submitInvoice")
 
     def get_invoice_status(self, **params: Unpack[GetInvoiceStatusParams]) -> GetInvoiceStatusResponse:
         """Returns the invoice status for the order or shipment you specify. You must specify either an `orderId`, `shipmentId`, or `invoiceId` as a query
@@ -185,13 +185,13 @@ class DeliveryShipmentInvoiceClient:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_invoice_status", params, allowed=_GET_INVOICE_STATUS_NAMES, required=_GET_INVOICE_STATUS_REQUIRED)
+        check_params("get_invoice_status", params=params, allowed=_GET_INVOICE_STATUS_NAMES, required=_GET_INVOICE_STATUS_REQUIRED)
         builder = RequestBuilder(_GET_INVOICE_STATUS)
-        builder.query("marketplaceId", params["marketplace_id"])
-        builder.query("invoiceType", params["invoice_type"])
-        builder.query("programType", params["program_type"])
-        builder.query("orderId", params.get("order_id"))
-        builder.query("shipmentId", params.get("shipment_id"))
-        builder.query("invoiceId", params.get("invoice_id"))
+        builder.query("marketplaceId", value=params["marketplace_id"])
+        builder.query("invoiceType", value=params["invoice_type"])
+        builder.query("programType", value=params["program_type"])
+        builder.query("orderId", value=params.get("order_id"))
+        builder.query("shipmentId", value=params.get("shipment_id"))
+        builder.query("invoiceId", value=params.get("invoice_id"))
         response = self._transport.call(builder.build())
-        return decode_model(GetInvoiceStatusResponse, response, operation="getInvoiceStatus")
+        return decode_model(GetInvoiceStatusResponse, response=response, operation="getInvoiceStatus")

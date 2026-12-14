@@ -116,10 +116,12 @@ class SellersClient:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_marketplace_participations", params, allowed=_GET_MARKETPLACE_PARTICIPATIONS_NAMES, required=_GET_MARKETPLACE_PARTICIPATIONS_REQUIRED)
+        check_params(
+            "get_marketplace_participations", params=params, allowed=_GET_MARKETPLACE_PARTICIPATIONS_NAMES, required=_GET_MARKETPLACE_PARTICIPATIONS_REQUIRED
+        )
         builder = RequestBuilder(_GET_MARKETPLACE_PARTICIPATIONS)
         response = self._transport.call(builder.build())
-        return decode_model(GetMarketplaceParticipationsResponse, response, operation="getMarketplaceParticipations")
+        return decode_model(GetMarketplaceParticipationsResponse, response=response, operation="getMarketplaceParticipations")
 
     def get_account(self, **params: Unpack[GetAccountParams]) -> GetAccountResponse:
         """Returns information about a seller account and its marketplaces.
@@ -144,7 +146,7 @@ class SellersClient:
             TypeError: An unknown or a missing required keyword argument.
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_account", params, allowed=_GET_ACCOUNT_NAMES, required=_GET_ACCOUNT_REQUIRED)
+        check_params("get_account", params=params, allowed=_GET_ACCOUNT_NAMES, required=_GET_ACCOUNT_REQUIRED)
         builder = RequestBuilder(_GET_ACCOUNT)
         response = self._transport.call(builder.build())
-        return decode_model(GetAccountResponse, response, operation="getAccount")
+        return decode_model(GetAccountResponse, response=response, operation="getAccount")

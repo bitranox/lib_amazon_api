@@ -426,7 +426,7 @@ def _member_parts(source: _Source, layout: _Layout, *, limits: DocumentLimits, d
     yield DocumentPart(member.name, _validated(member.whole, decode(raw), what=what))
 
 
-def iter_rows(chunks: Iterable[bytes], model: type[BaseModel], *, charset: str | None = None, limits: DocumentLimits | None = None) -> Iterator[DocumentPart]:
+def iter_rows(chunks: Iterable[bytes], *, model: type[BaseModel], charset: str | None = None, limits: DocumentLimits | None = None) -> Iterator[DocumentPart]:
     """Hand out a document's rows one by one, each validated into its row model; memory stays flat.
 
     Each element of a root array is cut from the content and validated alone, and handed out as
@@ -457,7 +457,7 @@ def iter_rows(chunks: Iterable[bytes], model: type[BaseModel], *, charset: str |
         >>> from lib_amazon_api.schemas.reports.vendor_sales_report import VendorSalesReport
         >>> content = [b'{"reportSpecification": {"reportType": "GET_VENDOR_SALES_REPORT"}, "salesByAsin": [',
         ...            b'{"asin": "B0EXAMPLE1"}, {"asin": "B0EXAMPLE2"}]}']
-        >>> [(part.name, type(part.value).__name__) for part in iter_rows(content, VendorSalesReport)]
+        >>> [(part.name, type(part.value).__name__) for part in iter_rows(content, model=VendorSalesReport)]
         [('report_specification', 'ReportSpecification'), ('sales_by_asin', 'SalesByAsin'), ('sales_by_asin', 'SalesByAsin')]
     """
     chosen = limits or DocumentLimits()
@@ -487,7 +487,7 @@ def _held(chunks: Iterable[bytes], limit: int) -> bytearray:
     return held
 
 
-def parse_document(chunks: Iterable[bytes], model: type[_M], *, charset: str | None = None, limits: DocumentLimits | None = None) -> _M:
+def parse_document(chunks: Iterable[bytes], *, model: type[_M], charset: str | None = None, limits: DocumentLimits | None = None) -> _M:
     """Validate a whole document into its root model.
 
     The content is counted while it is read and refused once it passes ``max_document_bytes``,
@@ -520,7 +520,7 @@ def parse_document(chunks: Iterable[bytes], model: type[_M], *, charset: str | N
 
     Examples:
         >>> from lib_amazon_api.schemas.reports.vendor_sales_report import VendorSalesReport
-        >>> report = parse_document([b'{"salesByAsin": [{"asin": "B0EXAMPLE1"}]}'], VendorSalesReport)
+        >>> report = parse_document([b'{"salesByAsin": [{"asin": "B0EXAMPLE1"}]}'], model=VendorSalesReport)
         >>> report.sales_by_asin[0].asin
         'B0EXAMPLE1'
     """

@@ -128,14 +128,14 @@ class ProductPricing20220501Client:
         """
         check_params(
             "get_featured_offer_expected_price_batch",
-            params,
+            params=params,
             allowed=_GET_FEATURED_OFFER_EXPECTED_PRICE_BATCH_NAMES,
             required=_GET_FEATURED_OFFER_EXPECTED_PRICE_BATCH_REQUIRED,
         )
         builder = RequestBuilder(_GET_FEATURED_OFFER_EXPECTED_PRICE_BATCH)
         builder.json_body(params["get_featured_offer_expected_price_batch_request_body"])
         response = self._transport.call(builder.build())
-        return decode_model(GetFeaturedOfferExpectedPriceBatchResponse, response, operation="getFeaturedOfferExpectedPriceBatch")
+        return decode_model(GetFeaturedOfferExpectedPriceBatchResponse, response=response, operation="getFeaturedOfferExpectedPriceBatch")
 
     def get_competitive_summary(self, **params: Unpack[GetCompetitiveSummaryParams]) -> CompetitiveSummaryBatchResponse:
         """Returns the competitive summary response, including featured buying options for the ASIN and `marketplaceId` combination.
@@ -168,8 +168,8 @@ class ProductPricing20220501Client:
                 RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_competitive_summary", params, allowed=_GET_COMPETITIVE_SUMMARY_NAMES, required=_GET_COMPETITIVE_SUMMARY_REQUIRED)
+        check_params("get_competitive_summary", params=params, allowed=_GET_COMPETITIVE_SUMMARY_NAMES, required=_GET_COMPETITIVE_SUMMARY_REQUIRED)
         builder = RequestBuilder(_GET_COMPETITIVE_SUMMARY)
         builder.json_body(params["requests"])
         response = self._transport.call(builder.build())
-        return decode_model(CompetitiveSummaryBatchResponse, response, operation="getCompetitiveSummary")
+        return decode_model(CompetitiveSummaryBatchResponse, response=response, operation="getCompetitiveSummary")

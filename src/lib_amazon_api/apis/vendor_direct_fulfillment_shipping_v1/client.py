@@ -373,16 +373,16 @@ class VendorDirectFulfillmentShippingV1Client:
                 a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_shipping_labels", params, allowed=_GET_SHIPPING_LABELS_NAMES, required=_GET_SHIPPING_LABELS_REQUIRED)
+        check_params("get_shipping_labels", params=params, allowed=_GET_SHIPPING_LABELS_NAMES, required=_GET_SHIPPING_LABELS_REQUIRED)
         builder = RequestBuilder(_GET_SHIPPING_LABELS)
-        builder.query("createdAfter", params["created_after"])
-        builder.query("createdBefore", params["created_before"])
-        builder.query("shipFromPartyId", params.get("ship_from_party_id"))
-        builder.query("limit", params.get("limit"), limits=_GET_SHIPPING_LABELS_LIMITS["limit"])
-        builder.query("sortOrder", params.get("sort_order"))
-        builder.query("nextToken", params.get("next_token"))
+        builder.query("createdAfter", value=params["created_after"])
+        builder.query("createdBefore", value=params["created_before"])
+        builder.query("shipFromPartyId", value=params.get("ship_from_party_id"))
+        builder.query("limit", value=params.get("limit"), limits=_GET_SHIPPING_LABELS_LIMITS["limit"])
+        builder.query("sortOrder", value=params.get("sort_order"))
+        builder.query("nextToken", value=params.get("next_token"))
         response = self._transport.call(builder.build())
-        return decode_model(GetShippingLabelListResponse, response, operation="getShippingLabels")
+        return decode_model(GetShippingLabelListResponse, response=response, operation="getShippingLabels")
 
     def iter_get_shipping_labels_pages(self, **params: Unpack[GetShippingLabelsPageParams]) -> Iterator[GetShippingLabelListResponse]:
         """Yield every page of get_shipping_labels(), following ``payload.pagination.nextToken`` into ``nextToken``.
@@ -444,11 +444,13 @@ class VendorDirectFulfillmentShippingV1Client:
                 RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("submit_shipping_label_request", params, allowed=_SUBMIT_SHIPPING_LABEL_REQUEST_NAMES, required=_SUBMIT_SHIPPING_LABEL_REQUEST_REQUIRED)
+        check_params(
+            "submit_shipping_label_request", params=params, allowed=_SUBMIT_SHIPPING_LABEL_REQUEST_NAMES, required=_SUBMIT_SHIPPING_LABEL_REQUEST_REQUIRED
+        )
         builder = RequestBuilder(_SUBMIT_SHIPPING_LABEL_REQUEST)
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(SubmitShippingLabelsResponse, response, operation="submitShippingLabelRequest")
+        return decode_model(SubmitShippingLabelsResponse, response=response, operation="submitShippingLabelRequest")
 
     def get_shipping_label(self, **params: Unpack[GetShippingLabelParams]) -> GetShippingLabelResponse:
         """Returns a shipping label for the purchaseOrderNumber that you specify.
@@ -484,11 +486,11 @@ class VendorDirectFulfillmentShippingV1Client:
                 value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_shipping_label", params, allowed=_GET_SHIPPING_LABEL_NAMES, required=_GET_SHIPPING_LABEL_REQUIRED)
+        check_params("get_shipping_label", params=params, allowed=_GET_SHIPPING_LABEL_NAMES, required=_GET_SHIPPING_LABEL_REQUIRED)
         builder = RequestBuilder(_GET_SHIPPING_LABEL)
-        builder.path("purchaseOrderNumber", params["purchase_order_number"], limits=_GET_SHIPPING_LABEL_LIMITS["purchaseOrderNumber"])
+        builder.path("purchaseOrderNumber", value=params["purchase_order_number"], limits=_GET_SHIPPING_LABEL_LIMITS["purchaseOrderNumber"])
         response = self._transport.call(builder.build())
-        return decode_model(GetShippingLabelResponse, response, operation="getShippingLabel")
+        return decode_model(GetShippingLabelResponse, response=response, operation="getShippingLabel")
 
     def submit_shipment_confirmations(self, **params: Unpack[SubmitShipmentConfirmationsParams]) -> SubmitShipmentConfirmationsResponse:
         """Submits one or more shipment confirmations for vendor orders.
@@ -521,11 +523,13 @@ class VendorDirectFulfillmentShippingV1Client:
                 RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("submit_shipment_confirmations", params, allowed=_SUBMIT_SHIPMENT_CONFIRMATIONS_NAMES, required=_SUBMIT_SHIPMENT_CONFIRMATIONS_REQUIRED)
+        check_params(
+            "submit_shipment_confirmations", params=params, allowed=_SUBMIT_SHIPMENT_CONFIRMATIONS_NAMES, required=_SUBMIT_SHIPMENT_CONFIRMATIONS_REQUIRED
+        )
         builder = RequestBuilder(_SUBMIT_SHIPMENT_CONFIRMATIONS)
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(SubmitShipmentConfirmationsResponse, response, operation="submitShipmentConfirmations")
+        return decode_model(SubmitShipmentConfirmationsResponse, response=response, operation="submitShipmentConfirmations")
 
     def submit_shipment_status_updates(self, **params: Unpack[SubmitShipmentStatusUpdatesParams]) -> SubmitShipmentStatusUpdatesResponse:
         """This API call is only to be used by Vendor-Own-Carrier (VOC) vendors. Calling this API will submit a shipment status update for the package that
@@ -559,11 +563,13 @@ class VendorDirectFulfillmentShippingV1Client:
                 RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("submit_shipment_status_updates", params, allowed=_SUBMIT_SHIPMENT_STATUS_UPDATES_NAMES, required=_SUBMIT_SHIPMENT_STATUS_UPDATES_REQUIRED)
+        check_params(
+            "submit_shipment_status_updates", params=params, allowed=_SUBMIT_SHIPMENT_STATUS_UPDATES_NAMES, required=_SUBMIT_SHIPMENT_STATUS_UPDATES_REQUIRED
+        )
         builder = RequestBuilder(_SUBMIT_SHIPMENT_STATUS_UPDATES)
         builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(SubmitShipmentStatusUpdatesResponse, response, operation="submitShipmentStatusUpdates")
+        return decode_model(SubmitShipmentStatusUpdatesResponse, response=response, operation="submitShipmentStatusUpdates")
 
     def get_customer_invoices(self, **params: Unpack[GetCustomerInvoicesParams]) -> GetCustomerInvoicesResponse:
         """Returns a list of customer invoices created during a time frame that you specify. You define the  time frame using the createdAfter and
@@ -608,16 +614,16 @@ class VendorDirectFulfillmentShippingV1Client:
                 a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_customer_invoices", params, allowed=_GET_CUSTOMER_INVOICES_NAMES, required=_GET_CUSTOMER_INVOICES_REQUIRED)
+        check_params("get_customer_invoices", params=params, allowed=_GET_CUSTOMER_INVOICES_NAMES, required=_GET_CUSTOMER_INVOICES_REQUIRED)
         builder = RequestBuilder(_GET_CUSTOMER_INVOICES)
-        builder.query("createdAfter", params["created_after"])
-        builder.query("createdBefore", params["created_before"])
-        builder.query("shipFromPartyId", params.get("ship_from_party_id"))
-        builder.query("limit", params.get("limit"), limits=_GET_CUSTOMER_INVOICES_LIMITS["limit"])
-        builder.query("sortOrder", params.get("sort_order"))
-        builder.query("nextToken", params.get("next_token"))
+        builder.query("createdAfter", value=params["created_after"])
+        builder.query("createdBefore", value=params["created_before"])
+        builder.query("shipFromPartyId", value=params.get("ship_from_party_id"))
+        builder.query("limit", value=params.get("limit"), limits=_GET_CUSTOMER_INVOICES_LIMITS["limit"])
+        builder.query("sortOrder", value=params.get("sort_order"))
+        builder.query("nextToken", value=params.get("next_token"))
         response = self._transport.call(builder.build())
-        return decode_model(GetCustomerInvoicesResponse, response, operation="getCustomerInvoices")
+        return decode_model(GetCustomerInvoicesResponse, response=response, operation="getCustomerInvoices")
 
     def iter_get_customer_invoices_pages(self, **params: Unpack[GetCustomerInvoicesPageParams]) -> Iterator[GetCustomerInvoicesResponse]:
         """Yield every page of get_customer_invoices(), following ``payload.pagination.nextToken`` into ``nextToken``.
@@ -682,11 +688,11 @@ class VendorDirectFulfillmentShippingV1Client:
                 value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_customer_invoice", params, allowed=_GET_CUSTOMER_INVOICE_NAMES, required=_GET_CUSTOMER_INVOICE_REQUIRED)
+        check_params("get_customer_invoice", params=params, allowed=_GET_CUSTOMER_INVOICE_NAMES, required=_GET_CUSTOMER_INVOICE_REQUIRED)
         builder = RequestBuilder(_GET_CUSTOMER_INVOICE)
-        builder.path("purchaseOrderNumber", params["purchase_order_number"], limits=_GET_CUSTOMER_INVOICE_LIMITS["purchaseOrderNumber"])
+        builder.path("purchaseOrderNumber", value=params["purchase_order_number"], limits=_GET_CUSTOMER_INVOICE_LIMITS["purchaseOrderNumber"])
         response = self._transport.call(builder.build())
-        return decode_model(GetCustomerInvoiceResponse, response, operation="getCustomerInvoice")
+        return decode_model(GetCustomerInvoiceResponse, response=response, operation="getCustomerInvoice")
 
     def get_packing_slips(self, **params: Unpack[GetPackingSlipsParams]) -> GetPackingSlipListResponse:
         """Returns a list of packing slips for the purchase orders that match the criteria specified. Date range to search must not be more than 7 days.
@@ -730,16 +736,16 @@ class VendorDirectFulfillmentShippingV1Client:
                 a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_packing_slips", params, allowed=_GET_PACKING_SLIPS_NAMES, required=_GET_PACKING_SLIPS_REQUIRED)
+        check_params("get_packing_slips", params=params, allowed=_GET_PACKING_SLIPS_NAMES, required=_GET_PACKING_SLIPS_REQUIRED)
         builder = RequestBuilder(_GET_PACKING_SLIPS)
-        builder.query("createdAfter", params["created_after"])
-        builder.query("createdBefore", params["created_before"])
-        builder.query("shipFromPartyId", params.get("ship_from_party_id"))
-        builder.query("limit", params.get("limit"), limits=_GET_PACKING_SLIPS_LIMITS["limit"])
-        builder.query("sortOrder", params.get("sort_order"))
-        builder.query("nextToken", params.get("next_token"))
+        builder.query("createdAfter", value=params["created_after"])
+        builder.query("createdBefore", value=params["created_before"])
+        builder.query("shipFromPartyId", value=params.get("ship_from_party_id"))
+        builder.query("limit", value=params.get("limit"), limits=_GET_PACKING_SLIPS_LIMITS["limit"])
+        builder.query("sortOrder", value=params.get("sort_order"))
+        builder.query("nextToken", value=params.get("next_token"))
         response = self._transport.call(builder.build())
-        return decode_model(GetPackingSlipListResponse, response, operation="getPackingSlips")
+        return decode_model(GetPackingSlipListResponse, response=response, operation="getPackingSlips")
 
     def iter_get_packing_slips_pages(self, **params: Unpack[GetPackingSlipsPageParams]) -> Iterator[GetPackingSlipListResponse]:
         """Yield every page of get_packing_slips(), following ``payload.pagination.nextToken`` into ``nextToken``.
@@ -804,11 +810,11 @@ class VendorDirectFulfillmentShippingV1Client:
                 value outside a limit the model declares (a RequestLimitError).
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
-        check_params("get_packing_slip", params, allowed=_GET_PACKING_SLIP_NAMES, required=_GET_PACKING_SLIP_REQUIRED)
+        check_params("get_packing_slip", params=params, allowed=_GET_PACKING_SLIP_NAMES, required=_GET_PACKING_SLIP_REQUIRED)
         builder = RequestBuilder(_GET_PACKING_SLIP)
-        builder.path("purchaseOrderNumber", params["purchase_order_number"], limits=_GET_PACKING_SLIP_LIMITS["purchaseOrderNumber"])
+        builder.path("purchaseOrderNumber", value=params["purchase_order_number"], limits=_GET_PACKING_SLIP_LIMITS["purchaseOrderNumber"])
         response = self._transport.call(builder.build())
-        return decode_model(GetPackingSlipResponse, response, operation="getPackingSlip")
+        return decode_model(GetPackingSlipResponse, response=response, operation="getPackingSlip")
 
 
 def _next_token_get_shipping_labels(page: GetShippingLabelListResponse) -> str | None:
