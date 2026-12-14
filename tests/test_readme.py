@@ -1,7 +1,9 @@
-"""Every example in README.md, run against local fake servers.
+"""Every example in README.md and the docs pages it links, run against local fake servers.
 
-The README's ``.env`` lines become a real ``.env`` file in the start directory, so the Python
-examples load their settings through every configuration layer, as a reader's would. The one
+The examples are collected from ``DOCUMENTS`` in that order, so each python block keeps the
+position ``_PYTHON_OUTPUT`` pairs it with. The Quick Start's ``.env`` lines become a real ``.env``
+file in the start directory, so the Python examples load their settings through every
+configuration layer, as a reader's would. The one
 change made to the example code is the endpoint: ``create_transport(settings)`` gets the fake
 servers' URLs as overrides (production endpoints are not configuration keys, see config.py).
 The command lines run through the CLI entry point with a transport factory that does the same.
@@ -36,7 +38,21 @@ if TYPE_CHECKING:
 
     from lib_amazon_api.adapters.sp_api_transport import SpApiTransport
 
-README = Path(__file__).resolve().parent.parent / "README.md"
+_ROOT = Path(__file__).resolve().parent.parent
+#: The pages whose examples run, in reading order. Named one by one, never globbed: the order
+#: decides which python block each ``_PYTHON_OUTPUT`` entry belongs to.
+DOCUMENTS = (
+    _ROOT / "README.md",
+    _ROOT / "docs" / "configuration.md",
+    _ROOT / "docs" / "finding-your-seller-id.md",
+    _ROOT / "docs" / "calling-an-api.md",
+    _ROOT / "docs" / "request-validation.md",
+    _ROOT / "docs" / "restricted-data-tokens.md",
+    _ROOT / "docs" / "documents.md",
+    _ROOT / "docs" / "document-models.md",
+    _ROOT / "docs" / "command-line.md",
+    _ROOT / "docs" / "integration-tests.md",
+)
 _BLOCK = re.compile(r"^```(\w+)\n(.*?)^```", re.MULTILINE | re.DOTALL)
 _ENV_LINE = re.compile(r"^AMAZON__\w+=.*$", re.MULTILINE)
 _TRANSPORT_CALL = "create_transport(settings)"
@@ -55,7 +71,25 @@ _ENV_PREFIX = "LIB_AMAZON_API___"
 
 
 def _blocks(language: str) -> list[str]:
-    return [body for found, body in _BLOCK.findall(README.read_text(encoding="utf-8")) if found == language]
+    return [body for page in DOCUMENTS for found, body in _BLOCK.findall(page.read_text(encoding="utf-8")) if found == language]
+
+
+@pytest.mark.os_agnostic
+def test_every_docs_page_with_examples_is_collected() -> None:
+    # A page left out of DOCUMENTS would have its examples skipped without a failure. The pages
+    # outside it hold install commands and a pyproject.toml snippet, which these tests do not run.
+    uncollected = {page.name for page in (_ROOT / "docs").glob("*.md") if page not in DOCUMENTS}
+    examples = {
+        page
+        for page in uncollected
+        for found, body in _BLOCK.findall((_ROOT / "docs" / page).read_text(encoding="utf-8"))
+        if found == "python"
+        or (found == "toml" and "[amazon" in body)
+        or (found == "bash" and any(line.startswith(_COMMAND + " ") or _ENV_LINE.match(line) for line in body.splitlines()))
+    }
+
+    assert all(page.is_file() for page in DOCUMENTS)
+    assert examples == set()
 
 
 def _json(body: object) -> Reply:
@@ -127,7 +161,7 @@ def amazon() -> Iterator[tuple[FakeServer, AmazonAndStorage]]:
 
 @pytest.fixture
 def readers_directory(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Path]:
-    """A start directory holding the README's ``.env``, with every other configuration layer empty."""
+    """A start directory holding the Quick Start's ``.env``, with every other configuration layer empty."""
     for name in ("XDG_CONFIG_HOME", "XDG_CONFIG_DIRS", "XDG_CACHE_HOME", "APPDATA", "LOCALAPPDATA", "PROGRAMDATA", "HOME", "USERPROFILE"):
         monkeypatch.setenv(name, str(tmp_path / "isolated" / name.lower()))
     for name in ("LIB_LAYERED_CONFIG_ETC", "LIB_LAYERED_CONFIG_MAC_APP_ROOT", "LIB_LAYERED_CONFIG_MAC_HOME_ROOT"):

@@ -37,7 +37,7 @@ ENV_PREFIX = __init__conf__.LAYEREDCONF_SLUG.upper() + "___AMAZON__"
 def _no_exported_settings(monkeypatch: pytest.MonkeyPatch) -> None:
     """Start every test without the developer's own ``LIB_AMAZON_API___*`` variables.
 
-    README's integration-test section has contributors export their sandbox credentials that way;
+    docs/integration-tests.md has contributors export their sandbox credentials that way;
     the environment outranks every file layer, so one exported key would change what these tests
     read. A test sets the variables it means after this ran.
     """

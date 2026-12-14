@@ -1,4 +1,4 @@
-"""The exceptions a generated method raises are the ones the README and its own docstring name.
+"""The exceptions a generated method raises are the ones docs/calling-an-api.md and its own docstring name.
 
 Refused input never reaches the transport: a ``TypeError`` for an unknown or missing parameter and
 for a request body that breaks a request model's rules, a ``ValueError`` for a value that cannot be

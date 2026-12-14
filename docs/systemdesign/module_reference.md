@@ -7,7 +7,7 @@ Released on PyPI as 0.1.1; in active development.
 ## Links & References
 
 **Repository:** https://github.com/bitranox/lib_amazon_api
-**Documentation:** README.md, CONTRIBUTING.md, CHANGELOG.md, docs/systemdesign/sp-api-facts.md
+**Documentation:** README.md, docs/*.md, CONTRIBUTING.md, CHANGELOG.md, docs/systemdesign/sp-api-facts.md
 **Related Files:**
 
 * src/lib_amazon_api/apis/ (generated clients, one package per model file, and `_runtime.py`)
@@ -223,7 +223,7 @@ document transfer to `ReportContent`.
 
 * `load_settings(config=None) -> AmazonSettings`; `settings_from_section(section)`.
 * `get_config(*, profile=None, start_dir=None)` reads every layer (cached per profile and start
-  directory; the app, host and user file places per OS are in the README section "Where the
+  directory; the app, host and user file places per OS are in docs/configuration.md, "Where the
   configuration files go"); `get_default_config_path()` names the bundled `defaultconfig.toml`;
   `default_token_cache_path()` is the per-user token cache file used when `[amazon.token_cache]
   path` is empty.
@@ -383,7 +383,8 @@ project layout.
 
 * Real local sockets: `tests/sp_api_fakes.py` runs scripted HTTP servers; the transport, documents,
   CLI and README tests talk to them through the production code.
-* `tests/test_readme.py` runs every README example and command line against those fakes.
+* `tests/test_readme.py` runs every example and command line of the README and the docs pages it
+  links against those fakes.
 * `tests/test_generated_packages.py` regenerates every package and compares it with the files on
   disk; `tests/test_sandbox_examples.py` round-trips every example in Amazon's models.
 * `tests/test_generated_schemas.py` does the same for the schema modules, checks one module and one
@@ -397,9 +398,9 @@ project layout.
   every notification example and writes the listings feed example back.
 * Doctests run via `--doctest-modules`. Coverage gate: `fail_under = 85`.
 * `tests/integration/` (markers `integration` and `local_only`, run by `make testintegration`)
-  calls Amazon's hosted sandbox with a sandbox application's credentials (README, "Integration
-  tests"): every static sandbox entry through the generated client (`sandbox_cases.py` builds the
-  calls from the generator's own reading of the models and picks each entry's host, `SANDBOX_HOSTS`
+  calls Amazon's hosted sandbox with a sandbox application's credentials
+  (docs/integration-tests.md): every static sandbox entry through the generated client
+  (`sandbox_cases.py` builds the calls from the generator's own reading of the models and picks each entry's host, `SANDBOX_HOSTS`
   naming the operations the sandbox serves on the EU host only, while the ones served on the NA host
   only reach it by the default rule; `sandbox_known.py` lists the entries the
   sandbox answers differently, as strict `xfail`), the FBA Inventory dynamic sandbox, `health` and

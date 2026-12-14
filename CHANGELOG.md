@@ -24,7 +24,7 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
   application's credentials when `LIB_AMAZON_API_TEST_PRODUCTION_CREDENTIALS_FILE` is set, and skip
   without it: Login with Amazon refuses the sandbox application's grantless request. The 13 Tracking
   entries now pass; the 5 Notifications entries stay strict xfails with the sandbox's real answers.
-- README section "Finding your seller id": the seller id is not the account identifier Seller
+- docs/finding-your-seller-id.md: the seller id is not the account identifier Seller
   Central's account details page shows, and a short script finds it from the offers on the ASINs of
   recent orders, confirmed by Listings Items.
 
