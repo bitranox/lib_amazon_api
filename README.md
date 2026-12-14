@@ -163,7 +163,9 @@ validation, HTTP, file-locking, configuration and CLI libraries out of `applicat
 
 | Layer (top to bottom)        | Responsibility                                                                    |
 |------------------------------|-----------------------------------------------------------------------------------|
+| `__main__`                   | `python -m lib_amazon_api`                                                        |
 | `cli`                        | The rich-click commands, the `--json` envelope, exit codes                        |
+| `typed_click`                | Strictly typed wrappers for rich-click's decorators                               |
 | `composition`, `commands`    | Builds the transport from the settings; the work behind each command              |
 | `documents`                  | Feed and report documents, streamed                                               |
 | `schemas`                    | Generated models of the report, notification and feed documents, and their reader |
@@ -171,6 +173,7 @@ validation, HTTP, file-locking, configuration and CLI libraries out of `applicat
 | `adapters`, `apis`, `config` | HTTP, Login with Amazon, rate limiter, token cache; generated clients; settings   |
 | `application`                | The ports the generated clients and the transport meet at; the operation request  |
 | `domain`                     | Errors, marketplaces, credentials, rate limits, restricted operations             |
+| `__init__conf__`             | Package metadata: name, version, URLs                                             |
 
 The generated packages under `apis` are written by `scripts/generate_apis.py` from the models
 vendored in `spec/`, and the document models under `schemas` by `scripts/generate_schemas.py` from

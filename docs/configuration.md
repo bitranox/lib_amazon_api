@@ -129,7 +129,8 @@ answer's `x-amzn-RateLimit-Limit` header no longer moves an overridden operation
 operation stops `create_transport` with a `ConfigurationError`. Without an override, the sandbox
 paces every operation at 5 requests per second, burst 15, with no application-wide bucket, and an
 answer's rate header never sets a rate below 0.0056 requests per second (the lowest Amazon
-documents). `enabled = false` sends every call at once and leaves the pace to Amazon's 429 answers
+documents); a header that is not a plain decimal number (ASCII digits and an optional fraction), or
+that states more than 1000 requests per second, is ignored. `enabled = false` sends every call at once and leaves the pace to Amazon's 429 answers
 and the retries after them.
 
 An override key is `<api>.<operationId>`, the generated package and Amazon's operationId, which

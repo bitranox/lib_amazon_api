@@ -509,10 +509,11 @@ project layout.
 
 ## Known Limitations & Future Enhancements
 
-* Automated live tests run against the hosted sandbox only. No automated test calls production or
-  the production Tokens API, which issues the Restricted Data Tokens a sandbox call takes too;
-  read-only production calls, Restricted Data Tokens included, were made by hand (sp-api-facts.md,
-  section 6, "Measured against production").
+* The live tests that run with the sandbox application's credentials call the hosted sandbox
+  only. Production is reached only by the opt-in tests named above: the grantless entries take
+  their token from the production application, and `test_live_production_readonly.py` makes
+  read-only calls, Restricted Data Tokens included, against a live seller account when its own two
+  variables are set. Nothing runs them in CI.
 * The Data Kiosk `*.graphql` files are not read. An EventBridge event is not unwrapped (Amazon shows
   no example of it); the caller passes the notification it carries.
 * A document transfer has a deadline per socket operation, not for the whole transfer.

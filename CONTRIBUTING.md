@@ -27,10 +27,12 @@ workflow and the checks a change must pass before it merges. For the tooling det
 
 - Follow Clean Architecture and SOLID: each module sits in one layer and imports only the layers
   below it.
-- Keep the layer direction intact: `cli` over `composition` and `commands`, over `documents`,
-  over `schemas`, over `adapters`, `apis` and `config`, over `application`, over `domain`.
-  `make test` and CI enforce the contract (`[tool.importlinter]` in `pyproject.toml`) with
-  import-linter.
+- Keep the layer direction intact: `__main__` over `cli`, over `typed_click`, over
+  `composition` and `commands`, over `documents`, over `schemas`, over `restricted_token_issuer`,
+  over `adapters`, `apis` and `config`, over `application`, over `domain`, over `__init__conf__`.
+  A second contract forbids `domain` and `application` to import pydantic, httpx2, filelock, the
+  configuration and logging libraries, or click and rich. `make test` and CI enforce both
+  (`[tool.importlinter]` in `pyproject.toml`) with import-linter.
 - Prefer small, single-purpose modules and functions.
 - `snake_case` for functions and modules, `PascalCase` for classes.
 - Modern type hints (`X | None` over `Optional[X]`), Google-style docstrings with doctests.

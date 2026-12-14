@@ -74,7 +74,8 @@ enabled = true
 # is refused, since each working directory would get its own file). Empty means the per-user cache
 # folder:
 #   Linux:   $XDG_CACHE_HOME/lib_amazon_api/lwa_tokens.json (else ~/.cache/...)
-#   Windows: %LOCALAPPDATA%\lib_amazon_api\lwa_tokens.json
+#   Windows: %LOCALAPPDATA%\lib_amazon_api\lwa_tokens.json (else ~/AppData/Local/...)
+# A variable holding a relative path is ignored, as an unset one is.
 # .env:   AMAZON__TOKEN_CACHE__PATH
 # Shell:  LIB_AMAZON_API___AMAZON__TOKEN_CACHE__PATH
 path = ""
@@ -86,8 +87,10 @@ path = ""
 # Shell:  LIB_AMAZON_API___AMAZON__TOKEN_CACHE__REFRESH_MARGIN
 refresh_margin = 60.0
 
-# Seconds to wait for the cache file's lock; increase it on a slow network share. Above 0, at
-# most 3600.
+# Seconds to wait for the cache file's lock; increase it on a slow network share. Within an
+# operation call the wait ends sooner when the call's budget ([amazon.http] call_timeout) has
+# less left; with nothing left the lock is tried once. A lock not taken in time makes a read a
+# miss and a write a failure (see enabled above). Above 0, at most 3600.
 # .env:   AMAZON__TOKEN_CACHE__LOCK_TIMEOUT
 # Shell:  LIB_AMAZON_API___AMAZON__TOKEN_CACHE__LOCK_TIMEOUT
 lock_timeout = 10.0
