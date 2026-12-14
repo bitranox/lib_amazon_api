@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
-import textwrap
+from pathlib import Path
 
 import pytest
 
@@ -22,6 +23,7 @@ ROWS: list[dict[str, object]] = [
     {"asin": "B0NUMBERS1", "n": [1, -2.5, 3e10, True, False, None], "empty": ""},
     {"asin": "B0LASTROW1", "quote": '"', "backslash": "\\", "both": '\\"'},
 ]
+_SRC = Path(__file__).resolve().parent.parent / "src"
 DOCUMENT = json.dumps({"reportSpecification": {"reportType": "GET_VENDOR_SALES_REPORT"}, "salesByAsin": ROWS}, indent=1).encode()
 
 
@@ -52,22 +54,23 @@ def test_a_member_name_and_a_string_member_end_at_their_closing_quote(size: int)
 
 @pytest.mark.os_posix
 def test_a_row_of_many_short_strings_costs_no_memory_per_string() -> None:
-    # sre keeps about 115 bytes per repetition of a group it may backtrack into: 2,000,000
-    # strings would add some 450 MB. The scanner's run is possessive and keeps none. The scanner
-    # is driven directly: reading the row into its model would build 2,000,000 strings.
-    probe = textwrap.dedent(
-        """
-        import resource, sys
-        from lib_amazon_api.schemas._reading import _Source
-        row = b'{"asin": "B0MANY0001", "z": [' + b'"a",' * 2_000_000 + b'"a"]}'
-        unit = 1 if sys.platform == "darwin" else 1024
-        before = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * unit
-        value = _Source([row]).value(limit=len(row), what="a row")
-        print(len(value) == len(row), resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * unit - before)
-        """
+    # sre keeps about 115 bytes per repetition of a group it may backtrack into: the 4,000,000
+    # repetitions of this row (a comma, a string) would add some 450 MB. The scanner's run is
+    # possessive and keeps none; the row's bytes and its 2,000,000 strings stay below 100 MB.
+    tree = os.pathsep.join([str(_SRC), os.environ.get("PYTHONPATH", "")])
+    done = subprocess.run(
+        [sys.executable, "-m", "row_scanner_memory_probe"],
+        cwd=Path(__file__).parent,
+        env={**os.environ, "PYTHONPATH": tree},
+        capture_output=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=300,
+        check=False,
     )
-    done = subprocess.run([sys.executable, "-c", probe], capture_output=True, text=True, encoding="utf-8", check=True, timeout=120)
 
-    whole, rise = done.stdout.split()
-    assert whole == "True"
-    assert int(rise) < 100 * 1024 * 1024
+    assert done.returncode == 0, done.stderr
+    result: dict[str, int | str] = json.loads(done.stdout)
+    assert Path(str(result["library"])).resolve().is_relative_to(_SRC.resolve())
+    assert result["strings"] == 2_000_000
+    assert int(result["rise"]) < 100 * 1024 * 1024
