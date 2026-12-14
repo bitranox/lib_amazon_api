@@ -565,6 +565,17 @@ def test_a_token_lifetime_of_one_day_is_kept(lwa: FakeServer, clock: FakeClock) 
 
 
 @pytest.mark.os_agnostic
+@pytest.mark.parametrize(
+    "token", ["Atz.sprdt|line" + chr(0x2028) + "break", "Atz.sprdt|caf" + chr(0xE9), "Atz.sprdt|two words"], ids=["separator", "accent", "space"]
+)
+def test_a_token_that_cannot_be_a_header_value_is_an_authentication_error(lwa: FakeServer, clock: FakeClock, token: str) -> None:
+    with running_server([Reply(body=json.dumps({"restrictedDataToken": token, "expiresIn": 3600}).encode())]) as sp:
+        with pytest.raises(AuthenticationError, match=r"^createRestrictedDataToken answered a restrictedDataToken that is not printable ASCII text$"):
+            OrdersV0Client(_transport(sp, lwa, clock)).get_order(order_id="123-1234567-1234567")
+        assert len(sp.requests) == 1
+
+
+@pytest.mark.os_agnostic
 def test_an_answer_without_a_token_is_an_authentication_error(lwa: FakeServer, clock: FakeClock) -> None:
     with running_server([Reply(body=b'{"expiresIn": 3600}')]) as sp:
         with pytest.raises(AuthenticationError, match="without a restrictedDataToken"):

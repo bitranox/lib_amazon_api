@@ -23,8 +23,9 @@ import threading
 from datetime import timedelta
 from typing import TYPE_CHECKING
 
-from ..domain.errors import ApiError
+from ..domain.errors import ApiError, AuthenticationError
 from ..domain.restricted import DataElement, RestrictedOperation, RestrictedResource, is_unsupported_document, restricted_operation
+from .wire import is_header_token
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -40,6 +41,19 @@ logger = logging.getLogger(__name__)
 #: The Tokens API operation, named in the WARNING.
 _TOKENS_OPERATION = "createRestrictedDataToken"
 _HTTP_BAD_REQUEST = 400
+_HTTP_OK = 200
+
+
+def _sendable(token: AccessToken) -> AccessToken:
+    """Return ``token`` when it can go into the ``x-amz-access-token`` header.
+
+    Raises:
+        AuthenticationError: The token is not printable ASCII text; sent, it would fail with a
+            UnicodeEncodeError on every call.
+    """
+    if not is_header_token(token.value):
+        raise AuthenticationError(f"{_TOKENS_OPERATION} answered a restrictedDataToken that is not printable ASCII text", status=_HTTP_OK)
+    return token
 
 
 class RestrictedDataTokenProvider:
@@ -142,7 +156,7 @@ class RestrictedDataTokenProvider:
             with self._lock:
                 token = self._tokens.get(resource)
             if token is None or token.expires_at - self._margin <= self._clock.now():
-                token = self._issuer.issue(resource, operation=spec.operation_id)
+                token = _sendable(self._issuer.issue(resource, operation=spec.operation_id))
                 with self._lock:
                     self._tokens[resource] = token
             return token
@@ -156,7 +170,7 @@ class RestrictedDataTokenProvider:
         connection asks again, and logs again if refused again.
         """
         try:
-            return self._issuer.issue(resource, operation=operation)
+            return _sendable(self._issuer.issue(resource, operation=operation))
         except ApiError as exc:
             # Only the Tokens API's own answer carries Amazon's error entries; a Login with Amazon
             # failure on the way does not, so it never matches.

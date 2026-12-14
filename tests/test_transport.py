@@ -212,6 +212,34 @@ def test_the_token_file_cache_spares_a_second_process_the_token_request(lwa: Fak
     assert CLIENT_SECRET not in stored
 
 
+# Text that cannot go into the x-amz-access-token header: httpx2 raises UnicodeEncodeError for it.
+_NOT_HEADER_TEXT = {"separator": "Atza|line" + chr(0x2028) + "break", "accent": "Atza|caf" + chr(0xE9), "space": "Atza|two words"}
+
+
+@pytest.mark.os_agnostic
+@pytest.mark.parametrize("token", _NOT_HEADER_TEXT.values(), ids=_NOT_HEADER_TEXT.keys())
+def test_an_lwa_token_that_cannot_be_a_header_value_is_an_authentication_error(clock: FakeClock, token: str) -> None:
+    with running_server([Reply(body=json.dumps({"access_token": token, "expires_in": 3600}).encode())]) as lwa, running_server([_ok()]) as sp:
+        with pytest.raises(AuthenticationError, match="without a usable access_token"):
+            _catalog(sp, lwa, clock).get_catalog_item(asin="A", marketplace_ids=["X"])
+
+        assert sp.requests == []
+
+
+@pytest.mark.os_agnostic
+@pytest.mark.parametrize("token", _NOT_HEADER_TEXT.values(), ids=_NOT_HEADER_TEXT.keys())
+def test_a_cached_token_that_cannot_be_a_header_value_reads_as_a_miss(lwa: FakeServer, clock: FakeClock, tmp_path: Path, token: str) -> None:
+    path = tmp_path / "tokens.json"
+    settings = _settings(token_cache={"enabled": True, "path": str(path)})
+    with running_server([_ok(), _ok()]) as sp:
+        _catalog(sp, lwa, clock, settings=settings).get_catalog_item(asin="A", marketplace_ids=["X"])
+        stored = json.loads(path.read_text(encoding="utf-8"))
+        path.write_text(json.dumps({key: value.replace("Atza|token-1", token) for key, value in stored.items()}), encoding="utf-8")
+        _catalog(sp, lwa, clock, settings=settings).get_catalog_item(asin="A", marketplace_ids=["X"])
+
+        assert [request.headers["x-amz-access-token"] for request in sp.requests] == ["Atza|token-1", "Atza|token-2"]
+
+
 @pytest.mark.os_posix
 def test_the_token_file_is_readable_by_its_owner_only(lwa: FakeServer, clock: FakeClock, tmp_path: Path) -> None:
     path = tmp_path / "tokens.json"
