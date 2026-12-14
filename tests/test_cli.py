@@ -13,10 +13,12 @@ from typing import TYPE_CHECKING, NoReturn
 import lib_cli_exit_tools
 import pytest
 import rich_click as click
+from sp_api_fakes import FakeClock, Recorded, Reply, local_overrides, make_settings, running_server
 
 from lib_amazon_api import __init__conf__
 from lib_amazon_api import cli as cli_mod
 from lib_amazon_api.cli import sp_api
+from lib_amazon_api.composition import create_transport
 
 if TYPE_CHECKING:
     from click.testing import CliRunner, Result
@@ -169,22 +171,29 @@ def test_main_translates_system_exit_into_its_exit_code() -> None:
 
 
 @pytest.mark.os_agnostic
-def test_main_reports_the_code_a_command_passed_to_ctx_exit(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_main_reports_the_code_a_command_passed_to_ctx_exit(capsys: pytest.CaptureFixture[str]) -> None:
     """A command that ends normally still reports its own ``ctx.exit()`` code.
 
     Click runs with ``standalone_mode=False``, so ``ctx.exit(n)`` is *returned*
     rather than raised. Dropping that value would collapse "ran fine, the
     answer is no" into success, which is what lib_cli_exit_tools 2.3.4 fixed.
+    The real ``health`` command answers no here: no marketplace participates.
     """
+    participations = {"payload": [{"marketplace": {"id": "A13V1IB3VIYZZH", "countryCode": "FR"}, "participation": {"isParticipating": False}}]}
 
-    @click.command("nothing-found")
-    @click.pass_context
-    def nothing_found(ctx: click.Context) -> None:
-        ctx.exit(3)
+    def answer(request: Recorded) -> Reply:
+        if request.path == "/auth/o2/token":
+            return Reply(body=b'{"access_token": "Atza|lwa-token", "token_type": "bearer", "expires_in": 3600}')
+        return Reply(body=json.dumps(participations).encode())
 
-    monkeypatch.setattr(cli_mod, "cli", nothing_found)
+    with running_server(answer) as sp:
+        settings = make_settings()
+        environment = cli_mod.CliEnvironment(
+            settings=lambda: settings, transports=lambda chosen: sp.owns(create_transport(chosen, overrides=local_overrides(sp, sp, FakeClock())))
+        )
 
-    assert cli_mod.main([]) == 3
+        assert cli_mod.main(["health"], environment=environment) == cli_mod.EXIT_NO
+    assert capsys.readouterr().out == "A13V1IB3VIYZZH  FR  -  not participating\n"
 
 
 @pytest.mark.os_agnostic
