@@ -1135,3 +1135,54 @@ def test_a_refusal_of_a_token_another_thread_already_replaced_is_sent_again_with
     assert sender.tokens == ["Atza|token-1", "Atza|token-2"]
     assert len(lwa.requests) == 2
     assert item.asin == "B000TEST01"
+
+
+class _TokensRefusing:
+    """An AccessTokenSource whose token request Login with Amazon refuses, counting the requests."""
+
+    def __init__(self, status: int) -> None:
+        self.requests = 0
+        self._status = status
+
+    def access_token(self) -> AccessToken:
+        self.requests += 1
+        raise ApiError(status=self._status, operation="lwa-token")
+
+    def can_renew(self, refused: AccessToken) -> bool:
+        del refused
+        return True
+
+    def invalidate(self, refused: AccessToken) -> None:
+        del refused
+
+    def close(self) -> None:
+        """Nothing to release."""
+
+
+class _NeverSends:
+    """An HttpSender a call must not reach."""
+
+    def close(self) -> None:
+        """Nothing to release."""
+
+    def send(self, request: HttpRequest, *, operation: str) -> RawResponse:
+        raise AssertionError(f"{operation} reached the SP-API host for {request.url}")
+
+
+@pytest.mark.os_agnostic
+@pytest.mark.parametrize(("status", "requests"), [(400, 1), (503, 3)], ids=["refused-raised-at-once", "server-error-asked-again"])
+def test_a_token_request_refusal_not_worth_asking_again_is_raised_at_once(clock: FakeClock, status: int, requests: int) -> None:
+    tokens = _TokensRefusing(status)
+    target = TransportTarget(
+        endpoint="https://sp.example",
+        identity=CallerIdentity(application="app", partner="SELLER1", region="EU"),
+        user_agent="ua",
+        retry=RetryPolicy(max_retries=2, backoff_base=1.0, backoff_cap=1.0, jitter=lambda: 0.0),
+        call_timeout=600.0,
+    )
+    transport = SpApiTransport(target=target, sender=_NeverSends(), tokens=TokenSources(access=tokens), limiter=RateLimiter(clock=clock), clock=clock)
+
+    with pytest.raises(ApiError, match=rf"^lwa-token answered HTTP {status}: ") as raised:
+        transport.call(OperationRequest(spec=SPEC_POST, path="/things", body=b"{}"))
+
+    assert (raised.value.status, tokens.requests) == (status, requests)
