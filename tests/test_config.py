@@ -263,3 +263,19 @@ def test_the_token_cache_lives_in_the_user_cache_folder(monkeypatch: pytest.Monk
 
     assert path.name == "lwa_tokens.json"
     assert path.parent.name == "lib_amazon_api"
+
+
+@pytest.mark.os_agnostic
+@pytest.mark.parametrize("relative", ["rel/cache", "."])
+def test_a_relative_user_cache_folder_variable_is_ignored(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, relative: str) -> None:
+    # The XDG base directory spec: a relative value is invalid and to be ignored. Taken as it is,
+    # each working directory would get its own cache file, which a configured path may not do either.
+    for name in ("XDG_CACHE_HOME", "LOCALAPPDATA"):
+        monkeypatch.setenv(name, relative)
+    for name in ("HOME", "USERPROFILE"):
+        monkeypatch.setenv(name, str(tmp_path))
+
+    path = default_token_cache_path()
+
+    assert path.is_absolute()
+    assert tmp_path in path.parents

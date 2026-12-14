@@ -417,14 +417,22 @@ def settings_from_section(section: object) -> AmazonSettings:
     raise ConfigurationError(f"invalid [amazon] configuration: {problems}")
 
 
+def _absolute_folder(variable: str) -> Path | None:
+    # The XDG base directory spec calls a relative value invalid, to be ignored: taken as it is,
+    # each working directory would get its own cache file, as a relative configured path would.
+    value = os.environ.get(variable)
+    return Path(value) if value and Path(value).is_absolute() else None
+
+
 def default_token_cache_path() -> Path:
     """Return the per-user cache file for access tokens.
 
-    Linux uses ``$XDG_CACHE_HOME`` (else ``~/.cache``) and Windows ``%LOCALAPPDATA%``, each with
-    a ``lib_amazon_api`` folder.
+    Linux uses ``$XDG_CACHE_HOME`` (else ``~/.cache``) and Windows ``%LOCALAPPDATA%`` (else
+    ``~/AppData/Local``), each with a ``lib_amazon_api`` folder. A variable holding a relative
+    path is ignored, as an unset one is.
     """
     if sys.platform == "win32":
-        base = Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local")
+        base = _absolute_folder("LOCALAPPDATA") or Path.home() / "AppData" / "Local"
     else:
-        base = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache")
+        base = _absolute_folder("XDG_CACHE_HOME") or Path.home() / ".cache"
     return base / _CACHE_DIR_NAME / _CACHE_FILE_NAME
