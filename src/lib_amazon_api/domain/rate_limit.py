@@ -300,6 +300,14 @@ class TokenBucket:
         tokens = self._refilled(now).tokens
         return 0.0 if tokens >= 1.0 else (1.0 - tokens) / self.rate
 
+    def is_full(self, *, now: float) -> bool:
+        """Tell whether the bucket holds its whole burst at ``now``, as a new bucket does.
+
+        Args:
+            now: The current monotonic time in seconds.
+        """
+        return self._refilled(now).tokens >= self.burst
+
     def taken(self, *, now: float) -> TokenBucket:
         """Return the bucket with one token taken.
 

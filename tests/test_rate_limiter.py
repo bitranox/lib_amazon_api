@@ -108,3 +108,56 @@ def test_a_failed_token_request_gives_the_rate_limiter_token_back(failures: int)
     # Only the backoffs: nothing reached the SP-API before the call that went, so the limiter
     # had no reason to make a retry wait the minute the operation's rate asks between calls.
     assert (sender.sent, clock.sleeps) == (["getSlowThing"], [0.5, 1.0][:failures])
+
+
+FAST_GET = OperationSpec(
+    api="test_api",
+    operation_id="getThing",
+    method="GET",
+    path="/thing",
+    rate_limit=RateLimitSpec(rate=10.0, burst=10, source=RateSource.MODEL),
+)
+# Enough sellers, in two rounds, for the limiter to look for buckets it can drop: it first looks
+# at 1024 buckets, then (finding none to drop) at twice that.
+_FIRST_ROUND = 1100
+_SECOND_ROUND = 1000
+_LAST_SELLER = _FIRST_ROUND + _SECOND_ROUND - 1
+
+
+def _seller(number: int) -> CallerIdentity:
+    return CallerIdentity(application="app", partner=f"SELLER{number}", region="EU")
+
+
+@pytest.mark.os_agnostic
+def test_a_bucket_that_refilled_to_its_planned_state_is_dropped_once_many_are_held() -> None:
+    clock = FakeClock()
+    limiter = RateLimiter(clock=clock)
+    for number in range(_FIRST_ROUND):
+        limiter.acquire(_seller(number), FAST_GET)
+    limiter.observe_rate(_seller(1), FAST_GET, "2.5")
+    clock.advance(60.0)
+    limiter.acquire(_seller(2), FAST_GET)
+
+    for number in range(_FIRST_ROUND, _FIRST_ROUND + _SECOND_ROUND):
+        limiter.acquire(_seller(number), FAST_GET)
+
+    rates = {number: limiter.rate_of(_seller(number), FAST_GET) for number in (0, 1, 2, _LAST_SELLER)}
+    # 0 is full at the model's rate, as a new bucket would be; 1 keeps the rate a header set;
+    # 2 has just spent a token; the last seller's bucket was just made.
+    assert rates == {0: None, 1: 2.5, 2: 10.0, _LAST_SELLER: 10.0}
+
+
+@pytest.mark.os_agnostic
+def test_a_dropped_bucket_comes_back_full() -> None:
+    clock = FakeClock()
+    limiter = RateLimiter(clock=clock)
+    for number in range(_FIRST_ROUND):
+        limiter.acquire(_seller(number), FAST_GET)
+    clock.advance(60.0)
+    for number in range(_FIRST_ROUND, _FIRST_ROUND + _SECOND_ROUND):
+        limiter.acquire(_seller(number), FAST_GET)
+    assert limiter.rate_of(_seller(0), FAST_GET) is None
+
+    waits = [limiter.acquire(_seller(0), FAST_GET) for _ in range(11)]
+
+    assert waits == [0.0] * 10 + [0.1]
