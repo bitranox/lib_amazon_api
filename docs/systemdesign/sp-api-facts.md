@@ -8,8 +8,9 @@ these tags:
 - READ IN A MODEL FILE: read from (or counted by a script over) a file in
   github.com/amzn/selling-partner-api-models.
 - MEASURED: observed by calling Amazon's hosted sandbox through this library's integration tests
-  (`tests/integration/`), or production through read-only calls made by hand (section 6,
-  "Measured against production"), with the date of the run.
+  (`tests/integration/`), or production through read-only calls (section 6, "Measured against
+  production"; since 2026-12-14 also `tests/integration/test_live_production_readonly.py`), with
+  the date of the run.
 - READ IN A DEVELOPER REPORT: stated by another developer in a public issue or forum thread, not by
   Amazon; the thread is named.
 - INFERRED: concluded from the sources named, not stated by Amazon.
@@ -469,6 +470,17 @@ host, through the generated clients:
   (`X-Amz-Signature`, server AmazonS3, no `compressionAlgorithm`). They answer `Content-Type:
   text/plain; charset=UTF-8`, `Accept-Ranges: bytes`, and a Range request answers 206 with a
   matching `Content-Range`. Other report types' charsets are UNVERIFIED.
+
+MEASURED 2026-12-14, through `tests/integration/test_live_production_readonly.py`, one seller
+account on the EU host:
+
+- getMarketplaceParticipations lists, beside the Amazon stores (domain `www.amazon.<tld>`),
+  marketplaces named "Non-Amazon DE", "Non-Amazon FR", "Non-Amazon IT", "Non-Amazon ES" and
+  "Non-Amazon UK", each participating, with the country and currency of its store but an id of its
+  own (`A38D8NSA03LJTC` for DE, `A1ZFFQZ3HTUKT9` FR, `A62U237T8HV6N` IT, `AFQLKURYRPEL8` ES,
+  `AZMDEXL2RVFNN` UK) and a domain under `stores.amazon.<tld>`. None of these ids is on Amazon's
+  marketplace id page (section 5), and the library's table of stores does not hold them. getOrders
+  accepts them in `MarketplaceIds`.
 
 ## 7. The models repository
 

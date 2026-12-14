@@ -706,9 +706,10 @@ error prints one `error:` line either way. A deprecated operation called through
 
 `tests/integration/` calls Amazon's hosted SP-API sandbox with the credentials of a sandbox
 application (registered in the Solution Provider Portal as "Application type: Sandbox"). The tests
-carry the markers `integration` and `local_only`, so `make test` and CI never run them. They call
-no production host: Restricted Data Tokens are switched off (the library requests them from
-production), and the production endpoint points at an unreachable local port.
+carry the markers `integration` and `local_only`, so `make test` and CI never run them. The sandbox
+tests call no production host: Restricted Data Tokens are switched off (the library requests them
+from production), and the production endpoint points at an unreachable local port. The read-only
+production tests (below) run only when their own variables are set.
 
 Keep the credentials in a file outside the repository, one `key=value` pair per line (`#` starts a
 comment line; `security_key` and `token` are accepted as the names of the secret and the refresh
@@ -729,7 +730,7 @@ make testintegration
 ```
 
 `LIB_AMAZON_API___AMAZON__CLIENT_ID`, `..._CLIENT_SECRET` and `..._REFRESH_TOKEN` in the environment
-work instead of the file; with neither, every integration test skips. The tests send every static
+work instead of the file; with neither, every sandbox test skips. The tests send every static
 sandbox entry of every model (`x-amzn-api-sandbox`) through the generated client and compare the
 answer with the model's canned response; an entry the sandbox answers differently is a strict
 `xfail` listed with its reason in `tests/integration/sandbox_known.py`. An entry goes to the one
@@ -738,6 +739,26 @@ sandbox host that serves its operation where the sandbox serves it on one host o
 names, else to the NA host; a grantless operation is sent with a token for its scope. They also
 run the FBA Inventory dynamic sandbox end to end, `health` and `catalog-search` through the command
 line, and a report download.
+
+### Read-only tests against a live seller account
+
+`tests/integration/test_live_production_readonly.py` calls the production host with an application
+a seller authorized. It runs only when both variables are set; the library's own
+`LIB_AMAZON_API___AMAZON__*` variables never turn it on:
+
+```bash
+export LIB_AMAZON_API_TEST_PRODUCTION_CREDENTIALS_FILE=/path/outside/the/repository/amazon-production.txt
+export LIB_AMAZON_API_TEST_PRODUCTION_REGION=EU   # NA, EU or FE: the seller's region
+make testintegration
+```
+
+The file has the format above (`auth_token` is accepted as the refresh token's name too). Every
+client call goes through a guard that refuses any operation that is not a GET before it leaves the
+process, so a run changes nothing on the account. Because the account's data changes, the tests
+assert the names of the fields an answer carries and how the library behaves, never a value, and a
+test whose data the account lacks at the moment (no order in the last 30 days, no finished
+settlement report) skips. A full run sends ten SP-API calls, three Tokens API requests, three Login
+with Amazon requests and two downloads, spaced by the library's rate limiter.
 
 ## Architecture
 

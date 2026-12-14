@@ -403,8 +403,12 @@ project layout.
   naming the operations the sandbox serves on the EU host only, while the ones served on the NA host
   only reach it by the default rule; `sandbox_known.py` lists the entries the
   sandbox answers differently, as strict `xfail`), the FBA Inventory dynamic sandbox, `health` and
-  `catalog-search` through `main()`, and a report download with its storage headers. No production
-  host is called.
+  `catalog-search` through `main()`, and a report download with its storage headers; no sandbox
+  test calls a production host. `test_live_production_readonly.py` makes read-only calls against a
+  live seller account when `production_credentials.py` finds one (two variables of its own): every
+  client sends through `ReadOnlyTransport`, which refuses any operation that is not a GET, and the
+  tests assert field names, never values. `test_production_guards.py` checks the guard and the
+  variables without a network.
 
 ---
 

@@ -1,8 +1,10 @@
 """Fixtures of the sandbox integration tests: the credentials and one transport per region and scope.
 
-Every test here calls Amazon's hosted sandbox (``sandbox.sellingpartnerapi-*.amazon.com``) and
-nothing else of Amazon's but Login with Amazon. Without credentials (see
-:mod:`sandbox_credentials`) every test skips and says what to set. The tests carry the markers
+A test using these fixtures calls Amazon's hosted sandbox (``sandbox.sellingpartnerapi-*.amazon.com``)
+and nothing else of Amazon's but Login with Amazon. The read-only production tests
+(``test_live_production_readonly.py``) bring their own fixtures and credentials (see
+:mod:`production_credentials`). Without credentials (see
+:mod:`sandbox_credentials`) every such test skips and says what to set. The tests carry the markers
 ``integration`` and ``local_only``, so ``make test`` and CI never run them; ``make testintegration``
 does.
 
@@ -17,7 +19,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
-from sandbox_credentials import SandboxCredentials, find_credentials, sandbox_section
+from sandbox_credentials import AppCredentials, find_credentials, sandbox_section
 
 from lib_amazon_api.composition import TransportOverrides, create_transport
 from lib_amazon_api.config import settings_from_section
@@ -33,7 +35,7 @@ UNREACHABLE_PRODUCTION = "http://127.0.0.1:9"
 
 
 @pytest.fixture(scope="session")
-def sandbox_credentials() -> SandboxCredentials:
+def sandbox_credentials() -> AppCredentials:
     """The sandbox application's credentials; skips the test when none are configured."""
     found = find_credentials()
     if isinstance(found, str):
@@ -42,7 +44,7 @@ def sandbox_credentials() -> SandboxCredentials:
 
 
 @pytest.fixture(scope="session")
-def sandbox_transports(sandbox_credentials: SandboxCredentials) -> Iterator[Callable[[Region, GrantlessScope | None], SpApiTransport]]:
+def sandbox_transports(sandbox_credentials: AppCredentials) -> Iterator[Callable[[Region, GrantlessScope | None], SpApiTransport]]:
     """Return a transport to the sandbox host of a region, for a grantless scope or the refresh token.
 
     Built once per (region, scope) and closed when the session ends.

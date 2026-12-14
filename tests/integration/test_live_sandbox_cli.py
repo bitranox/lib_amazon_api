@@ -21,7 +21,7 @@ if TYPE_CHECKING:
     from collections.abc import Iterator
     from pathlib import Path
 
-    from sandbox_credentials import SandboxCredentials
+    from sandbox_credentials import AppCredentials
 
 pytestmark = [pytest.mark.integration, pytest.mark.local_only, pytest.mark.os_agnostic]
 
@@ -42,7 +42,7 @@ _LAYER_LOCATIONS = (
 
 
 @pytest.fixture
-def sandbox_environment(sandbox_credentials: SandboxCredentials, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+def sandbox_environment(sandbox_credentials: AppCredentials, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     """Configure the command line for the NA sandbox host through environment variables only."""
     for name in _LAYER_LOCATIONS:
         monkeypatch.setenv(name, str(tmp_path / name.lower()))
@@ -65,7 +65,7 @@ def sandbox_environment(sandbox_credentials: SandboxCredentials, tmp_path: Path,
     get_config.cache_clear()
 
 
-def _run(args: list[str], capsys: pytest.CaptureFixture[str], credentials: SandboxCredentials) -> tuple[int, dict[str, object], str]:
+def _run(args: list[str], capsys: pytest.CaptureFixture[str], credentials: AppCredentials) -> tuple[int, dict[str, object], str]:
     code = main(["--no-traceback", *args])
     captured = capsys.readouterr()
     assert masked(captured.out, credentials) == captured.out, "a credential value reached stdout"
@@ -75,7 +75,7 @@ def _run(args: list[str], capsys: pytest.CaptureFixture[str], credentials: Sandb
 
 
 @pytest.mark.usefixtures("sandbox_environment")
-def test_health_answers_yes_with_the_static_marketplace_participations(capsys: pytest.CaptureFixture[str], sandbox_credentials: SandboxCredentials) -> None:
+def test_health_answers_yes_with_the_static_marketplace_participations(capsys: pytest.CaptureFixture[str], sandbox_credentials: AppCredentials) -> None:
     code, envelope, err = _run(["health", "--json"], capsys, sandbox_credentials)
 
     assert (code, err, envelope["ok"], envelope["command"]) == (EXIT_YES, "", True, "health")
@@ -86,7 +86,7 @@ def test_health_answers_yes_with_the_static_marketplace_participations(capsys: p
 
 
 @pytest.mark.usefixtures("sandbox_environment")
-def test_catalog_search_reports_the_sandbox_s_refusal_as_an_error_envelope(capsys: pytest.CaptureFixture[str], sandbox_credentials: SandboxCredentials) -> None:
+def test_catalog_search_reports_the_sandbox_s_refusal_as_an_error_envelope(capsys: pytest.CaptureFixture[str], sandbox_credentials: AppCredentials) -> None:
     # No static entry of searchCatalogItems names an identifier (both search by keywords), so the
     # static sandbox matches none and refuses: the command's error path runs end to end.
     code, envelope, _ = _run(["catalog-search", "--identifier", "4006381333931", "--type", "EAN", "-m", "US", "--json"], capsys, sandbox_credentials)

@@ -5,6 +5,16 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
 
 ## [Unreleased]
 
+### Added
+
+- Read-only integration tests against a live seller account
+  (`tests/integration/test_live_production_readonly.py`), run by `make testintegration` only when
+  `LIB_AMAZON_API_TEST_PRODUCTION_CREDENTIALS_FILE` and `LIB_AMAZON_API_TEST_PRODUCTION_REGION` are
+  set. A guard refuses every operation that is not a GET before it is sent, and the tests assert
+  field names, never values: marketplace participations, Orders v0 with and without a Restricted
+  Data Token, Orders 2026-01-01 searchOrders, the report-document token fallback, a settlement
+  report download and a Range request to its storage.
+
 ## [0.1.1] - 2026-12-14
 
 ### Added

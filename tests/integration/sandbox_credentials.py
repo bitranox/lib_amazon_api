@@ -4,7 +4,7 @@ Two sources, the first that is set wins:
 
 1. ``LIB_AMAZON_API_TEST_CREDENTIALS_FILE``: the path of a ``key=value`` file (one pair per line,
    ``#`` starts a comment line) with ``client_id``, ``client_secret`` (or ``security_key``) and
-   ``refresh_token`` (or ``token``).
+   ``refresh_token`` (or ``token``, or ``auth_token``).
 2. The library's own environment variables ``LIB_AMAZON_API___AMAZON__CLIENT_ID``,
    ``..._CLIENT_SECRET`` and ``..._REFRESH_TOKEN``.
 
@@ -30,28 +30,30 @@ if TYPE_CHECKING:
 
 __all__ = [
     "CREDENTIALS_FILE_VARIABLE",
-    "SandboxCredentials",
+    "AppCredentials",
     "find_credentials",
     "masked",
+    "read_credentials_file",
     "sandbox_section",
 ]
 
 #: The environment variable naming the credentials file.
 CREDENTIALS_FILE_VARIABLE = "LIB_AMAZON_API_TEST_CREDENTIALS_FILE"
 _ENV_PREFIX = "LIB_AMAZON_API___AMAZON__"
-_ALIASES = {"security_key": "client_secret", "token": "refresh_token"}
+_ALIASES = {"security_key": "client_secret", "token": "refresh_token", "auth_token": "refresh_token"}
 _TOKEN_SHAPES = re.compile(r"(?:Atza\||Atzr\||Atz\.sprdt\||amzn1\.oa2-cs\.v1\.)[^\s\"',;]*")
 _URL_QUERY = re.compile(r"(https://[^\s\"'?]+)\?[^\s\"']*")
 
 
 @dataclass(frozen=True, slots=True, repr=False)
-class SandboxCredentials:
-    """The sandbox application's LWA credentials (never printed: the repr shows no value).
+class AppCredentials:
+    """An application's LWA credentials (never printed: the repr shows no value).
 
     Attributes:
         client_id: The LWA client id.
         client_secret: The LWA client secret.
-        refresh_token: The sandbox refresh token ("Create Token" on the portal's Sandbox Testing page).
+        refresh_token: The refresh token: for the sandbox from "Create Token" on the portal's Sandbox
+            Testing page, for production from the seller's authorization of the application.
         source: Where they were read from, for a skip or failure message (a variable name, no value).
     """
 
@@ -61,7 +63,7 @@ class SandboxCredentials:
     source: str
 
     def __repr__(self) -> str:
-        return f"SandboxCredentials(source={self.source!r})"
+        return f"AppCredentials(source={self.source!r})"
 
 
 def _read_pairs(path: Path) -> dict[str, str]:
@@ -77,14 +79,34 @@ def _read_pairs(path: Path) -> dict[str, str]:
     return pairs
 
 
-def _from_pairs(pairs: dict[str, str], source: str) -> SandboxCredentials | str:
+def _from_pairs(pairs: dict[str, str], source: str) -> AppCredentials | str:
     missing = [key for key in ("client_id", "client_secret", "refresh_token") if not pairs.get(key)]
     if missing:
         return f"{source} lacks {', '.join(missing)}"
-    return SandboxCredentials(pairs["client_id"], pairs["client_secret"], pairs["refresh_token"], source)
+    return AppCredentials(pairs["client_id"], pairs["client_secret"], pairs["refresh_token"], source)
 
 
-def find_credentials(environ: dict[str, str] | None = None) -> SandboxCredentials | str:
+def read_credentials_file(file_name: str, *, variable: str) -> AppCredentials | str:
+    """Return the credentials in the ``key=value`` file ``file_name``, or why it cannot serve.
+
+    Args:
+        file_name: The path the environment variable ``variable`` holds.
+        variable: That variable's name, for the reason and the credentials' ``source``.
+
+    Returns:
+        The credentials, or a sentence naming what is wrong (no value in it).
+    """
+    path = Path(file_name)
+    if not path.is_file():
+        return f"{variable} names no readable file"
+    try:
+        pairs = _read_pairs(path)
+    except (OSError, UnicodeDecodeError) as exc:
+        return f"{variable} names a file that cannot be read ({type(exc).__name__})"
+    return _from_pairs(pairs, variable)
+
+
+def find_credentials(environ: dict[str, str] | None = None) -> AppCredentials | str:
     """Return the sandbox credentials, or why none were found (a skip reason naming no value).
 
     Args:
@@ -96,14 +118,7 @@ def find_credentials(environ: dict[str, str] | None = None) -> SandboxCredential
     env = dict(os.environ) if environ is None else environ
     file_name = env.get(CREDENTIALS_FILE_VARIABLE, "").strip()
     if file_name:
-        path = Path(file_name)
-        if not path.is_file():
-            return f"{CREDENTIALS_FILE_VARIABLE} names no readable file"
-        try:
-            pairs = _read_pairs(path)
-        except (OSError, UnicodeDecodeError) as exc:
-            return f"{CREDENTIALS_FILE_VARIABLE} names a file that cannot be read ({type(exc).__name__})"
-        return _from_pairs(pairs, CREDENTIALS_FILE_VARIABLE)
+        return read_credentials_file(file_name, variable=CREDENTIALS_FILE_VARIABLE)
     names = {"client_id": "CLIENT_ID", "client_secret": "CLIENT_SECRET", "refresh_token": "REFRESH_TOKEN"}
     pairs = {key: env.get(_ENV_PREFIX + name, "").strip() for key, name in names.items()}
     if not any(pairs.values()):
@@ -111,7 +126,7 @@ def find_credentials(environ: dict[str, str] | None = None) -> SandboxCredential
     return _from_pairs(pairs, f"{_ENV_PREFIX}*")
 
 
-def sandbox_section(credentials: SandboxCredentials, region: Region) -> dict[str, object]:
+def sandbox_section(credentials: AppCredentials, region: Region) -> dict[str, object]:
     """Return an ``[amazon]`` section that calls the sandbox host of ``region`` only.
 
     Restricted Data Tokens are off: with ``sandbox = true`` the library requests them from the
@@ -131,7 +146,7 @@ def sandbox_section(credentials: SandboxCredentials, region: Region) -> dict[str
     }
 
 
-def masked(text: str, credentials: SandboxCredentials | None = None) -> str:
+def masked(text: str, credentials: AppCredentials | None = None) -> str:
     """Return ``text`` with every credential value, token-shaped word and URL query string hidden.
 
     Examples:
