@@ -15,7 +15,6 @@ Examples:
 from __future__ import annotations
 
 import importlib
-import pkgutil
 import random
 import threading
 from dataclasses import dataclass, replace
@@ -113,7 +112,7 @@ def shared_rate_limiter(*, sandbox: bool, policy: RatePolicy | None = None) -> R
 
 def _operation_keys(api: str) -> frozenset[OverrideKey]:
     """Return every key that names an operation of a generated package: with and without its method; none for an unknown package."""
-    if api not in {module.name for module in pkgutil.iter_modules(apis.__path__) if not module.name.startswith("_")}:
+    if api not in apis.api_names():
         return frozenset()
     client = importlib.import_module(f"{apis.__name__}.{api}.client")
     specs = [value for value in vars(client).values() if isinstance(value, OperationSpec)]

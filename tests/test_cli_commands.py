@@ -17,8 +17,9 @@ import pytest
 from generator_harness import RecordingTransport
 from sp_api_fakes import FakeClock, FakeServer, Recorded, Reply, local_overrides, make_settings, running_server
 
+from lib_amazon_api.apis import api_names
 from lib_amazon_api.cli import EXIT_ERROR, EXIT_NO, EXIT_YES, CliEnvironment, main
-from lib_amazon_api.commands import CommandError, CommandParam, api_names, call_operation
+from lib_amazon_api.commands import CommandError, CommandParam, call_operation
 from lib_amazon_api.composition import create_transport
 
 if TYPE_CHECKING:

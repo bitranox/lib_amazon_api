@@ -110,7 +110,8 @@ rich_click, click, rich and lib_cli_exit_tools.
 ### `apis` (generated clients)
 
 **Purpose:** one package per model file, `apis/<api>_<version>/` with `__init__.py` (exports the
-client), `client.py` and `models.py`. Each client method takes keyword arguments typed by a
+client), `client.py` and `models.py`; `apis.api_names()` lists the packages (the CLI's `call` and the
+`[amazon.rate_limit]` override check read it). Each client method takes keyword arguments typed by a
 `TypedDict` and returns a pydantic model; a paged operation also has `iter_<operation>_pages`,
 which ends on an answer without a next-page token or with one it already sent (a set of the sent
 tokens, one short string per page).
@@ -283,7 +284,7 @@ document transfer to `ReportContent`.
 ### `commands` and `cli`
 
 **Purpose:** the command line. `commands` has `health`, `call_operation`, `asins_for_sku`,
-`catalog_search` and `api_names`, each over a transport, returning data (`MarketplaceStatus`,
+`catalog_search`, each over a transport, returning data (`MarketplaceStatus`,
 `ListingAsin`, `CatalogMatch`) and raising `CommandError` for unusable input; `call_operation` takes
 `CommandParam` (`NAME=VALUE`, the value still text), and `marketplace_ids(settings, given)` and
 `seller_id(settings, *, needed_by=...)` resolve a command's marketplaces and seller id. `cli` (a package) has the root group with `info` (the package metadata), the

@@ -11,12 +11,10 @@ from __future__ import annotations
 
 import datetime
 import importlib
-import pkgutil
 import re
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from decimal import Decimal
-from functools import lru_cache
 from http import HTTPStatus
 from typing import TYPE_CHECKING, Any, ForwardRef, NamedTuple, NotRequired, TypeVar, cast, get_args, get_origin
 
@@ -48,7 +46,6 @@ __all__ = [
     "CommandParam",
     "ListingAsin",
     "MarketplaceStatus",
-    "api_names",
     "asins_for_sku",
     "call_operation",
     "catalog_search",
@@ -321,17 +318,6 @@ def catalog_search(
     return tuple(matches)
 
 
-@lru_cache(maxsize=1)
-def api_names() -> tuple[str, ...]:
-    """Return the name of every generated API package, sorted (``orders_v0``, ``catalog_items_2022_04_01`` ...).
-
-    Examples:
-        >>> "orders_v0" in api_names() and "_runtime" not in api_names()
-        True
-    """
-    return tuple(sorted(module.name for module in pkgutil.iter_modules(apis.__path__) if not module.name.startswith("_")))
-
-
 @dataclass(frozen=True, slots=True)
 class _ResolvedApi:
     """One generated API package, found by name: its client and models modules and a client over the transport."""
@@ -342,7 +328,7 @@ class _ResolvedApi:
 
 
 def _client_of(api: str, transport: OperationTransport) -> _ResolvedApi:
-    if not _API_NAME.fullmatch(api) or api not in api_names():
+    if not _API_NAME.fullmatch(api) or api not in apis.api_names():
         raise CommandError(f"unknown api {api!r}; the APIs are the package names under lib_amazon_api.apis, for example orders_v0")
     package = importlib.import_module(f"{apis.__name__}.{api}")
     client_class = next(getattr(package, name) for name in cast("list[str]", package.__all__) if name.endswith("Client"))
