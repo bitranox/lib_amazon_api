@@ -170,6 +170,11 @@ def _restricted_refusal(*, operation: str, resource: str, refusal: str, causes: 
     )
 
 
+def _refusal_tail(errors: tuple[ApiErrorDetail, ...]) -> str:
+    """Return the end both SP-API refusal messages share: the possible causes and Amazon's answer."""
+    return f"possible causes, which the answer does not tell apart: {_REFUSAL_CAUSES}. Amazon's answer: {_describe(errors)}"
+
+
 def _describe(errors: tuple[ApiErrorDetail, ...]) -> str:
     """Render the first error of a list for an exception message, token-shaped words hidden.
 
@@ -233,10 +238,7 @@ class AuthenticationError(AmazonApiError):
             >>> message.split(". Amazon's answer: ")[1]
             'Unauthorized: Access to requested resource is denied.'
         """
-        message = (
-            f"{operation} answered HTTP {status} twice, the second time with a fresh token; possible causes, which the answer does not tell apart: "
-            f"{_REFUSAL_CAUSES}. Amazon's answer: {_describe(errors)}"
-        )
+        message = f"{operation} answered HTTP {status} twice, the second time with a fresh token; {_refusal_tail(errors)}"
         return cls(message, status=status, errors=errors, operation=operation)
 
     @classmethod
@@ -261,7 +263,7 @@ class AuthenticationError(AmazonApiError):
         """
         message = (
             f"{operation} answered HTTP {status} with a token fetched after an earlier refusal, so a new token would not change the answer; "
-            f"possible causes, which the answer does not tell apart: {_REFUSAL_CAUSES}. Amazon's answer: {_describe(errors)}"
+            f"{_refusal_tail(errors)}"
         )
         return cls(message, status=status, errors=errors, operation=operation)
 
