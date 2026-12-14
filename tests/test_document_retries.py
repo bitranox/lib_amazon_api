@@ -25,7 +25,6 @@ from lib_amazon_api.adapters.documents_http import HttpxDocumentTransfer
 from lib_amazon_api.apis.feeds_2021_06_30 import FeedsClient
 from lib_amazon_api.apis.reports_2021_06_30 import ReportsClient
 from lib_amazon_api.composition import TransportOverrides, create_document_policy, create_document_transfer, create_transport
-from lib_amazon_api.config import AmazonSettings, ConfigurationError
 from lib_amazon_api.documents import URL_REUSE_SECONDS, FeedDocuments, ReportDocuments
 from lib_amazon_api.domain import DocumentError
 
@@ -34,6 +33,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from lib_amazon_api.application.ports import DocumentTransfer
+    from lib_amazon_api.config import AmazonSettings
 
 # Hash output does not compress, so the gzip form is as long as the content and a cut in the
 # middle of it falls in the middle of the deflate stream.
@@ -575,12 +575,6 @@ def test_a_transfer_of_your_own_keeps_the_configured_retries_and_limits(world_fo
     # max_retries 0: the 503 is raised after one request; the parse limit is the configured one.
     assert (counting.downloads, len(world.storage.requests), clock.sleeps) == (2, 2, [])
     assert limits.max_document_bytes == 1024
-
-
-@pytest.mark.os_agnostic
-def test_a_backoff_base_above_its_cap_is_refused() -> None:
-    with pytest.raises(ConfigurationError, match=r"^\[amazon\.documents\] backoff_base must not exceed backoff_cap$"):
-        create_document_policy(_settings(backoff_base=5.0, backoff_cap=2.0))
 
 
 # The transfer adapter on its own: where a continued download begins.

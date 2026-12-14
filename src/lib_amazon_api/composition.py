@@ -36,7 +36,7 @@ from .adapters.urls import HTTPS_OR_LOOPBACK_RULE, is_https_or_loopback
 from .apis.tokens_2021_03_01 import TokensClient
 from .apis.tokens_2021_03_01.models import CreateRestrictedDataTokenRequest, RestrictedResource, RestrictedResourceMethod
 from .application.operations import OperationSpec
-from .config import AmazonSettings, ConfigurationError, default_token_cache_path
+from .config import AmazonSettings, ConfigurationError, DocumentSettings, HttpSettings, default_token_cache_path
 from .documents import DocumentPolicy
 from .domain.credentials import MAX_TOKEN_LIFETIME, AccessToken, LwaGrant
 from .domain.errors import ApiError, AuthenticationError
@@ -288,18 +288,19 @@ def _target(settings: AmazonSettings, *, scope: GrantlessScope | None, chosen: T
     """Return where calls go, who sends them and how they are retried."""
     region = settings.required_region()
     endpoint = _check_url(chosen.endpoint, name="endpoint") if chosen.endpoint else region.endpoint(sandbox=settings.sandbox)
-    http = settings.http
-    if http.backoff_base > http.backoff_cap:
-        raise ConfigurationError("[amazon.http] backoff_base must not exceed backoff_cap")
-    retry = RetryPolicy(max_retries=http.max_retries, backoff_base=http.backoff_base, backoff_cap=http.backoff_cap, jitter=chosen.jitter or random.random)
     return TransportTarget(
         endpoint=endpoint,
         identity=CallerIdentity(application=settings.client_id, partner=settings.partner(scope), region=region.value),
         user_agent=build_user_agent(library_version=__init__conf__.version, application=settings.application or None),
-        retry=retry,
+        retry=_retry_policy(settings.http, jitter=chosen.jitter),
         sandbox=settings.sandbox,
-        call_timeout=http.call_timeout,
+        call_timeout=settings.http.call_timeout,
     )
+
+
+def _retry_policy(section: HttpSettings | DocumentSettings, *, jitter: Callable[[], float] | None) -> RetryPolicy:
+    """Return the retry policy of ``section``; its settings model already holds backoff_base within backoff_cap."""
+    return RetryPolicy(max_retries=section.max_retries, backoff_base=section.backoff_base, backoff_cap=section.backoff_cap, jitter=jitter or random.random)
 
 
 def _restricted_source(settings: AmazonSettings, *, issuing: SpApiTransport, clock: Clock) -> RestrictedDataTokenProvider:
@@ -341,18 +342,7 @@ def create_document_policy(settings: AmazonSettings, *, overrides: TransportOver
     Returns:
         The policy to pass to :class:`lib_amazon_api.documents.FeedDocuments` and
         :class:`lib_amazon_api.documents.ReportDocuments`.
-
-    Raises:
-        ConfigurationError: ``[amazon.documents] backoff_base`` exceeds ``backoff_cap``.
     """
     chosen = overrides or TransportOverrides()
     documents = settings.documents
-    if documents.backoff_base > documents.backoff_cap:
-        raise ConfigurationError("[amazon.documents] backoff_base must not exceed backoff_cap")
-    retry = RetryPolicy(
-        max_retries=documents.max_retries,
-        backoff_base=documents.backoff_base,
-        backoff_cap=documents.backoff_cap,
-        jitter=chosen.jitter or random.random,
-    )
-    return DocumentPolicy(retry=retry, limits=documents.limits, clock=chosen.clock or SystemClock())
+    return DocumentPolicy(retry=_retry_policy(documents, jitter=chosen.jitter), limits=documents.limits, clock=chosen.clock or SystemClock())

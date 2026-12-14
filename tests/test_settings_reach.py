@@ -19,7 +19,6 @@ from sp_api_fakes import FakeClock, FakeServer, Recorded, Reply, local_overrides
 from lib_amazon_api.apis.catalog_items_2022_04_01 import CatalogItems20220401Client
 from lib_amazon_api.apis.orders_v0 import OrdersV0Client
 from lib_amazon_api.composition import create_transport
-from lib_amazon_api.config import ConfigurationError
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -99,14 +98,6 @@ def test_token_cache_refresh_margin_also_renews_restricted_data_tokens(sp: FakeS
 
     # With the default margin (60 seconds) the first token would still be used at this point.
     assert len(_paths(sp, TOKENS_PATH)) == 2
-
-
-@pytest.mark.os_agnostic
-def test_http_backoff_base_above_backoff_cap_is_refused_when_the_transport_is_built() -> None:
-    settings = make_settings(http={"backoff_base": 40.0, "backoff_cap": 30.0})
-
-    with pytest.raises(ConfigurationError, match=r"^\[amazon\.http\] backoff_base must not exceed backoff_cap$"):
-        create_transport(settings)
 
 
 @pytest.mark.os_agnostic

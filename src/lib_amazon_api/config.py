@@ -17,10 +17,10 @@ import os
 import sys
 from functools import lru_cache
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Self
 
 from lib_layered_config import Config, read_config
-from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, Field, SecretStr, ValidationError, ValidationInfo, field_validator
+from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, Field, SecretStr, ValidationError, ValidationInfo, field_validator, model_validator
 
 from . import __init__conf__
 from .domain.credentials import GrantlessScope, LwaCredentials
@@ -115,7 +115,21 @@ class TokenCacheSettings(_Section):
     lock_timeout: float = Field(default=10.0, gt=0, le=3600)
 
 
-class HttpSettings(_Section):
+class _RetrySettings(_Section):
+    """The retry fields ``[amazon.http]`` and ``[amazon.documents]`` share, and their one cross-field rule."""
+
+    max_retries: int = Field(default=4, ge=0, le=_MAX_RETRIES_CEILING)
+    backoff_base: float = Field(default=1.0, gt=0, le=3600)
+    backoff_cap: float = Field(default=30.0, gt=0, le=3600)
+
+    @model_validator(mode="after")
+    def _base_within_cap(self) -> Self:
+        if self.backoff_base > self.backoff_cap:
+            raise ValueError("backoff_base must not exceed backoff_cap")
+        return self
+
+
+class HttpSettings(_RetrySettings):
     """``[amazon.http]``: deadlines and retries.
 
     Attributes:
@@ -124,7 +138,7 @@ class HttpSettings(_Section):
         max_retries: Retries after a 429; for GET, HEAD, OPTIONS, PUT and DELETE also after a 5xx,
             a connection that failed before an answer arrived, or an answer whose content-encoding
             did not decode.
-        backoff_base: First backoff step, in seconds.
+        backoff_base: First backoff step, in seconds; not above ``backoff_cap``.
         backoff_cap: Longest backoff step, in seconds.
         call_timeout: What one call of a generated method may take in all, in seconds: rate-limiter
             waits, token requests, every exchange, every retry and backoff. A wait that would
@@ -133,15 +147,12 @@ class HttpSettings(_Section):
 
     request_timeout: float = Field(default=30.0, gt=0, le=MAX_TIMEOUT_SECONDS)
     lwa_timeout: float = Field(default=15.0, gt=0, le=MAX_TIMEOUT_SECONDS)
-    max_retries: int = Field(default=4, ge=0, le=_MAX_RETRIES_CEILING)
-    backoff_base: float = Field(default=1.0, gt=0, le=3600)
-    backoff_cap: float = Field(default=30.0, gt=0, le=3600)
     # The worst legitimate call today (five 30 second exchanges with the backoff between them, a
     # limiter wait and the token requests) stays below the default.
     call_timeout: float = Field(default=600.0, gt=0, le=MAX_TIMEOUT_SECONDS)
 
 
-class DocumentSettings(_Section):
+class DocumentSettings(_RetrySettings):
     """``[amazon.documents]``: how a feed or report document transfer is retried, and how much of a document a typed parse holds.
 
     A download that fails with HTTP 500, 502, 503 or 504, a dropped connection or a socket
@@ -153,16 +164,13 @@ class DocumentSettings(_Section):
             take, in seconds; a stalled one ends the attempt, which is retried. Not a bound on the
             whole transfer, which a large report may need long for.
         max_retries: Retries of one download or upload after its first attempt, in all (0 tries once).
-        backoff_base: First backoff step, in seconds.
+        backoff_base: First backoff step, in seconds; not above ``backoff_cap``.
         backoff_cap: Longest backoff step, in seconds.
         max_document_bytes: The longest document ``parse_document`` reads whole, in bytes.
         max_row_bytes: The longest row (or other root member) ``iter_rows`` holds, in bytes.
     """
 
     socket_timeout: float = Field(default=30.0, gt=0, le=MAX_TIMEOUT_SECONDS)
-    max_retries: int = Field(default=4, ge=0, le=_MAX_RETRIES_CEILING)
-    backoff_base: float = Field(default=1.0, gt=0, le=3600)
-    backoff_cap: float = Field(default=30.0, gt=0, le=3600)
     max_document_bytes: int = Field(default=DEFAULT_MAX_DOCUMENT_BYTES, ge=1, le=MAX_LIMIT_BYTES)
     max_row_bytes: int = Field(default=DEFAULT_MAX_ROW_BYTES, ge=1, le=MAX_LIMIT_BYTES)
 

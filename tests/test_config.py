@@ -297,3 +297,20 @@ def test_a_token_cache_path_starting_with_a_tilde_is_refused_without_a_home(monk
 
     with pytest.raises(ConfigurationError, match=_UNKNOWN_HOME):
         settings_from_section({"token_cache": {"path": "~/lwa_tokens.json"}})
+
+
+@pytest.mark.os_agnostic
+@pytest.mark.parametrize("section", ["http", "documents"])
+def test_a_backoff_base_above_its_cap_is_refused_when_the_settings_load(section: str) -> None:
+    with pytest.raises(ConfigurationError) as caught:
+        settings_from_section({section: {"backoff_base": 50, "backoff_cap": 10}})
+
+    assert str(caught.value) == f"invalid [amazon] configuration: amazon.{section}: Value error, backoff_base must not exceed backoff_cap"
+
+
+@pytest.mark.os_agnostic
+@pytest.mark.parametrize("section", ["http", "documents"])
+def test_a_backoff_base_equal_to_its_cap_is_kept(section: str) -> None:
+    settings = settings_from_section({section: {"backoff_base": 10, "backoff_cap": 10}})
+
+    assert (getattr(settings, section).backoff_base, getattr(settings, section).backoff_cap) == (10.0, 10.0)

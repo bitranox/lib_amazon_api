@@ -40,14 +40,14 @@ lock_timeout = 10.0                  # seconds to wait for the cache file's lock
 request_timeout = 30.0               # hard deadline of one SP-API exchange, seconds, above 0, at most 2147483
 lwa_timeout = 15.0                   # hard deadline of one Login with Amazon exchange, seconds, above 0, at most 2147483
 max_retries = 4                      # 0 to 20, after a 429; after a 5xx, a failed connection or an undecodable answer for GET, HEAD, OPTIONS, PUT, DELETE (and for any failed token request)
-backoff_base = 1.0                   # first backoff step, seconds, above 0, at most 3600; not above backoff_cap (create_transport checks)
+backoff_base = 1.0                   # first backoff step, seconds, above 0, at most 3600; not above backoff_cap
 backoff_cap = 30.0                   # longest backoff step, seconds, above 0, at most 3600
 call_timeout = 600.0                 # one call in all: limiter waits, token requests, exchanges, retries, backoff; seconds, above 0, at most 2147483
 
 [amazon.documents]                   # feed and report document transfers (see "Feed and report documents")
 socket_timeout = 30.0                # seconds one socket operation of a transfer may take (not the whole transfer), above 0, at most 2147483
 max_retries = 4                      # retries of one download or upload after its first attempt, in all, 0 to 20
-backoff_base = 1.0                   # first backoff step, seconds, above 0, at most 3600; not above backoff_cap (create_document_policy checks)
+backoff_base = 1.0                   # first backoff step, seconds, above 0, at most 3600; not above backoff_cap
 backoff_cap = 30.0                   # longest backoff step, seconds, above 0, at most 3600
 max_document_bytes = 33554432        # longest JSON document ReportContent.parse reads whole, bytes (32 MiB), 1 to 1 TiB
 max_row_bytes = 1048576              # longest row ReportContent.rows reads, bytes (1 MiB), 1 to 1 TiB
@@ -77,10 +77,10 @@ export LIB_AMAZON_API___AMAZON__RATE_LIMIT__OVERRIDES='{"orders_v0.getOrders": {
 
 Each key's full description, with its `.env` and environment spelling, is in the bundled
 `src/lib_amazon_api/defaultconfig.d/20-amazon.toml`. An invalid value stops `load_settings()` with a
-`ConfigurationError` that names the key and the reason, never the value. Three rules are checked
-where the value is used, with a `ConfigurationError` too: `create_transport` refuses an
-`[amazon.http] backoff_base` above its `backoff_cap` and an override key that names no operation
-(or a method the operation does not have), and `create_document_policy` refuses an `[amazon.documents] backoff_base` above its `backoff_cap`.
+`ConfigurationError` that names the key and the reason, never the value; that includes a
+`backoff_base` above its `backoff_cap` in `[amazon.http]` or `[amazon.documents]`. One rule is
+checked where the value is used, with a `ConfigurationError` too: `create_transport` refuses an
+override key that names no operation (or a method the operation does not have).
 The SP-API and Login with Amazon hosts are not configuration keys: a `.env` file found above the
 working directory could otherwise send the credentials elsewhere.
 
