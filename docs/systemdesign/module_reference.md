@@ -365,8 +365,9 @@ composition root builds it.
 ### `application`
 
 **Purpose:** what an operation is (`OperationSpec`, `OperationRequest`, `HttpRequest`, `RawResponse`;
-the HTTP method is an `http.HTTPMethod` throughout, and `IDEMPOTENT_METHODS` decides which are
-retried after a server error) and the ports: `OperationTransport`, `HttpSender`, `AccessTokenSource`, `TokenCache`, `Clock`,
+the HTTP method is an `http.HTTPMethod` throughout, text refused by `check_http_method` with a
+`TypeError` wherever a method is taken, and `IDEMPOTENT_METHODS` decides which are retried after a
+server error) and the ports: `OperationTransport`, `HttpSender`, `AccessTokenSource`, `TokenCache`, `Clock`,
 `RestrictedTokenSource`, `RestrictedTokenIssuer`, `DocumentTransfer`. `retry.RetryPolicy` is the
 pure retry value (counts, equal-jitter backoff) the transport and the document helpers each hold
 their own of. An `HttpSender` bounds each
@@ -382,7 +383,8 @@ exchange by its own deadline and by the rest of the running call's budget, which
 `Marketplace`, `MARKETPLACES`, `resolve_marketplace`), rate limits (`RateLimitSpec`, `TokenBucket` (an immutable value),
 `RatePolicy`, `RatePlan`), the one record of an operation's identity (`OperationKey`: package,
 operationId and an optional method, which `OperationSpec.key`, the rate limiter's buckets, the
-override keys and the restricted list all use; `parse_operation_key`, `OVERRIDE_METHODS`)
+override keys and the restricted list all use; `parse_operation_key`, and `OVERRIDE_METHODS`, the
+methods an override may name, which `parse_operation_key` and `RatePolicy` apply to override keys only)
 and the restricted operations (`RESTRICTED_OPERATIONS`, a read-only mapping keyed by `OperationKey`
 without a method,
 `DataElement`, `restricted_operation`), and `MAX_TIMEOUT_SECONDS` (2147483, the largest timeout on

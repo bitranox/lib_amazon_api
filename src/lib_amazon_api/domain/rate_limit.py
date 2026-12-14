@@ -13,7 +13,7 @@ import math
 from dataclasses import dataclass
 from enum import StrEnum
 
-from .operation_key import OperationKey
+from .operation_key import OperationKey, check_override_method
 
 __all__ = [
     "RateLimitSpec",
@@ -68,6 +68,7 @@ def _check_override_key(key: object) -> None:
     # of 0.1.1) can still pass a str, which would never match an operation; refuse it instead.
     if not isinstance(key, OperationKey):
         raise TypeError(f"override key {key!r} is a {type(key).__name__}; pass an OperationKey, for example parse_operation_key({key!r})")
+    check_override_method(key)
 
 
 def _check_rate(rate: float) -> None:
@@ -116,8 +117,9 @@ class RatePolicy:
             wins over one naming none.
 
     Raises:
-        ValueError: ``share`` is not a number above 0 and at most 1, or a key repeats (one key
-            without a method and one naming a method of the same operation are two keys).
+        ValueError: ``share`` is not a number above 0 and at most 1, a key repeats (one key
+            without a method and one naming a method of the same operation are two keys), or a
+            key names a method outside :data:`~lib_amazon_api.domain.operation_key.OVERRIDE_METHODS`.
         TypeError: A key is not an :class:`~lib_amazon_api.domain.operation_key.OperationKey`; build one with
             :func:`~lib_amazon_api.domain.operation_key.parse_operation_key`.
 

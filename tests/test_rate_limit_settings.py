@@ -364,8 +364,10 @@ _FOUR_PER_SECOND = RatePlan(rate=4.0, burst=6)
 @pytest.mark.os_agnostic
 @pytest.mark.parametrize("method", [HTTPMethod.HEAD, HTTPMethod.OPTIONS, HTTPMethod.CONNECT])
 def test_an_override_key_built_by_hand_refuses_a_method_the_configuration_refuses(method: HTTPMethod) -> None:
+    key = OperationKey(api="orders_v0", operation_id="getOrder", method=method)
+
     with pytest.raises(ValueError, match=rf"^key 'orders_v0.getOrder.{method}' names the HTTP method '{method}'; write one of DELETE, GET, PATCH, POST, PUT$"):
-        OperationKey(api="orders_v0", operation_id="getOrder", method=method)
+        RatePolicy(enabled=True, share=1.0, overrides=((key, _FOUR_PER_SECOND),))
 
 
 @pytest.mark.os_agnostic

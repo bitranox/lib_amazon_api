@@ -4,6 +4,11 @@ An operation is named by its generated package and Amazon's operationId. One mod
 an operationId twice (shippingV2 ``linkCarrierAccount`` is a PUT at 80 requests per second and a
 POST at 5), so a key may also name the HTTP method: the rate limiter keeps a bucket per method,
 and a rate-limit override may target one. The list of restricted operations names no method.
+
+Every type that takes an HTTP method (an operation key, an operation, an HTTP request, a
+restricted resource) checks it with :func:`check_http_method`: any :class:`~http.HTTPMethod`
+member, never its text. Which methods a rate-limit override may name (:data:`OVERRIDE_METHODS`)
+is a rule of the overrides, applied where they are read.
 """
 
 from __future__ import annotations
@@ -17,9 +22,9 @@ from typing import TYPE_CHECKING, Final
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
-__all__ = ["OVERRIDE_METHODS", "OperationKey", "parse_operation_key"]
+__all__ = ["OVERRIDE_METHODS", "OperationKey", "check_http_method", "check_override_method", "parse_operation_key"]
 
-#: The HTTP methods a key may name: those the generated operations use.
+#: The HTTP methods a rate-limit override key may name: those the generated operations use.
 OVERRIDE_METHODS = frozenset({HTTPMethod.GET, HTTPMethod.PUT, HTTPMethod.POST, HTTPMethod.DELETE, HTTPMethod.PATCH})
 
 # The generated package, a dot, Amazon's operationId (orders_v0.getOrder), and optionally a dot
@@ -38,18 +43,15 @@ class OperationKey:
         method: The HTTP method, or None for the operation whatever its method.
 
     Raises:
-        ValueError: ``api`` or ``operation_id`` is empty, or ``method`` is not one of
-            :data:`OVERRIDE_METHODS`, the rule :func:`parse_operation_key` applies; the message
+        ValueError: ``api`` or ``operation_id`` is empty.
+        TypeError: ``method`` is a text instead of an :class:`~http.HTTPMethod`; the message
             names the key.
-        TypeError: ``method`` is a text instead of an :class:`~http.HTTPMethod`.
 
     Examples:
         >>> str(OperationKey(api="shipping_v2", operation_id="linkCarrierAccount", method=HTTPMethod.POST))
         'shipping_v2.linkCarrierAccount.POST'
-        >>> OperationKey(api="shipping_v2", operation_id="linkCarrierAccount", method=HTTPMethod.HEAD)
-        Traceback (most recent call last):
-        ...
-        ValueError: key 'shipping_v2.linkCarrierAccount.HEAD' names the HTTP method 'HEAD'; write one of DELETE, GET, PATCH, POST, PUT
+        >>> str(OperationKey(api="shipping_v2", operation_id="linkCarrierAccount"))
+        'shipping_v2.linkCarrierAccount'
     """
 
     api: str
@@ -60,7 +62,7 @@ class OperationKey:
         if not (self.api and self.operation_id):
             raise ValueError(f"an operation key needs an api and an operation id, got {self.api!r} and {self.operation_id!r}")
         if self.method is not None:
-            _check_method(self.method, key=self)
+            check_http_method(self.method, what=f"key {str(self)!r}")
 
     def __str__(self) -> str:
         """Return the key as the configuration spells it: ``<api>.<operationId>[.<METHOD>]``."""
@@ -114,13 +116,51 @@ def parse_operation_key(text: str) -> OperationKey:
 _BY_TEXT: Final[Mapping[str, HTTPMethod]] = MappingProxyType({method.value: method for method in OVERRIDE_METHODS})
 
 
-def _check_method(method: object, *, key: OperationKey) -> None:
-    # Typed as HTTPMethod, but a caller without a type checker can pass the text "GET", which
-    # equals the member and would be kept as a str; refuse it, naming what to pass.
+def check_http_method(method: object, *, what: str) -> None:
+    """Refuse an HTTP method that is not an :class:`~http.HTTPMethod` member.
+
+    The fields are typed as ``HTTPMethod``, but a caller without a type checker can pass the text
+    ``"GET"``, which equals the member, so nothing would fail where it was passed: the key it
+    builds would never match a bucket or an override, and a sender would get text it cannot send.
+
+    Args:
+        method: The method as passed.
+        what: What takes it, for the message (``key 'orders_v0.getOrder.GET'``, ``an HTTP request``).
+
+    Raises:
+        TypeError: ``method`` is not an :class:`~http.HTTPMethod`; the message says what to pass.
+
+    Examples:
+        >>> check_http_method(HTTPMethod.HEAD, what="an HTTP request")
+        >>> check_http_method("GET", what="an HTTP request")
+        Traceback (most recent call last):
+        ...
+        TypeError: an HTTP request: the method 'GET' is a str; pass an http.HTTPMethod, for example HTTPMethod.GET
+    """
     if not isinstance(method, HTTPMethod):
-        raise TypeError(f"key {str(key)!r}: the method {method!r} is a {type(method).__name__}; pass an http.HTTPMethod, for example HTTPMethod.GET")
-    if method not in OVERRIDE_METHODS:
-        raise _method_refused(str(key), method.value)
+        raise TypeError(f"{what}: the method {method!r} is a {type(method).__name__}; pass an http.HTTPMethod, for example HTTPMethod.GET")
+
+
+def check_override_method(key: OperationKey) -> None:
+    """Refuse a rate-limit override key naming a method no generated operation uses.
+
+    Such a key could never match, so the override would be ignored without a word.
+    :func:`parse_operation_key` applies the same rule to a key read from the configuration.
+
+    Args:
+        key: The override key.
+
+    Raises:
+        ValueError: The key's method is not one of :data:`OVERRIDE_METHODS`; the message names the key.
+
+    Examples:
+        >>> check_override_method(OperationKey(api="shipping_v2", operation_id="linkCarrierAccount", method=HTTPMethod.HEAD))
+        Traceback (most recent call last):
+        ...
+        ValueError: key 'shipping_v2.linkCarrierAccount.HEAD' names the HTTP method 'HEAD'; write one of DELETE, GET, PATCH, POST, PUT
+    """
+    if key.method is not None and key.method not in OVERRIDE_METHODS:
+        raise _method_refused(str(key), key.method.value)
 
 
 def _method_refused(key: str, method: str) -> ValueError:

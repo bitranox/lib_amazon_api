@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 from http import HTTPMethod
 from typing import TYPE_CHECKING
 
-from ..domain.operation_key import OperationKey
+from ..domain.operation_key import OperationKey, check_http_method
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -55,6 +55,9 @@ class OperationSpec:
     deprecated: bool = False
     sandbox_only: bool = False
     accept: str = "application/json"
+
+    def __post_init__(self) -> None:
+        check_http_method(self.method, what=f"operation '{self.api}.{self.operation_id}'")
 
     @property
     def idempotent(self) -> bool:
@@ -107,6 +110,9 @@ class HttpRequest:
     headers: Mapping[str, str] = field(default_factory=dict[str, str])
     body: bytes | None = None
     query: tuple[tuple[str, str], ...] = ()
+
+    def __post_init__(self) -> None:
+        check_http_method(self.method, what="an HTTP request")
 
 
 @dataclass(frozen=True, slots=True)

@@ -19,7 +19,7 @@ from enum import StrEnum
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Final
 
-from .operation_key import OperationKey
+from .operation_key import OperationKey, check_http_method
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -87,6 +87,9 @@ class RestrictedResource:
     method: HTTPMethod
     path: str
     data_elements: tuple[DataElement, ...] = ()
+
+    def __post_init__(self) -> None:
+        check_http_method(self.method, what="a restricted resource")
 
 
 def _rows(
