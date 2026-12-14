@@ -189,11 +189,23 @@ class RestrictedDataTokenProvider:
         )
         return None
 
-    def invalidate(self, spec: OperationSpec, *, path: str) -> None:
-        """Forget the token of ``spec`` for the call to ``path``, so its next call requests a new one."""
-        # A per-document token is never kept, so popping its resource finds nothing.
+    def invalidate(self, spec: OperationSpec, *, path: str, refused: AccessToken) -> None:
+        """Forget the token of ``spec`` for the call to ``path``, so its next call requests a new one.
+
+        Only while it is still ``refused``: another caller refused with the same token may have
+        requested a new one already, and dropping that would cost one more Tokens API request
+        (one per second) for every late refusal.
+
+        Args:
+            spec: The operation.
+            path: The concrete path of the refused call.
+            refused: The token the call was refused with.
+        """
+        # A per-document token is never kept, so its resource is never found.
         resource = self.resource_for(spec, path=path)
         if resource is None:
             return
         with self._lock:
-            self._tokens.pop(resource, None)
+            held = self._tokens.get(resource)
+            if held is not None and held.value == refused.value:
+                del self._tokens[resource]

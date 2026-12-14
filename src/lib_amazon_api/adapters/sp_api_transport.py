@@ -393,7 +393,7 @@ class SpApiTransport:
         if refused is None:
             return False
         if attempts.restricted and self._restricted is not None:
-            self._restricted.invalidate(request.spec, path=request.path)
+            self._restricted.invalidate(request.spec, path=request.path, refused=refused)
             return True
         return self._tokens.invalidate(refused)
 

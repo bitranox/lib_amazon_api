@@ -152,8 +152,11 @@ class RestrictedTokenSource(Protocol):
         """
         ...
 
-    def invalidate(self, spec: OperationSpec, *, path: str) -> None:
-        """Forget the RDT of ``spec`` for the call to ``path``, so the next call requests a new one."""
+    def invalidate(self, spec: OperationSpec, *, path: str, refused: AccessToken) -> None:
+        """Forget the RDT of ``spec`` for the call to ``path`` while it is ``refused``, so the next call requests a new one.
+
+        A token another caller already put in its place stays.
+        """
         ...
 
 

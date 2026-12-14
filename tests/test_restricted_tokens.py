@@ -684,3 +684,53 @@ def test_a_token_request_for_one_operation_never_holds_up_another_operation(cloc
         issuer.release.set()
         slow.join(5)
     assert sorted(issuer.operations) == ["getOrder", "getOrderItems"]
+
+
+class _CountingIssuer:
+    """Issues numbered tokens and counts the requests."""
+
+    def __init__(self) -> None:
+        self.issued = 0
+
+    def issue(self, resource: RestrictedResource, *, operation: str) -> AccessToken:
+        del resource, operation
+        self.issued += 1
+        return AccessToken(value=f"Atz.sprdt|rdt-{self.issued}", expires_at=datetime(2026, 1, 1, 1, tzinfo=UTC))
+
+
+def _counting_provider(clock: FakeClock, *, report_documents: bool = False) -> tuple[RestrictedDataTokenProvider, _CountingIssuer]:
+    issuer = _CountingIssuer()
+    provider = RestrictedDataTokenProvider(
+        issuer=issuer, clock=clock, data_elements=(DataElement.BUYER_INFO,), refresh_margin=60.0, report_documents=report_documents
+    )
+    return provider, issuer
+
+
+@pytest.mark.os_agnostic
+def test_a_late_refusal_of_a_token_already_replaced_keeps_the_new_one(clock: FakeClock) -> None:
+    # Threads A and B were both refused with the first token; B renewed it first.
+    spec = _operation_specs("orders_v0")["getOrder"]
+    path = "/orders/v0/orders/1"
+    provider, issuer = _counting_provider(clock)
+    first = provider.token_for(spec, path=path)
+    assert first is not None
+    provider.invalidate(spec, path=path, refused=first)
+    second = provider.token_for(spec, path=path)
+
+    provider.invalidate(spec, path=path, refused=first)
+
+    assert (provider.token_for(spec, path=path), issuer.issued) == (second, 2)
+
+
+@pytest.mark.os_agnostic
+def test_a_refused_report_document_token_keeps_every_kept_token(clock: FakeClock) -> None:
+    orders = _operation_specs("orders_v0")["getOrder"]
+    report = next(spec for spec in _operation_specs("reports_2021_06_30").values() if spec.operation_id == "getReportDocument")
+    provider, issuer = _counting_provider(clock, report_documents=True)
+    kept = provider.token_for(orders, path="/orders/v0/orders/1")
+    document = provider.token_for(report, path="/reports/2021-06-30/documents/DOC")
+    assert document is not None
+
+    provider.invalidate(report, path="/reports/2021-06-30/documents/DOC", refused=document)
+
+    assert (provider.token_for(orders, path="/orders/v0/orders/2"), issuer.issued) == (kept, 2)
