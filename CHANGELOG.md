@@ -5,6 +5,8 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-14
+
 This release changes the public API in many places (marked **Breaking**); the library had no
 outside users yet, so no old name is kept beside its replacement.
 
