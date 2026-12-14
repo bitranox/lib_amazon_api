@@ -22,7 +22,7 @@ from ..domain.errors import NetworkError, RequestTimeoutError
 from .call_budget import active_budget
 from .deadline import call_with_deadline, validate_timeout
 
-__all__ = ["MAX_ANSWER_BYTES", "HttpxSender", "network_error"]
+__all__ = ["MAX_ANSWER_BYTES", "HttpxSender", "network_error", "pooled_client", "request_failure"]
 
 #: The most bytes of one answer the sender reads, after its content-encoding is undone: 32 MiB,
 #: far above any SP-API or Login with Amazon JSON answer. A larger answer comes from a broken or
@@ -55,6 +55,35 @@ def _body(response: httpx2.Response, *, operation: str, abandoned: threading.Eve
             raise NetworkError.unreadable_answer(operation=operation, reason=f"larger than {MAX_ANSWER_BYTES} bytes")
         pieces.append(piece)
     return b"".join(pieces)
+
+
+def pooled_client(*, timeout: float, client: httpx2.Client | None) -> httpx2.Client:
+    """Return ``client``, or a new httpx2 client with ``timeout`` per socket operation and no redirects.
+
+    Args:
+        timeout: Seconds each socket operation may take.
+        client: The client a caller passed, or None.
+
+    Returns:
+        The client to send with.
+    """
+    return client if client is not None else httpx2.Client(timeout=timeout, follow_redirects=False)
+
+
+def request_failure(exc: httpx2.RequestError, *, operation: str, timeout: float) -> RequestTimeoutError | NetworkError:
+    """Return the library error for an httpx2 request failure: a timeout, or a network error.
+
+    Args:
+        exc: The failure.
+        operation: The operation id named in the message.
+        timeout: The deadline a timeout names.
+
+    Returns:
+        The error to raise.
+    """
+    if isinstance(exc, httpx2.TimeoutException):
+        return RequestTimeoutError(operation=operation, timeout=timeout)
+    return network_error(exc, operation=operation)
 
 
 def network_error(exc: httpx2.RequestError, *, operation: str) -> NetworkError:
@@ -98,7 +127,7 @@ class HttpxSender:
             ValueError: ``timeout`` is not a finite positive number of at most 2147483 seconds.
         """
         self.timeout = validate_timeout(timeout)
-        self._client = client if client is not None else httpx2.Client(timeout=self.timeout, follow_redirects=False)
+        self._client = pooled_client(timeout=self.timeout, client=client)
 
     def close(self) -> None:
         """Close the pooled connections."""
@@ -147,12 +176,12 @@ class HttpxSender:
 
         try:
             return call_with_deadline(exchange, timeout)
-        except (FuturesTimeoutError, httpx2.TimeoutException):
+        except FuturesTimeoutError:
             abandoned.set()
             failure: Exception = RequestTimeoutError(operation=operation, timeout=timeout)
         except httpx2.RequestError as exc:
-            # Every other request failure: a TransportError (ConnectError, ReadError ...) and a
+            # A timeout of a socket operation, a TransportError (ConnectError, ReadError ...) or a
             # DecodingError, an answer whose content-encoding does not decode, which is as
             # transient as a broken read.
-            failure = network_error(exc, operation=operation)
+            failure = request_failure(exc, operation=operation, timeout=timeout)
         raise failure

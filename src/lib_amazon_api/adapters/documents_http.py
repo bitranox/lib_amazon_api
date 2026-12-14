@@ -25,9 +25,9 @@ from typing import TYPE_CHECKING
 import httpx2
 
 from ..application.ports import DOCUMENT_PIECE_SIZE
-from ..domain.errors import DocumentError, RequestTimeoutError
+from ..domain.errors import DocumentError
 from .deadline import validate_timeout
-from .http import network_error
+from .http import pooled_client, request_failure
 from .urls import HTTPS_OR_LOOPBACK_RULE, is_https_or_loopback
 
 if TYPE_CHECKING:
@@ -108,7 +108,7 @@ class HttpxDocumentTransfer:
             ValueError: ``timeout`` is not a finite positive number of at most 2147483 seconds.
         """
         self.timeout = validate_timeout(timeout)
-        self._client = client if client is not None else httpx2.Client(timeout=self.timeout, follow_redirects=False)
+        self._client = pooled_client(timeout=self.timeout, client=client)
 
     def __enter__(self) -> Self:
         """Return the transfer itself; leaving the block closes it."""
@@ -141,11 +141,9 @@ class HttpxDocumentTransfer:
         headers = {"content-type": content_type, "content-length": str(size)}
         try:
             response = self._client.put(_checked(url), content=chunks, headers=headers)
-        except httpx2.TimeoutException:
-            raise RequestTimeoutError(operation=_OPERATION_UPLOAD, timeout=self.timeout) from None
         except httpx2.RequestError as exc:
-            # A TransportError, or a DecodingError: the answer's content-encoding did not decode.
-            raise network_error(exc, operation=_OPERATION_UPLOAD) from None
+            # A timeout, a TransportError, or a DecodingError: the answer's content-encoding did not decode.
+            raise request_failure(exc, operation=_OPERATION_UPLOAD, timeout=self.timeout) from None
         if response.status_code not in _HTTP_SUCCESS_RANGE:
             raise _refusal(response, what="upload")
 
@@ -182,7 +180,5 @@ class HttpxDocumentTransfer:
                 if on_content_type is not None:
                     on_content_type(response.headers.get("content-type"))
                 yield from _after(response.iter_raw(DOCUMENT_PIECE_SIZE), drop, start=start)
-        except httpx2.TimeoutException:
-            raise RequestTimeoutError(operation=_OPERATION_DOWNLOAD, timeout=self.timeout) from None
         except httpx2.RequestError as exc:
-            raise network_error(exc, operation=_OPERATION_DOWNLOAD) from None
+            raise request_failure(exc, operation=_OPERATION_DOWNLOAD, timeout=self.timeout) from None
