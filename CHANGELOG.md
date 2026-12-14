@@ -5,6 +5,8 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-14
+
 ### Added
 
 - Read-only integration tests against a live seller account
