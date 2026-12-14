@@ -60,3 +60,22 @@ def test_a_conditional_delete_removes_only_the_value_it_was_told_of(tmp_path: Pa
     cache.delete("key", holding=lambda stored: stored == "newer")
 
     assert (kept, cache.get("key")) == ("newer", None)
+
+
+@pytest.mark.os_posix
+@pytest.mark.parametrize("first", ["get", "set"])
+def test_a_cache_folder_made_on_the_first_use_is_its_owner_s_only(tmp_path: Path, first: str) -> None:
+    # The lock file lives in the folder too; taking the lock must not make the folder first,
+    # with the umask's mode, before the cache could make it owner-only.
+    folder = tmp_path / "made" / "lib_amazon_api"
+    cache = JsonFileTokenCache(folder / "tokens.json", lock_timeout=10.0)
+    previous = os.umask(0o022)
+    try:
+        if first == "get":
+            cache.get("key")
+        else:
+            cache.set("key", "Atza|token")
+    finally:
+        os.umask(previous)
+
+    assert folder.stat().st_mode & 0o777 == 0o700

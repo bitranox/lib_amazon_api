@@ -61,7 +61,7 @@ class JsonFileTokenCache:
     """
 
     def __init__(self, path: Path, *, lock_timeout: float) -> None:
-        """Create the cache; the file and its directory appear on the first write.
+        """Create the cache; its folder (owner-only) appears on the first use, the file on the first write.
 
         Args:
             path: The JSON file.
@@ -70,10 +70,19 @@ class JsonFileTokenCache:
         self.path = path
         self._lock = FileLock(path.with_name(path.name + ".lock"), timeout=lock_timeout)
 
+    def _locked(self) -> FileLock:
+        """Return the file lock, after making the folder owner-only if it is missing.
+
+        Taking the lock creates its file, and with it a missing folder in the umask's mode; made
+        first, the folder is the owner's only.
+        """
+        self.path.parent.mkdir(parents=True, exist_ok=True, mode=_DIR_MODE)
+        return self._lock
+
     def get(self, key: str) -> str | None:
         """Return the value stored under ``key``, or None (also when the file cannot be read)."""
         try:
-            with self._lock:
+            with self._locked():
                 return self._read().get(key)
         except _STORAGE_ERRORS as exc:
             logger.debug("token cache read failed: %s", type(exc).__name__)
@@ -109,7 +118,7 @@ class JsonFileTokenCache:
     def _update(self, change: Callable[[dict[str, str]], bool]) -> None:
         """Apply ``change`` to the stored data under the lock; write only when it returns True."""
         try:
-            with self._lock:
+            with self._locked():
                 data = self._read()
                 if change(data):
                     self._write(data)
@@ -134,7 +143,6 @@ class JsonFileTokenCache:
         return {key: value for key, value in loaded.items() if isinstance(value, str)}
 
     def _write(self, data: dict[str, str]) -> None:
-        self.path.parent.mkdir(parents=True, exist_ok=True, mode=_DIR_MODE)
         # mkstemp: O_CREAT | O_EXCL (O_NOFOLLOW where the OS has it), binary, mode 0600, a random name.
         descriptor, name = tempfile.mkstemp(dir=self.path.parent, prefix=f".{self.path.name}.", suffix=".tmp")
         temporary = Path(name)
