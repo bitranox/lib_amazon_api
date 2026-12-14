@@ -34,7 +34,7 @@ application = "my-tool/1.0"          # Name/Version put in front of the user-age
 enabled = true                       # share access tokens between processes through a file
 path = ""                            # the cache file, absolute (~ is expanded); empty: lwa_tokens.json in the per-user cache folder
 refresh_margin = 60.0                # seconds before expiry a token is replaced (0 to 3000), Restricted Data Tokens too
-lock_timeout = 10.0                  # seconds to wait for the cache file's lock, above 0, at most 3600
+lock_timeout = 10.0                  # seconds to wait for the cache file's lock (within a call, at most its call_timeout's rest), above 0, at most 3600
 
 [amazon.http]
 request_timeout = 30.0               # hard deadline of one SP-API exchange, seconds, above 0, at most 2147483

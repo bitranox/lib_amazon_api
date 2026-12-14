@@ -13,7 +13,9 @@ code that takes no budget parameter: the Login with Amazon token request (behind
 :class:`~lib_amazon_api.application.ports.AccessTokenSource` port) and the Tokens API call for a
 Restricted Data Token, which goes through a generated client and a second transport. Both end in
 :class:`~lib_amazon_api.adapters.http.HttpxSender`, which reads :func:`active_budget`; the second
-transport opens a budget of its own, never longer than what the outer one has left.
+transport opens a budget of its own, never longer than what the outer one has left. The token
+cache (:class:`~lib_amazon_api.adapters.token_cache.JsonFileTokenCache`) reads it too and waits for
+its file lock no longer than the budget lasts.
 
 A lock another thread holds while it fetches a token (the token providers let one caller fetch
 while the others wait) is not timed here: that fetch runs under its own caller's budget, and the

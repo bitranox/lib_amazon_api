@@ -3,10 +3,14 @@
 from __future__ import annotations
 
 import os
+import time
 from typing import TYPE_CHECKING
 
 import pytest
+from filelock import FileLock
 
+from lib_amazon_api.adapters.call_budget import call_budget
+from lib_amazon_api.adapters.clock import SystemClock
 from lib_amazon_api.adapters.token_cache import JsonFileTokenCache
 
 if TYPE_CHECKING:
@@ -79,3 +83,39 @@ def test_a_cache_folder_made_on_the_first_use_is_its_owner_s_only(tmp_path: Path
         os.umask(previous)
 
     assert folder.stat().st_mode & 0o777 == 0o700
+
+
+# Far above the call budget below, so a wait that ignores the budget cannot pass for one that keeps it.
+_LONG_LOCK_WAIT = 30.0
+
+
+@pytest.mark.os_agnostic
+@pytest.mark.parametrize("step", ["get", "set"])
+def test_a_lock_held_elsewhere_is_waited_for_only_as_long_as_the_call_budget_lasts(tmp_path: Path, step: str) -> None:
+    path = tmp_path / "tokens.json"
+    cache = JsonFileTokenCache(path, lock_timeout=_LONG_LOCK_WAIT)
+    cache.set("key", "Atza|old")
+    held = FileLock(path.with_name(path.name + ".lock"))
+
+    with held, call_budget(SystemClock(), operation="getOrder", seconds=0.5):
+        started = time.perf_counter()
+        if step == "get":
+            assert cache.get("key") is None
+        else:
+            cache.set("key", "Atza|new")
+        waited = time.perf_counter() - started
+
+    assert waited < _LONG_LOCK_WAIT / 3
+    assert cache.get("key") == "Atza|old"
+
+
+@pytest.mark.os_agnostic
+def test_a_spent_call_budget_still_reads_a_free_cache(tmp_path: Path) -> None:
+    cache = JsonFileTokenCache(tmp_path / "tokens.json", lock_timeout=_LONG_LOCK_WAIT)
+    cache.set("key", "Atza|token")
+
+    with call_budget(SystemClock(), operation="getOrder", seconds=0.000001):
+        time.sleep(0.01)
+        found = cache.get("key")
+
+    assert found == "Atza|token"

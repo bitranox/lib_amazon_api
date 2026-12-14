@@ -21,10 +21,13 @@ from typing import TYPE_CHECKING
 
 from filelock import FileLock, Timeout
 
+from .call_budget import active_budget
 from .wire import parse_json_object
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+
+    from filelock import AcquireReturnProxy
 
 __all__ = ["JsonFileTokenCache"]
 
@@ -65,19 +68,28 @@ class JsonFileTokenCache:
 
         Args:
             path: The JSON file.
-            lock_timeout: Seconds to wait for the lock before treating the call as a miss.
+            lock_timeout: Seconds to wait for the lock before treating the call as a miss; inside
+                an operation call at most what its budget has left.
         """
         self.path = path
-        self._lock = FileLock(path.with_name(path.name + ".lock"), timeout=lock_timeout)
+        self._lock_timeout = lock_timeout
+        self._lock = FileLock(path.with_name(path.name + ".lock"))
 
-    def _locked(self) -> FileLock:
-        """Return the file lock, after making the folder owner-only if it is missing.
+    def _locked(self) -> AcquireReturnProxy[FileLock]:
+        """Take the file lock, after making the folder owner-only if it is missing.
 
         Taking the lock creates its file, and with it a missing folder in the umask's mode; made
-        first, the folder is the owner's only.
+        first, the folder is the owner's only. Inside an operation call the wait for the lock
+        ends with the call's budget, when that is sooner than ``lock_timeout``; with nothing left
+        the lock is tried once.
+
+        Raises:
+            filelock.Timeout: The lock was not free in time.
         """
         self.path.parent.mkdir(parents=True, exist_ok=True, mode=_DIR_MODE)
-        return self._lock
+        budget = active_budget()
+        wait = self._lock_timeout if budget is None else max(0.0, min(self._lock_timeout, budget.remaining()))
+        return self._lock.acquire(timeout=wait)
 
     def get(self, key: str) -> str | None:
         """Return the value stored under ``key``, or None (also when the file cannot be read)."""
