@@ -32,7 +32,7 @@ from .adapters.rate_limiter import CallerIdentity, RateLimiter
 from .adapters.restricted_tokens import RestrictedDataTokenProvider
 from .adapters.sp_api_transport import RetryPolicy, SpApiTransport, TokenSources, TransportTarget, build_user_agent
 from .adapters.token_cache import JsonFileTokenCache
-from .adapters.urls import HTTPS_OR_LOOPBACK_RULE, is_https_or_loopback
+from .adapters.urls import HTTPS_OR_LOOPBACK_RULE, is_http_loopback, is_https_or_loopback
 from .apis.tokens_2021_03_01 import TokensClient
 from .apis.tokens_2021_03_01.models import CreateRestrictedDataTokenRequest, RestrictedResource, RestrictedResourceMethod
 from .application.operations import OperationSpec
@@ -314,21 +314,27 @@ def _restricted_source(settings: AmazonSettings, *, issuing: SpApiTransport, clo
     )
 
 
-def create_document_transfer(settings: AmazonSettings) -> HttpxDocumentTransfer:
+def create_document_transfer(settings: AmazonSettings, *, overrides: TransportOverrides | None = None) -> HttpxDocumentTransfer:
     """Build what moves feed and report document content to and from its presigned URLs.
 
     Pass it to :class:`lib_amazon_api.documents.FeedDocuments` and
     :class:`lib_amazon_api.documents.ReportDocuments` together with
     :func:`create_document_policy`'s policy, which says how they retry a failed transfer.
+    A presigned URL must be https; plain http to a loopback host is allowed only when the
+    overridden SP-API ``endpoint`` is itself an http loopback URL (a local test server),
+    since the URL comes from that endpoint's answer.
 
     Args:
         settings: The ``[amazon]`` settings; ``[amazon.documents] socket_timeout`` bounds each
             socket operation of a transfer.
+        overrides: Only its ``endpoint`` is read; pass the overrides given to
+            :func:`create_transport`.
 
     Returns:
         The transfer.
     """
-    return HttpxDocumentTransfer(timeout=settings.documents.socket_timeout)
+    endpoint = (overrides or TransportOverrides()).endpoint
+    return HttpxDocumentTransfer(timeout=settings.documents.socket_timeout, loopback=endpoint is not None and is_http_loopback(endpoint))
 
 
 def create_document_policy(settings: AmazonSettings, *, overrides: TransportOverrides | None = None) -> DocumentPolicy:

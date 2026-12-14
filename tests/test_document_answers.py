@@ -10,7 +10,7 @@ from sp_api_fakes import FakeClock, FakeServer, Recorded, Reply, local_overrides
 
 from lib_amazon_api.apis.feeds_2021_06_30 import FeedsClient
 from lib_amazon_api.apis.reports_2021_06_30 import ReportsClient
-from lib_amazon_api.composition import create_document_policy, create_document_transfer, create_transport
+from lib_amazon_api.composition import TransportOverrides, create_document_policy, create_document_transfer, create_transport
 from lib_amazon_api.documents import FeedDocuments, ReportDocuments
 from lib_amazon_api.domain import DocumentError
 
@@ -34,7 +34,7 @@ def storage() -> Iterator[FakeServer]:
 
 def _helpers(sp: FakeServer) -> tuple[FeedDocuments, ReportDocuments]:
     transport = sp.owns(create_transport(SETTINGS, overrides=local_overrides(sp, sp, FakeClock())))
-    transfer = sp.owns(create_document_transfer(SETTINGS))
+    transfer = sp.owns(create_document_transfer(SETTINGS, overrides=TransportOverrides(endpoint=sp.url)))
     policy = create_document_policy(SETTINGS)
     return (
         FeedDocuments(feeds=FeedsClient(transport), transfer=transfer, policy=policy),

@@ -24,7 +24,7 @@ from sp_api_fakes import FakeClock, FakeServer, Recorded, Reply, local_overrides
 
 from lib_amazon_api.apis.feeds_2021_06_30 import FeedsClient
 from lib_amazon_api.apis.reports_2021_06_30 import ReportsClient
-from lib_amazon_api.composition import create_document_policy, create_document_transfer, create_transport
+from lib_amazon_api.composition import TransportOverrides, create_document_policy, create_document_transfer, create_transport
 from lib_amazon_api.documents import FeedDocuments, ReportDocuments, gunzip_chunks
 from lib_amazon_api.domain import AmazonApiError, DocumentError, DocumentLimits, NetworkError, RequestLimitError
 from lib_amazon_api.schemas import iter_rows, parse_document
@@ -34,6 +34,9 @@ from lib_amazon_api.schemas.reports.vendor_sales_report import SalesByAsin, Vend
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable, Iterator
+
+    from lib_amazon_api.adapters.documents_http import HttpxDocumentTransfer
+    from lib_amazon_api.config import AmazonSettings
 
 _SPEC = Path(__file__).resolve().parent.parent / "spec" / "schemas"
 TAB_REPORT = b"sku\tasin\tquantity\n" + b"".join(f"SKU-{n}\tB000TEST{n:02d}\t{n}\n".encode() for n in range(2000))
@@ -74,12 +77,16 @@ def _clients(sp: FakeServer) -> tuple[FeedsClient, ReportsClient]:
     return FeedsClient(transport), ReportsClient(transport)
 
 
+def _transfer(sp: FakeServer, settings: AmazonSettings = SETTINGS) -> HttpxDocumentTransfer:
+    return sp.owns(create_document_transfer(settings, overrides=TransportOverrides(endpoint=sp.url)))
+
+
 def _reports(sp: FakeServer) -> ReportDocuments:
-    return ReportDocuments(reports=_clients(sp)[1], transfer=sp.owns(create_document_transfer(SETTINGS)), policy=POLICY)
+    return ReportDocuments(reports=_clients(sp)[1], transfer=_transfer(sp), policy=POLICY)
 
 
 def _feeds(sp: FakeServer) -> FeedDocuments:
-    return FeedDocuments(feeds=_clients(sp)[0], transfer=sp.owns(create_document_transfer(SETTINGS)), policy=POLICY)
+    return FeedDocuments(feeds=_clients(sp)[0], transfer=_transfer(sp), policy=POLICY)
 
 
 def _uploads(storage: FakeServer) -> list[Recorded]:
@@ -122,7 +129,7 @@ def test_an_upload_answer_that_cannot_be_decoded_is_a_network_error() -> None:
     # httpx2 reads and decodes the PUT's answer; a content-encoding that does not decode raises
     # DecodingError, which is no TransportError.
     with running_server([Reply(body=b"this is not gzip", headers={"content-encoding": "gzip"})]) as storage:
-        transfer = storage.owns(create_document_transfer(SETTINGS))
+        transfer = storage.owns(create_document_transfer(SETTINGS, overrides=TransportOverrides(endpoint=storage.url)))
         with pytest.raises(NetworkError) as caught:
             transfer.upload(storage.url + "/upload", content_type="text/plain", chunks=[b"ab"], size=2)
     assert str(caught.value) == "document-upload got an answer that could not be read (DecodingError); the request may have been carried out"
@@ -286,7 +293,7 @@ def test_a_download_left_unread_releases_its_connection_when_closed() -> None:
             running_server([Reply(body=big)]) as storage,
             running_server(SpApi(storage.url)) as sp,
             create_transport(SETTINGS, overrides=local_overrides(sp, sp, FakeClock())) as transport,
-            create_document_transfer(SETTINGS) as transfer,
+            create_document_transfer(SETTINGS, overrides=TransportOverrides(endpoint=sp.url)) as transfer,
             ReportDocuments(reports=ReportsClient(transport), transfer=transfer, policy=POLICY).download("amzn1.spdoc.1.4.eu.DOC") as content,
         ):
             assert len(next(content)) == 64 * 1024
@@ -394,7 +401,7 @@ def test_closing_the_document_transfer_releases_its_connections(storage: FakeSer
         with (
             running_server(SpApi(storage.url)) as sp,
             create_transport(SETTINGS, overrides=local_overrides(sp, sp, clock)) as transport,
-            create_document_transfer(SETTINGS) as transfer,
+            create_document_transfer(SETTINGS, overrides=TransportOverrides(endpoint=sp.url)) as transfer,
         ):
             content = b"".join(ReportDocuments(reports=ReportsClient(transport), transfer=transfer, policy=POLICY).chunks("amzn1.spdoc.1.4.eu.DOC"))
             assert content == TAB_REPORT
@@ -546,7 +553,7 @@ def test_a_json_report_downloads_into_its_model_whole_and_row_by_row() -> None:
 def test_the_document_limits_reach_the_parse_from_the_settings() -> None:
     settings = make_settings(documents={"max_document_bytes": len(_SALES_JSON) - 1, "max_row_bytes": 30})
     with running_server([Reply(body=_SALES_JSON)] * 2) as storage, running_server(SpApi(storage.url)) as sp:
-        reports = ReportDocuments(reports=_clients(sp)[1], transfer=sp.owns(create_document_transfer(settings)), policy=create_document_policy(settings))
+        reports = ReportDocuments(reports=_clients(sp)[1], transfer=_transfer(sp, settings), policy=create_document_policy(settings))
         with reports.download("amzn1.spdoc.1.4.eu.DOC") as content:
             assert content.limits == DocumentLimits(max_document_bytes=len(_SALES_JSON) - 1, max_row_bytes=30)
             with pytest.raises(DocumentError, match="max_document_bytes"):

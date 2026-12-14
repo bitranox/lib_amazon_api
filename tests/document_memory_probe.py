@@ -206,7 +206,7 @@ def _run(size: int, storage_url: str) -> tuple[ReportDocuments, FeedDocuments]:
     )
     clock = SystemClock()
     transport = create_transport(settings, overrides=TransportOverrides(endpoint=url, lwa_url=url + "/auth/o2/token", limiter=RateLimiter(clock=clock)))
-    transfer = create_document_transfer(settings)
+    transfer = create_document_transfer(settings, overrides=TransportOverrides(endpoint=url))
     policy = create_document_policy(settings)
     return ReportDocuments(reports=ReportsClient(transport), transfer=transfer, policy=policy), FeedDocuments(
         feeds=FeedsClient(transport), transfer=transfer, policy=policy

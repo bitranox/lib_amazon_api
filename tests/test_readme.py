@@ -4,8 +4,9 @@ The examples are collected from ``DOCUMENTS`` in that order, so each python bloc
 position ``_PYTHON_OUTPUT`` pairs it with. The Quick Start's ``.env`` lines become a real ``.env``
 file in the start directory, so the Python examples load their settings through every
 configuration layer, as a reader's would. The one
-change made to the example code is the endpoint: ``create_transport(settings)`` gets the fake
-servers' URLs as overrides (production endpoints are not configuration keys, see config.py).
+change made to the example code is the endpoint: ``create_transport(settings)`` and
+``create_document_transfer(settings)`` get the fake servers' URLs as overrides (production
+endpoints are not configuration keys, see config.py).
 The command lines run through the CLI entry point with a transport factory that does the same.
 The ``uv`` installation lines are the only lines not run.
 """
@@ -56,6 +57,7 @@ DOCUMENTS = (
 _BLOCK = re.compile(r"^```(\w+)\n(.*?)^```", re.MULTILINE | re.DOTALL)
 _ENV_LINE = re.compile(r"^AMAZON__\w+=.*$", re.MULTILINE)
 _TRANSPORT_CALL = "create_transport(settings)"
+_TRANSFER_CALL = "create_document_transfer(settings)"
 _COMMAND = "lib-amazon-api"
 SKU = "SKU-1"
 SALES_REPORT = json.dumps(
@@ -280,7 +282,8 @@ def test_each_readme_python_example_runs_and_prints_what_it_should(
     assert code.count(_TRANSPORT_CALL) == (0 if index in _WITHOUT_TRANSPORT else 1)
 
     script = readers_directory / f"readme_example_{index}.py"
-    script.write_text(code.replace(_TRANSPORT_CALL, "create_transport(settings, overrides=README_OVERRIDES)"), encoding="utf-8")
+    local = code.replace(_TRANSPORT_CALL, "create_transport(settings, overrides=README_OVERRIDES)")
+    script.write_text(local.replace(_TRANSFER_CALL, "create_document_transfer(settings, overrides=README_OVERRIDES)"), encoding="utf-8")
     runpy.run_path(str(script), init_globals={"README_OVERRIDES": _overrides(server)})
 
     assert capsys.readouterr().out == _PYTHON_OUTPUT[index]

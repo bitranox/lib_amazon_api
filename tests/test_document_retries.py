@@ -191,7 +191,7 @@ def world_for() -> Iterator[Callable[..., World]]:
         sp.start()
         stack.append((storage, sp))
         transport = sp.owns(create_transport(chosen, overrides=local_overrides(sp, sp, clock)))
-        transfer = sp.owns(create_document_transfer(chosen))
+        transfer = sp.owns(create_document_transfer(chosen, overrides=TransportOverrides(endpoint=sp.url)))
         policy = create_document_policy(chosen, overrides=TransportOverrides(clock=clock, jitter=lambda: 0.0))
         reports = ReportDocuments(reports=ReportsClient(transport), transfer=transfer, policy=policy)
         feeds = FeedDocuments(feeds=FeedsClient(transport), transfer=transfer, policy=policy)
@@ -579,7 +579,7 @@ def test_a_transfer_of_your_own_keeps_the_configured_retries_and_limits(world_fo
     settings = _settings(max_retries=0, max_document_bytes=1024)
     world = world_for([status(503)], settings=settings)
     clock = world.clock
-    with HttpxDocumentTransfer(timeout=5.0) as inner:
+    with HttpxDocumentTransfer(timeout=5.0, loopback=True) as inner:
         counting = _Counting(inner)
         policy = create_document_policy(settings, overrides=TransportOverrides(clock=clock, jitter=lambda: 0.0))
         reports = ReportDocuments(reports=world.reports_client, transfer=counting, policy=policy)
@@ -605,7 +605,7 @@ def test_the_transfer_hands_on_the_content_from_the_byte_asked_for(start: int, a
     storage = FakeServer(lambda request: step(DOCUMENT, _start_of(request)))
     storage.start()
     try:
-        with create_document_transfer(_settings()) as transfer:
+        with create_document_transfer(_settings(), overrides=TransportOverrides(endpoint=storage.url)) as transfer:
             got = b"".join(transfer.download(f"{storage.url}/doc", start=start))
     finally:
         storage.stop()

@@ -19,6 +19,7 @@ dropped. The transfer does not retry anything itself: the document helpers do, a
 from __future__ import annotations
 
 import re
+import urllib.parse
 from http import HTTPStatus
 from typing import TYPE_CHECKING
 
@@ -45,9 +46,20 @@ _HTTP_SUCCESS_RANGE = range(200, 300)
 _RANGE_START = re.compile(r"bytes ([0-9]{1,20})-")
 
 
-def _checked(url: str) -> str:
-    if not is_https_or_loopback(url):
-        raise DocumentError(f"a document URL {HTTPS_OR_LOOPBACK_RULE}")
+def _checked(url: str, *, loopback: bool) -> str:
+    """Return ``url`` when a transfer may go there.
+
+    Raises:
+        DocumentError: ``url`` is not https, and plain http to a loopback host is not allowed
+            or ``url`` names another host.
+    """
+    if loopback:
+        if not is_https_or_loopback(url):
+            raise DocumentError(f"a document URL {HTTPS_OR_LOOPBACK_RULE}")
+        return url
+    parts = urllib.parse.urlsplit(url)
+    if parts.scheme != "https" or not parts.hostname:
+        raise DocumentError("a document URL must be an https URL")
     return url
 
 
@@ -92,15 +104,22 @@ def _after(pieces: Iterator[bytes], drop: int, *, start: int) -> Iterator[bytes]
 class HttpxDocumentTransfer:
     """Uploads and downloads document content through one pooled httpx2 client.
 
+    A presigned URL comes from Amazon's answer, so it is trusted only as far as the endpoint
+    that answered: plain http to a loopback host is allowed only when the SP-API endpoint is
+    itself on this machine (``loopback``), as in tests; otherwise every URL must be https.
+
     Attributes:
         timeout: Seconds each socket operation may take.
+        loopback: Whether plain http to a loopback host is allowed.
     """
 
-    def __init__(self, *, timeout: float, client: httpx2.Client | None = None) -> None:
+    def __init__(self, *, timeout: float, loopback: bool, client: httpx2.Client | None = None) -> None:
         """Create the transfer.
 
         Args:
             timeout: Seconds each socket operation may take.
+            loopback: Allow plain http to a loopback host; only for an SP-API endpoint that is
+                itself an http loopback URL.
             client: The httpx2 client to use; by default one with that timeout and no redirects.
 
         Raises:
@@ -108,6 +127,7 @@ class HttpxDocumentTransfer:
             ValueError: ``timeout`` is not a finite positive number of at most 2147483 seconds.
         """
         self.timeout = validate_timeout(timeout)
+        self.loopback = loopback
         self._client = pooled_client(timeout=self.timeout, client=client)
 
     def __enter__(self) -> Self:
@@ -140,7 +160,7 @@ class HttpxDocumentTransfer:
         """
         headers = {"content-type": content_type, "content-length": str(size)}
         try:
-            response = self._client.put(_checked(url), content=chunks, headers=headers)
+            response = self._client.put(_checked(url, loopback=self.loopback), content=chunks, headers=headers)
         except httpx2.RequestError as exc:
             # A timeout, a TransportError, or a DecodingError: the answer's content-encoding did not decode.
             raise request_failure(exc, operation=_OPERATION_UPLOAD, timeout=self.timeout) from None
@@ -173,7 +193,7 @@ class HttpxDocumentTransfer:
         """
         headers = {"range": f"bytes={start}-"} if start else {}
         try:
-            with self._client.stream("GET", _checked(url), headers=headers) as response:
+            with self._client.stream("GET", _checked(url, loopback=self.loopback), headers=headers) as response:
                 if response.status_code not in _HTTP_SUCCESS_RANGE:
                     raise _refusal(response, what="download")
                 drop = _bytes_to_drop(response, start)

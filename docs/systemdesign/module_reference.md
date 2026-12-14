@@ -226,8 +226,9 @@ document transfer to `ReportContent`.
   goes to the sandbox. `TransportOverrides` replaces endpoints (`production_endpoint` is that
   production host), clock, jitter or rate limiter (tests use it; an http URL is accepted only for a
   loopback host).
-* `create_document_transfer(settings) -> HttpxDocumentTransfer` - moves document content, each
-  socket operation bounded by `[amazon.documents] socket_timeout`.
+* `create_document_transfer(settings, *, overrides=None) -> HttpxDocumentTransfer` - moves document
+  content, each socket operation bounded by `[amazon.documents] socket_timeout`; a presigned URL
+  must be https, plain http to a loopback host only when `overrides.endpoint` is itself one.
 * `create_document_policy(settings, *, overrides=None) -> DocumentPolicy` - the `[amazon.documents]`
   retries (a `RetryPolicy`) and parse limits, with a clock (`overrides` gives the clock and jitter).
 * `shared_rate_limiter(*, sandbox, policy=None)` - the process-wide limiter, one per sandbox flag
@@ -321,8 +322,9 @@ character write one it lacks as a backslash escape instead of raising `UnicodeEn
 * `http` - `HttpxSender` (an answer read up to `MAX_ANSWER_BYTES`), `pooled_client`,
   `request_failure`; `deadline` - `call_with_deadline`, `validate_timeout`.
 * `documents_http` - `HttpxDocumentTransfer` (PUT with content-length, raw streamed GET from a
-  `start` byte: `Range`, a 206 checked against it, a 200 with the leading bytes dropped).
-* `urls` - `is_https_or_loopback`; `wire` - boundary models for LWA answers, error bodies, cache entries;
+  `start` byte: `Range`, a 206 checked against it, a 200 with the leading bytes dropped; https
+  only unless built with `loopback=True`).
+* `urls` - `is_https_or_loopback`, `is_http_loopback`; `wire` - boundary models for LWA answers, error bodies, cache entries;
   `clock` - `SystemClock`.
 
 ---

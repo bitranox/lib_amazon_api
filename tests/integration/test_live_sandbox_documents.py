@@ -57,7 +57,7 @@ def recorded() -> _Headers:
 @pytest.fixture
 def transfer(recorded: _Headers) -> Iterator[HttpxDocumentTransfer]:
     client = httpx2.Client(timeout=30.0, follow_redirects=False, event_hooks={"response": [recorded]})
-    with HttpxDocumentTransfer(timeout=30.0, client=client) as opened:
+    with HttpxDocumentTransfer(timeout=30.0, loopback=False, client=client) as opened:
         yield opened
 
 

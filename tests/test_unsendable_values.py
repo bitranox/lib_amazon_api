@@ -25,7 +25,7 @@ from lib_amazon_api.apis.reports_2021_06_30 import ReportsClient
 from lib_amazon_api.apis.reports_2021_06_30.models import CreateReportSpecification
 from lib_amazon_api.apis.supply_sources_2020_07_01 import SupplySourcesClient
 from lib_amazon_api.application.operations import OperationSpec, RawResponse
-from lib_amazon_api.composition import create_document_policy, create_document_transfer, create_transport
+from lib_amazon_api.composition import TransportOverrides, create_document_policy, create_document_transfer, create_transport
 from lib_amazon_api.documents import FeedDocuments
 from lib_amazon_api.domain import DocumentError, ParameterValueError, UnexpectedResponseError
 from lib_amazon_api.domain.rate_limit import RateLimitSpec, RateSource
@@ -168,9 +168,8 @@ def test_a_header_value_with_a_line_break_sends_nothing_and_is_not_retried() -> 
 @pytest.mark.parametrize("content_type", ["text/plain\r\nx-injected: 1", "text/plain; charset=" + chr(0xE4)], ids=["crlf", "non-ascii"])
 def test_a_feed_content_type_that_is_not_printable_ascii_is_refused_before_anything_is_sent(content_type: str, sp_server: FakeServer) -> None:
     transport = sp_server.owns(create_transport(make_settings(), overrides=local_overrides(sp_server, sp_server, FakeClock())))
-    feeds = FeedDocuments(
-        feeds=FeedsClient(transport), transfer=sp_server.owns(create_document_transfer(make_settings())), policy=create_document_policy(make_settings())
-    )
+    transfer = sp_server.owns(create_document_transfer(make_settings(), overrides=TransportOverrides(endpoint=sp_server.url)))
+    feeds = FeedDocuments(feeds=FeedsClient(transport), transfer=transfer, policy=create_document_policy(make_settings()))
 
     with pytest.raises(ParameterValueError, match="content_type must be printable ASCII"):
         feeds.upload(b"sku\tprice\n", content_type=content_type)
