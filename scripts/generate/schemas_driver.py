@@ -22,7 +22,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from .driver import RuffRunner, format_sources
+from .driver import RuffRunner, format_sources, pinned_commit, write_or_check
 from .jsonutil import JsonMap, UnhandledConstructError, as_map, get_map
 from .limits import check_model_patterns
 from .naming import schema_module_name, schema_root_name
@@ -463,7 +463,7 @@ def main(argv: list[str] | None = None, *, ruff: RuffRunner | None = None) -> in
     """
     args = _parse_args(sys.argv[1:] if argv is None else argv)
     root: Path = args.root
-    commit = (root / "spec" / "PINNED").read_text(encoding="utf-8").strip()
+    commit = pinned_commit(root)
     target = root / "src" / "lib_amazon_api" / "schemas"
     try:
         sources, reports = build_all(root / "spec" / "schemas", SCHEMA_FILES, commit=commit)
@@ -475,15 +475,8 @@ def main(argv: list[str] | None = None, *, ruff: RuffRunner | None = None) -> in
     sys.stdout.write("".join(f"skipped (not JSON Schema): {name}\n" for name in UNREAD_FILES))
     totals = (sum(report.models for report in reports), sum(report.enums for report in reports), sum(report.aliases for report in reports))
     sys.stdout.write(f"total: {len(reports)} modules, {totals[0]} models, {totals[1]} enums, {totals[2]} aliases\n")
-    drifted: list[str] = []
-    for key, text in format_sources(sources, ruff=ruff, package="schemas").items():
-        path = target / key
-        if path.exists() and path.read_text(encoding="utf-8") == text:
-            continue
-        drifted.append(str(path.relative_to(root)).replace("\\", "/"))
-        if not args.check:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(text, encoding="utf-8", newline="\n")
+    formatted = format_sources(sources, ruff=ruff, package="schemas")
+    drifted = write_or_check({target / key: text for key, text in formatted.items()}, root=root, check=args.check)
     for path in drifted:
         sys.stdout.write(f"{'drifted' if args.check else 'wrote'}: {path}\n")
     return 1 if args.check and drifted else 0

@@ -57,6 +57,8 @@ __all__ = [
     "format_sources",
     "generate_file",
     "main",
+    "pinned_commit",
+    "write_or_check",
 ]
 
 #: Model files the repository carries generated packages for, relative to ``spec/models``: every
@@ -478,14 +480,35 @@ def _parse_args(argv: list[str]) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
-def _apply(package: GeneratedPackage, target: Path, *, check: bool) -> list[str]:
+def pinned_commit(root: Path) -> str:
+    """Return the spec commit ``spec/PINNED`` under ``root`` names, as written there.
+
+    Args:
+        root: The project root.
+
+    Returns:
+        The file's text without surrounding white space.
+    """
+    return (root / "spec" / "PINNED").read_text(encoding="utf-8").strip()
+
+
+def write_or_check(sources: Mapping[Path, str], *, root: Path, check: bool) -> list[str]:
+    """Write each file whose text differs from ``sources`` (with ``check``, write nothing).
+
+    Args:
+        sources: The text of each generated file, by its path under ``root``.
+        root: The project root; the result names the files relative to it.
+        check: Compare only.
+
+    Returns:
+        The files that differ (written, unless ``check``), relative to ``root`` with ``/`` between
+        the parts on every system, in the order of ``sources``.
+    """
     drifted: list[str] = []
-    for name, text in package.modules.items():
-        path = target / package.package / name
-        current = path.read_text(encoding="utf-8") if path.exists() else None
-        if current == text:
+    for path, text in sources.items():
+        if path.exists() and path.read_text(encoding="utf-8") == text:
             continue
-        drifted.append(str(path.relative_to(target.parents[2])))
+        drifted.append(path.relative_to(root).as_posix())
         if not check:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text, encoding="utf-8", newline="\n")
@@ -505,7 +528,7 @@ def main(argv: list[str] | None = None, *, ruff: RuffRunner | None = None) -> in
     """
     args = _parse_args(sys.argv[1:] if argv is None else argv)
     root: Path = args.root
-    commit = (root / "spec" / "PINNED").read_text(encoding="utf-8").strip()
+    commit = pinned_commit(root)
     target = root / "src" / "lib_amazon_api" / "apis"
     totals = {"operations": 0, "methods": 0, "default rate": 0}
     built: list[GeneratedPackage] = []
@@ -520,7 +543,8 @@ def main(argv: list[str] | None = None, *, ruff: RuffRunner | None = None) -> in
         totals["methods"] += package.report.methods
         totals["default rate"] += len(package.report.default_rate)
         built.append(package)
-    drifted = [path for package in _formatted(built, ruff=ruff) for path in _apply(package, target, check=args.check)]
+    sources = {target / package.package / name: text for package in _formatted(built, ruff=ruff) for name, text in package.modules.items()}
+    drifted = write_or_check(sources, root=root, check=args.check)
     if not args.files:
         sys.stdout.write("".join(f"skipped (API removed): {stub}\n" for stub in REMOVED_STUBS))
     sys.stdout.write("total: " + ", ".join(f"{value} {name}" for name, value in totals.items()) + "\n")
