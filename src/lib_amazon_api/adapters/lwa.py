@@ -100,7 +100,8 @@ class LwaTokenClient:
             ThrottledError: LWA answered 429 (throttled).
             ApiError: LWA answered with a server error or 408.
             lib_amazon_api.domain.errors.RequestTimeoutError: No answer within the deadline.
-            lib_amazon_api.domain.errors.NetworkError: The connection failed.
+            lib_amazon_api.domain.errors.NetworkError: The connection failed, or the answer's
+                content-encoding did not decode.
         """
         request = HttpRequest(method="POST", url=self._url, headers=_FORM_HEADERS, body=_form(grant))
         response = self._sender.send(request, operation=LWA_OPERATION)

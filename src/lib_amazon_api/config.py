@@ -121,8 +121,9 @@ class HttpSettings(_Section):
     Attributes:
         request_timeout: Hard deadline of one SP-API exchange, in seconds.
         lwa_timeout: Hard deadline of one Login with Amazon exchange, in seconds.
-        max_retries: Retries after a 429; for GET, HEAD, OPTIONS, PUT and DELETE also after a 5xx
-            or a connection that failed before an answer arrived.
+        max_retries: Retries after a 429; for GET, HEAD, OPTIONS, PUT and DELETE also after a 5xx,
+            a connection that failed before an answer arrived, or an answer whose content-encoding
+            did not decode.
         backoff_base: First backoff step, in seconds.
         backoff_cap: Longest backoff step, in seconds.
         call_timeout: What one call of a generated method may take in all, in seconds: rate-limiter

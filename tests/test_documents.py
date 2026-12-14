@@ -123,8 +123,9 @@ def test_an_upload_answer_that_cannot_be_decoded_is_a_network_error() -> None:
     # DecodingError, which is no TransportError.
     with running_server([Reply(body=b"this is not gzip", headers={"content-encoding": "gzip"})]) as storage:
         transfer = storage.owns(create_document_transfer(SETTINGS))
-        with pytest.raises(NetworkError, match="failed before an answer arrived: DecodingError"):
+        with pytest.raises(NetworkError) as caught:
             transfer.upload(storage.url + "/upload", content_type="text/plain", chunks=[b"ab"], size=2)
+    assert str(caught.value) == "document-upload got an answer that could not be read (DecodingError); the request may have been carried out"
 
 
 @pytest.mark.os_agnostic

@@ -12,8 +12,9 @@ generated clients call. One call goes:
 5. a 401 or 403 drops the token it was sent with and is tried once more with a new one; a second
    refusal keeps that fresh token and raises :class:`~lib_amazon_api.domain.errors.AuthenticationError`,
    and so does a later refusal of it: a token fetched after a refusal is not renewed again;
-6. a 429 empties the bucket and is retried with backoff; a 5xx, and a connection that failed
-   before an answer arrived (:class:`~lib_amazon_api.domain.errors.NetworkError`), are retried
+6. a 429 empties the bucket and is retried with backoff; a 5xx, a connection that failed
+   before an answer arrived and an answer whose content-encoding did not decode (both
+   :class:`~lib_amazon_api.domain.errors.NetworkError`) are retried
    the same way, but only for an idempotent method (Amazon sends neither ``Retry-After`` nor a
    rate header with a 429, sp-api-facts.md section 4);
 7. anything else raises :class:`~lib_amazon_api.domain.errors.ApiError` with Amazon's errors.
@@ -282,8 +283,8 @@ class SpApiTransport:
             lib_amazon_api.domain.errors.CallTimeoutError: The next wait, retry or exchange would
                 overrun the call's budget (the failure about to be retried is its cause).
             lib_amazon_api.domain.errors.RequestTimeoutError: No answer within the deadline.
-            NetworkError: The connection failed (for an idempotent method, or a token request: on
-                every attempt).
+            NetworkError: The connection failed, or the answer's content-encoding did not decode
+                (for an idempotent method, or a token request: on every attempt).
             SandboxOnlyOperationError: The operation is sandbox-only and this transport is not.
         """
         if request.spec.sandbox_only and not self._sandbox:

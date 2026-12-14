@@ -15,7 +15,8 @@ Every error the library raises for a call that was built and then failed derives
   (``[amazon.http] request_timeout``, or ``lwa_timeout`` for a Login with Amazon request).
 - :class:`CallTimeoutError`: a :class:`RequestTimeoutError` raised when the whole call, its
   waits and retries included, would overrun ``[amazon.http] call_timeout``.
-- :class:`NetworkError`: the connection failed before an answer arrived.
+- :class:`NetworkError`: the connection failed before an answer arrived, or the answer's
+  ``content-encoding`` did not decode (the request may then have been carried out).
 - :class:`UnexpectedResponseError`: a 2xx answer did not fit the operation's response model
   (a date that names no time, a value of the wrong type); raised by the generated method.
 - :class:`SandboxOnlyOperationError`: a sandbox-only operation was called through a transport for
@@ -501,7 +502,9 @@ class NetworkError(AmazonApiError, ConnectionError):
     """The connection failed (refused, reset, TLS or DNS failure) before an answer arrived, or the answer could not be read.
 
     An answer whose ``content-encoding`` does not decode counts as unread: it is as transient as
-    a connection dropped mid-read, and retried the same way.
+    a connection dropped mid-read, and retried the same way. Its message, built by
+    :meth:`unreadable_answer`, says that an answer arrived, because the request may then have
+    been carried out.
 
     It is also a builtin :class:`ConnectionError` (an :class:`OSError`).
 
@@ -509,6 +512,8 @@ class NetworkError(AmazonApiError, ConnectionError):
         operation: The operation id, or ``lwa-token`` for a Login with Amazon request.
 
     Examples:
+        >>> str(NetworkError(operation="getCatalogItem", reason="ConnectError"))
+        'getCatalogItem failed before an answer arrived: ConnectError'
         >>> isinstance(NetworkError(operation="getCatalogItem", reason="connection refused"), OSError)
         True
     """
@@ -516,3 +521,23 @@ class NetworkError(AmazonApiError, ConnectionError):
     def __init__(self, *, operation: str, reason: str) -> None:
         super().__init__(f"{operation} failed before an answer arrived: {reason}")
         self.operation = operation
+
+    @classmethod
+    def unreadable_answer(cls, *, operation: str, reason: str) -> NetworkError:
+        """Return the error for an answer that arrived but could not be read.
+
+        Args:
+            operation: The operation id, or ``lwa-token``.
+            reason: Why the answer could not be read (the failure's class name).
+
+        Returns:
+            A NetworkError whose message says the answer arrived and the request may have been
+            carried out.
+
+        Examples:
+            >>> str(NetworkError.unreadable_answer(operation="createThing", reason="DecodingError"))
+            'createThing got an answer that could not be read (DecodingError); the request may have been carried out'
+        """
+        error = cls(operation=operation, reason=reason)
+        error.args = (f"{operation} got an answer that could not be read ({reason}); the request may have been carried out",)
+        return error

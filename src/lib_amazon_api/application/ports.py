@@ -130,7 +130,8 @@ class HttpSender(Protocol):
 
         Raises:
             lib_amazon_api.domain.errors.RequestTimeoutError: No complete answer in time.
-            lib_amazon_api.domain.errors.NetworkError: The connection failed.
+            lib_amazon_api.domain.errors.NetworkError: The connection failed, or the answer's
+                content-encoding did not decode.
         """
         ...
 

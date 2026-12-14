@@ -19,7 +19,28 @@ from ..domain.errors import NetworkError, RequestTimeoutError
 from .call_budget import active_budget
 from .deadline import call_with_deadline, validate_timeout
 
-__all__ = ["HttpxSender"]
+__all__ = ["HttpxSender", "network_error"]
+
+
+def network_error(exc: httpx2.RequestError, *, operation: str) -> NetworkError:
+    """Return the NetworkError for an httpx2 request failure, worded by its cause.
+
+    A DecodingError means an answer arrived whose ``content-encoding`` did not decode, so the
+    request may have been carried out; every other request failure (a TransportError) ended
+    before an answer arrived. Only the class name goes into the message, so nothing the request
+    carried can reach it.
+
+    Args:
+        exc: The failure.
+        operation: The operation id named in the message.
+
+    Returns:
+        The error to raise.
+    """
+    reason = type(exc).__name__
+    if isinstance(exc, httpx2.DecodingError):
+        return NetworkError.unreadable_answer(operation=operation, reason=reason)
+    return NetworkError(operation=operation, reason=reason)
 
 
 class HttpxSender:
@@ -91,7 +112,6 @@ class HttpxSender:
         except httpx2.RequestError as exc:
             # Every other request failure: a TransportError (ConnectError, ReadError ...) and a
             # DecodingError, an answer whose content-encoding does not decode, which is as
-            # transient as a broken read. Only the class name goes into the message, so nothing
-            # the request carried can reach it.
-            failure = NetworkError(operation=operation, reason=type(exc).__name__)
+            # transient as a broken read.
+            failure = network_error(exc, operation=operation)
         raise failure

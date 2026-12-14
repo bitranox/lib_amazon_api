@@ -25,8 +25,9 @@ from typing import TYPE_CHECKING
 import httpx2
 
 from ..application.ports import DOCUMENT_PIECE_SIZE
-from ..domain.errors import DocumentError, NetworkError, RequestTimeoutError
+from ..domain.errors import DocumentError, RequestTimeoutError
 from .deadline import validate_timeout
+from .http import network_error
 from .urls import HTTPS_OR_LOOPBACK_RULE, is_https_or_loopback
 
 if TYPE_CHECKING:
@@ -132,7 +133,8 @@ class HttpxDocumentTransfer:
         Raises:
             DocumentError: The URL is not allowed, or the storage service refused the upload.
             RequestTimeoutError: A socket operation took longer than the timeout.
-            NetworkError: The connection failed, or ``chunks`` held more or fewer than ``size`` bytes.
+            NetworkError: The connection failed, the answer's content-encoding did not decode,
+                or ``chunks`` held more or fewer than ``size`` bytes.
         """
         headers = {"content-type": content_type, "content-length": str(size)}
         try:
@@ -141,7 +143,7 @@ class HttpxDocumentTransfer:
             raise RequestTimeoutError(operation=_OPERATION_UPLOAD, timeout=self.timeout) from None
         except httpx2.RequestError as exc:
             # A TransportError, or a DecodingError: the answer's content-encoding did not decode.
-            raise NetworkError(operation=_OPERATION_UPLOAD, reason=type(exc).__name__) from None
+            raise network_error(exc, operation=_OPERATION_UPLOAD) from None
         if response.status_code not in _HTTP_SUCCESS_RANGE:
             raise _refusal(response, what="upload")
 
@@ -181,4 +183,4 @@ class HttpxDocumentTransfer:
         except httpx2.TimeoutException:
             raise RequestTimeoutError(operation=_OPERATION_DOWNLOAD, timeout=self.timeout) from None
         except httpx2.RequestError as exc:
-            raise NetworkError(operation=_OPERATION_DOWNLOAD, reason=type(exc).__name__) from None
+            raise network_error(exc, operation=_OPERATION_DOWNLOAD) from None

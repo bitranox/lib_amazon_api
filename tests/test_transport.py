@@ -531,11 +531,13 @@ def test_an_answer_that_cannot_be_decoded_is_a_network_error_and_retried_for_get
 def test_an_answer_that_cannot_be_decoded_is_a_network_error_for_post(lwa: FakeServer, clock: FakeClock) -> None:
     request = OperationRequest(spec=SPEC_POST, path="/things", body=b"{}")
     with running_server([_BROKEN_GZIP, _ok()]) as sp:
-        with pytest.raises(NetworkError, match="createThing failed before an answer arrived: DecodingError") as caught:
+        with pytest.raises(NetworkError) as caught:
             _transport(sp, lwa, clock).call(request)
 
         assert len(sp.requests) == 1
     assert isinstance(caught.value, AmazonApiError)
+    # The answer did arrive, so the POST may have been carried out: the message must not say otherwise.
+    assert str(caught.value) == "createThing got an answer that could not be read (DecodingError); the request may have been carried out"
 
 
 @pytest.mark.os_agnostic
