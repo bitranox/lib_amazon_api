@@ -17,7 +17,7 @@ from .operation_key import OperationKey
 
 __all__ = [
     "RateLimitSpec",
-    "RateOverride",
+    "RatePlan",
     "RatePolicy",
     "RateSource",
     "TokenBucket",
@@ -81,8 +81,8 @@ def _check_burst(burst: int) -> None:
 
 
 @dataclass(frozen=True, slots=True)
-class RateOverride:
-    """A rate and burst the caller sets for one operation, in place of Amazon's.
+class RatePlan:
+    """A rate and burst: one an override sets for an operation in place of Amazon's, or the pace kept after the share.
 
     Attributes:
         rate: Requests per second per selling partner and application pair.
@@ -109,7 +109,7 @@ class RatePolicy:
             Amazon's 429 answers and the retries after them.
         share: The fraction of each rate this process uses, above 0 and at most 1: with N
             processes calling for one seller, ``1/N`` keeps them together within Amazon's rate.
-        overrides: ``(OperationKey, RateOverride)`` pairs, sorted by the key's text; an override
+        overrides: ``(OperationKey, RatePlan)`` pairs, sorted by the key's text; an override
             replaces the operation's rate and burst (the sandbox's too), raises its
             application-wide rate and burst to its own where they are lower, before ``share``
             applies, and an answer's rate header no longer moves it. A key naming the method
@@ -123,16 +123,16 @@ class RatePolicy:
 
     Examples:
         >>> from lib_amazon_api.domain.operation_key import parse_operation_key
-        >>> policy = RatePolicy(enabled=True, share=0.5, overrides=((parse_operation_key("orders_v0.getOrder"), RateOverride(rate=4.0, burst=6)),))
-        >>> policy.scaled(rate=2.0, burst=3)
-        (1.0, 1)
+        >>> policy = RatePolicy(enabled=True, share=0.5, overrides=((parse_operation_key("orders_v0.getOrder"), RatePlan(rate=4.0, burst=6)),))
+        >>> policy.scaled(RatePlan(rate=2.0, burst=3))
+        RatePlan(rate=1.0, burst=1)
         >>> policy.override_for(parse_operation_key("orders_v0.getOrder.GET"))
-        RateOverride(rate=4.0, burst=6)
+        RatePlan(rate=4.0, burst=6)
     """
 
     enabled: bool
     share: float
-    overrides: tuple[tuple[OperationKey, RateOverride], ...]
+    overrides: tuple[tuple[OperationKey, RatePlan], ...]
 
     def __post_init__(self) -> None:
         if not (math.isfinite(self.share) and 0 < self.share <= 1):
@@ -144,7 +144,7 @@ class RatePolicy:
                 raise ValueError(f"override key {str(key)!r} appears twice; give each key one override")
             seen.add(key)
 
-    def override_for(self, key: OperationKey) -> RateOverride | None:
+    def override_for(self, key: OperationKey) -> RatePlan | None:
         """Return the override of the operation ``key`` names: the one naming its method, else the one naming none, else None."""
         for wanted in (key, key.without_method()):
             found = next((override for key, override in self.overrides if key == wanted), None)
@@ -152,9 +152,9 @@ class RatePolicy:
                 return found
         return None
 
-    def scaled(self, *, rate: float, burst: int) -> tuple[float, int]:
-        """Return ``rate`` and ``burst`` cut to this process's share; the burst stays at least 1."""
-        return rate * self.share, max(1, math.floor(burst * self.share))
+    def scaled(self, plan: RatePlan) -> RatePlan:
+        """Return ``plan`` cut to this process's share; the burst stays at least 1."""
+        return RatePlan(rate=plan.rate * self.share, burst=max(1, math.floor(plan.burst * self.share)))
 
 
 @dataclass(frozen=True, slots=True)

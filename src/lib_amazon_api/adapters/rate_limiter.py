@@ -31,13 +31,12 @@ import threading
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
 
-from ..domain.rate_limit import RatePolicy, TokenBucket
+from ..domain.rate_limit import RatePlan, RatePolicy, TokenBucket
 
 if TYPE_CHECKING:
     from ..application.operations import OperationSpec
     from ..application.ports import Clock
     from ..domain.operation_key import OperationKey
-    from ..domain.rate_limit import RateOverride
     from .call_budget import CallBudget
 
 __all__ = [
@@ -168,10 +167,10 @@ class RateLimiter:
         self._clamp_warned: set[OperationKey] = set()
         self._lock = threading.Lock()
 
-    def _held(self, key: _BucketKey, *, rate: float, burst: int, now: float) -> _Held:
-        """Return the bucket held under ``key``, or a full one of the planned ``rate`` and ``burst`` when none is."""
+    def _held(self, key: _BucketKey, plan: RatePlan, *, now: float) -> _Held:
+        """Return the bucket held under ``key``, or a full one of the planned rate and burst when none is."""
         held = self._buckets.get(key)
-        return held if held is not None else _Held(TokenBucket.full(rate=rate, burst=burst, now=now), planned_rate=rate)
+        return held if held is not None else _Held(TokenBucket.full(rate=plan.rate, burst=plan.burst, now=now), planned_rate=plan.rate)
 
     def _keep(self, key: _BucketKey, held: _Held, bucket: TokenBucket, *, now: float) -> None:
         """Hold ``bucket`` under ``key``; a new key first drops the buckets a new one would equal, once many are held."""
@@ -180,18 +179,18 @@ class RateLimiter:
             self._sweep_from = max(_SWEEP_FROM, 2 * len(self._buckets))
         self._buckets[key] = replace(held, bucket=bucket)
 
-    def _override(self, spec: OperationSpec) -> RateOverride | None:
+    def _override(self, spec: OperationSpec) -> RatePlan | None:
         return self._policy.override_for(spec.key)
 
-    def _plan(self, spec: OperationSpec, override: RateOverride | None) -> tuple[float, int]:
+    def _plan(self, spec: OperationSpec, override: RatePlan | None) -> RatePlan:
         """The operation's rate and burst for this process: the override, the sandbox's or Amazon's, cut to the share."""
         if override is not None:
-            return self._policy.scaled(rate=override.rate, burst=override.burst)
+            return self._policy.scaled(override)
         if self._sandbox:
-            return self._policy.scaled(rate=SANDBOX_RATE, burst=SANDBOX_BURST)
-        return self._policy.scaled(rate=spec.rate_limit.rate, burst=spec.rate_limit.burst)
+            return self._policy.scaled(RatePlan(rate=SANDBOX_RATE, burst=SANDBOX_BURST))
+        return self._policy.scaled(RatePlan(rate=spec.rate_limit.rate, burst=spec.rate_limit.burst))
 
-    def _application_plan(self, application_rate: float, override: RateOverride | None) -> tuple[float, int]:
+    def _application_plan(self, application_rate: float, override: RatePlan | None) -> RatePlan:
         """The application-wide rate and burst for this process, cut to the share.
 
         Amazon names no application-wide burst, so it is the rate rounded up. An override raises
@@ -202,19 +201,17 @@ class RateLimiter:
         rate, burst = application_rate, max(1, math.ceil(application_rate))
         if override is not None:
             rate, burst = max(rate, override.rate), max(burst, override.burst)
-        return self._policy.scaled(rate=rate, burst=burst)
+        return self._policy.scaled(RatePlan(rate=rate, burst=burst))
 
     def _buckets_for(self, identity: CallerIdentity, spec: OperationSpec, now: float) -> dict[_BucketKey, _Held]:
         """The buckets a call of ``spec`` takes a token from: the operation's own first, then the application-wide one."""
         override = self._override(spec)
-        rate, burst = self._plan(spec, override)
         own = _operation_key(identity, spec)
-        buckets = {own: self._held(own, rate=rate, burst=burst, now=now)}
+        buckets = {own: self._held(own, self._plan(spec, override), now=now)}
         application_rate = spec.rate_limit.application_rate
         if application_rate is not None and not self._sandbox:
             shared = _BucketKey(owner=_ApplicationWide(application=identity.application), operation=spec.key)
-            shared_rate, shared_burst = self._application_plan(application_rate, override)
-            buckets[shared] = self._held(shared, rate=shared_rate, burst=shared_burst, now=now)
+            buckets[shared] = self._held(shared, self._application_plan(application_rate, override), now=now)
         return buckets
 
     def acquire(self, identity: CallerIdentity, spec: OperationSpec, *, budget: CallBudget | None = None) -> float:
@@ -283,11 +280,10 @@ class RateLimiter:
                     self._clamp_warned.add(spec.key)
                     logger.warning("%s: x-amzn-RateLimit-Limit %r is below the floor; using %s requests per second", spec.key, rate, MIN_OBSERVED_RATE)
                 rate = MIN_OBSERVED_RATE
-            rate = self._policy.scaled(rate=rate, burst=spec.rate_limit.burst)[0]
-            planned_rate, planned_burst = self._plan(spec, None)
+            rate = self._policy.scaled(RatePlan(rate=rate, burst=spec.rate_limit.burst)).rate
             now = self._clock.monotonic()
             own = _operation_key(identity, spec)
-            held = self._held(own, rate=planned_rate, burst=planned_burst, now=now)
+            held = self._held(own, self._plan(spec, None), now=now)
             self._keep(own, held, held.bucket if held.bucket.rate == rate else held.bucket.with_rate(rate, now=now), now=now)
 
     def throttled(self, identity: CallerIdentity, spec: OperationSpec) -> None:

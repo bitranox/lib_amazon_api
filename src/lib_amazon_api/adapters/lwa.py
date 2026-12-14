@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import threading
 import urllib.parse
+from dataclasses import dataclass
 from datetime import timedelta
 from http import HTTPMethod, HTTPStatus
 from typing import TYPE_CHECKING
@@ -116,25 +117,35 @@ class LwaTokenClient:
         return AccessToken(value=answer.access_token, expires_at=now + timedelta(seconds=answer.expires_in))
 
 
-def _encode(token: AccessToken, *, renewed: bool) -> str:
-    return CachedToken(access_token=token.value, expires_at=token.expires_at, renewed=renewed).model_dump_json()
+@dataclass(frozen=True, slots=True)
+class _HeldToken:
+    """An access token and whether it was fetched because the token before it was refused."""
+
+    token: AccessToken
+    renewed: bool
 
 
-def _decode(text: str) -> tuple[AccessToken, bool] | None:
-    """Return the cached token and whether it was fetched after a refusal, or None for a damaged entry."""
+def _encode(held: _HeldToken) -> str:
+    return CachedToken(access_token=held.token.value, expires_at=held.token.expires_at, renewed=held.renewed).model_dump_json()
+
+
+def _decode(text: str) -> _HeldToken | None:
+    """Return the cached token with its renewed mark, or None for a damaged entry."""
     cached = parse_or_none(CachedToken, text)
-    return (AccessToken(value=cached.access_token, expires_at=cached.expires_at), cached.renewed) if cached is not None else None
+    if cached is None:
+        return None
+    return _HeldToken(token=AccessToken(value=cached.access_token, expires_at=cached.expires_at), renewed=cached.renewed)
 
 
 def _stale(text: str, *, now: datetime) -> bool:
     """Tell whether a cached entry can no longer be used: damaged, or its token expired."""
     decoded = _decode(text)
-    return decoded is None or decoded[0].expires_at <= now
+    return decoded is None or decoded.token.expires_at <= now
 
 
 def _holds(text: str, token: AccessToken) -> bool:
     decoded = _decode(text)
-    return decoded is not None and decoded[0].value == token.value
+    return decoded is not None and decoded.token.value == token.value
 
 
 class LwaTokenProvider:
@@ -178,9 +189,7 @@ class LwaTokenProvider:
         self._client = client
         self._clock = clock
         self._cache = cache
-        self._token: AccessToken | None = None
-        # Whether self._token was fetched because the token before it was refused.
-        self._renewed = False
+        self._held: _HeldToken | None = None
         # Set by invalidate() to the refused token's value: the next token handed out replaces it.
         # Kept until a new token is in hand, because the cache may still hold the refused one (its
         # delete can fail: an unwritable folder, a full disk, a lock timeout).
@@ -192,13 +201,13 @@ class LwaTokenProvider:
             return token
         return None
 
-    def _from_cache(self) -> tuple[AccessToken, bool] | None:
-        """Return the cached token and its renewed mark, unless it is expired or the one being replaced."""
+    def _from_cache(self) -> _HeldToken | None:
+        """Return the cached token with its renewed mark, unless it is expired or the one being replaced."""
         if self._cache is None:
             return None
         text = self._cache.get(self._grant.cache_key)
         decoded = _decode(text) if text is not None else None
-        if decoded is None or self._usable(decoded[0]) is None or decoded[0].value == self._refused:
+        if decoded is None or self._usable(decoded.token) is None or decoded.token.value == self._refused:
             return None
         return decoded
 
@@ -212,20 +221,18 @@ class LwaTokenProvider:
             lib_amazon_api.domain.errors.AmazonApiError: Fetching a new token failed.
         """
         with self._lock:
-            held = self._usable(self._token)
-            if held is not None:
-                return held
-            cached = self._from_cache()
-            if cached is None:
-                renewing = self._refused is not None
-                token = self._client.fetch(self._grant, now=self._clock.now())
-                cached = (token, renewing)
+            usable = self._usable(self._held.token if self._held is not None else None)
+            if usable is not None:
+                return usable
+            held = self._from_cache()
+            if held is None:
+                held = _HeldToken(token=self._client.fetch(self._grant, now=self._clock.now()), renewed=self._refused is not None)
                 if self._cache is not None:
                     now = self._clock.now()
-                    self._cache.set(self._grant.cache_key, _encode(token, renewed=renewing), stale=lambda text: _stale(text, now=now))
-            self._token, self._renewed = cached
+                    self._cache.set(self._grant.cache_key, _encode(held), stale=lambda text: _stale(text, now=now))
+            self._held = held
             self._refused = None
-            return self._token
+            return held.token
 
     def can_renew(self, refused: AccessToken) -> bool:
         """Tell whether a refusal of ``refused`` is worth renewing the token for.
@@ -239,7 +246,8 @@ class LwaTokenProvider:
             another token (a new one, or one already in its place).
         """
         with self._lock:
-            return not (self._renewed and self._token is not None and self._token.value == refused.value)
+            held = self._held
+            return not (held is not None and held.renewed and held.token.value == refused.value)
 
     def invalidate(self, refused: AccessToken) -> None:
         """Drop ``refused`` here and in the cache, unless :meth:`can_renew` answers False for it.
@@ -248,9 +256,10 @@ class LwaTokenProvider:
             refused: The token the SP-API refused.
         """
         with self._lock:
-            if self._token is None or self._token.value != refused.value or self._renewed:
+            held = self._held
+            if held is None or held.token.value != refused.value or held.renewed:
                 return
-            self._token = None
+            self._held = None
             self._refused = refused.value
             if self._cache is not None:
                 self._cache.delete(self._grant.cache_key, holding=lambda text: _holds(text, refused))

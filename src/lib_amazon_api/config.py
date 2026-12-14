@@ -41,7 +41,7 @@ from .domain.documents import DEFAULT_MAX_DOCUMENT_BYTES, DEFAULT_MAX_ROW_BYTES,
 from .domain.errors import problem_line
 from .domain.marketplaces import Marketplace, Region, resolve_marketplace
 from .domain.operation_key import parse_operation_key
-from .domain.rate_limit import RateOverride, RatePolicy
+from .domain.rate_limit import RatePlan, RatePolicy
 from .domain.restricted import DataElement
 from .domain.timeouts import MAX_TIMEOUT_SECONDS
 
@@ -282,7 +282,7 @@ class RateLimitSettings(_Section):
     def policy(self) -> RatePolicy:
         """The settings as the rate limiter takes them, each key read into an :class:`~lib_amazon_api.domain.operation_key.OperationKey`."""
         overrides = tuple(
-            (parse_operation_key(key), RateOverride(rate=self.overrides[key].rate, burst=self.overrides[key].burst)) for key in sorted(self.overrides)
+            (parse_operation_key(key), RatePlan(rate=self.overrides[key].rate, burst=self.overrides[key].burst)) for key in sorted(self.overrides)
         )
         return RatePolicy(enabled=self.enabled, share=self.share, overrides=overrides)
 

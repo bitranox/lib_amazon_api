@@ -359,7 +359,7 @@ exchange by its own deadline and by the rest of the running call's budget, which
 **Purpose:** framework-free types: the error family, credentials
 (`LwaCredentials`, `LwaGrant`, `AccessToken`, `GrantlessScope`), marketplaces (`Region`,
 `Marketplace`, `MARKETPLACES`, `resolve_marketplace`), rate limits (`RateLimitSpec`, `TokenBucket` (an immutable value),
-`RatePolicy`, `RateOverride`), the one record of an operation's identity (`OperationKey`: package,
+`RatePolicy`, `RatePlan`), the one record of an operation's identity (`OperationKey`: package,
 operationId and an optional method, which `OperationSpec.key`, the rate limiter's buckets, the
 override keys and the restricted list all use; `parse_operation_key`, `OVERRIDE_METHODS`)
 and the restricted operations (`RESTRICTED_OPERATIONS`, a read-only mapping keyed by `OperationKey`

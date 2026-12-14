@@ -539,22 +539,30 @@ def _file_chunks(stream: IO[bytes]) -> Iterator[bytes]:
         yield piece
 
 
+@dataclass(frozen=True, slots=True)
+class _Content:
+    """One attempt's content: its pieces, read once, and their length in bytes."""
+
+    chunks: Iterable[bytes]
+    size: int
+
+
 @contextmanager
-def _file_content(path: Path) -> Generator[tuple[Iterable[bytes], int], None, None]:
+def _file_content(path: Path) -> Generator[_Content, None, None]:
     with path.open("rb") as stream:
-        yield _file_chunks(stream), os.fstat(stream.fileno()).st_size
+        yield _Content(chunks=_file_chunks(stream), size=os.fstat(stream.fileno()).st_size)
 
 
 @contextmanager
-def _spooled_content(spool: IO[bytes]) -> Generator[tuple[Iterable[bytes], int], None, None]:
+def _spooled_content(spool: IO[bytes]) -> Generator[_Content, None, None]:
     length = spool.seek(0, os.SEEK_END)
     spool.seek(0)
-    yield _file_chunks(spool), length
+    yield _Content(chunks=_file_chunks(spool), size=length)
 
 
 @contextmanager
-def _given_content(chunks: Iterable[bytes], size: int) -> Generator[tuple[Iterable[bytes], int], None, None]:
-    yield chunks, size
+def _given_content(chunks: Iterable[bytes], size: int) -> Generator[_Content, None, None]:
+    yield _Content(chunks=chunks, size=size)
 
 
 @dataclass(frozen=True, slots=True)
@@ -567,7 +575,7 @@ class _UploadBody:
             given with ``size``, which is read once).
     """
 
-    opened: Callable[[], AbstractContextManager[tuple[Iterable[bytes], int]]]
+    opened: Callable[[], AbstractContextManager[_Content]]
     replayable: bool
 
 
@@ -626,8 +634,8 @@ def _put(target: _UploadTarget, *, body: _UploadBody, transfer: DocumentTransfer
     retries = 0
     while True:
         try:
-            with body.opened() as (chunks, length):
-                transfer.upload(target.url, content_type=target.content_type, chunks=chunks, size=length)
+            with body.opened() as content:
+                transfer.upload(target.url, content_type=target.content_type, chunks=content.chunks, size=content.size)
         except AmazonApiError as failure:
             url_refused = isinstance(failure, DocumentError) and failure.status == HTTPStatus.FORBIDDEN
             if not url_refused and not _retryable(failure):

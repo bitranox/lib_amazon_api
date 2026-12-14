@@ -20,7 +20,7 @@ from lib_amazon_api.apis.shipping_v2 import client as shipping_client
 from lib_amazon_api.application.operations import OperationSpec
 from lib_amazon_api.composition import create_transport, shared_rate_limiter
 from lib_amazon_api.config import ConfigurationError, RateLimitSettings, settings_from_section
-from lib_amazon_api.domain import OperationKey, RateLimitSpec, RateOverride, RatePolicy, RateSource, parse_operation_key
+from lib_amazon_api.domain import OperationKey, RateLimitSpec, RatePlan, RatePolicy, RateSource, parse_operation_key
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -44,7 +44,7 @@ CATALOG = OperationSpec(
 )
 
 
-def _policy(*, enabled: bool = True, share: float = 1.0, overrides: dict[str, RateOverride] | None = None) -> RatePolicy:
+def _policy(*, enabled: bool = True, share: float = 1.0, overrides: dict[str, RatePlan] | None = None) -> RatePolicy:
     chosen = overrides or {}
     return RatePolicy(enabled=enabled, share=share, overrides=tuple((parse_operation_key(key), chosen[key]) for key in sorted(chosen)))
 
@@ -76,21 +76,21 @@ def test_a_share_keeps_a_burst_of_at_least_one() -> None:
 @pytest.mark.os_agnostic
 def test_a_share_rounds_the_burst_down() -> None:
     # Burst 3 * 0.5 = 1.5 is one call at once, not two.
-    limiter = RateLimiter(clock=FakeClock(), policy=_policy(share=0.5, overrides={"orders_v0.getOrder": RateOverride(rate=2.0, burst=3)}))
+    limiter = RateLimiter(clock=FakeClock(), policy=_policy(share=0.5, overrides={"orders_v0.getOrder": RatePlan(rate=2.0, burst=3)}))
 
     assert _waits(limiter, 2) == [0.0, 1.0]
 
 
 @pytest.mark.os_agnostic
 def test_an_override_replaces_the_rate_and_burst_and_the_share_still_applies() -> None:
-    limiter = RateLimiter(clock=FakeClock(), policy=_policy(share=0.5, overrides={"orders_v0.getOrder": RateOverride(rate=8.0, burst=6)}))
+    limiter = RateLimiter(clock=FakeClock(), policy=_policy(share=0.5, overrides={"orders_v0.getOrder": RatePlan(rate=8.0, burst=6)}))
 
     assert _waits(limiter, 4) == [0.0, 0.0, 0.0, 0.25]
 
 
 @pytest.mark.os_agnostic
 def test_an_override_of_another_api_leaves_the_operation_alone() -> None:
-    limiter = RateLimiter(clock=FakeClock(), policy=_policy(overrides={"orders_2026_01_01.getOrder": RateOverride(rate=8.0, burst=6)}))
+    limiter = RateLimiter(clock=FakeClock(), policy=_policy(overrides={"orders_2026_01_01.getOrder": RatePlan(rate=8.0, burst=6)}))
 
     assert _waits(limiter, 5) == [0.0, 0.0, 0.0, 0.0, 0.5]
 
@@ -107,7 +107,7 @@ def test_an_answer_header_moves_the_rate_cut_to_the_share() -> None:
 
 @pytest.mark.os_agnostic
 def test_an_answer_header_does_not_move_an_overridden_operation() -> None:
-    limiter = RateLimiter(clock=FakeClock(), policy=_policy(overrides={"orders_v0.getOrder": RateOverride(rate=8.0, burst=6)}))
+    limiter = RateLimiter(clock=FakeClock(), policy=_policy(overrides={"orders_v0.getOrder": RatePlan(rate=8.0, burst=6)}))
     limiter.acquire(IDENTITY, SPEC)
 
     limiter.observe_rate(IDENTITY, SPEC, "0.5")
@@ -117,7 +117,7 @@ def test_an_answer_header_does_not_move_an_overridden_operation() -> None:
 
 @pytest.mark.os_agnostic
 def test_an_override_applies_in_the_sandbox_too() -> None:
-    limiter = RateLimiter(clock=FakeClock(), sandbox=True, policy=_policy(overrides={"orders_v0.getOrder": RateOverride(rate=1.0, burst=1)}))
+    limiter = RateLimiter(clock=FakeClock(), sandbox=True, policy=_policy(overrides={"orders_v0.getOrder": RatePlan(rate=1.0, burst=1)}))
 
     assert _waits(limiter, 2) == [0.0, 1.0]
 
@@ -136,7 +136,7 @@ OTHER_SELLER = CallerIdentity(application="app", partner="SELLER2", region="EU")
 
 @pytest.mark.os_agnostic
 def test_an_override_above_the_application_rate_sets_the_pace() -> None:
-    limiter = RateLimiter(clock=FakeClock(), policy=_policy(overrides={"catalog_items_v0.listCatalogCategories": RateOverride(rate=5.0, burst=5)}))
+    limiter = RateLimiter(clock=FakeClock(), policy=_policy(overrides={"catalog_items_v0.listCatalogCategories": RatePlan(rate=5.0, burst=5)}))
 
     # Burst 5 at once, then one every 1 / 5 seconds: the application-wide bucket follows the override.
     assert [limiter.acquire(IDENTITY, CAPPED) for _ in range(6)] == [0.0, 0.0, 0.0, 0.0, 0.0, pytest.approx(0.2)]
@@ -144,7 +144,7 @@ def test_an_override_above_the_application_rate_sets_the_pace() -> None:
 
 @pytest.mark.os_agnostic
 def test_a_raised_application_bucket_is_still_shared_by_every_selling_partner() -> None:
-    limiter = RateLimiter(clock=FakeClock(), policy=_policy(overrides={"catalog_items_v0.listCatalogCategories": RateOverride(rate=5.0, burst=5)}))
+    limiter = RateLimiter(clock=FakeClock(), policy=_policy(overrides={"catalog_items_v0.listCatalogCategories": RatePlan(rate=5.0, burst=5)}))
     for _ in range(5):
         limiter.acquire(IDENTITY, CAPPED)
 
@@ -161,7 +161,7 @@ def test_an_override_below_the_application_rate_leaves_it_to_the_other_selling_p
         path="/catalog/v0/categories",
         rate_limit=RateLimitSpec(rate=2.0, burst=2, source=RateSource.OVERRIDE, application_rate=2.0),
     )
-    limiter = RateLimiter(clock=FakeClock(), policy=_policy(overrides={"catalog_items_v0.listCatalogCategories": RateOverride(rate=0.5, burst=1)}))
+    limiter = RateLimiter(clock=FakeClock(), policy=_policy(overrides={"catalog_items_v0.listCatalogCategories": RatePlan(rate=0.5, burst=1)}))
 
     # Lowered to the override, the application's burst of 2 would make the second seller wait.
     assert [limiter.acquire(IDENTITY, lowered), limiter.acquire(OTHER_SELLER, lowered)] == [0.0, 0.0]
@@ -208,8 +208,8 @@ def test_the_settings_become_the_policy_sorted_by_key() -> None:
         enabled=False,
         share=0.25,
         overrides=(
-            (parse_operation_key("catalog_items_2022_04_01.getCatalogItem"), RateOverride(rate=5.0, burst=5)),
-            (parse_operation_key("orders_v0.getOrders"), RateOverride(rate=0.5, burst=30)),
+            (parse_operation_key("catalog_items_2022_04_01.getCatalogItem"), RatePlan(rate=5.0, burst=5)),
+            (parse_operation_key("orders_v0.getOrders"), RatePlan(rate=0.5, burst=30)),
         ),
     )
 
@@ -358,7 +358,7 @@ def test_an_override_naming_a_method_the_operation_lacks_stops_the_transport(sp:
 
 # Keys built by hand: a key that can never match is refused, not silently ignored.
 
-_FOUR_PER_SECOND = RateOverride(rate=4.0, burst=6)
+_FOUR_PER_SECOND = RatePlan(rate=4.0, burst=6)
 
 
 @pytest.mark.os_agnostic
@@ -399,10 +399,10 @@ def test_a_policy_refuses_a_text_key_naming_what_to_pass() -> None:
 @pytest.mark.os_agnostic
 def test_a_policy_takes_one_override_without_a_method_and_one_naming_a_method() -> None:
     plain, post = parse_operation_key("shipping_v2.linkCarrierAccount"), parse_operation_key("shipping_v2.linkCarrierAccount.POST")
-    policy = RatePolicy(enabled=True, share=1.0, overrides=((plain, RateOverride(rate=10.0, burst=10)), (post, _FOUR_PER_SECOND)))
+    policy = RatePolicy(enabled=True, share=1.0, overrides=((plain, RatePlan(rate=10.0, burst=10)), (post, _FOUR_PER_SECOND)))
 
     assert policy.override_for(parse_operation_key("shipping_v2.linkCarrierAccount.POST")) == _FOUR_PER_SECOND
-    assert policy.override_for(parse_operation_key("shipping_v2.linkCarrierAccount.PUT")) == RateOverride(rate=10.0, burst=10)
+    assert policy.override_for(parse_operation_key("shipping_v2.linkCarrierAccount.PUT")) == RatePlan(rate=10.0, burst=10)
 
 
 @pytest.mark.os_agnostic

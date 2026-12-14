@@ -29,7 +29,7 @@ from .errors import (
 )
 from .marketplaces import MARKETPLACES, Marketplace, Region, resolve_marketplace
 from .operation_key import OVERRIDE_METHODS, OperationKey, parse_operation_key
-from .rate_limit import RateLimitSpec, RateOverride, RatePolicy, RateSource, TokenBucket
+from .rate_limit import RateLimitSpec, RatePlan, RatePolicy, RateSource, TokenBucket
 from .restricted import RESTRICTED_OPERATIONS, DataElement, RestrictedOperation, RestrictedResource, restricted_operation
 
 __all__ = [
@@ -58,7 +58,7 @@ __all__ = [
     "OperationKey",
     "ParameterValueError",
     "RateLimitSpec",
-    "RateOverride",
+    "RatePlan",
     "RatePolicy",
     "RateSource",
     "Region",

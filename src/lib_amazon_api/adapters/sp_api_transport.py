@@ -206,14 +206,21 @@ class _TokenUnavailableError(Exception):
         self.error = error
 
 
+@dataclass(frozen=True, slots=True)
+class _SentToken:
+    """The token one attempt goes with, and whether it is the operation's Restricted Data Token."""
+
+    token: AccessToken
+    restricted: bool
+
+
 @dataclass(slots=True)
 class _Attempts:
     sent: int = 0
     retries: int = 0
     auth_retried: bool = False
-    # The token the last attempt was sent with, and whether it was the operation's Restricted Data Token.
-    token: AccessToken | None = None
-    restricted: bool = False
+    # The token the last attempt was sent with.
+    token: _SentToken | None = None
 
 
 class SpApiTransport:
@@ -317,8 +324,7 @@ class SpApiTransport:
         spec = request.spec
         self._limiter.acquire(self._identity, spec, budget=budget)
         try:
-            token, attempts.restricted = self._token(spec, path=request.path)
-            attempts.token = token
+            sent = attempts.token = self._token(spec, path=request.path)
             # A token request, or the wait for another caller's, may have used up what was left.
             budget.ensure_left(operation=spec.operation_id)
         except Exception:
@@ -328,7 +334,7 @@ class SpApiTransport:
             raise
         headers = {
             **request.headers,
-            "x-amz-access-token": token.value,
+            "x-amz-access-token": sent.token.value,
             "x-amz-date": self._clock.now().strftime(_DATE_FORMAT),
             "user-agent": self._user_agent,
             "accept": spec.accept,
@@ -340,8 +346,8 @@ class SpApiTransport:
         self._limiter.observe_rate(self._identity, spec, response.header("x-amzn-ratelimit-limit"))
         return response
 
-    def _token(self, spec: OperationSpec, *, path: str) -> tuple[AccessToken, bool]:
-        """Return the Restricted Data Token of ``spec`` when it needs one, else the access token; and whether it is the former.
+    def _token(self, spec: OperationSpec, *, path: str) -> _SentToken:
+        """Return the Restricted Data Token of ``spec`` when it needs one, else the access token.
 
         Raises:
             _TokenUnavailableError: A token request failed in a way worth asking again.
@@ -355,9 +361,9 @@ class SpApiTransport:
                     raise _TokenUnavailableError(exc) from exc
                 raise
             if restricted is not None:
-                return restricted, True
+                return _SentToken(token=restricted, restricted=True)
         try:
-            return self._tokens.access_token(), False
+            return _SentToken(token=self._tokens.access_token(), restricted=False)
         except (NetworkError, ApiError) as exc:
             if _sent_again(exc):
                 raise _TokenUnavailableError(exc) from exc
@@ -395,15 +401,15 @@ class SpApiTransport:
         once: a refused Restricted Data Token is requested again, a refused access token is
         replaced unless it was itself fetched after a refusal (:meth:`AccessTokenSource.can_renew`).
         """
-        refused = attempts.token
-        if refused is None:
+        sent = attempts.token
+        if sent is None:
             return False
-        if attempts.restricted and self._restricted is not None:
-            self._restricted.invalidate(request.spec, path=request.path, refused=refused)
+        if sent.restricted and self._restricted is not None:
+            self._restricted.invalidate(request.spec, path=request.path, refused=sent.token)
             return True
-        if not self._tokens.can_renew(refused):
+        if not self._tokens.can_renew(sent.token):
             return False
-        self._tokens.invalidate(refused)
+        self._tokens.invalidate(sent.token)
         return True
 
     def _backoff(self, attempts: _Attempts, budget: CallBudget, *, cause: Exception) -> bool:
