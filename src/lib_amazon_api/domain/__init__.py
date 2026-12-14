@@ -8,12 +8,15 @@ from __future__ import annotations
 from .credentials import AccessToken, GrantlessScope, LwaCredentials, LwaGrant
 from .documents import DEFAULT_MAX_DOCUMENT_BYTES, DEFAULT_MAX_ROW_BYTES, DocumentLimits
 from .errors import (
+    SHOWN_PROBLEMS,
+    TOKENS_OPERATION,
     AmazonApiError,
     ApiError,
     ApiErrorDetail,
     AuthenticationError,
     CallTimeoutError,
     DocumentError,
+    LimitKeyword,
     NetworkError,
     ParameterValueError,
     RequestLimitError,
@@ -21,6 +24,8 @@ from .errors import (
     SandboxOnlyOperationError,
     ThrottledError,
     UnexpectedResponseError,
+    problem_line,
+    shown_text,
 )
 from .marketplaces import MARKETPLACES, Marketplace, Region, resolve_marketplace
 from .rate_limit import OverrideKey, RateLimitSpec, RateOverride, RatePolicy, RateSource, TokenBucket, parse_override_key
@@ -31,6 +36,8 @@ __all__ = [
     "DEFAULT_MAX_ROW_BYTES",
     "MARKETPLACES",
     "RESTRICTED_OPERATIONS",
+    "SHOWN_PROBLEMS",
+    "TOKENS_OPERATION",
     "AccessToken",
     "AmazonApiError",
     "ApiError",
@@ -41,6 +48,7 @@ __all__ = [
     "DocumentError",
     "DocumentLimits",
     "GrantlessScope",
+    "LimitKeyword",
     "LwaCredentials",
     "LwaGrant",
     "Marketplace",
@@ -62,6 +70,8 @@ __all__ = [
     "TokenBucket",
     "UnexpectedResponseError",
     "parse_override_key",
+    "problem_line",
     "resolve_marketplace",
     "restricted_operation",
+    "shown_text",
 ]
