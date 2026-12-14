@@ -9,6 +9,7 @@ and detailed line items.
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -38,7 +39,7 @@ __all__ = [
 _GET_REMITTANCE_HEADERS = OperationSpec(
     api="finance_remittance_2026_03_17",
     operation_id="getRemittanceHeaders",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/finances/remittances/2026-03-17/remittances",
     rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
     deprecated=False,
@@ -50,7 +51,7 @@ _GET_REMITTANCE_HEADERS_REQUIRED: frozenset[str] = frozenset(["marketplace_id"])
 _GET_REMITTANCE = OperationSpec(
     api="finance_remittance_2026_03_17",
     operation_id="getRemittance",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/finances/remittances/2026-03-17/remittances/{uniquePaymentId}",
     rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
     deprecated=False,

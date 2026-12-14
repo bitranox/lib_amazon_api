@@ -8,6 +8,7 @@ The Selling Partner API for FBA Inventory lets you programmatically retrieve inf
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -41,7 +42,7 @@ __all__ = [
 _GET_INVENTORY_SUMMARIES = OperationSpec(
     api="fba_inventory_v1",
     operation_id="getInventorySummaries",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/fba/inventory/v1/summaries",
     rate_limit=RateLimitSpec(rate=2.0, burst=2, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -56,7 +57,7 @@ _GET_INVENTORY_SUMMARIES_LIMITS: dict[str, Limits] = {"marketplaceIds": Limits(m
 _CREATE_INVENTORY_ITEM = OperationSpec(
     api="fba_inventory_v1",
     operation_id="createInventoryItem",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/fba/inventory/v1/items",
     rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
     deprecated=False,
@@ -68,7 +69,7 @@ _CREATE_INVENTORY_ITEM_REQUIRED: frozenset[str] = frozenset(["create_inventory_i
 _DELETE_INVENTORY_ITEM = OperationSpec(
     api="fba_inventory_v1",
     operation_id="deleteInventoryItem",
-    method="DELETE",
+    method=HTTPMethod.DELETE,
     path="/fba/inventory/v1/items/{sellerSku}",
     rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
     deprecated=False,
@@ -80,7 +81,7 @@ _DELETE_INVENTORY_ITEM_REQUIRED: frozenset[str] = frozenset(["marketplace_id", "
 _ADD_INVENTORY = OperationSpec(
     api="fba_inventory_v1",
     operation_id="addInventory",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/fba/inventory/v1/items/inventory",
     rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
     deprecated=False,

@@ -9,6 +9,7 @@ rate limits, retries and the deadline.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from ..domain.operation_key import OperationKey
@@ -27,7 +28,7 @@ __all__ = [
 ]
 
 #: HTTP methods a retry may repeat after a server error; POST and PATCH are retried on 429 only.
-IDEMPOTENT_METHODS = frozenset({"GET", "HEAD", "OPTIONS", "PUT", "DELETE"})
+IDEMPOTENT_METHODS = frozenset({HTTPMethod.GET, HTTPMethod.HEAD, HTTPMethod.OPTIONS, HTTPMethod.PUT, HTTPMethod.DELETE})
 
 
 @dataclass(frozen=True, slots=True)
@@ -37,7 +38,7 @@ class OperationSpec:
     Attributes:
         api: The generated package name, for example ``catalog_items_2022_04_01``.
         operation_id: Amazon's operation id, for example ``getCatalogItem``.
-        method: The HTTP method in upper case.
+        method: The HTTP method.
         path: The path template, for example ``/catalog/2022-04-01/items/{asin}``.
         rate_limit: The effective usage plan.
         deprecated: True when the model marks the operation ``deprecated``.
@@ -48,7 +49,7 @@ class OperationSpec:
 
     api: str
     operation_id: str
-    method: str
+    method: HTTPMethod
     path: str
     rate_limit: RateLimitSpec
     deprecated: bool = False
@@ -101,7 +102,7 @@ class HttpRequest:
         query: Query parameters in order.
     """
 
-    method: str
+    method: HTTPMethod
     url: str
     headers: Mapping[str, str] = field(default_factory=dict[str, str])
     body: bytes | None = None

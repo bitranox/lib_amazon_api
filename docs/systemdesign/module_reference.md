@@ -345,8 +345,9 @@ composition root builds it.
 
 ### `application`
 
-**Purpose:** what an operation is (`OperationSpec`, `OperationRequest`, `HttpRequest`, `RawResponse`)
-and the ports: `OperationTransport`, `HttpSender`, `AccessTokenSource`, `TokenCache`, `Clock`,
+**Purpose:** what an operation is (`OperationSpec`, `OperationRequest`, `HttpRequest`, `RawResponse`;
+the HTTP method is an `http.HTTPMethod` throughout, and `IDEMPOTENT_METHODS` decides which are
+retried after a server error) and the ports: `OperationTransport`, `HttpSender`, `AccessTokenSource`, `TokenCache`, `Clock`,
 `RestrictedTokenSource`, `RestrictedTokenIssuer`, `DocumentTransfer`. An `HttpSender` bounds each
 exchange by its own deadline and by the rest of the running call's budget, which reaches it through
 `adapters.call_budget.active_budget()` rather than a parameter.

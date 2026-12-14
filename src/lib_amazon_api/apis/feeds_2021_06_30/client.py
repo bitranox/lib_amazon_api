@@ -8,6 +8,7 @@ The Selling Partner API for Feeds lets you upload data to Amazon on behalf of a 
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -43,7 +44,7 @@ __all__ = [
 _GET_FEEDS = OperationSpec(
     api="feeds_2021_06_30",
     operation_id="getFeeds",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/feeds/2021-06-30/feeds",
     rate_limit=RateLimitSpec(rate=0.0222, burst=10, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -63,7 +64,7 @@ _GET_FEEDS_LIMITS: dict[str, Limits] = {
 _CREATE_FEED = OperationSpec(
     api="feeds_2021_06_30",
     operation_id="createFeed",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/feeds/2021-06-30/feeds",
     rate_limit=RateLimitSpec(rate=0.0083, burst=15, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -75,7 +76,7 @@ _CREATE_FEED_REQUIRED: frozenset[str] = frozenset(["body"])
 _GET_FEED = OperationSpec(
     api="feeds_2021_06_30",
     operation_id="getFeed",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/feeds/2021-06-30/feeds/{feedId}",
     rate_limit=RateLimitSpec(rate=2.0, burst=15, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -87,7 +88,7 @@ _GET_FEED_REQUIRED: frozenset[str] = frozenset(["feed_id"])
 _CANCEL_FEED = OperationSpec(
     api="feeds_2021_06_30",
     operation_id="cancelFeed",
-    method="DELETE",
+    method=HTTPMethod.DELETE,
     path="/feeds/2021-06-30/feeds/{feedId}",
     rate_limit=RateLimitSpec(rate=2.0, burst=15, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -99,7 +100,7 @@ _CANCEL_FEED_REQUIRED: frozenset[str] = frozenset(["feed_id"])
 _CREATE_FEED_DOCUMENT = OperationSpec(
     api="feeds_2021_06_30",
     operation_id="createFeedDocument",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/feeds/2021-06-30/documents",
     rate_limit=RateLimitSpec(rate=0.5, burst=15, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -111,7 +112,7 @@ _CREATE_FEED_DOCUMENT_REQUIRED: frozenset[str] = frozenset(["body"])
 _GET_FEED_DOCUMENT = OperationSpec(
     api="feeds_2021_06_30",
     operation_id="getFeedDocument",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/feeds/2021-06-30/documents/{feedDocumentId}",
     rate_limit=RateLimitSpec(rate=0.0222, burst=10, source=RateSource.MODEL, application_rate=None),
     deprecated=False,

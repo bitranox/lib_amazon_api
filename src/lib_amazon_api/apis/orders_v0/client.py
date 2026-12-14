@@ -12,6 +12,7 @@ for the last two years (orders older than this don't show up in the response).
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -60,7 +61,7 @@ __all__ = [
 _GET_ORDERS = OperationSpec(
     api="orders_v0",
     operation_id="getOrders",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/orders/v0/orders",
     rate_limit=RateLimitSpec(rate=0.0167, burst=20, source=RateSource.MODEL, application_rate=None),
     deprecated=True,
@@ -98,7 +99,7 @@ _GET_ORDERS_LIMITS: dict[str, Limits] = {"MarketplaceIds": Limits(max_items=50),
 _GET_ORDER = OperationSpec(
     api="orders_v0",
     operation_id="getOrder",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/orders/v0/orders/{orderId}",
     rate_limit=RateLimitSpec(rate=0.5, burst=30, source=RateSource.MODEL, application_rate=None),
     deprecated=True,
@@ -110,7 +111,7 @@ _GET_ORDER_REQUIRED: frozenset[str] = frozenset(["order_id"])
 _GET_ORDER_BUYER_INFO = OperationSpec(
     api="orders_v0",
     operation_id="getOrderBuyerInfo",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/orders/v0/orders/{orderId}/buyerInfo",
     rate_limit=RateLimitSpec(rate=0.5, burst=30, source=RateSource.MODEL, application_rate=None),
     deprecated=True,
@@ -122,7 +123,7 @@ _GET_ORDER_BUYER_INFO_REQUIRED: frozenset[str] = frozenset(["order_id"])
 _GET_ORDER_ADDRESS = OperationSpec(
     api="orders_v0",
     operation_id="getOrderAddress",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/orders/v0/orders/{orderId}/address",
     rate_limit=RateLimitSpec(rate=0.5, burst=30, source=RateSource.MODEL, application_rate=None),
     deprecated=True,
@@ -134,7 +135,7 @@ _GET_ORDER_ADDRESS_REQUIRED: frozenset[str] = frozenset(["order_id"])
 _GET_ORDER_ITEMS = OperationSpec(
     api="orders_v0",
     operation_id="getOrderItems",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/orders/v0/orders/{orderId}/orderItems",
     rate_limit=RateLimitSpec(rate=0.5, burst=30, source=RateSource.MODEL, application_rate=None),
     deprecated=True,
@@ -146,7 +147,7 @@ _GET_ORDER_ITEMS_REQUIRED: frozenset[str] = frozenset(["order_id"])
 _GET_ORDER_ITEMS_BUYER_INFO = OperationSpec(
     api="orders_v0",
     operation_id="getOrderItemsBuyerInfo",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/orders/v0/orders/{orderId}/orderItems/buyerInfo",
     rate_limit=RateLimitSpec(rate=0.5, burst=30, source=RateSource.MODEL, application_rate=None),
     deprecated=True,
@@ -158,7 +159,7 @@ _GET_ORDER_ITEMS_BUYER_INFO_REQUIRED: frozenset[str] = frozenset(["order_id"])
 _UPDATE_SHIPMENT_STATUS = OperationSpec(
     api="orders_v0",
     operation_id="updateShipmentStatus",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/orders/v0/orders/{orderId}/shipment",
     rate_limit=RateLimitSpec(rate=5.0, burst=15, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -170,7 +171,7 @@ _UPDATE_SHIPMENT_STATUS_REQUIRED: frozenset[str] = frozenset(["order_id", "paylo
 _GET_ORDER_REGULATED_INFO = OperationSpec(
     api="orders_v0",
     operation_id="getOrderRegulatedInfo",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/orders/v0/orders/{orderId}/regulatedInfo",
     rate_limit=RateLimitSpec(rate=0.5, burst=30, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -182,7 +183,7 @@ _GET_ORDER_REGULATED_INFO_REQUIRED: frozenset[str] = frozenset(["order_id"])
 _UPDATE_VERIFICATION_STATUS = OperationSpec(
     api="orders_v0",
     operation_id="updateVerificationStatus",
-    method="PATCH",
+    method=HTTPMethod.PATCH,
     path="/orders/v0/orders/{orderId}/regulatedInfo",
     rate_limit=RateLimitSpec(rate=0.5, burst=30, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -194,7 +195,7 @@ _UPDATE_VERIFICATION_STATUS_REQUIRED: frozenset[str] = frozenset(["order_id", "p
 _CONFIRM_SHIPMENT = OperationSpec(
     api="orders_v0",
     operation_id="confirmShipment",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/orders/v0/orders/{orderId}/shipmentConfirmation",
     rate_limit=RateLimitSpec(rate=2.0, burst=10, source=RateSource.MODEL, application_rate=None),
     deprecated=False,

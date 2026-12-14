@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import timedelta
+from http import HTTPMethod
 
 import pytest
 from sp_api_fakes import FakeClock
@@ -21,7 +22,7 @@ SELLER = CallerIdentity(application="app", partner="SELLER1", region="EU")
 SLOW_GET = OperationSpec(
     api="test_api",
     operation_id="getSlowThing",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/slow",
     rate_limit=RateLimitSpec(rate=1 / 60, burst=1, source=RateSource.MODEL),
 )
@@ -113,7 +114,7 @@ def test_a_failed_token_request_gives_the_rate_limiter_token_back(failures: int)
 FAST_GET = OperationSpec(
     api="test_api",
     operation_id="getThing",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/thing",
     rate_limit=RateLimitSpec(rate=10.0, burst=10, source=RateSource.MODEL),
 )

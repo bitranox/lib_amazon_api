@@ -9,6 +9,7 @@ fulfillment network.
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -45,7 +46,7 @@ __all__ = [
 _GET_PREP_INSTRUCTIONS = OperationSpec(
     api="fulfillment_inbound_v0",
     operation_id="getPrepInstructions",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/fba/inbound/v0/prepInstructions",
     rate_limit=RateLimitSpec(rate=2.0, burst=30, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -58,7 +59,7 @@ _GET_PREP_INSTRUCTIONS_LIMITS: dict[str, Limits] = {"SellerSKUList": Limits(max_
 _GET_LABELS = OperationSpec(
     api="fulfillment_inbound_v0",
     operation_id="getLabels",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/fba/inbound/v0/shipments/{shipmentId}/labels",
     rate_limit=RateLimitSpec(rate=5.0, burst=30, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
@@ -72,7 +73,7 @@ _GET_LABELS_REQUIRED: frozenset[str] = frozenset(["label_type", "page_type", "sh
 _GET_BILL_OF_LADING = OperationSpec(
     api="fulfillment_inbound_v0",
     operation_id="getBillOfLading",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/fba/inbound/v0/shipments/{shipmentId}/billOfLading",
     rate_limit=RateLimitSpec(rate=2.0, burst=30, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -84,7 +85,7 @@ _GET_BILL_OF_LADING_REQUIRED: frozenset[str] = frozenset(["shipment_id"])
 _GET_SHIPMENTS = OperationSpec(
     api="fulfillment_inbound_v0",
     operation_id="getShipments",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/fba/inbound/v0/shipments",
     rate_limit=RateLimitSpec(rate=2.0, burst=30, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -99,7 +100,7 @@ _GET_SHIPMENTS_LIMITS: dict[str, Limits] = {"ShipmentIdList": Limits(max_items=9
 _GET_SHIPMENT_ITEMS_BY_SHIPMENT_ID = OperationSpec(
     api="fulfillment_inbound_v0",
     operation_id="getShipmentItemsByShipmentId",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/fba/inbound/v0/shipments/{shipmentId}/items",
     rate_limit=RateLimitSpec(rate=2.0, burst=30, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -111,7 +112,7 @@ _GET_SHIPMENT_ITEMS_BY_SHIPMENT_ID_REQUIRED: frozenset[str] = frozenset(["shipme
 _GET_SHIPMENT_ITEMS = OperationSpec(
     api="fulfillment_inbound_v0",
     operation_id="getShipmentItems",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/fba/inbound/v0/shipmentItems",
     rate_limit=RateLimitSpec(rate=2.0, burst=30, source=RateSource.MODEL, application_rate=None),
     deprecated=False,

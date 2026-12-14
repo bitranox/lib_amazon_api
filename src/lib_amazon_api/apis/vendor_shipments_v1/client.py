@@ -8,6 +8,7 @@ The Selling Partner API for Retail Procurement Shipments provides programmatic a
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -42,7 +43,7 @@ __all__ = [
 _SUBMIT_SHIPMENT_CONFIRMATIONS = OperationSpec(
     api="vendor_shipments_v1",
     operation_id="SubmitShipmentConfirmations",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/vendor/shipping/v1/shipmentConfirmations",
     rate_limit=RateLimitSpec(rate=10.0, burst=10, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -54,7 +55,7 @@ _SUBMIT_SHIPMENT_CONFIRMATIONS_REQUIRED: frozenset[str] = frozenset(["body"])
 _GET_SHIPMENT_DETAILS = OperationSpec(
     api="vendor_shipments_v1",
     operation_id="GetShipmentDetails",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/vendor/shipping/v1/shipments",
     rate_limit=RateLimitSpec(rate=10.0, burst=10, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -94,7 +95,7 @@ _GET_SHIPMENT_DETAILS_LIMITS: dict[str, Limits] = {"limit": Limits(minimum=1, ma
 _SUBMIT_SHIPMENTS = OperationSpec(
     api="vendor_shipments_v1",
     operation_id="SubmitShipments",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/vendor/shipping/v1/shipments",
     rate_limit=RateLimitSpec(rate=10.0, burst=10, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -106,7 +107,7 @@ _SUBMIT_SHIPMENTS_REQUIRED: frozenset[str] = frozenset(["body"])
 _GET_SHIPMENT_LABELS = OperationSpec(
     api="vendor_shipments_v1",
     operation_id="GetShipmentLabels",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/vendor/shipping/v1/transportLabels",
     rate_limit=RateLimitSpec(rate=10.0, burst=10, source=RateSource.MODEL, application_rate=None),
     deprecated=False,

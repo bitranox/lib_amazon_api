@@ -16,7 +16,7 @@ from __future__ import annotations
 import threading
 import urllib.parse
 from datetime import timedelta
-from http import HTTPStatus
+from http import HTTPMethod, HTTPStatus
 from typing import TYPE_CHECKING
 
 from ..application.operations import HttpRequest
@@ -104,7 +104,7 @@ class LwaTokenClient:
             lib_amazon_api.domain.errors.NetworkError: The connection failed, or the answer's
                 content-encoding did not decode.
         """
-        request = HttpRequest(method="POST", url=self._url, headers=_FORM_HEADERS, body=_form(grant))
+        request = HttpRequest(method=HTTPMethod.POST, url=self._url, headers=_FORM_HEADERS, body=_form(grant))
         response = self._sender.send(request, operation=LWA_OPERATION)
         if response.status != HTTPStatus.OK:
             raise _refusal(response.status, response.body)

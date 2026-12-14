@@ -10,6 +10,7 @@ the <a href=https://tools.ietf.org/html/draft-kelly-json-hal-08>JSON Hypertext A
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -69,7 +70,7 @@ __all__ = [
 _GET_MESSAGING_ACTIONS_FOR_ORDER = OperationSpec(
     api="messaging_v1",
     operation_id="getMessagingActionsForOrder",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/messaging/v1/orders/{amazonOrderId}",
     rate_limit=RateLimitSpec(rate=1.0, burst=5, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -83,7 +84,7 @@ _GET_MESSAGING_ACTIONS_FOR_ORDER_LIMITS: dict[str, Limits] = {"marketplaceIds": 
 _CONFIRM_CUSTOMIZATION_DETAILS = OperationSpec(
     api="messaging_v1",
     operation_id="confirmCustomizationDetails",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/messaging/v1/orders/{amazonOrderId}/messages/confirmCustomizationDetails",
     rate_limit=RateLimitSpec(rate=1.0, burst=5, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -97,7 +98,7 @@ _CONFIRM_CUSTOMIZATION_DETAILS_LIMITS: dict[str, Limits] = {"marketplaceIds": Li
 _CREATE_CONFIRM_DELIVERY_DETAILS = OperationSpec(
     api="messaging_v1",
     operation_id="createConfirmDeliveryDetails",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/messaging/v1/orders/{amazonOrderId}/messages/confirmDeliveryDetails",
     rate_limit=RateLimitSpec(rate=1.0, burst=5, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -111,7 +112,7 @@ _CREATE_CONFIRM_DELIVERY_DETAILS_LIMITS: dict[str, Limits] = {"marketplaceIds": 
 _CREATE_LEGAL_DISCLOSURE = OperationSpec(
     api="messaging_v1",
     operation_id="createLegalDisclosure",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/messaging/v1/orders/{amazonOrderId}/messages/legalDisclosure",
     rate_limit=RateLimitSpec(rate=1.0, burst=5, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -125,7 +126,7 @@ _CREATE_LEGAL_DISCLOSURE_LIMITS: dict[str, Limits] = {"marketplaceIds": Limits(m
 _CREATE_CONFIRM_ORDER_DETAILS = OperationSpec(
     api="messaging_v1",
     operation_id="createConfirmOrderDetails",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/messaging/v1/orders/{amazonOrderId}/messages/confirmOrderDetails",
     rate_limit=RateLimitSpec(rate=1.0, burst=5, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -139,7 +140,7 @@ _CREATE_CONFIRM_ORDER_DETAILS_LIMITS: dict[str, Limits] = {"marketplaceIds": Lim
 _CREATE_CONFIRM_SERVICE_DETAILS = OperationSpec(
     api="messaging_v1",
     operation_id="createConfirmServiceDetails",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/messaging/v1/orders/{amazonOrderId}/messages/confirmServiceDetails",
     rate_limit=RateLimitSpec(rate=1.0, burst=5, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -153,7 +154,7 @@ _CREATE_CONFIRM_SERVICE_DETAILS_LIMITS: dict[str, Limits] = {"marketplaceIds": L
 _CREATE_WARRANTY = OperationSpec(
     api="messaging_v1",
     operation_id="CreateWarranty",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/messaging/v1/orders/{amazonOrderId}/messages/warranty",
     rate_limit=RateLimitSpec(rate=1.0, burst=5, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -167,7 +168,7 @@ _CREATE_WARRANTY_LIMITS: dict[str, Limits] = {"marketplaceIds": Limits(max_items
 _GET_ATTRIBUTES = OperationSpec(
     api="messaging_v1",
     operation_id="GetAttributes",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/messaging/v1/orders/{amazonOrderId}/attributes",
     rate_limit=RateLimitSpec(rate=1.0, burst=5, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -181,7 +182,7 @@ _GET_ATTRIBUTES_LIMITS: dict[str, Limits] = {"marketplaceIds": Limits(max_items=
 _CREATE_DIGITAL_ACCESS_KEY = OperationSpec(
     api="messaging_v1",
     operation_id="createDigitalAccessKey",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/messaging/v1/orders/{amazonOrderId}/messages/digitalAccessKey",
     rate_limit=RateLimitSpec(rate=1.0, burst=5, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -195,7 +196,7 @@ _CREATE_DIGITAL_ACCESS_KEY_LIMITS: dict[str, Limits] = {"marketplaceIds": Limits
 _CREATE_UNEXPECTED_PROBLEM = OperationSpec(
     api="messaging_v1",
     operation_id="createUnexpectedProblem",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/messaging/v1/orders/{amazonOrderId}/messages/unexpectedProblem",
     rate_limit=RateLimitSpec(rate=1.0, burst=5, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -209,7 +210,7 @@ _CREATE_UNEXPECTED_PROBLEM_LIMITS: dict[str, Limits] = {"marketplaceIds": Limits
 _SEND_INVOICE = OperationSpec(
     api="messaging_v1",
     operation_id="sendInvoice",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/messaging/v1/orders/{amazonOrderId}/messages/invoice",
     rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
     deprecated=False,

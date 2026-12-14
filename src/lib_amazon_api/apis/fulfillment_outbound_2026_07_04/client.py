@@ -9,7 +9,7 @@ inventory in Amazon's fulfillment network. You can get information on both poten
 
 from __future__ import annotations
 
-from http import HTTPStatus
+from http import HTTPMethod, HTTPStatus
 from typing import TYPE_CHECKING
 
 from pydantic import JsonValue as _JsonValue
@@ -59,7 +59,7 @@ __all__ = [
 _GET_ORDER_PREVIEW = OperationSpec(
     api="fulfillment_outbound_2026_07_04",
     operation_id="getOrderPreview",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/fulfillment/outbound/2026-07-04/previews",
     rate_limit=RateLimitSpec(rate=2.0, burst=30, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -72,7 +72,7 @@ _GET_ORDER_PREVIEW_LIMITS: dict[str, Limits] = {"x-amzn-fulfillment-service-id":
 _GET_OFFERS = OperationSpec(
     api="fulfillment_outbound_2026_07_04",
     operation_id="getOffers",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/fulfillment/outbound/2026-07-04/offers",
     rate_limit=RateLimitSpec(rate=5.0, burst=30, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -85,7 +85,7 @@ _GET_OFFERS_LIMITS: dict[str, Limits] = {"x-amzn-fulfillment-service-id": Limits
 _CANCEL_ORDER = OperationSpec(
     api="fulfillment_outbound_2026_07_04",
     operation_id="cancelOrder",
-    method="PUT",
+    method=HTTPMethod.PUT,
     path="/fulfillment/outbound/2026-07-04/orders/{orderId}/cancel",
     rate_limit=RateLimitSpec(rate=2.0, burst=30, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -98,7 +98,7 @@ _CANCEL_ORDER_LIMITS: dict[str, Limits] = {"orderId": Limits(max_length=40), "x-
 _UPDATE_ORDER_STATUS = OperationSpec(
     api="fulfillment_outbound_2026_07_04",
     operation_id="updateOrderStatus",
-    method="PUT",
+    method=HTTPMethod.PUT,
     path="/fulfillment/outbound/2026-07-04/orders/{orderId}/status",
     rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
     deprecated=False,
@@ -111,7 +111,7 @@ _UPDATE_ORDER_STATUS_LIMITS: dict[str, Limits] = {"orderId": Limits(max_length=4
 _UPDATE_PACKAGE = OperationSpec(
     api="fulfillment_outbound_2026_07_04",
     operation_id="updatePackage",
-    method="PUT",
+    method=HTTPMethod.PUT,
     path="/fulfillment/outbound/2026-07-04/orders/{orderId}/packages/{packageId}",
     rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
     deprecated=False,
@@ -124,7 +124,7 @@ _UPDATE_PACKAGE_LIMITS: dict[str, Limits] = {"orderId": Limits(max_length=40), "
 _GET_ORDER = OperationSpec(
     api="fulfillment_outbound_2026_07_04",
     operation_id="getOrder",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/fulfillment/outbound/2026-07-04/orders/{orderId}",
     rate_limit=RateLimitSpec(rate=2.0, burst=30, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -137,7 +137,7 @@ _GET_ORDER_LIMITS: dict[str, Limits] = {"orderId": Limits(max_length=40), "x-amz
 _UPDATE_ORDER = OperationSpec(
     api="fulfillment_outbound_2026_07_04",
     operation_id="updateOrder",
-    method="PUT",
+    method=HTTPMethod.PUT,
     path="/fulfillment/outbound/2026-07-04/orders/{orderId}",
     rate_limit=RateLimitSpec(rate=2.0, burst=30, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -150,7 +150,7 @@ _UPDATE_ORDER_LIMITS: dict[str, Limits] = {"orderId": Limits(max_length=40), "x-
 _LIST_ORDERS = OperationSpec(
     api="fulfillment_outbound_2026_07_04",
     operation_id="listOrders",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/fulfillment/outbound/2026-07-04/orders",
     rate_limit=RateLimitSpec(rate=2.0, burst=30, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -163,7 +163,7 @@ _LIST_ORDERS_LIMITS: dict[str, Limits] = {"x-amzn-fulfillment-service-id": Limit
 _CREATE_ORDER = OperationSpec(
     api="fulfillment_outbound_2026_07_04",
     operation_id="createOrder",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/fulfillment/outbound/2026-07-04/orders",
     rate_limit=RateLimitSpec(rate=2.0, burst=30, source=RateSource.MODEL, application_rate=None),
     deprecated=False,

@@ -12,6 +12,7 @@ selling partners.
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -41,7 +42,7 @@ __all__ = [
 _GET_SELLING_PARTNER_METRICS = OperationSpec(
     api="replenishment_2022_11_07",
     operation_id="getSellingPartnerMetrics",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/replenishment/2022-11-07/sellingPartners/metrics/search",
     rate_limit=RateLimitSpec(rate=1.0, burst=1, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -53,7 +54,7 @@ _GET_SELLING_PARTNER_METRICS_REQUIRED: frozenset[str] = frozenset([])
 _LIST_OFFER_METRICS = OperationSpec(
     api="replenishment_2022_11_07",
     operation_id="listOfferMetrics",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/replenishment/2022-11-07/offers/metrics/search",
     rate_limit=RateLimitSpec(rate=1.0, burst=1, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -65,7 +66,7 @@ _LIST_OFFER_METRICS_REQUIRED: frozenset[str] = frozenset([])
 _LIST_OFFERS = OperationSpec(
     api="replenishment_2022_11_07",
     operation_id="listOffers",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/replenishment/2022-11-07/offers/search",
     rate_limit=RateLimitSpec(rate=1.0, burst=1, source=RateSource.MODEL, application_rate=None),
     deprecated=False,

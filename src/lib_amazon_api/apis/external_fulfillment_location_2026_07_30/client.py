@@ -9,6 +9,7 @@ the sandbox environment.
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -34,7 +35,7 @@ __all__ = [
 _CREATE_SANDBOX_LOCATION = OperationSpec(
     api="external_fulfillment_location_2026_07_30",
     operation_id="createSandboxLocation",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/externalFulfillment/2026-07-30/location",
     rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
     deprecated=False,

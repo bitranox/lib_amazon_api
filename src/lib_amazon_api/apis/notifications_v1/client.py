@@ -11,6 +11,7 @@ For more information, refer to the [Notifications Use Case Guide](https://develo
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -60,7 +61,7 @@ __all__ = [
 _GET_SUBSCRIPTIONS = OperationSpec(
     api="notifications_v1",
     operation_id="getSubscriptions",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/notifications/v1/subscriptions",
     rate_limit=RateLimitSpec(rate=1.0, burst=5, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -73,7 +74,7 @@ _GET_SUBSCRIPTIONS_LIMITS: dict[str, Limits] = {"notificationTypes": Limits(min_
 _GET_SUBSCRIPTION = OperationSpec(
     api="notifications_v1",
     operation_id="getSubscription",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/notifications/v1/subscriptions/{notificationType}",
     rate_limit=RateLimitSpec(rate=1.0, burst=5, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -85,7 +86,7 @@ _GET_SUBSCRIPTION_REQUIRED: frozenset[str] = frozenset(["notification_type"])
 _CREATE_SUBSCRIPTION = OperationSpec(
     api="notifications_v1",
     operation_id="createSubscription",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/notifications/v1/subscriptions/{notificationType}",
     rate_limit=RateLimitSpec(rate=1.0, burst=5, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -97,7 +98,7 @@ _CREATE_SUBSCRIPTION_REQUIRED: frozenset[str] = frozenset(["body", "notification
 _GET_SUBSCRIPTION_BY_ID = OperationSpec(
     api="notifications_v1",
     operation_id="getSubscriptionById",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/notifications/v1/subscriptions/{notificationType}/{subscriptionId}",
     rate_limit=RateLimitSpec(rate=1.0, burst=5, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -109,7 +110,7 @@ _GET_SUBSCRIPTION_BY_ID_REQUIRED: frozenset[str] = frozenset(["notification_type
 _DELETE_SUBSCRIPTION_BY_ID = OperationSpec(
     api="notifications_v1",
     operation_id="deleteSubscriptionById",
-    method="DELETE",
+    method=HTTPMethod.DELETE,
     path="/notifications/v1/subscriptions/{notificationType}/{subscriptionId}",
     rate_limit=RateLimitSpec(rate=1.0, burst=5, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -121,7 +122,7 @@ _DELETE_SUBSCRIPTION_BY_ID_REQUIRED: frozenset[str] = frozenset(["notification_t
 _SEND_TEST_NOTIFICATION = OperationSpec(
     api="notifications_v1",
     operation_id="sendTestNotification",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/notifications/v1/subscriptions/{notificationType}/testNotification",
     rate_limit=RateLimitSpec(rate=1.0, burst=5, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -133,7 +134,7 @@ _SEND_TEST_NOTIFICATION_REQUIRED: frozenset[str] = frozenset(["body", "notificat
 _GET_DESTINATIONS = OperationSpec(
     api="notifications_v1",
     operation_id="getDestinations",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/notifications/v1/destinations",
     rate_limit=RateLimitSpec(rate=1.0, burst=5, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -145,7 +146,7 @@ _GET_DESTINATIONS_REQUIRED: frozenset[str] = frozenset([])
 _CREATE_DESTINATION = OperationSpec(
     api="notifications_v1",
     operation_id="createDestination",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/notifications/v1/destinations",
     rate_limit=RateLimitSpec(rate=1.0, burst=5, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -157,7 +158,7 @@ _CREATE_DESTINATION_REQUIRED: frozenset[str] = frozenset(["body"])
 _GET_DESTINATION = OperationSpec(
     api="notifications_v1",
     operation_id="getDestination",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/notifications/v1/destinations/{destinationId}",
     rate_limit=RateLimitSpec(rate=1.0, burst=5, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -169,7 +170,7 @@ _GET_DESTINATION_REQUIRED: frozenset[str] = frozenset(["destination_id"])
 _DELETE_DESTINATION = OperationSpec(
     api="notifications_v1",
     operation_id="deleteDestination",
-    method="DELETE",
+    method=HTTPMethod.DELETE,
     path="/notifications/v1/destinations/{destinationId}",
     rate_limit=RateLimitSpec(rate=1.0, burst=5, source=RateSource.MODEL, application_rate=None),
     deprecated=False,

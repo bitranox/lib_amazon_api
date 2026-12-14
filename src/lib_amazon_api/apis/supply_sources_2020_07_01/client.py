@@ -8,6 +8,7 @@ Manage configurations and capabilities of seller supply sources.
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -42,7 +43,7 @@ __all__ = [
 _GET_SUPPLY_SOURCES = OperationSpec(
     api="supply_sources_2020_07_01",
     operation_id="getSupplySources",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/supplySources/2020-07-01/supplySources",
     rate_limit=RateLimitSpec(rate=10.0, burst=10, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
@@ -54,7 +55,7 @@ _GET_SUPPLY_SOURCES_REQUIRED: frozenset[str] = frozenset([])
 _CREATE_SUPPLY_SOURCE = OperationSpec(
     api="supply_sources_2020_07_01",
     operation_id="createSupplySource",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/supplySources/2020-07-01/supplySources",
     rate_limit=RateLimitSpec(rate=2.0, burst=2, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
@@ -66,7 +67,7 @@ _CREATE_SUPPLY_SOURCE_REQUIRED: frozenset[str] = frozenset(["payload"])
 _GET_SUPPLY_SOURCE = OperationSpec(
     api="supply_sources_2020_07_01",
     operation_id="getSupplySource",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/supplySources/2020-07-01/supplySources/{supplySourceId}",
     rate_limit=RateLimitSpec(rate=40.0, burst=40, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
@@ -78,7 +79,7 @@ _GET_SUPPLY_SOURCE_REQUIRED: frozenset[str] = frozenset(["supply_source_id"])
 _UPDATE_SUPPLY_SOURCE = OperationSpec(
     api="supply_sources_2020_07_01",
     operation_id="updateSupplySource",
-    method="PUT",
+    method=HTTPMethod.PUT,
     path="/supplySources/2020-07-01/supplySources/{supplySourceId}",
     rate_limit=RateLimitSpec(rate=1.0, burst=1, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
@@ -90,7 +91,7 @@ _UPDATE_SUPPLY_SOURCE_REQUIRED: frozenset[str] = frozenset(["supply_source_id"])
 _ARCHIVE_SUPPLY_SOURCE = OperationSpec(
     api="supply_sources_2020_07_01",
     operation_id="archiveSupplySource",
-    method="DELETE",
+    method=HTTPMethod.DELETE,
     path="/supplySources/2020-07-01/supplySources/{supplySourceId}",
     rate_limit=RateLimitSpec(rate=20.0, burst=20, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
@@ -102,7 +103,7 @@ _ARCHIVE_SUPPLY_SOURCE_REQUIRED: frozenset[str] = frozenset(["supply_source_id"]
 _UPDATE_SUPPLY_SOURCE_STATUS = OperationSpec(
     api="supply_sources_2020_07_01",
     operation_id="updateSupplySourceStatus",
-    method="PUT",
+    method=HTTPMethod.PUT,
     path="/supplySources/2020-07-01/supplySources/{supplySourceId}/status",
     rate_limit=RateLimitSpec(rate=20.0, burst=20, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,

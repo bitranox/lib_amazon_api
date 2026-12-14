@@ -10,6 +10,7 @@ For more information, see the [Catalog Items API Use Case Guide](doc:catalog-ite
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -40,7 +41,7 @@ __all__ = [
 _SEARCH_CATALOG_ITEMS = OperationSpec(
     api="catalog_items_2020_12_01",
     operation_id="searchCatalogItems",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/catalog/2020-12-01/items",
     rate_limit=RateLimitSpec(rate=2.0, burst=2, source=RateSource.MODEL, application_rate=500.0),
     deprecated=False,
@@ -55,7 +56,7 @@ _SEARCH_CATALOG_ITEMS_LIMITS: dict[str, Limits] = {"marketplaceIds": Limits(max_
 _GET_CATALOG_ITEM = OperationSpec(
     api="catalog_items_2020_12_01",
     operation_id="getCatalogItem",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/catalog/2020-12-01/items/{asin}",
     rate_limit=RateLimitSpec(rate=2.0, burst=2, source=RateSource.MODEL, application_rate=250.0),
     deprecated=False,

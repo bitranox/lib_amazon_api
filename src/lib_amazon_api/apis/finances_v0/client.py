@@ -10,6 +10,7 @@ given date range.
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -44,7 +45,7 @@ __all__ = [
 _LIST_FINANCIAL_EVENT_GROUPS = OperationSpec(
     api="finances_v0",
     operation_id="listFinancialEventGroups",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/finances/v0/financialEventGroups",
     rate_limit=RateLimitSpec(rate=0.5, burst=30, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -59,7 +60,7 @@ _LIST_FINANCIAL_EVENT_GROUPS_LIMITS: dict[str, Limits] = {"MaxResultsPerPage": L
 _LIST_FINANCIAL_EVENTS_BY_GROUP_ID = OperationSpec(
     api="finances_v0",
     operation_id="listFinancialEventsByGroupId",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/finances/v0/financialEventGroups/{eventGroupId}/financialEvents",
     rate_limit=RateLimitSpec(rate=0.5, burst=30, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -72,7 +73,7 @@ _LIST_FINANCIAL_EVENTS_BY_GROUP_ID_LIMITS: dict[str, Limits] = {"MaxResultsPerPa
 _LIST_FINANCIAL_EVENTS_BY_ORDER_ID = OperationSpec(
     api="finances_v0",
     operation_id="listFinancialEventsByOrderId",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/finances/v0/orders/{orderId}/financialEvents",
     rate_limit=RateLimitSpec(rate=0.5, burst=30, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -85,7 +86,7 @@ _LIST_FINANCIAL_EVENTS_BY_ORDER_ID_LIMITS: dict[str, Limits] = {"MaxResultsPerPa
 _LIST_FINANCIAL_EVENTS = OperationSpec(
     api="finances_v0",
     operation_id="listFinancialEvents",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/finances/v0/financialEvents",
     rate_limit=RateLimitSpec(rate=0.5, burst=30, source=RateSource.MODEL, application_rate=None),
     deprecated=False,

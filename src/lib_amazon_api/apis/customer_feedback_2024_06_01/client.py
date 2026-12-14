@@ -9,7 +9,7 @@ browse node level.
 
 from __future__ import annotations
 
-from http import HTTPStatus
+from http import HTTPMethod, HTTPStatus
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -47,7 +47,7 @@ __all__ = [
 _GET_ITEM_REVIEW_TOPICS = OperationSpec(
     api="customer_feedback_2024_06_01",
     operation_id="getItemReviewTopics",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/customerFeedback/2024-06-01/items/{asin}/reviews/topics",
     rate_limit=RateLimitSpec(rate=1.0, burst=10, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
@@ -59,7 +59,7 @@ _GET_ITEM_REVIEW_TOPICS_REQUIRED: frozenset[str] = frozenset(["asin", "marketpla
 _GET_ITEM_BROWSE_NODE = OperationSpec(
     api="customer_feedback_2024_06_01",
     operation_id="getItemBrowseNode",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/customerFeedback/2024-06-01/items/{asin}/browseNode",
     rate_limit=RateLimitSpec(rate=1.0, burst=10, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
@@ -71,7 +71,7 @@ _GET_ITEM_BROWSE_NODE_REQUIRED: frozenset[str] = frozenset(["asin", "marketplace
 _GET_BROWSE_NODE_REVIEW_TOPICS = OperationSpec(
     api="customer_feedback_2024_06_01",
     operation_id="getBrowseNodeReviewTopics",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/customerFeedback/2024-06-01/browseNodes/{browseNodeId}/reviews/topics",
     rate_limit=RateLimitSpec(rate=1.0, burst=10, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
@@ -83,7 +83,7 @@ _GET_BROWSE_NODE_REVIEW_TOPICS_REQUIRED: frozenset[str] = frozenset(["browse_nod
 _GET_ITEM_REVIEW_TRENDS = OperationSpec(
     api="customer_feedback_2024_06_01",
     operation_id="getItemReviewTrends",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/customerFeedback/2024-06-01/items/{asin}/reviews/trends",
     rate_limit=RateLimitSpec(rate=1.0, burst=10, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
@@ -95,7 +95,7 @@ _GET_ITEM_REVIEW_TRENDS_REQUIRED: frozenset[str] = frozenset(["asin", "marketpla
 _GET_BROWSE_NODE_REVIEW_TRENDS = OperationSpec(
     api="customer_feedback_2024_06_01",
     operation_id="getBrowseNodeReviewTrends",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/customerFeedback/2024-06-01/browseNodes/{browseNodeId}/reviews/trends",
     rate_limit=RateLimitSpec(rate=1.0, burst=10, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
@@ -107,7 +107,7 @@ _GET_BROWSE_NODE_REVIEW_TRENDS_REQUIRED: frozenset[str] = frozenset(["browse_nod
 _GET_BROWSE_NODE_RETURN_TOPICS = OperationSpec(
     api="customer_feedback_2024_06_01",
     operation_id="getBrowseNodeReturnTopics",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/customerFeedback/2024-06-01/browseNodes/{browseNodeId}/returns/topics",
     rate_limit=RateLimitSpec(rate=1.0, burst=10, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
@@ -119,7 +119,7 @@ _GET_BROWSE_NODE_RETURN_TOPICS_REQUIRED: frozenset[str] = frozenset(["browse_nod
 _GET_BROWSE_NODE_RETURN_TRENDS = OperationSpec(
     api="customer_feedback_2024_06_01",
     operation_id="getBrowseNodeReturnTrends",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/customerFeedback/2024-06-01/browseNodes/{browseNodeId}/returns/trends",
     rate_limit=RateLimitSpec(rate=1.0, burst=10, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,

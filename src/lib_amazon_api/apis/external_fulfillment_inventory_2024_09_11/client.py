@@ -9,6 +9,7 @@ inventory updates and retrievals.
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -34,7 +35,7 @@ __all__ = [
 _BATCH_INVENTORY = OperationSpec(
     api="external_fulfillment_inventory_2024_09_11",
     operation_id="batchInventory",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/externalFulfillment/inventory/2024-09-11/inventories",
     rate_limit=RateLimitSpec(rate=50.0, burst=100, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,

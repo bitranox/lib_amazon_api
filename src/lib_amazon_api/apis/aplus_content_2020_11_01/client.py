@@ -10,6 +10,7 @@ content by choosing from content modules and adding images and text.
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -73,7 +74,7 @@ __all__ = [
 _SEARCH_CONTENT_DOCUMENTS = OperationSpec(
     api="aplus_content_2020_11_01",
     operation_id="searchContentDocuments",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/aplus/2020-11-01/contentDocuments",
     rate_limit=RateLimitSpec(rate=10.0, burst=10, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -86,7 +87,7 @@ _SEARCH_CONTENT_DOCUMENTS_LIMITS: dict[str, Limits] = {"marketplaceId": Limits(m
 _CREATE_CONTENT_DOCUMENT = OperationSpec(
     api="aplus_content_2020_11_01",
     operation_id="createContentDocument",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/aplus/2020-11-01/contentDocuments",
     rate_limit=RateLimitSpec(rate=10.0, burst=10, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -99,7 +100,7 @@ _CREATE_CONTENT_DOCUMENT_LIMITS: dict[str, Limits] = {"marketplaceId": Limits(mi
 _GET_CONTENT_DOCUMENT = OperationSpec(
     api="aplus_content_2020_11_01",
     operation_id="getContentDocument",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/aplus/2020-11-01/contentDocuments/{contentReferenceKey}",
     rate_limit=RateLimitSpec(rate=10.0, burst=10, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -116,7 +117,7 @@ _GET_CONTENT_DOCUMENT_LIMITS: dict[str, Limits] = {
 _UPDATE_CONTENT_DOCUMENT = OperationSpec(
     api="aplus_content_2020_11_01",
     operation_id="updateContentDocument",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/aplus/2020-11-01/contentDocuments/{contentReferenceKey}",
     rate_limit=RateLimitSpec(rate=10.0, burst=10, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -129,7 +130,7 @@ _UPDATE_CONTENT_DOCUMENT_LIMITS: dict[str, Limits] = {"contentReferenceKey": Lim
 _LIST_CONTENT_DOCUMENT_ASIN_RELATIONS = OperationSpec(
     api="aplus_content_2020_11_01",
     operation_id="listContentDocumentAsinRelations",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/aplus/2020-11-01/contentDocuments/{contentReferenceKey}/asins",
     rate_limit=RateLimitSpec(rate=10.0, burst=10, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -150,7 +151,7 @@ _LIST_CONTENT_DOCUMENT_ASIN_RELATIONS_LIMITS: dict[str, Limits] = {
 _POST_CONTENT_DOCUMENT_ASIN_RELATIONS = OperationSpec(
     api="aplus_content_2020_11_01",
     operation_id="postContentDocumentAsinRelations",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/aplus/2020-11-01/contentDocuments/{contentReferenceKey}/asins",
     rate_limit=RateLimitSpec(rate=10.0, burst=10, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -167,7 +168,7 @@ _POST_CONTENT_DOCUMENT_ASIN_RELATIONS_LIMITS: dict[str, Limits] = {"contentRefer
 _VALIDATE_CONTENT_DOCUMENT_ASIN_RELATIONS = OperationSpec(
     api="aplus_content_2020_11_01",
     operation_id="validateContentDocumentAsinRelations",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/aplus/2020-11-01/contentAsinValidations",
     rate_limit=RateLimitSpec(rate=10.0, burst=10, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -183,7 +184,7 @@ _VALIDATE_CONTENT_DOCUMENT_ASIN_RELATIONS_LIMITS: dict[str, Limits] = {
 _SEARCH_CONTENT_PUBLISH_RECORDS = OperationSpec(
     api="aplus_content_2020_11_01",
     operation_id="searchContentPublishRecords",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/aplus/2020-11-01/contentPublishRecords",
     rate_limit=RateLimitSpec(rate=10.0, burst=10, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -200,7 +201,7 @@ _SEARCH_CONTENT_PUBLISH_RECORDS_LIMITS: dict[str, Limits] = {
 _POST_CONTENT_DOCUMENT_APPROVAL_SUBMISSION = OperationSpec(
     api="aplus_content_2020_11_01",
     operation_id="postContentDocumentApprovalSubmission",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/aplus/2020-11-01/contentDocuments/{contentReferenceKey}/approvalSubmissions",
     rate_limit=RateLimitSpec(rate=10.0, burst=10, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -213,7 +214,7 @@ _POST_CONTENT_DOCUMENT_APPROVAL_SUBMISSION_LIMITS: dict[str, Limits] = {"content
 _POST_CONTENT_DOCUMENT_SUSPEND_SUBMISSION = OperationSpec(
     api="aplus_content_2020_11_01",
     operation_id="postContentDocumentSuspendSubmission",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/aplus/2020-11-01/contentDocuments/{contentReferenceKey}/suspendSubmissions",
     rate_limit=RateLimitSpec(rate=10.0, burst=10, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -226,7 +227,7 @@ _POST_CONTENT_DOCUMENT_SUSPEND_SUBMISSION_LIMITS: dict[str, Limits] = {"contentR
 _CREATE_MEDIA = OperationSpec(
     api="aplus_content_2020_11_01",
     operation_id="createMedia",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/aplus/2020-11-01/media",
     rate_limit=RateLimitSpec(rate=10.0, burst=10, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -238,7 +239,7 @@ _CREATE_MEDIA_REQUIRED: frozenset[str] = frozenset(["create_media_request"])
 _GET_MEDIA = OperationSpec(
     api="aplus_content_2020_11_01",
     operation_id="getMedia",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/aplus/2020-11-01/media/{mediaId}",
     rate_limit=RateLimitSpec(rate=10.0, burst=10, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -250,7 +251,7 @@ _GET_MEDIA_REQUIRED: frozenset[str] = frozenset(["media_id"])
 _UPDATE_MEDIA = OperationSpec(
     api="aplus_content_2020_11_01",
     operation_id="updateMedia",
-    method="PATCH",
+    method=HTTPMethod.PATCH,
     path="/aplus/2020-11-01/media/{mediaId}",
     rate_limit=RateLimitSpec(rate=10.0, burst=10, source=RateSource.MODEL, application_rate=None),
     deprecated=False,

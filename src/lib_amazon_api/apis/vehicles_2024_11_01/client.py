@@ -9,6 +9,7 @@ their listed products.
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -38,7 +39,7 @@ __all__ = [
 _GET_VEHICLES = OperationSpec(
     api="vehicles_2024_11_01",
     operation_id="getVehicles",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/catalog/2024-11-01/automotive/vehicles",
     rate_limit=RateLimitSpec(rate=20.0, burst=5, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,

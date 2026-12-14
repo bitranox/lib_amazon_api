@@ -8,6 +8,7 @@ The Selling Partner API for Support provides programmatic access to information 
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -39,7 +40,7 @@ __all__ = [
 _LIST_CASES = OperationSpec(
     api="support_2025_02_01",
     operation_id="listCases",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/support/2025-02-01/cases",
     rate_limit=RateLimitSpec(rate=0.1, burst=10, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -51,7 +52,7 @@ _LIST_CASES_REQUIRED: frozenset[str] = frozenset(["body"])
 _GET_CASE = OperationSpec(
     api="support_2025_02_01",
     operation_id="getCase",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/support/2025-02-01/cases/{caseId}",
     rate_limit=RateLimitSpec(rate=0.1, burst=10, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -63,7 +64,7 @@ _GET_CASE_REQUIRED: frozenset[str] = frozenset(["case_id"])
 _LIST_CONTACTS = OperationSpec(
     api="support_2025_02_01",
     operation_id="listContacts",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/support/2025-02-01/cases/{caseId}/contacts",
     rate_limit=RateLimitSpec(rate=0.1, burst=10, source=RateSource.MODEL, application_rate=None),
     deprecated=False,

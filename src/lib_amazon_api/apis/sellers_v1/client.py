@@ -16,6 +16,7 @@ data types, and schemas.
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -40,7 +41,7 @@ __all__ = [
 _GET_MARKETPLACE_PARTICIPATIONS = OperationSpec(
     api="sellers_v1",
     operation_id="getMarketplaceParticipations",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/sellers/v1/marketplaceParticipations",
     rate_limit=RateLimitSpec(rate=0.016, burst=15, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -52,7 +53,7 @@ _GET_MARKETPLACE_PARTICIPATIONS_REQUIRED: frozenset[str] = frozenset([])
 _GET_ACCOUNT = OperationSpec(
     api="sellers_v1",
     operation_id="getAccount",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/sellers/v1/account",
     rate_limit=RateLimitSpec(rate=0.016, burst=15, source=RateSource.MODEL, application_rate=None),
     deprecated=False,

@@ -8,6 +8,7 @@ The Action Plans API allows you to create, configure, and execute action plans f
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -40,7 +41,7 @@ __all__ = [
 _GET_ACTION_PLAN = OperationSpec(
     api="action_plans_2026_06_01",
     operation_id="getActionPlan",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/actionPlans/2026-06-01/plans/{actionPlanId}",
     rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
     deprecated=False,
@@ -52,7 +53,7 @@ _GET_ACTION_PLAN_REQUIRED: frozenset[str] = frozenset(["action_plan_id"])
 _LIST_ACTION_PLANS = OperationSpec(
     api="action_plans_2026_06_01",
     operation_id="listActionPlans",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/actionPlans/2026-06-01/plans",
     rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
     deprecated=False,
@@ -67,7 +68,7 @@ _LIST_ACTION_PLANS_LIMITS: dict[str, Limits] = {"pageSize": Limits(maximum=20)}
 _CREATE_ACTION_PLAN = OperationSpec(
     api="action_plans_2026_06_01",
     operation_id="createActionPlan",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/actionPlans/2026-06-01/plans",
     rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
     deprecated=False,

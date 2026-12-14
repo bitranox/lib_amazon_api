@@ -8,6 +8,7 @@ The Selling Partner API for Direct Fulfillment Inventory Updates provides progra
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -33,7 +34,7 @@ __all__ = [
 _SUBMIT_INVENTORY_UPDATE = OperationSpec(
     api="vendor_direct_fulfillment_inventory_v1",
     operation_id="submitInventoryUpdate",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/vendor/directFulfillment/inventory/v1/warehouses/{warehouseId}/items",
     rate_limit=RateLimitSpec(rate=10.0, burst=10, source=RateSource.MODEL, application_rate=None),
     deprecated=False,

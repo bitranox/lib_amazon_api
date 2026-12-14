@@ -8,6 +8,7 @@ The Selling Partner API for Amazon Warehousing and Distribution (AWD) provides p
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -92,7 +93,7 @@ __all__ = [
 _CREATE_INBOUND = OperationSpec(
     api="awd_2024_05_09",
     operation_id="createInbound",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/awd/2024-05-09/inboundOrders",
     rate_limit=RateLimitSpec(rate=1.0, burst=1, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -104,7 +105,7 @@ _CREATE_INBOUND_REQUIRED: frozenset[str] = frozenset(["body"])
 _GET_INBOUND = OperationSpec(
     api="awd_2024_05_09",
     operation_id="getInbound",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/awd/2024-05-09/inboundOrders/{orderId}",
     rate_limit=RateLimitSpec(rate=2.0, burst=2, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -116,7 +117,7 @@ _GET_INBOUND_REQUIRED: frozenset[str] = frozenset(["order_id"])
 _UPDATE_INBOUND = OperationSpec(
     api="awd_2024_05_09",
     operation_id="updateInbound",
-    method="PUT",
+    method=HTTPMethod.PUT,
     path="/awd/2024-05-09/inboundOrders/{orderId}",
     rate_limit=RateLimitSpec(rate=1.0, burst=1, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -128,7 +129,7 @@ _UPDATE_INBOUND_REQUIRED: frozenset[str] = frozenset(["body", "order_id"])
 _CANCEL_INBOUND = OperationSpec(
     api="awd_2024_05_09",
     operation_id="cancelInbound",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/awd/2024-05-09/inboundOrders/{orderId}/cancellation",
     rate_limit=RateLimitSpec(rate=1.0, burst=1, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -140,7 +141,7 @@ _CANCEL_INBOUND_REQUIRED: frozenset[str] = frozenset(["order_id"])
 _CONFIRM_INBOUND = OperationSpec(
     api="awd_2024_05_09",
     operation_id="confirmInbound",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/awd/2024-05-09/inboundOrders/{orderId}/confirmation",
     rate_limit=RateLimitSpec(rate=1.0, burst=1, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -152,7 +153,7 @@ _CONFIRM_INBOUND_REQUIRED: frozenset[str] = frozenset(["order_id"])
 _GET_INBOUND_SHIPMENT = OperationSpec(
     api="awd_2024_05_09",
     operation_id="getInboundShipment",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/awd/2024-05-09/inboundShipments/{shipmentId}",
     rate_limit=RateLimitSpec(rate=2.0, burst=2, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -165,7 +166,7 @@ _GET_INBOUND_SHIPMENT_LIMITS: dict[str, Limits] = {"shipmentId": Limits(min_leng
 _GET_INBOUND_SHIPMENT_LABELS = OperationSpec(
     api="awd_2024_05_09",
     operation_id="getInboundShipmentLabels",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/awd/2024-05-09/inboundShipments/{shipmentId}/labels",
     rate_limit=RateLimitSpec(rate=1.0, burst=2, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -178,7 +179,7 @@ _GET_INBOUND_SHIPMENT_LABELS_LIMITS: dict[str, Limits] = {"shipmentId": Limits(m
 _GET_LABEL_PAGE_TYPES = OperationSpec(
     api="awd_2024_05_09",
     operation_id="getLabelPageTypes",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/awd/2024-05-09/inboundShipments/{shipmentId}/labelPageTypes",
     rate_limit=RateLimitSpec(rate=1.0, burst=2, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -191,7 +192,7 @@ _GET_LABEL_PAGE_TYPES_LIMITS: dict[str, Limits] = {"shipmentId": Limits(min_leng
 _UPDATE_INBOUND_SHIPMENT_TRANSPORT_DETAILS = OperationSpec(
     api="awd_2024_05_09",
     operation_id="updateInboundShipmentTransportDetails",
-    method="PUT",
+    method=HTTPMethod.PUT,
     path="/awd/2024-05-09/inboundShipments/{shipmentId}/transport",
     rate_limit=RateLimitSpec(rate=1.0, burst=1, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -204,7 +205,7 @@ _UPDATE_INBOUND_SHIPMENT_TRANSPORT_DETAILS_LIMITS: dict[str, Limits] = {"shipmen
 _CHECK_INBOUND_ELIGIBILITY = OperationSpec(
     api="awd_2024_05_09",
     operation_id="checkInboundEligibility",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/awd/2024-05-09/inboundEligibility",
     rate_limit=RateLimitSpec(rate=1.0, burst=1, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -216,7 +217,7 @@ _CHECK_INBOUND_ELIGIBILITY_REQUIRED: frozenset[str] = frozenset(["body"])
 _LIST_INBOUND_SHIPMENTS = OperationSpec(
     api="awd_2024_05_09",
     operation_id="listInboundShipments",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/awd/2024-05-09/inboundShipments",
     rate_limit=RateLimitSpec(rate=1.0, burst=1, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -231,7 +232,7 @@ _LIST_INBOUND_SHIPMENTS_LIMITS: dict[str, Limits] = {"maxResults": Limits(minimu
 _LIST_INVENTORY = OperationSpec(
     api="awd_2024_05_09",
     operation_id="listInventory",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/awd/2024-05-09/inventory",
     rate_limit=RateLimitSpec(rate=2.0, burst=2, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -244,7 +245,7 @@ _LIST_INVENTORY_LIMITS: dict[str, Limits] = {"maxResults": Limits(minimum=1, max
 _LIST_OUTBOUNDS = OperationSpec(
     api="awd_2024_05_09",
     operation_id="listOutbounds",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/awd/2024-05-09/outboundOrders",
     rate_limit=RateLimitSpec(rate=1.0, burst=1, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -257,7 +258,7 @@ _LIST_OUTBOUNDS_LIMITS: dict[str, Limits] = {"maxResults": Limits(minimum=1, max
 _CREATE_OUTBOUND = OperationSpec(
     api="awd_2024_05_09",
     operation_id="createOutbound",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/awd/2024-05-09/outboundOrders",
     rate_limit=RateLimitSpec(rate=1.0, burst=1, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -269,7 +270,7 @@ _CREATE_OUTBOUND_REQUIRED: frozenset[str] = frozenset(["body"])
 _GET_OUTBOUND = OperationSpec(
     api="awd_2024_05_09",
     operation_id="getOutbound",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/awd/2024-05-09/outboundOrders/{orderId}",
     rate_limit=RateLimitSpec(rate=1.0, burst=1, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -281,7 +282,7 @@ _GET_OUTBOUND_REQUIRED: frozenset[str] = frozenset(["order_id"])
 _UPDATE_OUTBOUND = OperationSpec(
     api="awd_2024_05_09",
     operation_id="updateOutbound",
-    method="PUT",
+    method=HTTPMethod.PUT,
     path="/awd/2024-05-09/outboundOrders/{orderId}",
     rate_limit=RateLimitSpec(rate=1.0, burst=1, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -293,7 +294,7 @@ _UPDATE_OUTBOUND_REQUIRED: frozenset[str] = frozenset(["body", "order_id"])
 _CONFIRM_OUTBOUND = OperationSpec(
     api="awd_2024_05_09",
     operation_id="confirmOutbound",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/awd/2024-05-09/outboundOrders/{orderId}/confirmation",
     rate_limit=RateLimitSpec(rate=1.0, burst=1, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -305,7 +306,7 @@ _CONFIRM_OUTBOUND_REQUIRED: frozenset[str] = frozenset(["order_id"])
 _LIST_REPLENISHMENT_ORDERS = OperationSpec(
     api="awd_2024_05_09",
     operation_id="listReplenishmentOrders",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/awd/2024-05-09/replenishmentOrders",
     rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
     deprecated=False,
@@ -318,7 +319,7 @@ _LIST_REPLENISHMENT_ORDERS_LIMITS: dict[str, Limits] = {"maxResults": Limits(min
 _CREATE_REPLENISHMENT_ORDER = OperationSpec(
     api="awd_2024_05_09",
     operation_id="createReplenishmentOrder",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/awd/2024-05-09/replenishmentOrders",
     rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
     deprecated=False,
@@ -330,7 +331,7 @@ _CREATE_REPLENISHMENT_ORDER_REQUIRED: frozenset[str] = frozenset(["body"])
 _GET_REPLENISHMENT_ORDER = OperationSpec(
     api="awd_2024_05_09",
     operation_id="getReplenishmentOrder",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/awd/2024-05-09/replenishmentOrders/{orderId}",
     rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
     deprecated=False,
@@ -342,7 +343,7 @@ _GET_REPLENISHMENT_ORDER_REQUIRED: frozenset[str] = frozenset(["order_id"])
 _CONFIRM_REPLENISHMENT_ORDER = OperationSpec(
     api="awd_2024_05_09",
     operation_id="confirmReplenishmentOrder",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/awd/2024-05-09/replenishmentOrders/{orderId}/confirmation",
     rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
     deprecated=False,

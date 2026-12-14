@@ -9,6 +9,7 @@ can obtain financial events, balances, and transfer schedules for Seller Wallet 
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -61,7 +62,7 @@ __all__ = [
 _LIST_ACCOUNTS = OperationSpec(
     api="seller_wallet_2024_03_01",
     operation_id="listAccounts",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/finances/transfers/wallet/2024-03-01/accounts",
     rate_limit=RateLimitSpec(rate=0.5, burst=15, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
@@ -73,7 +74,7 @@ _LIST_ACCOUNTS_REQUIRED: frozenset[str] = frozenset(["marketplace_id"])
 _GET_ACCOUNT = OperationSpec(
     api="seller_wallet_2024_03_01",
     operation_id="getAccount",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/finances/transfers/wallet/2024-03-01/accounts/{accountId}",
     rate_limit=RateLimitSpec(rate=0.5, burst=15, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
@@ -85,7 +86,7 @@ _GET_ACCOUNT_REQUIRED: frozenset[str] = frozenset(["account_id", "marketplace_id
 _LIST_ACCOUNT_BALANCES = OperationSpec(
     api="seller_wallet_2024_03_01",
     operation_id="listAccountBalances",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/finances/transfers/wallet/2024-03-01/accounts/{accountId}/balance",
     rate_limit=RateLimitSpec(rate=0.5, burst=15, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
@@ -97,7 +98,7 @@ _LIST_ACCOUNT_BALANCES_REQUIRED: frozenset[str] = frozenset(["account_id", "mark
 _GET_TRANSFER_PREVIEW = OperationSpec(
     api="seller_wallet_2024_03_01",
     operation_id="getTransferPreview",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/finances/transfers/wallet/2024-03-01/transferPreview",
     rate_limit=RateLimitSpec(rate=0.5, burst=10, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
@@ -113,7 +114,7 @@ _GET_TRANSFER_PREVIEW_REQUIRED: frozenset[str] = frozenset(
 _LIST_ACCOUNT_TRANSACTIONS = OperationSpec(
     api="seller_wallet_2024_03_01",
     operation_id="listAccountTransactions",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/finances/transfers/wallet/2024-03-01/transactions",
     rate_limit=RateLimitSpec(rate=0.5, burst=15, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
@@ -125,7 +126,7 @@ _LIST_ACCOUNT_TRANSACTIONS_REQUIRED: frozenset[str] = frozenset(["account_id", "
 _CREATE_TRANSACTION = OperationSpec(
     api="seller_wallet_2024_03_01",
     operation_id="createTransaction",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/finances/transfers/wallet/2024-03-01/transactions",
     rate_limit=RateLimitSpec(rate=1.0, burst=10, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
@@ -137,7 +138,7 @@ _CREATE_TRANSACTION_REQUIRED: frozenset[str] = frozenset(["amount_digital_signat
 _GET_TRANSACTION = OperationSpec(
     api="seller_wallet_2024_03_01",
     operation_id="getTransaction",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/finances/transfers/wallet/2024-03-01/transactions/{transactionId}",
     rate_limit=RateLimitSpec(rate=0.5, burst=10, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
@@ -149,7 +150,7 @@ _GET_TRANSACTION_REQUIRED: frozenset[str] = frozenset(["marketplace_id", "transa
 _LIST_TRANSFER_SCHEDULES = OperationSpec(
     api="seller_wallet_2024_03_01",
     operation_id="listTransferSchedules",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/finances/transfers/wallet/2024-03-01/transferSchedules",
     rate_limit=RateLimitSpec(rate=0.5, burst=10, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
@@ -161,7 +162,7 @@ _LIST_TRANSFER_SCHEDULES_REQUIRED: frozenset[str] = frozenset(["account_id", "ma
 _UPDATE_TRANSFER_SCHEDULE = OperationSpec(
     api="seller_wallet_2024_03_01",
     operation_id="updateTransferSchedule",
-    method="PUT",
+    method=HTTPMethod.PUT,
     path="/finances/transfers/wallet/2024-03-01/transferSchedules",
     rate_limit=RateLimitSpec(rate=0.5, burst=10, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
@@ -173,7 +174,7 @@ _UPDATE_TRANSFER_SCHEDULE_REQUIRED: frozenset[str] = frozenset(["amount_digital_
 _CREATE_TRANSFER_SCHEDULE = OperationSpec(
     api="seller_wallet_2024_03_01",
     operation_id="createTransferSchedule",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/finances/transfers/wallet/2024-03-01/transferSchedules",
     rate_limit=RateLimitSpec(rate=0.5, burst=10, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
@@ -185,7 +186,7 @@ _CREATE_TRANSFER_SCHEDULE_REQUIRED: frozenset[str] = frozenset(["amount_digital_
 _GET_TRANSFER_SCHEDULE = OperationSpec(
     api="seller_wallet_2024_03_01",
     operation_id="getTransferSchedule",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/finances/transfers/wallet/2024-03-01/transferSchedules/{transferScheduleId}",
     rate_limit=RateLimitSpec(rate=0.5, burst=10, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
@@ -197,7 +198,7 @@ _GET_TRANSFER_SCHEDULE_REQUIRED: frozenset[str] = frozenset(["marketplace_id", "
 _DELETE_SCHEDULE_TRANSACTION = OperationSpec(
     api="seller_wallet_2024_03_01",
     operation_id="deleteScheduleTransaction",
-    method="DELETE",
+    method=HTTPMethod.DELETE,
     path="/finances/transfers/wallet/2024-03-01/transferSchedules/{transferScheduleId}",
     rate_limit=RateLimitSpec(rate=0.5, burst=10, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,

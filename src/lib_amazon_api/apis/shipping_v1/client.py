@@ -12,6 +12,7 @@ Provides programmatic access to Amazon Shipping APIs.
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -55,7 +56,7 @@ __all__ = [
 _CREATE_SHIPMENT = OperationSpec(
     api="shipping_v1",
     operation_id="createShipment",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/shipping/v1/shipments",
     rate_limit=RateLimitSpec(rate=5.0, burst=15, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -67,7 +68,7 @@ _CREATE_SHIPMENT_REQUIRED: frozenset[str] = frozenset(["body"])
 _GET_SHIPMENT = OperationSpec(
     api="shipping_v1",
     operation_id="getShipment",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/shipping/v1/shipments/{shipmentId}",
     rate_limit=RateLimitSpec(rate=5.0, burst=15, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -79,7 +80,7 @@ _GET_SHIPMENT_REQUIRED: frozenset[str] = frozenset(["shipment_id"])
 _CANCEL_SHIPMENT = OperationSpec(
     api="shipping_v1",
     operation_id="cancelShipment",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/shipping/v1/shipments/{shipmentId}/cancel",
     rate_limit=RateLimitSpec(rate=5.0, burst=15, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -91,7 +92,7 @@ _CANCEL_SHIPMENT_REQUIRED: frozenset[str] = frozenset(["shipment_id"])
 _PURCHASE_LABELS = OperationSpec(
     api="shipping_v1",
     operation_id="purchaseLabels",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/shipping/v1/shipments/{shipmentId}/purchaseLabels",
     rate_limit=RateLimitSpec(rate=5.0, burst=15, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -103,7 +104,7 @@ _PURCHASE_LABELS_REQUIRED: frozenset[str] = frozenset(["body", "shipment_id"])
 _RETRIEVE_SHIPPING_LABEL = OperationSpec(
     api="shipping_v1",
     operation_id="retrieveShippingLabel",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/shipping/v1/shipments/{shipmentId}/containers/{trackingId}/label",
     rate_limit=RateLimitSpec(rate=5.0, burst=15, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -115,7 +116,7 @@ _RETRIEVE_SHIPPING_LABEL_REQUIRED: frozenset[str] = frozenset(["body", "shipment
 _PURCHASE_SHIPMENT = OperationSpec(
     api="shipping_v1",
     operation_id="purchaseShipment",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/shipping/v1/purchaseShipment",
     rate_limit=RateLimitSpec(rate=5.0, burst=15, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -127,7 +128,7 @@ _PURCHASE_SHIPMENT_REQUIRED: frozenset[str] = frozenset(["body"])
 _GET_RATES = OperationSpec(
     api="shipping_v1",
     operation_id="getRates",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/shipping/v1/rates",
     rate_limit=RateLimitSpec(rate=5.0, burst=15, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -139,7 +140,7 @@ _GET_RATES_REQUIRED: frozenset[str] = frozenset(["body"])
 _GET_ACCOUNT = OperationSpec(
     api="shipping_v1",
     operation_id="getAccount",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/shipping/v1/account",
     rate_limit=RateLimitSpec(rate=5.0, burst=15, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -151,7 +152,7 @@ _GET_ACCOUNT_REQUIRED: frozenset[str] = frozenset([])
 _GET_TRACKING_INFORMATION = OperationSpec(
     api="shipping_v1",
     operation_id="getTrackingInformation",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/shipping/v1/tracking/{trackingId}",
     rate_limit=RateLimitSpec(rate=1.0, burst=1, source=RateSource.MODEL, application_rate=None),
     deprecated=False,

@@ -13,6 +13,7 @@ Guide](https://developer-docs.amazon.com/sp-api/docs/listings-items-api-v2021-08
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -62,7 +63,7 @@ __all__ = [
 _GET_LISTINGS_ITEM = OperationSpec(
     api="listings_items_2021_08_01",
     operation_id="getListingsItem",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/listings/2021-08-01/items/{sellerId}/{sku}",
     rate_limit=RateLimitSpec(rate=5.0, burst=5, source=RateSource.OVERRIDE, application_rate=100.0),
     deprecated=False,
@@ -74,7 +75,7 @@ _GET_LISTINGS_ITEM_REQUIRED: frozenset[str] = frozenset(["marketplace_ids", "sel
 _PUT_LISTINGS_ITEM = OperationSpec(
     api="listings_items_2021_08_01",
     operation_id="putListingsItem",
-    method="PUT",
+    method=HTTPMethod.PUT,
     path="/listings/2021-08-01/items/{sellerId}/{sku}",
     rate_limit=RateLimitSpec(rate=5.0, burst=5, source=RateSource.OVERRIDE, application_rate=100.0),
     deprecated=False,
@@ -87,7 +88,7 @@ _PUT_LISTINGS_ITEM_LIMITS: dict[str, Limits] = {"marketplaceIds": Limits(max_ite
 _DELETE_LISTINGS_ITEM = OperationSpec(
     api="listings_items_2021_08_01",
     operation_id="deleteListingsItem",
-    method="DELETE",
+    method=HTTPMethod.DELETE,
     path="/listings/2021-08-01/items/{sellerId}/{sku}",
     rate_limit=RateLimitSpec(rate=5.0, burst=5, source=RateSource.MODEL, application_rate=100.0),
     deprecated=False,
@@ -100,7 +101,7 @@ _DELETE_LISTINGS_ITEM_LIMITS: dict[str, Limits] = {"marketplaceIds": Limits(max_
 _PATCH_LISTINGS_ITEM = OperationSpec(
     api="listings_items_2021_08_01",
     operation_id="patchListingsItem",
-    method="PATCH",
+    method=HTTPMethod.PATCH,
     path="/listings/2021-08-01/items/{sellerId}/{sku}",
     rate_limit=RateLimitSpec(rate=5.0, burst=5, source=RateSource.MODEL, application_rate=500.0),
     deprecated=False,
@@ -112,7 +113,7 @@ _PATCH_LISTINGS_ITEM_REQUIRED: frozenset[str] = frozenset(["body", "marketplace_
 _SEARCH_LISTINGS_ITEMS = OperationSpec(
     api="listings_items_2021_08_01",
     operation_id="searchListingsItems",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/listings/2021-08-01/items/{sellerId}",
     rate_limit=RateLimitSpec(rate=5.0, burst=5, source=RateSource.MODEL, application_rate=100.0),
     deprecated=False,

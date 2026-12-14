@@ -8,6 +8,7 @@ those uses its own seller id: the process-wide limiter keeps its buckets for the
 from __future__ import annotations
 
 import time
+from http import HTTPMethod
 from typing import TYPE_CHECKING, Any
 
 import pytest
@@ -27,11 +28,17 @@ if TYPE_CHECKING:
     from lib_amazon_api.config import AmazonSettings
 
 IDENTITY = CallerIdentity(application="app", partner="SELLER1", region="EU")
-SPEC = OperationSpec(api="orders_v0", operation_id="getOrder", method="GET", path="/o", rate_limit=RateLimitSpec(rate=2.0, burst=4, source=RateSource.MODEL))
+SPEC = OperationSpec(
+    api="orders_v0",
+    operation_id="getOrder",
+    method=HTTPMethod.GET,
+    path="/o",
+    rate_limit=RateLimitSpec(rate=2.0, burst=4, source=RateSource.MODEL),
+)
 CATALOG = OperationSpec(
     api="catalog_items_2022_04_01",
     operation_id="getCatalogItem",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/catalog/2022-04-01/items/{asin}",
     rate_limit=RateLimitSpec(rate=2.0, burst=2, source=RateSource.MODEL, application_rate=250.0),
 )
@@ -120,7 +127,7 @@ def test_an_override_applies_in_the_sandbox_too() -> None:
 CAPPED = OperationSpec(
     api="catalog_items_v0",
     operation_id="listCatalogCategories",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/catalog/v0/categories",
     rate_limit=RateLimitSpec(rate=1.0, burst=1, source=RateSource.OVERRIDE, application_rate=1.0),
 )
@@ -150,7 +157,7 @@ def test_an_override_below_the_application_rate_leaves_it_to_the_other_selling_p
     lowered = OperationSpec(
         api="catalog_items_v0",
         operation_id="listCatalogCategories",
-        method="GET",
+        method=HTTPMethod.GET,
         path="/catalog/v0/categories",
         rate_limit=RateLimitSpec(rate=2.0, burst=2, source=RateSource.OVERRIDE, application_rate=2.0),
     )
@@ -355,10 +362,21 @@ _FOUR_PER_SECOND = RateOverride(rate=4.0, burst=6)
 
 
 @pytest.mark.os_agnostic
-@pytest.mark.parametrize("method", ["get", "FETCH", "HEAD", ""])
-def test_an_override_key_built_by_hand_refuses_a_method_the_configuration_refuses(method: str) -> None:
+@pytest.mark.parametrize("method", [HTTPMethod.HEAD, HTTPMethod.OPTIONS, HTTPMethod.CONNECT])
+def test_an_override_key_built_by_hand_refuses_a_method_the_configuration_refuses(method: HTTPMethod) -> None:
     with pytest.raises(ValueError, match=rf"^key 'orders_v0.getOrder.{method}' names the HTTP method '{method}'; write one of DELETE, GET, PATCH, POST, PUT$"):
         OperationKey(api="orders_v0", operation_id="getOrder", method=method)
+
+
+@pytest.mark.os_agnostic
+@pytest.mark.parametrize("method", ["GET", "get", "FETCH", ""])
+def test_an_override_key_built_by_hand_refuses_a_method_given_as_text(method: str) -> None:
+    untyped: Any = method
+
+    with pytest.raises(
+        TypeError, match=rf"^key 'orders_v0.getOrder.{method}': the method '{method}' is a str; pass an http.HTTPMethod, for example HTTPMethod.GET$"
+    ):
+        OperationKey(api="orders_v0", operation_id="getOrder", method=untyped)
 
 
 @pytest.mark.os_agnostic

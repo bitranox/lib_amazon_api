@@ -8,6 +8,7 @@ The Selling Partner API for Direct Fulfillment Transaction Status provides progr
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -31,7 +32,7 @@ __all__ = [
 _GET_TRANSACTION_STATUS = OperationSpec(
     api="vendor_direct_fulfillment_transactions_2021_12_28",
     operation_id="getTransactionStatus",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/vendor/directFulfillment/transactions/2021-12-28/transactions/{transactionId}",
     rate_limit=RateLimitSpec(rate=10.0, burst=10, source=RateSource.MODEL, application_rate=None),
     deprecated=False,

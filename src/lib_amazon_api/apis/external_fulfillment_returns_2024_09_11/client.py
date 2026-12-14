@@ -9,6 +9,7 @@ Fulfillment returns management system.
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -40,7 +41,7 @@ __all__ = [
 _LIST_RETURNS = OperationSpec(
     api="external_fulfillment_returns_2024_09_11",
     operation_id="listReturns",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/externalFulfillment/2024-09-11/returns",
     rate_limit=RateLimitSpec(rate=10.0, burst=20, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
@@ -68,7 +69,7 @@ _LIST_RETURNS_LIMITS: dict[str, Limits] = {"maxResults": Limits(maximum=100)}
 _GET_RETURN = OperationSpec(
     api="external_fulfillment_returns_2024_09_11",
     operation_id="getReturn",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/externalFulfillment/2024-09-11/returns/{returnId}",
     rate_limit=RateLimitSpec(rate=10.0, burst=20, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,

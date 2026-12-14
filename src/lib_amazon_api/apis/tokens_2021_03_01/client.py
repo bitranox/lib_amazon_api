@@ -12,6 +12,7 @@ For more information, see the [Tokens API Use Case Guide](doc:tokens-api-use-cas
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -37,7 +38,7 @@ __all__ = [
 _CREATE_RESTRICTED_DATA_TOKEN = OperationSpec(
     api="tokens_2021_03_01",
     operation_id="createRestrictedDataToken",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/tokens/2021-03-01/restrictedDataToken",
     rate_limit=RateLimitSpec(rate=1.0, burst=10, source=RateSource.MODEL, application_rate=None),
     deprecated=False,

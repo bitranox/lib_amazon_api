@@ -9,6 +9,7 @@ Messaging API.
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -35,7 +36,7 @@ __all__ = [
 _CREATE_UPLOAD_DESTINATION_FOR_RESOURCE = OperationSpec(
     api="uploads_2020_11_01",
     operation_id="createUploadDestinationForResource",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/uploads/2020-11-01/uploadDestinations/{resource}",
     rate_limit=RateLimitSpec(rate=10.0, burst=10, source=RateSource.MODEL, application_rate=None),
     deprecated=False,

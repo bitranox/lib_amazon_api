@@ -5,6 +5,7 @@ from __future__ import annotations
 import gzip
 import threading
 import time
+from http import HTTPMethod
 
 import pytest
 from sp_api_fakes import Reply, Trickle, running_server
@@ -20,7 +21,7 @@ _WORKER_GRACE = 3.0
 
 
 def _get(url: str) -> HttpRequest:
-    return HttpRequest(method="GET", url=url + "/thing", headers={})
+    return HttpRequest(method=HTTPMethod.GET, url=url + "/thing", headers={})
 
 
 @pytest.mark.os_agnostic

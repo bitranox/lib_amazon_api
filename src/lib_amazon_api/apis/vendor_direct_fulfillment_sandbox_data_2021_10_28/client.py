@@ -8,6 +8,7 @@ The Selling Partner API for Vendor Direct Fulfillment Sandbox Test Data provides
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -34,7 +35,7 @@ __all__ = [
 _GENERATE_ORDER_SCENARIOS = OperationSpec(
     api="vendor_direct_fulfillment_sandbox_data_2021_10_28",
     operation_id="generateOrderScenarios",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/vendor/directFulfillment/sandbox/2021-10-28/orders",
     rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
     deprecated=False,
@@ -46,7 +47,7 @@ _GENERATE_ORDER_SCENARIOS_REQUIRED: frozenset[str] = frozenset(["body"])
 _GET_ORDER_SCENARIOS = OperationSpec(
     api="vendor_direct_fulfillment_sandbox_data_2021_10_28",
     operation_id="getOrderScenarios",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/vendor/directFulfillment/sandbox/2021-10-28/transactions/{transactionId}",
     rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
     deprecated=False,

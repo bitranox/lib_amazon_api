@@ -9,6 +9,7 @@ field and the limit, never the value. An answer outside the same limits still de
 from __future__ import annotations
 
 from enum import StrEnum
+from http import HTTPMethod
 from typing import TYPE_CHECKING, ClassVar
 
 import pytest
@@ -25,7 +26,7 @@ if TYPE_CHECKING:
 SPEC = OperationSpec(
     api="test_api",
     operation_id="putThing",
-    method="PUT",
+    method=HTTPMethod.PUT,
     path="/things/{thingId}/{rest}",
     rate_limit=RateLimitSpec(rate=1.0, burst=1, source=RateSource.MODEL),
 )

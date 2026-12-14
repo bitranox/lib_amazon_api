@@ -11,6 +11,7 @@ Guide](https://developer-docs.amazon.com/sp-api/docs/product-pricing-api-v2022-0
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -37,7 +38,7 @@ __all__ = [
 _GET_FEATURED_OFFER_EXPECTED_PRICE_BATCH = OperationSpec(
     api="product_pricing_2022_05_01",
     operation_id="getFeaturedOfferExpectedPriceBatch",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/batches/products/pricing/2022-05-01/offer/featuredOfferExpectedPrice",
     rate_limit=RateLimitSpec(rate=0.033, burst=1, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -49,7 +50,7 @@ _GET_FEATURED_OFFER_EXPECTED_PRICE_BATCH_REQUIRED: frozenset[str] = frozenset(["
 _GET_COMPETITIVE_SUMMARY = OperationSpec(
     api="product_pricing_2022_05_01",
     operation_id="getCompetitiveSummary",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/batches/products/pricing/2022-05-01/items/competitiveSummary",
     rate_limit=RateLimitSpec(rate=0.033, burst=1, source=RateSource.MODEL, application_rate=None),
     deprecated=False,

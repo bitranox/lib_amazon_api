@@ -9,6 +9,7 @@ this API to get shipment details, monitor status changes, and access fulfillment
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -62,7 +63,7 @@ __all__ = [
 _GET_SHIPMENTS = OperationSpec(
     api="external_fulfillment_shipments_2024_09_11",
     operation_id="getShipments",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/externalFulfillment/2024-09-11/shipments",
     rate_limit=RateLimitSpec(rate=2.0, burst=5, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
@@ -81,7 +82,7 @@ _GET_SHIPMENTS_LIMITS: dict[str, Limits] = {
 _CREATE_SANDBOX_SHIPMENT = OperationSpec(
     api="external_fulfillment_shipments_2024_09_11",
     operation_id="createSandboxShipment",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/externalFulfillment/2024-09-11/shipments",
     rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
     deprecated=False,
@@ -93,7 +94,7 @@ _CREATE_SANDBOX_SHIPMENT_REQUIRED: frozenset[str] = frozenset(["body"])
 _GET_SHIPMENT = OperationSpec(
     api="external_fulfillment_shipments_2024_09_11",
     operation_id="getShipment",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/externalFulfillment/2024-09-11/shipments/{shipmentId}",
     rate_limit=RateLimitSpec(rate=2.0, burst=5, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
@@ -105,7 +106,7 @@ _GET_SHIPMENT_REQUIRED: frozenset[str] = frozenset(["shipment_id"])
 _PROCESS_SHIPMENT = OperationSpec(
     api="external_fulfillment_shipments_2024_09_11",
     operation_id="processShipment",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/externalFulfillment/2024-09-11/shipments/{shipmentId}",
     rate_limit=RateLimitSpec(rate=1.0, burst=5, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
@@ -117,7 +118,7 @@ _PROCESS_SHIPMENT_REQUIRED: frozenset[str] = frozenset(["operation", "shipment_i
 _UPDATE_SANDBOX_SHIPMENT = OperationSpec(
     api="external_fulfillment_shipments_2024_09_11",
     operation_id="updateSandboxShipment",
-    method="PATCH",
+    method=HTTPMethod.PATCH,
     path="/externalFulfillment/2024-09-11/shipments/{shipmentId}",
     rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
     deprecated=False,
@@ -129,7 +130,7 @@ _UPDATE_SANDBOX_SHIPMENT_REQUIRED: frozenset[str] = frozenset(["body", "shipment
 _CREATE_PACKAGES = OperationSpec(
     api="external_fulfillment_shipments_2024_09_11",
     operation_id="createPackages",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/externalFulfillment/2024-09-11/shipments/{shipmentId}/packages",
     rate_limit=RateLimitSpec(rate=1.0, burst=5, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
@@ -141,7 +142,7 @@ _CREATE_PACKAGES_REQUIRED: frozenset[str] = frozenset(["body", "shipment_id"])
 _UPDATE_PACKAGE = OperationSpec(
     api="external_fulfillment_shipments_2024_09_11",
     operation_id="updatePackage",
-    method="PUT",
+    method=HTTPMethod.PUT,
     path="/externalFulfillment/2024-09-11/shipments/{shipmentId}/packages/{packageId}",
     rate_limit=RateLimitSpec(rate=1.0, burst=5, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
@@ -153,7 +154,7 @@ _UPDATE_PACKAGE_REQUIRED: frozenset[str] = frozenset(["body", "package_id", "shi
 _UPDATE_PACKAGE_STATUS = OperationSpec(
     api="external_fulfillment_shipments_2024_09_11",
     operation_id="updatePackageStatus",
-    method="PATCH",
+    method=HTTPMethod.PATCH,
     path="/externalFulfillment/2024-09-11/shipments/{shipmentId}/packages/{packageId}",
     rate_limit=RateLimitSpec(rate=1.0, burst=5, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
@@ -165,7 +166,7 @@ _UPDATE_PACKAGE_STATUS_REQUIRED: frozenset[str] = frozenset(["package_id", "ship
 _RETRIEVE_SHIPPING_OPTIONS = OperationSpec(
     api="external_fulfillment_shipments_2024_09_11",
     operation_id="retrieveShippingOptions",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/externalFulfillment/2024-09-11/shipments/{shipmentId}/shippingOptions",
     rate_limit=RateLimitSpec(rate=1.0, burst=5, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
@@ -177,7 +178,7 @@ _RETRIEVE_SHIPPING_OPTIONS_REQUIRED: frozenset[str] = frozenset(["package_id", "
 _RETRIEVE_INVOICE = OperationSpec(
     api="external_fulfillment_shipments_2024_09_11",
     operation_id="retrieveInvoice",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/externalFulfillment/2024-09-11/shipments/{shipmentId}/invoice",
     rate_limit=RateLimitSpec(rate=1.0, burst=5, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
@@ -189,7 +190,7 @@ _RETRIEVE_INVOICE_REQUIRED: frozenset[str] = frozenset(["shipment_id"])
 _GENERATE_INVOICE = OperationSpec(
     api="external_fulfillment_shipments_2024_09_11",
     operation_id="generateInvoice",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/externalFulfillment/2024-09-11/shipments/{shipmentId}/invoice",
     rate_limit=RateLimitSpec(rate=1.0, burst=5, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
@@ -201,7 +202,7 @@ _GENERATE_INVOICE_REQUIRED: frozenset[str] = frozenset(["shipment_id"])
 _GENERATE_SHIP_LABELS = OperationSpec(
     api="external_fulfillment_shipments_2024_09_11",
     operation_id="generateShipLabels",
-    method="PUT",
+    method=HTTPMethod.PUT,
     path="/externalFulfillment/2024-09-11/shipments/{shipmentId}/shipLabels",
     rate_limit=RateLimitSpec(rate=1.0, burst=5, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,

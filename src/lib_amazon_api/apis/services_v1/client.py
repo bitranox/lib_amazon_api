@@ -8,6 +8,7 @@ With the Services API, you can build applications that help service providers ge
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -83,7 +84,7 @@ __all__ = [
 _GET_SERVICE_JOB_BY_SERVICE_JOB_ID = OperationSpec(
     api="services_v1",
     operation_id="getServiceJobByServiceJobId",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/service/v1/serviceJobs/{serviceJobId}",
     rate_limit=RateLimitSpec(rate=20.0, burst=40, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -96,7 +97,7 @@ _GET_SERVICE_JOB_BY_SERVICE_JOB_ID_LIMITS: dict[str, Limits] = {"serviceJobId": 
 _CANCEL_SERVICE_JOB_BY_SERVICE_JOB_ID = OperationSpec(
     api="services_v1",
     operation_id="cancelServiceJobByServiceJobId",
-    method="PUT",
+    method=HTTPMethod.PUT,
     path="/service/v1/serviceJobs/{serviceJobId}/cancellations",
     rate_limit=RateLimitSpec(rate=5.0, burst=20, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -112,7 +113,7 @@ _CANCEL_SERVICE_JOB_BY_SERVICE_JOB_ID_LIMITS: dict[str, Limits] = {
 _COMPLETE_SERVICE_JOB_BY_SERVICE_JOB_ID = OperationSpec(
     api="services_v1",
     operation_id="completeServiceJobByServiceJobId",
-    method="PUT",
+    method=HTTPMethod.PUT,
     path="/service/v1/serviceJobs/{serviceJobId}/completions",
     rate_limit=RateLimitSpec(rate=5.0, burst=20, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -125,7 +126,7 @@ _COMPLETE_SERVICE_JOB_BY_SERVICE_JOB_ID_LIMITS: dict[str, Limits] = {"serviceJob
 _GET_SERVICE_JOBS = OperationSpec(
     api="services_v1",
     operation_id="getServiceJobs",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/service/v1/serviceJobs",
     rate_limit=RateLimitSpec(rate=10.0, burst=40, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -170,7 +171,7 @@ _GET_SERVICE_JOBS_LIMITS: dict[str, Limits] = {
 _ADD_APPOINTMENT_FOR_SERVICE_JOB_BY_SERVICE_JOB_ID = OperationSpec(
     api="services_v1",
     operation_id="addAppointmentForServiceJobByServiceJobId",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/service/v1/serviceJobs/{serviceJobId}/appointments",
     rate_limit=RateLimitSpec(rate=5.0, burst=20, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -183,7 +184,7 @@ _ADD_APPOINTMENT_FOR_SERVICE_JOB_BY_SERVICE_JOB_ID_LIMITS: dict[str, Limits] = {
 _RESCHEDULE_APPOINTMENT_FOR_SERVICE_JOB_BY_SERVICE_JOB_ID = OperationSpec(
     api="services_v1",
     operation_id="rescheduleAppointmentForServiceJobByServiceJobId",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/service/v1/serviceJobs/{serviceJobId}/appointments/{appointmentId}",
     rate_limit=RateLimitSpec(rate=5.0, burst=20, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -199,7 +200,7 @@ _RESCHEDULE_APPOINTMENT_FOR_SERVICE_JOB_BY_SERVICE_JOB_ID_LIMITS: dict[str, Limi
 _ASSIGN_APPOINTMENT_RESOURCES = OperationSpec(
     api="services_v1",
     operation_id="assignAppointmentResources",
-    method="PUT",
+    method=HTTPMethod.PUT,
     path="/service/v1/serviceJobs/{serviceJobId}/appointments/{appointmentId}/resources",
     rate_limit=RateLimitSpec(rate=1.0, burst=2, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -215,7 +216,7 @@ _ASSIGN_APPOINTMENT_RESOURCES_LIMITS: dict[str, Limits] = {
 _SET_APPOINTMENT_FULFILLMENT_DATA = OperationSpec(
     api="services_v1",
     operation_id="setAppointmentFulfillmentData",
-    method="PUT",
+    method=HTTPMethod.PUT,
     path="/service/v1/serviceJobs/{serviceJobId}/appointments/{appointmentId}/fulfillment",
     rate_limit=RateLimitSpec(rate=5.0, burst=20, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -231,7 +232,7 @@ _SET_APPOINTMENT_FULFILLMENT_DATA_LIMITS: dict[str, Limits] = {
 _GET_RANGE_SLOT_CAPACITY = OperationSpec(
     api="services_v1",
     operation_id="getRangeSlotCapacity",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/service/v1/serviceResources/{resourceId}/capacity/range",
     rate_limit=RateLimitSpec(rate=5.0, burst=20, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -244,7 +245,7 @@ _GET_RANGE_SLOT_CAPACITY_LIMITS: dict[str, Limits] = {"resourceId": Limits(min_l
 _GET_FIXED_SLOT_CAPACITY = OperationSpec(
     api="services_v1",
     operation_id="getFixedSlotCapacity",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/service/v1/serviceResources/{resourceId}/capacity/fixed",
     rate_limit=RateLimitSpec(rate=5.0, burst=20, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -257,7 +258,7 @@ _GET_FIXED_SLOT_CAPACITY_LIMITS: dict[str, Limits] = {"resourceId": Limits(min_l
 _UPDATE_SCHEDULE = OperationSpec(
     api="services_v1",
     operation_id="updateSchedule",
-    method="PUT",
+    method=HTTPMethod.PUT,
     path="/service/v1/serviceResources/{resourceId}/schedules",
     rate_limit=RateLimitSpec(rate=5.0, burst=20, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -270,7 +271,7 @@ _UPDATE_SCHEDULE_LIMITS: dict[str, Limits] = {"resourceId": Limits(min_length=1,
 _CREATE_RESERVATION = OperationSpec(
     api="services_v1",
     operation_id="createReservation",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/service/v1/reservation",
     rate_limit=RateLimitSpec(rate=5.0, burst=20, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -283,7 +284,7 @@ _CREATE_RESERVATION_LIMITS: dict[str, Limits] = {"marketplaceIds": Limits(max_it
 _UPDATE_RESERVATION = OperationSpec(
     api="services_v1",
     operation_id="updateReservation",
-    method="PUT",
+    method=HTTPMethod.PUT,
     path="/service/v1/reservation/{reservationId}",
     rate_limit=RateLimitSpec(rate=5.0, burst=20, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -296,7 +297,7 @@ _UPDATE_RESERVATION_LIMITS: dict[str, Limits] = {"reservationId": Limits(min_len
 _CANCEL_RESERVATION = OperationSpec(
     api="services_v1",
     operation_id="cancelReservation",
-    method="DELETE",
+    method=HTTPMethod.DELETE,
     path="/service/v1/reservation/{reservationId}",
     rate_limit=RateLimitSpec(rate=5.0, burst=20, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -309,7 +310,7 @@ _CANCEL_RESERVATION_LIMITS: dict[str, Limits] = {"reservationId": Limits(min_len
 _GET_APPOINTMMENT_SLOTS_BY_JOB_ID = OperationSpec(
     api="services_v1",
     operation_id="getAppointmmentSlotsByJobId",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/service/v1/serviceJobs/{serviceJobId}/appointmentSlots",
     rate_limit=RateLimitSpec(rate=5.0, burst=20, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -322,7 +323,7 @@ _GET_APPOINTMMENT_SLOTS_BY_JOB_ID_LIMITS: dict[str, Limits] = {"serviceJobId": L
 _GET_APPOINTMENT_SLOTS = OperationSpec(
     api="services_v1",
     operation_id="getAppointmentSlots",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/service/v1/appointmentSlots",
     rate_limit=RateLimitSpec(rate=20.0, burst=40, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -335,7 +336,7 @@ _GET_APPOINTMENT_SLOTS_LIMITS: dict[str, Limits] = {"storeId": Limits(min_length
 _CREATE_SERVICE_DOCUMENT_UPLOAD_DESTINATION = OperationSpec(
     api="services_v1",
     operation_id="createServiceDocumentUploadDestination",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/service/v1/documents",
     rate_limit=RateLimitSpec(rate=5.0, burst=20, source=RateSource.MODEL, application_rate=None),
     deprecated=False,

@@ -12,6 +12,8 @@ from enum import StrEnum
 from typing import TYPE_CHECKING, TypeAlias
 
 if TYPE_CHECKING:
+    from http import HTTPMethod
+
     from lib_amazon_api.domain.restricted import RestrictedOperation
 
     from .rates import RateDecision
@@ -358,7 +360,7 @@ class OperationDecl:
     Attributes:
         operation_id: Amazon's operation id.
         method_name: The generated method name.
-        http_method: The HTTP method in upper case.
+        http_method: The HTTP method.
         path: The path template.
         summary: The first sentence or summary.
         description: The description with the usage-plan table.
@@ -377,7 +379,7 @@ class OperationDecl:
 
     operation_id: str
     method_name: str
-    http_method: str
+    http_method: HTTPMethod
     path: str
     summary: str
     description: str

@@ -8,6 +8,7 @@ The Selling Partner API for Data Kiosk lets you submit GraphQL queries from a va
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -42,7 +43,7 @@ __all__ = [
 _GET_QUERIES = OperationSpec(
     api="data_kiosk_2023_11_15",
     operation_id="getQueries",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/dataKiosk/2023-11-15/queries",
     rate_limit=RateLimitSpec(rate=0.0222, burst=10, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -55,7 +56,7 @@ _GET_QUERIES_LIMITS: dict[str, Limits] = {"processingStatuses": Limits(min_items
 _CREATE_QUERY = OperationSpec(
     api="data_kiosk_2023_11_15",
     operation_id="createQuery",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/dataKiosk/2023-11-15/queries",
     rate_limit=RateLimitSpec(rate=0.0167, burst=15, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -67,7 +68,7 @@ _CREATE_QUERY_REQUIRED: frozenset[str] = frozenset(["body"])
 _GET_QUERY = OperationSpec(
     api="data_kiosk_2023_11_15",
     operation_id="getQuery",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/dataKiosk/2023-11-15/queries/{queryId}",
     rate_limit=RateLimitSpec(rate=2.0, burst=15, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -79,7 +80,7 @@ _GET_QUERY_REQUIRED: frozenset[str] = frozenset(["query_id"])
 _CANCEL_QUERY = OperationSpec(
     api="data_kiosk_2023_11_15",
     operation_id="cancelQuery",
-    method="DELETE",
+    method=HTTPMethod.DELETE,
     path="/dataKiosk/2023-11-15/queries/{queryId}",
     rate_limit=RateLimitSpec(rate=0.0222, burst=10, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -91,7 +92,7 @@ _CANCEL_QUERY_REQUIRED: frozenset[str] = frozenset(["query_id"])
 _GET_DOCUMENT = OperationSpec(
     api="data_kiosk_2023_11_15",
     operation_id="getDocument",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/dataKiosk/2023-11-15/documents/{documentId}",
     rate_limit=RateLimitSpec(rate=0.0167, burst=15, source=RateSource.MODEL, application_rate=None),
     deprecated=False,

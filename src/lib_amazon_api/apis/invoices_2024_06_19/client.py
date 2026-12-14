@@ -9,6 +9,7 @@ processes.
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -59,7 +60,7 @@ __all__ = [
 _GET_INVOICES_ATTRIBUTES = OperationSpec(
     api="invoices_2024_06_19",
     operation_id="getInvoicesAttributes",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/tax/invoices/2024-06-19/attributes",
     rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
     deprecated=False,
@@ -71,7 +72,7 @@ _GET_INVOICES_ATTRIBUTES_REQUIRED: frozenset[str] = frozenset(["marketplace_id"]
 _GET_INVOICES_DOCUMENT = OperationSpec(
     api="invoices_2024_06_19",
     operation_id="getInvoicesDocument",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/tax/invoices/2024-06-19/documents/{invoicesDocumentId}",
     rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
     deprecated=False,
@@ -83,7 +84,7 @@ _GET_INVOICES_DOCUMENT_REQUIRED: frozenset[str] = frozenset(["invoices_document_
 _GET_INVOICES_EXPORTS = OperationSpec(
     api="invoices_2024_06_19",
     operation_id="getInvoicesExports",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/tax/invoices/2024-06-19/exports",
     rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
     deprecated=False,
@@ -95,7 +96,7 @@ _GET_INVOICES_EXPORTS_REQUIRED: frozenset[str] = frozenset(["marketplace_id"])
 _CREATE_INVOICES_EXPORT = OperationSpec(
     api="invoices_2024_06_19",
     operation_id="createInvoicesExport",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/tax/invoices/2024-06-19/exports",
     rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
     deprecated=False,
@@ -107,7 +108,7 @@ _CREATE_INVOICES_EXPORT_REQUIRED: frozenset[str] = frozenset(["body"])
 _GET_INVOICES_EXPORT = OperationSpec(
     api="invoices_2024_06_19",
     operation_id="getInvoicesExport",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/tax/invoices/2024-06-19/exports/{exportId}",
     rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
     deprecated=False,
@@ -119,7 +120,7 @@ _GET_INVOICES_EXPORT_REQUIRED: frozenset[str] = frozenset(["export_id"])
 _GET_GOVERNMENT_INVOICE_STATUS = OperationSpec(
     api="invoices_2024_06_19",
     operation_id="getGovernmentInvoiceStatus",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/tax/invoices/2024-06-19/governmentInvoiceRequests",
     rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
     deprecated=False,
@@ -131,7 +132,7 @@ _GET_GOVERNMENT_INVOICE_STATUS_REQUIRED: frozenset[str] = frozenset(["invoice_ty
 _CREATE_GOVERNMENT_INVOICE = OperationSpec(
     api="invoices_2024_06_19",
     operation_id="createGovernmentInvoice",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/tax/invoices/2024-06-19/governmentInvoiceRequests",
     rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
     deprecated=False,
@@ -143,7 +144,7 @@ _CREATE_GOVERNMENT_INVOICE_REQUIRED: frozenset[str] = frozenset(["body"])
 _GET_GOVERNMENT_INVOICE_DOCUMENT = OperationSpec(
     api="invoices_2024_06_19",
     operation_id="getGovernmentInvoiceDocument",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/tax/invoices/2024-06-19/governmentInvoiceRequests/{shipmentId}",
     rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
     deprecated=False,
@@ -157,7 +158,7 @@ _GET_GOVERNMENT_INVOICE_DOCUMENT_REQUIRED: frozenset[str] = frozenset(["invoice_
 _GET_INVOICES = OperationSpec(
     api="invoices_2024_06_19",
     operation_id="getInvoices",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/tax/invoices/2024-06-19/invoices",
     rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
     deprecated=False,
@@ -188,7 +189,7 @@ _GET_INVOICES_LIMITS: dict[str, Limits] = {"statuses": Limits(min_items=1)}
 _GET_INVOICE = OperationSpec(
     api="invoices_2024_06_19",
     operation_id="getInvoice",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/tax/invoices/2024-06-19/invoices/{invoiceId}",
     rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
     deprecated=False,

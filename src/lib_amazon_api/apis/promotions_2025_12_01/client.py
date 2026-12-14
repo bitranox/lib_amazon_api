@@ -8,6 +8,7 @@ The Selling Partner API for Promotions enables selling partners to create and ma
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -48,7 +49,7 @@ __all__ = [
 _SEARCH_PROMOTIONS = OperationSpec(
     api="promotions_2025_12_01",
     operation_id="searchPromotions",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/promotions/2025-12-01/promotions",
     rate_limit=RateLimitSpec(rate=0.1, burst=4, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -86,7 +87,7 @@ _SEARCH_PROMOTIONS_LIMITS: dict[str, Limits] = {
 _GET_PROMOTION = OperationSpec(
     api="promotions_2025_12_01",
     operation_id="getPromotion",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/promotions/2025-12-01/promotions/{promotionId}",
     rate_limit=RateLimitSpec(rate=0.1, burst=2, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -99,7 +100,7 @@ _GET_PROMOTION_LIMITS: dict[str, Limits] = {"locale": Limits(pattern="^[a-z]{2}_
 _GET_SELECTION = OperationSpec(
     api="promotions_2025_12_01",
     operation_id="getSelection",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/promotions/2025-12-01/promotions/{promotionId}/selections/{selectionId}",
     rate_limit=RateLimitSpec(rate=0.1, burst=2, source=RateSource.MODEL, application_rate=None),
     deprecated=False,

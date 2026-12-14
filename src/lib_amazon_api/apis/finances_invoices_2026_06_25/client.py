@@ -8,6 +8,7 @@ The Selling Partner API for Invoices enables you to retrieve invoice data and st
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -38,7 +39,7 @@ __all__ = [
 _GET_INVOICE_HEADERS = OperationSpec(
     api="finances_invoices_2026_06_25",
     operation_id="getInvoiceHeaders",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/finances/invoices/2026-06-25/invoices",
     rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
     deprecated=False,
@@ -50,7 +51,7 @@ _GET_INVOICE_HEADERS_REQUIRED: frozenset[str] = frozenset(["marketplace_id"])
 _GET_INVOICE = OperationSpec(
     api="finances_invoices_2026_06_25",
     operation_id="getInvoice",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/finances/invoices/2026-06-25/invoices/{invoiceIdentifier}",
     rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
     deprecated=False,

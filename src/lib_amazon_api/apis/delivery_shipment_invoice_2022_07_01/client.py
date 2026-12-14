@@ -9,6 +9,7 @@ a selling partner's orders.
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -37,7 +38,7 @@ __all__ = [
 _SUBMIT_INVOICE = OperationSpec(
     api="delivery_shipment_invoice_2022_07_01",
     operation_id="submitInvoice",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/delivery/2022-07-01/invoice",
     rate_limit=RateLimitSpec(rate=1.133, burst=25, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -49,7 +50,7 @@ _SUBMIT_INVOICE_REQUIRED: frozenset[str] = frozenset(["body"])
 _GET_INVOICE_STATUS = OperationSpec(
     api="delivery_shipment_invoice_2022_07_01",
     operation_id="getInvoiceStatus",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/delivery/2022-07-01/invoice/status",
     rate_limit=RateLimitSpec(rate=1.133, burst=25, source=RateSource.MODEL, application_rate=None),
     deprecated=False,

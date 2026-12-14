@@ -12,6 +12,7 @@ Application Language</a> (HAL) standard.
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -38,7 +39,7 @@ __all__ = [
 _GET_SOLICITATION_ACTIONS_FOR_ORDER = OperationSpec(
     api="solicitations_v1",
     operation_id="getSolicitationActionsForOrder",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/solicitations/v1/orders/{amazonOrderId}",
     rate_limit=RateLimitSpec(rate=1.0, burst=5, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -52,7 +53,7 @@ _GET_SOLICITATION_ACTIONS_FOR_ORDER_LIMITS: dict[str, Limits] = {"marketplaceIds
 _CREATE_PRODUCT_REVIEW_AND_SELLER_FEEDBACK_SOLICITATION = OperationSpec(
     api="solicitations_v1",
     operation_id="createProductReviewAndSellerFeedbackSolicitation",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/solicitations/v1/orders/{amazonOrderId}/solicitations/productReviewAndSellerFeedback",
     rate_limit=RateLimitSpec(rate=1.0, burst=5, source=RateSource.MODEL, application_rate=None),
     deprecated=False,

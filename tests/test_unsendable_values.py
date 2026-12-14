@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import math
 from datetime import UTC, datetime, timedelta, timezone
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 import pytest
@@ -38,7 +39,7 @@ if TYPE_CHECKING:
 _NON_FINITE = [float("nan"), float("inf"), float("-inf")]
 _NON_FINITE_IDS = ["nan", "inf", "minus-inf"]
 _SPEC = OperationSpec(
-    api="test_api", operation_id="putThing", method="PUT", path="/things", rate_limit=RateLimitSpec(rate=1.0, burst=1, source=RateSource.MODEL)
+    api="test_api", operation_id="putThing", method=HTTPMethod.PUT, path="/things", rate_limit=RateLimitSpec(rate=1.0, burst=1, source=RateSource.MODEL)
 )
 _TOKEN = Reply(body=b'{"access_token": "Atza|lwa-token", "token_type": "bearer", "expires_in": 3600}')
 

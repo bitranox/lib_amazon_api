@@ -9,6 +9,7 @@ inventory in Amazon's fulfillment network. You can get information on both poten
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -75,7 +76,7 @@ __all__ = [
 _GET_FULFILLMENT_PREVIEW = OperationSpec(
     api="fulfillment_outbound_2020_07_01",
     operation_id="getFulfillmentPreview",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/fba/outbound/2020-07-01/fulfillmentOrders/preview",
     rate_limit=RateLimitSpec(rate=2.0, burst=30, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -87,7 +88,7 @@ _GET_FULFILLMENT_PREVIEW_REQUIRED: frozenset[str] = frozenset(["body"])
 _DELIVERY_OFFERS = OperationSpec(
     api="fulfillment_outbound_2020_07_01",
     operation_id="deliveryOffers",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/fba/outbound/2020-07-01/deliveryOffers",
     rate_limit=RateLimitSpec(rate=10.0, burst=30, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
@@ -99,7 +100,7 @@ _DELIVERY_OFFERS_REQUIRED: frozenset[str] = frozenset(["body"])
 _LIST_ALL_FULFILLMENT_ORDERS = OperationSpec(
     api="fulfillment_outbound_2020_07_01",
     operation_id="listAllFulfillmentOrders",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/fba/outbound/2020-07-01/fulfillmentOrders",
     rate_limit=RateLimitSpec(rate=2.0, burst=30, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -111,7 +112,7 @@ _LIST_ALL_FULFILLMENT_ORDERS_REQUIRED: frozenset[str] = frozenset([])
 _CREATE_FULFILLMENT_ORDER = OperationSpec(
     api="fulfillment_outbound_2020_07_01",
     operation_id="createFulfillmentOrder",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/fba/outbound/2020-07-01/fulfillmentOrders",
     rate_limit=RateLimitSpec(rate=2.0, burst=30, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -123,7 +124,7 @@ _CREATE_FULFILLMENT_ORDER_REQUIRED: frozenset[str] = frozenset(["body"])
 _GET_PACKAGE_TRACKING_DETAILS = OperationSpec(
     api="fulfillment_outbound_2020_07_01",
     operation_id="getPackageTrackingDetails",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/fba/outbound/2020-07-01/tracking",
     rate_limit=RateLimitSpec(rate=2.0, burst=30, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -135,7 +136,7 @@ _GET_PACKAGE_TRACKING_DETAILS_REQUIRED: frozenset[str] = frozenset(["package_num
 _LIST_RETURN_REASON_CODES = OperationSpec(
     api="fulfillment_outbound_2020_07_01",
     operation_id="listReturnReasonCodes",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/fba/outbound/2020-07-01/returnReasonCodes",
     rate_limit=RateLimitSpec(rate=2.0, burst=30, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -147,7 +148,7 @@ _LIST_RETURN_REASON_CODES_REQUIRED: frozenset[str] = frozenset(["seller_sku"])
 _CREATE_FULFILLMENT_RETURN = OperationSpec(
     api="fulfillment_outbound_2020_07_01",
     operation_id="createFulfillmentReturn",
-    method="PUT",
+    method=HTTPMethod.PUT,
     path="/fba/outbound/2020-07-01/fulfillmentOrders/{sellerFulfillmentOrderId}/return",
     rate_limit=RateLimitSpec(rate=2.0, burst=30, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -159,7 +160,7 @@ _CREATE_FULFILLMENT_RETURN_REQUIRED: frozenset[str] = frozenset(["body", "seller
 _GET_FULFILLMENT_ORDER = OperationSpec(
     api="fulfillment_outbound_2020_07_01",
     operation_id="getFulfillmentOrder",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/fba/outbound/2020-07-01/fulfillmentOrders/{sellerFulfillmentOrderId}",
     rate_limit=RateLimitSpec(rate=2.0, burst=30, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -172,7 +173,7 @@ _GET_FULFILLMENT_ORDER_LIMITS: dict[str, Limits] = {"sellerFulfillmentOrderId": 
 _UPDATE_FULFILLMENT_ORDER = OperationSpec(
     api="fulfillment_outbound_2020_07_01",
     operation_id="updateFulfillmentOrder",
-    method="PUT",
+    method=HTTPMethod.PUT,
     path="/fba/outbound/2020-07-01/fulfillmentOrders/{sellerFulfillmentOrderId}",
     rate_limit=RateLimitSpec(rate=2.0, burst=30, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -185,7 +186,7 @@ _UPDATE_FULFILLMENT_ORDER_LIMITS: dict[str, Limits] = {"sellerFulfillmentOrderId
 _CANCEL_FULFILLMENT_ORDER = OperationSpec(
     api="fulfillment_outbound_2020_07_01",
     operation_id="cancelFulfillmentOrder",
-    method="PUT",
+    method=HTTPMethod.PUT,
     path="/fba/outbound/2020-07-01/fulfillmentOrders/{sellerFulfillmentOrderId}/cancel",
     rate_limit=RateLimitSpec(rate=2.0, burst=30, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -198,7 +199,7 @@ _CANCEL_FULFILLMENT_ORDER_LIMITS: dict[str, Limits] = {"sellerFulfillmentOrderId
 _SUBMIT_FULFILLMENT_ORDER_STATUS_UPDATE = OperationSpec(
     api="fulfillment_outbound_2020_07_01",
     operation_id="submitFulfillmentOrderStatusUpdate",
-    method="PUT",
+    method=HTTPMethod.PUT,
     path="/fba/outbound/2020-07-01/fulfillmentOrders/{sellerFulfillmentOrderId}/status",
     rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
     deprecated=False,
@@ -211,7 +212,7 @@ _SUBMIT_FULFILLMENT_ORDER_STATUS_UPDATE_LIMITS: dict[str, Limits] = {"sellerFulf
 _GET_FEATURES = OperationSpec(
     api="fulfillment_outbound_2020_07_01",
     operation_id="getFeatures",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/fba/outbound/2020-07-01/features",
     rate_limit=RateLimitSpec(rate=2.0, burst=30, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -223,7 +224,7 @@ _GET_FEATURES_REQUIRED: frozenset[str] = frozenset(["marketplace_id"])
 _GET_FEATURE_INVENTORY = OperationSpec(
     api="fulfillment_outbound_2020_07_01",
     operation_id="getFeatureInventory",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/fba/outbound/2020-07-01/features/inventory/{featureName}",
     rate_limit=RateLimitSpec(rate=2.0, burst=30, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -235,7 +236,7 @@ _GET_FEATURE_INVENTORY_REQUIRED: frozenset[str] = frozenset(["feature_name", "ma
 _GET_FEATURE_SKU = OperationSpec(
     api="fulfillment_outbound_2020_07_01",
     operation_id="getFeatureSKU",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/fba/outbound/2020-07-01/features/inventory/{featureName}/{sellerSku}",
     rate_limit=RateLimitSpec(rate=2.0, burst=30, source=RateSource.MODEL, application_rate=None),
     deprecated=False,

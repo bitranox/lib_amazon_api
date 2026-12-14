@@ -8,6 +8,7 @@ The Selling Partner API for Application Management lets you programmatically upd
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -29,7 +30,7 @@ __all__ = [
 _ROTATE_APPLICATION_CLIENT_SECRET = OperationSpec(
     api="application_2023_11_30",
     operation_id="rotateApplicationClientSecret",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/applications/2023-11-30/clientSecret",
     rate_limit=RateLimitSpec(rate=0.0167, burst=1, source=RateSource.MODEL, application_rate=None),
     deprecated=False,

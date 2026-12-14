@@ -9,6 +9,7 @@ channels/marketplaces. With these APIs, you can request shipping rates, create s
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -109,7 +110,7 @@ __all__ = [
 _GET_RATES = OperationSpec(
     api="shipping_v2",
     operation_id="getRates",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/shipping/v2/shipments/rates",
     rate_limit=RateLimitSpec(rate=80.0, burst=100, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -121,7 +122,7 @@ _GET_RATES_REQUIRED: frozenset[str] = frozenset(["body"])
 _DIRECT_PURCHASE_SHIPMENT = OperationSpec(
     api="shipping_v2",
     operation_id="directPurchaseShipment",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/shipping/v2/shipments/directPurchase",
     rate_limit=RateLimitSpec(rate=80.0, burst=100, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -133,7 +134,7 @@ _DIRECT_PURCHASE_SHIPMENT_REQUIRED: frozenset[str] = frozenset(["body"])
 _PURCHASE_SHIPMENT = OperationSpec(
     api="shipping_v2",
     operation_id="purchaseShipment",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/shipping/v2/shipments",
     rate_limit=RateLimitSpec(rate=80.0, burst=100, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -145,7 +146,7 @@ _PURCHASE_SHIPMENT_REQUIRED: frozenset[str] = frozenset(["body"])
 _ONE_CLICK_SHIPMENT = OperationSpec(
     api="shipping_v2",
     operation_id="oneClickShipment",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/shipping/v2/oneClickShipment",
     rate_limit=RateLimitSpec(rate=80.0, burst=100, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -157,7 +158,7 @@ _ONE_CLICK_SHIPMENT_REQUIRED: frozenset[str] = frozenset(["body"])
 _GET_TRACKING = OperationSpec(
     api="shipping_v2",
     operation_id="getTracking",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/shipping/v2/tracking",
     rate_limit=RateLimitSpec(rate=80.0, burst=100, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -169,7 +170,7 @@ _GET_TRACKING_REQUIRED: frozenset[str] = frozenset(["carrier_id", "tracking_id"]
 _GET_SHIPMENT_DOCUMENTS = OperationSpec(
     api="shipping_v2",
     operation_id="getShipmentDocuments",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/shipping/v2/shipments/{shipmentId}/documents",
     rate_limit=RateLimitSpec(rate=80.0, burst=100, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -181,7 +182,7 @@ _GET_SHIPMENT_DOCUMENTS_REQUIRED: frozenset[str] = frozenset(["package_client_re
 _CANCEL_SHIPMENT = OperationSpec(
     api="shipping_v2",
     operation_id="cancelShipment",
-    method="PUT",
+    method=HTTPMethod.PUT,
     path="/shipping/v2/shipments/{shipmentId}/cancel",
     rate_limit=RateLimitSpec(rate=80.0, burst=100, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -193,7 +194,7 @@ _CANCEL_SHIPMENT_REQUIRED: frozenset[str] = frozenset(["shipment_id"])
 _GET_ADDITIONAL_INPUTS = OperationSpec(
     api="shipping_v2",
     operation_id="getAdditionalInputs",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/shipping/v2/shipments/additionalInputs/schema",
     rate_limit=RateLimitSpec(rate=80.0, burst=100, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -205,7 +206,7 @@ _GET_ADDITIONAL_INPUTS_REQUIRED: frozenset[str] = frozenset(["rate_id", "request
 _GET_CARRIER_ACCOUNT_FORM_INPUTS = OperationSpec(
     api="shipping_v2",
     operation_id="getCarrierAccountFormInputs",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/shipping/v2/carrierAccountFormInputs",
     rate_limit=RateLimitSpec(rate=80.0, burst=100, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -217,7 +218,7 @@ _GET_CARRIER_ACCOUNT_FORM_INPUTS_REQUIRED: frozenset[str] = frozenset([])
 _GET_CARRIER_ACCOUNTS = OperationSpec(
     api="shipping_v2",
     operation_id="getCarrierAccounts",
-    method="PUT",
+    method=HTTPMethod.PUT,
     path="/shipping/v2/carrierAccounts",
     rate_limit=RateLimitSpec(rate=80.0, burst=100, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -229,7 +230,7 @@ _GET_CARRIER_ACCOUNTS_REQUIRED: frozenset[str] = frozenset(["body"])
 _LINK_CARRIER_ACCOUNT_PUT = OperationSpec(
     api="shipping_v2",
     operation_id="linkCarrierAccount",
-    method="PUT",
+    method=HTTPMethod.PUT,
     path="/shipping/v2/carrierAccounts/{carrierId}",
     rate_limit=RateLimitSpec(rate=80.0, burst=100, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -241,7 +242,7 @@ _LINK_CARRIER_ACCOUNT_PUT_REQUIRED: frozenset[str] = frozenset(["body", "carrier
 _LINK_CARRIER_ACCOUNT_POST = OperationSpec(
     api="shipping_v2",
     operation_id="linkCarrierAccount",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/shipping/v2/carrierAccounts/{carrierId}",
     rate_limit=RateLimitSpec(rate=5.0, burst=10, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -253,7 +254,7 @@ _LINK_CARRIER_ACCOUNT_POST_REQUIRED: frozenset[str] = frozenset(["body", "carrie
 _UNLINK_CARRIER_ACCOUNT = OperationSpec(
     api="shipping_v2",
     operation_id="unlinkCarrierAccount",
-    method="PUT",
+    method=HTTPMethod.PUT,
     path="/shipping/v2/carrierAccounts/{carrierId}/unlink",
     rate_limit=RateLimitSpec(rate=80.0, burst=100, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -265,7 +266,7 @@ _UNLINK_CARRIER_ACCOUNT_REQUIRED: frozenset[str] = frozenset(["body", "carrier_i
 _GENERATE_COLLECTION_FORM = OperationSpec(
     api="shipping_v2",
     operation_id="generateCollectionForm",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/shipping/v2/collectionForms",
     rate_limit=RateLimitSpec(rate=80.0, burst=100, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -277,7 +278,7 @@ _GENERATE_COLLECTION_FORM_REQUIRED: frozenset[str] = frozenset(["body"])
 _GET_COLLECTION_FORM_HISTORY = OperationSpec(
     api="shipping_v2",
     operation_id="getCollectionFormHistory",
-    method="PUT",
+    method=HTTPMethod.PUT,
     path="/shipping/v2/collectionForms/history",
     rate_limit=RateLimitSpec(rate=80.0, burst=100, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -289,7 +290,7 @@ _GET_COLLECTION_FORM_HISTORY_REQUIRED: frozenset[str] = frozenset(["body"])
 _GET_UNMANIFESTED_SHIPMENTS = OperationSpec(
     api="shipping_v2",
     operation_id="getUnmanifestedShipments",
-    method="PUT",
+    method=HTTPMethod.PUT,
     path="/shipping/v2/unmanifestedShipments",
     rate_limit=RateLimitSpec(rate=80.0, burst=100, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -301,7 +302,7 @@ _GET_UNMANIFESTED_SHIPMENTS_REQUIRED: frozenset[str] = frozenset(["body"])
 _GET_COLLECTION_FORM = OperationSpec(
     api="shipping_v2",
     operation_id="getCollectionForm",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/shipping/v2/collectionForms/{collectionFormId}",
     rate_limit=RateLimitSpec(rate=80.0, burst=100, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -313,7 +314,7 @@ _GET_COLLECTION_FORM_REQUIRED: frozenset[str] = frozenset(["collection_form_id"]
 _GET_ACCESS_POINTS = OperationSpec(
     api="shipping_v2",
     operation_id="getAccessPoints",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/shipping/v2/accessPoints",
     rate_limit=RateLimitSpec(rate=80.0, burst=100, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -325,7 +326,7 @@ _GET_ACCESS_POINTS_REQUIRED: frozenset[str] = frozenset(["access_point_types", "
 _SUBMIT_NDR_FEEDBACK = OperationSpec(
     api="shipping_v2",
     operation_id="submitNdrFeedback",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/shipping/v2/ndrFeedback",
     rate_limit=RateLimitSpec(rate=80.0, burst=100, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -337,7 +338,7 @@ _SUBMIT_NDR_FEEDBACK_REQUIRED: frozenset[str] = frozenset(["body"])
 _CREATE_CLAIM = OperationSpec(
     api="shipping_v2",
     operation_id="createClaim",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/shipping/v2/claims",
     rate_limit=RateLimitSpec(rate=80.0, burst=100, source=RateSource.MODEL, application_rate=None),
     deprecated=False,

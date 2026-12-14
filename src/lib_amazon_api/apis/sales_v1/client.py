@@ -8,6 +8,7 @@ The Selling Partner API for Sales provides APIs related to sales performance.
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -36,7 +37,7 @@ __all__ = [
 _GET_ORDER_METRICS = OperationSpec(
     api="sales_v1",
     operation_id="getOrderMetrics",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/sales/v1/orderMetrics",
     rate_limit=RateLimitSpec(rate=0.5, burst=15, source=RateSource.MODEL, application_rate=None),
     deprecated=False,

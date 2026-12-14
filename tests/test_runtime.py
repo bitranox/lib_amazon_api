@@ -7,6 +7,7 @@ import subprocess
 import sys
 from datetime import UTC, date, datetime, timedelta, timezone
 from enum import StrEnum
+from http import HTTPMethod
 from pathlib import Path
 
 import pytest
@@ -30,7 +31,7 @@ from lib_amazon_api.domain.rate_limit import RateLimitSpec, RateSource
 SPEC = OperationSpec(
     api="test_api",
     operation_id="getThing",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/things/{thingId}/parts/{partId}",
     rate_limit=RateLimitSpec(rate=1.0, burst=1, source=RateSource.MODEL),
 )

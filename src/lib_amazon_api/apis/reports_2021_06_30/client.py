@@ -8,6 +8,7 @@ The Selling Partner API for Reports lets you retrieve and manage a variety of re
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -46,7 +47,7 @@ __all__ = [
 _GET_REPORTS = OperationSpec(
     api="reports_2021_06_30",
     operation_id="getReports",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/reports/2021-06-30/reports",
     rate_limit=RateLimitSpec(rate=0.0222, burst=10, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -66,7 +67,7 @@ _GET_REPORTS_LIMITS: dict[str, Limits] = {
 _CREATE_REPORT = OperationSpec(
     api="reports_2021_06_30",
     operation_id="createReport",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/reports/2021-06-30/reports",
     rate_limit=RateLimitSpec(rate=0.0167, burst=15, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -78,7 +79,7 @@ _CREATE_REPORT_REQUIRED: frozenset[str] = frozenset(["body"])
 _GET_REPORT = OperationSpec(
     api="reports_2021_06_30",
     operation_id="getReport",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/reports/2021-06-30/reports/{reportId}",
     rate_limit=RateLimitSpec(rate=2.0, burst=15, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -90,7 +91,7 @@ _GET_REPORT_REQUIRED: frozenset[str] = frozenset(["report_id"])
 _CANCEL_REPORT = OperationSpec(
     api="reports_2021_06_30",
     operation_id="cancelReport",
-    method="DELETE",
+    method=HTTPMethod.DELETE,
     path="/reports/2021-06-30/reports/{reportId}",
     rate_limit=RateLimitSpec(rate=0.0222, burst=10, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -102,7 +103,7 @@ _CANCEL_REPORT_REQUIRED: frozenset[str] = frozenset(["report_id"])
 _GET_REPORT_SCHEDULES = OperationSpec(
     api="reports_2021_06_30",
     operation_id="getReportSchedules",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/reports/2021-06-30/schedules",
     rate_limit=RateLimitSpec(rate=0.0222, burst=10, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -115,7 +116,7 @@ _GET_REPORT_SCHEDULES_LIMITS: dict[str, Limits] = {"reportTypes": Limits(min_ite
 _CREATE_REPORT_SCHEDULE = OperationSpec(
     api="reports_2021_06_30",
     operation_id="createReportSchedule",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/reports/2021-06-30/schedules",
     rate_limit=RateLimitSpec(rate=0.0222, burst=10, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -127,7 +128,7 @@ _CREATE_REPORT_SCHEDULE_REQUIRED: frozenset[str] = frozenset(["body"])
 _GET_REPORT_SCHEDULE = OperationSpec(
     api="reports_2021_06_30",
     operation_id="getReportSchedule",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/reports/2021-06-30/schedules/{reportScheduleId}",
     rate_limit=RateLimitSpec(rate=0.0222, burst=10, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -139,7 +140,7 @@ _GET_REPORT_SCHEDULE_REQUIRED: frozenset[str] = frozenset(["report_schedule_id"]
 _CANCEL_REPORT_SCHEDULE = OperationSpec(
     api="reports_2021_06_30",
     operation_id="cancelReportSchedule",
-    method="DELETE",
+    method=HTTPMethod.DELETE,
     path="/reports/2021-06-30/schedules/{reportScheduleId}",
     rate_limit=RateLimitSpec(rate=0.0222, burst=10, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -151,7 +152,7 @@ _CANCEL_REPORT_SCHEDULE_REQUIRED: frozenset[str] = frozenset(["report_schedule_i
 _GET_REPORT_DOCUMENT = OperationSpec(
     api="reports_2021_06_30",
     operation_id="getReportDocument",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/reports/2021-06-30/documents/{reportDocumentId}",
     rate_limit=RateLimitSpec(rate=0.0167, burst=15, source=RateSource.MODEL, application_rate=None),
     deprecated=False,

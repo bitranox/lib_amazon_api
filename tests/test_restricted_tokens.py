@@ -13,6 +13,7 @@ import logging
 import threading
 import time
 from datetime import UTC, datetime
+from http import HTTPMethod
 from typing import TYPE_CHECKING, Any, NamedTuple, cast
 
 import pytest
@@ -217,7 +218,7 @@ def test_a_restricted_data_token_request_gets_no_more_than_the_call_budget(lwa: 
     get_order = OperationSpec(
         api="orders_v0",
         operation_id="getOrder",
-        method="GET",
+        method=HTTPMethod.GET,
         path="/orders/v0/orders/{orderId}",
         rate_limit=RateLimitSpec(rate=0.5, burst=30, source=RateSource.MODEL),
     )

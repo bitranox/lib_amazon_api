@@ -12,6 +12,7 @@ For more information, see the [Product Type Definitions API Use Case Guide](doc:
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -46,7 +47,7 @@ __all__ = [
 _SEARCH_DEFINITIONS_PRODUCT_TYPES = OperationSpec(
     api="definitions_product_types_2020_09_01",
     operation_id="searchDefinitionsProductTypes",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/definitions/2020-09-01/productTypes",
     rate_limit=RateLimitSpec(rate=5.0, burst=5, source=RateSource.OVERRIDE, application_rate=100.0),
     deprecated=False,
@@ -58,7 +59,7 @@ _SEARCH_DEFINITIONS_PRODUCT_TYPES_REQUIRED: frozenset[str] = frozenset(["marketp
 _GET_DEFINITIONS_PRODUCT_TYPE = OperationSpec(
     api="definitions_product_types_2020_09_01",
     operation_id="getDefinitionsProductType",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/definitions/2020-09-01/productTypes/{productType}",
     rate_limit=RateLimitSpec(rate=5.0, burst=5, source=RateSource.OVERRIDE, application_rate=100.0),
     deprecated=False,

@@ -8,6 +8,7 @@ The Selling Partner API for Pricing helps you programmatically retrieve product 
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -53,7 +54,7 @@ __all__ = [
 _GET_PRICING = OperationSpec(
     api="product_pricing_v0",
     operation_id="getPricing",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/products/pricing/v0/price",
     rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -66,7 +67,7 @@ _GET_PRICING_LIMITS: dict[str, Limits] = {"Asins": Limits(max_items=20), "Skus":
 _GET_COMPETITIVE_PRICING = OperationSpec(
     api="product_pricing_v0",
     operation_id="getCompetitivePricing",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/products/pricing/v0/competitivePrice",
     rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -79,7 +80,7 @@ _GET_COMPETITIVE_PRICING_LIMITS: dict[str, Limits] = {"Asins": Limits(max_items=
 _GET_LISTING_OFFERS = OperationSpec(
     api="product_pricing_v0",
     operation_id="getListingOffers",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/products/pricing/v0/listings/{SellerSKU}/offers",
     rate_limit=RateLimitSpec(rate=1.0, burst=2, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -91,7 +92,7 @@ _GET_LISTING_OFFERS_REQUIRED: frozenset[str] = frozenset(["item_condition", "mar
 _GET_ITEM_OFFERS = OperationSpec(
     api="product_pricing_v0",
     operation_id="getItemOffers",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/products/pricing/v0/items/{Asin}/offers",
     rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -103,7 +104,7 @@ _GET_ITEM_OFFERS_REQUIRED: frozenset[str] = frozenset(["asin", "item_condition",
 _GET_ITEM_OFFERS_BATCH = OperationSpec(
     api="product_pricing_v0",
     operation_id="getItemOffersBatch",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/batches/products/pricing/v0/itemOffers",
     rate_limit=RateLimitSpec(rate=0.1, burst=1, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -115,7 +116,7 @@ _GET_ITEM_OFFERS_BATCH_REQUIRED: frozenset[str] = frozenset(["get_item_offers_ba
 _GET_LISTING_OFFERS_BATCH = OperationSpec(
     api="product_pricing_v0",
     operation_id="getListingOffersBatch",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/batches/products/pricing/v0/listingOffers",
     rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.MODEL, application_rate=None),
     deprecated=False,

@@ -8,6 +8,7 @@ The Selling Partner API for Catalog Items helps you programmatically retrieve it
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -33,7 +34,7 @@ __all__ = [
 _LIST_CATALOG_CATEGORIES = OperationSpec(
     api="catalog_items_v0",
     operation_id="listCatalogCategories",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/catalog/v0/categories",
     rate_limit=RateLimitSpec(rate=1.0, burst=1, source=RateSource.OVERRIDE, application_rate=1.0),
     deprecated=False,

@@ -9,6 +9,7 @@ warehouses.
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -34,7 +35,7 @@ __all__ = [
 _GET_SHIPMENT_TRACKING = OperationSpec(
     api="tracking_2026_01_30",
     operation_id="getShipmentTracking",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/tracking/2026-01-30/shipments/track",
     rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
     deprecated=False,

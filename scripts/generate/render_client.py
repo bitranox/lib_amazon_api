@@ -141,7 +141,7 @@ def _spec_constant(module: ClientModule, operation: OperationDecl) -> list[str]:
         f"{_constant(operation)} = OperationSpec(",
         f"    api={module.api!r},",
         f"    operation_id={operation.operation_id!r},",
-        f"    method={operation.http_method!r},",
+        f"    method=HTTPMethod.{operation.http_method.name},",
         f"    path={operation.path!r},",
         f"    rate_limit=RateLimitSpec(rate={rate.rate!r}, burst={rate.burst!r}, source=RateSource.{rate.source.upper()}, "
         f"application_rate={rate.application_rate!r}),",
@@ -414,8 +414,7 @@ def _adapter_lines(module: ClientModule, imports: _Imports) -> list[str]:
 
 def _import_lines(imports: _Imports) -> list[str]:
     lines = ["from __future__ import annotations", ""]
-    if "http_status" in imports.needs:
-        lines.append("from http import HTTPStatus")
+    lines.append("from http import HTTPMethod, HTTPStatus" if "http_status" in imports.needs else "from http import HTTPMethod")
     lines.append("from typing import TYPE_CHECKING")
     lines.append("")
     if "type_adapter" in imports.needs:

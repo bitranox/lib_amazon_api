@@ -8,6 +8,7 @@ With the AppIntegrations API v2024-04-01, you can send notifications to Amazon S
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -35,7 +36,7 @@ __all__ = [
 _CREATE_NOTIFICATION = OperationSpec(
     api="app_integrations_2024_04_01",
     operation_id="createNotification",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/appIntegrations/2024-04-01/notifications",
     rate_limit=RateLimitSpec(rate=1.0, burst=5, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -47,7 +48,7 @@ _CREATE_NOTIFICATION_REQUIRED: frozenset[str] = frozenset(["body"])
 _DELETE_NOTIFICATIONS = OperationSpec(
     api="app_integrations_2024_04_01",
     operation_id="deleteNotifications",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/appIntegrations/2024-04-01/notifications/deletion",
     rate_limit=RateLimitSpec(rate=1.0, burst=5, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -59,7 +60,7 @@ _DELETE_NOTIFICATIONS_REQUIRED: frozenset[str] = frozenset(["body"])
 _RECORD_ACTION_FEEDBACK = OperationSpec(
     api="app_integrations_2024_04_01",
     operation_id="recordActionFeedback",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/appIntegrations/2024-04-01/notifications/{notificationId}/feedback",
     rate_limit=RateLimitSpec(rate=1.0, burst=5, source=RateSource.MODEL, application_rate=None),
     deprecated=False,

@@ -9,6 +9,7 @@ shipments into Amazon's fulfillment network. The API has interoperability with t
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -160,7 +161,7 @@ __all__ = [
 _LIST_INBOUND_PLANS = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
     operation_id="listInboundPlans",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/inbound/fba/2024-03-20/inboundPlans",
     rate_limit=RateLimitSpec(rate=2.0, burst=6, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -173,7 +174,7 @@ _LIST_INBOUND_PLANS_LIMITS: dict[str, Limits] = {"pageSize": Limits(minimum=1, m
 _CREATE_INBOUND_PLAN = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
     operation_id="createInboundPlan",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/inbound/fba/2024-03-20/inboundPlans",
     rate_limit=RateLimitSpec(rate=2.0, burst=2, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -185,7 +186,7 @@ _CREATE_INBOUND_PLAN_REQUIRED: frozenset[str] = frozenset(["body"])
 _GET_INBOUND_PLAN = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
     operation_id="getInboundPlan",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/inbound/fba/2024-03-20/inboundPlans/{inboundPlanId}",
     rate_limit=RateLimitSpec(rate=2.0, burst=6, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -198,7 +199,7 @@ _GET_INBOUND_PLAN_LIMITS: dict[str, Limits] = {"inboundPlanId": Limits(min_lengt
 _LIST_INBOUND_PLAN_BOXES = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
     operation_id="listInboundPlanBoxes",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/inbound/fba/2024-03-20/inboundPlans/{inboundPlanId}/boxes",
     rate_limit=RateLimitSpec(rate=2.0, burst=6, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -215,7 +216,7 @@ _LIST_INBOUND_PLAN_BOXES_LIMITS: dict[str, Limits] = {
 _CANCEL_INBOUND_PLAN = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
     operation_id="cancelInboundPlan",
-    method="PUT",
+    method=HTTPMethod.PUT,
     path="/inbound/fba/2024-03-20/inboundPlans/{inboundPlanId}/cancellation",
     rate_limit=RateLimitSpec(rate=2.0, burst=2, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -228,7 +229,7 @@ _CANCEL_INBOUND_PLAN_LIMITS: dict[str, Limits] = {"inboundPlanId": Limits(min_le
 _LIST_INBOUND_PLAN_ITEMS = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
     operation_id="listInboundPlanItems",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/inbound/fba/2024-03-20/inboundPlans/{inboundPlanId}/items",
     rate_limit=RateLimitSpec(rate=2.0, burst=6, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -245,7 +246,7 @@ _LIST_INBOUND_PLAN_ITEMS_LIMITS: dict[str, Limits] = {
 _UPDATE_INBOUND_PLAN_NAME = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
     operation_id="updateInboundPlanName",
-    method="PUT",
+    method=HTTPMethod.PUT,
     path="/inbound/fba/2024-03-20/inboundPlans/{inboundPlanId}/name",
     rate_limit=RateLimitSpec(rate=2.0, burst=30, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -258,7 +259,7 @@ _UPDATE_INBOUND_PLAN_NAME_LIMITS: dict[str, Limits] = {"inboundPlanId": Limits(m
 _LIST_PACKING_GROUP_BOXES = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
     operation_id="listPackingGroupBoxes",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/inbound/fba/2024-03-20/inboundPlans/{inboundPlanId}/packingGroups/{packingGroupId}/boxes",
     rate_limit=RateLimitSpec(rate=2.0, burst=30, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -276,7 +277,7 @@ _LIST_PACKING_GROUP_BOXES_LIMITS: dict[str, Limits] = {
 _LIST_PACKING_GROUP_ITEMS = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
     operation_id="listPackingGroupItems",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/inbound/fba/2024-03-20/inboundPlans/{inboundPlanId}/packingGroups/{packingGroupId}/items",
     rate_limit=RateLimitSpec(rate=2.0, burst=30, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -294,7 +295,7 @@ _LIST_PACKING_GROUP_ITEMS_LIMITS: dict[str, Limits] = {
 _SET_PACKING_INFORMATION = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
     operation_id="setPackingInformation",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/inbound/fba/2024-03-20/inboundPlans/{inboundPlanId}/packingInformation",
     rate_limit=RateLimitSpec(rate=2.0, burst=2, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -307,7 +308,7 @@ _SET_PACKING_INFORMATION_LIMITS: dict[str, Limits] = {"inboundPlanId": Limits(mi
 _LIST_PACKING_OPTIONS = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
     operation_id="listPackingOptions",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/inbound/fba/2024-03-20/inboundPlans/{inboundPlanId}/packingOptions",
     rate_limit=RateLimitSpec(rate=2.0, burst=6, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -324,7 +325,7 @@ _LIST_PACKING_OPTIONS_LIMITS: dict[str, Limits] = {
 _GENERATE_PACKING_OPTIONS = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
     operation_id="generatePackingOptions",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/inbound/fba/2024-03-20/inboundPlans/{inboundPlanId}/packingOptions",
     rate_limit=RateLimitSpec(rate=2.0, burst=2, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -337,7 +338,7 @@ _GENERATE_PACKING_OPTIONS_LIMITS: dict[str, Limits] = {"inboundPlanId": Limits(m
 _CONFIRM_PACKING_OPTION = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
     operation_id="confirmPackingOption",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/inbound/fba/2024-03-20/inboundPlans/{inboundPlanId}/packingOptions/{packingOptionId}/confirmation",
     rate_limit=RateLimitSpec(rate=2.0, burst=2, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -353,7 +354,7 @@ _CONFIRM_PACKING_OPTION_LIMITS: dict[str, Limits] = {
 _LIST_INBOUND_PLAN_PALLETS = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
     operation_id="listInboundPlanPallets",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/inbound/fba/2024-03-20/inboundPlans/{inboundPlanId}/pallets",
     rate_limit=RateLimitSpec(rate=2.0, burst=6, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -370,7 +371,7 @@ _LIST_INBOUND_PLAN_PALLETS_LIMITS: dict[str, Limits] = {
 _LIST_PLACEMENT_OPTIONS = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
     operation_id="listPlacementOptions",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/inbound/fba/2024-03-20/inboundPlans/{inboundPlanId}/placementOptions",
     rate_limit=RateLimitSpec(rate=2.0, burst=6, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -387,7 +388,7 @@ _LIST_PLACEMENT_OPTIONS_LIMITS: dict[str, Limits] = {
 _GENERATE_PLACEMENT_OPTIONS = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
     operation_id="generatePlacementOptions",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/inbound/fba/2024-03-20/inboundPlans/{inboundPlanId}/placementOptions",
     rate_limit=RateLimitSpec(rate=2.0, burst=2, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -400,7 +401,7 @@ _GENERATE_PLACEMENT_OPTIONS_LIMITS: dict[str, Limits] = {"inboundPlanId": Limits
 _CONFIRM_PLACEMENT_OPTION = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
     operation_id="confirmPlacementOption",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/inbound/fba/2024-03-20/inboundPlans/{inboundPlanId}/placementOptions/{placementOptionId}/confirmation",
     rate_limit=RateLimitSpec(rate=2.0, burst=2, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -416,7 +417,7 @@ _CONFIRM_PLACEMENT_OPTION_LIMITS: dict[str, Limits] = {
 _GET_SHIPMENT = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
     operation_id="getShipment",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/inbound/fba/2024-03-20/inboundPlans/{inboundPlanId}/shipments/{shipmentId}",
     rate_limit=RateLimitSpec(rate=5.0, burst=6, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
@@ -432,7 +433,7 @@ _GET_SHIPMENT_LIMITS: dict[str, Limits] = {
 _LIST_SHIPMENT_BOXES = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
     operation_id="listShipmentBoxes",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/inbound/fba/2024-03-20/inboundPlans/{inboundPlanId}/shipments/{shipmentId}/boxes",
     rate_limit=RateLimitSpec(rate=5.0, burst=30, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
@@ -450,7 +451,7 @@ _LIST_SHIPMENT_BOXES_LIMITS: dict[str, Limits] = {
 _LIST_SHIPMENT_CONTENT_UPDATE_PREVIEWS = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
     operation_id="listShipmentContentUpdatePreviews",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/inbound/fba/2024-03-20/inboundPlans/{inboundPlanId}/shipments/{shipmentId}/contentUpdatePreviews",
     rate_limit=RateLimitSpec(rate=2.0, burst=30, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -468,7 +469,7 @@ _LIST_SHIPMENT_CONTENT_UPDATE_PREVIEWS_LIMITS: dict[str, Limits] = {
 _GENERATE_SHIPMENT_CONTENT_UPDATE_PREVIEWS = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
     operation_id="generateShipmentContentUpdatePreviews",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/inbound/fba/2024-03-20/inboundPlans/{inboundPlanId}/shipments/{shipmentId}/contentUpdatePreviews",
     rate_limit=RateLimitSpec(rate=2.0, burst=30, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -484,7 +485,7 @@ _GENERATE_SHIPMENT_CONTENT_UPDATE_PREVIEWS_LIMITS: dict[str, Limits] = {
 _GET_SHIPMENT_CONTENT_UPDATE_PREVIEW = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
     operation_id="getShipmentContentUpdatePreview",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/inbound/fba/2024-03-20/inboundPlans/{inboundPlanId}/shipments/{shipmentId}/contentUpdatePreviews/{contentUpdatePreviewId}",
     rate_limit=RateLimitSpec(rate=2.0, burst=30, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -501,7 +502,7 @@ _GET_SHIPMENT_CONTENT_UPDATE_PREVIEW_LIMITS: dict[str, Limits] = {
 _CONFIRM_SHIPMENT_CONTENT_UPDATE_PREVIEW = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
     operation_id="confirmShipmentContentUpdatePreview",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/inbound/fba/2024-03-20/inboundPlans/{inboundPlanId}/shipments/{shipmentId}/contentUpdatePreviews/{contentUpdatePreviewId}/confirmation",
     rate_limit=RateLimitSpec(rate=2.0, burst=30, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -518,7 +519,7 @@ _CONFIRM_SHIPMENT_CONTENT_UPDATE_PREVIEW_LIMITS: dict[str, Limits] = {
 _GET_DELIVERY_CHALLAN_DOCUMENT = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
     operation_id="getDeliveryChallanDocument",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/inbound/fba/2024-03-20/inboundPlans/{inboundPlanId}/shipments/{shipmentId}/deliveryChallanDocument",
     rate_limit=RateLimitSpec(rate=2.0, burst=6, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -534,7 +535,7 @@ _GET_DELIVERY_CHALLAN_DOCUMENT_LIMITS: dict[str, Limits] = {
 _LIST_DELIVERY_WINDOW_OPTIONS = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
     operation_id="listDeliveryWindowOptions",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/inbound/fba/2024-03-20/inboundPlans/{inboundPlanId}/shipments/{shipmentId}/deliveryWindowOptions",
     rate_limit=RateLimitSpec(rate=5.0, burst=30, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
@@ -552,7 +553,7 @@ _LIST_DELIVERY_WINDOW_OPTIONS_LIMITS: dict[str, Limits] = {
 _GENERATE_DELIVERY_WINDOW_OPTIONS = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
     operation_id="generateDeliveryWindowOptions",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/inbound/fba/2024-03-20/inboundPlans/{inboundPlanId}/shipments/{shipmentId}/deliveryWindowOptions",
     rate_limit=RateLimitSpec(rate=2.0, burst=30, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -568,7 +569,7 @@ _GENERATE_DELIVERY_WINDOW_OPTIONS_LIMITS: dict[str, Limits] = {
 _CONFIRM_DELIVERY_WINDOW_OPTIONS = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
     operation_id="confirmDeliveryWindowOptions",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/inbound/fba/2024-03-20/inboundPlans/{inboundPlanId}/shipments/{shipmentId}/deliveryWindowOptions/{deliveryWindowOptionId}/confirmation",
     rate_limit=RateLimitSpec(rate=2.0, burst=30, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -585,7 +586,7 @@ _CONFIRM_DELIVERY_WINDOW_OPTIONS_LIMITS: dict[str, Limits] = {
 _LIST_SHIPMENT_ITEMS = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
     operation_id="listShipmentItems",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/inbound/fba/2024-03-20/inboundPlans/{inboundPlanId}/shipments/{shipmentId}/items",
     rate_limit=RateLimitSpec(rate=2.0, burst=30, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -603,7 +604,7 @@ _LIST_SHIPMENT_ITEMS_LIMITS: dict[str, Limits] = {
 _UPDATE_SHIPMENT_NAME = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
     operation_id="updateShipmentName",
-    method="PUT",
+    method=HTTPMethod.PUT,
     path="/inbound/fba/2024-03-20/inboundPlans/{inboundPlanId}/shipments/{shipmentId}/name",
     rate_limit=RateLimitSpec(rate=2.0, burst=30, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -619,7 +620,7 @@ _UPDATE_SHIPMENT_NAME_LIMITS: dict[str, Limits] = {
 _LIST_SHIPMENT_PALLETS = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
     operation_id="listShipmentPallets",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/inbound/fba/2024-03-20/inboundPlans/{inboundPlanId}/shipments/{shipmentId}/pallets",
     rate_limit=RateLimitSpec(rate=2.0, burst=30, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -637,7 +638,7 @@ _LIST_SHIPMENT_PALLETS_LIMITS: dict[str, Limits] = {
 _CANCEL_SELF_SHIP_APPOINTMENT = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
     operation_id="cancelSelfShipAppointment",
-    method="PUT",
+    method=HTTPMethod.PUT,
     path="/inbound/fba/2024-03-20/inboundPlans/{inboundPlanId}/shipments/{shipmentId}/selfShipAppointmentCancellation",
     rate_limit=RateLimitSpec(rate=2.0, burst=30, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
@@ -653,7 +654,7 @@ _CANCEL_SELF_SHIP_APPOINTMENT_LIMITS: dict[str, Limits] = {
 _GET_SELF_SHIP_APPOINTMENT_SLOTS = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
     operation_id="getSelfShipAppointmentSlots",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/inbound/fba/2024-03-20/inboundPlans/{inboundPlanId}/shipments/{shipmentId}/selfShipAppointmentSlots",
     rate_limit=RateLimitSpec(rate=2.0, burst=6, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
@@ -671,7 +672,7 @@ _GET_SELF_SHIP_APPOINTMENT_SLOTS_LIMITS: dict[str, Limits] = {
 _GENERATE_SELF_SHIP_APPOINTMENT_SLOTS = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
     operation_id="generateSelfShipAppointmentSlots",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/inbound/fba/2024-03-20/inboundPlans/{inboundPlanId}/shipments/{shipmentId}/selfShipAppointmentSlots",
     rate_limit=RateLimitSpec(rate=2.0, burst=2, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
@@ -687,7 +688,7 @@ _GENERATE_SELF_SHIP_APPOINTMENT_SLOTS_LIMITS: dict[str, Limits] = {
 _SCHEDULE_SELF_SHIP_APPOINTMENT = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
     operation_id="scheduleSelfShipAppointment",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/inbound/fba/2024-03-20/inboundPlans/{inboundPlanId}/shipments/{shipmentId}/selfShipAppointmentSlots/{slotId}/schedule",
     rate_limit=RateLimitSpec(rate=2.0, burst=2, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
@@ -704,7 +705,7 @@ _SCHEDULE_SELF_SHIP_APPOINTMENT_LIMITS: dict[str, Limits] = {
 _UPDATE_SHIPMENT_SOURCE_ADDRESS = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
     operation_id="updateShipmentSourceAddress",
-    method="PUT",
+    method=HTTPMethod.PUT,
     path="/inbound/fba/2024-03-20/inboundPlans/{inboundPlanId}/shipments/{shipmentId}/sourceAddress",
     rate_limit=RateLimitSpec(rate=2.0, burst=30, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -720,7 +721,7 @@ _UPDATE_SHIPMENT_SOURCE_ADDRESS_LIMITS: dict[str, Limits] = {
 _UPDATE_SHIPMENT_TRACKING_DETAILS = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
     operation_id="updateShipmentTrackingDetails",
-    method="PUT",
+    method=HTTPMethod.PUT,
     path="/inbound/fba/2024-03-20/inboundPlans/{inboundPlanId}/shipments/{shipmentId}/trackingDetails",
     rate_limit=RateLimitSpec(rate=2.0, burst=2, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -736,7 +737,7 @@ _UPDATE_SHIPMENT_TRACKING_DETAILS_LIMITS: dict[str, Limits] = {
 _LIST_TRANSPORTATION_OPTIONS = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
     operation_id="listTransportationOptions",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/inbound/fba/2024-03-20/inboundPlans/{inboundPlanId}/transportationOptions",
     rate_limit=RateLimitSpec(rate=5.0, burst=6, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
@@ -755,7 +756,7 @@ _LIST_TRANSPORTATION_OPTIONS_LIMITS: dict[str, Limits] = {
 _GENERATE_TRANSPORTATION_OPTIONS = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
     operation_id="generateTransportationOptions",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/inbound/fba/2024-03-20/inboundPlans/{inboundPlanId}/transportationOptions",
     rate_limit=RateLimitSpec(rate=2.0, burst=2, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -768,7 +769,7 @@ _GENERATE_TRANSPORTATION_OPTIONS_LIMITS: dict[str, Limits] = {"inboundPlanId": L
 _CONFIRM_TRANSPORTATION_OPTIONS = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
     operation_id="confirmTransportationOptions",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/inbound/fba/2024-03-20/inboundPlans/{inboundPlanId}/transportationOptions/confirmation",
     rate_limit=RateLimitSpec(rate=2.0, burst=2, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -781,7 +782,7 @@ _CONFIRM_TRANSPORTATION_OPTIONS_LIMITS: dict[str, Limits] = {"inboundPlanId": Li
 _LIST_ITEM_COMPLIANCE_DETAILS = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
     operation_id="listItemComplianceDetails",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/inbound/fba/2024-03-20/items/compliance",
     rate_limit=RateLimitSpec(rate=2.0, burst=6, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -797,7 +798,7 @@ _LIST_ITEM_COMPLIANCE_DETAILS_LIMITS: dict[str, Limits] = {
 _UPDATE_ITEM_COMPLIANCE_DETAILS = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
     operation_id="updateItemComplianceDetails",
-    method="PUT",
+    method=HTTPMethod.PUT,
     path="/inbound/fba/2024-03-20/items/compliance",
     rate_limit=RateLimitSpec(rate=2.0, burst=2, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
@@ -810,7 +811,7 @@ _UPDATE_ITEM_COMPLIANCE_DETAILS_LIMITS: dict[str, Limits] = {"marketplaceId": Li
 _CREATE_MARKETPLACE_ITEM_LABELS = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
     operation_id="createMarketplaceItemLabels",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/inbound/fba/2024-03-20/items/labels",
     rate_limit=RateLimitSpec(rate=2.0, burst=30, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -822,7 +823,7 @@ _CREATE_MARKETPLACE_ITEM_LABELS_REQUIRED: frozenset[str] = frozenset(["body"])
 _LIST_PREP_DETAILS = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
     operation_id="listPrepDetails",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/inbound/fba/2024-03-20/items/prepDetails",
     rate_limit=RateLimitSpec(rate=2.0, burst=30, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,
@@ -838,7 +839,7 @@ _LIST_PREP_DETAILS_LIMITS: dict[str, Limits] = {
 _SET_PREP_DETAILS = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
     operation_id="setPrepDetails",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/inbound/fba/2024-03-20/items/prepDetails",
     rate_limit=RateLimitSpec(rate=2.0, burst=30, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -850,7 +851,7 @@ _SET_PREP_DETAILS_REQUIRED: frozenset[str] = frozenset(["body"])
 _GET_INBOUND_OPERATION_STATUS = OperationSpec(
     api="fulfillment_inbound_2024_03_20",
     operation_id="getInboundOperationStatus",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/inbound/fba/2024-03-20/operations/{operationId}",
     rate_limit=RateLimitSpec(rate=5.0, burst=6, source=RateSource.OVERRIDE, application_rate=None),
     deprecated=False,

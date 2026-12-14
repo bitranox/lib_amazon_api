@@ -9,6 +9,7 @@ partner's Fulfillment by Amazon (FBA) orders.
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -36,7 +37,7 @@ __all__ = [
 _GET_SHIPMENT_DETAILS = OperationSpec(
     api="shipment_invoicing_v0",
     operation_id="getShipmentDetails",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/fba/outbound/brazil/v0/shipments/{shipmentId}",
     rate_limit=RateLimitSpec(rate=1.133, burst=25, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -48,7 +49,7 @@ _GET_SHIPMENT_DETAILS_REQUIRED: frozenset[str] = frozenset(["shipment_id"])
 _SUBMIT_INVOICE = OperationSpec(
     api="shipment_invoicing_v0",
     operation_id="submitInvoice",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/fba/outbound/brazil/v0/shipments/{shipmentId}/invoice",
     rate_limit=RateLimitSpec(rate=1.133, burst=25, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -60,7 +61,7 @@ _SUBMIT_INVOICE_REQUIRED: frozenset[str] = frozenset(["body", "shipment_id"])
 _GET_INVOICE_STATUS = OperationSpec(
     api="shipment_invoicing_v0",
     operation_id="getInvoiceStatus",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/fba/outbound/brazil/v0/shipments/{shipmentId}/invoice/status",
     rate_limit=RateLimitSpec(rate=1.133, burst=25, source=RateSource.MODEL, application_rate=None),
     deprecated=False,

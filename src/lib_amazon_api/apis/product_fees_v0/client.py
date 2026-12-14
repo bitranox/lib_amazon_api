@@ -9,6 +9,7 @@ pricing.
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from pydantic import TypeAdapter
@@ -37,7 +38,7 @@ __all__ = [
 _GET_MY_FEES_ESTIMATE_FOR_SKU = OperationSpec(
     api="product_fees_v0",
     operation_id="getMyFeesEstimateForSKU",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/products/fees/v0/listings/{SellerSKU}/feesEstimate",
     rate_limit=RateLimitSpec(rate=1.0, burst=2, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -49,7 +50,7 @@ _GET_MY_FEES_ESTIMATE_FOR_SKU_REQUIRED: frozenset[str] = frozenset(["body", "sel
 _GET_MY_FEES_ESTIMATE_FOR_ASIN = OperationSpec(
     api="product_fees_v0",
     operation_id="getMyFeesEstimateForASIN",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/products/fees/v0/items/{Asin}/feesEstimate",
     rate_limit=RateLimitSpec(rate=1.0, burst=2, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -61,7 +62,7 @@ _GET_MY_FEES_ESTIMATE_FOR_ASIN_REQUIRED: frozenset[str] = frozenset(["asin", "bo
 _GET_MY_FEES_ESTIMATES = OperationSpec(
     api="product_fees_v0",
     operation_id="getMyFeesEstimates",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/products/fees/v0/feesEstimate",
     rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.MODEL, application_rate=None),
     deprecated=False,

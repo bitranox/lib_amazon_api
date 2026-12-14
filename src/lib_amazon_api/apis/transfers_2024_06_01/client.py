@@ -9,6 +9,7 @@ supports the following marketplaces: DE, FR, IT, ES, SE, NL, PL, and BE.
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -43,7 +44,7 @@ __all__ = [
 _LIST_PAYOUTS = OperationSpec(
     api="transfers_2024_06_01",
     operation_id="listPayouts",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/finances/transfers/2024-06-01/payouts",
     rate_limit=RateLimitSpec(rate=0.5, burst=10, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -55,7 +56,7 @@ _LIST_PAYOUTS_REQUIRED: frozenset[str] = frozenset([])
 _INITIATE_PAYOUT = OperationSpec(
     api="transfers_2024_06_01",
     operation_id="initiatePayout",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/finances/transfers/2024-06-01/payouts",
     rate_limit=RateLimitSpec(rate=0.017, burst=2, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -67,7 +68,7 @@ _INITIATE_PAYOUT_REQUIRED: frozenset[str] = frozenset(["body"])
 _GET_PAYMENT_METHODS = OperationSpec(
     api="transfers_2024_06_01",
     operation_id="getPaymentMethods",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/finances/transfers/2024-06-01/paymentMethods",
     rate_limit=RateLimitSpec(rate=0.5, burst=30, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -80,7 +81,7 @@ _GET_PAYMENT_METHODS_LIMITS: dict[str, Limits] = {"paymentMethodTypes": Limits(m
 _LIST_EXPECTED_PAYOUTS = OperationSpec(
     api="transfers_2024_06_01",
     operation_id="listExpectedPayouts",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/finances/transfers/2024-06-01/payouts/expected",
     rate_limit=RateLimitSpec(rate=0.5, burst=10, source=RateSource.MODEL, application_rate=None),
     deprecated=False,

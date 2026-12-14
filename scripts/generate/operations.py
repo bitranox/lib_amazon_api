@@ -22,6 +22,7 @@ Refused: any other parameter location or collection format, a request media type
 from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from .ir import Limits, ListOf, OperationDecl, ParamDecl, ParamLocation, SuccessResponse, TypeExpr
@@ -278,7 +279,7 @@ def _operation(path: str, method: str, path_item: JsonMap, ctx: _Context, *, whe
     return OperationDecl(
         operation_id=operation_id,
         method_name=safe_identifier(snake_case(operation_id)),
-        http_method=method.upper(),
+        http_method=HTTPMethod(method.upper()),
         path=path,
         summary=_summary(operation, description, op_where),
         description=description,

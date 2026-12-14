@@ -9,6 +9,7 @@ or date range without having to wait until a statement period closes.
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -41,7 +42,7 @@ __all__ = [
 _LIST_TRANSACTIONS = OperationSpec(
     api="finances_2024_06_19",
     operation_id="listTransactions",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/finances/2024-06-19/transactions",
     rate_limit=RateLimitSpec(rate=0.5, burst=10, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -55,7 +56,7 @@ _LIST_TRANSACTIONS_REQUIRED: frozenset[str] = frozenset([])
 _LIST_BALANCES = OperationSpec(
     api="finances_2024_06_19",
     operation_id="listBalances",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/finances/2024-06-19/balances",
     rate_limit=RateLimitSpec(rate=0.5, burst=10, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -67,7 +68,7 @@ _LIST_BALANCES_REQUIRED: frozenset[str] = frozenset([])
 _LIST_SUMMARY = OperationSpec(
     api="finances_2024_06_19",
     operation_id="listSummary",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/finances/2024-06-19/summary",
     rate_limit=RateLimitSpec(rate=0.5, burst=10, source=RateSource.MODEL, application_rate=None),
     deprecated=False,

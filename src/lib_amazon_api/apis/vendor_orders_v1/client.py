@@ -8,6 +8,7 @@ The Selling Partner API for Retail Procurement Orders provides programmatic acce
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -51,7 +52,7 @@ __all__ = [
 _GET_PURCHASE_ORDERS = OperationSpec(
     api="vendor_orders_v1",
     operation_id="getPurchaseOrders",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/vendor/orders/v1/purchaseOrders",
     rate_limit=RateLimitSpec(rate=10.0, burst=10, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -79,7 +80,7 @@ _GET_PURCHASE_ORDERS_LIMITS: dict[str, Limits] = {"limit": Limits(minimum=1, max
 _GET_PURCHASE_ORDER = OperationSpec(
     api="vendor_orders_v1",
     operation_id="getPurchaseOrder",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/vendor/orders/v1/purchaseOrders/{purchaseOrderNumber}",
     rate_limit=RateLimitSpec(rate=10.0, burst=10, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -91,7 +92,7 @@ _GET_PURCHASE_ORDER_REQUIRED: frozenset[str] = frozenset(["purchase_order_number
 _SUBMIT_ACKNOWLEDGEMENT = OperationSpec(
     api="vendor_orders_v1",
     operation_id="submitAcknowledgement",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/vendor/orders/v1/acknowledgements",
     rate_limit=RateLimitSpec(rate=10.0, burst=10, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -103,7 +104,7 @@ _SUBMIT_ACKNOWLEDGEMENT_REQUIRED: frozenset[str] = frozenset(["body"])
 _GET_PURCHASE_ORDERS_STATUS = OperationSpec(
     api="vendor_orders_v1",
     operation_id="getPurchaseOrdersStatus",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/vendor/orders/v1/purchaseOrdersStatus",
     rate_limit=RateLimitSpec(rate=10.0, burst=10, source=RateSource.MODEL, application_rate=None),
     deprecated=False,

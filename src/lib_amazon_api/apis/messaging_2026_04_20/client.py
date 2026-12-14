@@ -12,6 +12,7 @@ parameter is required on all operations for store-scoped authorization.
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -50,7 +51,7 @@ __all__ = [
 _LIST_AUTOMATION_CONFIGURATIONS = OperationSpec(
     api="messaging_2026_04_20",
     operation_id="listAutomationConfigurations",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/messaging/2026-04-20/automationConfigurations",
     rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
     deprecated=False,
@@ -65,7 +66,7 @@ _LIST_AUTOMATION_CONFIGURATIONS_LIMITS: dict[str, Limits] = {"pageSize": Limits(
 _CREATE_AUTOMATION_CONFIGURATION = OperationSpec(
     api="messaging_2026_04_20",
     operation_id="createAutomationConfiguration",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/messaging/2026-04-20/automationConfigurations",
     rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
     deprecated=False,
@@ -77,7 +78,7 @@ _CREATE_AUTOMATION_CONFIGURATION_REQUIRED: frozenset[str] = frozenset(["body", "
 _GET_AUTOMATION_CONFIGURATION = OperationSpec(
     api="messaging_2026_04_20",
     operation_id="getAutomationConfiguration",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/messaging/2026-04-20/automationConfigurations/{automationId}",
     rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
     deprecated=False,
@@ -89,7 +90,7 @@ _GET_AUTOMATION_CONFIGURATION_REQUIRED: frozenset[str] = frozenset(["automation_
 _UPDATE_AUTOMATION_CONFIGURATION = OperationSpec(
     api="messaging_2026_04_20",
     operation_id="updateAutomationConfiguration",
-    method="PUT",
+    method=HTTPMethod.PUT,
     path="/messaging/2026-04-20/automationConfigurations/{automationId}",
     rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
     deprecated=False,

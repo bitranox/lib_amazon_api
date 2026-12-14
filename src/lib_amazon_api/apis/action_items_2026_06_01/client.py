@@ -9,6 +9,7 @@ tasks.
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -49,7 +50,7 @@ __all__ = [
 _LIST_ACTION_ITEMS = OperationSpec(
     api="action_items_2026_06_01",
     operation_id="listActionItems",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/actionItems/2026-06-01/items",
     rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
     deprecated=False,
@@ -77,7 +78,7 @@ _LIST_ACTION_ITEMS_LIMITS: dict[str, Limits] = {"pageSize": Limits(minimum=1, ma
 _GET_ACTION_ITEM = OperationSpec(
     api="action_items_2026_06_01",
     operation_id="getActionItem",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/actionItems/2026-06-01/items/{actionItemId}",
     rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
     deprecated=False,
@@ -89,7 +90,7 @@ _GET_ACTION_ITEM_REQUIRED: frozenset[str] = frozenset(["action_item_id"])
 _DISMISS_ACTION_ITEM = OperationSpec(
     api="action_items_2026_06_01",
     operation_id="dismissActionItem",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/actionItems/2026-06-01/items/{actionItemId}/dismissals",
     rate_limit=RateLimitSpec(rate=0.5, burst=1, source=RateSource.DEFAULT, application_rate=None),
     deprecated=False,

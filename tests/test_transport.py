@@ -17,6 +17,7 @@ import sys
 import time
 import urllib.parse
 from datetime import timedelta
+from http import HTTPMethod
 from typing import TYPE_CHECKING, Any
 
 import pytest
@@ -137,7 +138,7 @@ def _form(request: Recorded) -> dict[str, str]:
 SPEC_POST = OperationSpec(
     api="test_api",
     operation_id="createThing",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/things",
     rate_limit=RateLimitSpec(rate=10.0, burst=10, source=RateSource.MODEL),
 )
@@ -723,8 +724,20 @@ def test_the_limiter_reports_the_rate_a_header_set(clock: FakeClock) -> None:
 def test_one_operation_id_on_two_methods_gets_two_buckets(clock: FakeClock) -> None:
     limiter = RateLimiter(clock=clock)
     identity = CallerIdentity(application="app", partner="SELLER1", region="EU")
-    slow = OperationSpec(api="shipping", operation_id="link", method="POST", path="/l", rate_limit=RateLimitSpec(rate=1.0, burst=1, source=RateSource.MODEL))
-    fast = OperationSpec(api="shipping", operation_id="link", method="PUT", path="/l", rate_limit=RateLimitSpec(rate=80.0, burst=100, source=RateSource.MODEL))
+    slow = OperationSpec(
+        api="shipping",
+        operation_id="link",
+        method=HTTPMethod.POST,
+        path="/l",
+        rate_limit=RateLimitSpec(rate=1.0, burst=1, source=RateSource.MODEL),
+    )
+    fast = OperationSpec(
+        api="shipping",
+        operation_id="link",
+        method=HTTPMethod.PUT,
+        path="/l",
+        rate_limit=RateLimitSpec(rate=80.0, burst=100, source=RateSource.MODEL),
+    )
 
     waits = [limiter.acquire(identity, slow), limiter.acquire(identity, fast), limiter.acquire(identity, fast)]
 
@@ -735,7 +748,7 @@ def test_one_operation_id_on_two_methods_gets_two_buckets(clock: FakeClock) -> N
 SPEC_APP_WIDE = OperationSpec(
     api="test_api",
     operation_id="listThings",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/things",
     rate_limit=RateLimitSpec(rate=10.0, burst=10, source=RateSource.MODEL, application_rate=1.0),
 )
@@ -856,7 +869,7 @@ def test_a_grantless_transport_needs_no_refresh_token() -> None:
 SPEC_SANDBOX_ONLY = OperationSpec(
     api="test_api",
     operation_id="createSandboxThing",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/things/sandbox",
     rate_limit=RateLimitSpec(rate=10.0, burst=10, source=RateSource.MODEL),
     sandbox_only=True,
@@ -886,7 +899,7 @@ def test_the_accept_header_names_the_media_type_the_operation_produces(lwa: Fake
     spec = OperationSpec(
         api="test_api",
         operation_id="getMessagingActions",
-        method="GET",
+        method=HTTPMethod.GET,
         path="/messages",
         rate_limit=RateLimitSpec(rate=10.0, burst=10, source=RateSource.MODEL),
         accept="application/hal+json",
@@ -905,7 +918,7 @@ def test_the_accept_header_names_the_media_type_the_operation_produces(lwa: Fake
 SPEC_SLOW = OperationSpec(
     api="test_api",
     operation_id="listSlowThings",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/slow",
     rate_limit=RateLimitSpec(rate=0.01, burst=1, source=RateSource.MODEL),
 )

@@ -10,6 +10,7 @@ For more information, see the [Listings Restrictions API Use Case Guide](doc:lis
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -38,7 +39,7 @@ __all__ = [
 _GET_LISTINGS_RESTRICTIONS = OperationSpec(
     api="listings_restrictions_2021_08_01",
     operation_id="getListingsRestrictions",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/listings/2021-08-01/restrictions",
     rate_limit=RateLimitSpec(rate=5.0, burst=10, source=RateSource.MODEL, application_rate=20.0),
     deprecated=False,

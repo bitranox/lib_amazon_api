@@ -12,6 +12,7 @@ For more information, see the [Listing Items API Use Case Guide](doc:listings-it
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -42,7 +43,7 @@ __all__ = [
 _PUT_LISTINGS_ITEM = OperationSpec(
     api="listings_items_2020_09_01",
     operation_id="putListingsItem",
-    method="PUT",
+    method=HTTPMethod.PUT,
     path="/listings/2020-09-01/items/{sellerId}/{sku}",
     rate_limit=RateLimitSpec(rate=5.0, burst=10, source=RateSource.MODEL, application_rate=100.0),
     deprecated=False,
@@ -54,7 +55,7 @@ _PUT_LISTINGS_ITEM_REQUIRED: frozenset[str] = frozenset(["body", "marketplace_id
 _DELETE_LISTINGS_ITEM = OperationSpec(
     api="listings_items_2020_09_01",
     operation_id="deleteListingsItem",
-    method="DELETE",
+    method=HTTPMethod.DELETE,
     path="/listings/2020-09-01/items/{sellerId}/{sku}",
     rate_limit=RateLimitSpec(rate=5.0, burst=10, source=RateSource.MODEL, application_rate=100.0),
     deprecated=False,
@@ -66,7 +67,7 @@ _DELETE_LISTINGS_ITEM_REQUIRED: frozenset[str] = frozenset(["marketplace_ids", "
 _PATCH_LISTINGS_ITEM = OperationSpec(
     api="listings_items_2020_09_01",
     operation_id="patchListingsItem",
-    method="PATCH",
+    method=HTTPMethod.PATCH,
     path="/listings/2020-09-01/items/{sellerId}/{sku}",
     rate_limit=RateLimitSpec(rate=5.0, burst=10, source=RateSource.MODEL, application_rate=500.0),
     deprecated=False,

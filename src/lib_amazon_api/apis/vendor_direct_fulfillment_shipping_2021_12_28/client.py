@@ -8,6 +8,7 @@ Use the Selling Partner API for Direct Fulfillment Shipping to access a direct f
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -68,7 +69,7 @@ __all__ = [
 _GET_SHIPPING_LABELS = OperationSpec(
     api="vendor_direct_fulfillment_shipping_2021_12_28",
     operation_id="getShippingLabels",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/vendor/directFulfillment/shipping/2021-12-28/shippingLabels",
     rate_limit=RateLimitSpec(rate=10.0, burst=10, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -81,7 +82,7 @@ _GET_SHIPPING_LABELS_LIMITS: dict[str, Limits] = {"limit": Limits(minimum=1, max
 _SUBMIT_SHIPPING_LABEL_REQUEST = OperationSpec(
     api="vendor_direct_fulfillment_shipping_2021_12_28",
     operation_id="submitShippingLabelRequest",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/vendor/directFulfillment/shipping/2021-12-28/shippingLabels",
     rate_limit=RateLimitSpec(rate=10.0, burst=10, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -93,7 +94,7 @@ _SUBMIT_SHIPPING_LABEL_REQUEST_REQUIRED: frozenset[str] = frozenset(["body"])
 _GET_SHIPPING_LABEL = OperationSpec(
     api="vendor_direct_fulfillment_shipping_2021_12_28",
     operation_id="getShippingLabel",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/vendor/directFulfillment/shipping/2021-12-28/shippingLabels/{purchaseOrderNumber}",
     rate_limit=RateLimitSpec(rate=10.0, burst=10, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -106,7 +107,7 @@ _GET_SHIPPING_LABEL_LIMITS: dict[str, Limits] = {"purchaseOrderNumber": Limits(p
 _CREATE_SHIPPING_LABELS = OperationSpec(
     api="vendor_direct_fulfillment_shipping_2021_12_28",
     operation_id="createShippingLabels",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/vendor/directFulfillment/shipping/2021-12-28/shippingLabels/{purchaseOrderNumber}",
     rate_limit=RateLimitSpec(rate=10.0, burst=10, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -119,7 +120,7 @@ _CREATE_SHIPPING_LABELS_LIMITS: dict[str, Limits] = {"purchaseOrderNumber": Limi
 _SUBMIT_SHIPMENT_CONFIRMATIONS = OperationSpec(
     api="vendor_direct_fulfillment_shipping_2021_12_28",
     operation_id="submitShipmentConfirmations",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/vendor/directFulfillment/shipping/2021-12-28/shipmentConfirmations",
     rate_limit=RateLimitSpec(rate=10.0, burst=10, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -131,7 +132,7 @@ _SUBMIT_SHIPMENT_CONFIRMATIONS_REQUIRED: frozenset[str] = frozenset(["body"])
 _SUBMIT_SHIPMENT_STATUS_UPDATES = OperationSpec(
     api="vendor_direct_fulfillment_shipping_2021_12_28",
     operation_id="submitShipmentStatusUpdates",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/vendor/directFulfillment/shipping/2021-12-28/shipmentStatusUpdates",
     rate_limit=RateLimitSpec(rate=10.0, burst=10, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -143,7 +144,7 @@ _SUBMIT_SHIPMENT_STATUS_UPDATES_REQUIRED: frozenset[str] = frozenset(["body"])
 _GET_CUSTOMER_INVOICES = OperationSpec(
     api="vendor_direct_fulfillment_shipping_2021_12_28",
     operation_id="getCustomerInvoices",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/vendor/directFulfillment/shipping/2021-12-28/customerInvoices",
     rate_limit=RateLimitSpec(rate=10.0, burst=10, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -156,7 +157,7 @@ _GET_CUSTOMER_INVOICES_LIMITS: dict[str, Limits] = {"limit": Limits(minimum=1, m
 _GET_CUSTOMER_INVOICE = OperationSpec(
     api="vendor_direct_fulfillment_shipping_2021_12_28",
     operation_id="getCustomerInvoice",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/vendor/directFulfillment/shipping/2021-12-28/customerInvoices/{purchaseOrderNumber}",
     rate_limit=RateLimitSpec(rate=10.0, burst=10, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -169,7 +170,7 @@ _GET_CUSTOMER_INVOICE_LIMITS: dict[str, Limits] = {"purchaseOrderNumber": Limits
 _GET_PACKING_SLIPS = OperationSpec(
     api="vendor_direct_fulfillment_shipping_2021_12_28",
     operation_id="getPackingSlips",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/vendor/directFulfillment/shipping/2021-12-28/packingSlips",
     rate_limit=RateLimitSpec(rate=10.0, burst=10, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -182,7 +183,7 @@ _GET_PACKING_SLIPS_LIMITS: dict[str, Limits] = {"limit": Limits(minimum=1, maxim
 _GET_PACKING_SLIP = OperationSpec(
     api="vendor_direct_fulfillment_shipping_2021_12_28",
     operation_id="getPackingSlip",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/vendor/directFulfillment/shipping/2021-12-28/packingSlips/{purchaseOrderNumber}",
     rate_limit=RateLimitSpec(rate=10.0, burst=10, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -195,7 +196,7 @@ _GET_PACKING_SLIP_LIMITS: dict[str, Limits] = {"purchaseOrderNumber": Limits(pat
 _CREATE_CONTAINER_LABEL = OperationSpec(
     api="vendor_direct_fulfillment_shipping_2021_12_28",
     operation_id="createContainerLabel",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/vendor/directFulfillment/shipping/2021-12-28/containerLabel",
     rate_limit=RateLimitSpec(rate=10.0, burst=10, source=RateSource.MODEL, application_rate=None),
     deprecated=False,

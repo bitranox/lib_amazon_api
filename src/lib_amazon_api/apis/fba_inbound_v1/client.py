@@ -11,6 +11,7 @@ information to inform their decisions about which items to ship Amazon's fulfill
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -39,7 +40,7 @@ __all__ = [
 _GET_ITEM_ELIGIBILITY_PREVIEW = OperationSpec(
     api="fba_inbound_v1",
     operation_id="getItemEligibilityPreview",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/fba/inbound/v1/eligibility/itemPreview",
     rate_limit=RateLimitSpec(rate=1.0, burst=1, source=RateSource.MODEL, application_rate=None),
     deprecated=False,

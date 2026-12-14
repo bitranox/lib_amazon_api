@@ -9,6 +9,7 @@ orders using Amazon's Buy Shipping Services.
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -38,7 +39,7 @@ __all__ = [
 _GET_ELIGIBLE_SHIPMENT_SERVICES = OperationSpec(
     api="merchant_fulfillment_v0",
     operation_id="getEligibleShipmentServices",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/mfn/v0/eligibleShippingServices",
     rate_limit=RateLimitSpec(rate=6.0, burst=12, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -50,7 +51,7 @@ _GET_ELIGIBLE_SHIPMENT_SERVICES_REQUIRED: frozenset[str] = frozenset(["body"])
 _GET_SHIPMENT = OperationSpec(
     api="merchant_fulfillment_v0",
     operation_id="getShipment",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/mfn/v0/shipments/{shipmentId}",
     rate_limit=RateLimitSpec(rate=1.0, burst=1, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -63,7 +64,7 @@ _GET_SHIPMENT_LIMITS: dict[str, Limits] = {"shipmentId": Limits(pattern="[0-9a-f
 _CANCEL_SHIPMENT = OperationSpec(
     api="merchant_fulfillment_v0",
     operation_id="cancelShipment",
-    method="DELETE",
+    method=HTTPMethod.DELETE,
     path="/mfn/v0/shipments/{shipmentId}",
     rate_limit=RateLimitSpec(rate=1.0, burst=1, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -76,7 +77,7 @@ _CANCEL_SHIPMENT_LIMITS: dict[str, Limits] = {"shipmentId": Limits(pattern="[0-9
 _CREATE_SHIPMENT = OperationSpec(
     api="merchant_fulfillment_v0",
     operation_id="createShipment",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/mfn/v0/shipments",
     rate_limit=RateLimitSpec(rate=2.0, burst=2, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -88,7 +89,7 @@ _CREATE_SHIPMENT_REQUIRED: frozenset[str] = frozenset(["body"])
 _GET_ADDITIONAL_SELLER_INPUTS = OperationSpec(
     api="merchant_fulfillment_v0",
     operation_id="getAdditionalSellerInputs",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/mfn/v0/additionalSellerInputs",
     rate_limit=RateLimitSpec(rate=1.0, burst=1, source=RateSource.MODEL, application_rate=None),
     deprecated=False,

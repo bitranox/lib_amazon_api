@@ -11,6 +11,7 @@ Guide](https://developer-docs.amazon.com/sp-api/docs/:catalog-items-api-v2022-04
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -41,7 +42,7 @@ __all__ = [
 _SEARCH_CATALOG_ITEMS = OperationSpec(
     api="catalog_items_2022_04_01",
     operation_id="searchCatalogItems",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/catalog/2022-04-01/items",
     rate_limit=RateLimitSpec(rate=2.0, burst=2, source=RateSource.MODEL, application_rate=500.0),
     deprecated=False,
@@ -74,7 +75,7 @@ _SEARCH_CATALOG_ITEMS_LIMITS: dict[str, Limits] = {
 _GET_CATALOG_ITEM = OperationSpec(
     api="catalog_items_2022_04_01",
     operation_id="getCatalogItem",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/catalog/2022-04-01/items/{asin}",
     rate_limit=RateLimitSpec(rate=2.0, burst=2, source=RateSource.MODEL, application_rate=250.0),
     deprecated=False,

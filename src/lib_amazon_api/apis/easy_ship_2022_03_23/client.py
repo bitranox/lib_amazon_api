@@ -11,6 +11,7 @@ support](https://developer-docs.amazon.com/sp-api/docs/easyship-api-v2022-03-23-
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -42,7 +43,7 @@ __all__ = [
 _LIST_HANDOVER_SLOTS = OperationSpec(
     api="easy_ship_2022_03_23",
     operation_id="listHandoverSlots",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/easyShip/2022-03-23/timeSlot",
     rate_limit=RateLimitSpec(rate=1.0, burst=5, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -54,7 +55,7 @@ _LIST_HANDOVER_SLOTS_REQUIRED: frozenset[str] = frozenset([])
 _GET_SCHEDULED_PACKAGE = OperationSpec(
     api="easy_ship_2022_03_23",
     operation_id="getScheduledPackage",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/easyShip/2022-03-23/package",
     rate_limit=RateLimitSpec(rate=1.0, burst=5, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -70,7 +71,7 @@ _GET_SCHEDULED_PACKAGE_LIMITS: dict[str, Limits] = {
 _CREATE_SCHEDULED_PACKAGE = OperationSpec(
     api="easy_ship_2022_03_23",
     operation_id="createScheduledPackage",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/easyShip/2022-03-23/package",
     rate_limit=RateLimitSpec(rate=1.0, burst=5, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -82,7 +83,7 @@ _CREATE_SCHEDULED_PACKAGE_REQUIRED: frozenset[str] = frozenset(["create_schedule
 _UPDATE_SCHEDULED_PACKAGES = OperationSpec(
     api="easy_ship_2022_03_23",
     operation_id="updateScheduledPackages",
-    method="PATCH",
+    method=HTTPMethod.PATCH,
     path="/easyShip/2022-03-23/package",
     rate_limit=RateLimitSpec(rate=1.0, burst=5, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -94,7 +95,7 @@ _UPDATE_SCHEDULED_PACKAGES_REQUIRED: frozenset[str] = frozenset([])
 _CREATE_SCHEDULED_PACKAGE_BULK = OperationSpec(
     api="easy_ship_2022_03_23",
     operation_id="createScheduledPackageBulk",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/easyShip/2022-03-23/packages/bulk",
     rate_limit=RateLimitSpec(rate=1.0, burst=5, source=RateSource.MODEL, application_rate=None),
     deprecated=False,

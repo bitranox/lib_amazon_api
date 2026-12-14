@@ -670,8 +670,9 @@ class RequestBuilder:
     """Collects the encoded parts of one operation call.
 
     Examples:
+        >>> from http import HTTPMethod
         >>> from lib_amazon_api.domain.rate_limit import RateLimitSpec, RateSource
-        >>> spec = OperationSpec(api="a", operation_id="getItem", method="GET", path="/items/{asin}",
+        >>> spec = OperationSpec(api="a", operation_id="getItem", method=HTTPMethod.GET, path="/items/{asin}",
         ...                      rate_limit=RateLimitSpec(rate=1.0, burst=1, source=RateSource.MODEL))
         >>> builder = RequestBuilder(spec)
         >>> builder.path("asin", "B0 1/2")
@@ -737,8 +738,9 @@ class RequestBuilder:
             ValueError: The path has no such placeholder.
 
         Examples:
+            >>> from http import HTTPMethod
             >>> from lib_amazon_api.domain.rate_limit import RateLimitSpec, RateSource
-            >>> spec = OperationSpec(api="u", operation_id="createUpload", method="POST", path="/uploads/{resource}",
+            >>> spec = OperationSpec(api="u", operation_id="createUpload", method=HTTPMethod.POST, path="/uploads/{resource}",
             ...                      rate_limit=RateLimitSpec(rate=1.0, burst=1, source=RateSource.MODEL))
             >>> builder = RequestBuilder(spec)
             >>> builder.greedy_path("resource", "/messaging/v1/orders/123-4 5/messages")

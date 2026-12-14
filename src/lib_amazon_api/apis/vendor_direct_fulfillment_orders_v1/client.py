@@ -8,6 +8,7 @@ The Selling Partner API for Direct Fulfillment Orders provides programmatic acce
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -40,7 +41,7 @@ __all__ = [
 _GET_ORDERS = OperationSpec(
     api="vendor_direct_fulfillment_orders_v1",
     operation_id="getOrders",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/vendor/directFulfillment/orders/v1/purchaseOrders",
     rate_limit=RateLimitSpec(rate=10.0, burst=10, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -55,7 +56,7 @@ _GET_ORDERS_LIMITS: dict[str, Limits] = {"limit": Limits(minimum=1, maximum=100)
 _GET_ORDER = OperationSpec(
     api="vendor_direct_fulfillment_orders_v1",
     operation_id="getOrder",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/vendor/directFulfillment/orders/v1/purchaseOrders/{purchaseOrderNumber}",
     rate_limit=RateLimitSpec(rate=10.0, burst=10, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -67,7 +68,7 @@ _GET_ORDER_REQUIRED: frozenset[str] = frozenset(["purchase_order_number"])
 _SUBMIT_ACKNOWLEDGEMENT = OperationSpec(
     api="vendor_direct_fulfillment_orders_v1",
     operation_id="submitAcknowledgement",
-    method="POST",
+    method=HTTPMethod.POST,
     path="/vendor/directFulfillment/orders/v1/acknowledgements",
     rate_limit=RateLimitSpec(rate=10.0, burst=10, source=RateSource.MODEL, application_rate=None),
     deprecated=False,

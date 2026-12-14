@@ -23,6 +23,7 @@ from .operation_key import OperationKey
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
+    from http import HTTPMethod
 
     from .errors import ApiErrorDetail
 
@@ -78,12 +79,12 @@ class RestrictedResource:
     """What one RDT is requested for, and the key under which it is cached.
 
     Attributes:
-        method: The HTTP method in upper case.
+        method: The HTTP method.
         path: The path, placeholders allowed.
         data_elements: The personal data wanted; empty for every operation but three.
     """
 
-    method: str
+    method: HTTPMethod
     path: str
     data_elements: tuple[DataElement, ...] = ()
 
@@ -143,7 +144,8 @@ def restricted_operation(key: OperationKey) -> RestrictedOperation | None:
         The row, or None.
 
     Examples:
-        >>> restricted_operation(OperationKey(api="orders_v0", operation_id="getOrder", method="GET")).takes_data_elements
+        >>> from http import HTTPMethod
+        >>> restricted_operation(OperationKey(api="orders_v0", operation_id="getOrder", method=HTTPMethod.GET)).takes_data_elements
         True
         >>> restricted_operation(OperationKey(api="orders_2026_01_01", operation_id="getOrder")) is None
         True

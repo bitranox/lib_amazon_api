@@ -9,6 +9,7 @@ transactions for vendors.
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -32,7 +33,7 @@ __all__ = [
 _GET_TRANSACTION = OperationSpec(
     api="vendor_transaction_status_v1",
     operation_id="getTransaction",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/vendor/transactions/v1/transactions/{transactionId}",
     rate_limit=RateLimitSpec(rate=10.0, burst=20, source=RateSource.MODEL, application_rate=None),
     deprecated=False,

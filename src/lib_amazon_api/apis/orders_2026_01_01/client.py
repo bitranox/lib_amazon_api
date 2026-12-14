@@ -15,6 +15,7 @@ available.
 
 from __future__ import annotations
 
+from http import HTTPMethod
 from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
@@ -46,7 +47,7 @@ __all__ = [
 _SEARCH_ORDERS = OperationSpec(
     api="orders_2026_01_01",
     operation_id="searchOrders",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/orders/2026-01-01/orders",
     rate_limit=RateLimitSpec(rate=0.0056, burst=20, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
@@ -72,7 +73,7 @@ _SEARCH_ORDERS_LIMITS: dict[str, Limits] = {"marketplaceIds": Limits(max_items=5
 _GET_ORDER = OperationSpec(
     api="orders_2026_01_01",
     operation_id="getOrder",
-    method="GET",
+    method=HTTPMethod.GET,
     path="/orders/2026-01-01/orders/{orderId}",
     rate_limit=RateLimitSpec(rate=0.5, burst=30, source=RateSource.MODEL, application_rate=None),
     deprecated=False,
