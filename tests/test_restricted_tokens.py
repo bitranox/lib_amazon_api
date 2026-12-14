@@ -232,7 +232,8 @@ def test_a_restricted_data_token_request_gets_no_more_than_the_call_budget(lwa: 
             orders.get_order(order_id="111-1111111-1111111")
 
         elapsed = time.perf_counter() - start
-        assert 1.0 <= elapsed < 2.5
+        # A socket timeout can end up to one Windows timer tick (15.6 ms) before perf_counter reaches it.
+        assert 1.0 - 0.016 <= elapsed < 2.5
         assert _calls(sp) == []
     assert clock.sleeps == [2.0]
 

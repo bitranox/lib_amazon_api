@@ -67,6 +67,9 @@ ITEM = {"asin": "B000TEST01"}
 DEADLINE = 1.0
 # Thread start-up and a loaded CI host add a little to every measured wait.
 DEADLINE_SLACK = 1.5
+# A socket timeout ends when the operating system's wait ends, and Windows can end that wait up
+# to one timer tick (15.6 ms) before perf_counter reaches it; measured 0.09 ms early on a CI runner.
+TIMER_TICK = 0.016
 
 
 class TokenIssuer:
@@ -376,7 +379,7 @@ def test_the_deadline_bounds_a_peer_that_never_finishes(lwa: FakeServer, clock: 
             catalog.get_catalog_item(asin="A", marketplace_ids=["X"])
 
         elapsed = time.perf_counter() - start
-        assert DEADLINE <= elapsed < DEADLINE + DEADLINE_SLACK
+        assert DEADLINE - TIMER_TICK <= elapsed < DEADLINE + DEADLINE_SLACK
         assert len(sp.requests) == 1
 
 
@@ -390,7 +393,7 @@ def test_a_silent_token_endpoint_is_bounded_too(clock: FakeClock) -> None:
         with pytest.raises(RequestTimeoutError, match="lwa-token"):
             catalog.get_catalog_item(asin="A", marketplace_ids=["X"])
         elapsed = time.perf_counter() - start
-        assert DEADLINE <= elapsed < DEADLINE + DEADLINE_SLACK
+        assert DEADLINE - TIMER_TICK <= elapsed < DEADLINE + DEADLINE_SLACK
 
 
 @pytest.mark.os_agnostic
@@ -854,7 +857,7 @@ def test_the_exchange_deadline_shrinks_to_what_the_budget_has_left(clock: FakeCl
             catalog.get_catalog_item(asin="A", marketplace_ids=["X"])
 
         elapsed = time.perf_counter() - start
-        assert DEADLINE <= elapsed < DEADLINE + DEADLINE_SLACK
+        assert DEADLINE - TIMER_TICK <= elapsed < DEADLINE + DEADLINE_SLACK
         assert len(sp.requests) == 1
 
 
@@ -868,7 +871,7 @@ def test_a_token_request_gets_no_more_than_the_budget(clock: FakeClock) -> None:
             catalog.get_catalog_item(asin="A", marketplace_ids=["X"])
 
         elapsed = time.perf_counter() - start
-        assert DEADLINE <= elapsed < DEADLINE + DEADLINE_SLACK
+        assert DEADLINE - TIMER_TICK <= elapsed < DEADLINE + DEADLINE_SLACK
         assert sp.requests == []
 
 
