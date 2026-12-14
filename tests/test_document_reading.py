@@ -302,6 +302,20 @@ def test_a_charset_naming_a_codec_that_is_no_single_byte_text_codec_is_refused_a
 
 
 @pytest.mark.os_agnostic
+def test_a_single_byte_charset_off_the_list_is_refused_naming_the_supported_ones() -> None:
+    # palmos decodes each byte alone and keeps ASCII, yet is not on the list: the refusal must not
+    # claim that every single-byte charset is read.
+    with pytest.raises(DocumentError) as caught:
+        parse_document([_row_document("B0")], VendorSalesReport, charset="palmos")
+
+    assert str(caught.value) == (
+        "the document's charset 'palmos' is not supported: JSON is read as UTF-8 or one of the supported single-byte charsets "
+        "(ISO-8859-x, windows-125x, the DOS code pages, KOI8, the Mac code pages and a few more); "
+        "decode the content yourself and pass it encoded as UTF-8"
+    )
+
+
+@pytest.mark.os_agnostic
 def test_an_unknown_charset_and_a_byte_the_charset_lacks_are_refused() -> None:
     with pytest.raises(DocumentError, match="charset 'x-no-such' is unknown"):
         list(iter_rows([b"{}"], VendorSalesReport, charset="x-no-such"))

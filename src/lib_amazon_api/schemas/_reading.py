@@ -175,7 +175,8 @@ def _decoder(charset: str | None) -> _Decode:
         return _same
     if name not in _SINGLE_BYTE_CHARSETS or not _ascii_preserving_single_byte(name):
         raise DocumentError(
-            f"the document's charset {charset!r} is not supported: JSON is read as UTF-8 or a single-byte charset; "
+            f"the document's charset {charset!r} is not supported: JSON is read as UTF-8 or one of the supported single-byte charsets "
+            "(ISO-8859-x, windows-125x, the DOS code pages, KOI8, the Mac code pages and a few more); "
             "decode the content yourself and pass it encoded as UTF-8"
         )
     return functools.partial(_decoded, codec=name)
@@ -483,12 +484,14 @@ def parse_document(chunks: Iterable[bytes], model: type[_M], *, charset: str | N
     grows with the document. Use :func:`iter_rows` for a document of any size.
 
     Charsets: JSON is exchanged as UTF-8 (RFC 8259), which is what None reads. A document declared
-    in a single-byte charset that keeps ASCII as it is (ISO-8859-1, windows-1252, ...) is decoded
-    with it. Any other charset is refused before anything is parsed: in Shift_JIS, Big5, GB18030
-    or UTF-16 a byte of a multi-byte character may equal ``"`` or ``\\``, which the row scanner of
-    :func:`iter_rows` would take for structure; an escape-decoding or shift-state codec
-    (unicode_escape, ISO-2022-JP) turns text the scanner kept inside one string into quotes; a
-    codec that is no text codec (base64, idna) decodes nothing. Both functions follow one rule.
+    in one of the supported single-byte charsets (ISO-8859-x, windows-125x, the DOS code pages,
+    KOI8, the Mac code pages and a few more) is decoded with it; a single-byte charset off that
+    list is refused even when it keeps ASCII. Any other charset is refused before anything is
+    parsed too: in Shift_JIS, Big5, GB18030 or UTF-16 a byte of a multi-byte character may equal
+    ``"`` or ``\\``, which the row scanner of :func:`iter_rows` would take for structure; an
+    escape-decoding or shift-state codec (unicode_escape, ISO-2022-JP) turns text the scanner kept
+    inside one string into quotes; a codec that is no text codec (base64, idna) decodes nothing.
+    Both functions follow one rule.
 
     Args:
         chunks: The content, for example a :class:`~lib_amazon_api.documents.ReportContent`.
