@@ -68,7 +68,7 @@ def test_other_pagers_send_the_first_call_s_parameters_again() -> None:
 @pytest.mark.os_agnostic
 def test_a_pager_stops_when_an_answer_names_a_token_it_already_sent() -> None:
     # A -> B -> A would otherwise ask for the same pages for ever.
-    answers = [{"items": [], "pagination": {"nextToken": token}} for token in ("A", "B", "A", "C")]
+    answers: list[object] = [{"items": [], "pagination": {"nextToken": token}} for token in ("A", "B", "A", "C")]
     transport = RecordingTransport([answer(200, body) for body in answers] + [answer(200, {"items": []})])
 
     pages = list(CatalogItems20220401Client(transport).iter_search_catalog_items_pages(marketplace_ids=["A1PA6795UKMFR9"], keywords=["shoe"]))
@@ -79,7 +79,7 @@ def test_a_pager_stops_when_an_answer_names_a_token_it_already_sent() -> None:
 
 @pytest.mark.os_agnostic
 def test_a_pager_stops_when_an_answer_repeats_the_token_just_sent() -> None:
-    answers = [{"items": [], "pagination": {"nextToken": token}} for token in ("A", "A")]
+    answers: list[object] = [{"items": [], "pagination": {"nextToken": token}} for token in ("A", "A")]
     transport = RecordingTransport([answer(200, body) for body in answers] + [answer(200, {"items": []})])
 
     pages = list(CatalogItems20220401Client(transport).iter_search_catalog_items_pages(marketplace_ids=["A1PA6795UKMFR9"], keywords=["shoe"]))
