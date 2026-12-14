@@ -365,6 +365,16 @@ def test_every_report_type_finds_its_root_model_which_is_a_model_class(row: Any)
 
 
 @pytest.mark.os_agnostic
+@pytest.mark.parametrize("report_type", ["GET_COUPON_PERFORMANCE_REPORT", "GET_SALES_AND_TRAFFIC_REPORT"])
+@pytest.mark.parametrize("audience", ["vendor", "Vendor"])
+def test_an_audience_given_as_text_is_refused_naming_what_to_pass(report_type: str, audience: str) -> None:
+    untyped: Any = audience
+
+    with pytest.raises(TypeError, match=rf"^the audience '{audience}' is a str; pass an Audience, for example Audience.VENDOR$"):
+        report_model(report_type, audience=untyped)
+
+
+@pytest.mark.os_agnostic
 def test_the_coupon_report_needs_its_audience_and_an_unknown_report_type_is_named() -> None:
     assert report_model("GET_COUPON_PERFORMANCE_REPORT", audience=Audience.SELLER).__name__ == "SellerCouponReport"
     assert report_model("GET_SALES_AND_TRAFFIC_REPORT", audience=Audience.VENDOR) is SellerSalesAndTrafficReport

@@ -50,7 +50,8 @@ with create_transport(settings) as transport, create_document_transfer(settings)
 
 `report_model(report_type, *, audience=None)` finds the root model of a report type; the coupon
 performance report has one schema per audience, so it needs `audience=Audience.SELLER` or
-`Audience.VENDOR` (`from lib_amazon_api.schemas import Audience`). Two
+`Audience.VENDOR` (`from lib_amazon_api.schemas import Audience`); the text `"vendor"` is refused
+with a `TypeError`. Two
 limits in `[amazon.documents]` guard against a broken or hostile document: `parse` refuses a
 document longer than `max_document_bytes` (32 MiB) before reading the rest, since the whole parse
 holds several times that much, and `rows` refuses a row (or other root member) longer than

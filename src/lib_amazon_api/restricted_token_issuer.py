@@ -82,7 +82,7 @@ class TokensApiIssuer:
                 raise
             raise ApiError.restricted_token_refused(exc, operation=operation, resource=_wanted(resource)) from None
         if not answer.restricted_data_token:
-            raise AuthenticationError("createRestrictedDataToken answered without a restrictedDataToken", status=HTTPStatus.OK.value)
+            raise AuthenticationError(f"{TOKENS_OPERATION} answered without a restrictedDataToken", status=HTTPStatus.OK.value)
         lifetime = answer.expires_in if answer.expires_in is not None else _RDT_DOCUMENTED_LIFETIME
         # Zero or less would cache a token already expired (a new request per call against a
         # one-per-second limit); a huge value overflows the expiry or keeps the token forever.
@@ -91,7 +91,7 @@ class TokensApiIssuer:
         # above the largest margin the setting allows (3000 seconds), so the bound stays at one second.
         if not 0 < lifetime <= MAX_TOKEN_LIFETIME:
             raise AuthenticationError(
-                f"createRestrictedDataToken answered with expiresIn {lifetime}, outside 1 to {MAX_TOKEN_LIFETIME} seconds", status=HTTPStatus.OK.value
+                f"{TOKENS_OPERATION} answered with expiresIn {lifetime}, outside 1 to {MAX_TOKEN_LIFETIME} seconds", status=HTTPStatus.OK.value
             )
         return AccessToken(value=answer.restricted_data_token, expires_at=sent_at + timedelta(seconds=lifetime))
 

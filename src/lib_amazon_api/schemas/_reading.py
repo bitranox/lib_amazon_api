@@ -33,6 +33,7 @@ from pydantic import BaseModel, JsonValue, TypeAdapter, ValidationError
 from ..apis._runtime import FiniteJsonValue
 from ..domain.documents import DocumentLimits
 from ..domain.errors import DocumentError, shown_text
+from ._entries import Audience
 from ._problems import problems, strict_json
 from ._registry import REPORTS
 
@@ -40,8 +41,6 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Iterable, Iterator
 
     from typing_extensions import TypeForm
-
-    from ._entries import Audience
 
     #: What turns the bytes of one row into the input pydantic-core reads: the bytes themselves
     #: for UTF-8, text decoded with the declared charset for a single-byte one.
@@ -571,6 +570,13 @@ def _root_adapter(model: type[BaseModel]) -> TypeAdapter[BaseModel]:
     return TypeAdapter(model)
 
 
+def _check_audience(audience: object) -> None:
+    # Typed as Audience, but a caller without a type checker can pass "vendor", which equals the
+    # member and would pass, while "Vendor" would read as a missing audience; refuse both alike.
+    if not isinstance(audience, Audience):
+        raise TypeError(f"the audience {audience!r} is a {type(audience).__name__}; pass an Audience, for example Audience.VENDOR")
+
+
 def report_model(report_type: str, *, audience: Audience | None = None) -> type[BaseModel]:
     """Return the root model of a report type's document, from the schema registry.
 
@@ -585,6 +591,7 @@ def report_model(report_type: str, *, audience: Audience | None = None) -> type[
     Raises:
         LookupError: No schema in Amazon's spec models the report type (most report types are
             tab-separated or XML, not JSON), or the type needs an audience that was not given.
+        TypeError: ``audience`` is a text instead of an :class:`Audience`.
 
     Examples:
         >>> report_model("GET_SALES_AND_TRAFFIC_REPORT").__name__
@@ -593,6 +600,8 @@ def report_model(report_type: str, *, audience: Audience | None = None) -> type[
         >>> report_model("GET_COUPON_PERFORMANCE_REPORT", audience=Audience.VENDOR).__name__
         'VendorCouponReport'
     """
+    if audience is not None:
+        _check_audience(audience)
     rows = [row for row in REPORTS if row.report_type == report_type]
     if not rows:
         raise LookupError(f"no JSON Schema in Amazon's spec models the report type {report_type!r}")
