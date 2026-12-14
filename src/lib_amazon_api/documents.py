@@ -514,17 +514,17 @@ def _write(chunks: Iterable[bytes], target: Path) -> int:
     # mkstemp: O_CREAT | O_EXCL (O_NOFOLLOW where the OS has it), mode 0600, a random name;
     # each save, also of one target from two threads, writes its own file.
     handle, name = tempfile.mkstemp(dir=target.parent, prefix=f".{target.name}.", suffix=".part")
-    partial = Path(name)
+    part_file = Path(name)
     written = 0
     try:
         with os.fdopen(handle, "wb") as out:
             for chunk in chunks:
                 out.write(chunk)
                 written += len(chunk)
-        partial.replace(target)
+        part_file.replace(target)
     finally:
         # A failure leaves the previous target untouched and no partial file behind.
-        partial.unlink(missing_ok=True)
+        part_file.unlink(missing_ok=True)
     return written
 
 
