@@ -20,9 +20,10 @@ from __future__ import annotations
 
 import logging
 import threading
+from http import HTTPStatus
 from typing import TYPE_CHECKING
 
-from ..domain.errors import ApiError, AuthenticationError
+from ..domain.errors import TOKENS_OPERATION, ApiError, AuthenticationError
 from ..domain.restricted import DataElement, RestrictedOperation, RestrictedResource, is_unsupported_document, restricted_operation
 from .freshness import is_fresh, refresh_margin_from
 from .wire import is_header_token
@@ -38,11 +39,6 @@ __all__ = ["RestrictedDataTokenProvider"]
 
 logger = logging.getLogger(__name__)
 
-#: The Tokens API operation, named in the WARNING.
-_TOKENS_OPERATION = "createRestrictedDataToken"
-_HTTP_BAD_REQUEST = 400
-_HTTP_OK = 200
-
 
 def _sendable(token: AccessToken) -> AccessToken:
     """Return ``token`` when it can go into the ``x-amz-access-token`` header.
@@ -52,7 +48,7 @@ def _sendable(token: AccessToken) -> AccessToken:
             UnicodeEncodeError on every call.
     """
     if not is_header_token(token.value):
-        raise AuthenticationError(f"{_TOKENS_OPERATION} answered a restrictedDataToken that is not printable ASCII text", status=_HTTP_OK)
+        raise AuthenticationError(f"{TOKENS_OPERATION} answered a restrictedDataToken that is not printable ASCII text", status=HTTPStatus.OK.value)
     return token
 
 
@@ -172,7 +168,7 @@ class RestrictedDataTokenProvider:
         except ApiError as exc:
             # Only the Tokens API's own answer carries Amazon's error entries; a Login with Amazon
             # failure on the way does not, so it never matches.
-            if exc.status != _HTTP_BAD_REQUEST or not is_unsupported_document(exc.errors):
+            if exc.status != HTTPStatus.BAD_REQUEST or not is_unsupported_document(exc.errors):
                 raise
         logger.warning(
             "%s of %s %s is sent with the access token, without a Restricted Data Token: %s answered HTTP 400 "
@@ -182,7 +178,7 @@ class RestrictedDataTokenProvider:
             operation,
             resource.method,
             resource.path,
-            _TOKENS_OPERATION,
+            TOKENS_OPERATION,
             operation,
         )
         return None

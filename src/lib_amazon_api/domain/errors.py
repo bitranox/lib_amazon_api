@@ -47,6 +47,7 @@ if TYPE_CHECKING:
 
 __all__ = [
     "SHOWN_PROBLEMS",
+    "TOKENS_OPERATION",
     "AmazonApiError",
     "ApiError",
     "ApiErrorDetail",
@@ -244,8 +245,8 @@ _REFUSAL_CAUSES = (
 )
 
 
-#: The Tokens API operation that issues Restricted Data Tokens.
-_TOKENS_OPERATION = "createRestrictedDataToken"
+#: The Tokens API operation that issues Restricted Data Tokens; the ``operation`` its refusals carry.
+TOKENS_OPERATION = "createRestrictedDataToken"
 
 #: Why the Tokens API may refuse a Restricted Data Token with 401 or 403 twice. Amazon's Tokens API
 #: page (tokens-api.md, "Required roles (need at least one)") lists the roles createRestrictedDataToken
@@ -272,7 +273,7 @@ _RDT_SETTINGS = (
 
 def _restricted_refusal(*, operation: str, resource: str, refusal: str, causes: str, errors: tuple[ApiErrorDetail, ...]) -> str:
     return (
-        f"{operation} needs a Restricted Data Token for {resource}, and {_TOKENS_OPERATION} refused it with {refusal}; "
+        f"{operation} needs a Restricted Data Token for {resource}, and {TOKENS_OPERATION} refused it with {refusal}; "
         f"{causes}. {_RDT_SETTINGS}. Amazon's answer: {_describe(errors)}"
     )
 

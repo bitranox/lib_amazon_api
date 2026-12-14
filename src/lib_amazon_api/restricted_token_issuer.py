@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING
 
 from .apis.tokens_2021_03_01.models import CreateRestrictedDataTokenRequest, RestrictedResource, RestrictedResourceMethod
 from .domain.credentials import MAX_TOKEN_LIFETIME, AccessToken
-from .domain.errors import ApiError, AuthenticationError
+from .domain.errors import TOKENS_OPERATION, ApiError, AuthenticationError
 
 if TYPE_CHECKING:
     from .apis.tokens_2021_03_01 import TokensClient
@@ -26,7 +26,6 @@ __all__ = ["TokensApiIssuer"]
 #: Seconds an RDT lives when the answer leaves ``expiresIn`` out: "remains valid for one hour"
 #: (sp-api-facts.md, section 3).
 _RDT_DOCUMENTED_LIFETIME = 3600
-_TOKENS_OPERATION = "createRestrictedDataToken"
 
 
 class TokensApiIssuer:
@@ -73,13 +72,13 @@ class TokensApiIssuer:
         try:
             answer = self._client.create_restricted_data_token(body=CreateRestrictedDataTokenRequest(restricted_resources=[wanted]))
         except AuthenticationError as exc:
-            if exc.operation != _TOKENS_OPERATION:
+            if exc.operation != TOKENS_OPERATION:
                 raise
             raise AuthenticationError.restricted_token_refused(exc, operation=operation, resource=_wanted(resource)) from None
         except ApiError as exc:
             # Only a 400, a refusal that asking again cannot change: the transport asks again after
             # a 5xx or 408 and reads the error to decide, and a 429 (ThrottledError) was retried.
-            if exc.operation != _TOKENS_OPERATION or exc.status != HTTPStatus.BAD_REQUEST:
+            if exc.operation != TOKENS_OPERATION or exc.status != HTTPStatus.BAD_REQUEST:
                 raise
             raise ApiError.restricted_token_refused(exc, operation=operation, resource=_wanted(resource)) from None
         if not answer.restricted_data_token:

@@ -335,6 +335,8 @@ composition root builds it.
 * `documents_http` - `HttpxDocumentTransfer` (PUT with content-length, raw streamed GET from a
   `start` byte: `Range`, a 206 checked against it, a 200 with the leading bytes dropped; https
   only unless built with `loopback=True`).
+* `statuses` - `is_success`, `is_server_error`, `is_transient_refusal` (5xx or 408: a token
+  request is sent again), the status rules of the transport, Login with Amazon and the document transfer.
 * `urls` - `is_https_or_loopback`, `is_http_loopback`; `wire` - boundary models for LWA answers, error bodies, cache entries;
   `clock` - `SystemClock`.
 
@@ -391,7 +393,9 @@ built:
 with its input; `apis._runtime`, `schemas._problems` and `config` render refusals with it, and
 `SHOWN_PROBLEMS` (3) is how many of them a refusal names. `domain.errors.shown_text` escapes the
 control characters of outside text and cuts it at 500 characters; `problem_line` and the Login with
-Amazon refusal pass Amazon's text through it.
+Amazon refusal pass Amazon's text through it. `domain.errors.TOKENS_OPERATION`
+(`createRestrictedDataToken`) is the operation a Tokens API refusal carries; the issuer, the
+Restricted Data Token provider and the refusal texts read it.
 
 ---
 

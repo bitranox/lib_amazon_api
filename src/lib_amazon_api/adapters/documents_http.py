@@ -29,6 +29,7 @@ from ..application.ports import DOCUMENT_PIECE_SIZE
 from ..domain.errors import DocumentError
 from .deadline import validate_timeout
 from .http import pooled_client, request_failure
+from .statuses import is_success
 from .urls import HTTPS_OR_LOOPBACK_RULE, is_https_or_loopback
 
 if TYPE_CHECKING:
@@ -39,7 +40,6 @@ __all__ = ["HttpxDocumentTransfer"]
 
 _OPERATION_UPLOAD = "document-upload"
 _OPERATION_DOWNLOAD = "document-download"
-_HTTP_SUCCESS_RANGE = range(200, 300)
 # The first byte position of a Content-Range answer: "bytes 1000-1999/2000" or "bytes 1000-1999/*".
 # At most 20 digits, as many as a 64-bit byte offset has: a longer number is no offset, and int()
 # would refuse one over 4300 digits with a ValueError instead of the DocumentError below.
@@ -164,7 +164,7 @@ class HttpxDocumentTransfer:
         except httpx2.RequestError as exc:
             # A timeout, a TransportError, or a DecodingError: the answer's content-encoding did not decode.
             raise request_failure(exc, operation=_OPERATION_UPLOAD, timeout=self.timeout) from None
-        if response.status_code not in _HTTP_SUCCESS_RANGE:
+        if not is_success(response.status_code):
             raise _refusal(response, what="upload")
 
     def download(self, url: str, *, start: int = 0, on_content_type: Callable[[str | None], None] | None = None) -> Iterator[bytes]:
@@ -194,7 +194,7 @@ class HttpxDocumentTransfer:
         headers = {"range": f"bytes={start}-"} if start else {}
         try:
             with self._client.stream("GET", _checked(url, loopback=self.loopback), headers=headers) as response:
-                if response.status_code not in _HTTP_SUCCESS_RANGE:
+                if not is_success(response.status_code):
                     raise _refusal(response, what="download")
                 drop = _bytes_to_drop(response, start)
                 if on_content_type is not None:

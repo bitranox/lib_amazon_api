@@ -49,6 +49,7 @@ from ..domain.errors import ApiError, ApiErrorDetail, AuthenticationError, CallT
 from .call_budget import call_budget
 from .deadline import validate_timeout
 from .lwa import LWA_OPERATION
+from .statuses import is_server_error, is_success, is_transient_refusal
 from .wire import SpApiErrorBody, parse_or_none
 
 if TYPE_CHECKING:
@@ -71,8 +72,6 @@ __all__ = [
 
 _DATE_FORMAT = "%Y%m%dT%H%M%SZ"
 _USER_AGENT_LIMIT = 500
-_HTTP_SERVER_ERROR = 500
-_HTTP_SUCCESS_RANGE = range(200, 300)
 _AUTH_STATUSES = frozenset({401, 403})
 
 
@@ -196,7 +195,7 @@ def _sent_again(error: NetworkError | ApiError) -> bool:
     if isinstance(error, ThrottledError):
         # The Tokens API's own 429 was already retried by the transport it went through.
         return error.operation == LWA_OPERATION
-    return error.status >= _HTTP_SERVER_ERROR or error.status == HTTPStatus.REQUEST_TIMEOUT
+    return is_transient_refusal(error.status)
 
 
 class _TokenUnavailableError(Exception):
@@ -310,7 +309,7 @@ class SpApiTransport:
                     continue
                 raise
             attempts.sent += 1
-            if response.status in _HTTP_SUCCESS_RANGE:
+            if is_success(response.status):
                 return response
             self._handle_failure(request, response, attempts, budget)
 
@@ -385,7 +384,7 @@ class SpApiTransport:
                 return
             raise throttled
         failure = ApiError(status=response.status, operation=spec.operation_id, errors=errors, request_id=request_id)
-        if response.status >= _HTTP_SERVER_ERROR and spec.idempotent and self._backoff(attempts, budget, cause=failure):
+        if is_server_error(response.status) and spec.idempotent and self._backoff(attempts, budget, cause=failure):
             return
         raise failure
 

@@ -23,6 +23,7 @@ from ..application.operations import HttpRequest
 from ..domain.credentials import AccessToken
 from ..domain.errors import ApiError, AuthenticationError, ThrottledError, shown_text
 from .freshness import is_fresh, refresh_margin_from
+from .statuses import is_transient_refusal
 from .wire import CachedToken, LwaAnswer, parse_or_none
 
 if TYPE_CHECKING:
@@ -43,7 +44,6 @@ LWA_AUTH_URL = "https://api.amazon.com/auth/o2/token"
 #: The operation name a timeout, network or server error of a token request carries.
 LWA_OPERATION = "lwa-token"
 _FORM_HEADERS = {"content-type": "application/x-www-form-urlencoded;charset=UTF-8", "accept": "application/json"}
-_HTTP_SERVER_ERROR = 500
 
 
 def _form(grant: LwaGrant) -> bytes:
@@ -61,7 +61,7 @@ def _refusal(status: int, body: bytes) -> Exception:
     # transport may ask again. Any other refusal is about them.
     if status == HTTPStatus.TOO_MANY_REQUESTS:
         return ThrottledError(operation=LWA_OPERATION, attempts=1)
-    if status >= _HTTP_SERVER_ERROR or status == HTTPStatus.REQUEST_TIMEOUT:
+    if is_transient_refusal(status):
         return ApiError(status=status, operation=LWA_OPERATION)
     answer = parse_or_none(LwaAnswer, body)
     parts = (answer.error, answer.error_description) if answer is not None else ()
