@@ -233,12 +233,17 @@ src-path = "src"
 
 [tool.importlinter]
 root_package = "lib_amazon_api"
+# The forbidden contract below names third-party packages; import-linter adds them to its graph only with this.
+include_external_packages = true
 
 [[tool.importlinter.contracts]]
 name = "SP-API client layers: cli over composition and commands over documents over document models over adapters, config and generated clients over application over domain"
 type = "layers"
 layers = [
+  "lib_amazon_api.__main__",
   "lib_amazon_api.cli",
+  # The typed facade over rich_click serves the CLI alone; nothing below may reach click through it.
+  "lib_amazon_api.typed_click",
   "lib_amazon_api.composition | lib_amazon_api.commands",
   "lib_amazon_api.documents",
   # The generated document models build on the generated clients' runtime (lib_amazon_api.apis._runtime);
@@ -247,7 +252,17 @@ layers = [
   "lib_amazon_api.adapters | lib_amazon_api.apis | lib_amazon_api.config",
   "lib_amazon_api.application",
   "lib_amazon_api.domain",
+  # Package metadata (name, version); it imports only the standard library.
+  "lib_amazon_api.__init__conf__",
 ]
+
+[[tool.importlinter.contracts]]
+# The layers contract sees only modules under lib_amazon_api; this one keeps validation, HTTP,
+# file locking, configuration and CLI libraries out of the pure core.
+name = "The domain and the application layer import no third-party framework"
+type = "forbidden"
+source_modules = ["lib_amazon_api.domain", "lib_amazon_api.application"]
+forbidden_modules = ["pydantic", "pydantic_core", "httpx2", "filelock", "lib_layered_config", "lib_log_rich", "rich_click", "click", "rich", "lib_cli_exit_tools"]
 
 [tool.pip-audit]
 # Vulnerability ids pip-audit should not fail on. Empty on purpose: as of 2.0.0 the

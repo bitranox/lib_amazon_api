@@ -157,7 +157,8 @@ Each topic has its own page under `docs/`:
 
 The package is layered, and `make test` enforces it with an import-linter `layers` contract
 (`[tool.importlinter]` in `pyproject.toml`): a module imports only from the layers below its own,
-and the modules sharing a layer do not import each other.
+and the modules sharing a layer do not import each other. A `forbidden` contract keeps the
+validation, HTTP, file-locking, configuration and CLI libraries out of `application` and `domain`.
 
 | Layer (top to bottom)        | Responsibility                                                                    |
 |------------------------------|-----------------------------------------------------------------------------------|

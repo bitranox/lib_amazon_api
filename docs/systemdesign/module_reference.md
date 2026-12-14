@@ -55,14 +55,21 @@ hand drifts from Amazon's models; a client generated without the rules fails on 
 
 **Layer Structure (top to bottom, enforced by import-linter):**
 ```
+__main__
 cli
+typed_click
 composition | commands
 documents
 schemas
 adapters | apis | config
 application
 domain
+__init__conf__
 ```
+
+A second import-linter contract (`forbidden`) keeps third-party frameworks out of `domain` and
+`application`: pydantic, pydantic_core, httpx2, filelock, lib_layered_config, lib_log_rich,
+rich_click, click, rich and lib_cli_exit_tools.
 
 **Data Flow of one call:**
 1. A generated method checks its keyword arguments (`check_params`), builds an `OperationRequest`
