@@ -267,3 +267,67 @@ def test_an_sp_api_command_loads_its_module_when_it_runs() -> None:
     assert code == 0
     assert "--json" in output
     assert {"lib_amazon_api.cli.sp_api", "lib_amazon_api.composition", "lib_amazon_api.config", "lib_amazon_api.commands"} <= set(loaded)
+
+
+_JAPANESE = "".join(map(chr, (0x65E5, 0x672C, 0x306E, 0x5546, 0x54C1)))
+_ITEM_NAME = _JAPANESE + chr(0x1F600)
+_SEARCH = ["--no-traceback", "catalog-search", "-i", "4006381333931"]
+
+
+def _encoding_probe(*args: str) -> tuple[int, bytes, bytes]:
+    """Run tests/cli_encoding_probe.py with stdout and stderr in cp1252, as Windows gives a redirected stream."""
+    src = Path(__file__).resolve().parents[1] / "src"
+    done = subprocess.run(
+        [sys.executable, "-m", "cli_encoding_probe"],
+        cwd=Path(__file__).parent,
+        env={
+            **os.environ,
+            "PYTHONPATH": os.pathsep.join([str(src), os.environ.get("PYTHONPATH", "")]),
+            "PYTHONIOENCODING": "cp1252",
+            "PYTHONUTF8": "0",
+            "COLUMNS": "200",
+            "CLI_ENCODING_PROBE_ARGS": json.dumps(list(args)),
+        },
+        capture_output=True,
+        check=False,
+        timeout=120,
+    )
+    return done.returncode, done.stdout, done.stderr
+
+
+@pytest.mark.os_agnostic
+def test_a_json_answer_holding_text_the_stdout_code_page_lacks_is_one_ascii_envelope() -> None:
+    code, out, err = _encoding_probe(*_SEARCH, "--json")
+
+    assert (code, err) == (cli_mod.EXIT_YES, b"")
+    assert out.isascii()
+    envelope = json.loads(out)
+    assert envelope["ok"] is True
+    assert _ITEM_NAME in json.dumps(envelope["data"], ensure_ascii=False)
+
+
+@pytest.mark.os_agnostic
+def test_a_human_answer_holding_text_the_stdout_code_page_lacks_is_printed_escaped() -> None:
+    code, out, err = _encoding_probe(*_SEARCH)
+
+    assert (code, err) == (cli_mod.EXIT_YES, b"")
+    assert out.decode("cp1252").splitlines() == ["A1PA6795UKMFR9  B000TEST01  \\u65e5\\u672c\\u306e\\u5546\\u54c1\\U0001f600"]
+
+
+@pytest.mark.os_agnostic
+def test_a_usage_error_echoing_text_the_code_page_lacks_is_still_an_envelope_under_json() -> None:
+    code, out, _ = _encoding_probe("--no-traceback", "call", "orders_v0", "getOrder", "--json", f"--nope-{_JAPANESE}")
+
+    assert code == cli_mod.EXIT_ERROR
+    envelope = json.loads(out)
+    assert (envelope["ok"], envelope["error"]["type"]) == (False, "NoSuchOption")
+    assert _JAPANESE in envelope["error"]["message"]
+
+
+@pytest.mark.os_agnostic
+def test_a_usage_error_echoing_text_the_code_page_lacks_reaches_stderr_without_json() -> None:
+    code, out, err = _encoding_probe("--no-traceback", "call", "orders_v0", "getOrder", f"--nope-{_JAPANESE}")
+
+    assert (code, out) == (cli_mod.EXIT_ERROR, b"")
+    assert "--nope-\\u65e5" in err.decode("cp1252")
+    assert "UnicodeEncodeError" not in err.decode("cp1252")

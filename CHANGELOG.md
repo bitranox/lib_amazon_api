@@ -57,6 +57,16 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
 - A token cache file that cannot be written is logged once per process and file at WARNING
   (naming the file and the error class, never a token); it was only logged at DEBUG, so a cache
   that never shared anything went unnoticed.
+- The command line no longer fails with `UnicodeEncodeError` when stdout or stderr cannot encode a
+  character, as on Windows with Python 3.11 to 3.14 when the output is redirected or piped (the
+  ANSI code page, cp1252 say): an item name in Japanese or a non-ASCII argument echoed in a usage
+  error is written as a backslash escape (`\u65e5`) instead, and the command keeps its exit code.
+
+### Changed
+
+- The `--json` envelope is ASCII: every other character is a `\uXXXX` escape. It stays parseable
+  through any stdout encoding, and a C1 control or a right-to-left override from Amazon's answer
+  no longer reaches the terminal raw (the human output already replaced them).
 
 ## [0.1.1] - 2026-12-14
 

@@ -115,7 +115,10 @@ class _Envelope:
             if self.error.status is not None:
                 detail["status"] = self.error.status
             envelope["error"] = detail
-        return json.dumps(envelope, ensure_ascii=False)
+        # ASCII only: every character outside it is a \uXXXX escape, so the envelope stays
+        # parseable through any stdout encoding (a Windows code page, an emoji outside the BMP) and
+        # a terminal never sees a raw control or direction mark from Amazon's answer.
+        return json.dumps(envelope, ensure_ascii=True)
 
 
 def _envelope(command: str, *, data: object, error: BaseException | None = None) -> str:

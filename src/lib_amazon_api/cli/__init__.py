@@ -9,8 +9,10 @@ stand-in imports that module and hands the rest of the command line to the real 
 
 Each SP-API command takes ``--json``, which prints one envelope ``{"ok", "command", "data",
 "skipped"}`` (plus ``"error"`` when ``ok`` is false) on stdout, also on failure, a usage error
-included. ``skipped`` is always empty: these commands skip no check. Warnings and human-readable
-errors go to stderr.
+included. ``skipped`` is always empty: these commands skip no check. The envelope is ASCII, every
+other character a ``\\uXXXX`` escape. Warnings and human-readable errors go to stderr. Where stdout
+or stderr cannot encode a character (a Windows code page on a redirected stream), human output
+writes it as a backslash escape rather than failing.
 
 Exit codes of the SP-API commands: 0 the answer is yes (the call worked, something was found),
 1 the call worked and the answer is no (no marketplace, no listing, no catalog item), 2 an
@@ -37,11 +39,14 @@ Note:
 
 from __future__ import annotations
 
+import codecs
+import contextlib
 import copy
 import importlib
+import sys
 from dataclasses import dataclass, field
 from types import MappingProxyType
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
 
 import lib_cli_exit_tools
 import rich_click as click
@@ -50,7 +55,7 @@ from .. import __init__conf__
 from ..typed_click import option, version_option
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Sequence
+    from collections.abc import Callable, Generator, Sequence
 
     from ..adapters.sp_api_transport import SpApiTransport
     from ..config import AmazonSettings
@@ -239,6 +244,59 @@ def _bound(environment: CliEnvironment | None) -> click.Group:
     return bound
 
 
+#: Encodings that can encode every character; a stream in any other one can meet text it lacks.
+_UNICODE_ENCODINGS = frozenset({"utf-8", "utf-8-sig", "utf-16", "utf-16-le", "utf-16-be", "utf-32", "utf-32-le", "utf-32-be"})
+#: Error handlers that raise on a character the encoding lacks (surrogateescape only spares lone surrogates).
+_RAISING_ERRORS = frozenset({"strict", "surrogateescape"})
+
+
+@runtime_checkable
+class _TextStream(Protocol):
+    """What :func:`_escaping_streams` reads and changes on a text stream."""
+
+    @property
+    def encoding(self) -> str: ...
+
+    @property
+    def errors(self) -> str | None: ...
+
+    def reconfigure(self, *, errors: str | None = None) -> None: ...
+
+
+def _reconfigurable(stream: object) -> _TextStream | None:
+    """Return ``stream`` when it is a text stream whose error handler can change (an io.TextIOWrapper), else None."""
+    return stream if isinstance(stream, _TextStream) else None
+
+
+def _encodes_everything(encoding: str) -> bool:
+    try:
+        return codecs.lookup(encoding).name in _UNICODE_ENCODINGS
+    except LookupError:
+        return False
+
+
+@contextlib.contextmanager
+def _escaping_streams() -> Generator[None]:
+    """While the command runs, let stdout and stderr write a character their encoding lacks as a backslash escape.
+
+    On Windows a redirected or piped stream of Python 3.11 to 3.14 uses the ANSI code page
+    (cp1252, say), so an item name in Japanese or a non-ASCII argument echoed in a usage error
+    would raise UnicodeEncodeError in the middle of the output. Reconfiguring the streams covers
+    every output path at once (human lines, the ``--json`` envelope, errors and warnings); the
+    streams get their error handler back when the command ends.
+    """
+    changed: list[tuple[_TextStream, str | None]] = []
+    for stream in filter(None, map(_reconfigurable, (sys.stdout, sys.stderr))):
+        if stream.errors in _RAISING_ERRORS and not _encodes_everything(stream.encoding):
+            changed.append((stream, stream.errors))
+            stream.reconfigure(errors="backslashreplace")
+    try:
+        yield
+    finally:
+        for stream, errors in changed:
+            stream.reconfigure(errors=errors)
+
+
 def main(argv: Sequence[str] | None = None, *, environment: CliEnvironment | None = None) -> int:
     """Execute the CLI and return the exit code.
 
@@ -268,7 +326,7 @@ def main(argv: Sequence[str] | None = None, *, environment: CliEnvironment | Non
         0
 
     """
-    with lib_cli_exit_tools.config_overrides(traceback=True, traceback_force_color=True):
+    with _escaping_streams(), lib_cli_exit_tools.config_overrides(traceback=True, traceback_force_color=True):
         return lib_cli_exit_tools.run_cli(
             _bound(environment),
             argv=argv,

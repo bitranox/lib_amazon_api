@@ -432,6 +432,24 @@ def test_catalog_search_asks_each_marketplace_on_its_own_and_merges_the_matches(
 
 
 @pytest.mark.os_agnostic
+def test_the_json_envelope_escapes_terminal_controls_and_direction_marks_from_the_answer(
+    answers: Answers, sp: FakeServer, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # A C1 control sequence introducer (clear the screen) and a right-to-left override in an item name.
+    name = f"a{chr(0x9B)}2J{chr(0x202E)}b"
+    answers["/catalog/2022-04-01/items"] = _json(
+        {"numberOfResults": 1, "items": [{"asin": "B000TEST01", "summaries": [{"marketplaceId": "A1PA6795UKMFR9", "itemName": name}]}]}
+    )
+
+    code, out, _ = _run(sp, ["catalog-search", "-i", "4006381333931", "--json"], capsys)
+
+    assert code == EXIT_YES
+    assert out.isascii()
+    assert "\\u009b2J\\u202eb" in out
+    assert json.loads(out)["data"][0]["item_name"] == name
+
+
+@pytest.mark.os_agnostic
 def test_catalog_search_answers_no_when_nothing_matches(answers: Answers, sp: FakeServer, capsys: pytest.CaptureFixture[str]) -> None:
     answers["/catalog/2022-04-01/items"] = _json({"numberOfResults": 0, "items": []})
 
