@@ -2,7 +2,7 @@
 
 ## Status
 
-Released on PyPI as 0.1.1; in active development.
+Released on PyPI; the API follows semantic versioning from 1.0.0.
 
 ## Links & References
 
@@ -71,9 +71,10 @@ domain
    Data Token for a restricted operation), and sends through the `HttpSender` under a hard deadline.
 3. A 2xx answer goes back to the method, which decodes it into the generated response model; a
    401/403 renews the token it was sent with, once (a token fetched after a refusal is kept and not
-   renewed again, and the shared cache entry is removed only while it still holds the refused
-   token); a 429 (and, for an idempotent method, a 5xx or a connection that
-   failed before an answer arrived) is retried with backoff;
+   renewed again; the shared cache entry is removed only while it still holds the refused token,
+   and until a new token is in hand an entry still holding it is passed over); a 429 (and, for an
+   idempotent method, a 5xx, a connection that failed before an answer arrived, or an answer whose
+   content-encoding did not decode, the last two a `NetworkError`) is retried with backoff;
    anything else raises a typed error. An answer's `x-amzn-RateLimit-Limit` header moves the
    operation's bucket to the rate it states, never below `MIN_OBSERVED_RATE` (0.0056 per second,
    the lowest rate Amazon documents); a lower header is clamped and warned once per operation.
@@ -172,7 +173,9 @@ evidence each rests on are hand-kept in `scripts/generate/schema_types.py`.
   bytes against `DocumentLimits.max_document_bytes` while reading, then validates once. Both parse
   with `pydantic_core.from_json(cache_strings=False)` plus `validate_python` and raise
   `DocumentError` naming the row and field, never a value. Charset: UTF-8, ASCII or none read as
-  they are; a single-byte charset that keeps ASCII decoded per row; any other refused.
+  they are; a single-byte charset from `_SINGLE_BYTE_CHARSETS` (ISO-8859-x, windows-125x, the DOS
+  code pages, KOI8, the Mac code pages and a few more) decoded, by `iter_rows` row by row and by
+  `parse_document` whole; any other charset refused with `DocumentError`.
   `report_model(report_type, *, audience=None)` looks up the registry.
 * `_notifications.py`: `parse_notification(body) -> Notification(envelope, document)`; the
   `NotificationEnvelope` accepts both spellings (`AliasChoices`), `notification_model(type, version)`
@@ -265,12 +268,15 @@ document transfer to `ReportContent`.
 exit codes `EXIT_YES` (0), `EXIT_NO` (1), `EXIT_ERROR` (2) and `main(argv, *, environment=None)`,
 which takes a `CliEnvironment` (settings source and transport factory, None for the production
 ones) for tests. The SP-API commands `health`, `call`, `asin-for-sku` and `catalog-search` and the
-`--json` envelope are in `cli.sp_api`; the root group holds a stand-in for each that carries only
+`--json` envelope (ASCII, `ensure_ascii=True`; `info` takes no `--json`) are in `cli.sp_api`; the
+root group holds a stand-in for each SP-API command that carries only
 the first paragraph of its help, and imports `cli.sp_api` through `importlib` by its literal name
 the first time one of them runs or shows its own help (a compiler that follows imports, Nuitka,
 finds it). So `--version`, `--help` and `info` import neither the SP-API commands nor the
 composition, configuration and generated clients they need (`tests/test_cli.py` checks that in a
-fresh interpreter).
+fresh interpreter). While a command runs, `main` lets a stdout or stderr that cannot encode every
+character write one it lacks as a backslash escape instead of raising `UnicodeEncodeError`
+(`_escaping_streams`).
 
 ---
 
@@ -312,14 +318,16 @@ and the ports: `OperationTransport`, `HttpSender`, `AccessTokenSource`, `TokenCa
 **Purpose:** framework-free types: the error family, credentials
 (`LwaCredentials`, `LwaGrant`, `AccessToken`, `GrantlessScope`), marketplaces (`Region`,
 `Marketplace`, `MARKETPLACES`, `resolve_marketplace`), rate limits (`RateLimitSpec`, `TokenBucket`,
-`RatePolicy`, `RateOverride`)
+`RatePolicy`, `RateOverride`, and the override key: `OverrideKey`, `parse_override_key`,
+`OVERRIDE_METHODS`)
 and the restricted operations (`RESTRICTED_OPERATIONS`, a read-only mapping keyed by `OperationKey`,
 `DataElement`, `restricted_operation`), and `MAX_TIMEOUT_SECONDS` (2147483, the largest timeout on
 every platform), which `config` bounds its timeouts with and `adapters.deadline` checks against.
 
 `domain.errors` holds every error a caller catches. Refused before anything is sent:
 `ParameterValueError` (a `ValueError`: a path value that is empty, `.` or `..`, a datetime without
-a timezone, a comma inside a comma-separated query value) and its subclass `RequestLimitError` (a
+a timezone, a NaN or infinite number, a comma inside a comma-separated query value, a header value
+that is not printable ASCII) and its subclass `RequestLimitError` (a
 value outside a limit the model declares). The `AmazonApiError` family, raised once a request is
 built:
 
@@ -331,7 +339,9 @@ built:
   when the retries after a 429 (of the SP-API or of Login with Amazon) ran out.
 * `RequestTimeoutError`: no complete answer within one exchange's deadline; its subclass
   `CallTimeoutError` when the next wait, backoff or exchange would overrun `call_timeout`.
-* `NetworkError`: the connection failed.
+* `NetworkError`: the connection failed before an answer arrived, or the answer's
+  content-encoding did not decode (its message then says the answer arrived and the request may
+  have been carried out); retried like a dropped connection for an idempotent call.
 * `UnexpectedResponseError`: a 2xx answer does not fit the operation's model even when read
   leniently (raised by `apis._runtime.decode_model` and `decode_adapter`).
 * `SandboxOnlyOperationError`: a sandbox-only operation called through a transport for production,
@@ -348,8 +358,9 @@ built:
 description, overridden by a table from Amazon's rate-limit pages where they disagree or the model
 is silent (sp-api-facts.md section 4). The sandbox uses 5 requests per second, burst 15, for every
 operation without an override, and no application-wide bucket.
-`[amazon.rate_limit]` adjusts them per process: an override replaces an operation's rate and burst,
-in production and in the sandbox (and the answer header no longer moves it), and raises the
+`[amazon.rate_limit]` adjusts them per process: an override, keyed by `<api>.<operationId>` for every
+method of the operationId or by `<api>.<operationId>.<METHOD>` for one method (which wins over the
+key without one), replaces that operation's rate and burst, in production and in the sandbox (and the answer header no longer moves it), and raises the
 application-wide bucket's rate and burst to its own where they are lower (never lowers them, since
 the other selling partners still count against it), `share` then multiplies every rate (the header's too)
 and burst (rounded down, at least 1), and `enabled = false` makes `acquire` return at once.

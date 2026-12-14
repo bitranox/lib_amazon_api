@@ -4,13 +4,18 @@
 
 Contents:
 
+- [The settings](#the-settings)
+- [The token cache and the rate limiter](#the-token-cache-and-the-rate-limiter)
 - [Where the configuration files go](#where-the-configuration-files-go)
-- [Finding your seller id](finding-your-seller-id.md) (its own page)
+
+[Finding your seller id](finding-your-seller-id.md) has a page of its own.
+
+## The settings
 
 The settings live in the `[amazon]` section and are read with
 [lib_layered_config](https://github.com/bitranox/lib_layered_config): the bundled defaults, then the
-app, host and user configuration files ([where they go](#where-the-configuration-files-go)), then a `.env` file (searched from the working directory
-upward), then the environment. A `.env` line is named `AMAZON__<KEY>`, an environment variable
+app, host and user configuration files ([where they go](#where-the-configuration-files-go)), then a
+`.env` file (searched from the working directory upward), then the environment. A `.env` line is named `AMAZON__<KEY>`, an environment variable
 `LIB_AMAZON_API___AMAZON__<KEY>`; a nested key adds its table, as in `AMAZON__HTTP__MAX_RETRIES`.
 As a configuration file:
 
@@ -34,7 +39,7 @@ lock_timeout = 10.0                  # seconds to wait for the cache file's lock
 [amazon.http]
 request_timeout = 30.0               # hard deadline of one SP-API exchange, seconds, above 0, at most 2147483
 lwa_timeout = 15.0                   # hard deadline of one Login with Amazon exchange, seconds, above 0, at most 2147483
-max_retries = 4                      # 0 to 20, after a 429; after a 5xx or a failed connection for GET, HEAD, OPTIONS, PUT, DELETE (and for any failed token request)
+max_retries = 4                      # 0 to 20, after a 429; after a 5xx, a failed connection or an undecodable answer for GET, HEAD, OPTIONS, PUT, DELETE (and for any failed token request)
 backoff_base = 1.0                   # first backoff step, seconds, above 0, at most 3600; not above backoff_cap (create_transport checks)
 backoff_cap = 30.0                   # longest backoff step, seconds, above 0, at most 3600
 call_timeout = 600.0                 # one call in all: limiter waits, token requests, exchanges, retries, backoff; seconds, above 0, at most 2147483
@@ -56,8 +61,9 @@ report_documents = false             # true: getReportDocument with a Restricted
 enabled = true                       # false: send at once, leave the pace to Amazon's 429 answers and the retries
 share = 1.0                          # fraction of every rate and burst this process uses, above 0, at most 1
 
-[amazon.rate_limit.overrides]        # rate (req/s, above 0, at most 1000) and burst (1 to 1000) by <api>.<operationId>
+[amazon.rate_limit.overrides]        # rate (req/s, above 0, at most 1000) and burst (1 to 1000) by <api>.<operationId>[.<METHOD>]
 # "orders_v0.getOrders" = { rate = 0.5, burst = 30 }
+# "shipping_v2.linkCarrierAccount.POST" = { rate = 10, burst = 10 }   # the POST only, not the PUT
 ```
 
 An override's key holds a dot, so a `.env` or environment name cannot spell one entry; there the
@@ -73,8 +79,8 @@ Each key's full description, with its `.env` and environment spelling, is in the
 `src/lib_amazon_api/defaultconfig.d/20-amazon.toml`. An invalid value stops `load_settings()` with a
 `ConfigurationError` that names the key and the reason, never the value. Three rules are checked
 where the value is used, with a `ConfigurationError` too: `create_transport` refuses an
-`[amazon.http] backoff_base` above its `backoff_cap` and an override key that names no operation,
-and `create_document_policy` refuses an `[amazon.documents] backoff_base` above its `backoff_cap`.
+`[amazon.http] backoff_base` above its `backoff_cap` and an override key that names no operation
+(or a method the operation does not have), and `create_document_policy` refuses an `[amazon.documents] backoff_base` above its `backoff_cap`.
 The SP-API and Login with Amazon hosts are not configuration keys: a `.env` file found above the
 working directory could otherwise send the credentials elsewhere.
 
@@ -96,6 +102,15 @@ which prints `2 rate=0.5 burst=30`; with `99` in place of `2` it raises `Configu
 message `invalid [amazon] configuration: amazon.http.max_retries: Input should be less than or equal to 20`.
 `load_settings(get_config(profile="staging"))` loads a [profile](#where-the-configuration-files-go).
 
+## The token cache and the rate limiter
+
+A cache file that cannot be written (a folder without write permission, a full disk, a lock that
+times out) does not stop a call: the token is used in the process that fetched it. The first such
+failure of each file in a process is logged at WARNING, naming the file and the error class, never
+a token: `token cache <path> could not be written (<error class>): tokens are not shared with other
+processes until it can`; later ones go to DEBUG. Check `[amazon.token_cache] path` and the folder's
+permissions.
+
 The token cache is shared between processes; the rate limiter is not. Every transport of one process
 draws from the same buckets, but each process has its own, so several processes calling for one
 seller can together send faster than Amazon's rate, and Amazon then answers 429, which the transport
@@ -112,6 +127,17 @@ paces every operation at 5 requests per second, burst 15, with no application-wi
 answer's rate header never sets a rate below 0.0056 requests per second (the lowest Amazon
 documents). `enabled = false` sends every call at once and leaves the pace to Amazon's 429 answers
 and the retries after them.
+
+An override key is `<api>.<operationId>`, the generated package and Amazon's operationId, which
+applies to every HTTP method of that operationId, or `<api>.<operationId>.<METHOD>`, which applies
+to that method only and wins over the key without it. The method is `GET`, `PUT`, `POST`, `DELETE`
+or `PATCH`, in upper case. One model file can use an operationId twice: shippingV2
+`linkCarrierAccount` is a PUT at 80 requests per second, burst 100, and a POST at 5, burst 10. So
+`"shipping_v2.linkCarrierAccount.POST"` raises the POST and leaves the PUT at its own rate, while
+`"shipping_v2.linkCarrierAccount"` sets both. A method word in lower case or outside that list stops
+`load_settings()` itself with a `ConfigurationError` naming the key; a method the operation does not
+have (`"orders_v0.getOrders.POST"`) names no operation and stops `create_transport`. In code,
+`parse_override_key` reads a key into an `OverrideKey`, and `OVERRIDE_METHODS` holds the methods.
 
 ## Where the configuration files go
 

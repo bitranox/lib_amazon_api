@@ -39,13 +39,13 @@ date-time field reads ISO 8601 and also the `Mon Oct 28 18:49:32 UTC 2019` form 
 answers use (as an aware UTC `datetime`). ISO 8601 text with an offset or `Z` gives an aware
 `datetime`; a date alone (`2024-01-01`) or a time without an offset gives a naive one, as Amazon
 names no zone for it. Any other text that names no time, such as the impossible `2024-02-30`, fails
-the answer with `UnexpectedResponseError`; requests send ISO 8601 only. Requests are strict: an unknown
-or missing parameter is a `TypeError` before anything is sent. A request body
-is held to three rules: every field Amazon's model requires is given, no field the model does not
-declare is added (unless the model allows undeclared fields), and an enum field holds only values of
-its enum. A model only requests carry checks them when you build it (pydantic's `ValidationError`).
-A model answers carry too, such as an `Address`, accepts any of them when built, as an answer needs;
-the call then refuses the body with a `TypeError` naming `<Model>.<field>` before anything is sent.
+the answer with `UnexpectedResponseError`; requests send ISO 8601 only. Requests are strict: an
+unknown or missing parameter is a `TypeError` before anything is sent. A request body is held to
+three rules: every field Amazon's model requires is given, no field the model does not declare is
+added (unless the model allows undeclared fields), and an enum field holds only values of its enum.
+A model only requests carry checks them when you build it (pydantic's `ValidationError`). A model
+answers carry too, such as an `Address`, accepts any of them when built, as an answer needs; the
+call then refuses the body with a `TypeError` naming `<Model>.<field>` before anything is sent.
 
 Input that cannot be sent is refused before anything is sent, and none of these is an
 `AmazonApiError`:
@@ -65,21 +65,23 @@ Once the request is built, every failure is an `AmazonApiError` (in `lib_amazon_
 twice (the second time with a freshly fetched token), or once with a token that was itself fetched
 after an earlier refusal (such a token is kept, and not renewed again: a refusal that a new token
 cannot change - a missing role - then costs no token request per call, and a newer token another
-process stored in the shared cache is left alone; the message names the possible causes - a role
-the application lacks, an API not served on the region's host, or a grantless operation called
-with a seller's refresh token - and ends with Amazon's error code and message, for example
-`... Amazon's answer: Unauthorized: Access to requested resource is denied.`), when the Tokens API
-refuses a Restricted Data Token with 401 or 403 with a fresh access token, or when a token answer
-gives a lifetime that is not above zero or longer than one day; `ApiError` with Amazon's `errors`
-list for any other refusal, `ThrottledError` when the retries after a 429 ran out (of the SP-API or
-of Login with Amazon), `RequestTimeoutError` and
-`NetworkError` for the connection, and `CallTimeoutError` (a `RequestTimeoutError`) when the next
-rate-limiter wait, backoff or exchange would overrun `[amazon.http] call_timeout`; the failure it
-would have retried is its `__cause__`. `UnexpectedResponseError` is a 2xx answer that does not fit
-the operation's model even when read leniently (its `problems` name each field and reason, never
-the value), and `SandboxOnlyOperationError` a sandbox-only operation (a test-data helper such as
-`createSandboxShipment`) called through a transport for production, refused before anything is
-sent. Each generated method's docstring lists what it raises.
+process stored in the shared cache is left alone; the message names the possible causes - a role the
+application lacks, an API not served on the region's host, or a grantless operation called with a
+seller's refresh token - and ends with Amazon's error code and message, for example `... Amazon's
+answer: Unauthorized: Access to requested resource is denied.`), when the Tokens API refuses a
+Restricted Data Token with 401 or 403 with a fresh access token, or when a token answer gives a
+lifetime that is not above zero or longer than one day; `ApiError` with Amazon's `errors` list for
+any other refusal, `ThrottledError` when the retries after a 429 ran out (of the SP-API or of Login
+with Amazon), `RequestTimeoutError` and `NetworkError` for the connection (`NetworkError` also for
+an answer whose content-encoding does not decode: its message then says the answer arrived and the
+request may have been carried out, and it is retried like a dropped connection for an idempotent
+call), and `CallTimeoutError` (a `RequestTimeoutError`) when the next rate-limiter wait, backoff or
+exchange would overrun `[amazon.http] call_timeout`; the failure it would have retried is its
+`__cause__`. `UnexpectedResponseError` is a 2xx answer that does not fit the operation's model even
+when read leniently (its `problems` name each field and reason, never the value), and
+`SandboxOnlyOperationError` a sandbox-only operation (a test-data helper such as
+`createSandboxShipment`) called through a transport for production, refused before anything is sent.
+Each generated method's docstring lists what it raises.
 
 Operations that take no selling partner authorization (notifications destinations, for example) take
 a grantless scope: `create_transport(settings, scope=GrantlessScope.NOTIFICATIONS)`, with
@@ -90,6 +92,6 @@ a grantless scope: `create_transport(settings, scope=GrantlessScope.NOTIFICATION
 An operation Amazon's model marks deprecated still works and emits a `DeprecationWarning` that
 points at the line that called it. Orders v0 `getOrders`, `getOrder`, `getOrderItems`,
 `getOrderAddress`, `getOrderBuyerInfo` and `getOrderItemsBuyerInfo`, which these pages use as
-examples, are deprecated that way; Orders 2026-01-01 (`orders_2026_01_01`) covers them with `searchOrders` and `getOrder`,
-which answer an order with its items and, through `included_data` (`BUYER`, `RECIPIENT`), its buyer
-and recipient.
+examples, are deprecated that way; Orders 2026-01-01 (`orders_2026_01_01`) covers them with
+`searchOrders` and `getOrder`, which answer an order with its items and, through `included_data`
+(`BUYER`, `RECIPIENT`), its buyer and recipient.

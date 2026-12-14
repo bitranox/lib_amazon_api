@@ -1,5 +1,7 @@
 # Installation
 
+[Back to the README](../README.md)
+
 `lib_amazon_api` is a normal PEP 621 package. Every method below registers two
 console commands on your PATH: `lib_amazon_api` and `lib-amazon-api`
 (both point at the same CLI).

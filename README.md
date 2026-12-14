@@ -3,7 +3,7 @@
 <!-- Badges -->
 [![CI](https://github.com/bitranox/lib_amazon_api/actions/workflows/default_cicd_public.yml/badge.svg)](https://github.com/bitranox/lib_amazon_api/actions/workflows/default_cicd_public.yml)
 [![CodeQL](https://github.com/bitranox/lib_amazon_api/actions/workflows/codeql.yml/badge.svg)](https://github.com/bitranox/lib_amazon_api/actions/workflows/codeql.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/bitranox/lib_amazon_api/blob/main/LICENSE)
 [![Open in Codespaces](https://img.shields.io/badge/Codespaces-Open-blue?logo=github&logoColor=white&style=flat-square)](https://codespaces.new/bitranox/lib_amazon_api?quickstart=1)
 [![PyPI](https://img.shields.io/pypi/v/lib_amazon_api.svg)](https://pypi.org/project/lib_amazon_api/)
 [![PyPI - Downloads](https://img.shields.io/pypi/dm/lib_amazon_api.svg)](https://pypi.org/project/lib_amazon_api/)
@@ -15,8 +15,8 @@
 A typed Python client for the whole Amazon Selling Partner API (SP-API), generated from Amazon's own
 models.
 
-**Status: released on PyPI (0.1.1), in active development.** The
-[module reference](docs/systemdesign/module_reference.md) describes the code as it is.
+**Status: released on PyPI; the API follows semantic versioning from 1.0.0.** The
+[module reference](https://github.com/bitranox/lib_amazon_api/blob/main/docs/systemdesign/module_reference.md) describes the code as it is.
 
 ## Contents
 
@@ -53,8 +53,9 @@ the Restricted Data Tokens, so calling code deals in typed models and typed erro
 - **The transport the SP-API needs.** Login with Amazon access tokens, refreshed before they expire
   and shared between processes through a file cache; client-side rate limits per operation and
   selling partner, taken from the usage plan in Amazon's model where it states one; retries with
-  backoff after a 429, and after a 5xx or a failed connection for an idempotent method (a failed
-  token request, before the call is sent, for every method); a hard deadline per exchange and one
+  backoff after a 429, and after a 5xx, a failed connection or an answer whose content-encoding
+  does not decode for an idempotent method (a failed token request, before the call is sent, for
+  every method); a hard deadline per exchange and one
   budget for the whole call; typed errors.
 - **Requests checked before they are sent.** An unknown or missing parameter is a `TypeError`, and a
   value outside a limit the model declares (`maxItems`, `maxLength`, `pattern` and the others) a
@@ -91,7 +92,7 @@ uv add lib_amazon_api            # in a project
 ```
 
 The other ways (pip, pipx, uvx, a cooldown against hijacked releases) are in
-[docs/installation.md](docs/installation.md).
+[docs/installation.md](https://github.com/bitranox/lib_amazon_api/blob/main/docs/installation.md).
 
 Python 3.11 to 3.15, on Linux and Windows, including the free-threaded builds of 3.14 and 3.15.
 
@@ -139,18 +140,18 @@ for entry in answer.payload or []:
 
 Each topic has its own page under `docs/`:
 
-| Page                                                           | What it covers                                                                                                                                                            |
-|----------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| [Configuration](docs/configuration.md)                         | Every key of the `[amazon]` section, the layers it is read from, where the files go on Linux, macOS and Windows, profiles, and how the rate limiter shares Amazon's rate. |
-| [Finding your seller id](docs/finding-your-seller-id.md)       | Where the seller id comes from (not Seller Central's account page) and a script that finds it from your own offers.                                                       |
-| [Calling an API](docs/calling-an-api.md)                       | Package and client names, keyword parameters, how answers are read, every exception and when it is raised, grantless scopes, deprecated operations.                       |
-| [Request validation](docs/request-validation.md)               | The limits from Amazon's models checked before a request is sent, and how `pattern`, `uniqueItems` and `multipleOf` are read.                                             |
-| [Restricted Data Tokens](docs/restricted-data-tokens.md)       | Which calls get a Restricted Data Token, the `[amazon.restricted_data]` settings, report documents, and the errors when the Tokens API refuses.                           |
-| [Feed and report documents](docs/documents.md)                 | Streaming uploads and downloads through presigned URLs, saving a report, retries, resumed downloads and fresh URLs.                                                       |
-| [Reading documents into their models](docs/document-models.md) | JSON reports row by row, SQS notifications, and listings feeds checked message by message.                                                                                |
-| [Command line](docs/command-line.md)                           | The `lib-amazon-api` commands, `--json`, exit codes and tracebacks.                                                                                                       |
-| [Integration tests](docs/integration-tests.md)                 | The tests against Amazon's hosted sandbox, and the read-only tests against a live seller account.                                                                         |
-| [Installation](docs/installation.md)                           | Every way to install the package and its command line.                                                                                                                    |
+| Page                                                                                                                | What it covers                                                                                                                                                            |
+|---------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [Configuration](https://github.com/bitranox/lib_amazon_api/blob/main/docs/configuration.md)                         | Every key of the `[amazon]` section, the layers it is read from, where the files go on Linux, macOS and Windows, profiles, and how the rate limiter shares Amazon's rate. |
+| [Finding your seller id](https://github.com/bitranox/lib_amazon_api/blob/main/docs/finding-your-seller-id.md)       | Where the seller id comes from (not Seller Central's account page) and a script that finds it from your own offers.                                                       |
+| [Calling an API](https://github.com/bitranox/lib_amazon_api/blob/main/docs/calling-an-api.md)                       | Package and client names, keyword parameters, how answers are read, every exception and when it is raised, grantless scopes, deprecated operations.                       |
+| [Request validation](https://github.com/bitranox/lib_amazon_api/blob/main/docs/request-validation.md)               | The limits from Amazon's models checked before a request is sent, and how `pattern`, `uniqueItems` and `multipleOf` are read.                                             |
+| [Restricted Data Tokens](https://github.com/bitranox/lib_amazon_api/blob/main/docs/restricted-data-tokens.md)       | Which calls get a Restricted Data Token, the `[amazon.restricted_data]` settings, report documents, and the errors when the Tokens API refuses.                           |
+| [Feed and report documents](https://github.com/bitranox/lib_amazon_api/blob/main/docs/documents.md)                 | Streaming uploads and downloads through presigned URLs, saving a report, retries, resumed downloads and fresh URLs.                                                       |
+| [Reading documents into their models](https://github.com/bitranox/lib_amazon_api/blob/main/docs/document-models.md) | JSON reports row by row, SQS notifications, and listings feeds checked message by message.                                                                                |
+| [Command line](https://github.com/bitranox/lib_amazon_api/blob/main/docs/command-line.md)                           | The `lib-amazon-api` commands, `--json`, exit codes and tracebacks.                                                                                                       |
+| [Integration tests](https://github.com/bitranox/lib_amazon_api/blob/main/docs/integration-tests.md)                 | The tests against Amazon's hosted sandbox, and the read-only tests against a live seller account.                                                                         |
+| [Installation](https://github.com/bitranox/lib_amazon_api/blob/main/docs/installation.md)                           | Every way to install the package and its command line.                                                                                                                    |
 
 ## Architecture
 
@@ -171,18 +172,18 @@ and the modules sharing a layer do not import each other.
 The generated packages under `apis` are written by `scripts/generate_apis.py` from the models
 vendored in `spec/`, and the document models under `schemas` by `scripts/generate_schemas.py` from
 the JSON Schema files there.
-[Module reference](docs/systemdesign/module_reference.md) describes each module.
+[Module reference](https://github.com/bitranox/lib_amazon_api/blob/main/docs/systemdesign/module_reference.md) describes each module.
 
 ## Further Documentation
 
-- [Module reference](docs/systemdesign/module_reference.md) - the modules, the call path, testing
-- [SP-API facts](docs/systemdesign/sp-api-facts.md) - the verified facts about Amazon's API the design rests on
-- [Development](docs/development.md) - the developer workflow and make targets
-- [Contributor Guide](CONTRIBUTING.md)
-- [Changelog](CHANGELOG.md)
-- [AI Transparency](ai-transparency.md) and [Our Stance on AI](ai-stance.md)
+- [Module reference](https://github.com/bitranox/lib_amazon_api/blob/main/docs/systemdesign/module_reference.md) - the modules, the call path, testing
+- [SP-API facts](https://github.com/bitranox/lib_amazon_api/blob/main/docs/systemdesign/sp-api-facts.md) - the verified facts about Amazon's API the design rests on
+- [Development](https://github.com/bitranox/lib_amazon_api/blob/main/docs/development.md) - the developer workflow and make targets
+- [Contributor Guide](https://github.com/bitranox/lib_amazon_api/blob/main/CONTRIBUTING.md)
+- [Changelog](https://github.com/bitranox/lib_amazon_api/blob/main/CHANGELOG.md)
+- [AI Transparency](https://github.com/bitranox/lib_amazon_api/blob/main/ai-transparency.md) and [Our Stance on AI](https://github.com/bitranox/lib_amazon_api/blob/main/ai-stance.md)
 
 ## License
 
-MIT, see [LICENSE](LICENSE). Amazon's Selling Partner API models, which the client is generated
+MIT, see [LICENSE](https://github.com/bitranox/lib_amazon_api/blob/main/LICENSE). Amazon's Selling Partner API models, which the client is generated
 from, are licensed under Apache-2.0 by Amazon.

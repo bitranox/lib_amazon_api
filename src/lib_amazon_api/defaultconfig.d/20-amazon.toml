@@ -62,7 +62,10 @@ sandbox = false
 application = ""
 
 [amazon.token_cache]
-# Share access tokens between processes through a file (owner-only permissions).
+# Share access tokens between processes through a file (owner-only permissions). A file that
+# cannot be written (no write permission, a full disk, a lock timeout) does not stop a call; the
+# first such failure of each file in a process is logged at WARNING ("token cache <path> could not
+# be written ...: tokens are not shared with other processes until it can"), later ones at DEBUG.
 # .env:   AMAZON__TOKEN_CACHE__ENABLED
 # Shell:  LIB_AMAZON_API___AMAZON__TOKEN_CACHE__ENABLED
 enabled = true

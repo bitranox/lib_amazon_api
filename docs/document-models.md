@@ -49,16 +49,18 @@ with create_transport(settings) as transport, create_document_transfer(settings)
 ```
 
 `report_model(report_type, audience=None)` finds the root model of a report type; the coupon
-performance report has one schema per audience, so it needs `audience="seller"` or `"vendor"`.
-Two limits in `[amazon.documents]` guard against a broken or hostile document: `parse` refuses a
+performance report has one schema per audience, so it needs `audience="seller"` or `"vendor"`. Two
+limits in `[amazon.documents]` guard against a broken or hostile document: `parse` refuses a
 document longer than `max_document_bytes` (32 MiB) before reading the rest, since the whole parse
 holds several times that much, and `rows` refuses a row (or other root member) longer than
-`max_row_bytes` (1 MiB, about 200 times the largest row in Amazon's examples). The content is
-read in the charset the storage service names: UTF-8 (or none, or ASCII) as it is, a single-byte
-charset that keeps ASCII (`ISO-8859-1`, `windows-1252`) decoded row by row; a multi-byte charset
-such as `Shift_JIS` or `UTF-16` raises `DocumentError`. So does content that is not a JSON object
-of rows, is cut short, or has a row that does not fit its model; the message names the row and
-the field, never the value.
+`max_row_bytes` (1 MiB, about 200 times the largest row in Amazon's examples). The content is read
+in the charset the storage service names: UTF-8 (or none, or ASCII) as it is, and one of the
+supported single-byte charsets (ISO-8859-x, windows-125x, the DOS code pages, KOI8, the Mac code
+pages and a few more; `ISO-8859-1` and `windows-1252` among them) decoded, by `rows` row by row and
+by `parse` whole. Any other charset raises `DocumentError`: a multi-byte one such as `Shift_JIS` or
+`UTF-16`, an escape-decoding or shift-state one such as `ISO-2022-JP`, and a single-byte one off the
+list. So does content that is not a JSON object of rows, is cut short, or has a row that does not
+fit its model; the message names the row and the field, never the value.
 
 A feed's processing report reads the same way, through the functions the two methods call:
 `parse_document(chunks, ListingsFeedProcessingReport, limits=policy.limits)` or `iter_rows(...)`

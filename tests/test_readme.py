@@ -92,6 +92,23 @@ def test_every_docs_page_with_examples_is_collected() -> None:
     assert examples == set()
 
 
+#: Where the README's links to files of this repository point: README.md is the PyPI long
+#: description, and PyPI resolves a relative link under its own project page, where it is a 404.
+_REPO_FILE_URL = "https://github.com/bitranox/lib_amazon_api/blob/main/"
+_MARKDOWN_LINK = re.compile(r"\]\(([^)\s]+)\)")
+
+
+@pytest.mark.os_agnostic
+def test_every_readme_link_works_on_pypi_and_names_a_file_of_the_repo() -> None:
+    targets = _MARKDOWN_LINK.findall((_ROOT / "README.md").read_text(encoding="utf-8"))
+    relative = [target for target in targets if not target.startswith(("https://", "#"))]
+    repo_files = [target.removeprefix(_REPO_FILE_URL).partition("#")[0] for target in targets if target.startswith(_REPO_FILE_URL)]
+
+    assert relative == []
+    assert repo_files, "the README links no file of the repository"
+    assert [name for name in repo_files if not (_ROOT / name).is_file()] == []
+
+
 def _json(body: object) -> Reply:
     return Reply(body=json.dumps(body).encode())
 
