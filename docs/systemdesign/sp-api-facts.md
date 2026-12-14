@@ -481,6 +481,17 @@ account on the EU host:
   `AZMDEXL2RVFNN` UK) and a domain under `stores.amazon.<tld>`. None of these ids is on Amazon's
   marketplace id page (section 5), and the library's table of stores does not hold them. getOrders
   accepts them in `MarketplaceIds`.
+- Listings Items 2021-08-01 needs the seller id (merchant token), and no operation answers it for
+  the seller: Sellers getAccount has no such field. An "account identifier" copied from Seller
+  Central's account details page (same shape: 14 characters, beginning with `A`) was refused by
+  searchListingsItems with HTTP 400 `InvalidInput` "Invalid 'sellerId' provided". The `SellerId`
+  that Product Pricing v0 getItemOffers shows on an offer of the seller was accepted; on that
+  account `MyOffer` was absent (not `true`) on the seller's own offers, so it identified nothing.
+- patchListingsItem with `mode=VALIDATION_PREVIEW`, replacing `fulfillment_availability` of an own
+  listing with quantity 0, answered status `VALID` with no issues, and getListingsItem afterwards
+  showed the quantity unchanged. putListingsItem with `mode=VALIDATION_PREVIEW`, an offer-only
+  submission (`LISTING_OFFER_ONLY`) under a new SKU with quantity 0, answered `VALID` with no
+  issues, and getListingsItem for that SKU answered 404 afterwards: a preview saves nothing.
 
 ## 7. The models repository
 

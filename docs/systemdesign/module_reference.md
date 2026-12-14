@@ -406,8 +406,9 @@ project layout.
   `catalog-search` through `main()`, and a report download with its storage headers; no sandbox
   test calls a production host. `test_live_production_readonly.py` makes read-only calls against a
   live seller account when `production_credentials.py` finds one (two variables of its own): every
-  client sends through `ReadOnlyTransport`, which refuses any operation that is not a GET, and the
-  tests assert field names, never values. `test_production_guards.py` checks the guard and the
+  client sends through `ReadOnlyTransport`, which refuses any operation that is not a GET unless it
+  carries `mode=VALIDATION_PREVIEW` (Listings Items put and patch, which Amazon checks without
+  saving; those tests need the seller id), and the tests assert field names, never values. `test_production_guards.py` checks the guard and the
   variables without a network.
 
 ---

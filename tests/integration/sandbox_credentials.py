@@ -55,12 +55,14 @@ class AppCredentials:
         refresh_token: The refresh token: for the sandbox from "Create Token" on the portal's Sandbox
             Testing page, for production from the seller's authorization of the application.
         source: Where they were read from, for a skip or failure message (a variable name, no value).
+        seller_id: The seller id (merchant token) a ``seller_id`` line names; None without one.
     """
 
     client_id: str
     client_secret: str
     refresh_token: str
     source: str
+    seller_id: str | None = None
 
     def __repr__(self) -> str:
         return f"AppCredentials(source={self.source!r})"
@@ -83,7 +85,7 @@ def _from_pairs(pairs: dict[str, str], source: str) -> AppCredentials | str:
     missing = [key for key in ("client_id", "client_secret", "refresh_token") if not pairs.get(key)]
     if missing:
         return f"{source} lacks {', '.join(missing)}"
-    return AppCredentials(pairs["client_id"], pairs["client_secret"], pairs["refresh_token"], source)
+    return AppCredentials(pairs["client_id"], pairs["client_secret"], pairs["refresh_token"], source, pairs.get("seller_id") or None)
 
 
 def read_credentials_file(file_name: str, *, variable: str) -> AppCredentials | str:

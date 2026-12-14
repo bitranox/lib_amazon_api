@@ -3,23 +3,29 @@
 They run only when :mod:`production_credentials` finds an account (two environment variables) and
 skip otherwise, like every integration test without its credentials. Each client sends through a
 :class:`production_credentials.ReadOnlyTransport`, so an operation that is not a GET is refused
-before it leaves the process.
+before it leaves the process, unless it is a Listings Items submission in Amazon's validation-only
+mode (``mode=VALIDATION_PREVIEW``), which Amazon checks and does not save. Those tests also need
+the seller id (a third variable) and skip without it; the stock they submit is 0.
 
 The account's data changes between runs, so no test expects a value: each asserts the names of the
 fields an answer carries, how the library behaves, or what the storage service answers. A test
 whose data the account does not hold at the moment (no order in the last 30 days, no finished
 settlement report) skips and says so.
 
-A full run sends ten SP-API calls (getReportDocument three times, getOrders and getOrderAddress
-twice, the rest once), three Tokens API requests, three Login with Amazon requests (the token cache
-is off, so each transport asks once) and two downloads. The module-scoped fixtures ask once and
-share the answer, and the process-wide rate limiter spaces the calls by each operation's limits
-from the models.
+Without the seller id a full run sends ten SP-API calls (getReportDocument three times, getOrders
+and getOrderAddress twice, the rest once), three Tokens API requests, three Login with Amazon
+requests (the token cache is off, so each transport asks once) and two downloads. With it, the
+Listings Items tests add one searchListingsItems per Amazon store until one holds a listing the
+seller fulfils, one validation preview each of patchListingsItem and putListingsItem, and two
+getListingsItem. The module-scoped fixtures ask once and share the answer, and the process-wide
+rate limiter spaces the calls by each operation's limits from the models.
 """
 
 from __future__ import annotations
 
 import logging
+import uuid
+from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING
 
@@ -33,6 +39,19 @@ from production_credentials import (
     production_section,
 )
 
+from lib_amazon_api.apis.listings_items_2021_08_01 import ListingsItems20210801Client
+from lib_amazon_api.apis.listings_items_2021_08_01.models import (
+    GetListingsItemIncludedData,
+    ListingsItemPatchRequest,
+    ListingsItemPutRequest,
+    ListingsItemPutRequestRequirements,
+    ListingsItemSubmissionResponseStatus,
+    PatchListingsItemMode,
+    PatchOperation,
+    PatchOperationOp,
+    PutListingsItemMode,
+    SearchListingsItemsIncludedData,
+)
 from lib_amazon_api.apis.orders_2026_01_01 import Orders20260101Client
 from lib_amazon_api.apis.orders_2026_01_01.models import SearchOrdersIncludedData
 from lib_amazon_api.apis.orders_v0 import OrdersV0Client
@@ -48,6 +67,9 @@ from lib_amazon_api.domain.errors import ApiError
 if TYPE_CHECKING:
     from collections.abc import Iterator
 
+    from pydantic import JsonValue
+
+    from lib_amazon_api.apis.listings_items_2021_08_01.models import ListingsItemSubmissionResponse
     from lib_amazon_api.apis.orders_v0.models import Order
 
 pytestmark = [
@@ -101,19 +123,34 @@ def default_elements(account: ProductionAccount) -> Iterator[ReadOnlyTransport]:
     yield from _transport(account, DEFAULT_ELEMENTS)
 
 
+@dataclass(frozen=True, slots=True)
+class Participation:
+    """What the tests use of a marketplace the seller participates in."""
+
+    domain: str
+    currency: str
+
+
 @pytest.fixture(scope="module")
-def participations(plain: ReadOnlyTransport) -> dict[str, str]:
-    """The marketplaces the seller participates in, id to domain name (one getMarketplaceParticipations)."""
+def participations(plain: ReadOnlyTransport) -> dict[str, Participation]:
+    """The marketplaces the seller participates in, by id (one getMarketplaceParticipations)."""
     answer = SellersClient(plain).get_marketplace_participations()
     return {
-        entry.marketplace.id_: entry.marketplace.domain_name or ""
+        entry.marketplace.id_: Participation(domain=entry.marketplace.domain_name or "", currency=entry.marketplace.default_currency_code or "")
         for entry in answer.payload or []
         if entry.marketplace is not None and entry.marketplace.id_ is not None and entry.participation is not None and entry.participation.is_participating
     }
 
 
+def _stores(participations: dict[str, Participation]) -> list[str]:
+    # A seller also participates in "Non-Amazon" marketplaces (measured: domains such as
+    # si-prod-marketplace-de.stores.amazon.de), ids of their own for sales outside Amazon that the
+    # library's table of stores does not hold. The stores are the ones served at www.amazon.<tld>.
+    return sorted(marketplace_id for marketplace_id, seen in participations.items() if seen.domain.startswith("www.amazon."))
+
+
 @pytest.fixture(scope="module")
-def marketplace_ids(participations: dict[str, str]) -> list[str]:
+def marketplace_ids(participations: dict[str, Participation]) -> list[str]:
     """The ids of every marketplace the seller participates in, the Non-Amazon ones included."""
     return sorted(participations)
 
@@ -143,12 +180,9 @@ def settlement_document_id(plain: ReadOnlyTransport) -> str:
 
 
 def test_every_amazon_store_the_seller_participates_in_is_in_the_library_s_table_for_its_region(
-    account: ProductionAccount, participations: dict[str, str]
+    account: ProductionAccount, participations: dict[str, Participation]
 ) -> None:
-    # A seller also participates in "Non-Amazon" marketplaces (measured: domains such as
-    # si-prod-marketplace-de.stores.amazon.de), ids of their own for sales outside Amazon that the
-    # library's table of stores does not hold. The stores are the ones served at www.amazon.<tld>.
-    stores = sorted(marketplace_id for marketplace_id, domain in participations.items() if domain.startswith("www.amazon."))
+    stores = _stores(participations)
     assert stores, "the seller participates in no Amazon store"
     regions = {marketplace_id: resolve_marketplace(marketplace_id).region for marketplace_id in stores}
     assert set(regions.values()) == {account.region}, regions
@@ -234,3 +268,99 @@ def test_the_storage_service_answers_a_range_request_with_206(plain: ReadOnlyTra
     assert partial.status_code == 206
     assert partial.headers["content-range"].startswith("bytes 0-9/")
     assert len(partial.content) == 10
+
+
+@dataclass(frozen=True, slots=True)
+class Listing:
+    """A listing of the seller that the seller fulfils (channel DEFAULT), as the search answered it."""
+
+    sku: str
+    marketplace_id: str
+    asin: str
+    product_type: str
+    quantity: int | None
+
+
+@pytest.fixture(scope="module")
+def seller_id(account: ProductionAccount) -> str:
+    if account.seller_id is None:
+        pytest.skip("the Listings Items tests need the seller id: set LIB_AMAZON_API_TEST_PRODUCTION_SELLER_ID")
+    return account.seller_id
+
+
+@pytest.fixture(scope="module")
+def listings(plain: ReadOnlyTransport) -> ListingsItems20210801Client:
+    return ListingsItems20210801Client(plain)
+
+
+@pytest.fixture(scope="module")
+def own_listing(listings: ListingsItems20210801Client, seller_id: str, participations: dict[str, Participation]) -> Listing:
+    """A listing the seller fulfils, from the first Amazon store that holds one (searchListingsItems per store)."""
+    included = [SearchListingsItemsIncludedData.SUMMARIES, SearchListingsItemsIncludedData.FULFILLMENT_AVAILABILITY]
+    for marketplace_id in _stores(participations):
+        answer = listings.search_listings_items(seller_id=seller_id, marketplace_ids=[marketplace_id], included_data=included, page_size=20)
+        for item in answer.items or []:
+            summary = next((s for s in item.summaries or [] if s.marketplace_id == marketplace_id and s.asin and s.product_type), None)
+            fulfilled = next((f for f in item.fulfillment_availability or [] if f.fulfillment_channel_code == "DEFAULT"), None)
+            if item.sku and summary is not None and summary.asin and summary.product_type and fulfilled is not None:
+                return Listing(item.sku, marketplace_id, summary.asin, summary.product_type, fulfilled.quantity)
+    pytest.skip("no Amazon store holds a listing the seller fulfils")
+
+
+def _issue_codes(answer: ListingsItemSubmissionResponse) -> list[str]:
+    return sorted(f"{issue.severity}:{issue.code}" for issue in answer.issues or [])
+
+
+def test_a_stock_of_0_for_an_own_listing_validates_and_nothing_is_saved(listings: ListingsItems20210801Client, seller_id: str, own_listing: Listing) -> None:
+    patch = PatchOperation(
+        op=PatchOperationOp.REPLACE, path="/attributes/fulfillment_availability", value=[{"fulfillment_channel_code": "DEFAULT", "quantity": 0}]
+    )
+
+    answer = listings.patch_listings_item(
+        seller_id=seller_id,
+        sku=own_listing.sku,
+        marketplace_ids=[own_listing.marketplace_id],
+        body=ListingsItemPatchRequest(product_type=own_listing.product_type, patches=[patch]),
+        mode=PatchListingsItemMode.VALIDATION_PREVIEW,
+    )
+
+    assert answer.status == ListingsItemSubmissionResponseStatus.VALID, _issue_codes(answer)
+    after = listings.get_listings_item(
+        seller_id=seller_id,
+        sku=own_listing.sku,
+        marketplace_ids=[own_listing.marketplace_id],
+        included_data=[GetListingsItemIncludedData.FULFILLMENT_AVAILABILITY],
+    )
+    quantities = [f.quantity for f in after.fulfillment_availability or [] if f.fulfillment_channel_code == "DEFAULT"]
+    assert quantities == [own_listing.quantity]
+
+
+def test_a_new_offer_with_stock_0_is_validated_and_not_created(
+    listings: ListingsItems20210801Client, seller_id: str, own_listing: Listing, participations: dict[str, Participation]
+) -> None:
+    sku = f"LIB-AMAZON-API-PREVIEW-{uuid.uuid4().hex[:8].upper()}"
+    marketplace_id = own_listing.marketplace_id
+    attributes: dict[str, JsonValue] = {
+        "condition_type": [{"value": "new_new", "marketplace_id": marketplace_id}],
+        "merchant_suggested_asin": [{"value": own_listing.asin, "marketplace_id": marketplace_id}],
+        "fulfillment_availability": [{"fulfillment_channel_code": "DEFAULT", "quantity": 0}],
+        "purchasable_offer": [
+            {"marketplace_id": marketplace_id, "currency": participations[marketplace_id].currency, "our_price": [{"schedule": [{"value_with_tax": 999.0}]}]}
+        ],
+    }
+
+    answer = listings.put_listings_item(
+        seller_id=seller_id,
+        sku=sku,
+        marketplace_ids=[marketplace_id],
+        body=ListingsItemPutRequest(
+            product_type=own_listing.product_type, requirements=ListingsItemPutRequestRequirements.LISTING_OFFER_ONLY, attributes=attributes
+        ),
+        mode=PutListingsItemMode.VALIDATION_PREVIEW,
+    )
+
+    # VALID is a preview's answer; a submission Amazon queued to be saved answers ACCEPTED.
+    assert answer.status == ListingsItemSubmissionResponseStatus.VALID, _issue_codes(answer)
+    with pytest.raises(ApiError) as missing:
+        listings.get_listings_item(seller_id=seller_id, sku=sku, marketplace_ids=[marketplace_id])
+    assert missing.value.status == 404

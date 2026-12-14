@@ -754,11 +754,28 @@ make testintegration
 
 The file has the format above (`auth_token` is accepted as the refresh token's name too). Every
 client call goes through a guard that refuses any operation that is not a GET before it leaves the
-process, so a run changes nothing on the account. Because the account's data changes, the tests
+process. The one exception is a Listings Items submission in Amazon's validation-only mode
+(`mode=VALIDATION_PREVIEW`), which Amazon checks and does not save, so a run changes nothing on the
+account. Those tests submit a stock of 0 for one of the seller's own listings and a new offer with
+a stock of 0, then read back that nothing changed and nothing was created. They need the seller id,
+(the merchant token), which no read operation answers, and skip without it. Seller Central lists the
+account's identifiers on its account details page, for the European stores at
+<https://sellercentral-europe.amazon.com/account/details>; not every id there is the seller id (an
+"account identifier" was refused with HTTP 400 "Invalid 'sellerId' provided"). The seller id is the
+`SellerId` that Product Pricing `getItemOffers` shows on the seller's own offers. Give it as a
+`seller_id=` line in the credentials file, or in the environment (which wins):
+
+```bash
+export LIB_AMAZON_API_TEST_PRODUCTION_SELLER_ID=A1EXAMPLESELLER
+```
+
+Because the account's data changes, the tests
 assert the names of the fields an answer carries and how the library behaves, never a value, and a
 test whose data the account lacks at the moment (no order in the last 30 days, no finished
-settlement report) skips. A full run sends ten SP-API calls, three Tokens API requests, three Login
-with Amazon requests and two downloads, spaced by the library's rate limiter.
+settlement report) skips. Without the seller id a full run sends ten SP-API calls, three Tokens API
+requests, three Login with Amazon requests and two downloads; the Listings Items tests add one
+search per Amazon store until one holds a listing the seller fulfils, two validation previews and
+two reads. The library's rate limiter spaces them.
 
 ## Architecture
 

@@ -8,14 +8,20 @@ The production tests run only when both variables are set:
   ``refresh_token``, ``token`` or ``auth_token``).
 * ``LIB_AMAZON_API_TEST_PRODUCTION_REGION`` names the seller's region: ``NA``, ``EU`` or ``FE``.
 
+The Listings Items tests need the seller id (the merchant token, the ``SellerId`` on the seller's
+own offers; no read operation answers it for the seller directly), from ``LIB_AMAZON_API_TEST_PRODUCTION_SELLER_ID`` or a
+``seller_id`` line in the credentials file, and skip without it.
+
 The library's own ``LIB_AMAZON_API___AMAZON__*`` variables are not read here: production
 credentials a developer keeps in the environment must not turn an integration run into calls
 against a live account.
 
 The account is live, so its data changes between runs and a run must change none of it. Every
 generated client gets a :class:`ReadOnlyTransport`, which refuses an operation that is not a GET
-before it leaves the process; a read Amazon serves as a POST is refused too, so the guard needs no
-list of exceptions. A Restricted Data Token is requested inside the library's own transport, below
+before it leaves the process, unless the request carries ``mode=VALIDATION_PREVIEW``: Amazon then
+validates the submission and saves nothing (Listings Items putListingsItem and patchListingsItem).
+A read Amazon serves as a POST is refused too, so the guard needs no list of operations. A
+Restricted Data Token is requested inside the library's own transport, below
 the guard: it changes no data. The tests assert only the names of the fields an answer carries,
 through :func:`field_names`, never a value: the values change, and orders hold personal data.
 """
@@ -39,6 +45,8 @@ if TYPE_CHECKING:
 __all__ = [
     "PRODUCTION_CREDENTIALS_FILE_VARIABLE",
     "PRODUCTION_REGION_VARIABLE",
+    "PRODUCTION_SELLER_ID_VARIABLE",
+    "VALIDATION_PREVIEW",
     "ProductionAccount",
     "ReadOnlyTransport",
     "WriteRefusedError",
@@ -51,19 +59,25 @@ __all__ = [
 PRODUCTION_CREDENTIALS_FILE_VARIABLE = "LIB_AMAZON_API_TEST_PRODUCTION_CREDENTIALS_FILE"
 #: The environment variable naming the seller's region.
 PRODUCTION_REGION_VARIABLE = "LIB_AMAZON_API_TEST_PRODUCTION_REGION"
+#: The environment variable naming the seller id (merchant token) for the Listings Items tests.
+PRODUCTION_SELLER_ID_VARIABLE = "LIB_AMAZON_API_TEST_PRODUCTION_SELLER_ID"
+#: The query parameter that makes Amazon validate a submission without saving it.
+VALIDATION_PREVIEW = ("mode", "VALIDATION_PREVIEW")
 
 
 @dataclass(frozen=True, slots=True)
 class ProductionAccount:
-    """The credentials of an application a seller authorized, and the seller's region.
+    """The credentials of an application a seller authorized, the seller's region and id.
 
     Attributes:
         credentials: The LWA credentials (their repr shows no value).
         region: The region whose production host the tests call.
+        seller_id: The merchant token, or None when it is not set (the Listings Items tests skip).
     """
 
     credentials: AppCredentials
     region: Region
+    seller_id: str | None = None
 
 
 def find_production_account(environ: dict[str, str] | None = None) -> ProductionAccount | str:
@@ -92,7 +106,8 @@ def find_production_account(environ: dict[str, str] | None = None) -> Production
     credentials = read_credentials_file(file_name, variable=PRODUCTION_CREDENTIALS_FILE_VARIABLE)
     if isinstance(credentials, str):
         return credentials
-    return ProductionAccount(credentials=credentials, region=known[region_name])
+    seller_id = env.get(PRODUCTION_SELLER_ID_VARIABLE, "").strip() or credentials.seller_id
+    return ProductionAccount(credentials=credentials, region=known[region_name], seller_id=seller_id)
 
 
 def production_section(account: ProductionAccount, *, restricted_data: dict[str, object]) -> dict[str, object]:
@@ -121,17 +136,17 @@ def production_section(account: ProductionAccount, *, restricted_data: dict[str,
 
 
 class WriteRefusedError(RuntimeError):
-    """A production test tried to send an operation that is not a GET."""
+    """A production test tried to send a write that is not a validation preview."""
 
     def __init__(self, *, operation: str, method: str) -> None:
-        super().__init__(f"{operation} ({method}) refused: the production tests send GET operations only")
+        super().__init__(f"{operation} ({method}) refused: the production tests send GET operations and validation previews only")
         self.operation = operation
         self.method = method
 
 
 @dataclass(frozen=True, slots=True)
 class ReadOnlyTransport:
-    """Hands a GET operation to the transport it wraps and refuses every other one.
+    """Hands a GET or a validation preview to the transport it wraps and refuses everything else.
 
     Attributes:
         inner: The library's transport.
@@ -140,12 +155,12 @@ class ReadOnlyTransport:
     inner: OperationTransport
 
     def call(self, request: OperationRequest) -> RawResponse:
-        """Send ``request`` if it is a GET.
+        """Send ``request`` if it is a GET, or a write that carries ``mode=VALIDATION_PREVIEW``.
 
         Raises:
-            WriteRefusedError: The operation is not a GET; nothing was sent.
+            WriteRefusedError: Any other operation; nothing was sent.
         """
-        if request.spec.method != "GET":
+        if request.spec.method != "GET" and VALIDATION_PREVIEW not in request.query:
             raise WriteRefusedError(operation=request.spec.operation_id, method=request.spec.method)
         return self.inner.call(request)
 
