@@ -51,6 +51,9 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
   the seller id, calling an API, request validation, Restricted Data Tokens, feed and report
   documents, document models, command line, integration tests). The topic text moved there
   unchanged; `tests/test_readme.py` still runs every example on those pages.
+- The README's links to files of the repository are absolute GitHub URLs, so they work on the PyPI
+  project page, where a relative link is a 404. The status line names no version, and the package
+  declares `Development Status :: 5 - Production/Stable`.
 - The `--json` envelope is ASCII: every other character is a `\uXXXX` escape. It stays parseable
   through any stdout encoding, and a C1 control or a right-to-left override from Amazon's answer
   no longer reaches the terminal raw (the human output already replaced them).
@@ -63,11 +66,14 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
   read as other fields of the row. A charset naming a codec that is no text codec (`base64`,
   `rot13`, `zlib`, `idna` and the like) now raises `DocumentError` too, not a bare `LookupError` or
   `UnicodeError`. The single-byte charsets accepted are an explicit list (ISO-8859-x, windows-125x,
-  the DOS code pages, KOI8, the Mac code pages and a few more).
+  the DOS code pages, KOI8, the Mac code pages and a few more), and the refusal names them.
 - An SP-API, Login with Amazon or storage answer whose `content-encoding` does not decode (a
   `gzip` label on a body that is no gzip) raises `NetworkError` instead of a bare
   `httpx2.DecodingError`, which no `except AmazonApiError` caught. Like a connection dropped
-  mid-read, it is retried for an idempotent call and for the token request.
+  mid-read, it is retried for an idempotent call and for the token request. Its message says that
+  an answer arrived and the request may have been carried out
+  (`createThing got an answer that could not be read (DecodingError); ...`), so a caller does not
+  read a POST that may have been processed as one that never arrived.
 - A refused access token is no longer handed out again when the token cache could not delete it
   (an unwritable cache folder, a full disk, a lock timeout): until a new token is in hand, a cache
   entry holding the refused token is passed over and a new one is fetched. Before, every call
