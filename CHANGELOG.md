@@ -27,6 +27,14 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
 - docs/finding-your-seller-id.md: the seller id is not the account identifier Seller
   Central's account details page shows, and a short script finds it from the offers on the ASINs of
   recent orders, confirmed by Listings Items.
+- A rate-limit override can name one HTTP method of an operationId:
+  `[amazon.rate_limit.overrides] "shipping_v2.linkCarrierAccount.POST" = { rate = 10, burst = 10 }`
+  raises the POST and leaves the PUT of that operationId (80 requests per second, burst 100) at its
+  own rate. The key without a method still applies to every method; the key with one wins over it.
+  The method is GET, PUT, POST, DELETE or PATCH in upper case; any other word, and a method the
+  operation does not have, is refused with a `ConfigurationError` naming the key. `RatePolicy`
+  holds the keys as `OverrideKey` records (`parse_override_key` reads one), and
+  `RatePolicy.override_for` takes the `method`.
 
 ### Changed
 

@@ -223,8 +223,10 @@ share = 1.0
 
 # Rate (requests per second, above 0, at most 1000) and burst (1 to 1000) of one operation, in
 # place of Amazon's, for a usage plan above the documented one. The key is the generated
-# package and Amazon's operationId; both methods of an operationId used twice are meant. The
-# override replaces the operation's rate and burst per seller, in production and against the
+# package and Amazon's operationId, and applies to every HTTP method of that operationId; a third
+# part names one method (GET, PUT, POST, DELETE or PATCH, in upper case) and wins over the key
+# without it: "shipping_v2.linkCarrierAccount.POST" leaves the PUT of that operationId at its own
+# rate. The override replaces the operation's rate and burst per seller, in production and against the
 # sandbox alike (where it wins over the sandbox's 5 requests per second, burst 15). Where Amazon
 # also limits the operation per application, across all its sellers (Catalog Items, Listings
 # Items, Listings Restrictions, Product Type Definitions), that second bucket is raised to the

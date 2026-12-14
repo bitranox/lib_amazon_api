@@ -118,7 +118,7 @@ class RateLimiter:
         return bucket
 
     def _override(self, spec: OperationSpec) -> RateOverride | None:
-        return self._policy.override_for(api=spec.api, operation_id=spec.operation_id)
+        return self._policy.override_for(api=spec.api, operation_id=spec.operation_id, method=spec.method)
 
     def _plan(self, spec: OperationSpec, override: RateOverride | None) -> tuple[float, int]:
         """The operation's rate and burst for this process: the override, the sandbox's or Amazon's, cut to the share."""

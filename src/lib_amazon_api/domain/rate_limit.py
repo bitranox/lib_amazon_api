@@ -9,16 +9,28 @@ seconds, so tests drive it with any sequence of instants.
 from __future__ import annotations
 
 import math
+import re
 from dataclasses import dataclass
 from enum import StrEnum
 
 __all__ = [
+    "OVERRIDE_METHODS",
+    "OverrideKey",
     "RateLimitSpec",
     "RateOverride",
     "RatePolicy",
     "RateSource",
     "TokenBucket",
+    "parse_override_key",
 ]
+
+#: The HTTP methods an override key may name, in the upper case the generated operations use.
+OVERRIDE_METHODS = frozenset({"GET", "PUT", "POST", "DELETE", "PATCH"})
+
+# The generated package, a dot, Amazon's operationId (orders_v0.getOrder), and optionally a dot
+# and a word for the HTTP method, checked against OVERRIDE_METHODS on its own so the refusal can
+# name it.
+_OVERRIDE_KEY = re.compile(r"(?P<api>[a-z][a-z0-9_]*)\.(?P<operation_id>[A-Za-z][A-Za-z0-9_]*)(?:\.(?P<method>[A-Za-z]+))?")
 
 
 class RateSource(StrEnum):
@@ -88,6 +100,65 @@ class RateOverride:
 
 
 @dataclass(frozen=True, slots=True)
+class OverrideKey:
+    """Which operation an override applies to: every method of an operationId, or one of them.
+
+    One model file can use an operationId twice (shippingV2 ``linkCarrierAccount`` is a PUT at 80
+    requests per second and a POST at 5), so a key may name the method.
+
+    Attributes:
+        api: The generated package name, for example ``orders_v0``.
+        operation_id: Amazon's operation id.
+        method: The HTTP method in upper case, or None for every method of the operationId.
+
+    Examples:
+        >>> str(OverrideKey(api="shipping_v2", operation_id="linkCarrierAccount", method="POST"))
+        'shipping_v2.linkCarrierAccount.POST'
+    """
+
+    api: str
+    operation_id: str
+    method: str | None = None
+
+    def __str__(self) -> str:
+        """Return the key as the configuration spells it."""
+        plain = f"{self.api}.{self.operation_id}"
+        return plain if self.method is None else f"{plain}.{self.method}"
+
+
+def parse_override_key(text: str) -> OverrideKey:
+    """Read an override key: ``<api>.<operationId>`` or ``<api>.<operationId>.<METHOD>``.
+
+    Args:
+        text: The key as the configuration spells it.
+
+    Returns:
+        The key.
+
+    Raises:
+        ValueError: ``text`` has neither form, or names a method outside :data:`OVERRIDE_METHODS`
+            (in upper case); the message names the key.
+
+    Examples:
+        >>> parse_override_key("orders_v0.getOrder")
+        OverrideKey(api='orders_v0', operation_id='getOrder', method=None)
+        >>> parse_override_key("shipping_v2.linkCarrierAccount.post")
+        Traceback (most recent call last):
+        ...
+        ValueError: key 'shipping_v2.linkCarrierAccount.post' names the HTTP method 'post'; write one of DELETE, GET, PATCH, POST, PUT
+    """
+    found = _OVERRIDE_KEY.fullmatch(text)
+    if found is None:
+        raise ValueError(
+            f"key {text!r} is not <api>.<operationId> or <api>.<operationId>.<METHOD>, for example orders_v0.getOrder or shipping_v2.linkCarrierAccount.POST"
+        )
+    method = found["method"]
+    if method is not None and method not in OVERRIDE_METHODS:
+        raise ValueError(f"key {text!r} names the HTTP method {method!r}; write one of {', '.join(sorted(OVERRIDE_METHODS))}")
+    return OverrideKey(api=found["api"], operation_id=found["operation_id"], method=method)
+
+
+@dataclass(frozen=True, slots=True)
 class RatePolicy:
     """What the client-side rate limiter makes of Amazon's usage plans: ``[amazon.rate_limit]``.
 
@@ -96,25 +167,26 @@ class RatePolicy:
             Amazon's 429 answers and the retries after them.
         share: The fraction of each rate this process uses, above 0 and at most 1: with N
             processes calling for one seller, ``1/N`` keeps them together within Amazon's rate.
-        overrides: ``(<api>.<operationId>, RateOverride)`` pairs, sorted by key; an override
+        overrides: ``(OverrideKey, RateOverride)`` pairs, sorted by the key's text; an override
             replaces the operation's rate and burst (the sandbox's too), raises its
             application-wide rate and burst to its own where they are lower, before ``share``
-            applies, and an answer's rate header no longer moves it.
+            applies, and an answer's rate header no longer moves it. A key naming the method
+            wins over one naming none.
 
     Raises:
         ValueError: ``share`` is not a number above 0 and at most 1, or a key repeats.
 
     Examples:
-        >>> policy = RatePolicy(enabled=True, share=0.5, overrides=(("orders_v0.getOrder", RateOverride(rate=4.0, burst=6)),))
+        >>> policy = RatePolicy(enabled=True, share=0.5, overrides=((parse_override_key("orders_v0.getOrder"), RateOverride(rate=4.0, burst=6)),))
         >>> policy.scaled(rate=2.0, burst=3)
         (1.0, 1)
-        >>> policy.override_for(api="orders_v0", operation_id="getOrder")
+        >>> policy.override_for(api="orders_v0", operation_id="getOrder", method="GET")
         RateOverride(rate=4.0, burst=6)
     """
 
     enabled: bool
     share: float
-    overrides: tuple[tuple[str, RateOverride], ...]
+    overrides: tuple[tuple[OverrideKey, RateOverride], ...]
 
     def __post_init__(self) -> None:
         if not (math.isfinite(self.share) and 0 < self.share <= 1):
@@ -123,10 +195,13 @@ class RatePolicy:
         if len(set(keys)) != len(keys):
             raise ValueError("an operation has more than one override")
 
-    def override_for(self, *, api: str, operation_id: str) -> RateOverride | None:
-        """Return the override of an operation, or None."""
-        wanted = f"{api}.{operation_id}"
-        return next((override for key, override in self.overrides if key == wanted), None)
+    def override_for(self, *, api: str, operation_id: str, method: str) -> RateOverride | None:
+        """Return the override of one method of an operation: the one naming ``method``, else the one naming none, else None."""
+        for wanted in (OverrideKey(api=api, operation_id=operation_id, method=method), OverrideKey(api=api, operation_id=operation_id)):
+            found = next((override for key, override in self.overrides if key == wanted), None)
+            if found is not None:
+                return found
+        return None
 
     def scaled(self, *, rate: float, burst: int) -> tuple[float, int]:
         """Return ``rate`` and ``burst`` cut to this process's share; the burst stays at least 1."""

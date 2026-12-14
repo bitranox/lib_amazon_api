@@ -15,10 +15,11 @@ from sp_api_fakes import FakeClock, FakeServer, Recorded, Reply, local_overrides
 
 from lib_amazon_api.adapters.rate_limiter import CallerIdentity, RateLimiter
 from lib_amazon_api.apis.catalog_items_2022_04_01 import CatalogItems20220401Client
+from lib_amazon_api.apis.shipping_v2 import client as shipping_client
 from lib_amazon_api.application.operations import OperationSpec
 from lib_amazon_api.composition import create_transport, shared_rate_limiter
-from lib_amazon_api.config import ConfigurationError, RateLimitSettings
-from lib_amazon_api.domain import RateLimitSpec, RateOverride, RatePolicy, RateSource
+from lib_amazon_api.config import ConfigurationError, RateLimitSettings, settings_from_section
+from lib_amazon_api.domain import RateLimitSpec, RateOverride, RatePolicy, RateSource, parse_override_key
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -38,7 +39,7 @@ CATALOG = OperationSpec(
 
 def _policy(*, enabled: bool = True, share: float = 1.0, overrides: dict[str, RateOverride] | None = None) -> RatePolicy:
     chosen = overrides or {}
-    return RatePolicy(enabled=enabled, share=share, overrides=tuple((key, chosen[key]) for key in sorted(chosen)))
+    return RatePolicy(enabled=enabled, share=share, overrides=tuple((parse_override_key(key), chosen[key]) for key in sorted(chosen)))
 
 
 def _waits(limiter: RateLimiter, count: int) -> list[float]:
@@ -199,7 +200,10 @@ def test_the_settings_become_the_policy_sorted_by_key() -> None:
     assert settings.policy == RatePolicy(
         enabled=False,
         share=0.25,
-        overrides=(("catalog_items_2022_04_01.getCatalogItem", RateOverride(rate=5.0, burst=5)), ("orders_v0.getOrders", RateOverride(rate=0.5, burst=30))),
+        overrides=(
+            (parse_override_key("catalog_items_2022_04_01.getCatalogItem"), RateOverride(rate=5.0, burst=5)),
+            (parse_override_key("orders_v0.getOrders"), RateOverride(rate=0.5, burst=30)),
+        ),
     )
 
 
@@ -287,4 +291,59 @@ def test_an_override_that_names_no_operation_stops_the_transport(sp: FakeServer,
     settings = _settings("UNKNOWN-SELLER", overrides={key: {"rate": 1.0, "burst": 1}})
 
     with pytest.raises(ConfigurationError, match=rf"^\[amazon\.rate_limit\] overrides: '{key}' names no operation of a generated client"):
+        create_transport(settings, overrides=local_overrides(sp, sp, FakeClock(), limiter=None))
+
+
+# An override for one HTTP method of an operationId that has two (shippingV2 linkCarrierAccount).
+
+
+def _generated_spec(method: str) -> OperationSpec:
+    """Return the generated spec of shippingV2 linkCarrierAccount for ``method``, as the client sends it."""
+    specs = [value for value in vars(shipping_client).values() if isinstance(value, OperationSpec) and value.operation_id == "linkCarrierAccount"]
+    return next(spec for spec in specs if spec.method == method)
+
+
+LINK_PUT = _generated_spec("PUT")  # rate 80, burst 100
+LINK_POST = _generated_spec("POST")  # rate 5, burst 10
+
+
+def _rates(overrides: dict[str, Any]) -> tuple[float | None, float | None]:
+    """Return the rates the PUT and the POST of linkCarrierAccount get under ``overrides``."""
+    limiter = RateLimiter(clock=FakeClock(), policy=RateLimitSettings.model_validate({"overrides": overrides}).policy)
+    limiter.acquire(IDENTITY, LINK_PUT)
+    limiter.acquire(IDENTITY, LINK_POST)
+    return limiter.rate_of(IDENTITY, LINK_PUT), limiter.rate_of(IDENTITY, LINK_POST)
+
+
+@pytest.mark.os_agnostic
+def test_an_override_naming_a_method_leaves_the_other_method_at_its_own_rate() -> None:
+    assert _rates({"shipping_v2.linkCarrierAccount.POST": {"rate": 10, "burst": 10}}) == (80.0, 10.0)
+
+
+@pytest.mark.os_agnostic
+def test_an_override_naming_no_method_applies_to_every_method_of_the_operation() -> None:
+    assert _rates({"shipping_v2.linkCarrierAccount": {"rate": 10, "burst": 10}}) == (10.0, 10.0)
+
+
+@pytest.mark.os_agnostic
+def test_an_override_naming_the_method_wins_over_the_one_naming_none() -> None:
+    overrides = {"shipping_v2.linkCarrierAccount": {"rate": 10, "burst": 10}, "shipping_v2.linkCarrierAccount.PUT": {"rate": 40, "burst": 40}}
+
+    assert _rates(overrides) == (40.0, 10.0)
+
+
+@pytest.mark.os_agnostic
+@pytest.mark.parametrize("method", ["FETCH", "post", "HEAD"])
+def test_an_override_naming_an_unknown_method_is_refused_naming_the_key(method: str) -> None:
+    key = f"shipping_v2.linkCarrierAccount.{method}"
+
+    with pytest.raises(ConfigurationError, match=rf"'{key}' names the HTTP method '{method}'"):
+        settings_from_section({"region": "EU", "rate_limit": {"overrides": {key: {"rate": 1, "burst": 1}}}})
+
+
+@pytest.mark.os_agnostic
+def test_an_override_naming_a_method_the_operation_lacks_stops_the_transport(sp: FakeServer) -> None:
+    settings = _settings("METHOD-SELLER", overrides={"orders_v0.getOrder.POST": {"rate": 1.0, "burst": 1}})
+
+    with pytest.raises(ConfigurationError, match=r"'orders_v0.getOrder.POST' names no operation of a generated client"):
         create_transport(settings, overrides=local_overrides(sp, sp, FakeClock(), limiter=None))

@@ -14,7 +14,6 @@ it could otherwise send the credentials to another host. Tests pass those URLs t
 from __future__ import annotations
 
 import os
-import re
 import sys
 from functools import lru_cache
 from pathlib import Path
@@ -27,7 +26,7 @@ from . import __init__conf__
 from .domain.credentials import GrantlessScope, LwaCredentials
 from .domain.documents import DEFAULT_MAX_DOCUMENT_BYTES, DEFAULT_MAX_ROW_BYTES, MAX_LIMIT_BYTES, DocumentLimits
 from .domain.marketplaces import Marketplace, Region, resolve_marketplace
-from .domain.rate_limit import RateOverride, RatePolicy
+from .domain.rate_limit import RateOverride, RatePolicy, parse_override_key
 from .domain.restricted import DataElement
 from .domain.timeouts import MAX_TIMEOUT_SECONDS
 
@@ -54,8 +53,6 @@ _MAX_RETRIES_CEILING = 20
 # value is a typo, not a usage plan.
 _MAX_OVERRIDE_RATE = 1000.0
 _MAX_OVERRIDE_BURST = 1000
-# An override key: the generated package, a dot, Amazon's operationId (orders_v0.getOrder).
-_OPERATION_KEY = re.compile(r"[a-z][a-z0-9_]*\.[A-Za-z][A-Za-z0-9_]*")
 
 
 class ConfigurationError(ValueError):
@@ -220,7 +217,10 @@ class RateLimitSettings(_Section):
             with N processes calling for one seller, ``1/N`` keeps them within Amazon's rate.
         overrides: Rate and burst by ``<api>.<operationId>`` (``orders_v0.getOrder``), in place
             of Amazon's per seller, for a usage plan above the documented one, in production and
-            against the sandbox alike. An application-wide rate Amazon names for the operation is
+            against the sandbox alike. Such a key applies to every HTTP method of the
+            operationId; ``<api>.<operationId>.<METHOD>`` (``shipping_v2.linkCarrierAccount.POST``,
+            the method one of GET, PUT, POST, DELETE, PATCH in upper case) applies to that method
+            only and wins over the key without one. An application-wide rate Amazon names for the operation is
             raised to the override where it is lower, never lowered. ``share`` still applies, and
             an answer's header no longer moves it. A key naming no operation is refused when the
             transport is built.
@@ -233,15 +233,16 @@ class RateLimitSettings(_Section):
     @field_validator("overrides")
     @classmethod
     def _operation_keys(cls, value: dict[str, RateOverrideSettings]) -> dict[str, RateOverrideSettings]:
-        wrong = next((key for key in value if not _OPERATION_KEY.fullmatch(key)), None)
-        if wrong is not None:
-            raise ValueError(f"key {wrong!r} is not <api>.<operationId>, for example orders_v0.getOrder")
+        for key in value:
+            parse_override_key(key)
         return value
 
     @property
     def policy(self) -> RatePolicy:
-        """The settings as the rate limiter takes them."""
-        overrides = tuple((key, RateOverride(rate=self.overrides[key].rate, burst=self.overrides[key].burst)) for key in sorted(self.overrides))
+        """The settings as the rate limiter takes them, each key read into an :class:`~lib_amazon_api.domain.rate_limit.OverrideKey`."""
+        overrides = tuple(
+            (parse_override_key(key), RateOverride(rate=self.overrides[key].rate, burst=self.overrides[key].burst)) for key in sorted(self.overrides)
+        )
         return RatePolicy(enabled=self.enabled, share=self.share, overrides=overrides)
 
 

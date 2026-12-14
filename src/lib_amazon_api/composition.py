@@ -40,6 +40,7 @@ from .config import AmazonSettings, ConfigurationError, default_token_cache_path
 from .documents import DocumentPolicy
 from .domain.credentials import MAX_TOKEN_LIFETIME, AccessToken, LwaGrant
 from .domain.errors import ApiError, AuthenticationError
+from .domain.rate_limit import OverrideKey
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -119,22 +120,23 @@ def shared_rate_limiter(*, sandbox: bool, policy: RatePolicy | None = None) -> R
         return limiter
 
 
-def _operation_ids(api: str) -> frozenset[str]:
-    """Return the operationIds of a generated package, or none when no package has that name."""
+def _operation_keys(api: str) -> frozenset[OverrideKey]:
+    """Return every key that names an operation of a generated package: with and without its method; none for an unknown package."""
     if api not in {module.name for module in pkgutil.iter_modules(apis.__path__) if not module.name.startswith("_")}:
         return frozenset()
     client = importlib.import_module(f"{apis.__name__}.{api}.client")
-    return frozenset(value.operation_id for value in vars(client).values() if isinstance(value, OperationSpec))
+    specs = [value for value in vars(client).values() if isinstance(value, OperationSpec)]
+    return frozenset(OverrideKey(api=api, operation_id=spec.operation_id, method=method) for spec in specs for method in (None, spec.method))
 
 
 def _rate_policy(settings: AmazonSettings) -> RatePolicy:
     """Return ``[amazon.rate_limit]`` as the limiter takes it, refusing an override that names no operation."""
     policy = settings.rate_limit.policy
     for key, _ in policy.overrides:
-        api, operation_id = key.split(".", 1)
-        if operation_id not in _operation_ids(api):
+        if key not in _operation_keys(key.api):
             raise ConfigurationError(
-                f"[amazon.rate_limit] overrides: {key!r} names no operation of a generated client (write <api>.<operationId>, for example orders_v0.getOrder)"
+                f"[amazon.rate_limit] overrides: '{key}' names no operation of a generated client "
+                "(write <api>.<operationId> or <api>.<operationId>.<METHOD>, for example orders_v0.getOrder)"
             )
     return policy
 
