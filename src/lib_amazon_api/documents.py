@@ -95,10 +95,10 @@ if TYPE_CHECKING:
 
     _M = TypeVar("_M", bound=BaseModel)
 
-    from .adapters.sp_api_transport import RetryPolicy
     from .apis.feeds_2021_06_30 import FeedsClient
     from .apis.reports_2021_06_30 import ReportsClient
     from .application.ports import Clock, DocumentTransfer
+    from .application.retry import RetryPolicy
 
 __all__ = [
     "URL_REUSE_SECONDS",

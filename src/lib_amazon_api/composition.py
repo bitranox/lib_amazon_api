@@ -27,11 +27,12 @@ from .adapters.http import HttpxSender
 from .adapters.lwa import LWA_AUTH_URL, LwaTokenClient, LwaTokenProvider
 from .adapters.rate_limiter import CallerIdentity, RateLimiter
 from .adapters.restricted_tokens import RestrictedDataTokenProvider
-from .adapters.sp_api_transport import RetryPolicy, SpApiTransport, TokenSources, TransportTarget, build_user_agent
+from .adapters.sp_api_transport import SpApiTransport, TokenSources, TransportTarget, build_user_agent
 from .adapters.token_cache import JsonFileTokenCache
 from .adapters.urls import HTTPS_OR_LOOPBACK_RULE, is_http_loopback, is_https_or_loopback
 from .apis.tokens_2021_03_01 import TokensClient
 from .application.operations import OperationSpec
+from .application.retry import RetryPolicy
 from .config import AmazonSettings, ConfigurationError, DocumentSettings, HttpSettings, default_token_cache_path
 from .documents import DocumentPolicy
 from .domain.credentials import LwaGrant

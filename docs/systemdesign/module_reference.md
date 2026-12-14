@@ -315,8 +315,8 @@ composition root builds it.
 ### `adapters`
 
 * `sp_api_transport` - `SpApiTransport` (`call`, `close`, context manager), `TokenSources`,
-  `TransportTarget` (with `call_timeout`), `RetryPolicy`, `build_user_agent`. The adapters take
-  every setting as a value with no default of their own (`RetryPolicy`, `TransportTarget`,
+  `TransportTarget` (with `call_timeout` and an `application.retry.RetryPolicy`), `build_user_agent`.
+  The adapters take every setting as a value with no default of their own (`RetryPolicy`, `TransportTarget`,
   `LwaTokenProvider`, `RestrictedDataTokenProvider`, `JsonFileTokenCache`): `config` holds the one
   default per key, and `composition` passes it on.
 * `call_budget` - `CallBudget` (`remaining`, `allow_wait`, `ensure_left`, `exchange_timeout`),
@@ -348,7 +348,9 @@ composition root builds it.
 **Purpose:** what an operation is (`OperationSpec`, `OperationRequest`, `HttpRequest`, `RawResponse`;
 the HTTP method is an `http.HTTPMethod` throughout, and `IDEMPOTENT_METHODS` decides which are
 retried after a server error) and the ports: `OperationTransport`, `HttpSender`, `AccessTokenSource`, `TokenCache`, `Clock`,
-`RestrictedTokenSource`, `RestrictedTokenIssuer`, `DocumentTransfer`. An `HttpSender` bounds each
+`RestrictedTokenSource`, `RestrictedTokenIssuer`, `DocumentTransfer`. `retry.RetryPolicy` is the
+pure retry value (counts, equal-jitter backoff) the transport and the document helpers each hold
+their own of. An `HttpSender` bounds each
 exchange by its own deadline and by the rest of the running call's budget, which reaches it through
 `adapters.call_budget.active_budget()` rather than a parameter.
 

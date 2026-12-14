@@ -27,7 +27,8 @@ for a Restricted Data Token goes through a transport of its own, which retries i
 request already; only the Tokens API's own failure is retried here.
 
 The backoff before retry ``n`` (1-based) is "equal jitter": half of
-``min(cap, base * 2**(n-1))`` plus a random share of the other half.
+``min(cap, base * 2**(n-1))`` plus a random share of the other half
+(:class:`~lib_amazon_api.application.retry.RetryPolicy`).
 
 The whole call, every step above included, runs under one
 :class:`~lib_amazon_api.adapters.call_budget.CallBudget` of :attr:`TransportTarget.call_timeout`
@@ -39,8 +40,7 @@ requests included) gets at most what is left.
 from __future__ import annotations
 
 import platform
-import random
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from http import HTTPStatus
 from typing import TYPE_CHECKING
 
@@ -53,17 +53,16 @@ from .statuses import is_server_error, is_success, is_transient_refusal
 from .wire import SpApiErrorBody, parse_or_none
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
     from typing import Self
 
     from ..application.operations import OperationRequest, OperationSpec, RawResponse
     from ..application.ports import AccessTokenSource, Clock, HttpSender, RestrictedTokenSource
+    from ..application.retry import RetryPolicy
     from ..domain.credentials import AccessToken
     from .call_budget import CallBudget
     from .rate_limiter import CallerIdentity, RateLimiter
 
 __all__ = [
-    "RetryPolicy",
     "SpApiTransport",
     "TokenSources",
     "TransportTarget",
@@ -98,44 +97,6 @@ def build_user_agent(*, library_version: str, application: str | None = None) ->
     # Control characters would break the header line; the limit is Amazon's.
     cleaned = "".join(char if char.isprintable() and char.isascii() else " " for char in text)
     return cleaned[:_USER_AGENT_LIMIT]
-
-
-@dataclass(frozen=True, slots=True)
-class RetryPolicy:
-    """How often and how patiently throttled and failed calls are retried.
-
-    Attributes:
-        max_retries: Retries after the first attempt (0 sends once).
-        backoff_base: Seconds of the first backoff step.
-        backoff_cap: Longest backoff step, in seconds.
-        jitter: Returns a number in [0, 1) that spreads each wait; tests pass a fixed one.
-
-    Examples:
-        >>> RetryPolicy(max_retries=3, backoff_base=1.0, backoff_cap=4.0).step(3)
-        4.0
-        >>> RetryPolicy(max_retries=3, backoff_base=1.0, backoff_cap=4.0, jitter=lambda: 0.5).wait(2)
-        1.5
-    """
-
-    max_retries: int
-    backoff_base: float
-    backoff_cap: float
-    jitter: Callable[[], float] = field(default=random.random, compare=False)
-
-    def __post_init__(self) -> None:
-        if self.max_retries < 0:
-            raise ValueError(f"max_retries must be 0 or more, got {self.max_retries}")
-        if not 0 < self.backoff_base <= self.backoff_cap:
-            raise ValueError("backoff_base must be above 0 and at most backoff_cap")
-
-    def step(self, retry: int) -> float:
-        """Return the full backoff step before retry ``retry`` (1-based), before jitter."""
-        return min(self.backoff_cap, self.backoff_base * 2 ** (retry - 1))
-
-    def wait(self, retry: int) -> float:
-        """Return the wait before retry ``retry`` (1-based): half the step plus a random share of the other half."""
-        step = self.step(retry)
-        return step / 2 + self.jitter() * step / 2
 
 
 def _errors(body: bytes) -> tuple[ApiErrorDetail, ...]:

@@ -10,8 +10,9 @@ from sp_api_fakes import FakeClock
 
 from lib_amazon_api.adapters.lwa import LWA_OPERATION
 from lib_amazon_api.adapters.rate_limiter import MAX_OBSERVED_RATE, CallerIdentity, RateLimiter, parse_rate_header
-from lib_amazon_api.adapters.sp_api_transport import RetryPolicy, SpApiTransport, TokenSources, TransportTarget
+from lib_amazon_api.adapters.sp_api_transport import SpApiTransport, TokenSources, TransportTarget
 from lib_amazon_api.application.operations import HttpRequest, OperationRequest, OperationSpec, RawResponse
+from lib_amazon_api.application.retry import RetryPolicy
 from lib_amazon_api.domain import AccessToken, NetworkError, RateLimitSpec, RateSource
 
 # Arabic-Indic digits one and zero, which float() reads as 10.

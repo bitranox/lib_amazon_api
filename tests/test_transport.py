@@ -42,10 +42,11 @@ from lib_amazon_api import apis
 from lib_amazon_api.adapters.http import HttpxSender
 from lib_amazon_api.adapters.lwa import LwaTokenClient, LwaTokenProvider
 from lib_amazon_api.adapters.rate_limiter import MIN_OBSERVED_RATE, CallerIdentity, RateLimiter
-from lib_amazon_api.adapters.sp_api_transport import RetryPolicy, SpApiTransport, TokenSources, TransportTarget
+from lib_amazon_api.adapters.sp_api_transport import SpApiTransport, TokenSources, TransportTarget
 from lib_amazon_api.apis._runtime import UnexpectedResponseError
 from lib_amazon_api.apis.catalog_items_2022_04_01 import CatalogItems20220401Client
 from lib_amazon_api.application.operations import HttpRequest, OperationRequest, OperationSpec, RawResponse
+from lib_amazon_api.application.retry import RetryPolicy
 from lib_amazon_api.composition import TransportOverrides, create_transport
 from lib_amazon_api.config import AmazonSettings, ConfigurationError
 from lib_amazon_api.domain import (
