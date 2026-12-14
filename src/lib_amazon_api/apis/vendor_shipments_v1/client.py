@@ -452,7 +452,8 @@ class VendorShipmentsClient:
     def iter_get_shipment_details_pages(self, **params: Unpack[GetShipmentDetailsPageParams]) -> Iterator[GetShipmentDetailsResponse]:
         """Yield every page of get_shipment_details(), following ``payload.pagination.nextToken`` into ``nextToken``.
 
-        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token (or repeats the one just sent).
+        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token or names one this pager already sent,
+        which ends a cycle of tokens.
 
         Args:
             **params: The parameters of the first call, without the page token.
@@ -467,12 +468,14 @@ class VendorShipmentsClient:
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
+        sent: set[str] = set()
         while True:
             page = self.get_shipment_details(**params) if token is None else self.get_shipment_details(**params, next_token=token)
             yield page
             next_token = _next_token_get_shipment_details(page)
-            if not next_token or next_token == token:
+            if not next_token or next_token in sent:
                 return
+            sent.add(next_token)
             token = next_token
 
     def submit_shipments(self, **params: Unpack[SubmitShipmentsParams]) -> SubmitShipmentConfirmationsResponse:
@@ -571,7 +574,8 @@ class VendorShipmentsClient:
     def iter_get_shipment_labels_pages(self, **params: Unpack[GetShipmentLabelsPageParams]) -> Iterator[GetShipmentLabels]:
         """Yield every page of get_shipment_labels(), following ``payload.pagination.nextToken`` into ``nextToken``.
 
-        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token (or repeats the one just sent).
+        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token or names one this pager already sent,
+        which ends a cycle of tokens.
 
         Args:
             **params: The parameters of the first call, without the page token.
@@ -586,12 +590,14 @@ class VendorShipmentsClient:
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
+        sent: set[str] = set()
         while True:
             page = self.get_shipment_labels(**params) if token is None else self.get_shipment_labels(**params, next_token=token)
             yield page
             next_token = _next_token_get_shipment_labels(page)
-            if not next_token or next_token == token:
+            if not next_token or next_token in sent:
                 return
+            sent.add(next_token)
             token = next_token
 
 

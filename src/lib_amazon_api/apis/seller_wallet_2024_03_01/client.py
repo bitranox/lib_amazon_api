@@ -569,7 +569,8 @@ class SellerWalletClient:
     def iter_list_account_transactions_pages(self, **params: Unpack[ListAccountTransactionsPageParams]) -> Iterator[TransactionListing]:
         """Yield every page of list_account_transactions(), following ``nextPageToken`` into ``nextPageToken``.
 
-        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token (or repeats the one just sent).
+        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token or names one this pager already sent,
+        which ends a cycle of tokens.
 
         Args:
             **params: The parameters of the first call, without the page token.
@@ -582,12 +583,14 @@ class SellerWalletClient:
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
+        sent: set[str] = set()
         while True:
             page = self.list_account_transactions(**params) if token is None else self.list_account_transactions(**params, next_page_token=token)
             yield page
             next_token = _next_token_list_account_transactions(page)
-            if not next_token or next_token == token:
+            if not next_token or next_token in sent:
                 return
+            sent.add(next_token)
             token = next_token
 
     def create_transaction(self, **params: Unpack[CreateTransactionParams]) -> CreateTransactionResponse:
@@ -688,7 +691,8 @@ class SellerWalletClient:
     def iter_list_transfer_schedules_pages(self, **params: Unpack[ListTransferSchedulesPageParams]) -> Iterator[TransferScheduleListing]:
         """Yield every page of list_transfer_schedules(), following ``nextPageToken`` into ``nextPageToken``.
 
-        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token (or repeats the one just sent).
+        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token or names one this pager already sent,
+        which ends a cycle of tokens.
 
         Args:
             **params: The parameters of the first call, without the page token.
@@ -701,12 +705,14 @@ class SellerWalletClient:
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
+        sent: set[str] = set()
         while True:
             page = self.list_transfer_schedules(**params) if token is None else self.list_transfer_schedules(**params, next_page_token=token)
             yield page
             next_token = _next_token_list_transfer_schedules(page)
-            if not next_token or next_token == token:
+            if not next_token or next_token in sent:
                 return
+            sent.add(next_token)
             token = next_token
 
     def update_transfer_schedule(self, **params: Unpack[UpdateTransferScheduleParams]) -> TransferSchedule:

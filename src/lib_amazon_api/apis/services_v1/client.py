@@ -969,7 +969,8 @@ class ServicesClient:
     def iter_get_service_jobs_pages(self, **params: Unpack[GetServiceJobsPageParams]) -> Iterator[GetServiceJobsResponse]:
         """Yield every page of get_service_jobs(), following ``payload.nextPageToken`` into ``pageToken``.
 
-        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token (or repeats the one just sent).
+        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token or names one this pager already sent,
+        which ends a cycle of tokens.
 
         Args:
             **params: The parameters of the first call, without the page token.
@@ -984,12 +985,14 @@ class ServicesClient:
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
+        sent: set[str] = set()
         while True:
             page = self.get_service_jobs(**params) if token is None else self.get_service_jobs(**params, page_token=token)
             yield page
             next_token = _next_token_get_service_jobs(page)
-            if not next_token or next_token == token:
+            if not next_token or next_token in sent:
                 return
+            sent.add(next_token)
             token = next_token
 
     def add_appointment_for_service_job_by_service_job_id(self, **params: Unpack[AddAppointmentForServiceJobByServiceJobIdParams]) -> SetAppointmentResponse:
@@ -1220,7 +1223,8 @@ class ServicesClient:
     def iter_get_range_slot_capacity_pages(self, **params: Unpack[GetRangeSlotCapacityPageParams]) -> Iterator[RangeSlotCapacity]:
         """Yield every page of get_range_slot_capacity(), following ``nextPageToken`` into ``nextPageToken``.
 
-        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token (or repeats the one just sent).
+        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token or names one this pager already sent,
+        which ends a cycle of tokens.
 
         Args:
             **params: The parameters of the first call, without the page token.
@@ -1236,12 +1240,14 @@ class ServicesClient:
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
+        sent: set[str] = set()
         while True:
             page = self.get_range_slot_capacity(**params) if token is None else self.get_range_slot_capacity(**params, next_page_token=token)
             yield page
             next_token = _next_token_get_range_slot_capacity(page)
-            if not next_token or next_token == token:
+            if not next_token or next_token in sent:
                 return
+            sent.add(next_token)
             token = next_token
 
     def get_fixed_slot_capacity(self, **params: Unpack[GetFixedSlotCapacityParams]) -> FixedSlotCapacity:
@@ -1290,7 +1296,8 @@ class ServicesClient:
     def iter_get_fixed_slot_capacity_pages(self, **params: Unpack[GetFixedSlotCapacityPageParams]) -> Iterator[FixedSlotCapacity]:
         """Yield every page of get_fixed_slot_capacity(), following ``nextPageToken`` into ``nextPageToken``.
 
-        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token (or repeats the one just sent).
+        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token or names one this pager already sent,
+        which ends a cycle of tokens.
 
         Args:
             **params: The parameters of the first call, without the page token.
@@ -1306,12 +1313,14 @@ class ServicesClient:
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
+        sent: set[str] = set()
         while True:
             page = self.get_fixed_slot_capacity(**params) if token is None else self.get_fixed_slot_capacity(**params, next_page_token=token)
             yield page
             next_token = _next_token_get_fixed_slot_capacity(page)
-            if not next_token or next_token == token:
+            if not next_token or next_token in sent:
                 return
+            sent.add(next_token)
             token = next_token
 
     def update_schedule(self, **params: Unpack[UpdateScheduleParams]) -> UpdateScheduleResponse:

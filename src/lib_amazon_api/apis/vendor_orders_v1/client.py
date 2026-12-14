@@ -350,7 +350,8 @@ class VendorOrdersClient:
     def iter_get_purchase_orders_pages(self, **params: Unpack[GetPurchaseOrdersPageParams]) -> Iterator[GetPurchaseOrdersResponse]:
         """Yield every page of get_purchase_orders(), following ``payload.pagination.nextToken`` into ``nextToken``.
 
-        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token (or repeats the one just sent).
+        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token or names one this pager already sent,
+        which ends a cycle of tokens.
 
         Args:
             **params: The parameters of the first call, without the page token.
@@ -365,12 +366,14 @@ class VendorOrdersClient:
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
+        sent: set[str] = set()
         while True:
             page = self.get_purchase_orders(**params) if token is None else self.get_purchase_orders(**params, next_token=token)
             yield page
             next_token = _next_token_get_purchase_orders(page)
-            if not next_token or next_token == token:
+            if not next_token or next_token in sent:
                 return
+            sent.add(next_token)
             token = next_token
 
     def get_purchase_order(self, **params: Unpack[GetPurchaseOrderParams]) -> GetPurchaseOrderResponse:
@@ -521,7 +524,8 @@ class VendorOrdersClient:
     def iter_get_purchase_orders_status_pages(self, **params: Unpack[GetPurchaseOrdersStatusPageParams]) -> Iterator[GetPurchaseOrdersStatusResponse]:
         """Yield every page of get_purchase_orders_status(), following ``payload.pagination.nextToken`` into ``nextToken``.
 
-        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token (or repeats the one just sent).
+        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token or names one this pager already sent,
+        which ends a cycle of tokens.
 
         Args:
             **params: The parameters of the first call, without the page token.
@@ -536,12 +540,14 @@ class VendorOrdersClient:
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
+        sent: set[str] = set()
         while True:
             page = self.get_purchase_orders_status(**params) if token is None else self.get_purchase_orders_status(**params, next_token=token)
             yield page
             next_token = _next_token_get_purchase_orders_status(page)
-            if not next_token or next_token == token:
+            if not next_token or next_token in sent:
                 return
+            sent.add(next_token)
             token = next_token
 
 

@@ -176,7 +176,8 @@ class FinancesInvoicesClient:
     def iter_get_invoice_headers_pages(self, **params: Unpack[GetInvoiceHeadersPageParams]) -> Iterator[GetInvoicesResponse]:
         """Yield every page of get_invoice_headers(), following ``nextToken`` into ``nextToken``.
 
-        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token (or repeats the one just sent).
+        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token or names one this pager already sent,
+        which ends a cycle of tokens.
 
         Args:
             **params: The parameters of the first call, without the page token.
@@ -190,12 +191,14 @@ class FinancesInvoicesClient:
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
+        sent: set[str] = set()
         while True:
             page = self.get_invoice_headers(**params) if token is None else self.get_invoice_headers(**params, next_token=token)
             yield page
             next_token = _next_token_get_invoice_headers(page)
-            if not next_token or next_token == token:
+            if not next_token or next_token in sent:
                 return
+            sent.add(next_token)
             token = next_token
 
     def get_invoice(self, **params: Unpack[GetInvoiceParams]) -> GetInvoiceResponse:
@@ -234,7 +237,8 @@ class FinancesInvoicesClient:
     def iter_get_invoice_pages(self, **params: Unpack[GetInvoicePageParams]) -> Iterator[GetInvoiceResponse]:
         """Yield every page of get_invoice(), following ``nextTokenForLineItems`` into ``nextTokenForLineItems``.
 
-        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token (or repeats the one just sent).
+        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token or names one this pager already sent,
+        which ends a cycle of tokens.
 
         Args:
             **params: The parameters of the first call, without the page token.
@@ -248,12 +252,14 @@ class FinancesInvoicesClient:
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
+        sent: set[str] = set()
         while True:
             page = self.get_invoice(**params) if token is None else self.get_invoice(**params, next_token_for_line_items=token)
             yield page
             next_token = _next_token_get_invoice(page)
-            if not next_token or next_token == token:
+            if not next_token or next_token in sent:
                 return
+            sent.add(next_token)
             token = next_token
 
 

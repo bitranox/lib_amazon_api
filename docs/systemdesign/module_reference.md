@@ -110,7 +110,9 @@ rich_click, click, rich and lib_cli_exit_tools.
 
 **Purpose:** one package per model file, `apis/<api>_<version>/` with `__init__.py` (exports the
 client), `client.py` and `models.py`. Each client method takes keyword arguments typed by a
-`TypedDict` and returns a pydantic model; a paged operation also has `iter_<operation>_pages`.
+`TypedDict` and returns a pydantic model; a paged operation also has `iter_<operation>_pages`,
+which ends on an answer without a next-page token or with one it already sent (a set of the sent
+tokens, one short string per page).
 
 **Naming:** the client is `<Api>Client`; when more than one version of an API is generated, every one
 of them is `<Api><Version>Client` (`OrdersV0Client`, `Orders20260101Client`).

@@ -299,7 +299,8 @@ class Finances20240619Client:
     def iter_list_transactions_pages(self, **params: Unpack[ListTransactionsPageParams]) -> Iterator[ListTransactionsResponse]:
         """Yield every page of list_transactions(), following ``payload.nextToken`` into ``nextToken``.
 
-        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token (or repeats the one just sent).
+        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token or names one this pager already sent,
+        which ends a cycle of tokens.
 
         Args:
             **params: The parameters of the first call, without the page token.
@@ -313,12 +314,14 @@ class Finances20240619Client:
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
+        sent: set[str] = set()
         while True:
             page = self.list_transactions(**params) if token is None else self.list_transactions(**params, next_token=token)
             yield page
             next_token = _next_token_list_transactions(page)
-            if not next_token or next_token == token:
+            if not next_token or next_token in sent:
                 return
+            sent.add(next_token)
             token = next_token
 
     def list_balances(self, **params: Unpack[ListBalancesParams]) -> ListBalancesResponse:
@@ -376,7 +379,8 @@ class Finances20240619Client:
     def iter_list_balances_pages(self, **params: Unpack[ListBalancesPageParams]) -> Iterator[ListBalancesResponse]:
         """Yield every page of list_balances(), following ``nextToken`` into ``nextToken``.
 
-        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token (or repeats the one just sent).
+        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token or names one this pager already sent,
+        which ends a cycle of tokens.
 
         Args:
             **params: The parameters of the first call, without the page token.
@@ -391,12 +395,14 @@ class Finances20240619Client:
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
+        sent: set[str] = set()
         while True:
             page = self.list_balances(**params) if token is None else self.list_balances(**params, next_token=token)
             yield page
             next_token = _next_token_list_balances(page)
-            if not next_token or next_token == token:
+            if not next_token or next_token in sent:
                 return
+            sent.add(next_token)
             token = next_token
 
     def list_summary(self, **params: Unpack[ListSummaryParams]) -> SummaryResponse:
@@ -459,7 +465,8 @@ class Finances20240619Client:
     def iter_list_summary_pages(self, **params: Unpack[ListSummaryPageParams]) -> Iterator[SummaryResponse]:
         """Yield every page of list_summary(), following ``nextToken`` into ``nextToken``.
 
-        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token (or repeats the one just sent).
+        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token or names one this pager already sent,
+        which ends a cycle of tokens.
 
         Args:
             **params: The parameters of the first call, without the page token.
@@ -474,12 +481,14 @@ class Finances20240619Client:
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
+        sent: set[str] = set()
         while True:
             page = self.list_summary(**params) if token is None else self.list_summary(**params, next_token=token)
             yield page
             next_token = _next_token_list_summary(page)
-            if not next_token or next_token == token:
+            if not next_token or next_token in sent:
                 return
+            sent.add(next_token)
             token = next_token
 
 

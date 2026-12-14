@@ -155,7 +155,8 @@ class FinanceRemittanceClient:
     def iter_get_remittance_headers_pages(self, **params: Unpack[GetRemittanceHeadersPageParams]) -> Iterator[GetRemittancesResponse]:
         """Yield every page of get_remittance_headers(), following ``nextToken`` into ``nextToken``.
 
-        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token (or repeats the one just sent).
+        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token or names one this pager already sent,
+        which ends a cycle of tokens.
 
         Args:
             **params: The parameters of the first call, without the page token.
@@ -168,12 +169,14 @@ class FinanceRemittanceClient:
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
+        sent: set[str] = set()
         while True:
             page = self.get_remittance_headers(**params) if token is None else self.get_remittance_headers(**params, next_token=token)
             yield page
             next_token = _next_token_get_remittance_headers(page)
-            if not next_token or next_token == token:
+            if not next_token or next_token in sent:
                 return
+            sent.add(next_token)
             token = next_token
 
     def get_remittance(self, **params: Unpack[GetRemittanceParams]) -> GetRemittanceResponse:
@@ -208,7 +211,8 @@ class FinanceRemittanceClient:
     def iter_get_remittance_pages(self, **params: Unpack[GetRemittancePageParams]) -> Iterator[GetRemittanceResponse]:
         """Yield every page of get_remittance(), following ``nextTokenForLineItems`` into ``nextTokenForLineItems``.
 
-        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token (or repeats the one just sent).
+        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token or names one this pager already sent,
+        which ends a cycle of tokens.
 
         Args:
             **params: The parameters of the first call, without the page token.
@@ -222,12 +226,14 @@ class FinanceRemittanceClient:
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
+        sent: set[str] = set()
         while True:
             page = self.get_remittance(**params) if token is None else self.get_remittance(**params, next_token_for_line_items=token)
             yield page
             next_token = _next_token_get_remittance(page)
-            if not next_token or next_token == token:
+            if not next_token or next_token in sent:
                 return
+            sent.add(next_token)
             token = next_token
 
 

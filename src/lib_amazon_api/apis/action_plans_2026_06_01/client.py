@@ -239,7 +239,8 @@ class ActionPlansClient:
     def iter_list_action_plans_pages(self, **params: Unpack[ListActionPlansPageParams]) -> Iterator[ListActionPlansResponse]:
         """Yield every page of list_action_plans(), following ``pagination.nextToken`` into ``pageToken``.
 
-        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token (or repeats the one just sent).
+        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token or names one this pager already sent,
+        which ends a cycle of tokens.
 
         Args:
             **params: The parameters of the first call, without the page token.
@@ -254,12 +255,14 @@ class ActionPlansClient:
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
+        sent: set[str] = set()
         while True:
             page = self.list_action_plans(**params) if token is None else self.list_action_plans(**params, page_token=token)
             yield page
             next_token = _next_token_list_action_plans(page)
-            if not next_token or next_token == token:
+            if not next_token or next_token in sent:
                 return
+            sent.add(next_token)
             token = next_token
 
     def create_action_plan(self, **params: Unpack[CreateActionPlanParams]) -> GetActionPlanResponse:

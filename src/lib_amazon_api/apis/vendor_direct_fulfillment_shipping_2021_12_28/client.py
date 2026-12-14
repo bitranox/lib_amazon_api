@@ -444,7 +444,8 @@ class VendorDirectFulfillmentShipping20211228Client:
     def iter_get_shipping_labels_pages(self, **params: Unpack[GetShippingLabelsPageParams]) -> Iterator[ShippingLabelList]:
         """Yield every page of get_shipping_labels(), following ``pagination.nextToken`` into ``nextToken``.
 
-        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token (or repeats the one just sent).
+        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token or names one this pager already sent,
+        which ends a cycle of tokens.
 
         Args:
             **params: The parameters of the first call, without the page token.
@@ -459,12 +460,14 @@ class VendorDirectFulfillmentShipping20211228Client:
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
+        sent: set[str] = set()
         while True:
             page = self.get_shipping_labels(**params) if token is None else self.get_shipping_labels(**params, next_token=token)
             yield page
             next_token = _next_token_get_shipping_labels(page)
-            if not next_token or next_token == token:
+            if not next_token or next_token in sent:
                 return
+            sent.add(next_token)
             token = next_token
 
     def submit_shipping_label_request(self, **params: Unpack[SubmitShippingLabelRequestParams]) -> TransactionReference:
@@ -716,7 +719,8 @@ class VendorDirectFulfillmentShipping20211228Client:
     def iter_get_customer_invoices_pages(self, **params: Unpack[GetCustomerInvoicesPageParams]) -> Iterator[CustomerInvoiceList]:
         """Yield every page of get_customer_invoices(), following ``pagination.nextToken`` into ``nextToken``.
 
-        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token (or repeats the one just sent).
+        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token or names one this pager already sent,
+        which ends a cycle of tokens.
 
         Args:
             **params: The parameters of the first call, without the page token.
@@ -731,12 +735,14 @@ class VendorDirectFulfillmentShipping20211228Client:
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
+        sent: set[str] = set()
         while True:
             page = self.get_customer_invoices(**params) if token is None else self.get_customer_invoices(**params, next_token=token)
             yield page
             next_token = _next_token_get_customer_invoices(page)
-            if not next_token or next_token == token:
+            if not next_token or next_token in sent:
                 return
+            sent.add(next_token)
             token = next_token
 
     def get_customer_invoice(self, **params: Unpack[GetCustomerInvoiceParams]) -> CustomerInvoice:
@@ -835,7 +841,8 @@ class VendorDirectFulfillmentShipping20211228Client:
     def iter_get_packing_slips_pages(self, **params: Unpack[GetPackingSlipsPageParams]) -> Iterator[PackingSlipList]:
         """Yield every page of get_packing_slips(), following ``pagination.nextToken`` into ``nextToken``.
 
-        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token (or repeats the one just sent).
+        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token or names one this pager already sent,
+        which ends a cycle of tokens.
 
         Args:
             **params: The parameters of the first call, without the page token.
@@ -850,12 +857,14 @@ class VendorDirectFulfillmentShipping20211228Client:
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
+        sent: set[str] = set()
         while True:
             page = self.get_packing_slips(**params) if token is None else self.get_packing_slips(**params, next_token=token)
             yield page
             next_token = _next_token_get_packing_slips(page)
-            if not next_token or next_token == token:
+            if not next_token or next_token in sent:
                 return
+            sent.add(next_token)
             token = next_token
 
     def get_packing_slip(self, **params: Unpack[GetPackingSlipParams]) -> PackingSlip:

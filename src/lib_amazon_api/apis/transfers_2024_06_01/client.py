@@ -244,7 +244,8 @@ class TransfersClient:
     def iter_list_payouts_pages(self, **params: Unpack[ListPayoutsPageParams]) -> Iterator[ListPayoutsResponse]:
         """Yield every page of list_payouts(), following ``nextToken`` into ``nextToken``.
 
-        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token (or repeats the one just sent).
+        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token or names one this pager already sent,
+        which ends a cycle of tokens.
 
         Args:
             **params: The parameters of the first call, without the page token.
@@ -259,12 +260,14 @@ class TransfersClient:
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
+        sent: set[str] = set()
         while True:
             page = self.list_payouts(**params) if token is None else self.list_payouts(**params, next_token=token)
             yield page
             next_token = _next_token_list_payouts(page)
-            if not next_token or next_token == token:
+            if not next_token or next_token in sent:
                 return
+            sent.add(next_token)
             token = next_token
 
     def initiate_payout(self, **params: Unpack[InitiatePayoutParams]) -> InitiatePayoutResponse:
@@ -390,7 +393,8 @@ class TransfersClient:
     def iter_list_expected_payouts_pages(self, **params: Unpack[ListExpectedPayoutsPageParams]) -> Iterator[ListExpectedPayoutsResponse]:
         """Yield every page of list_expected_payouts(), following ``nextToken`` into ``nextToken``.
 
-        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token (or repeats the one just sent).
+        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token or names one this pager already sent,
+        which ends a cycle of tokens.
 
         Args:
             **params: The parameters of the first call, without the page token.
@@ -405,12 +409,14 @@ class TransfersClient:
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
+        sent: set[str] = set()
         while True:
             page = self.list_expected_payouts(**params) if token is None else self.list_expected_payouts(**params, next_token=token)
             yield page
             next_token = _next_token_list_expected_payouts(page)
-            if not next_token or next_token == token:
+            if not next_token or next_token in sent:
                 return
+            sent.add(next_token)
             token = next_token
 
 

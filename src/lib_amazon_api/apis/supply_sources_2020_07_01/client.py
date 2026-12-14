@@ -207,7 +207,8 @@ class SupplySourcesClient:
     def iter_get_supply_sources_pages(self, **params: Unpack[GetSupplySourcesPageParams]) -> Iterator[GetSupplySourcesResponse]:
         """Yield every page of get_supply_sources(), following ``nextPageToken`` into ``nextPageToken``.
 
-        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token (or repeats the one just sent).
+        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token or names one this pager already sent,
+        which ends a cycle of tokens.
 
         Args:
             **params: The parameters of the first call, without the page token.
@@ -220,12 +221,14 @@ class SupplySourcesClient:
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
+        sent: set[str] = set()
         while True:
             page = self.get_supply_sources(**params) if token is None else self.get_supply_sources(**params, next_page_token=token)
             yield page
             next_token = _next_token_get_supply_sources(page)
-            if not next_token or next_token == token:
+            if not next_token or next_token in sent:
                 return
+            sent.add(next_token)
             token = next_token
 
     def create_supply_source(self, **params: Unpack[CreateSupplySourceParams]) -> CreateSupplySourceResponse:

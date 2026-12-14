@@ -1085,7 +1085,8 @@ class AwdClient:
     def iter_list_inbound_shipments_pages(self, **params: Unpack[ListInboundShipmentsPageParams]) -> Iterator[ShipmentListing]:
         """Yield every page of list_inbound_shipments(), following ``nextToken`` into ``nextToken``.
 
-        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token (or repeats the one just sent).
+        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token or names one this pager already sent,
+        which ends a cycle of tokens.
 
         Args:
             **params: The parameters of the first call, without the page token.
@@ -1100,12 +1101,14 @@ class AwdClient:
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
+        sent: set[str] = set()
         while True:
             page = self.list_inbound_shipments(**params) if token is None else self.list_inbound_shipments(**params, next_token=token)
             yield page
             next_token = _next_token_list_inbound_shipments(page)
-            if not next_token or next_token == token:
+            if not next_token or next_token in sent:
                 return
+            sent.add(next_token)
             token = next_token
 
     def list_inventory(self, **params: Unpack[ListInventoryParams]) -> InventoryListing:
@@ -1159,7 +1162,8 @@ class AwdClient:
     def iter_list_inventory_pages(self, **params: Unpack[ListInventoryPageParams]) -> Iterator[InventoryListing]:
         """Yield every page of list_inventory(), following ``nextToken`` into ``nextToken``.
 
-        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token (or repeats the one just sent).
+        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token or names one this pager already sent,
+        which ends a cycle of tokens.
 
         Args:
             **params: The parameters of the first call, without the page token.
@@ -1174,12 +1178,14 @@ class AwdClient:
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
+        sent: set[str] = set()
         while True:
             page = self.list_inventory(**params) if token is None else self.list_inventory(**params, next_token=token)
             yield page
             next_token = _next_token_list_inventory(page)
-            if not next_token or next_token == token:
+            if not next_token or next_token in sent:
                 return
+            sent.add(next_token)
             token = next_token
 
     def list_outbounds(self, **params: Unpack[ListOutboundsParams]) -> OutboundListing:
@@ -1235,7 +1241,8 @@ class AwdClient:
     def iter_list_outbounds_pages(self, **params: Unpack[ListOutboundsPageParams]) -> Iterator[OutboundListing]:
         """Yield every page of list_outbounds(), following ``nextToken`` into ``nextToken``.
 
-        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token (or repeats the one just sent).
+        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token or names one this pager already sent,
+        which ends a cycle of tokens.
 
         Args:
             **params: The parameters of the first call, without the page token.
@@ -1250,12 +1257,14 @@ class AwdClient:
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
+        sent: set[str] = set()
         while True:
             page = self.list_outbounds(**params) if token is None else self.list_outbounds(**params, next_token=token)
             yield page
             next_token = _next_token_list_outbounds(page)
-            if not next_token or next_token == token:
+            if not next_token or next_token in sent:
                 return
+            sent.add(next_token)
             token = next_token
 
     def create_outbound(self, **params: Unpack[CreateOutboundParams]) -> OutboundOrderReference:
@@ -1448,7 +1457,8 @@ class AwdClient:
     def iter_list_replenishment_orders_pages(self, **params: Unpack[ListReplenishmentOrdersPageParams]) -> Iterator[ReplenishmentOrderListing]:
         """Yield every page of list_replenishment_orders(), following ``nextToken`` into ``nextToken``.
 
-        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token (or repeats the one just sent).
+        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token or names one this pager already sent,
+        which ends a cycle of tokens.
 
         Args:
             **params: The parameters of the first call, without the page token.
@@ -1463,12 +1473,14 @@ class AwdClient:
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
+        sent: set[str] = set()
         while True:
             page = self.list_replenishment_orders(**params) if token is None else self.list_replenishment_orders(**params, next_token=token)
             yield page
             next_token = _next_token_list_replenishment_orders(page)
-            if not next_token or next_token == token:
+            if not next_token or next_token in sent:
                 return
+            sent.add(next_token)
             token = next_token
 
     def create_replenishment_order(self, **params: Unpack[CreateReplenishmentOrderParams]) -> ReplenishmentOrderReference:

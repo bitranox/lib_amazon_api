@@ -330,6 +330,11 @@ def _render_method(operation: OperationDecl, imports: _Imports) -> list[str]:
     return lines
 
 
+# The tokens a pager sent: an answer naming one of them again would start a cycle (A -> B -> A)
+# that asks for the same pages for ever. One short string per page is held; the pages are not.
+_PAGER_STATE = ("        token: str | None = None", "        sent: set[str] = set()")
+
+
 def _render_pages_method(operation: OperationDecl, pagination: PaginationDecl, returns: str, imports: _Imports) -> list[str]:
     path = ".".join(pagination.token_wire_path)
     wire_param = next(p.wire_name for p in operation.params if p.py_name == pagination.request_param)
@@ -343,7 +348,7 @@ def _render_pages_method(operation: OperationDecl, pagination: PaginationDecl, r
     doc = (
         f"Yield every page of {operation.method_name}(), following ``{path}`` into ``{wire_param}``.\n\n"
         "Each page is one call, under the same rate limit. Iteration ends when an answer carries no "
-        f"next-page token (or repeats the one just sent).{alone}\n\n"
+        f"next-page token or names one this pager already sent, which ends a cycle of tokens.{alone}\n\n"
         "Args:\n    **params: The parameters of the first call, without the page token.\n\n"
         "Yields:\n    One decoded answer per page.\n\n"
         f"{_raises_doc(operation)}"
@@ -354,15 +359,16 @@ def _render_pages_method(operation: OperationDecl, pagination: PaginationDecl, r
         # The pager warns its own caller once; the method it calls stays quiet, since its warning
         # would point into this module, where Python's default filters hide it.
         imports.needs.add("pager_warned")
-        lines += [f"        warn_deprecated({json.dumps(operation.operation_id)})", "        token: str | None = None", "        while True:"]
+        lines += [f"        warn_deprecated({json.dumps(operation.operation_id)})", *_PAGER_STATE, "        while True:"]
         lines += ["            with pager_warned():", f"                {call}"]
     else:
-        lines += ["        token: str | None = None", "        while True:", f"            {call}"]
+        lines += [*_PAGER_STATE, "        while True:", f"            {call}"]
     lines += [
         "            yield page",
         f"            next_token = _next_token_{operation.method_name}(page)",
-        "            if not next_token or next_token == token:",
+        "            if not next_token or next_token in sent:",
         "                return",
+        "            sent.add(next_token)",
         "            token = next_token",
     ]
     return lines

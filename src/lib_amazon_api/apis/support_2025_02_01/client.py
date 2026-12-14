@@ -248,7 +248,8 @@ class SupportClient:
     def iter_list_contacts_pages(self, **params: Unpack[ListContactsPageParams]) -> Iterator[ListContactsResult]:
         """Yield every page of list_contacts(), following ``nextToken`` into ``nextToken``.
 
-        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token (or repeats the one just sent).
+        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token or names one this pager already sent,
+        which ends a cycle of tokens.
 
         Args:
             **params: The parameters of the first call, without the page token.
@@ -263,12 +264,14 @@ class SupportClient:
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
+        sent: set[str] = set()
         while True:
             page = self.list_contacts(**params) if token is None else self.list_contacts(**params, next_token=token)
             yield page
             next_token = _next_token_list_contacts(page)
-            if not next_token or next_token == token:
+            if not next_token or next_token in sent:
                 return
+            sent.add(next_token)
             token = next_token
 
 

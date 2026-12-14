@@ -577,8 +577,8 @@ class AplusContentClient:
     def iter_search_content_documents_pages(self, **params: Unpack[SearchContentDocumentsPageParams]) -> Iterator[SearchContentDocumentsResponse]:
         """Yield every page of search_content_documents(), following ``nextPageToken`` into ``pageToken``.
 
-        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token (or repeats the one just sent). A
-        later page is sent with ``pageToken`` and the required parameters only, as the model asks.
+        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token or names one this pager already sent,
+        which ends a cycle of tokens. A later page is sent with ``pageToken`` and the required parameters only, as the model asks.
 
         Args:
             **params: The parameters of the first call, without the page token.
@@ -593,6 +593,7 @@ class AplusContentClient:
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
+        sent: set[str] = set()
         while True:
             page = (
                 self.search_content_documents(**params)
@@ -601,8 +602,9 @@ class AplusContentClient:
             )
             yield page
             next_token = _next_token_search_content_documents(page)
-            if not next_token or next_token == token:
+            if not next_token or next_token in sent:
                 return
+            sent.add(next_token)
             token = next_token
 
     def create_content_document(self, **params: Unpack[CreateContentDocumentParams]) -> PostContentDocumentResponse:
@@ -796,8 +798,8 @@ class AplusContentClient:
     ) -> Iterator[ListContentDocumentAsinRelationsResponse]:
         """Yield every page of list_content_document_asin_relations(), following ``nextPageToken`` into ``pageToken``.
 
-        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token (or repeats the one just sent). A
-        later page is sent with ``pageToken`` and the required parameters only, as the model asks.
+        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token or names one this pager already sent,
+        which ends a cycle of tokens. A later page is sent with ``pageToken`` and the required parameters only, as the model asks.
 
         Args:
             **params: The parameters of the first call, without the page token.
@@ -812,6 +814,7 @@ class AplusContentClient:
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
+        sent: set[str] = set()
         while True:
             page = (
                 self.list_content_document_asin_relations(**params)
@@ -822,8 +825,9 @@ class AplusContentClient:
             )
             yield page
             next_token = _next_token_list_content_document_asin_relations(page)
-            if not next_token or next_token == token:
+            if not next_token or next_token in sent:
                 return
+            sent.add(next_token)
             token = next_token
 
     def post_content_document_asin_relations(self, **params: Unpack[PostContentDocumentAsinRelationsParams]) -> PostContentDocumentAsinRelationsResponse:
@@ -975,8 +979,8 @@ class AplusContentClient:
     ) -> Iterator[SearchContentPublishRecordsResponse]:
         """Yield every page of search_content_publish_records(), following ``nextPageToken`` into ``pageToken``.
 
-        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token (or repeats the one just sent). A
-        later page is sent with ``pageToken`` and the required parameters only, as the model asks.
+        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token or names one this pager already sent,
+        which ends a cycle of tokens. A later page is sent with ``pageToken`` and the required parameters only, as the model asks.
 
         Args:
             **params: The parameters of the first call, without the page token.
@@ -991,6 +995,7 @@ class AplusContentClient:
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
+        sent: set[str] = set()
         while True:
             page = (
                 self.search_content_publish_records(**params)
@@ -999,8 +1004,9 @@ class AplusContentClient:
             )
             yield page
             next_token = _next_token_search_content_publish_records(page)
-            if not next_token or next_token == token:
+            if not next_token or next_token in sent:
                 return
+            sent.add(next_token)
             token = next_token
 
     def post_content_document_approval_submission(

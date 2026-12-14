@@ -378,7 +378,8 @@ class NotificationsClient:
     def iter_get_subscriptions_pages(self, **params: Unpack[GetSubscriptionsPageParams]) -> Iterator[GetSubscriptionsResponse]:
         """Yield every page of get_subscriptions(), following ``payload.nextToken`` into ``nextToken``.
 
-        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token (or repeats the one just sent).
+        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token or names one this pager already sent,
+        which ends a cycle of tokens.
 
         Args:
             **params: The parameters of the first call, without the page token.
@@ -393,12 +394,14 @@ class NotificationsClient:
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
+        sent: set[str] = set()
         while True:
             page = self.get_subscriptions(**params) if token is None else self.get_subscriptions(**params, next_token=token)
             yield page
             next_token = _next_token_get_subscriptions(page)
-            if not next_token or next_token == token:
+            if not next_token or next_token in sent:
                 return
+            sent.add(next_token)
             token = next_token
 
     def get_subscription(self, **params: Unpack[GetSubscriptionParams]) -> GetSubscriptionResponse:

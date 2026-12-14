@@ -194,7 +194,8 @@ class CatalogItems20201201Client:
     def iter_search_catalog_items_pages(self, **params: Unpack[SearchCatalogItemsPageParams]) -> Iterator[ItemSearchResults]:
         """Yield every page of search_catalog_items(), following ``pagination.nextToken`` into ``pageToken``.
 
-        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token (or repeats the one just sent).
+        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token or names one this pager already sent,
+        which ends a cycle of tokens.
 
         Args:
             **params: The parameters of the first call, without the page token.
@@ -209,12 +210,14 @@ class CatalogItems20201201Client:
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
+        sent: set[str] = set()
         while True:
             page = self.search_catalog_items(**params) if token is None else self.search_catalog_items(**params, page_token=token)
             yield page
             next_token = _next_token_search_catalog_items(page)
-            if not next_token or next_token == token:
+            if not next_token or next_token in sent:
                 return
+            sent.add(next_token)
             token = next_token
 
     def get_catalog_item(self, **params: Unpack[GetCatalogItemParams]) -> Item:

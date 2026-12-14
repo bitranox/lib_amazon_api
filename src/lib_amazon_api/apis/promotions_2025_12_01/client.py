@@ -348,7 +348,8 @@ class PromotionsClient:
     def iter_search_promotions_pages(self, **params: Unpack[SearchPromotionsPageParams]) -> Iterator[SearchPromotionsResponse]:
         """Yield every page of search_promotions(), following ``pagination.nextToken`` into ``paginationToken``.
 
-        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token (or repeats the one just sent).
+        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token or names one this pager already sent,
+        which ends a cycle of tokens.
 
         Args:
             **params: The parameters of the first call, without the page token.
@@ -363,12 +364,14 @@ class PromotionsClient:
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
+        sent: set[str] = set()
         while True:
             page = self.search_promotions(**params) if token is None else self.search_promotions(**params, pagination_token=token)
             yield page
             next_token = _next_token_search_promotions(page)
-            if not next_token or next_token == token:
+            if not next_token or next_token in sent:
                 return
+            sent.add(next_token)
             token = next_token
 
     def get_promotion(self, **params: Unpack[GetPromotionParams]) -> GetPromotionResponse:
@@ -471,7 +474,8 @@ class PromotionsClient:
     def iter_get_selection_pages(self, **params: Unpack[GetSelectionPageParams]) -> Iterator[GetSelectionResponse]:
         """Yield every page of get_selection(), following ``selection.selectionDetails.pagination.nextToken`` into ``paginationToken``.
 
-        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token (or repeats the one just sent).
+        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token or names one this pager already sent,
+        which ends a cycle of tokens.
 
         Args:
             **params: The parameters of the first call, without the page token.
@@ -486,12 +490,14 @@ class PromotionsClient:
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
+        sent: set[str] = set()
         while True:
             page = self.get_selection(**params) if token is None else self.get_selection(**params, pagination_token=token)
             yield page
             next_token = _next_token_get_selection(page)
-            if not next_token or next_token == token:
+            if not next_token or next_token in sent:
                 return
+            sent.add(next_token)
             token = next_token
 
 

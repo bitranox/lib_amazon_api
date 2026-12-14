@@ -606,7 +606,8 @@ class OrdersV0Client:
     def iter_get_orders_pages(self, **params: Unpack[GetOrdersPageParams]) -> Iterator[GetOrdersResponse]:
         """Yield every page of get_orders(), following ``payload.NextToken`` into ``NextToken``.
 
-        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token (or repeats the one just sent).
+        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token or names one this pager already sent,
+        which ends a cycle of tokens.
 
         Args:
             **params: The parameters of the first call, without the page token.
@@ -622,13 +623,15 @@ class OrdersV0Client:
         """
         warn_deprecated("getOrders")
         token: str | None = None
+        sent: set[str] = set()
         while True:
             with pager_warned():
                 page = self.get_orders(**params) if token is None else self.get_orders(**params, next_token=token)
             yield page
             next_token = _next_token_get_orders(page)
-            if not next_token or next_token == token:
+            if not next_token or next_token in sent:
                 return
+            sent.add(next_token)
             token = next_token
 
     def get_order(self, **params: Unpack[GetOrderParams]) -> GetOrderResponse:
@@ -808,7 +811,8 @@ class OrdersV0Client:
     def iter_get_order_items_pages(self, **params: Unpack[GetOrderItemsPageParams]) -> Iterator[GetOrderItemsResponse]:
         """Yield every page of get_order_items(), following ``payload.NextToken`` into ``NextToken``.
 
-        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token (or repeats the one just sent).
+        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token or names one this pager already sent,
+        which ends a cycle of tokens.
 
         Args:
             **params: The parameters of the first call, without the page token.
@@ -823,13 +827,15 @@ class OrdersV0Client:
         """
         warn_deprecated("getOrderItems")
         token: str | None = None
+        sent: set[str] = set()
         while True:
             with pager_warned():
                 page = self.get_order_items(**params) if token is None else self.get_order_items(**params, next_token=token)
             yield page
             next_token = _next_token_get_order_items(page)
-            if not next_token or next_token == token:
+            if not next_token or next_token in sent:
                 return
+            sent.add(next_token)
             token = next_token
 
     def get_order_items_buyer_info(self, **params: Unpack[GetOrderItemsBuyerInfoParams]) -> GetOrderItemsBuyerInfoResponse:
@@ -878,7 +884,8 @@ class OrdersV0Client:
     def iter_get_order_items_buyer_info_pages(self, **params: Unpack[GetOrderItemsBuyerInfoPageParams]) -> Iterator[GetOrderItemsBuyerInfoResponse]:
         """Yield every page of get_order_items_buyer_info(), following ``payload.NextToken`` into ``NextToken``.
 
-        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token (or repeats the one just sent).
+        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token or names one this pager already sent,
+        which ends a cycle of tokens.
 
         Args:
             **params: The parameters of the first call, without the page token.
@@ -893,13 +900,15 @@ class OrdersV0Client:
         """
         warn_deprecated("getOrderItemsBuyerInfo")
         token: str | None = None
+        sent: set[str] = set()
         while True:
             with pager_warned():
                 page = self.get_order_items_buyer_info(**params) if token is None else self.get_order_items_buyer_info(**params, next_token=token)
             yield page
             next_token = _next_token_get_order_items_buyer_info(page)
-            if not next_token or next_token == token:
+            if not next_token or next_token in sent:
                 return
+            sent.add(next_token)
             token = next_token
 
     def update_shipment_status(self, **params: Unpack[UpdateShipmentStatusParams]) -> None:

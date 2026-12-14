@@ -69,7 +69,8 @@ the Restricted Data Tokens, so calling code deals in typed models and typed erro
   schema in Amazon's spec; a JSON report read row by row, an SQS notification read into its model,
   and a listings feed checked message by message before it is uploaded.
 - **Paging done for you.** An operation that pages with a token also has an `iter_<operation>_pages`
-  method that follows the token to the last page. Where Amazon's model says the token must be sent
+  method that follows the token to the last page, and stops when an answer names a token it already
+  sent, so a cycle of tokens cannot page for ever. Where Amazon's model says the token must be sent
   alone (Reports `getReports`, Feeds `getFeeds`, three A+ Content operations), later pages carry
   only the token and the parameters the model requires.
 - **Sandbox and deprecations.** `sandbox = true` sends the calls to Amazon's sandbox hosts; a

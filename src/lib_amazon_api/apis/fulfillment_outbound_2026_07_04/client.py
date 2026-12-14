@@ -690,7 +690,8 @@ class FulfillmentOutbound20260704Client:
     def iter_list_orders_pages(self, **params: Unpack[ListOrdersPageParams]) -> Iterator[ListOrdersResponse]:
         """Yield every page of list_orders(), following ``pagination.nextToken`` into ``pageToken``.
 
-        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token (or repeats the one just sent).
+        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token or names one this pager already sent,
+        which ends a cycle of tokens.
 
         Args:
             **params: The parameters of the first call, without the page token.
@@ -705,12 +706,14 @@ class FulfillmentOutbound20260704Client:
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
+        sent: set[str] = set()
         while True:
             page = self.list_orders(**params) if token is None else self.list_orders(**params, page_token=token)
             yield page
             next_token = _next_token_list_orders(page)
-            if not next_token or next_token == token:
+            if not next_token or next_token in sent:
                 return
+            sent.add(next_token)
             token = next_token
 
     def create_order(self, **params: Unpack[CreateOrderParams]) -> CreateOrderResponse | CreateOrderAcceptedResponse:

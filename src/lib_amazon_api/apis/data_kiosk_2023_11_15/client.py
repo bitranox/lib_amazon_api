@@ -230,7 +230,8 @@ class DataKioskClient:
     def iter_get_queries_pages(self, **params: Unpack[GetQueriesPageParams]) -> Iterator[GetQueriesResponse]:
         """Yield every page of get_queries(), following ``pagination.nextToken`` into ``paginationToken``.
 
-        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token (or repeats the one just sent).
+        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token or names one this pager already sent,
+        which ends a cycle of tokens.
 
         Args:
             **params: The parameters of the first call, without the page token.
@@ -245,12 +246,14 @@ class DataKioskClient:
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
+        sent: set[str] = set()
         while True:
             page = self.get_queries(**params) if token is None else self.get_queries(**params, pagination_token=token)
             yield page
             next_token = _next_token_get_queries(page)
-            if not next_token or next_token == token:
+            if not next_token or next_token in sent:
                 return
+            sent.add(next_token)
             token = next_token
 
     def create_query(self, **params: Unpack[CreateQueryParams]) -> CreateQueryResponse:

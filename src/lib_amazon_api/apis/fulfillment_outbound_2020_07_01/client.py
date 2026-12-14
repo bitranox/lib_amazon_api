@@ -541,7 +541,8 @@ class FulfillmentOutbound20200701Client:
     def iter_list_all_fulfillment_orders_pages(self, **params: Unpack[ListAllFulfillmentOrdersPageParams]) -> Iterator[ListAllFulfillmentOrdersResponse]:
         """Yield every page of list_all_fulfillment_orders(), following ``payload.nextToken`` into ``nextToken``.
 
-        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token (or repeats the one just sent).
+        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token or names one this pager already sent,
+        which ends a cycle of tokens.
 
         Args:
             **params: The parameters of the first call, without the page token.
@@ -555,12 +556,14 @@ class FulfillmentOutbound20200701Client:
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
+        sent: set[str] = set()
         while True:
             page = self.list_all_fulfillment_orders(**params) if token is None else self.list_all_fulfillment_orders(**params, next_token=token)
             yield page
             next_token = _next_token_list_all_fulfillment_orders(page)
-            if not next_token or next_token == token:
+            if not next_token or next_token in sent:
                 return
+            sent.add(next_token)
             token = next_token
 
     def create_fulfillment_order(self, **params: Unpack[CreateFulfillmentOrderParams]) -> CreateFulfillmentOrderResponse:
@@ -956,7 +959,8 @@ class FulfillmentOutbound20200701Client:
     def iter_get_feature_inventory_pages(self, **params: Unpack[GetFeatureInventoryPageParams]) -> Iterator[GetFeatureInventoryResponse]:
         """Yield every page of get_feature_inventory(), following ``payload.nextToken`` into ``nextToken``.
 
-        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token (or repeats the one just sent).
+        Each page is one call, under the same rate limit. Iteration ends when an answer carries no next-page token or names one this pager already sent,
+        which ends a cycle of tokens.
 
         Args:
             **params: The parameters of the first call, without the page token.
@@ -971,12 +975,14 @@ class FulfillmentOutbound20200701Client:
             lib_amazon_api.domain.errors.AmazonApiError: The call was built and failed; the subclass says how.
         """
         token: str | None = None
+        sent: set[str] = set()
         while True:
             page = self.get_feature_inventory(**params) if token is None else self.get_feature_inventory(**params, next_token=token)
             yield page
             next_token = _next_token_get_feature_inventory(page)
-            if not next_token or next_token == token:
+            if not next_token or next_token in sent:
                 return
+            sent.add(next_token)
             token = next_token
 
     def get_feature_sku(self, **params: Unpack[GetFeatureSkuParams]) -> GetFeatureSkuResponse:
