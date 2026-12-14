@@ -154,11 +154,12 @@ _RDT_INVALID_CAUSES = (
     "holds no personal data)"
 )
 
-#: The settings that send restricted calls without a Restricted Data Token.
+#: The settings that send restricted calls without a Restricted Data Token. Their defaults live in
+#: the configuration, which this layer cannot read, so the text names none of them.
 _RDT_SETTINGS = (
     "[amazon.restricted_data] enabled = false sends every restricted call with the access token, without the personal "
     "data; data_elements = [] does that for Orders v0 getOrders, getOrder and getOrderItems only, and "
-    "report_documents = false (the default) for Reports getReportDocument"
+    "report_documents = false for Reports getReportDocument"
 )
 
 

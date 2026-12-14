@@ -252,7 +252,7 @@ def test_a_tokens_api_server_error_is_retried_before_the_call_is_sent(sp_api: Sp
 SETTINGS_SENTENCE = (
     "[amazon.restricted_data] enabled = false sends every restricted call with the access token, without the personal data; "
     "data_elements = [] does that for Orders v0 getOrders, getOrder and getOrderItems only, and report_documents = false "
-    "(the default) for Reports getReportDocument."
+    "for Reports getReportDocument."
 )
 
 
