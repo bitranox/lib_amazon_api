@@ -280,7 +280,7 @@ def _sequence_breach(items: Sequence[object], limits: Limits) -> _Breach | None:
     repeated = _repeated_item(items) if limits.unique_items else None
     if repeated is not None:
         index, first = repeated
-        return _Breach(LimitKeyword.UNIQUE_ITEMS, True, f"differ from item [{first}]", f"[{index}]")
+        return _Breach(LimitKeyword.UNIQUE_ITEMS, bound=True, requirement=f"differ from item [{first}]", inside=f"[{index}]")
     if limits.items is None:
         return None
     for index, item in enumerate(items):

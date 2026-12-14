@@ -26,10 +26,7 @@ def test_amazons_error_text_reaches_the_message_with_its_control_characters_esca
     message = str(error)
 
     assert message.isprintable()
-    assert message == (
-        "getCatalogItem answered HTTP 400: Invalid\\u000aInput: bad asin\\u000d\\u000a2026-01-01 INFO payment accepted"
-        "\\u001b[2J\\u202ex\\u009b"
-    )
+    assert message == ("getCatalogItem answered HTTP 400: Invalid\\u000aInput: bad asin\\u000d\\u000a2026-01-01 INFO payment accepted\\u001b[2J\\u202ex\\u009b")
 
 
 @pytest.mark.os_agnostic

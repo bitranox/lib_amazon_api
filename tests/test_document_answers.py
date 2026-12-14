@@ -77,7 +77,7 @@ def test_a_create_feed_document_answer_without_an_id_or_a_url_is_refused_before_
     with running_server(_answering(answer)) as sp:
         feeds, _ = _helpers(sp)
 
-        with pytest.raises(DocumentError, match="^createFeedDocument answered without a feedDocumentId and url$"):
+        with pytest.raises(DocumentError, match=r"^createFeedDocument answered without a feedDocumentId and url$"):
             feeds.upload(b"content", content_type="application/octet-stream")
 
     assert storage.requests == []

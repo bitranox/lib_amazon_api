@@ -46,6 +46,7 @@ if TYPE_CHECKING:
     from collections.abc import Sequence
 
 __all__ = [
+    "SHOWN_PROBLEMS",
     "AmazonApiError",
     "ApiError",
     "ApiErrorDetail",
@@ -57,7 +58,6 @@ __all__ = [
     "ParameterValueError",
     "RequestLimitError",
     "RequestTimeoutError",
-    "SHOWN_PROBLEMS",
     "SandboxOnlyOperationError",
     "ThrottledError",
     "UnexpectedResponseError",
@@ -96,9 +96,13 @@ def shown_text(text: str) -> str:
     return f"{escaped}... (cut from {len(text)} characters)" if len(text) > len(kept) else escaped
 
 
+#: The last code point a four-digit ``\\u`` escape can name; one past it needs ``\\U`` and eight digits.
+_LAST_FOUR_DIGIT_CODE = 0xFFFF
+
+
 def _escape(char: str) -> str:
     code = ord(char)
-    return f"\\u{code:04x}" if code <= 0xFFFF else f"\\U{code:08x}"
+    return f"\\u{code:04x}" if code <= _LAST_FOUR_DIGIT_CODE else f"\\U{code:08x}"
 
 
 #: How many validation problems a refusal names (an UnexpectedResponseError, a document or
