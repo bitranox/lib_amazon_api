@@ -40,7 +40,22 @@ answers use (as an aware UTC `datetime`). ISO 8601 text with an offset or `Z` gi
 `datetime`; a date alone (`2024-01-01`) or a time without an offset gives a naive one, as Amazon
 names no zone for it. Any other text that names no time, such as the impossible `2024-02-30`, fails
 the answer with `UnexpectedResponseError`; requests send ISO 8601 only. Requests are strict: an
-unknown or missing parameter is a `TypeError` before anything is sent. A request body is held to
+unknown or missing parameter is a `TypeError` before anything is sent.
+
+Amounts Amazon's models type as `BigDecimal` are `decimal.Decimal`, read digit for digit:
+`Currency.currency_amount` in the Finances (v0, 2024-06-19, invoices 2026-06-25, remittance
+2026-03-17), Transfers and Seller Wallet APIs, the remittance `exchange_rate`, Seller Wallet's
+`balance_amount`, `base_rate`, `effective_fx_rate` and `PaymentPreference.value`, Fulfillment
+Inbound v0 `Amount.value`, and the amounts, measures, geocodes and tax rate of External
+Fulfillment Shipments. Arithmetic mixing one with a float raises `TypeError` (`amount + 1.0`; write
+`amount + Decimal("1.0")`). Every other number field stays as Amazon's model types it: Orders v0
+`Money.amount` is a `str`, Product Pricing v0 `MoneyType.amount` a `float`. A `Decimal` you send is
+written as a JSON number when it has at most 15 significant digits and lies within a double's
+range; any other is refused before anything is sent (`ParameterValueError`, below), and
+`model_dump_json()` refuses one an answer brought (pydantic's `PydanticSerializationError`, naming
+`<Model>.<field>`) rather than round it; `model_dump()` keeps it whole.
+
+A request body is held to
 three rules: every field Amazon's model requires is given, no field the model does not declare is
 added (unless the model allows undeclared fields), and an enum field holds only values of its enum.
 A model only requests carry checks them when you build it (pydantic's `ValidationError`). A model
@@ -56,7 +71,9 @@ Input that cannot be sent is refused before anything is sent, and none of these 
   break those rules, and `ParameterValueError` (in `lib_amazon_api.domain.errors`) for a path value
   that is empty, `.` or `..` (it would name another resource), a datetime without a timezone or a
   number that is NaN or infinite (in a parameter or anywhere in a body: neither can be sent as it
-  is), a header value that is not printable ASCII, a value of a comma-separated query parameter
+  is), a `Decimal` amount that a JSON number cannot carry exactly (more than 15 significant
+  digits, or past a double's range), a header value that is not printable ASCII, a value of a
+  comma-separated query parameter
   that holds a comma (it would split into two values), or a value outside a limit the model
   declares (`RequestLimitError`, see [Request validation](request-validation.md)).
 
@@ -75,16 +92,20 @@ any other refusal, `ThrottledError` when the retries after a 429 ran out (of the
 with Amazon), `RequestTimeoutError` and `NetworkError` for the connection (`NetworkError` also for
 an answer whose content-encoding does not decode: its message then says the answer arrived and the
 request may have been carried out, and it is retried like a dropped connection for an idempotent
-call), and `CallTimeoutError` (a `RequestTimeoutError`) when the next rate-limiter wait, backoff or
+call; and for an answer larger than 32 MiB once decoded, which is not read and never sent again,
+since the same request would get the same answer: its `transient` is False), and `CallTimeoutError` (a `RequestTimeoutError`) when the next rate-limiter wait, backoff or
 exchange would overrun `[amazon.http] call_timeout`; the failure it would have retried is its
-`__cause__`. `UnexpectedResponseError` is a 2xx answer that does not fit the operation's model even
-when read leniently (its `problems` name each field and reason, never the value), and
+`__cause__`. `AuthenticationError` with status 200 also says a token answer could not be used: a
+Login with Amazon answer without a usable `access_token`, or a Restricted Data Token that is not
+printable ASCII text (it could never be sent as a header). `UnexpectedResponseError` is a 2xx answer
+that does not fit the operation's model even when read leniently, or that is not UTF-8 JSON, or
+holds NaN, Infinity or a number past a double's range (its `problems` name each field and reason, never the value), and
 `SandboxOnlyOperationError` a sandbox-only operation (a test-data helper such as
 `createSandboxShipment`) called through a transport for production, refused before anything is sent.
 Each generated method's docstring lists what it raises. Text from an answer that a message repeats
 (Amazon's error code and message, a JSON key named in a problem) has its control characters written
-as `\uXXXX` escapes and is cut after 500 characters, so `str(exc)` is one printable line that is
-safe to log.
+as `\uXXXX` escapes, a word shaped like a token or a client secret replaced with `***`, and is cut
+after 500 characters, so `str(exc)` is one printable line that is safe to log.
 
 Operations that take no selling partner authorization (notifications destinations, for example) take
 a grantless scope: `create_transport(settings, scope=GrantlessScope.NOTIFICATIONS)`, with

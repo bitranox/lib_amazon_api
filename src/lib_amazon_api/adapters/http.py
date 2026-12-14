@@ -39,7 +39,7 @@ def _body(response: httpx2.Response, *, operation: str, abandoned: threading.Eve
     """Read the decoded answer piece by piece, at most :data:`MAX_ANSWER_BYTES`.
 
     Raises:
-        NetworkError: The answer is larger than :data:`MAX_ANSWER_BYTES`.
+        NetworkError: The answer is larger than :data:`MAX_ANSWER_BYTES` (not transient).
         _AbandonedError: The caller's deadline passed: a peer that sends a byte now and then
             would otherwise keep this worker and its connection for the whole body.
     """
@@ -52,7 +52,7 @@ def _body(response: httpx2.Response, *, operation: str, abandoned: threading.Eve
             raise _AbandonedError
         size += len(piece)
         if size > MAX_ANSWER_BYTES:
-            raise NetworkError.unreadable_answer(operation=operation, reason=f"larger than {MAX_ANSWER_BYTES} bytes")
+            raise NetworkError.oversized_answer(operation=operation, limit=MAX_ANSWER_BYTES)
         pieces.append(piece)
     return b"".join(pieces)
 

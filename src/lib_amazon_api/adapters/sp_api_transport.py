@@ -16,11 +16,12 @@ generated clients call. One call goes:
    before an answer arrived and an answer whose content-encoding did not decode (both
    :class:`~lib_amazon_api.domain.errors.NetworkError`) are retried
    the same way, but only for an idempotent method (Amazon sends neither ``Retry-After`` nor a
-   rate header with a 429, sp-api-facts.md section 4);
+   rate header with a 429, sp-api-facts.md section 4); an answer larger than the sender reads
+   is a NetworkError that is not transient, and is never sent again;
 7. anything else raises :class:`~lib_amazon_api.domain.errors.ApiError` with Amazon's errors.
 
 A token request that fails in step 2 before anything was sent to the SP-API host - a failed
-connection, a 5xx or 408, or a Login with Amazon 429 - is retried with the same backoff and
+connection, an undecodable answer, a 5xx or 408, or a Login with Amazon 429 - is retried with the same backoff and
 budget for every method, since the call itself has not been sent yet; the rate limiter gets
 back the token step 1 took, because Amazon counted nothing. The Tokens API request
 for a Restricted Data Token goes through a transport of its own, which retries its access-token
@@ -150,9 +151,9 @@ class TokenSources:
 
 
 def _sent_again(error: NetworkError | ApiError) -> bool:
-    """Whether a failed token request may be sent again: a failed connection, a 5xx or 408, an LWA 429."""
+    """Whether a failed token request may be sent again: a transient network error, a 5xx or 408, an LWA 429."""
     if isinstance(error, NetworkError):
-        return True
+        return error.transient
     if isinstance(error, ThrottledError):
         # The Tokens API's own 429 was already retried by the transport it went through.
         return error.operation == LWA_OPERATION
@@ -252,7 +253,8 @@ class SpApiTransport:
                 overrun the call's budget (the failure about to be retried is its cause).
             lib_amazon_api.domain.errors.RequestTimeoutError: No answer within the deadline.
             NetworkError: The connection failed, or the answer's content-encoding did not decode
-                (for an idempotent method, or a token request: on every attempt).
+                (for an idempotent method, or a token request: on every attempt), or the answer
+                was larger than the sender reads (at once, never sent again).
             SandboxOnlyOperationError: The operation is sandbox-only and this transport is not.
         """
         if request.spec.sandbox_only and not self._sandbox:
@@ -270,10 +272,11 @@ class SpApiTransport:
                     continue
                 raise failed.error from None
             except NetworkError as exc:
-                # A dropped or refused connection carried no answer, so an idempotent call is
-                # safe to send again; a timeout (RequestTimeoutError) is not: it spent the budget.
+                # An idempotent call is safe to send again after a dropped connection or an
+                # undecodable answer; an oversized answer would come back the same (not transient),
+                # and a timeout (RequestTimeoutError) is no NetworkError: it spent the budget.
                 attempts.sent += 1
-                if request.spec.idempotent and self._backoff(attempts, budget, cause=exc):
+                if request.spec.idempotent and exc.transient and self._backoff(attempts, budget, cause=exc):
                     continue
                 raise
             attempts.sent += 1

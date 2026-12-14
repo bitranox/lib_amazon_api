@@ -78,8 +78,8 @@ rich_click, click, rich and lib_cli_exit_tools.
 2. `SpApiTransport.call` waits for the rate limiter, takes the access token (or the Restricted
    Data Token for a restricted operation), and sends through the `HttpSender` under a hard deadline.
    The sender reads at most `MAX_ANSWER_BYTES` (32 MiB, after the content-encoding is undone) of an
-   answer and refuses a larger one as a `NetworkError`; after a timeout its worker stops reading at
-   the next piece the peer sends.
+   answer and refuses a larger one as a `NetworkError` whose `transient` is False, never sent
+   again; after a timeout its worker stops reading at the next piece the peer sends.
 3. A 2xx answer goes back to the method, which decodes it into the generated response model; a
    401/403 renews the token it was sent with, once (a token fetched after a refusal is kept and not
    renewed again; the shared cache entry is removed only while it still holds the refused token,
@@ -392,24 +392,29 @@ every platform), which `config` bounds its timeouts with and `adapters.deadline`
 
 `domain.errors` holds every error a caller catches. Refused before anything is sent:
 `ParameterValueError` (a `ValueError`: a path value that is empty, `.` or `..`, a datetime without
-a timezone, a NaN or infinite number, a comma inside a comma-separated query value, a header value
-that is not printable ASCII) and its subclass `RequestLimitError` (a
+a timezone, a NaN or infinite number, a `Decimal` amount a JSON number cannot carry exactly (past
+15 significant digits or a double's range), a comma inside a comma-separated query value, a header
+value that is not printable ASCII) and its subclass `RequestLimitError` (a
 value outside a limit the model declares). The `AmazonApiError` family, raised once a request is
 built:
 
 * `AuthenticationError`: Login with Amazon refused the credentials; the SP-API, or the Tokens API
   for a Restricted Data Token, refused a call with 401 or 403 twice, or once with a token fetched
   after an earlier refusal; a token answer gave a lifetime
-  not above zero or longer than one day.
+  not above zero or longer than one day, held no usable token, or a Restricted Data Token that is
+  not printable ASCII (these three with status 200).
 * `ApiError`: any other SP-API refusal, with Amazon's `errors` list; its subclass `ThrottledError`
   when the retries after a 429 (of the SP-API or of Login with Amazon) ran out.
 * `RequestTimeoutError`: no complete answer within one exchange's deadline; its subclass
   `CallTimeoutError` when the next wait, backoff or exchange would overrun `call_timeout`.
 * `NetworkError`: the connection failed before an answer arrived, or the answer's
   content-encoding did not decode (its message then says the answer arrived and the request may
-  have been carried out); retried like a dropped connection for an idempotent call.
+  have been carried out); retried like a dropped connection for an idempotent call. An answer
+  larger than `MAX_ANSWER_BYTES` is one too, with `transient` False: never sent again.
 * `UnexpectedResponseError`: a 2xx answer does not fit the operation's model even when read
-  leniently (raised by `apis._runtime.decode_model` and `decode_adapter`).
+  leniently, is not UTF-8 JSON, or holds NaN, Infinity or a number past a double's range (raised
+  by `apis._runtime.decode_model`, `decode_adapter`, `decode_exact_model` and
+  `decode_exact_adapter`).
 * `SandboxOnlyOperationError`: a sandbox-only operation called through a transport for production,
   refused before anything is sent.
 * `DocumentError`: a feed or report document, or a notification, could not be moved, decoded or
@@ -418,9 +423,10 @@ built:
 
 `domain.errors.problem_line` renders one pydantic problem as `<loc joined with dots>: <msg>`, never
 with its input; `apis._runtime`, `schemas._problems` and `config` render refusals with it, and
-`SHOWN_PROBLEMS` (3) is how many of them a refusal names. `domain.errors.shown_text` escapes the
-control characters of outside text and cuts it at 500 characters; `problem_line` and the Login with
-Amazon refusal pass Amazon's text through it. `domain.errors.TOKENS_OPERATION`
+`SHOWN_PROBLEMS` (3) is how many of them a refusal names. `domain.errors.shown_text` replaces
+token- and secret-shaped words with `***`, escapes the control characters of outside text and cuts
+it at 500 characters; every message that repeats outside text (Amazon's error text, the Login with
+Amazon refusal, a JSON key, a document's charset, compression or member name) passes it through. `domain.errors.TOKENS_OPERATION`
 (`createRestrictedDataToken`) is the operation a Tokens API refusal carries; the issuer, the
 Restricted Data Token provider and the refusal texts read it.
 

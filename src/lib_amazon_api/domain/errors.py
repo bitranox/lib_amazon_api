@@ -5,8 +5,9 @@ Every error the library raises for a call that was built and then failed derives
 
 - :class:`AuthenticationError`: Login with Amazon refused the credentials, the SP-API refused a
   call with 401 or 403 twice (the second time with a fresh token), the Tokens API refused a
-  Restricted Data Token with 401 or 403 twice, or a token answer gave a lifetime that is not
-  above zero or longer than one day.
+  Restricted Data Token with 401 or 403 twice, or a token answer could not be used (status 200):
+  a lifetime that is not above zero or longer than one day, no token, or a Restricted Data Token
+  that is not printable ASCII.
 - :class:`ApiError`: the SP-API answered with any other error status; carries the status and
   Amazon's ``errors`` list.
 - :class:`ThrottledError`: an :class:`ApiError`; the SP-API or Login with Amazon kept answering
@@ -16,9 +17,11 @@ Every error the library raises for a call that was built and then failed derives
 - :class:`CallTimeoutError`: a :class:`RequestTimeoutError` raised when the whole call, its
   waits and retries included, would overrun ``[amazon.http] call_timeout``.
 - :class:`NetworkError`: the connection failed before an answer arrived, or the answer's
-  ``content-encoding`` did not decode (the request may then have been carried out).
+  ``content-encoding`` did not decode (the request may then have been carried out), or the answer
+  was larger than the sender reads (not transient: never sent again).
 - :class:`UnexpectedResponseError`: a 2xx answer did not fit the operation's response model
-  (a date that names no time, a value of the wrong type); raised by the generated method.
+  (a date that names no time, a value of the wrong type, NaN or a number past a double's range),
+  or is not UTF-8 JSON; raised by the generated method.
 - :class:`SandboxOnlyOperationError`: a sandbox-only operation was called through a transport for
   production; nothing was sent.
 - :class:`DocumentError`: a feed or report document, or a notification, could not be moved,
@@ -32,7 +35,8 @@ No message carries an access token, a refresh token or a client secret: messages
 only from the status, the operation name and the error codes and messages Amazon returned, and a
 word in Amazon's text shaped like a token or a client secret is replaced with ``***``. Text from
 an answer (Amazon's error codes and messages, a JSON key named in a validation problem) reaches a
-message through :func:`shown_text`: its control characters escaped, its length capped.
+message through :func:`shown_text`: token-shaped words hidden, its control characters escaped, its
+length capped.
 """
 
 from __future__ import annotations
@@ -623,12 +627,15 @@ class NetworkError(AmazonApiError, ConnectionError):
     An answer whose ``content-encoding`` does not decode counts as unread: it is as transient as
     a connection dropped mid-read, and retried the same way. Its message, built by
     :meth:`unreadable_answer`, says that an answer arrived, because the request may then have
-    been carried out.
+    been carried out. An answer larger than the sender reads (:meth:`oversized_answer`) is not
+    transient: the same request gets the same answer, so it is never sent again.
 
     It is also a builtin :class:`ConnectionError` (an :class:`OSError`).
 
     Attributes:
         operation: The operation id, or ``lwa-token`` for a Login with Amazon request.
+        transient: True when sending the request again may succeed (every cause but an
+            oversized answer); the transport retries only a transient one.
 
     Examples:
         >>> str(NetworkError(operation="getCatalogItem", reason="ConnectError"))
@@ -640,10 +647,33 @@ class NetworkError(AmazonApiError, ConnectionError):
     def __init__(self, *, operation: str, reason: str) -> None:
         super().__init__(f"{operation} failed before an answer arrived: {reason}")
         self.operation = operation
+        self.transient = True
+
+    @classmethod
+    def oversized_answer(cls, *, operation: str, limit: int) -> NetworkError:
+        """Return the error for an answer larger than the sender reads; not transient.
+
+        Args:
+            operation: The operation id, or ``lwa-token``.
+            limit: The most bytes the sender reads of one answer, once decoded.
+
+        Returns:
+            A NetworkError with ``transient`` False, whose message says the answer arrived and
+            the request may have been carried out.
+
+        Examples:
+            >>> error = NetworkError.oversized_answer(operation="getThing", limit=1024)
+            >>> str(error), error.transient
+            ('getThing got an answer larger than 1024 bytes, which was not read; the request may have been carried out', False)
+        """
+        error = cls(operation=operation, reason="oversized answer")
+        error.args = (f"{operation} got an answer larger than {limit} bytes, which was not read; the request may have been carried out",)
+        error.transient = False
+        return error
 
     @classmethod
     def unreadable_answer(cls, *, operation: str, reason: str) -> NetworkError:
-        """Return the error for an answer that arrived but could not be read.
+        """Return the error for an answer that arrived but whose content-encoding did not decode.
 
         Args:
             operation: The operation id, or ``lwa-token``.

@@ -37,4 +37,9 @@ send the call without a token, and ends with Amazon's first error code and messa
 - `AuthenticationError` (status 401 or 403) when the request is refused with a fresh access token;
   the application may hold none of the roles the Tokens API requires.
 
+A token answer that cannot be used raises `AuthenticationError` with status 200: one without a
+`restrictedDataToken`, one whose `expiresIn` is not above 0 and at most 86400 seconds, or one whose token is not
+printable ASCII text (it could never be sent as a header). An answer larger than 32 MiB once
+decoded is a `NetworkError` that is not read and not asked for again.
+
 `status`, `errors` and `operation` (`createRestrictedDataToken`) are the Tokens API's own.

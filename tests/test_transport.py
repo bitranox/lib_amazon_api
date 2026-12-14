@@ -7,6 +7,7 @@ handed in, through the overrides the composition offers for that.
 
 from __future__ import annotations
 
+import gzip
 import importlib
 import json
 import logging
@@ -39,7 +40,7 @@ from sp_api_fakes import (
 )
 
 from lib_amazon_api import apis
-from lib_amazon_api.adapters.http import HttpxSender
+from lib_amazon_api.adapters.http import MAX_ANSWER_BYTES, HttpxSender
 from lib_amazon_api.adapters.lwa import LwaTokenClient, LwaTokenProvider
 from lib_amazon_api.adapters.rate_limiter import MIN_OBSERVED_RATE, CallerIdentity, RateLimiter
 from lib_amazon_api.adapters.sp_api_transport import SpApiTransport, TokenSources, TransportTarget
@@ -603,6 +604,37 @@ def test_a_token_answer_that_cannot_be_decoded_is_retried_like_a_dropped_connect
         assert len(lwa.requests) == 2
         assert sp.requests[0].headers["x-amz-access-token"] == "Atza|token-1"
     assert item.asin == "B000TEST01"
+
+
+# An answer one byte over the cap once decoded; gzip keeps it small on the wire.
+_OVERSIZED = Reply(body=gzip.compress(b"0" * (MAX_ANSWER_BYTES + 1)), headers={"content-encoding": "gzip"})
+
+
+@pytest.mark.os_agnostic
+def test_an_oversized_answer_is_not_sent_again_even_for_get(lwa: FakeServer, clock: FakeClock) -> None:
+    # The same request gets the same answer: sending it again only reads another 32 MiB.
+    with running_server([_OVERSIZED, _ok()]) as sp:
+        with pytest.raises(NetworkError) as caught:
+            _catalog(sp, lwa, clock).get_catalog_item(asin="A", marketplace_ids=["X"])
+
+        assert len(sp.requests) == 1
+    assert str(caught.value) == "getCatalogItem got an answer larger than 33554432 bytes, which was not read; the request may have been carried out"
+    assert caught.value.transient is False
+    assert clock.sleeps == []
+
+
+@pytest.mark.os_agnostic
+def test_an_oversized_token_answer_is_not_asked_for_again(clock: FakeClock) -> None:
+    def oversized(request: Recorded) -> Reply:
+        del request
+        return _OVERSIZED
+
+    with running_server(oversized) as lwa, running_server([_ok()]) as sp:
+        with pytest.raises(NetworkError, match=r"^lwa-token got an answer larger than 33554432 bytes"):
+            _catalog(sp, lwa, clock).get_catalog_item(asin="A", marketplace_ids=["X"])
+
+        assert len(lwa.requests) == 1
+        assert sp.requests == []
 
 
 @pytest.mark.os_agnostic

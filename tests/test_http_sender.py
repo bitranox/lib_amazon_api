@@ -44,7 +44,7 @@ def test_an_answer_over_the_cap_is_refused_as_unreadable(encoding: str) -> None:
     with running_server([reply]) as server:
         sender = server.owns(HttpxSender(timeout=30.0))
 
-        with pytest.raises(NetworkError, match=r"^getThing got an answer that could not be read \(larger than 33554432 bytes\)"):
+        with pytest.raises(NetworkError, match=r"^getThing got an answer larger than 33554432 bytes, which was not read; "):
             sender.send(_get(server.url), operation="getThing")
 
 
