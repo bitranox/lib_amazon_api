@@ -389,7 +389,10 @@ type and application type only. READ IN A MODEL FILE where marked.
   answered; Transfers 2024-06-01 2, Listings Items, Messaging 2026-04-20 and Promotions one each);
   and a grantless operation called with a seller's token (Tracking 2026-01-30 getShipmentTracking,
   13 entries; requested for its `sellingpartnerapi::shipments:track` scope, Login with Amazon
-  refuses the token with 400 `invalid_scope`, as it does for the notifications scope). For 32
+  refuses the token with 400 `invalid_scope`, as it does for the notifications scope; MEASURED
+  2026-12-14: the production application gets the grantless token for the notifications,
+  shipments:track and client_credential:rotation scopes, the sandbox hosts accept it, and with it
+  all 13 entries are answered as the model says). For 32
   entries all three hosts answer 403 and the cause is unknown: A+ Content 2020-11-01 (all 15
   entries, createMedia, getMedia, updateMedia), Seller Wallet deleteScheduleTransaction 8, Finances
   2024-06-19 listBalances and listSummary 5, and one each in Delivery Shipment Invoice
@@ -417,7 +420,11 @@ type and application type only. READ IN A MODEL FILE where marked.
     error get a 2xx answer.
   - 32 answer 403 on all three hosts for an unknown cause and 5 because they name an invalid
     marketplace id (above).
-  - 18 entries of grantless operations fail before the call: Login with Amazon answers the
+  - 18 entries of grantless operations fail before the call with the sandbox application's
+    credentials (MEASURED 2026-12-14 with the production application's token instead: the 13
+    Tracking entries are answered as the model says; of the 5 Notifications entries getDestinations
+    answers an empty list, getDestination and deleteDestination 404 NotFound, getSubscriptionById
+    and deleteSubscriptionById 403): Login with Amazon answers the
     `client_credentials` grant for the sandbox application with 400 `invalid_scope` (5
     Notifications operations, and Tracking getShipmentTracking's 13 entries).
   - 22 answer with other data than the canned response (vendor transaction ids gain a `mock-`

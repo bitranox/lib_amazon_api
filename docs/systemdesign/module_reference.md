@@ -404,7 +404,9 @@ project layout.
   only reach it by the default rule; `sandbox_known.py` lists the entries the
   sandbox answers differently, as strict `xfail`), the FBA Inventory dynamic sandbox, `health` and
   `catalog-search` through `main()`, and a report download with its storage headers; no sandbox
-  test calls a production host. `test_live_production_readonly.py` makes read-only calls against a
+  test calls a production host. The grantless entries take their token from the production
+  application's credentials (`conftest.py`, `grantless_credentials`), since Login with Amazon refuses
+  the sandbox application's grantless request, and skip without them. `test_live_production_readonly.py` makes read-only calls against a
   live seller account when `production_credentials.py` finds one (two variables of its own): every
   client sends through `ReadOnlyTransport`, which refuses any operation that is not a GET unless it
   carries `mode=VALIDATION_PREVIEW` (Listings Items put and patch, which Amazon checks without

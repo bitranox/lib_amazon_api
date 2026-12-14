@@ -789,7 +789,10 @@ answer with the model's canned response; an entry the sandbox answers differentl
 `xfail` listed with its reason in `tests/integration/sandbox_known.py`. An entry goes to the one
 sandbox host that serves its operation where the sandbox serves it on one host only (measured,
 `SANDBOX_HOSTS` in `tests/integration/sandbox_cases.py`), else to the region of the marketplace it
-names, else to the NA host; a grantless operation is sent with a token for its scope. They also
+names, else to the NA host. A grantless operation is sent with a token for its scope, and Login
+with Amazon grants that token to a production application only (a sandbox application's request
+answers 400 `invalid_scope`), so the 18 grantless entries use the production credentials file of
+the next section and skip without it; they still go to the sandbox hosts only. They also
 run the FBA Inventory dynamic sandbox end to end, `health` and `catalog-search` through the command
 line, and a report download.
 

@@ -33,9 +33,13 @@ _INVALID_MARKETPLACE = (
     "the entry names a marketplace id no store has, and all three sandbox hosts answer 403 Unauthorized 'Access to "
     "requested resource is denied.' instead of the entry's 400 (the operation's other entry is answered)"
 )
-_GRANTLESS_SCOPE = (
-    "Login with Amazon refuses the sandbox application's grantless token request for the operation's scope "
-    "(400 invalid_scope; seen for the notifications and the shipments:track scope)"
+# Grantless entries run with the production application's token (conftest); measured 2026-12-14 on
+# the EU sandbox host.
+_NO_DESTINATIONS = "the sandbox answers an empty destination list with the production application's grantless token instead of the entry's destinations"
+_NO_SUCH_DESTINATION = "the sandbox answers 404 NotFound 'The requested resource doesn't exist.' for the entry's destination id"
+_SUBSCRIPTION_DENIED = (
+    "the sandbox answers 403 Unauthorized 'Access to requested resource is denied.' to the production application's "
+    "grantless notifications token, also with a fresh one"
 )
 _NO_MATCH = "the sandbox matches no entry and answers 400 InvalidInput 'Could not match input arguments'"
 _GENERIC_INVALID = "the sandbox answers 400 InvalidInput 'Invalid Input' instead of the entry's answer"
@@ -97,27 +101,9 @@ SANDBOX_DIFFERS: Mapping[str, str] = MappingProxyType(
             "transfers_2024_06_01:listExpectedPayouts:400:0",
             "transfers_2024_06_01:listPayouts:400:0",
         ),
-        **_each(
-            _GRANTLESS_SCOPE,
-            "notifications_v1:deleteDestination:200:0",
-            "notifications_v1:deleteSubscriptionById:200:0",
-            "notifications_v1:getDestination:200:0",
-            "notifications_v1:getDestinations:200:0",
-            "notifications_v1:getSubscriptionById:200:0",
-            "tracking_2026_01_30:getShipmentTracking:200:0",
-            "tracking_2026_01_30:getShipmentTracking:200:1",
-            "tracking_2026_01_30:getShipmentTracking:200:10",
-            "tracking_2026_01_30:getShipmentTracking:200:2",
-            "tracking_2026_01_30:getShipmentTracking:200:3",
-            "tracking_2026_01_30:getShipmentTracking:200:4",
-            "tracking_2026_01_30:getShipmentTracking:200:5",
-            "tracking_2026_01_30:getShipmentTracking:200:6",
-            "tracking_2026_01_30:getShipmentTracking:200:7",
-            "tracking_2026_01_30:getShipmentTracking:200:8",
-            "tracking_2026_01_30:getShipmentTracking:200:9",
-            "tracking_2026_01_30:getShipmentTracking:400:0",
-            "tracking_2026_01_30:getShipmentTracking:400:1",
-        ),
+        **_each(_NO_DESTINATIONS, "notifications_v1:getDestinations:200:0"),
+        **_each(_NO_SUCH_DESTINATION, "notifications_v1:deleteDestination:200:0", "notifications_v1:getDestination:200:0"),
+        **_each(_SUBSCRIPTION_DENIED, "notifications_v1:deleteSubscriptionById:200:0", "notifications_v1:getSubscriptionById:200:0"),
         **_each(
             _NO_MATCH,
             "action_items_2026_06_01:dismissActionItem:400:0",
