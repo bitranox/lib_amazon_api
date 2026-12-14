@@ -352,6 +352,32 @@ def test_a_sku_unknown_in_one_marketplace_still_answers_for_the_other(answers: A
 
 
 @pytest.mark.os_agnostic
+@pytest.mark.parametrize("status", [400, 500])
+def test_a_sku_failing_otherwise_in_one_marketplace_is_an_error_not_a_partial_answer(
+    answers: Answers, sp: FakeServer, capsys: pytest.CaptureFixture[str], status: int
+) -> None:
+    def answer(request: Recorded) -> Reply:
+        if dict(request.query).get("marketplaceIds") == "A13V1IB3VIYZZH":
+            return Reply(status=404, body=b'{"errors": [{"code": "NOT_FOUND", "message": "not listed"}]}')
+        return Reply(status=status, body=b'{"errors": [{"code": "InvalidInput", "message": "refused"}]}')
+
+    answers["/listings/2021-08-01/items/SELLER1/SKU-1"] = answer
+    code, out, _ = _run(sp, ["asin-for-sku", "SKU-1", "-m", "FR", "-m", "DE", "--json"], capsys)
+
+    envelope = json.loads(out)
+    assert code == EXIT_ERROR
+    assert (envelope["ok"], envelope["data"], envelope["error"]["type"], envelope["error"]["status"]) == (False, None, "ApiError", status)
+
+
+@pytest.mark.os_agnostic
+def test_a_sku_unknown_in_every_marketplace_says_so_to_a_person(sp: FakeServer, capsys: pytest.CaptureFixture[str]) -> None:
+    code, out, err = _run(sp, ["asin-for-sku", "SKU-404", "-m", "FR", "-m", "DE"], capsys)
+
+    assert (code, out, err) == (EXIT_NO, "no listing with SKU SKU-404\n", "")
+    assert len(_calls(sp)) == 2
+
+
+@pytest.mark.os_agnostic
 def test_an_unknown_sku_answers_no(sp: FakeServer, capsys: pytest.CaptureFixture[str]) -> None:
     code, out, _ = _run(sp, ["asin-for-sku", "SKU-404", "--json"], capsys)
 
