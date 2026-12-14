@@ -353,6 +353,33 @@ def _validated(adapter: TypeAdapter[object], text: bytes | bytearray | str, *, w
     raise DocumentError(f"{what} does not fit its model: {problem}")
 
 
+def _names_non_finite(text: bytes | bytearray | str) -> bool:
+    """Tell whether ``NaN`` or ``Infinity`` occurs anywhere in ``text``, in a string or not."""
+    if isinstance(text, str):
+        return "NaN" in text or "Infinity" in text
+    return b"NaN" in text or b"Infinity" in text
+
+
+def _validated_document(adapter: TypeAdapter[object], text: bytes | bytearray | str, *, what: str) -> object:
+    """As :func:`_validated`, straight from the text to the model when the text cannot hold ``NaN`` or ``Infinity``.
+
+    ``validate_json`` skips the JSON tree :func:`strict_json` builds first, which halves the time
+    and lowers the peak (the tree is held beside the model), but it reads ``NaN`` and ``Infinity``
+    as floats where the model takes any value (an undeclared member), which :func:`strict_json`
+    refuses. A text in which neither word occurs, in a string or not, cannot hold them, so only
+    such a text takes the direct path; any other is read as :func:`_validated` reads it.
+    """
+    if _names_non_finite(text):
+        return _validated(adapter, text, what=what)
+    try:
+        return adapter.validate_json(text)
+    except ValidationError as exc:
+        invalid = [error for error in exc.errors(include_url=False, include_input=False) if error["type"] == "json_invalid"]
+        # The same words strict_json gives for text that is not JSON: the reader's own message.
+        problem = str(invalid[0].get("ctx", {}).get("error", "")) if invalid else problems(exc)
+    raise DocumentError(f"{what} does not fit its model: {problem}")
+
+
 def _name(raw: bytes, decode: _Decode) -> str:
     try:
         name = strict_json(decode(raw))
@@ -529,7 +556,7 @@ def parse_document(chunks: Iterable[bytes], *, model: type[_M], charset: str | N
     held = _held(chunks, chosen.max_document_bytes)
     if decode is _same and held.startswith(_UTF8_BOM):
         del held[: len(_UTF8_BOM)]
-    parsed = _validated(typing.cast("TypeAdapter[object]", _root_adapter(model)), decode(held), what="the document")
+    parsed = _validated_document(typing.cast("TypeAdapter[object]", _root_adapter(model)), decode(held), what="the document")
     return typing.cast("_M", parsed)
 
 

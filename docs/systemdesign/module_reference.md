@@ -192,9 +192,12 @@ evidence each rests on are hand-kept in `scripts/generate/schema_types.py`.
   validates each element of a root array as its row model, each other root member whole, in
   document order; `DocumentPart(name, value)` names the root model's attribute (an undeclared member
   keeps its JSON name and is read as JSON values). `parse_document(chunks, *, model, ...)` counts the
-  bytes against `DocumentLimits.max_document_bytes` while reading, then validates once. Both parse
-  with `pydantic_core.from_json(cache_strings=False)` plus `validate_python` and raise
-  `DocumentError` naming the row and field, never a value. Charset: UTF-8, ASCII or none read as
+  bytes against `DocumentLimits.max_document_bytes` while reading, then validates once. `iter_rows`
+  parses with `pydantic_core.from_json(cache_strings=False)` plus `validate_python`;
+  `parse_document` validates straight from the text (`validate_json`, no JSON tree held beside the
+  model) unless the text holds the word `NaN` or `Infinity` anywhere, which `validate_json` would
+  let through in an undeclared member, and then reads it as `iter_rows` does. Both refuse `NaN` and
+  `Infinity` anywhere and raise `DocumentError` naming the row and field, never a value. Charset: UTF-8, ASCII or none read as
   they are; a single-byte charset from `_SINGLE_BYTE_CHARSETS` (ISO-8859-x, windows-125x, the DOS
   code pages, KOI8, the Mac code pages and a few more) decoded, by `iter_rows` row by row and by
   `parse_document` whole; any other charset refused with `DocumentError`.

@@ -246,6 +246,28 @@ def test_a_whole_document_that_is_not_json_or_does_not_fit_is_refused_naming_no_
 
 
 @pytest.mark.os_agnostic
+def test_a_whole_document_that_is_not_json_is_refused_with_the_reader_s_own_words() -> None:
+    with pytest.raises(DocumentError, match=r"^the document does not fit its model: EOF while parsing a list at line 1 column 17$"):
+        parse_document([b'{"salesByAsin": ['], model=VendorSalesReport)
+
+
+@pytest.mark.os_agnostic
+@pytest.mark.parametrize("constant", ["NaN", "Infinity", "-Infinity"])
+def test_a_whole_document_holding_a_non_finite_number_anywhere_is_refused(constant: str) -> None:
+    # An undeclared member takes any value, so only the reader can refuse the word.
+    for content in (f'{{"salesByAsin": [], "unlisted": {constant}}}', f'{{"salesByAsin": [{{"asin": "B0", "unlisted": [{constant}]}}]}}'):
+        with pytest.raises(DocumentError, match=r"^the document does not fit its model: (expected value|invalid number) at line 1 column \d+$"):
+            parse_document([content.encode()], model=VendorSalesReport)
+
+
+@pytest.mark.os_agnostic
+def test_a_whole_document_naming_nan_inside_a_string_is_read() -> None:
+    content = b'{"salesByAsin": [{"asin": "NaN-Infinity-B0"}]}'
+
+    assert parse_document([content], model=VendorSalesReport).sales_by_asin == [SalesByAsin(asin="NaN-Infinity-B0")]
+
+
+@pytest.mark.os_agnostic
 @pytest.mark.parametrize("charset", [None, "UTF-8", "utf8", "us-ascii", "utf-8-sig"])
 def test_utf8_and_its_spellings_are_read_as_utf8(charset: str | None) -> None:
     content = _row_document("Gr\u00fc\u00dfe")
