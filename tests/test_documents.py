@@ -26,7 +26,7 @@ from lib_amazon_api.apis.feeds_2021_06_30 import FeedsClient
 from lib_amazon_api.apis.reports_2021_06_30 import ReportsClient
 from lib_amazon_api.composition import create_document_policy, create_document_transfer, create_transport
 from lib_amazon_api.documents import FeedDocuments, ReportDocuments, gunzip_chunks
-from lib_amazon_api.domain import AmazonApiError, DocumentError, DocumentLimits, RequestLimitError
+from lib_amazon_api.domain import AmazonApiError, DocumentError, DocumentLimits, NetworkError, RequestLimitError
 from lib_amazon_api.schemas import iter_rows, parse_document
 from lib_amazon_api.schemas.feeds.listings_feed_processing_report_schema_v2 import ListingsFeedProcessingReport
 from lib_amazon_api.schemas.feeds.listings_feed_schema_v2 import Header, ListingsFeed, MessagesDelete
@@ -115,6 +115,16 @@ def test_a_feed_from_an_iterable_is_put_whole_with_its_length(storage: FakeServe
     (upload,) = _uploads(storage)
     assert upload.body == TAB_REPORT
     assert upload.headers["content-length"] == str(len(TAB_REPORT))
+
+
+@pytest.mark.os_agnostic
+def test_an_upload_answer_that_cannot_be_decoded_is_a_network_error() -> None:
+    # httpx2 reads and decodes the PUT's answer; a content-encoding that does not decode raises
+    # DecodingError, which is no TransportError.
+    with running_server([Reply(body=b"this is not gzip", headers={"content-encoding": "gzip"})]) as storage:
+        transfer = storage.owns(create_document_transfer(SETTINGS))
+        with pytest.raises(NetworkError, match="failed before an answer arrived: DecodingError"):
+            transfer.upload(storage.url + "/upload", content_type="text/plain", chunks=[b"ab"], size=2)
 
 
 @pytest.mark.os_agnostic

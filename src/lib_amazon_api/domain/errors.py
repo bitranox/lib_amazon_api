@@ -498,7 +498,10 @@ class CallTimeoutError(RequestTimeoutError):
 
 
 class NetworkError(AmazonApiError, ConnectionError):
-    """The connection failed (refused, reset, TLS or DNS failure) before an answer arrived.
+    """The connection failed (refused, reset, TLS or DNS failure) before an answer arrived, or the answer could not be read.
+
+    An answer whose ``content-encoding`` does not decode counts as unread: it is as transient as
+    a connection dropped mid-read, and retried the same way.
 
     It is also a builtin :class:`ConnectionError` (an :class:`OSError`).
 

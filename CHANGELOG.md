@@ -45,6 +45,10 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
   `rot13`, `zlib`, `idna` and the like) now raises `DocumentError` too, not a bare `LookupError` or
   `UnicodeError`. The single-byte charsets accepted are an explicit list (ISO-8859-x, windows-125x,
   the DOS code pages, KOI8, the Mac code pages and a few more).
+- An SP-API, Login with Amazon or storage answer whose `content-encoding` does not decode (a
+  `gzip` label on a body that is no gzip) raises `NetworkError` instead of a bare
+  `httpx2.DecodingError`, which no `except AmazonApiError` caught. Like a connection dropped
+  mid-read, it is retried for an idempotent call and for the token request.
 
 ## [0.1.1] - 2026-12-14
 

@@ -45,6 +45,7 @@ from lib_amazon_api.composition import TransportOverrides, create_transport
 from lib_amazon_api.config import AmazonSettings, ConfigurationError
 from lib_amazon_api.domain import (
     AccessToken,
+    AmazonApiError,
     ApiError,
     AuthenticationError,
     CallTimeoutError,
@@ -477,6 +478,46 @@ def test_a_connection_closed_without_an_answer_is_not_retried_for_post(lwa: Fake
             _transport(sp, lwa, clock).call(request)
 
         assert len(sp.requests) == 1
+
+
+# A 200 whose body says it is gzip but is not: httpx2 raises DecodingError while reading it, which
+# is a RequestError but no TransportError.
+_BROKEN_GZIP = Reply(body=b"this is not gzip", headers={"content-encoding": "gzip"})
+
+
+@pytest.mark.os_agnostic
+def test_an_answer_that_cannot_be_decoded_is_a_network_error_and_retried_for_get(lwa: FakeServer, clock: FakeClock) -> None:
+    with running_server([_BROKEN_GZIP, _ok()]) as sp:
+        item = _catalog(sp, lwa, clock).get_catalog_item(asin="A", marketplace_ids=["X"])
+
+        assert len(sp.requests) == 2
+    assert item.asin == "B000TEST01"
+
+
+@pytest.mark.os_agnostic
+def test_an_answer_that_cannot_be_decoded_is_a_network_error_for_post(lwa: FakeServer, clock: FakeClock) -> None:
+    request = OperationRequest(spec=SPEC_POST, path="/things", body=b"{}")
+    with running_server([_BROKEN_GZIP, _ok()]) as sp:
+        with pytest.raises(NetworkError, match="createThing failed before an answer arrived: DecodingError") as caught:
+            _transport(sp, lwa, clock).call(request)
+
+        assert len(sp.requests) == 1
+    assert isinstance(caught.value, AmazonApiError)
+
+
+@pytest.mark.os_agnostic
+def test_a_token_answer_that_cannot_be_decoded_is_retried_like_a_dropped_connection(issuer: TokenIssuer, clock: FakeClock) -> None:
+    answers = iter([_BROKEN_GZIP])
+
+    def token_endpoint(request: Recorded) -> Reply:
+        return next(answers, None) or issuer(request)
+
+    with running_server(token_endpoint) as lwa, running_server([_ok()]) as sp:
+        item = _catalog(sp, lwa, clock).get_catalog_item(asin="A", marketplace_ids=["X"])
+
+        assert len(lwa.requests) == 2
+        assert sp.requests[0].headers["x-amz-access-token"] == "Atza|token-1"
+    assert item.asin == "B000TEST01"
 
 
 @pytest.mark.os_agnostic

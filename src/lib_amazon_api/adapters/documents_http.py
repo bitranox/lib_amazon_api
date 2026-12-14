@@ -139,7 +139,8 @@ class HttpxDocumentTransfer:
             response = self._client.put(_checked(url), content=chunks, headers=headers)
         except httpx2.TimeoutException:
             raise RequestTimeoutError(operation=_OPERATION_UPLOAD, timeout=self.timeout) from None
-        except httpx2.TransportError as exc:
+        except httpx2.RequestError as exc:
+            # A TransportError, or a DecodingError: the answer's content-encoding did not decode.
             raise NetworkError(operation=_OPERATION_UPLOAD, reason=type(exc).__name__) from None
         if response.status_code not in _HTTP_SUCCESS_RANGE:
             raise _refusal(response, what="upload")
@@ -179,5 +180,5 @@ class HttpxDocumentTransfer:
                 yield from _after(response.iter_raw(DOCUMENT_PIECE_SIZE), drop, start=start)
         except httpx2.TimeoutException:
             raise RequestTimeoutError(operation=_OPERATION_DOWNLOAD, timeout=self.timeout) from None
-        except httpx2.TransportError as exc:
+        except httpx2.RequestError as exc:
             raise NetworkError(operation=_OPERATION_DOWNLOAD, reason=type(exc).__name__) from None

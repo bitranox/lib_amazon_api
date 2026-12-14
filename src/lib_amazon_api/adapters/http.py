@@ -65,7 +65,7 @@ class HttpxSender:
             RequestTimeoutError: No complete answer within the deadline.
             lib_amazon_api.domain.errors.CallTimeoutError: The running call's budget is spent;
                 nothing was sent.
-            NetworkError: The connection failed.
+            NetworkError: The connection failed, or the answer's content-encoding did not decode.
         """
         budget = active_budget()
         timeout = self.timeout if budget is None else budget.exchange_timeout(self.timeout, operation=operation)
@@ -88,8 +88,10 @@ class HttpxSender:
             return call_with_deadline(exchange, timeout)
         except (FuturesTimeoutError, httpx2.TimeoutException):
             failure: Exception = RequestTimeoutError(operation=operation, timeout=timeout)
-        except httpx2.TransportError as exc:
-            # Only the class name (ConnectError, ReadError ...) goes into the message, so nothing
+        except httpx2.RequestError as exc:
+            # Every other request failure: a TransportError (ConnectError, ReadError ...) and a
+            # DecodingError, an answer whose content-encoding does not decode, which is as
+            # transient as a broken read. Only the class name goes into the message, so nothing
             # the request carried can reach it.
             failure = NetworkError(operation=operation, reason=type(exc).__name__)
         raise failure
