@@ -51,7 +51,12 @@ _M = TypeVar("_M", bound=BaseModel)
 
 _NON_SPACE = re.compile(rb"[^ \t\r\n]")
 _IN_STRING = re.compile(rb'["\\]')
-_STRUCTURE = re.compile(rb'["\[\]{}]')
+# What the structure scan passes in one match: bytes that are neither quote nor bracket, and whole
+# strings that hold no escape and end in the same piece. Every repeat is possessive (++, *+): a
+# string with an escape is scanned once and then left to _string_end, never backtracked over byte
+# by byte, and sre keeps no state per repetition of the group. A plain * there keeps about 115 bytes
+# per repetition, which a row of many short strings turns into hundreds of megabytes.
+_PLAIN_RUN = re.compile(rb'(?:[^"\[\]{}]++|"[^"\\]*+")*+')
 _SCALAR_END = re.compile(rb"[ \t\r\n,\]}]")
 _UTF8_BOM = codecs.BOM_UTF8
 _OPENERS = frozenset(b"{[")
@@ -312,11 +317,17 @@ class _ValueScanner:
         return found.end(), not self._depth
 
     def _structure_step(self, buffer: bytes, position: int) -> tuple[int, bool] | None:
-        """Pass to the next quote or bracket and follow it; None when the piece ends first."""
-        found = _STRUCTURE.search(buffer, position)
-        if found is None:
+        """Pass to the next bracket, or the next string with an escape or past the piece, and follow it; None when the piece ends first."""
+        at = position
+        # At depth 0 the scan stands on the value's first byte; a string value ends with its own
+        # closing quote, so it is never passed whole as part of a run.
+        if self._depth:
+            passed = _PLAIN_RUN.match(buffer, position)
+            # The pattern matches an empty run too, so a match is always found.
+            at = passed.end() if passed is not None else position
+        if at == len(buffer):
             return None
-        byte = buffer[found.start()]
+        byte = buffer[at]
         if byte == _QUOTE:
             self._in_string = True
         elif byte in _OPENERS:
@@ -324,7 +335,7 @@ class _ValueScanner:
         else:
             # A closer of the other kind also counts: pydantic-core refuses the mismatch when it reads the row.
             self._depth -= 1
-        return found.end(), self._depth <= 0 and not self._in_string
+        return at + 1, self._depth <= 0 and not self._in_string
 
 
 def _validated(adapter: TypeAdapter[object], text: bytes | bytearray | str, *, what: str) -> object:
