@@ -32,7 +32,7 @@ from lib_amazon_api.domain.restricted import restricted_operation
 
 from .ir import ParamLocation
 from .jsonutil import JsonMap, UnhandledConstructError, as_map, get_map, get_str
-from .limits import check_pattern
+from .limits import check_model_patterns, check_pattern, patterns
 from .naming import api_name, client_class_name, package_name
 from .operations import OperationsResult, convert_operations
 from .render_client import ClientModule, render_client
@@ -43,7 +43,7 @@ from .text import escape_docstring
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
-    from .ir import Limits, ModelDecl, OperationDecl, TypeExpr
+    from .ir import ModelDecl, OperationDecl, TypeExpr
 
 __all__ = [
     "GENERATED_FILES",
@@ -363,22 +363,12 @@ def _report(relative: str, package: str, converter: SchemaConverter, result: Ope
     return report
 
 
-def _patterns(limits: Limits | None) -> list[str]:
-    if limits is None:
-        return []
-    return ([limits.pattern] if limits.pattern is not None else []) + _patterns(limits.items)
-
-
 def _check_request_patterns(models: dict[str, ModelDecl], request_side: set[str], operations: list[OperationDecl], file_name: str) -> None:
     """Refuse a pattern a request is checked against that the client's regex engine cannot compile."""
-    for name in sorted(request_side):
-        model = models[name]
-        for item in model.fields:
-            for pattern in _patterns(item.limits):
-                check_pattern(pattern, where=f"{model.origin}/properties/{item.json_name}")
+    check_model_patterns(models[name] for name in sorted(request_side))
     for operation in operations:
         for param in operation.params:
-            for pattern in _patterns(param.limits):
+            for pattern in patterns(param.limits):
                 check_pattern(pattern, where=f"{file_name}: parameter {param.wire_name!r} of {operation.operation_id}")
 
 

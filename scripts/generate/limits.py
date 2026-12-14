@@ -26,9 +26,12 @@ from .ir import Limits
 from .jsonutil import UnhandledConstructError
 
 if TYPE_CHECKING:
+    from collections.abc import Iterable
+
+    from .ir import ModelDecl
     from .jsonutil import JsonMap
 
-__all__ = ["LIMIT_KEYS", "LimitNotes", "check_pattern", "limits_note", "read_limits", "render_limits", "with_limits"]
+__all__ = ["LIMIT_KEYS", "LimitNotes", "check_model_patterns", "check_pattern", "limits_note", "patterns", "read_limits", "render_limits", "with_limits"]
 
 # Each keyword with the kind of value it applies to and the Limits attribute it fills.
 _KEYWORDS: dict[str, tuple[str, str]] = {
@@ -181,6 +184,32 @@ def check_pattern(pattern: str, *, where: str) -> None:
         SchemaValidator(core_schema.str_schema(pattern=pattern))
     except SchemaError:
         raise UnhandledConstructError(where, f"the request pattern {pattern!r} does not compile in the client's regex engine (Rust regex)") from None
+
+
+def patterns(limits: Limits | None) -> list[str]:
+    """Return the patterns of ``limits`` and of the limits of its items, outermost first.
+
+    Examples:
+        >>> patterns(Limits(pattern="^a$", items=Limits(pattern="^b$")))
+        ['^a$', '^b$']
+        >>> patterns(None)
+        []
+    """
+    if limits is None:
+        return []
+    return ([limits.pattern] if limits.pattern is not None else []) + patterns(limits.items)
+
+
+def check_model_patterns(models: Iterable[ModelDecl]) -> None:
+    """Refuse a pattern on a field of ``models`` that the client's regex engine cannot compile.
+
+    Raises:
+        UnhandledConstructError: A field's pattern does not compile there; it names the field's pointer.
+    """
+    for model in models:
+        for item in model.fields:
+            for pattern in patterns(item.limits):
+                check_pattern(pattern, where=f"{model.origin}/properties/{item.json_name}")
 
 
 def render_limits(limits: Limits, *, name: str) -> str:
