@@ -196,9 +196,10 @@ evidence each rests on are hand-kept in `scripts/generate/schema_types.py`.
   `schema_types.py` where Amazon's documentation names a version the schema file does not
   (`FEED_PROCESSING_FINISHED` and `REPORT_PROCESSING_FINISHED`: file 2020-09-04, docs 1.0); the
   generator refuses rows that one (type, version) pair would select twice.
-* `_problems.py`: `problems(error)`, the refusal text both readers above use: the first
-  `domain.errors.SHOWN_PROBLEMS` (3) problems, each rendered by `domain.errors.problem_line`, then
-  `; and N more`.
+* `_problems.py`: what both readers above share: `strict_json(text)`, their one JSON parse
+  (`pydantic_core.from_json` without a string cache and refusing `NaN` and `Infinity`), and
+  `problems(error)`, their refusal text: the first `domain.errors.SHOWN_PROBLEMS` (3) problems, each
+  rendered by `domain.errors.problem_line`, then `; and N more`.
 * `_feeds.py`: `listings_feed_json(header, messages)` yields the header, then one piece per message,
   each validated into the feed's own model (`from_attributes`, so single-message-schema models and
   mappings pass) and checked with `apis._runtime.check_request_body`; the 1 to 25,000 message count

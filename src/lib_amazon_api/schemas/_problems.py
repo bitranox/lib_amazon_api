@@ -1,20 +1,48 @@
-"""How a refusal of a document, a row or a notification names the problems pydantic found.
+"""How the document readers and the notification reader read JSON, and name what they refuse.
 
-The document readers and the notification reader share it, so a refusal reads the same whatever
-was refused. Each problem names where it is (``loc`` joined with dots) and what is wrong, never
-the value: a report row or a notification can carry personal data.
+Both share it, so the JSON is read the same and a refusal reads the same whatever was refused.
+Each problem names where it is (``loc`` joined with dots) and what is wrong, never the value: a
+report row or a notification can carry personal data.
 """
 
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+import pydantic_core
+
 from ..domain.errors import SHOWN_PROBLEMS, problem_line
 
 if TYPE_CHECKING:
     from pydantic import ValidationError
 
-__all__ = ["problems"]
+__all__ = ["problems", "strict_json"]
+
+
+def strict_json(text: str | bytes | bytearray) -> object:
+    """Read ``text`` as JSON, refusing ``NaN`` and ``Infinity``, without a cache of repeated strings.
+
+    The cache would grow with the distinct strings of a whole report read row by row.
+
+    Args:
+        text: The JSON text.
+
+    Returns:
+        The value: a dict, list, str, int, float, bool or None.
+
+    Raises:
+        ValueError: The text is not valid JSON, or holds ``NaN`` or ``Infinity``.
+
+    Examples:
+        >>> strict_json(b'{"a": [1, 2.5]}')
+        {'a': [1, 2.5]}
+        >>> strict_json("NaN")
+        Traceback (most recent call last):
+        ...
+        ValueError: expected value at line 1 column 1
+    """
+    parsed: object = pydantic_core.from_json(text, cache_strings=False, allow_inf_nan=False)
+    return parsed
 
 
 def problems(error: ValidationError) -> str:

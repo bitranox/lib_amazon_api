@@ -18,13 +18,12 @@ confirmed, so the caller unwraps the event and passes the notification.
 import functools
 import typing
 
-import pydantic_core
 from pydantic import AliasChoices, BaseModel, ConfigDict, Field, JsonValue, TypeAdapter, ValidationError
 
 from ..apis._runtime import AmazonDatetime
 from ..domain.errors import DocumentError
 from ._entries import NotificationSchema
-from ._problems import problems
+from ._problems import problems, strict_json
 from ._registry import NOTIFICATIONS
 
 __all__ = ["Notification", "NotificationEnvelope", "NotificationMetadata", "notification_model", "parse_notification"]
@@ -141,7 +140,7 @@ def _adapter(row: NotificationSchema) -> TypeAdapter[object]:
 def _json_object(body: str | bytes | bytearray) -> dict[str, JsonValue]:
     """Read the body as a JSON object; refuse anything else."""
     try:
-        parsed = pydantic_core.from_json(body, cache_strings=False, allow_inf_nan=False)
+        parsed = strict_json(body)
     except ValueError as exc:
         problem = f"not valid JSON: {exc}"
     else:

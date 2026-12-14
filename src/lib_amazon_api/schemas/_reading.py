@@ -28,13 +28,12 @@ import types
 import typing
 from typing import TYPE_CHECKING, NamedTuple, TypeVar
 
-import pydantic_core
 from pydantic import BaseModel, JsonValue, TypeAdapter, ValidationError
 
 from ..domain.documents import DocumentLimits
 from ..domain.errors import DocumentError
 from ._entries import Audience
-from ._problems import problems
+from ._problems import problems, strict_json
 from ._registry import REPORTS
 
 if TYPE_CHECKING:
@@ -331,7 +330,7 @@ class _ValueScanner:
 def _validated(adapter: TypeAdapter[object], text: bytes | bytearray | str, *, what: str) -> object:
     """Read ``text`` as JSON and validate it; neither the input nor a value from it reaches the error."""
     try:
-        parsed = pydantic_core.from_json(text, cache_strings=False, allow_inf_nan=False)
+        parsed = strict_json(text)
     except ValueError as exc:
         problem = str(exc)
     else:
@@ -344,7 +343,7 @@ def _validated(adapter: TypeAdapter[object], text: bytes | bytearray | str, *, w
 
 def _name(raw: bytes, decode: _Decode) -> str:
     try:
-        name = pydantic_core.from_json(decode(raw), cache_strings=False, allow_inf_nan=False)
+        name = strict_json(decode(raw))
     except ValueError as exc:
         problem = str(exc)
     else:
