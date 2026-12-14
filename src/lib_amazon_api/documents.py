@@ -346,16 +346,50 @@ def _renewal(fetch: Callable[[], _Downloadable], *, operation: str) -> Callable[
     return lambda: _url(fetch(), operation=operation)
 
 
-def _document_content(fetch: Callable[[], _Downloadable], *, transfer: DocumentTransfer, policy: DocumentPolicy, operation: str, what: str) -> Iterator[bytes]:
-    """Ask for the document, download what it points at and decompress it; refuse an answer without a URL."""
+@dataclass(frozen=True, slots=True)
+class _DocumentKind:
+    """The call that hands out a document's URL, and what a message calls the document."""
+
+    operation: str
+    what: str
+
+
+_REPORT_DOCUMENT = _DocumentKind(operation="getReportDocument", what="report document")
+_FEED_DOCUMENT = _DocumentKind(operation="getFeedDocument", what="feed document")
+
+
+@dataclass(frozen=True, slots=True)
+class _StartedDownload:
+    """A download set up but not yet sent: what decompresses its content, and the content as stored."""
+
+    decode: Callable[[Iterable[bytes]], Iterator[bytes]]
+    raw: Iterator[bytes]
+
+
+def _start(
+    fetch: Callable[[], _Downloadable],
+    *,
+    kind: _DocumentKind,
+    transfer: DocumentTransfer,
+    policy: DocumentPolicy,
+    on_content_type: Callable[[str | None], None] | None = None,
+) -> _StartedDownload:
+    """Ask for the document and set up its download; refuse an answer without a URL or with an unknown compression."""
     document = fetch()
-    url = _url(document, operation=operation)
-    decode = _decoder(document.compression_algorithm, what=what)
-    raw = iter(_ResumedDownload(url, renew=_renewal(fetch, operation=operation), transfer=transfer, policy=policy))
+    url = _url(document, operation=kind.operation)
+    decode = _decoder(document.compression_algorithm, what=kind.what)
+    renew = _renewal(fetch, operation=kind.operation)
+    raw = iter(_ResumedDownload(url, renew=renew, transfer=transfer, policy=policy, on_content_type=on_content_type))
+    return _StartedDownload(decode=decode, raw=raw)
+
+
+def _document_content(fetch: Callable[[], _Downloadable], *, kind: _DocumentKind, transfer: DocumentTransfer, policy: DocumentPolicy) -> Iterator[bytes]:
+    """Ask for the document, download what it points at and decompress it; refuse an answer without a URL."""
+    started = _start(fetch, kind=kind, transfer=transfer, policy=policy)
     try:
-        yield from decode(raw)
+        yield from started.decode(started.raw)
     finally:
-        _closed(raw)
+        _closed(started.raw)
 
 
 def charset_of(content_type: str | None) -> str | None:
@@ -677,17 +711,14 @@ class ReportDocuments:
             lib_amazon_api.domain.errors.AmazonApiError: The ``getReportDocument`` call failed.
         """
         fetch = partial(self._reports.get_report_document, report_document_id=report_document_id)
-        document = fetch()
-        url = _url(document, operation="getReportDocument")
-        decode = _decoder(document.compression_algorithm, what="report document")
         answered: list[str | None] = []
-        renew = _renewal(fetch, operation="getReportDocument")
-        raw = iter(_ResumedDownload(url, renew=renew, transfer=self._transfer, policy=self._policy, on_content_type=answered.append))
+        started = _start(fetch, kind=_REPORT_DOCUMENT, transfer=self._transfer, policy=self._policy, on_content_type=answered.append)
+        raw = started.raw
         # The first piece is read now: a download sends its request only when it is first asked
         # for a piece, and the header arrives with that answer. It is handed on, not dropped.
         first = next(raw, None)
-        started = raw if first is None else chain((first,), raw)
-        return ReportContent(pieces=decode(started), raw=raw, content_type=answered[0] if answered else None, limits=self._policy.limits)
+        begun = raw if first is None else chain((first,), raw)
+        return ReportContent(pieces=started.decode(begun), raw=raw, content_type=answered[0] if answered else None, limits=self._policy.limits)
 
     def chunks(self, report_document_id: str) -> Iterator[bytes]:
         """Yield the report's content, decompressed, piece by piece.
@@ -823,7 +854,7 @@ class FeedDocuments:
             lib_amazon_api.domain.errors.AmazonApiError: The ``getFeedDocument`` call failed.
         """
         fetch = partial(self._feeds.get_feed_document, feed_document_id=feed_document_id)
-        yield from _document_content(fetch, transfer=self._transfer, policy=self._policy, operation="getFeedDocument", what="feed document")
+        yield from _document_content(fetch, kind=_FEED_DOCUMENT, transfer=self._transfer, policy=self._policy)
 
     def save_result(self, feed_document_id: str, target: Path) -> int:
         """Write a feed document's content, decompressed, to ``target`` (as :meth:`ReportDocuments.save`).
