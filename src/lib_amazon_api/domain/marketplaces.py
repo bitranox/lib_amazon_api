@@ -16,6 +16,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import StrEnum
+from types import MappingProxyType
+from typing import TYPE_CHECKING, Final
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
 
 __all__ = [
     "MARKETPLACES",
@@ -101,8 +106,8 @@ MARKETPLACES: tuple[Marketplace, ...] = (
     Marketplace("UK-NONAMAZON", "AZMDEXL2RVFNN", "United Kingdom (Non-Amazon)", Region.EU),
 )
 
-_BY_CODE: dict[str, Marketplace] = {m.code: m for m in MARKETPLACES}
-_BY_ID: dict[str, Marketplace] = {m.marketplace_id: m for m in MARKETPLACES}
+_BY_CODE: Final[Mapping[str, Marketplace]] = MappingProxyType({m.code: m for m in MARKETPLACES})
+_BY_ID: Final[Mapping[str, Marketplace]] = MappingProxyType({m.marketplace_id: m for m in MARKETPLACES})
 
 
 def resolve_marketplace(code_or_id: str) -> Marketplace:

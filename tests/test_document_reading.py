@@ -345,13 +345,11 @@ def test_every_report_type_finds_its_root_model_which_is_a_model_class(row: Any)
 @pytest.mark.os_agnostic
 def test_the_coupon_report_needs_its_audience_and_an_unknown_report_type_is_named() -> None:
     assert report_model("GET_COUPON_PERFORMANCE_REPORT", audience=Audience.SELLER).__name__ == "SellerCouponReport"
-    assert report_model("GET_SALES_AND_TRAFFIC_REPORT", audience="vendor") is SellerSalesAndTrafficReport
+    assert report_model("GET_SALES_AND_TRAFFIC_REPORT", audience=Audience.VENDOR) is SellerSalesAndTrafficReport
     with pytest.raises(LookupError, match=r"'GET_COUPON_PERFORMANCE_REPORT' has one schema per audience \(seller, vendor\): pass audience="):
         report_model("GET_COUPON_PERFORMANCE_REPORT")
     with pytest.raises(LookupError, match="models the report type 'GET_MERCHANT_LISTINGS_ALL_DATA'"):
         report_model("GET_MERCHANT_LISTINGS_ALL_DATA")
-    with pytest.raises(ValueError, match="'buyer' is not a valid Audience"):
-        report_model("GET_COUPON_PERFORMANCE_REPORT", audience="buyer")
 
 
 def _sales_report(rows: int) -> bytes:

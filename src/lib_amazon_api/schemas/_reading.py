@@ -32,7 +32,6 @@ from pydantic import BaseModel, JsonValue, TypeAdapter, ValidationError
 
 from ..domain.documents import DocumentLimits
 from ..domain.errors import DocumentError
-from ._entries import Audience
 from ._problems import problems, strict_json
 from ._registry import REPORTS
 
@@ -40,6 +39,8 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Iterable, Iterator
 
     from typing_extensions import TypeForm
+
+    from ._entries import Audience
 
     #: What turns the bytes of one row into the input pydantic-core reads: the bytes themselves
     #: for UTF-8, text decoded with the declared charset for a single-byte one.
@@ -537,13 +538,13 @@ def _root_adapter(model: type[BaseModel]) -> TypeAdapter[BaseModel]:
     return TypeAdapter(model)
 
 
-def report_model(report_type: str, *, audience: Audience | str | None = None) -> type[BaseModel]:
+def report_model(report_type: str, *, audience: Audience | None = None) -> type[BaseModel]:
     """Return the root model of a report type's document, from the schema registry.
 
     Args:
         report_type: The report type, as ``createReport`` names it (``GET_SALES_AND_TRAFFIC_REPORT``).
-        audience: ``seller`` or ``vendor``; needed only where two schemas serve one report type
-            (``GET_COUPON_PERFORMANCE_REPORT``), ignored elsewhere.
+        audience: :attr:`Audience.SELLER` or :attr:`Audience.VENDOR`; needed only where two
+            schemas serve one report type (``GET_COUPON_PERFORMANCE_REPORT``), ignored elsewhere.
 
     Returns:
         The root model class.
@@ -551,20 +552,19 @@ def report_model(report_type: str, *, audience: Audience | str | None = None) ->
     Raises:
         LookupError: No schema in Amazon's spec models the report type (most report types are
             tab-separated or XML, not JSON), or the type needs an audience that was not given.
-        ValueError: ``audience`` is not ``seller`` or ``vendor``.
 
     Examples:
         >>> report_model("GET_SALES_AND_TRAFFIC_REPORT").__name__
         'SellerSalesAndTrafficReport'
-        >>> report_model("GET_COUPON_PERFORMANCE_REPORT", audience="vendor").__name__
+        >>> from lib_amazon_api.schemas import Audience
+        >>> report_model("GET_COUPON_PERFORMANCE_REPORT", audience=Audience.VENDOR).__name__
         'VendorCouponReport'
     """
-    chosen = None if audience is None else Audience(audience)
     rows = [row for row in REPORTS if row.report_type == report_type]
     if not rows:
         raise LookupError(f"no JSON Schema in Amazon's spec models the report type {report_type!r}")
     if len(rows) > 1:
-        rows = [row for row in rows if row.audience == chosen]
+        rows = [row for row in rows if row.audience == audience]
         if len(rows) != 1:
             choices = ", ".join(sorted(str(row.audience) for row in REPORTS if row.report_type == report_type))
             raise LookupError(f"the report type {report_type!r} has one schema per audience ({choices}): pass audience=")

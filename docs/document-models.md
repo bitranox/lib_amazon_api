@@ -48,8 +48,9 @@ with create_transport(settings) as transport, create_document_transfer(settings)
         print(len(report.sales_and_traffic_by_asin or []), "rows")
 ```
 
-`report_model(report_type, audience=None)` finds the root model of a report type; the coupon
-performance report has one schema per audience, so it needs `audience="seller"` or `"vendor"`. Two
+`report_model(report_type, *, audience=None)` finds the root model of a report type; the coupon
+performance report has one schema per audience, so it needs `audience=Audience.SELLER` or
+`Audience.VENDOR` (`from lib_amazon_api.schemas import Audience`). Two
 limits in `[amazon.documents]` guard against a broken or hostile document: `parse` refuses a
 document longer than `max_document_bytes` (32 MiB) before reading the rest, since the whole parse
 holds several times that much, and `rows` refuses a row (or other root member) longer than
