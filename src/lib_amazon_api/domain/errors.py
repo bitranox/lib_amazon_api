@@ -71,14 +71,21 @@ __all__ = [
 #: is a guard against an answer that is not, so one exception cannot fill a log.
 _SHOWN_TEXT_CHARACTERS = 500
 
+#: Words shaped like a Login with Amazon access token (``Atza|``), refresh token (``Atzr|``),
+#: Restricted Data Token (``Atz.sprdt|``) or client secret (``amzn1.oa2-cs.v1.``). Amazon's error
+#: text is not expected to echo one, but an exception message ends up in logs and CLI output.
+_SECRET_SHAPES = re.compile(r"(?:Atza\||Atzr\||Atz\.sprdt\||amzn1\.oa2-cs\.v1\.)[^\s\"',;]*")
+
 
 def shown_text(text: str) -> str:
-    r"""Return outside text fit for an exception message: printable, one line, bounded in length.
+    r"""Return outside text fit for an exception message: printable, one line, bounded in length, no secrets.
 
     A library user logs ``str(error)``; a line break in Amazon's text would forge a log line, and a
     terminal escape or a right-to-left override would act on the terminal that shows the log. Each
     non-printable character becomes a ``\uXXXX`` escape (``\UXXXXXXXX`` past the BMP), as the
-    CLI's JSON output writes it, and text past :data:`_SHOWN_TEXT_CHARACTERS` characters is cut.
+    CLI's JSON output writes it, and text past :data:`_SHOWN_TEXT_CHARACTERS` characters is cut. A
+    word shaped like a token or a client secret becomes ``***`` first: every piece of outside text
+    reaches a message through here, so none can carry one.
 
     Args:
         text: Text the library did not write: from an answer, a header or a JSON key.
@@ -91,10 +98,13 @@ def shown_text(text: str) -> str:
         'bad asin\\u000d\\u000aINFO forged\\u001b[2J'
         >>> shown_text("x" * 502).endswith("x... (cut from 502 characters)")
         True
+        >>> shown_text("refresh token Atzr|IwEB-x is revoked")
+        'refresh token *** is revoked'
     """
-    kept = text[:_SHOWN_TEXT_CHARACTERS]
+    hidden = _SECRET_SHAPES.sub("***", text)
+    kept = hidden[:_SHOWN_TEXT_CHARACTERS]
     escaped = "".join(char if char.isprintable() else _escape(char) for char in kept)
-    return f"{escaped}... (cut from {len(text)} characters)" if len(text) > len(kept) else escaped
+    return f"{escaped}... (cut from {len(hidden)} characters)" if len(hidden) > len(kept) else escaped
 
 
 #: The last code point a four-digit ``\\u`` escape can name; one past it needs ``\\U`` and eight digits.
@@ -231,11 +241,6 @@ class ApiErrorDetail:
     details: str | None = None
 
 
-#: Words shaped like a Login with Amazon access token (``Atza|``), refresh token (``Atzr|``),
-#: Restricted Data Token (``Atz.sprdt|``) or client secret (``amzn1.oa2-cs.v1.``). Amazon's error
-#: text is not expected to echo one, but an exception message ends up in logs and CLI output.
-_SECRET_SHAPES = re.compile(r"(?:Atza\||Atzr\||Atz\.sprdt\||amzn1\.oa2-cs\.v1\.)[^\s\"',;]*")
-
 #: Why the SP-API may refuse a call twice, the second time with a fresh token. Amazon answers 403
 #: "Access to requested resource is denied." for each of them (measured against the hosted sandbox
 #: for the last two; docs/systemdesign/sp-api-facts.md, section 6), so the message names them all.
@@ -284,9 +289,10 @@ def _refusal_tail(errors: tuple[ApiErrorDetail, ...]) -> str:
 
 
 def _describe(errors: tuple[ApiErrorDetail, ...]) -> str:
-    """Render the first error of a list for an exception message, token-shaped words hidden.
+    """Render the first error of a list for an exception message.
 
-    The code and the message pass through :func:`shown_text`: Amazon's text is outside text.
+    The code and the message pass through :func:`shown_text`: Amazon's text is outside text, so
+    token-shaped words are hidden and the rest escaped and cut.
 
     Examples:
         >>> _describe((ApiErrorDetail("Unauthorized", "token Atza|abc expired"),))
@@ -298,7 +304,7 @@ def _describe(errors: tuple[ApiErrorDetail, ...]) -> str:
         return "no error details"
     first = errors[0]
     more = f" (+{len(errors) - 1} more)" if len(errors) > 1 else ""
-    return _SECRET_SHAPES.sub("***", f"{shown_text(first.code)}: {shown_text(first.message)}{more}")
+    return f"{shown_text(first.code)}: {shown_text(first.message)}{more}"
 
 
 class AmazonApiError(Exception):

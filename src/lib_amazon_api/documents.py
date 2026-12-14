@@ -81,7 +81,7 @@ from .apis.feeds_2021_06_30.models import CreateFeedDocumentSpecification, FeedD
 from .apis.reports_2021_06_30.models import ReportDocumentCompressionAlgorithm
 from .application.ports import DOCUMENT_PIECE_SIZE
 from .domain.documents import DocumentLimits
-from .domain.errors import AmazonApiError, DocumentError, NetworkError, ParameterValueError, RequestTimeoutError
+from .domain.errors import AmazonApiError, DocumentError, NetworkError, ParameterValueError, RequestTimeoutError, shown_text
 from .schemas import LISTINGS_FEED_CONTENT_TYPE, iter_rows, listings_feed_json, parse_document
 
 if TYPE_CHECKING:
@@ -333,7 +333,7 @@ def _decoder(compression: _Compression, *, what: str) -> Callable[[Iterable[byte
         return iter
     if compression in _GZIP:
         return gunzip_chunks
-    raise DocumentError(f"the {what} is compressed with {compression!s}, which is not supported")
+    raise DocumentError(f"the {what} is compressed with {shown_text(str(compression))}, which is not supported")
 
 
 def _url(document: _Downloadable, *, operation: str) -> str:

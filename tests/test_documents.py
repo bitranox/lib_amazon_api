@@ -357,6 +357,18 @@ def test_an_unknown_compression_is_refused_before_anything_is_downloaded(storage
 
 
 @pytest.mark.os_agnostic
+def test_an_unknown_compression_reaches_the_refusal_escaped_and_cut(storage: FakeServer) -> None:
+    named = "ZSTD\r\nINFO forged\x1b[2J" + "Z" * 5_000
+
+    with running_server(SpApi(storage.url, compression=named)) as sp, pytest.raises(DocumentError) as caught:
+        list(_reports(sp).chunks("amzn1.spdoc.1.4.eu.DOC"))
+
+    assert str(caught.value).isprintable()
+    assert "ZSTD\\u000d\\u000aINFO forged\\u001b[2J" in str(caught.value)
+    assert len(str(caught.value)) < 2_000
+
+
+@pytest.mark.os_agnostic
 def test_a_refusing_storage_service_is_a_document_error_naming_only_the_status() -> None:
     # A 403 gets one fresh URL (it may have expired early); the second 403 is raised.
     refusal = Reply(status=403, body=b"<Error><Code>AccessDenied</Code></Error>")

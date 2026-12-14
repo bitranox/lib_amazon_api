@@ -32,7 +32,7 @@ from pydantic import BaseModel, JsonValue, TypeAdapter, ValidationError
 
 from ..apis._runtime import FiniteJsonValue
 from ..domain.documents import DocumentLimits
-from ..domain.errors import DocumentError
+from ..domain.errors import DocumentError, shown_text
 from ._problems import problems, strict_json
 from ._registry import REPORTS
 
@@ -177,12 +177,12 @@ def _decoder(charset: str | None) -> _Decode:
     try:
         name = codecs.lookup(charset).name
     except LookupError:
-        raise DocumentError(f"the document's charset {charset!r} is unknown") from None
+        raise DocumentError(f"the document's charset '{shown_text(charset)}' is unknown") from None
     if name in ("utf-8", "utf-8-sig", "ascii"):
         return _same
     if name not in _SINGLE_BYTE_CHARSETS or not _ascii_preserving_single_byte(name):
         raise DocumentError(
-            f"the document's charset {charset!r} is not supported: JSON is read as UTF-8 or one of the supported single-byte charsets "
+            f"the document's charset '{shown_text(charset)}' is not supported: JSON is read as UTF-8 or one of the supported single-byte charsets "
             "(ISO-8859-x, windows-125x, the DOS code pages, KOI8, the Mac code pages and a few more); "
             "decode the content yourself and pass it encoded as UTF-8"
         )
@@ -429,13 +429,15 @@ def _opens(source: _Source, closer: bytes) -> bool:
 def _rows(source: _Source, name: str, row: TypeAdapter[object], *, limits: DocumentLimits, decode: _Decode) -> Iterator[DocumentPart]:
     """Hand out each element of the root array ``name``, the ``[`` already taken."""
     index = 0
+    # The name of a member the model does not declare is the document's text.
+    shown = shown_text(name)
     more = _opens(source, b"]")
     while more:
-        what = f"row {index} of {name}"
+        what = f"row {index} of {shown}"
         raw = source.value(limit=limits.max_row_bytes, what=what)
         yield DocumentPart(name, _validated(row, decode(raw), what=what))
         index += 1
-        more = _after(source, closer=b"]", what=f"the array {name}")
+        more = _after(source, closer=b"]", what=f"the array {shown}")
 
 
 def _member_parts(source: _Source, layout: _Layout, *, limits: DocumentLimits, decode: _Decode) -> Iterator[DocumentPart]:
@@ -447,12 +449,12 @@ def _member_parts(source: _Source, layout: _Layout, *, limits: DocumentLimits, d
     member = layout.members.get(name)
     if member is None:
         member = _unknown_member(name)
-    _expect(source, b":", what=f"after the member name {name!r}")
+    _expect(source, b":", what=f"after the member name '{shown_text(name)}'")
     if source.peek() == ord("[") and member.row is not None:
         source.skip()
         yield from _rows(source, member.name, member.row, limits=limits, decode=decode)
         return
-    what = f"the member {member.name}"
+    what = f"the member {shown_text(member.name)}"
     raw = source.value(limit=limits.max_row_bytes, what=what)
     yield DocumentPart(member.name, _validated(member.whole, decode(raw), what=what))
 
