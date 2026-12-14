@@ -28,6 +28,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import TYPE_CHECKING, Protocol
 
+from lib_amazon_api.domain.operation_key import OperationKey
 from lib_amazon_api.domain.restricted import restricted_operation
 
 from .ir import ParamLocation
@@ -384,7 +385,7 @@ def _with_limit_flag(operation: OperationDecl, models: dict[str, ModelDecl]) -> 
 
 def _with_restricted(operation: OperationDecl, package: str) -> OperationDecl:
     """Attach the operation's row of Amazon's list of restricted operations, which no model file marks."""
-    return replace(operation, restricted=restricted_operation(package, operation.operation_id))
+    return replace(operation, restricted=restricted_operation(OperationKey(api=package, operation_id=operation.operation_id)))
 
 
 @lru_cache(maxsize=4)

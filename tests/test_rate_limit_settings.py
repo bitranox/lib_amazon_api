@@ -19,7 +19,7 @@ from lib_amazon_api.apis.shipping_v2 import client as shipping_client
 from lib_amazon_api.application.operations import OperationSpec
 from lib_amazon_api.composition import create_transport, shared_rate_limiter
 from lib_amazon_api.config import ConfigurationError, RateLimitSettings, settings_from_section
-from lib_amazon_api.domain import OverrideKey, RateLimitSpec, RateOverride, RatePolicy, RateSource, parse_override_key
+from lib_amazon_api.domain import OperationKey, RateLimitSpec, RateOverride, RatePolicy, RateSource, parse_operation_key
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -39,7 +39,7 @@ CATALOG = OperationSpec(
 
 def _policy(*, enabled: bool = True, share: float = 1.0, overrides: dict[str, RateOverride] | None = None) -> RatePolicy:
     chosen = overrides or {}
-    return RatePolicy(enabled=enabled, share=share, overrides=tuple((parse_override_key(key), chosen[key]) for key in sorted(chosen)))
+    return RatePolicy(enabled=enabled, share=share, overrides=tuple((parse_operation_key(key), chosen[key]) for key in sorted(chosen)))
 
 
 def _waits(limiter: RateLimiter, count: int) -> list[float]:
@@ -201,8 +201,8 @@ def test_the_settings_become_the_policy_sorted_by_key() -> None:
         enabled=False,
         share=0.25,
         overrides=(
-            (parse_override_key("catalog_items_2022_04_01.getCatalogItem"), RateOverride(rate=5.0, burst=5)),
-            (parse_override_key("orders_v0.getOrders"), RateOverride(rate=0.5, burst=30)),
+            (parse_operation_key("catalog_items_2022_04_01.getCatalogItem"), RateOverride(rate=5.0, burst=5)),
+            (parse_operation_key("orders_v0.getOrders"), RateOverride(rate=0.5, burst=30)),
         ),
     )
 
@@ -358,21 +358,21 @@ _FOUR_PER_SECOND = RateOverride(rate=4.0, burst=6)
 @pytest.mark.parametrize("method", ["get", "FETCH", "HEAD", ""])
 def test_an_override_key_built_by_hand_refuses_a_method_the_configuration_refuses(method: str) -> None:
     with pytest.raises(ValueError, match=rf"^key 'orders_v0.getOrder.{method}' names the HTTP method '{method}'; write one of DELETE, GET, PATCH, POST, PUT$"):
-        OverrideKey(api="orders_v0", operation_id="getOrder", method=method)
+        OperationKey(api="orders_v0", operation_id="getOrder", method=method)
 
 
 @pytest.mark.os_agnostic
 @pytest.mark.parametrize(("api", "operation_id"), [("", "getOrder"), ("orders_v0", "")])
 def test_an_override_key_built_by_hand_refuses_an_empty_name(api: str, operation_id: str) -> None:
-    with pytest.raises(ValueError, match=r"^an override key needs an api and an operation id, got "):
-        OverrideKey(api=api, operation_id=operation_id)
+    with pytest.raises(ValueError, match=r"^an operation key needs an api and an operation id, got "):
+        OperationKey(api=api, operation_id=operation_id)
 
 
 @pytest.mark.os_agnostic
 def test_a_policy_refuses_a_text_key_naming_what_to_pass() -> None:
     overrides: Any = (("orders_v0.getOrder", _FOUR_PER_SECOND),)
 
-    expected = r"^override key 'orders_v0.getOrder' is a str; pass an OverrideKey, for example parse_override_key\('orders_v0.getOrder'\)$"
+    expected = r"^override key 'orders_v0.getOrder' is a str; pass an OperationKey, for example parse_operation_key\('orders_v0.getOrder'\)$"
 
     with pytest.raises(TypeError, match=expected):
         RatePolicy(enabled=True, share=1.0, overrides=overrides)
@@ -380,15 +380,16 @@ def test_a_policy_refuses_a_text_key_naming_what_to_pass() -> None:
 
 @pytest.mark.os_agnostic
 def test_a_policy_takes_one_override_without_a_method_and_one_naming_a_method() -> None:
-    plain, post = parse_override_key("shipping_v2.linkCarrierAccount"), parse_override_key("shipping_v2.linkCarrierAccount.POST")
+    plain, post = parse_operation_key("shipping_v2.linkCarrierAccount"), parse_operation_key("shipping_v2.linkCarrierAccount.POST")
     policy = RatePolicy(enabled=True, share=1.0, overrides=((plain, RateOverride(rate=10.0, burst=10)), (post, _FOUR_PER_SECOND)))
 
-    assert policy.override_for(api="shipping_v2", operation_id="linkCarrierAccount", method="POST") == _FOUR_PER_SECOND
+    assert policy.override_for(parse_operation_key("shipping_v2.linkCarrierAccount.POST")) == _FOUR_PER_SECOND
+    assert policy.override_for(parse_operation_key("shipping_v2.linkCarrierAccount.PUT")) == RateOverride(rate=10.0, burst=10)
 
 
 @pytest.mark.os_agnostic
 def test_a_policy_refuses_a_repeated_key_naming_it() -> None:
-    key = parse_override_key("orders_v0.getOrder")
+    key = parse_operation_key("orders_v0.getOrder")
 
     with pytest.raises(ValueError, match=r"^override key 'orders_v0.getOrder' appears twice; give each key one override$"):
         RatePolicy(enabled=True, share=1.0, overrides=((key, _FOUR_PER_SECOND), (key, _FOUR_PER_SECOND)))

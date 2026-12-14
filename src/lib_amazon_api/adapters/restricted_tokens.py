@@ -117,7 +117,7 @@ class RestrictedDataTokenProvider:
 
     def _row(self, spec: OperationSpec) -> RestrictedOperation | None:
         """Return the restricted-operation row of ``spec`` when its calls go with an RDT, else None."""
-        row = restricted_operation(spec.api, spec.operation_id)
+        row = restricted_operation(spec.key)
         if row is None or not (row.automatic or self._report_documents):
             return None
         if row.takes_data_elements and not self._elements:

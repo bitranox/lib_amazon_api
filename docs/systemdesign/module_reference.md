@@ -358,9 +358,11 @@ exchange by its own deadline and by the rest of the running call's budget, which
 **Purpose:** framework-free types: the error family, credentials
 (`LwaCredentials`, `LwaGrant`, `AccessToken`, `GrantlessScope`), marketplaces (`Region`,
 `Marketplace`, `MARKETPLACES`, `resolve_marketplace`), rate limits (`RateLimitSpec`, `TokenBucket` (an immutable value),
-`RatePolicy`, `RateOverride`, and the override key: `OverrideKey`, `parse_override_key`,
-`OVERRIDE_METHODS`)
-and the restricted operations (`RESTRICTED_OPERATIONS`, a read-only mapping keyed by `OperationKey`,
+`RatePolicy`, `RateOverride`), the one record of an operation's identity (`OperationKey`: package,
+operationId and an optional method, which `OperationSpec.key`, the rate limiter's buckets, the
+override keys and the restricted list all use; `parse_operation_key`, `OVERRIDE_METHODS`)
+and the restricted operations (`RESTRICTED_OPERATIONS`, a read-only mapping keyed by `OperationKey`
+without a method,
 `DataElement`, `restricted_operation`), and `MAX_TIMEOUT_SECONDS` (2147483, the largest timeout on
 every platform), which `config` bounds its timeouts with and `adapters.deadline` checks against.
 

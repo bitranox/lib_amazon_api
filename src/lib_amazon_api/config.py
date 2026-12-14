@@ -40,7 +40,8 @@ from .domain.credentials import GrantlessScope, LwaCredentials
 from .domain.documents import DEFAULT_MAX_DOCUMENT_BYTES, DEFAULT_MAX_ROW_BYTES, MAX_LIMIT_BYTES, DocumentLimits
 from .domain.errors import problem_line
 from .domain.marketplaces import Marketplace, Region, resolve_marketplace
-from .domain.rate_limit import RateOverride, RatePolicy, parse_override_key
+from .domain.operation_key import parse_operation_key
+from .domain.rate_limit import RateOverride, RatePolicy
 from .domain.restricted import DataElement
 from .domain.timeouts import MAX_TIMEOUT_SECONDS
 
@@ -274,14 +275,14 @@ class RateLimitSettings(_Section):
     @classmethod
     def _operation_keys(cls, value: dict[str, RateOverrideSettings]) -> dict[str, RateOverrideSettings]:
         for key in value:
-            parse_override_key(key)
+            parse_operation_key(key)
         return value
 
     @property
     def policy(self) -> RatePolicy:
-        """The settings as the rate limiter takes them, each key read into an :class:`~lib_amazon_api.domain.rate_limit.OverrideKey`."""
+        """The settings as the rate limiter takes them, each key read into an :class:`~lib_amazon_api.domain.operation_key.OperationKey`."""
         overrides = tuple(
-            (parse_override_key(key), RateOverride(rate=self.overrides[key].rate, burst=self.overrides[key].burst)) for key in sorted(self.overrides)
+            (parse_operation_key(key), RateOverride(rate=self.overrides[key].rate, burst=self.overrides[key].burst)) for key in sorted(self.overrides)
         )
         return RatePolicy(enabled=self.enabled, share=self.share, overrides=overrides)
 

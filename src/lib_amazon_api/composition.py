@@ -35,7 +35,6 @@ from .application.operations import OperationSpec
 from .config import AmazonSettings, ConfigurationError, DocumentSettings, HttpSettings, default_token_cache_path
 from .documents import DocumentPolicy
 from .domain.credentials import LwaGrant
-from .domain.rate_limit import OverrideKey
 from .restricted_token_issuer import TokensApiIssuer
 
 if TYPE_CHECKING:
@@ -43,6 +42,7 @@ if TYPE_CHECKING:
 
     from .application.ports import Clock
     from .domain.credentials import GrantlessScope
+    from .domain.operation_key import OperationKey
     from .domain.rate_limit import RatePolicy
 
 __all__ = [
@@ -110,13 +110,13 @@ def shared_rate_limiter(*, sandbox: bool, policy: RatePolicy | None = None) -> R
         return limiter
 
 
-def _operation_keys(api: str) -> frozenset[OverrideKey]:
+def _operation_keys(api: str) -> frozenset[OperationKey]:
     """Return every key that names an operation of a generated package: with and without its method; none for an unknown package."""
     if api not in apis.api_names():
         return frozenset()
     client = importlib.import_module(f"{apis.__name__}.{api}.client")
     specs = [value for value in vars(client).values() if isinstance(value, OperationSpec)]
-    return frozenset(OverrideKey(api=api, operation_id=spec.operation_id, method=method) for spec in specs for method in (None, spec.method))
+    return frozenset(key for spec in specs for key in (spec.key, spec.key.without_method()))
 
 
 def _rate_policy(settings: AmazonSettings) -> RatePolicy:

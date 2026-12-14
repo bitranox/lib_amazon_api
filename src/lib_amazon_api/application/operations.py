@@ -11,6 +11,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
+from ..domain.operation_key import OperationKey
+
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
@@ -59,14 +61,13 @@ class OperationSpec:
         return self.method in IDEMPOTENT_METHODS
 
     @property
-    def key(self) -> str:
-        """``<api>.<operation_id>.<method>``, unique across every generated client.
+    def key(self) -> OperationKey:
+        """The operation with its method, unique across every generated client (``str()`` gives ``<api>.<operation_id>.<method>``).
 
-        The method is part of the key because one model file can use an operationId twice:
-        shippingV2 ``linkCarrierAccount`` is a PUT at 80 requests per second and a POST at 5, and
-        each needs its own bucket.
+        The method is part of the key because one model file can use an operationId twice
+        (:mod:`lib_amazon_api.domain.operation_key`), and each method needs its own bucket.
         """
-        return f"{self.api}.{self.operation_id}.{self.method}"
+        return OperationKey(api=self.api, operation_id=self.operation_id, method=self.method)
 
 
 @dataclass(frozen=True, slots=True)

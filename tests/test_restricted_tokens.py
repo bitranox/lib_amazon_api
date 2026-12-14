@@ -29,7 +29,8 @@ from lib_amazon_api.application.operations import OperationSpec
 from lib_amazon_api.composition import TransportOverrides, create_transport
 from lib_amazon_api.config import AmazonSettings, ConfigurationError
 from lib_amazon_api.domain import AccessToken, ApiError, AuthenticationError, GrantlessScope, RateLimitSpec, RateSource, RequestTimeoutError
-from lib_amazon_api.domain.restricted import RESTRICTED_OPERATIONS, DataElement, OperationKey, RestrictedResource
+from lib_amazon_api.domain.operation_key import OperationKey
+from lib_amazon_api.domain.restricted import RESTRICTED_OPERATIONS, DataElement, RestrictedResource
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
@@ -611,7 +612,7 @@ def _operation_specs(api: str) -> dict[str, OperationSpec]:
 
 
 @pytest.mark.os_agnostic
-@pytest.mark.parametrize("key", sorted(RESTRICTED_OPERATIONS), ids=lambda key: f"{key.api}.{key.operation_id}")
+@pytest.mark.parametrize("key", sorted(RESTRICTED_OPERATIONS, key=str), ids=str)
 def test_every_restricted_row_names_a_generated_operation_whose_method_the_tokens_api_takes(key: OperationKey) -> None:
     spec = _operation_specs(key.api)[key.operation_id]
 
@@ -623,7 +624,7 @@ def test_the_restricted_operations_table_cannot_be_changed_at_run_time() -> None
     table = cast("dict[OperationKey, object]", RESTRICTED_OPERATIONS)
 
     with pytest.raises(TypeError):
-        table[OperationKey("orders_2026_01_01", "getOrder")] = RESTRICTED_OPERATIONS[OperationKey("orders_v0", "getOrder")]
+        table[OperationKey(api="orders_2026_01_01", operation_id="getOrder")] = RESTRICTED_OPERATIONS[OperationKey(api="orders_v0", operation_id="getOrder")]
     with pytest.raises(AttributeError):
         table.clear()
 

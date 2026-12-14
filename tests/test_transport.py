@@ -694,7 +694,7 @@ def test_a_clamped_rate_header_is_warned_once_per_operation(clock: FakeClock, ca
             limiter.observe_rate(identity, SPEC_POST, header)
 
     assert len(caplog.records) == 1
-    assert SPEC_POST.key in caplog.records[0].getMessage()
+    assert str(SPEC_POST.key) in caplog.records[0].getMessage()
     assert limiter.rate_of(identity, SPEC_POST) == MIN_OBSERVED_RATE
 
 

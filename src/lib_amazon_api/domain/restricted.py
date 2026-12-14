@@ -17,7 +17,9 @@ import re
 from dataclasses import dataclass
 from enum import StrEnum
 from types import MappingProxyType
-from typing import TYPE_CHECKING, Final, NamedTuple
+from typing import TYPE_CHECKING, Final
+
+from .operation_key import OperationKey
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -27,7 +29,6 @@ if TYPE_CHECKING:
 __all__ = [
     "RESTRICTED_OPERATIONS",
     "DataElement",
-    "OperationKey",
     "RestrictedOperation",
     "RestrictedResource",
     "is_unsupported_document",
@@ -45,25 +46,12 @@ class DataElement(StrEnum):
     BUYER_TAX_INFORMATION = "buyerTaxInformation"
 
 
-class OperationKey(NamedTuple):
-    """Names one generated operation: its package and Amazon's operation id.
-
-    Attributes:
-        api: The generated package name, for example ``orders_v0``.
-        operation_id: Amazon's operation id.
-    """
-
-    api: str
-    operation_id: str
-
-
 @dataclass(frozen=True, slots=True)
 class RestrictedOperation:
     """One row of Amazon's list of restricted operations.
 
     Attributes:
-        api: The generated package name, for example ``orders_v0``.
-        operation_id: Amazon's operation id.
+        key: The operation, without a method (the list names none).
         takes_data_elements: The RDT request must name the personal data wanted (Orders v0
             getOrders, getOrder and getOrderItems).
         automatic: The transport fetches an RDT for every call. False for Reports
@@ -78,8 +66,7 @@ class RestrictedOperation:
         source: The docs page the row was read from.
     """
 
-    api: str
-    operation_id: str
+    key: OperationKey
     takes_data_elements: bool = False
     automatic: bool = True
     per_document: bool = False
@@ -105,10 +92,8 @@ def _rows(
     api: str, *operations: str, takes_data_elements: bool = False, automatic: bool = True, per_document: bool = False
 ) -> dict[OperationKey, RestrictedOperation]:
     return {
-        OperationKey(api, operation): RestrictedOperation(
-            api=api, operation_id=operation, takes_data_elements=takes_data_elements, automatic=automatic, per_document=per_document
-        )
-        for operation in operations
+        key: RestrictedOperation(key=key, takes_data_elements=takes_data_elements, automatic=automatic, per_document=per_document)
+        for key in (OperationKey(api=api, operation_id=operation) for operation in operations)
     }
 
 
@@ -148,23 +133,22 @@ RESTRICTED_OPERATIONS: Final[Mapping[OperationKey, RestrictedOperation]] = Mappi
 )
 
 
-def restricted_operation(api: str, operation_id: str) -> RestrictedOperation | None:
+def restricted_operation(key: OperationKey) -> RestrictedOperation | None:
     """Return the restricted-operation row of an operation, or None when it is not restricted.
 
     Args:
-        api: The generated package name.
-        operation_id: Amazon's operation id.
+        key: The operation; a method it names is ignored, as Amazon's list names none.
 
     Returns:
         The row, or None.
 
     Examples:
-        >>> restricted_operation("orders_v0", "getOrder").takes_data_elements
+        >>> restricted_operation(OperationKey(api="orders_v0", operation_id="getOrder", method="GET")).takes_data_elements
         True
-        >>> restricted_operation("orders_2026_01_01", "getOrder") is None
+        >>> restricted_operation(OperationKey(api="orders_2026_01_01", operation_id="getOrder")) is None
         True
     """
-    return RESTRICTED_OPERATIONS.get(OperationKey(api, operation_id))
+    return RESTRICTED_OPERATIONS.get(key.without_method())
 
 
 #: Amazon's error code and message for a document the Tokens API issues no token for (MEASURED

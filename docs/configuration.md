@@ -141,7 +141,7 @@ or `PATCH`, in upper case. One model file can use an operationId twice: shipping
 `"shipping_v2.linkCarrierAccount"` sets both. A method word in lower case or outside that list stops
 `load_settings()` itself with a `ConfigurationError` naming the key; a method the operation does not
 have (`"orders_v0.getOrders.POST"`) names no operation and stops `create_transport`. In code,
-`parse_override_key` reads a key into an `OverrideKey`, and `OVERRIDE_METHODS` holds the methods.
+`parse_operation_key` reads a key into an `OperationKey`, and `OVERRIDE_METHODS` holds the methods.
 
 ## Where the configuration files go
 

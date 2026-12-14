@@ -32,6 +32,7 @@ from pydantic import BaseModel, JsonValue, TypeAdapter, ValidationError
 
 from lib_amazon_api.apis._runtime import AmazonDatetime
 from lib_amazon_api.domain.marketplaces import MARKETPLACES, Region
+from lib_amazon_api.domain.operation_key import OperationKey
 from lib_amazon_api.domain.restricted import restricted_operation
 
 if TYPE_CHECKING:
@@ -158,7 +159,7 @@ class StaticCase:
     @property
     def restricted(self) -> bool:
         """Amazon lists the operation as restricted (it takes a Restricted Data Token)."""
-        return restricted_operation(self.package, self.operation.operation_id) is not None
+        return restricted_operation(OperationKey(api=self.package, operation_id=self.operation.operation_id)) is not None
 
     @property
     def grantless_scope(self) -> str | None:

@@ -167,7 +167,7 @@ def _operation_docs() -> dict[tuple[str, str], str]:
 def test_the_docstring_of_each_restricted_operation_and_no_other_says_how_its_restricted_data_token_is_sent() -> None:
     docs = _operation_docs()
 
-    assert {key for key, doc in docs.items() if _RESTRICTED in doc} == {(row.api, row.operation_id) for row in RESTRICTED_OPERATIONS.values()}
+    assert {key for key, doc in docs.items() if _RESTRICTED in doc} == {(row.key.api, row.key.operation_id) for row in RESTRICTED_OPERATIONS.values()}
     assert "Restricted Data Token for the data elements in [amazon.restricted_data] data_elements" in docs[("orders_v0", "getOrder")]
     assert "sends it with a Restricted Data Token, which the application's roles must allow" in docs[("orders_v0", "getOrderAddress")]
     assert "with [amazon.restricted_data] report_documents = true the transport sends it" in docs[("reports_2021_06_30", "getReportDocument")]
