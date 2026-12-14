@@ -55,7 +55,7 @@ from ..application.operations import OperationRequest, OperationSpec, RawRespons
 from ..domain.errors import LimitKeyword, ParameterValueError, RequestLimitError, UnexpectedResponseError, problem_line
 
 if TYPE_CHECKING:
-    from collections.abc import Generator, Iterable, Sequence
+    from collections.abc import Callable, Generator, Iterable, Sequence
 
 __all__ = [
     "AmazonDatetime",
@@ -906,11 +906,7 @@ def decode_model(model: type[_M], response: RawResponse, *, operation: str) -> _
     Raises:
         UnexpectedResponseError: The body does not match the model.
     """
-    try:
-        return model.model_validate_json(response.body)
-    except ValidationError as exc:
-        problems = _problems(exc)
-    raise UnexpectedResponseError(operation=operation, problems=problems)
+    return _decoded(model.model_validate_json, response, operation=operation)
 
 
 def decode_adapter(adapter: TypeAdapter[_T], response: RawResponse, *, operation: str) -> _T:
@@ -927,8 +923,17 @@ def decode_adapter(adapter: TypeAdapter[_T], response: RawResponse, *, operation
     Raises:
         UnexpectedResponseError: The body does not match the type.
     """
+    return _decoded(adapter.validate_json, response, operation=operation)
+
+
+def _decoded(validate: Callable[[bytes], _T], response: RawResponse, *, operation: str) -> _T:
+    """Run ``validate`` on the answer's body; a refusal becomes an :class:`UnexpectedResponseError`.
+
+    The error is raised after the ``except`` block, so it carries no ``__context__``: pydantic's
+    error, which may hold the answer's values, does not ride along with it.
+    """
     try:
-        return adapter.validate_json(response.body)
+        return validate(response.body)
     except ValidationError as exc:
         problems = _problems(exc)
     raise UnexpectedResponseError(operation=operation, problems=problems)

@@ -85,3 +85,13 @@ def test_a_format_character_past_the_bmp_is_escaped_with_eight_digits() -> None:
     message = str(ApiError(status=400, operation="op", errors=(ApiErrorDetail("C", "a" + chr(0xE0001) + "b"),)))
 
     assert message == "op answered HTTP 400: C: a\\U000e0001b"
+
+
+@pytest.mark.os_agnostic
+def test_an_unfitting_answer_leaves_pydantics_error_behind() -> None:
+    body = json.dumps({"key": "the answer's value"}).encode()
+
+    with pytest.raises(UnexpectedResponseError) as caught:
+        decode_adapter(TypeAdapter(dict[str, int]), RawResponse(status=200, headers={}, body=body), operation="getThing")
+
+    assert (caught.value.__cause__, caught.value.__context__) == (None, None)
