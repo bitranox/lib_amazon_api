@@ -21,7 +21,8 @@ generated clients call. One call goes:
 
 A token request that fails in step 2 before anything was sent to the SP-API host - a failed
 connection, a 5xx or 408, or a Login with Amazon 429 - is retried with the same backoff and
-budget for every method, since the call itself has not been sent yet. The Tokens API request
+budget for every method, since the call itself has not been sent yet; the rate limiter gets
+back the token step 1 took, because Amazon counted nothing. The Tokens API request
 for a Restricted Data Token goes through a transport of its own, which retries its access-token
 request already; only the Tokens API's own failure is retried here.
 
@@ -316,10 +317,16 @@ class SpApiTransport:
     def _send_once(self, request: OperationRequest, budget: CallBudget, attempts: _Attempts) -> RawResponse:
         spec = request.spec
         self._limiter.acquire(self._identity, spec, budget=budget)
-        token, attempts.restricted = self._token(spec, path=request.path)
-        attempts.token = token
-        # A token request, or the wait for another caller's, may have used up what was left.
-        budget.ensure_left(operation=spec.operation_id)
+        try:
+            token, attempts.restricted = self._token(spec, path=request.path)
+            attempts.token = token
+            # A token request, or the wait for another caller's, may have used up what was left.
+            budget.ensure_left(operation=spec.operation_id)
+        except Exception:
+            # Nothing went to the SP-API host, so Amazon counted nothing: a retry must not wait
+            # for a token this attempt never used.
+            self._limiter.give_back(self._identity, spec)
+            raise
         headers = {
             **request.headers,
             "x-amz-access-token": token.value,

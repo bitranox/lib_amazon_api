@@ -327,6 +327,15 @@ class TokenBucket:
         refilled = self._refilled(now)
         return TokenBucket(rate=rate, burst=self.burst, tokens=refilled.tokens, stamp=refilled.stamp)
 
+    def given_back(self, *, now: float) -> TokenBucket:
+        """Return the bucket with one token put back, never above ``burst``: a call taken for was not sent.
+
+        Args:
+            now: The current monotonic time in seconds.
+        """
+        refilled = self._refilled(now)
+        return TokenBucket(rate=self.rate, burst=self.burst, tokens=min(float(self.burst), refilled.tokens + 1.0), stamp=refilled.stamp)
+
     def drained(self, *, now: float) -> TokenBucket:
         """Return the bucket emptied, as after a throttled (429) answer.
 

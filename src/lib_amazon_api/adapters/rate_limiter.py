@@ -207,6 +207,20 @@ class RateLimiter:
             self._clock.sleep(wait)
             waited += wait
 
+    def give_back(self, identity: CallerIdentity, spec: OperationSpec) -> None:
+        """Put back the tokens :meth:`acquire` took for a call that was then not sent.
+
+        Args:
+            identity: As for :meth:`acquire`.
+            spec: The operation.
+        """
+        if not self._policy.enabled:
+            return
+        with self._lock:
+            now = self._clock.monotonic()
+            for key, bucket in self._buckets_for(identity, spec, now).items():
+                self._buckets[key] = bucket.given_back(now=now)
+
     def observe_rate(self, identity: CallerIdentity, spec: OperationSpec, header: str | None) -> None:
         """Move the operation's bucket to the rate an answer header states, cut to the policy's share.
 

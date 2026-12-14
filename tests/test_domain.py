@@ -239,3 +239,11 @@ def test_a_bucket_is_a_value_every_change_leaves_the_old_one_as_it_was() -> None
     bucket.with_rate(5.0, now=0.0)
 
     assert bucket == TokenBucket(rate=1.0, burst=2, tokens=2.0, stamp=0.0)
+
+
+@pytest.mark.os_agnostic
+def test_a_token_given_back_is_available_again_but_never_above_the_burst() -> None:
+    empty = TokenBucket.full(rate=1.0, burst=2, now=0.0).taken(now=0.0).taken(now=0.0)
+
+    assert empty.given_back(now=0.0).available_in(now=0.0) == 0.0
+    assert TokenBucket.full(rate=1.0, burst=2, now=0.0).given_back(now=0.0).tokens == 2.0
