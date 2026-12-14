@@ -138,7 +138,7 @@ and `decode_adapter` (an answer whose schema is a model, or a list, map or scala
 and `pager_warned` (a deprecated operation warns the line that called it; its pager warns once). It
 re-exports `UnexpectedResponseError`, which the two decoders raise for an answer that does not fit.
 It raises `lib_amazon_api.domain.errors.ParameterValueError` for a value it cannot send, and its
-subclass `RequestLimitError` (operation, field, limit; never the value) for one outside a declared
+subclass `RequestLimitError` (operation, field, keyword as a `LimitKeyword`, bound; never the value) for one outside a declared
 limit; `json_body` raises `TypeError` for a body that breaks one of the three body rules and
 `RequestLimitError` for one outside a limit.
 Generated clients pass each limited parameter its entry of a per-operation `_<METHOD>_LIMITS`

@@ -18,7 +18,7 @@ import pydantic_core
 from pydantic import TypeAdapter
 
 from ..apis._runtime import Limits, RequestModel, check_request_body
-from ..domain.errors import RequestLimitError
+from ..domain.errors import LimitKeyword, RequestLimitError
 from ._entries import FeedDocument
 from ._registry import FEEDS
 
@@ -62,12 +62,12 @@ def _as_model(adapter: TypeAdapter[object], value: object) -> object:
     return adapter.validate_python(value, from_attributes=True)
 
 
-def _count_error(limits: Limits, *, too_many: bool) -> RequestLimitError:
+def _count_error(keyword: LimitKeyword, bound: int) -> RequestLimitError:
     """The refusal of a message count outside the feed's ``minItems`` / ``maxItems``, worded as every other limit."""
-    keyword, bound, word = ("maxItems", limits.max_items, "most") if too_many else ("minItems", limits.min_items, "least")
+    word = "most" if keyword is LimitKeyword.MAX_ITEMS else "least"
     unit = "item" if bound == 1 else "items"
     return RequestLimitError(
-        operation=LISTINGS_FEED_TYPE, field="ListingsFeed.messages", limit=f"{keyword} {bound}", requirement=f"hold at {word} {bound} {unit}"
+        operation=LISTINGS_FEED_TYPE, field="ListingsFeed.messages", keyword=keyword, bound=bound, requirement=f"hold at {word} {bound} {unit}"
     )
 
 
@@ -105,11 +105,11 @@ def listings_feed_json(header: object, messages: Iterable[object]) -> Iterator[b
     count = 0
     for message in messages:
         if types.messages.max_items is not None and count >= types.messages.max_items:
-            raise _count_error(types.messages, too_many=True)
+            raise _count_error(LimitKeyword.MAX_ITEMS, types.messages.max_items)
         checked = _as_model(types.message, message)
         check_request_body(checked, operation=LISTINGS_FEED_TYPE)
         yield (b"," if count else b"") + pydantic_core.to_json(checked, by_alias=True, exclude_none=True)
         count += 1
     if types.messages.min_items is not None and count < types.messages.min_items:
-        raise _count_error(types.messages, too_many=False)
+        raise _count_error(LimitKeyword.MIN_ITEMS, types.messages.min_items)
     yield b"]}"

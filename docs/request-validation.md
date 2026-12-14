@@ -35,11 +35,14 @@ with create_transport(settings) as transport:
         catalog.search_catalog_items(marketplace_ids=["A1PA6795UKMFR9", "A13V1IB3VIYZZH"])
     except RequestLimitError as exc:
         print(exc)  # searchCatalogItems: 'marketplaceIds' must hold at most 1 item (maxItems 1 in the model)
-        print(exc.operation, exc.field, exc.limit)  # searchCatalogItems 'marketplaceIds' maxItems 1
+        print(exc.operation, exc.field, exc.keyword, exc.bound)  # searchCatalogItems 'marketplaceIds' maxItems 1
 ```
 
 The message names the operation, the parameter (by its wire name) or `<Model>.<field>`, and the
-limit; it never repeats the value, which may be personal data. A body that also breaks one of the
+limit; it never repeats the value, which may be personal data. `exc.keyword` is the limit as a
+`LimitKeyword` (`LimitKeyword.MAX_ITEMS` here, a `StrEnum` whose value is the model's keyword) and
+`exc.bound` its value in the model: a count or length, a number, the pattern text, or `True` for
+`uniqueItems`. A body that also breaks one of the
 three body rules (a required field missing, an undeclared field, an unknown enum value) is refused
 for that rule with its `TypeError` (see [Calling an API](calling-an-api.md)).
 

@@ -39,6 +39,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
+from enum import StrEnum
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -51,6 +52,7 @@ __all__ = [
     "AuthenticationError",
     "CallTimeoutError",
     "DocumentError",
+    "LimitKeyword",
     "NetworkError",
     "ParameterValueError",
     "RequestLimitError",
@@ -145,6 +147,28 @@ class ParameterValueError(ValueError):
     """
 
 
+class LimitKeyword(StrEnum):
+    """A JSON Schema keyword that limits a request value, as Amazon's model names it.
+
+    Examples:
+        >>> LimitKeyword("maxLength") is LimitKeyword.MAX_LENGTH
+        True
+    """
+
+    MIN_ITEMS = "minItems"
+    MAX_ITEMS = "maxItems"
+    UNIQUE_ITEMS = "uniqueItems"
+    MIN_LENGTH = "minLength"
+    MAX_LENGTH = "maxLength"
+    MINIMUM = "minimum"
+    MAXIMUM = "maximum"
+    EXCLUSIVE_MINIMUM = "exclusiveMinimum"
+    EXCLUSIVE_MAXIMUM = "exclusiveMaximum"
+    MULTIPLE_OF = "multipleOf"
+    PATTERN = "pattern"
+    MIN_PROPERTIES = "minProperties"
+
+
 class RequestLimitError(ParameterValueError):
     """A request value is outside a limit Amazon's model declares for it; nothing was sent.
 
@@ -158,22 +182,29 @@ class RequestLimitError(ParameterValueError):
         field: The parameter (its wire name, quoted) or the field (``<Model>.<field>``, with an
             item index such as ``[2]`` when an item of a list breaks the limit or repeats an
             earlier one).
-        limit: The model's keyword and bound, for example ``maxLength 40`` or ``uniqueItems true``.
+        keyword: The model's keyword the value breaks.
+        bound: The keyword's value in the model: a count or length (``int``), a number, the
+            pattern text, or ``True`` for ``uniqueItems``.
 
     Examples:
         >>> error = RequestLimitError(operation="createInboundPlan", field="CreateInboundPlanRequest.name",
-        ...                           limit="maxLength 40", requirement="be at most 40 characters long")
+        ...                           keyword=LimitKeyword.MAX_LENGTH, bound=40, requirement="be at most 40 characters long")
         >>> str(error)
         'createInboundPlan: CreateInboundPlanRequest.name must be at most 40 characters long (maxLength 40 in the model)'
+        >>> error.keyword is LimitKeyword.MAX_LENGTH, error.bound
+        (True, 40)
         >>> isinstance(error, ParameterValueError), isinstance(error, ValueError)
         (True, True)
     """
 
-    def __init__(self, *, operation: str, field: str, limit: str, requirement: str) -> None:
-        super().__init__(f"{operation}: {field} must {requirement} ({limit} in the model)")
+    def __init__(self, *, operation: str, field: str, keyword: LimitKeyword, bound: bool | float | str, requirement: str) -> None:
+        # A bool is the model's JSON ``true``; an int is also a float to the type checker.
+        shown = ("true" if bound else "false") if isinstance(bound, bool) else str(bound)
+        super().__init__(f"{operation}: {field} must {requirement} ({keyword.value} {shown} in the model)")
         self.operation = operation
         self.field = field
-        self.limit = limit
+        self.keyword = keyword
+        self.bound = bound
 
 
 @dataclass(frozen=True, slots=True)

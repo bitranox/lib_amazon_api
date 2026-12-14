@@ -185,7 +185,7 @@ def _raw_breaches(value: object, expr: TypeExpr, models: dict[str, ModelDecl], l
     try:
         check_limits(value, _runtime_limits(limits), operation="example", field=field)
     except RequestLimitError as exc:
-        found.append(f"{exc.field} {exc.limit}")
+        found.append(f"{exc.field} {exc.keyword.value} {exc.bound}")
     if isinstance(expr, Named) and expr.kind is NamedKind.MODEL and isinstance(value, dict):
         raw = cast("dict[str, object]", value)
         for item in models[expr.name].fields:

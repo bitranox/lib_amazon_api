@@ -16,7 +16,7 @@ from cpu_cost import growth_ratio
 
 from lib_amazon_api.apis._runtime import Limits, RequestBuilder, RequestModel, ResponseModel, check_limits, decode_model
 from lib_amazon_api.application.operations import OperationSpec, RawResponse
-from lib_amazon_api.domain.errors import ParameterValueError, RequestLimitError
+from lib_amazon_api.domain.errors import LimitKeyword, ParameterValueError, RequestLimitError
 from lib_amazon_api.domain.rate_limit import RateLimitSpec, RateSource
 
 if TYPE_CHECKING:
@@ -203,7 +203,7 @@ def test_the_refusal_never_echoes_the_value() -> None:
         check_limits(secret, Limits(max_length=10, pattern="^[a-z]+$"), operation="putThing", field="'token'")
 
     assert secret not in str(caught.value)
-    assert (caught.value.operation, caught.value.field, caught.value.limit) == ("putThing", "'token'", "maxLength 10")
+    assert (caught.value.operation, caught.value.field, caught.value.keyword, caught.value.bound) == ("putThing", "'token'", LimitKeyword.MAX_LENGTH, 10)
     assert isinstance(caught.value, ParameterValueError)
 
 

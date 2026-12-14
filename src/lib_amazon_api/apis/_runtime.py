@@ -52,7 +52,7 @@ from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, TypeAdapter,
 from pydantic_core import SchemaValidator, core_schema
 
 from ..application.operations import OperationRequest, OperationSpec, RawResponse
-from ..domain.errors import ParameterValueError, RequestLimitError, UnexpectedResponseError, problem_line
+from ..domain.errors import LimitKeyword, ParameterValueError, RequestLimitError, UnexpectedResponseError, problem_line
 
 if TYPE_CHECKING:
     from collections.abc import Generator, Iterable, Sequence
@@ -210,7 +210,8 @@ class Limits:
 class _Breach:
     """Which limit a value breaks: the keyword and bound, what the value must do, and where inside the value."""
 
-    limit: str
+    keyword: LimitKeyword
+    bound: bool | float | str
     requirement: str
     inside: str = ""
 
@@ -271,31 +272,31 @@ def _decimal_fraction(number: float) -> Fraction:
 
 
 def _sequence_breach(items: Sequence[object], limits: Limits) -> _Breach | None:
-    low, high = ("minLength", "maxLength") if limits.lengths_count_items else ("minItems", "maxItems")
+    low, high = (LimitKeyword.MIN_LENGTH, LimitKeyword.MAX_LENGTH) if limits.lengths_count_items else (LimitKeyword.MIN_ITEMS, LimitKeyword.MAX_ITEMS)
     if limits.min_items is not None and len(items) < limits.min_items:
-        return _Breach(f"{low} {limits.min_items}", f"hold at least {_count(limits.min_items, 'item')}")
+        return _Breach(low, limits.min_items, f"hold at least {_count(limits.min_items, 'item')}")
     if limits.max_items is not None and len(items) > limits.max_items:
-        return _Breach(f"{high} {limits.max_items}", f"hold at most {_count(limits.max_items, 'item')}")
+        return _Breach(high, limits.max_items, f"hold at most {_count(limits.max_items, 'item')}")
     repeated = _repeated_item(items) if limits.unique_items else None
     if repeated is not None:
         index, first = repeated
-        return _Breach("uniqueItems true", f"differ from item [{first}]", f"[{index}]")
+        return _Breach(LimitKeyword.UNIQUE_ITEMS, True, f"differ from item [{first}]", f"[{index}]")
     if limits.items is None:
         return None
     for index, item in enumerate(items):
         breach = _breach(item, limits.items)
         if breach is not None:
-            return _Breach(breach.limit, breach.requirement, f"[{index}]{breach.inside}")
+            return _Breach(breach.keyword, breach.bound, breach.requirement, f"[{index}]{breach.inside}")
     return None
 
 
 def _string_breach(text: str, limits: Limits) -> _Breach | None:
     if limits.min_length is not None and len(text) < limits.min_length:
-        return _Breach(f"minLength {limits.min_length}", f"be at least {_count(limits.min_length, 'character')} long")
+        return _Breach(LimitKeyword.MIN_LENGTH, limits.min_length, f"be at least {_count(limits.min_length, 'character')} long")
     if limits.max_length is not None and len(text) > limits.max_length:
-        return _Breach(f"maxLength {limits.max_length}", f"be at most {_count(limits.max_length, 'character')} long")
+        return _Breach(LimitKeyword.MAX_LENGTH, limits.max_length, f"be at most {_count(limits.max_length, 'character')} long")
     if limits.pattern is not None and not _pattern(limits.pattern).isinstance_python(text):
-        return _Breach(f"pattern {limits.pattern}", f"match the pattern {limits.pattern!r}")
+        return _Breach(LimitKeyword.PATTERN, limits.pattern, f"match the pattern {limits.pattern!r}")
     return None
 
 
@@ -303,22 +304,22 @@ def _number_breach(number: float, limits: Limits) -> _Breach | None:
     low, high = limits.minimum, limits.maximum
     if low is not None and (number <= low if limits.exclusive_minimum else number < low):
         if limits.exclusive_minimum:
-            return _Breach(f"exclusiveMinimum {low}", f"be more than {low}")
-        return _Breach(f"minimum {low}", f"be at least {low}")
+            return _Breach(LimitKeyword.EXCLUSIVE_MINIMUM, low, f"be more than {low}")
+        return _Breach(LimitKeyword.MINIMUM, low, f"be at least {low}")
     if high is not None and (number >= high if limits.exclusive_maximum else number > high):
         if limits.exclusive_maximum:
-            return _Breach(f"exclusiveMaximum {high}", f"be less than {high}")
-        return _Breach(f"maximum {high}", f"be at most {high}")
+            return _Breach(LimitKeyword.EXCLUSIVE_MAXIMUM, high, f"be less than {high}")
+        return _Breach(LimitKeyword.MAXIMUM, high, f"be at most {high}")
     step = limits.multiple_of
     if step is not None and not _is_multiple(number, step):
-        return _Breach(f"multipleOf {step}", f"be a multiple of {step}")
+        return _Breach(LimitKeyword.MULTIPLE_OF, step, f"be a multiple of {step}")
     return None
 
 
 def _mapping_breach(entries: Mapping[object, object], limits: Limits) -> _Breach | None:
     if limits.min_properties is not None and len(entries) < limits.min_properties:
         entries_text = "1 entry" if limits.min_properties == 1 else f"{limits.min_properties} entries"
-        return _Breach(f"minProperties {limits.min_properties}", f"hold at least {entries_text}")
+        return _Breach(LimitKeyword.MIN_PROPERTIES, limits.min_properties, f"hold at least {entries_text}")
     return None
 
 
@@ -336,7 +337,7 @@ def _breach(value: object, limits: Limits) -> _Breach | None:
 
 
 def _limit_error(breach: _Breach, *, operation: str, field: str) -> RequestLimitError:
-    return RequestLimitError(operation=operation, field=field + breach.inside, limit=breach.limit, requirement=breach.requirement)
+    return RequestLimitError(operation=operation, field=field + breach.inside, keyword=breach.keyword, bound=breach.bound, requirement=breach.requirement)
 
 
 def check_limits(value: object, limits: Limits | None, *, operation: str, field: str) -> None:
