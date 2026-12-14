@@ -1,4 +1,4 @@
-"""Amazon's decimal amounts (``BigDecimal``) are read and written as decimals, digit for digit."""
+"""Amazon's decimal amounts (``BigDecimal``) are read as decimals, digit for digit, and written exactly or refused."""
 
 from __future__ import annotations
 
@@ -86,7 +86,7 @@ def test_a_whole_decimal_is_written_as_an_integer_with_every_digit() -> None:
 
 @pytest.mark.os_agnostic
 def test_a_request_decimal_with_more_digits_than_a_json_number_carries_is_refused() -> None:
-    with pytest.raises(ParameterValueError, match=r"Currency\.currency_amount has more digits"):
+    with pytest.raises(ParameterValueError, match=r"Currency\.currency_amount cannot be written exactly as a JSON number"):
         check_request_body(Currency(currency_amount=Decimal(_LONG)), operation="createTransaction")
 
 

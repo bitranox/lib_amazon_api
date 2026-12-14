@@ -40,7 +40,7 @@ _SCALAR_IMPORTS = {
     "amazon_datetime": "from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime",
     "amazon_decimal": "from lib_amazon_api.apis._runtime import AmazonDecimal as _AmazonDecimal",
     "datetime": "import datetime as _dt",
-    "json_value": "from pydantic import JsonValue as _JsonValue",
+    "json_value": "from lib_amazon_api.apis._runtime import FiniteJsonValue as _JsonValue",
     "open_enum": "from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum",
 }
 _BUILDER_CALL = {

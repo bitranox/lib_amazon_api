@@ -120,8 +120,9 @@ tokens, one short string per page).
 of them is `<Api><Version>Client` (`OrdersV0Client`, `Orders20260101Client`).
 
 **Runtime support:** `apis/_runtime.py` holds `RequestModel` (extra fields refused), `ResponseModel`
-(every field optional, unknown fields kept, enum fields open, so an answer missing a required
-field or carrying a newer field or enum value still decodes; its `required_in_requests__` names
+(every field optional, unknown fields kept as JSON values without NaN or infinity, enum fields
+open, so an answer missing a required field or carrying a newer field or enum value still decodes;
+its `required_in_requests__` names
 the fields the model requires, `enums_in_requests__` maps each enum field to its enum, and
 `extra_in_requests__` says whether the model allows undeclared fields), `OpenEnum`, `AmazonDatetime`
 (the date-time type of response fields: ISO 8601, or Amazon's `Mon Oct 28 18:49:32 UTC 2019` form read
@@ -129,8 +130,14 @@ with a fixed English name table, never the locale, as an aware UTC datetime; a w
 contradicts the date, a day that does not exist, another zone word than `UTC` and surrounding
 whitespace are refused; request models and parameters keep the plain `datetime`), `AmazonDecimal`
 (the type of the number definitions Amazon names `BigDecimal`, `BigDecimalType` or `Decimal`: a
-`Decimal`, dumped as a JSON number; a request body holding one with more digits than that number
-carries, or a non-finite one, is refused), `RequestBuilder`
+`Decimal`, dumped as a JSON number. A JSON number this library writes carries at most 15
+significant digits within a double's range, so one it would change is refused, never rounded: a
+dump (`model_dump_json`, `to_jsonable_python`) raises naming `<Model>.<field>`, and a request body
+holding one, or a non-finite one, is refused before it is sent; `model_dump()` in Python keeps every
+digit. The check costs the same whatever the exponent), `FiniteJsonValue` (a JSON value without NaN
+or infinity: the type of free-form fields and of undeclared fields; `NaN`, `Infinity` or a number
+past a double's range, such as `1e400`, is refused wherever it stands, as a float field refuses
+it), `RequestBuilder`
 (`json_body` refuses a body in which a `ResponseModel` lacks a required field, carries an unknown
 field, or holds a value its enum does not have, at any depth),
 `Limits` and `check_limits` (the limits a model declares on a value: item counts, unique items
@@ -143,8 +150,11 @@ walk as the three body rules, which win when a body breaks both),
 `Scalar` (the types a parameter value may have) and `encode_scalar` (its text form), `decode_model`
 and `decode_adapter` (an answer whose schema is a model, or a list, map or scalar), with
 `decode_exact_model` and `decode_exact_adapter` for an operation whose answer can hold an
-`AmazonDecimal` (each number with a fraction is read as a `Decimal`, so no digit is lost on the way
-through a float; refusals read as the other two word them), `warn_deprecated`
+`AmazonDecimal` (each number with a fraction keeps its text beside the float, and an
+`AmazonDecimal` field takes its decimal from the text, so no digit is lost on the way through a
+float; every other field and every undeclared field gets the float `decode_model` gives, so a dump
+writes it alike; they refuse what the other two refuse, in the same words: `worded_for_json` words
+a refusal of a parsed JSON tree as pydantic words one of the text), `warn_deprecated`
 and `pager_warned` (a deprecated operation warns the line that called it; its pager warns once). It
 re-exports `UnexpectedResponseError`, which the decoders raise for an answer that does not fit.
 It raises `lib_amazon_api.domain.errors.ParameterValueError` for a value it cannot send, and its

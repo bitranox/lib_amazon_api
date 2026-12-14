@@ -20,7 +20,7 @@ import typing
 
 from pydantic import AliasChoices, BaseModel, ConfigDict, Field, JsonValue, TypeAdapter, ValidationError
 
-from ..apis._runtime import AmazonDatetime
+from ..apis._runtime import AmazonDatetime, FiniteJsonValue
 from ..domain.errors import DocumentError
 from ._entries import NotificationSchema
 from ._problems import problems, strict_json
@@ -60,7 +60,8 @@ class NotificationMetadata(BaseModel):
 class NotificationEnvelope(BaseModel):
     """The members every SP-API notification has, in either spelling, with the payload as a JSON value.
 
-    Unknown members are kept (``model_extra``).
+    Unknown members are kept (``model_extra``). A number past a double's range is refused there and
+    in the payload, as in a typed field: it would read as infinity.
 
     Attributes:
         notification_type: The notification type, for example ``ANY_OFFER_CHANGED``.
@@ -72,13 +73,16 @@ class NotificationEnvelope(BaseModel):
     """
 
     model_config = ConfigDict(extra="allow", frozen=True)
+    if not typing.TYPE_CHECKING:
+        # As in ResponseModel: pydantic types the unknown members by this annotation.
+        __pydantic_extra__: dict[str, FiniteJsonValue] = Field(init=False)
 
     notification_type: str = Field(validation_alias=_either("NotificationType"))
     notification_version: str | None = Field(default=None, validation_alias=_either("NotificationVersion"))
     payload_version: str | None = Field(default=None, validation_alias=_either("PayloadVersion"))
     event_time: AmazonDatetime | None = Field(default=None, validation_alias=_either("EventTime"))
     notification_metadata: NotificationMetadata | None = Field(default=None, validation_alias=_either("NotificationMetadata"))
-    payload: JsonValue = Field(default=None, validation_alias=_either("Payload"))
+    payload: FiniteJsonValue = Field(default=None, validation_alias=_either("Payload"))
 
 
 class Notification(typing.NamedTuple):

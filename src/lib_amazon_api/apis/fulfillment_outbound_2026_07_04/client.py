@@ -12,10 +12,10 @@ from __future__ import annotations
 from http import HTTPMethod, HTTPStatus
 from typing import TYPE_CHECKING
 
-from pydantic import JsonValue as _JsonValue
 from pydantic import TypeAdapter
 from typing_extensions import TypedDict
 
+from lib_amazon_api.apis._runtime import FiniteJsonValue as _JsonValue
 from lib_amazon_api.apis._runtime import Limits, RequestBuilder, check_params, decode_adapter, decode_model
 from lib_amazon_api.application.operations import OperationSpec
 from lib_amazon_api.domain.rate_limit import RateLimitSpec, RateSource

@@ -46,11 +46,11 @@ from enum import Enum
 from fractions import Fraction
 from functools import cache
 from types import MappingProxyType
-from typing import TYPE_CHECKING, Annotated, ClassVar, TypeVar, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, Self, TypeVar, cast
 
 import pydantic_core
-from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, PlainSerializer, TypeAdapter, ValidationError
-from pydantic_core import SchemaValidator, core_schema
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, FieldSerializationInfo, JsonValue, TypeAdapter, ValidationError
+from pydantic_core import PydanticKnownError, SchemaValidator, core_schema
 
 from ..application.operations import OperationRequest, OperationSpec, RawResponse
 from ..domain.errors import LimitKeyword, ParameterValueError, RequestLimitError, UnexpectedResponseError, problem_line
@@ -58,9 +58,13 @@ from ..domain.errors import LimitKeyword, ParameterValueError, RequestLimitError
 if TYPE_CHECKING:
     from collections.abc import Callable, Generator, Iterable, Sequence
 
+    from pydantic import GetCoreSchemaHandler
+    from pydantic_core import ErrorDetails, InitErrorDetails
+
 __all__ = [
     "AmazonDatetime",
     "AmazonDecimal",
+    "FiniteJsonValue",
     "Limits",
     "OpenEnum",
     "RequestBuilder",
@@ -145,12 +149,19 @@ def _read_java_date(value: object) -> object:
 AmazonDatetime = Annotated[datetime, BeforeValidator(_read_java_date)]
 
 
+# The largest finite double is about 1.8e308, so no JSON number a double reads back is larger; and
+# turning a decimal with a larger exponent into an int costs time and memory that grow with the
+# exponent (seconds and megabytes for 1e1000000), so such a value is refused before int() runs.
+_LARGEST_EXPONENT = 308
+_UNWRITABLE_DECIMAL = "cannot be written exactly as a JSON number (this library writes at most 15 significant digits, within the range of a double)"
+_NON_FINITE_DECIMAL = "must be a finite number, not NaN or infinite (JSON has no such number)"
+
+
 def _json_number(value: Decimal) -> int | float:
     """The JSON number a decimal is written as: an int when it has no fraction, else a float.
 
-    A float holds every decimal of up to 15 significant digits and is written back in its shortest
-    form, so such an amount goes out digit for digit; a request body holding a longer one is
-    refused before this runs (:func:`check_request_body`).
+    Only for a value :func:`_unwritable` passes: past a double's range, ``int()`` would build an
+    integer of as many digits as the exponent says.
 
     Examples:
         >>> _json_number(Decimal("0.30")), _json_number(Decimal("12"))
@@ -159,15 +170,116 @@ def _json_number(value: Decimal) -> int | float:
     return int(value) if value == value.to_integral_value() else float(value)
 
 
-def _written_exactly(value: Decimal) -> bool:
-    """Tell whether :func:`_json_number` writes ``value`` without changing it."""
-    return Decimal(repr(_json_number(value))) == value
+def _unwritable(value: Decimal) -> str | None:
+    """Say why :func:`_json_number` cannot write ``value`` unchanged, or None when it can.
+
+    A float holds every decimal of up to 15 significant digits and is written in its shortest form,
+    so such a value goes out digit for digit; so does a whole number, as an int. Anything else would
+    go out changed: NaN or infinity as ``null``, more digits rounded. The cost does not grow with the
+    exponent: a value past a double's range is refused before ``int()`` would build it.
+
+    Examples:
+        >>> _unwritable(Decimal("0.30")) is None, _unwritable(Decimal("1E+30")) is None
+        (True, True)
+        >>> _unwritable(Decimal("1234567890.123456789"))
+        'cannot be written exactly as a JSON number (this library writes at most 15 significant digits, within the range of a double)'
+    """
+    if not value.is_finite():
+        return _NON_FINITE_DECIMAL
+    if value.adjusted() > _LARGEST_EXPONENT or Decimal(repr(_json_number(value))) != value:
+        return _UNWRITABLE_DECIMAL
+    return None
 
 
-#: A decimal number of Amazon's models (``BigDecimal``: amounts, rates). A dump writes it as a JSON
-#: number, not as the text pydantic writes for a ``Decimal``. An answer holding one is read with
-#: :func:`decode_exact_model` or :func:`decode_exact_adapter`, which keep every digit.
-AmazonDecimal = Annotated[Decimal, PlainSerializer(_json_number, when_used="json")]
+class _JsonNumber(float):
+    """A JSON number with a fraction or an exponent as :func:`decode_exact_model` reads it.
+
+    It is the float :func:`decode_model` reads (infinite past a double's range), so every field and
+    every undeclared member treats it as that reader's float, and it keeps the literal's text, from
+    which an :data:`AmazonDecimal` field takes every digit.
+    """
+
+    __slots__ = ("text",)
+    text: str
+
+    def __new__(cls, text: str) -> Self:
+        """Read the literal ``text`` (``0.1``, ``1e-5``) as a float that keeps the text."""
+        number = super().__new__(cls, text)
+        number.text = text
+        return number
+
+
+def _exact_amount(value: object) -> object:
+    """Hand the decimal validator an amount :func:`decode_exact_model` read as its own text; pass anything else on.
+
+    A literal past a double's range stays the infinite float, which the validator refuses as it
+    refuses :func:`decode_model`'s reading of it, so a hostile exponent never becomes a decimal here.
+    """
+    if isinstance(value, _JsonNumber) and math.isfinite(value):
+        return Decimal(value.text)
+    return value
+
+
+def _written(value: Decimal, *, where: str) -> int | float:
+    """Return the JSON number for an amount; refuse one it would change, naming ``where``."""
+    reason = _unwritable(value)
+    if reason is not None:
+        raise ValueError(f"{where} {reason}")
+    return _json_number(value)
+
+
+def _field_amount_json(model: object, value: Decimal, info: FieldSerializationInfo) -> int | float:
+    return _written(value, where=f"{type(model).__name__}.{info.field_name}")
+
+
+def _amount_json(value: Decimal) -> int | float:
+    return _written(value, where="the amount")
+
+
+class _Amount:
+    """How pydantic reads and writes an :data:`AmazonDecimal`: a decimal from the literal's text, out as a JSON number."""
+
+    def __get_pydantic_core_schema__(self, source: object, handler: GetCoreSchemaHandler) -> core_schema.CoreSchema:
+        del source
+        if handler.field_name is None:
+            # Outside a model (a TypeAdapter) no field is there to name, and a field serializer would fail.
+            written = core_schema.plain_serializer_function_ser_schema(_amount_json, when_used="json")
+        else:
+            # A field serializer is told the model and the field, which a refusal names.
+            written = core_schema.plain_serializer_function_ser_schema(_field_amount_json, is_field_serializer=True, info_arg=True, when_used="json")
+        return core_schema.no_info_before_validator_function(_exact_amount, core_schema.decimal_schema(allow_inf_nan=False, serialization=written))
+
+
+#: A decimal number of Amazon's models (``BigDecimal``: amounts, rates). An answer
+#: holding one is read with :func:`decode_exact_model` or :func:`decode_exact_adapter`, which keep
+#: every digit. A dump writes it as a JSON number, not as the text pydantic writes for a ``Decimal``,
+#: and refuses one that a JSON number would carry changed (more than 15 significant digits, or past a
+#: double's range) rather than round it; ``model_dump()`` in Python keeps it whole.
+AmazonDecimal = Annotated[Decimal, _Amount()]
+
+
+def _finite(value: object) -> object:
+    """Refuse a JSON value holding NaN or an infinity anywhere inside it; a dump would write ``null``.
+
+    pydantic reads ``NaN``, ``Infinity`` and a number past a double's range (``1e400``) as such a
+    float wherever the model takes any JSON value. Run before the JSON value is validated, so the
+    refusal names the member, whichever reader read it. A loop, not recursion: the depth is the answer's.
+    """
+    pending: list[object] = [value]
+    while pending:
+        item = pending.pop()
+        if isinstance(item, float) and not math.isfinite(item):
+            raise PydanticKnownError("finite_number")
+        if isinstance(item, dict):
+            pending.extend(cast("dict[object, object]", item).values())
+        elif isinstance(item, list):
+            pending.extend(cast("list[object]", item))
+    return value
+
+
+#: Any JSON value except NaN and infinity: what a free-form field and an undeclared member of a
+#: response hold. A non-finite number inside it is refused as a float field refuses one.
+FiniteJsonValue = Annotated[JsonValue, BeforeValidator(_finite)]
 
 
 @dataclass(frozen=True, slots=True)
@@ -266,7 +378,11 @@ def _item_key(item: object) -> object:
     if isinstance(item, bool):
         return (bool, item)
     if isinstance(item, (BaseModel, dict, list, tuple)):
-        dumped = pydantic_core.to_jsonable_python(item, by_alias=True, exclude_none=True)
+        try:
+            dumped = pydantic_core.to_jsonable_python(item, by_alias=True, exclude_none=True)
+        except pydantic_core.PydanticSerializationError:
+            # An amount the dump refuses: the item equals no other, and the body check refuses it where it stands.
+            return (object, id(cast("object", item)))
         return (dict, json.dumps(dumped, sort_keys=True, separators=(",", ":")))
     return item
 
@@ -429,6 +545,11 @@ class ResponseModel(BaseModel):
     enums_in_requests__: ClassVar[Mapping[str, type[Enum]]] = MappingProxyType({})
     extra_in_requests__: ClassVar[bool] = False
     limits_in_requests__: ClassVar[Mapping[str, Limits]] = MappingProxyType({})
+    if not TYPE_CHECKING:
+        # Undeclared fields refuse NaN and infinity as declared float fields do, whichever reader
+        # read them. pydantic takes the type of undeclared fields from this annotation, which must
+        # be a plain dict; a type checker keeps BaseModel's own declaration (the same dict, or None).
+        __pydantic_extra__: dict[str, FiniteJsonValue] = Field(init=False)
 
     model_config = ConfigDict(
         extra="allow",
@@ -577,10 +698,8 @@ def _unsendable(value: object) -> str | None:
     """
     if isinstance(value, float) and not math.isfinite(value):
         return "must be a finite number, not NaN or infinite (JSON has no such number; it would be sent as null)"
-    if isinstance(value, Decimal) and not value.is_finite():
-        return "must be a finite number, not NaN or infinite (JSON has no such number)"
-    if isinstance(value, Decimal) and not _written_exactly(value):
-        return "has more digits than a JSON number this library writes can carry exactly (at most 15 significant digits)"
+    if isinstance(value, Decimal):
+        return _unwritable(value)
     if isinstance(value, datetime) and value.tzinfo is None:
         return "needs a timezone (use an aware datetime, for example in UTC)"
     return None
@@ -934,8 +1053,39 @@ def check_params(method: str, *, params: Mapping[str, object], allowed: frozense
         raise TypeError(f"{method}() missing required keyword argument {missing[0]!r}")
 
 
+def worded_for_json(error: ValidationError) -> list[tuple[tuple[int | str, ...], str]]:
+    """Return each problem of ``error`` as (where, what), worded as pydantic words it for JSON input.
+
+    pydantic words a few problems by the input it validated: a Python value is not "a valid list"
+    or "a valid dictionary", a JSON text is not "a valid array" or "an object". A reader that
+    parses the JSON first and validates the Python value (:func:`decode_exact_model`, the row by
+    row document reader) words its refusals with this as a reader that validates the text does. A
+    problem pydantic cannot word again (a custom error type) keeps its words.
+
+    Examples:
+        >>> try:
+        ...     TypeAdapter(list[int]).validate_python("x")
+        ... except ValidationError as exc:
+        ...     print(exc.errors()[0]["msg"], "/", worded_for_json(exc)[0][1])
+        Input should be a valid list / Input should be a valid array
+    """
+    return [(item["loc"], _json_words(item)) for item in error.errors(include_url=False)]
+
+
+def _json_words(item: ErrorDetails) -> str:
+    line: InitErrorDetails = {"type": item["type"], "loc": item["loc"], "input": item["input"]}
+    if "ctx" in item:
+        line["ctx"] = item["ctx"]
+    try:
+        worded = ValidationError.from_exception_data("worded", [line], input_type="json")
+    except KeyError:
+        # A custom error type: pydantic has no wording of it to apply.
+        return item["msg"]
+    return worded.errors(include_input=False, include_url=False)[0]["msg"]
+
+
 def _problems(error: ValidationError) -> tuple[str, ...]:
-    return tuple(problem_line(item["loc"], message=item["msg"], empty="<body>") for item in error.errors(include_input=False, include_url=False))
+    return tuple(problem_line(loc, message=message, empty="<body>") for loc, message in worded_for_json(error))
 
 
 def decode_model(model: type[_M], *, response: RawResponse, operation: str) -> _M:
@@ -976,9 +1126,12 @@ def decode_exact_model(model: type[_M], *, response: RawResponse, operation: str
     """Validate a JSON answer into a generated model that holds an :data:`AmazonDecimal`, keeping every digit.
 
     pydantic reads a JSON number through a float, which rounds a decimal past 15 to 17 significant
-    digits; this reads each number with a fraction or an exponent as a ``Decimal`` first. A float
-    field still gets a float, and a field the model does not declare keeps the ``Decimal``. An
-    answer is refused as :func:`decode_model` refuses it, with the same messages.
+    digits; this keeps the text of each number with a fraction or an exponent beside that float, and
+    an :data:`AmazonDecimal` field takes its decimal from the text. Every other field, and every
+    member the model does not declare, gets the float :func:`decode_model` gives it, so a dump writes
+    it alike. An answer is refused as :func:`decode_model` refuses it, with the same messages: text
+    that is not UTF-8 JSON (a byte order mark, UTF-16, a lone surrogate escape, an integer past
+    pydantic's range), and NaN, Infinity or a number past a double's range wherever it stands.
 
     Args:
         model: The response model class.
@@ -1015,22 +1168,33 @@ class _NotJsonError(ValueError):
     """The answer is not JSON; the message says where, as pydantic words it."""
 
 
-def _exact_json(body: bytes) -> object:
-    """Read ``body`` as JSON with each number that has a fraction or an exponent as a ``Decimal``.
+# A \u escape of a UTF-16 surrogate. A rough sieve: a pair, or an escaped backslash before the u,
+# matches too and only costs pydantic-core's check of the text.
+_SURROGATE_ESCAPE = re.compile(r"\\u[dD][89a-fA-F]")
 
-    ``NaN`` and ``Infinity`` are read as floats, as pydantic reads them, so a field refuses them
-    with the message :func:`decode_model` gives.
+
+def _exact_json(body: bytes) -> object:
+    """Read ``body`` as JSON with each number that has a fraction or an exponent as a float that keeps its text.
+
+    ``NaN``, ``Infinity`` and a number past a double's range are read as the floats pydantic reads,
+    so a field refuses them with the message :func:`decode_model` gives. The text is read as UTF-8
+    only, as pydantic-core reads it; where it holds a surrogate escape, pydantic-core judges it first,
+    since ``json.loads`` takes a lone one into the text and pydantic-core refuses it.
 
     Examples:
-        >>> _exact_json(b'{"a": 0.1, "b": 2}')
-        {'a': Decimal('0.1'), 'b': 2}
+        >>> parsed = _exact_json(b'{"a": 0.10, "b": 2}')
+        >>> parsed, parsed["a"].text
+        ({'a': 0.1, 'b': 2}, '0.10')
         >>> _exact_json(b"<html>")
         Traceback (most recent call last):
         ...
         lib_amazon_api.apis._runtime._NotJsonError: expected value at line 1 column 1
     """
     try:
-        parsed: object = json.loads(body, parse_float=Decimal)
+        text = body.decode("utf-8")
+        if _SURROGATE_ESCAPE.search(text) is not None:
+            pydantic_core.from_json(body)
+        parsed: object = json.loads(text, parse_float=_JsonNumber)
     except (ValueError, RecursionError) as exc:
         reason = str(exc)
     else:

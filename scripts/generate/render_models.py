@@ -69,7 +69,7 @@ _IMPORT_LINES = {
     "annotated": "from typing import Annotated as _Annotated",
     "literal": "from typing import Literal as _Literal",
     "field": "from pydantic import Field as _Field",
-    "json_value": "from pydantic import JsonValue as _JsonValue",
+    "json_value": "from lib_amazon_api.apis._runtime import FiniteJsonValue as _JsonValue",
     "amazon_datetime": "from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime",
     "amazon_decimal": "from lib_amazon_api.apis._runtime import AmazonDecimal as _AmazonDecimal",
     "limits": "from lib_amazon_api.apis._runtime import Limits as _Limits",

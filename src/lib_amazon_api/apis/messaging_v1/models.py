@@ -8,8 +8,8 @@ from types import MappingProxyType as _MappingProxyType
 from typing import TypeAlias as _TypeAlias
 
 from pydantic import Field as _Field
-from pydantic import JsonValue as _JsonValue
 
+from lib_amazon_api.apis._runtime import FiniteJsonValue as _JsonValue
 from lib_amazon_api.apis._runtime import Limits as _Limits
 from lib_amazon_api.apis._runtime import RequestModel as _RequestModel
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel

@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING
 
 import pydantic_core
 
+from ..apis._runtime import worded_for_json
 from ..domain.errors import SHOWN_PROBLEMS, problem_line
 
 if TYPE_CHECKING:
@@ -48,6 +49,10 @@ def strict_json(text: str | bytes | bytearray) -> object:
 def problems(error: ValidationError) -> str:
     """Return the first :data:`SHOWN_PROBLEMS` problems of ``error``, and how many more there are.
 
+    Each is worded as for JSON input (:func:`~lib_amazon_api.apis._runtime.worded_for_json`): the
+    readers validate the JSON tree :func:`strict_json` builds, or the text itself, and a refusal
+    reads the same either way.
+
     Args:
         error: What pydantic raised.
 
@@ -66,7 +71,7 @@ def problems(error: ValidationError) -> str:
         ...     print(problems(exc))
         a: Input should be a valid integer, unable to parse string as an integer; b: Field required
     """
-    items = error.errors(include_input=False, include_url=False)
-    lines = [problem_line(item["loc"], message=item["msg"], empty="<value>") for item in items[:SHOWN_PROBLEMS]]
+    items = worded_for_json(error)
+    lines = [problem_line(loc, message=message, empty="<value>") for loc, message in items[:SHOWN_PROBLEMS]]
     more = len(items) - SHOWN_PROBLEMS
     return "; ".join(lines) + (f"; and {more} more" if more > 0 else "")

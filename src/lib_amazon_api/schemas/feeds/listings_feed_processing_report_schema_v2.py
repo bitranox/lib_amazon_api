@@ -10,8 +10,8 @@ the document leaves it out), because Amazon's documents do not always match the 
 from enum import StrEnum as _StrEnum
 
 from pydantic import Field as _Field
-from pydantic import JsonValue as _JsonValue
 
+from lib_amazon_api.apis._runtime import FiniteJsonValue as _JsonValue
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
 

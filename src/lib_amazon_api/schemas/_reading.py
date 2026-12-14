@@ -30,6 +30,7 @@ from typing import TYPE_CHECKING, NamedTuple, TypeVar
 
 from pydantic import BaseModel, JsonValue, TypeAdapter, ValidationError
 
+from ..apis._runtime import FiniteJsonValue
 from ..domain.documents import DocumentLimits
 from ..domain.errors import DocumentError
 from ._problems import problems, strict_json
@@ -64,7 +65,8 @@ _OPENERS = frozenset(b"{[")
 _QUOTE = ord('"')
 _BACKSLASH = ord("\\")
 _ASCII = bytes(range(128))
-_JSON_VALUE: TypeAdapter[JsonValue] = TypeAdapter(JsonValue)
+# A member the model does not declare: any JSON value but NaN and infinity, as a model's own undeclared fields.
+_JSON_VALUE: TypeAdapter[JsonValue] = TypeAdapter(FiniteJsonValue)
 
 #: The single-byte text charsets a document may name besides UTF-8, by Python's canonical codec
 #: name. A list rather than a behaviour probe: escape-decoding codecs (raw_unicode_escape,
