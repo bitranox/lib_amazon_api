@@ -365,11 +365,13 @@ def _names_non_finite(text: bytes | bytearray | str) -> bool:
 def _validated_document(adapter: TypeAdapter[object], text: bytes | bytearray | str, *, what: str) -> object:
     """As :func:`_validated`, straight from the text to the model when the text cannot hold ``NaN`` or ``Infinity``.
 
-    ``validate_json`` skips the JSON tree :func:`strict_json` builds first, which halves the time
-    and lowers the peak (the tree is held beside the model), but it reads ``NaN`` and ``Infinity``
-    as floats where the model takes any value (an undeclared member), which :func:`strict_json`
-    refuses. A text in which neither word occurs, in a string or not, cannot hold them, so only
-    such a text takes the direct path; any other is read as :func:`_validated` reads it.
+    ``validate_json`` skips the JSON tree :func:`strict_json` builds first, which lowers the peak
+    memory (the tree is not held beside the model); it is not faster. It reads ``NaN`` and
+    ``Infinity`` as floats, which the model refuses where they stand, while :func:`strict_json`
+    refuses the text: so that a document is refused in the same words whole or row by row
+    (:func:`iter_rows` reads through :func:`strict_json`), only a text in which neither word occurs,
+    in a string or not, takes the direct path; any other is read as :func:`_validated` reads it. A
+    number past a double's range (``1e400``) is refused by the model on either path.
     """
     if _names_non_finite(text):
         return _validated(adapter, text, what=what)
