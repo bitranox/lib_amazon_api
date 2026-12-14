@@ -196,8 +196,9 @@ evidence each rests on are hand-kept in `scripts/generate/schema_types.py`.
   `schema_types.py` where Amazon's documentation names a version the schema file does not
   (`FEED_PROCESSING_FINISHED` and `REPORT_PROCESSING_FINISHED`: file 2020-09-04, docs 1.0); the
   generator refuses rows that one (type, version) pair would select twice.
-* `_problems.py`: `problems(error)`, the one rendering of a pydantic refusal both readers above
-  use: the first `SHOWN_PROBLEMS` (3) locations with their message, then `; and N more`.
+* `_problems.py`: `problems(error)`, the refusal text both readers above use: the first
+  `domain.errors.SHOWN_PROBLEMS` (3) problems, each rendered by `domain.errors.problem_line`, then
+  `; and N more`.
 * `_feeds.py`: `listings_feed_json(header, messages)` yields the header, then one piece per message,
   each validated into the feed's own model (`from_attributes`, so single-message-schema models and
   mappings pass) and checked with `apis._runtime.check_request_body`; the 1 to 25,000 message count
@@ -368,6 +369,10 @@ built:
 * `DocumentError`: a feed or report document, or a notification, could not be moved, decoded or
   read into its model (a storage refusal, damaged compressed content, a document over its limit or
   in a charset the reader cannot read, a row that fails its model).
+
+`domain.errors.problem_line` renders one pydantic problem as `<loc joined with dots>: <msg>`, never
+with its input; `apis._runtime` and `schemas._problems` render refusals with it, and
+`SHOWN_PROBLEMS` (3) is how many of them a refusal names.
 
 ---
 

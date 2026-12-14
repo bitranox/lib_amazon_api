@@ -52,7 +52,7 @@ from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, TypeAdapter,
 from pydantic_core import SchemaValidator, core_schema
 
 from ..application.operations import OperationRequest, OperationSpec, RawResponse
-from ..domain.errors import ParameterValueError, RequestLimitError, UnexpectedResponseError
+from ..domain.errors import ParameterValueError, RequestLimitError, UnexpectedResponseError, problem_line
 
 if TYPE_CHECKING:
     from collections.abc import Generator, Iterable, Sequence
@@ -876,11 +876,7 @@ def check_params(method: str, params: Mapping[str, object], *, allowed: frozense
 
 
 def _problems(error: ValidationError) -> tuple[str, ...]:
-    lines: list[str] = []
-    for item in error.errors(include_input=False, include_url=False):
-        location = ".".join(str(part) for part in item["loc"]) or "<body>"
-        lines.append(f"{location}: {item['msg']}")
-    return tuple(lines)
+    return tuple(problem_line(item["loc"], item["msg"], empty="<body>") for item in error.errors(include_input=False, include_url=False))
 
 
 def decode_model(model: type[_M], response: RawResponse, *, operation: str) -> _M:

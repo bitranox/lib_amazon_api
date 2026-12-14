@@ -9,13 +9,12 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from ..domain.errors import SHOWN_PROBLEMS, problem_line
+
 if TYPE_CHECKING:
     from pydantic import ValidationError
 
-__all__ = ["SHOWN_PROBLEMS", "problems"]
-
-#: How many validation problems a refusal names; the rest are counted.
-SHOWN_PROBLEMS = 3
+__all__ = ["problems"]
 
 
 def problems(error: ValidationError) -> str:
@@ -40,6 +39,6 @@ def problems(error: ValidationError) -> str:
         a: Input should be a valid integer, unable to parse string as an integer; b: Field required
     """
     items = error.errors(include_input=False, include_url=False)
-    lines = [f"{'.'.join(str(part) for part in item['loc']) or '<value>'}: {item['msg']}" for item in items[:SHOWN_PROBLEMS]]
+    lines = [problem_line(item["loc"], item["msg"], empty="<value>") for item in items[:SHOWN_PROBLEMS]]
     more = len(items) - SHOWN_PROBLEMS
     return "; ".join(lines) + (f"; and {more} more" if more > 0 else "")

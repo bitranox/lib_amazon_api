@@ -37,6 +37,10 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 __all__ = [
     "AmazonApiError",
@@ -49,13 +53,41 @@ __all__ = [
     "ParameterValueError",
     "RequestLimitError",
     "RequestTimeoutError",
+    "SHOWN_PROBLEMS",
     "SandboxOnlyOperationError",
     "ThrottledError",
     "UnexpectedResponseError",
+    "problem_line",
 ]
 
-#: How many validation problems an UnexpectedResponseError message names; the rest are counted.
-_SHOWN_PROBLEMS = 3
+#: How many validation problems a refusal names (an UnexpectedResponseError, a document or
+#: notification the reader refused); the rest are counted.
+SHOWN_PROBLEMS = 3
+
+
+def problem_line(location: Sequence[str | int], message: str, *, empty: str) -> str:
+    """Render one validation problem as ``<location joined with dots>: <message>``.
+
+    The one rendering of a pydantic refusal the response decoder, the document and notification
+    readers and the settings share; each passes the problem's ``loc`` and ``msg``, never its input,
+    which may be personal data or a secret.
+
+    Args:
+        location: Where the problem is: the field names and item indexes from the outside in.
+        message: What is wrong.
+        empty: What stands for the location when it is empty (the whole value).
+
+    Returns:
+        The line.
+
+    Examples:
+        >>> problem_line(("items", 2, "asin"), "Field required", empty="<body>")
+        'items.2.asin: Field required'
+        >>> problem_line((), "Input should be a valid list", empty="<body>")
+        '<body>: Input should be a valid list'
+    """
+    where = ".".join(str(part) for part in location) or empty
+    return f"{where}: {message}"
 
 
 class ParameterValueError(ValueError):
@@ -428,8 +460,8 @@ class UnexpectedResponseError(AmazonApiError):
     """
 
     def __init__(self, *, operation: str, problems: tuple[str, ...]) -> None:
-        hidden = len(problems) - _SHOWN_PROBLEMS
-        shown = "; ".join(problems[:_SHOWN_PROBLEMS]) + (f" (+{hidden} more)" if hidden > 0 else "")
+        hidden = len(problems) - SHOWN_PROBLEMS
+        shown = "; ".join(problems[:SHOWN_PROBLEMS]) + (f" (+{hidden} more)" if hidden > 0 else "")
         super().__init__(f"{operation} answered with a body that does not match its model: {shown}")
         self.operation = operation
         self.problems = problems
