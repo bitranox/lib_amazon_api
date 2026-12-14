@@ -428,12 +428,13 @@ def _converted(name: str, text: str, wanted: Any) -> object:
     ]
     for attempt, texts in attempts:
         value = _attempt(attempt)
+        if value is _NOT_CONVERTED:
+            continue
         if isinstance(value, datetime.datetime) and value.tzinfo is None:
             raise CommandError(f"parameter {name!r}: {text!r} has no timezone; add one, for example 2024-01-01T00:00:00Z")
-        if value is not _NOT_CONVERTED and texts is not None and not _numbers_written_plainly(value, texts):
+        if texts is not None and not _numbers_written_plainly(value, texts):
             raise CommandError(f"parameter {name!r}: {text!r} is not a number as JSON writes one, for example 10 or 2.5")
-        if value is not _NOT_CONVERTED:
-            return value
+        return value
     raise CommandError(f"parameter {name!r}: {text!r} is not a valid {getattr(wanted, '__name__', wanted)!s}")
 
 
