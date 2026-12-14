@@ -30,7 +30,9 @@ and its subclass :class:`RequestLimitError` a value outside a limit Amazon's mod
 
 No message carries an access token, a refresh token or a client secret: messages are built
 only from the status, the operation name and the error codes and messages Amazon returned, and a
-word in Amazon's text shaped like a token or a client secret is replaced with ``***``.
+word in Amazon's text shaped like a token or a client secret is replaced with ``***``. Text from
+an answer (Amazon's error codes and messages, a JSON key named in a validation problem) reaches a
+message through :func:`shown_text`: its control characters escaped, its length capped.
 """
 
 from __future__ import annotations
@@ -58,7 +60,44 @@ __all__ = [
     "ThrottledError",
     "UnexpectedResponseError",
     "problem_line",
+    "shown_text",
 ]
+
+#: How many characters of one piece of outside text (an error code or message Amazon sent, a JSON
+#: key from an answer) a message keeps. Amazon's documented messages are a sentence or two; the cap
+#: is a guard against an answer that is not, so one exception cannot fill a log.
+_SHOWN_TEXT_CHARACTERS = 500
+
+
+def shown_text(text: str) -> str:
+    r"""Return outside text fit for an exception message: printable, one line, bounded in length.
+
+    A library user logs ``str(error)``; a line break in Amazon's text would forge a log line, and a
+    terminal escape or a right-to-left override would act on the terminal that shows the log. Each
+    non-printable character becomes a ``\uXXXX`` escape (``\UXXXXXXXX`` past the BMP), as the
+    CLI's JSON output writes it, and text past :data:`_SHOWN_TEXT_CHARACTERS` characters is cut.
+
+    Args:
+        text: Text the library did not write: from an answer, a header or a JSON key.
+
+    Returns:
+        The text to put into a message.
+
+    Examples:
+        >>> shown_text("bad asin\r\nINFO forged\x1b[2J")
+        'bad asin\\u000d\\u000aINFO forged\\u001b[2J'
+        >>> shown_text("x" * 502).endswith("x... (cut from 502 characters)")
+        True
+    """
+    kept = text[:_SHOWN_TEXT_CHARACTERS]
+    escaped = "".join(char if char.isprintable() else _escape(char) for char in kept)
+    return f"{escaped}... (cut from {len(text)} characters)" if len(text) > len(kept) else escaped
+
+
+def _escape(char: str) -> str:
+    code = ord(char)
+    return f"\\u{code:04x}" if code <= 0xFFFF else f"\\U{code:08x}"
+
 
 #: How many validation problems a refusal names (an UnexpectedResponseError, a document or
 #: notification the reader refused); the rest are counted.
@@ -70,7 +109,8 @@ def problem_line(location: Sequence[str | int], message: str, *, empty: str) -> 
 
     The one rendering of a pydantic refusal the response decoder, the document and notification
     readers and the settings share; each passes the problem's ``loc`` and ``msg``, never its input,
-    which may be personal data or a secret.
+    which may be personal data or a secret. A location part can be a JSON key from the answer, so
+    each part and the message pass through :func:`shown_text`.
 
     Args:
         location: Where the problem is: the field names and item indexes from the outside in.
@@ -86,8 +126,8 @@ def problem_line(location: Sequence[str | int], message: str, *, empty: str) -> 
         >>> problem_line((), "Input should be a valid list", empty="<body>")
         '<body>: Input should be a valid list'
     """
-    where = ".".join(str(part) for part in location) or empty
-    return f"{where}: {message}"
+    where = ".".join(shown_text(str(part)) for part in location) or empty
+    return f"{where}: {shown_text(message)}"
 
 
 class ParameterValueError(ValueError):
@@ -210,6 +250,8 @@ def _refusal_tail(errors: tuple[ApiErrorDetail, ...]) -> str:
 def _describe(errors: tuple[ApiErrorDetail, ...]) -> str:
     """Render the first error of a list for an exception message, token-shaped words hidden.
 
+    The code and the message pass through :func:`shown_text`: Amazon's text is outside text.
+
     Examples:
         >>> _describe((ApiErrorDetail("Unauthorized", "token Atza|abc expired"),))
         'Unauthorized: token *** expired'
@@ -220,7 +262,7 @@ def _describe(errors: tuple[ApiErrorDetail, ...]) -> str:
         return "no error details"
     first = errors[0]
     more = f" (+{len(errors) - 1} more)" if len(errors) > 1 else ""
-    return _SECRET_SHAPES.sub("***", f"{first.code}: {first.message}{more}")
+    return _SECRET_SHAPES.sub("***", f"{shown_text(first.code)}: {shown_text(first.message)}{more}")
 
 
 class AmazonApiError(Exception):

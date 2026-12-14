@@ -564,7 +564,8 @@ def test_control_characters_from_an_answer_never_reach_the_terminal(answers: Ans
     assert found == "A1PA6795UKMFR9  B000TEST01  ?]0;title??[2J?2JWidget\n"
     assert json.loads(called)["items"][0]["summaries"][0]["itemName"] == _HOSTILE
     assert refused.startswith("error: ApiError: ")
-    assert "?]0;title??[2J?2JWidget" in refused
+    # The library escapes Amazon's text in the exception message itself, before the CLI sees it.
+    assert "\\u001b]0;title\\u0007\\u001b[2J\\u009b2JWidget" in refused
     for text in (found, called, refused):
         assert all(char.isprintable() or char == "\n" for char in text), repr(text)
 

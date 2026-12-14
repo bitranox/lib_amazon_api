@@ -81,7 +81,10 @@ exchange would overrun `[amazon.http] call_timeout`; the failure it would have r
 when read leniently (its `problems` name each field and reason, never the value), and
 `SandboxOnlyOperationError` a sandbox-only operation (a test-data helper such as
 `createSandboxShipment`) called through a transport for production, refused before anything is sent.
-Each generated method's docstring lists what it raises.
+Each generated method's docstring lists what it raises. Text from an answer that a message repeats
+(Amazon's error code and message, a JSON key named in a problem) has its control characters written
+as `\uXXXX` escapes and is cut after 500 characters, so `str(exc)` is one printable line that is
+safe to log.
 
 Operations that take no selling partner authorization (notifications destinations, for example) take
 a grantless scope: `create_transport(settings, scope=GrantlessScope.NOTIFICATIONS)`, with
