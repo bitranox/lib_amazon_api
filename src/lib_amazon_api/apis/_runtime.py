@@ -301,19 +301,31 @@ def _string_breach(text: str, limits: Limits) -> _Breach | None:
 
 
 def _number_breach(number: float, limits: Limits) -> _Breach | None:
-    low, high = limits.minimum, limits.maximum
-    if low is not None and (number <= low if limits.exclusive_minimum else number < low):
-        if limits.exclusive_minimum:
-            return _Breach(LimitKeyword.EXCLUSIVE_MINIMUM, low, f"be more than {low}")
-        return _Breach(LimitKeyword.MINIMUM, low, f"be at least {low}")
-    if high is not None and (number >= high if limits.exclusive_maximum else number > high):
-        if limits.exclusive_maximum:
-            return _Breach(LimitKeyword.EXCLUSIVE_MAXIMUM, high, f"be less than {high}")
-        return _Breach(LimitKeyword.MAXIMUM, high, f"be at most {high}")
+    breach = _lower_bound_breach(number, limits) or _upper_bound_breach(number, limits)
+    if breach is not None:
+        return breach
     step = limits.multiple_of
     if step is not None and not _is_multiple(number, step):
         return _Breach(LimitKeyword.MULTIPLE_OF, step, f"be a multiple of {step}")
     return None
+
+
+def _lower_bound_breach(number: float, limits: Limits) -> _Breach | None:
+    low = limits.minimum
+    if low is None:
+        return None
+    if limits.exclusive_minimum:
+        return _Breach(LimitKeyword.EXCLUSIVE_MINIMUM, low, f"be more than {low}") if number <= low else None
+    return _Breach(LimitKeyword.MINIMUM, low, f"be at least {low}") if number < low else None
+
+
+def _upper_bound_breach(number: float, limits: Limits) -> _Breach | None:
+    high = limits.maximum
+    if high is None:
+        return None
+    if limits.exclusive_maximum:
+        return _Breach(LimitKeyword.EXCLUSIVE_MAXIMUM, high, f"be less than {high}") if number >= high else None
+    return _Breach(LimitKeyword.MAXIMUM, high, f"be at most {high}") if number > high else None
 
 
 def _mapping_breach(entries: Mapping[object, object], limits: Limits) -> _Breach | None:
