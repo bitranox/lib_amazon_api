@@ -5,6 +5,102 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
 
 ## [Unreleased]
 
+This release changes the public API in many places (marked **Breaking**); the library had no
+outside users yet, so no old name is kept beside its replacement.
+
+### Added
+
+- `MAX_ANSWER_BYTES` (32 MiB): the most of one SP-API or Login with Amazon answer the sender reads.
+  An answer over it is a `NetworkError` with `transient` False (`NetworkError.oversized_answer`),
+  named in its message, and is never sent again.
+- `MAX_OBSERVED_RATE` (1000 per second): the largest rate an `x-amzn-RateLimit-Limit` header may state.
+- `apis._runtime.AmazonDecimal`, `decode_exact_model`, `decode_exact_adapter`, `FiniteJsonValue` and
+  `worded_for_json`.
+- `domain.errors.shown_text`, `problem_line`, `SHOWN_PROBLEMS`, `LimitKeyword` and `TOKENS_OPERATION`,
+  re-exported by `lib_amazon_api.domain` together with `OperationKey`, `parse_operation_key`,
+  `OVERRIDE_METHODS`, `check_http_method` and `check_override_method`.
+- `lib_amazon_api.apis.api_names()`, `lib_amazon_api.restricted_token_issuer` and
+  `lib_amazon_api.application.retry` (the new homes of moved names, see Changed).
+- An import-linter `forbidden` contract keeps pydantic, httpx2, filelock, lib_layered_config,
+  lib_log_rich, rich_click, click, rich and lib_cli_exit_tools out of `domain` and `application`.
+
+### Changed
+
+- **Breaking:** Amazon's decimal amounts (the `BigDecimal`, `BigDecimalType` and `Decimal` number
+  definitions of finances, finance remittance, transfers, seller wallet, fulfillment inbound v0 and
+  external fulfillment shipments) are `decimal.Decimal`, read without rounding and written as JSON
+  numbers. An amount a JSON number cannot carry exactly (more than 15 significant digits, or past a
+  double's range) is refused when a request is checked or a model is dumped to JSON, naming the
+  field, instead of being rounded; `model_dump()` keeps it whole. Other number fields stay as
+  Amazon's models type them (docs/calling-an-api.md lists which).
+- **Breaking:** `OverrideKey` / `parse_override_key` are replaced by `OperationKey` /
+  `parse_operation_key`, one record for an operation's identity (api, operationId, method).
+  `OperationSpec.key` returns one; `RatePolicy.override_for` and `restricted_operation` take one;
+  `RestrictedOperation` has `key` instead of `api` and `operation_id`.
+- **Breaking:** the HTTP method is an `http.HTTPMethod` in `OperationSpec`, `HttpRequest`,
+  `RestrictedResource` and `OperationKey`; a method given as text is refused with a TypeError. Only
+  a rate-limit override is limited to GET, PUT, POST, DELETE and PATCH.
+- **Breaking:** `RateOverride` is renamed `RatePlan`; `RatePolicy.scaled(plan)` takes and returns one.
+- **Breaking:** `RequestLimitError` carries `keyword` (a `LimitKeyword`) and `bound` instead of `limit`.
+- **Breaking:** `AmazonSettings.marketplace_ids` holds the stores resolved to `Marketplace` values
+  when the settings load (a dump writes their ids); `AmazonSettings.marketplaces()` is removed.
+  `client_id`, `client_secret`, `seller_id` and `application` are None when unset (a blank value
+  reads as None), as `refresh_token` and `region` already were.
+- **Breaking:** public functions and methods take every parameter after the first by keyword, for
+  example `ReportDocuments.save(id, *, target)`, `FeedDocuments.save_result(id, *, target)`,
+  `upload_listings_feed(header, *, messages)`, `iter_rows` / `parse_document(chunks, *, model)`,
+  `notification_model(type, *, payload_version)`, `marketplace_ids(settings, *, given)`, the
+  `RequestBuilder` methods, `decode_model` / `decode_adapter(..., *, response)`, `TokenCache.set` and
+  the `RateLimiter` methods.
+- **Breaking:** moved names: `TokensApiIssuer` to `lib_amazon_api.restricted_token_issuer` (no longer
+  in `composition`), `commands.api_names` to `lib_amazon_api.apis.api_names`, `RetryPolicy` to
+  `lib_amazon_api.application.retry`.
+- **Breaking:** ports and value types: `AccessTokenSource.invalidate` is split into
+  `can_renew(refused) -> bool` and `invalidate(refused) -> None`; `RestrictedTokenSource.invalidate`
+  takes `refused=` and drops only that token; `TokenCache.set` takes `stale=` and drops the other
+  entries it names; `TokenBucket` is an immutable value; `CallBudget.ensure_left` returns the
+  seconds left; `create_document_transfer` takes `overrides=` and `HttpxDocumentTransfer` takes
+  `loopback=`.
+- **Breaking:** `report_model(..., audience=)` takes an `Audience` only; text is refused with a TypeError.
+- `[amazon.http]` and `[amazon.documents]` `backoff_base` above `backoff_cap` is refused when the
+  settings load; `create_transport` and `create_document_policy` no longer check it.
+- `shown_text` escapes control characters in Amazon's text, cuts it at 500 characters and replaces
+  words shaped like a token or a client secret with `***`; every error message that repeats outside
+  text uses it.
+- The HttpSender port states that a sender honours the running call's budget.
+- `parse_document` holds less memory (about 17% less on a 31 MB report, not faster) for a document
+  that contains neither NaN nor Infinity; `iter_rows` reads rows about 40% faster.
+- The client generator names drifted files with `/` on Windows too.
+
+### Fixed
+
+- A Decimal with a huge exponent, in an answer or a request, is refused at once instead of making a
+  dump or a request check take time and memory that grow with the exponent.
+- `decode_exact_*` refuse what `decode_model` refuses (byte order mark, UTF-16, a lone surrogate, a
+  number past a double's range), with the same messages; an undeclared member dumps the same
+  whichever decoder read it.
+- NaN, Infinity and an overflowing literal such as `1e400` in an undeclared member or a free-form
+  field are refused by every JSON reader of answers, documents and notifications.
+- A document refusal is worded the same read whole and row by row.
+- An answer over 32 MiB is refused, and a timed-out exchange stops reading.
+- A presigned document URL must be https unless the SP-API endpoint override is an http loopback URL.
+- A token that is not printable ASCII is refused where it enters, or reads as a cache miss.
+- A late refusal no longer drops a Restricted Data Token that has already been replaced.
+- A failed token request gives its rate-limiter token back.
+- The wait for the token cache lock is bounded by the call budget, the token cache folder is
+  owner-only on first use, and the cache file drops expired and damaged entries of other grants
+  when it is rewritten. A relative `XDG_CACHE_HOME` or `LOCALAPPDATA` is ignored for its default path.
+- A rate header that is not a plain decimal, or states more than 1000 per second, is ignored; the
+  limiter drops buckets a new one would equal once many are held.
+- A resumed download whose Content-Range start is absurdly long is refused as another range.
+- An upload answered 403 raises a DocumentError naming the feed document and saying to call
+  `upload()` again.
+- `iter_*_pages` stops when an answer names a page token it already sent, so a cycle of tokens ends.
+- `resolve_marketplace` matches a code in ASCII only and an id exactly.
+- The Restricted Data Token refusal no longer claims a default; an `[amazon.rate_limit]` override
+  that names no operation is refused with an example of both key forms.
+- The generator's snake_case no longer takes quadratic time on a long run of capitals.
+
 ## [1.0.0] - 2026-12-14
 
 ### Added
