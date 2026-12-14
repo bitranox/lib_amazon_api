@@ -279,3 +279,21 @@ def test_a_relative_user_cache_folder_variable_is_ignored(monkeypatch: pytest.Mo
 
     assert path.is_absolute()
     assert tmp_path in path.parents
+
+
+_UNKNOWN_HOME = r"amazon\.token_cache\.path: Value error, starts with ~ but the home directory is unknown; give an absolute path"
+
+
+@pytest.mark.os_posix
+def test_a_token_cache_path_under_an_unknown_user_s_home_is_refused() -> None:
+    with pytest.raises(ConfigurationError, match=_UNKNOWN_HOME):
+        settings_from_section({"token_cache": {"path": "~nosuchuser-lib-amazon-api/lwa_tokens.json"}})
+
+
+@pytest.mark.os_windows
+def test_a_token_cache_path_starting_with_a_tilde_is_refused_without_a_home(monkeypatch: pytest.MonkeyPatch) -> None:
+    for name in ("USERPROFILE", "HOMEPATH", "HOMEDRIVE", "HOME"):
+        monkeypatch.delenv(name, raising=False)
+
+    with pytest.raises(ConfigurationError, match=_UNKNOWN_HOME):
+        settings_from_section({"token_cache": {"path": "~/lwa_tokens.json"}})
