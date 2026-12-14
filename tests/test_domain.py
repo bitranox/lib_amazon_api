@@ -167,56 +167,75 @@ def test_a_rate_limit_needs_a_positive_finite_rate_and_a_burst(rate: float, burs
     with pytest.raises(ValueError, match=r"rate|burst"):
         RateLimitSpec(rate=rate, burst=burst, source=RateSource.MODEL)
     with pytest.raises(ValueError, match=r"rate|burst"):
-        TokenBucket(rate=rate, burst=burst, now=0.0)
+        TokenBucket.full(rate=rate, burst=burst, now=0.0)
 
 
 @pytest.mark.os_agnostic
 def test_a_full_bucket_gives_its_burst_then_tells_how_long_to_wait() -> None:
-    bucket = TokenBucket(rate=0.5, burst=3, now=10.0)
+    bucket = TokenBucket.full(rate=0.5, burst=3, now=10.0)
 
-    taken = [bucket.take(now=10.0) for _ in range(3)]
+    waits: list[float] = []
+    for _ in range(3):
+        waits.append(bucket.available_in(now=10.0))
+        bucket = bucket.taken(now=10.0)
 
-    assert taken == [0.0, 0.0, 0.0]
-    assert bucket.take(now=10.0) == pytest.approx(2.0)
-    assert bucket.take(now=11.0) == pytest.approx(1.0)
-    assert bucket.take(now=12.0) == 0.0
+    assert waits == [0.0, 0.0, 0.0]
+    assert bucket.available_in(now=10.0) == pytest.approx(2.0)
+    assert bucket.available_in(now=11.0) == pytest.approx(1.0)
+    assert bucket.available_in(now=12.0) == 0.0
 
 
 @pytest.mark.os_agnostic
 def test_a_bucket_never_holds_more_than_its_burst() -> None:
-    bucket = TokenBucket(rate=10.0, burst=2, now=0.0)
+    bucket = TokenBucket.full(rate=10.0, burst=2, now=0.0)
 
-    taken = [bucket.take(now=1000.0) for _ in range(3)]
+    bucket = bucket.taken(now=1000.0).taken(now=1000.0)
 
-    assert taken[:2] == [0.0, 0.0]
-    assert taken[2] == pytest.approx(0.1)
+    assert bucket.available_in(now=1000.0) == pytest.approx(0.1)
 
 
 @pytest.mark.os_agnostic
 def test_a_new_rate_applies_from_now_on() -> None:
-    bucket = TokenBucket(rate=1.0, burst=1, now=0.0)
-    bucket.take(now=0.0)
+    bucket = TokenBucket.full(rate=1.0, burst=1, now=0.0).taken(now=0.0)
 
-    bucket.set_rate(4.0, now=0.0)
+    bucket = bucket.with_rate(4.0, now=0.0)
 
     assert bucket.rate == 4.0
-    assert bucket.take(now=0.0) == pytest.approx(0.25)
+    assert bucket.available_in(now=0.0) == pytest.approx(0.25)
 
 
 @pytest.mark.os_agnostic
 def test_a_drained_bucket_starts_refilling_from_empty() -> None:
-    bucket = TokenBucket(rate=2.0, burst=5, now=0.0)
+    bucket = TokenBucket.full(rate=2.0, burst=5, now=0.0)
 
-    bucket.drain(now=0.0)
+    bucket = bucket.drained(now=0.0)
 
     assert bucket.burst == 5
-    assert bucket.take(now=0.0) == pytest.approx(0.5)
-    assert bucket.take(now=0.5) == 0.0
+    assert bucket.available_in(now=0.0) == pytest.approx(0.5)
+    assert bucket.available_in(now=0.5) == 0.0
 
 
 @pytest.mark.os_agnostic
 def test_a_clock_going_backwards_adds_no_tokens() -> None:
-    bucket = TokenBucket(rate=1.0, burst=1, now=100.0)
-    bucket.take(now=100.0)
+    bucket = TokenBucket.full(rate=1.0, burst=1, now=100.0).taken(now=100.0)
 
-    assert bucket.take(now=50.0) == pytest.approx(1.0)
+    assert bucket.available_in(now=50.0) == pytest.approx(1.0)
+
+
+@pytest.mark.os_agnostic
+def test_an_empty_bucket_refuses_to_give_a_token() -> None:
+    bucket = TokenBucket.full(rate=1.0, burst=1, now=0.0).taken(now=0.0)
+
+    with pytest.raises(ValueError, match=r"^no token is available for 0\.5 more seconds$"):
+        bucket.taken(now=0.5)
+
+
+@pytest.mark.os_agnostic
+def test_a_bucket_is_a_value_every_change_leaves_the_old_one_as_it_was() -> None:
+    bucket = TokenBucket.full(rate=1.0, burst=2, now=0.0)
+
+    bucket.taken(now=0.0)
+    bucket.drained(now=0.0)
+    bucket.with_rate(5.0, now=0.0)
+
+    assert bucket == TokenBucket(rate=1.0, burst=2, tokens=2.0, stamp=0.0)

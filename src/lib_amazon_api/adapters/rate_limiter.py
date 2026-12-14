@@ -105,6 +105,16 @@ def parse_rate_header(value: str | None) -> float | None:
     return rate if 0 < rate <= MAX_OBSERVED_RATE else None
 
 
+# A bucket's key: the caller identity, or ("application", client id) for an application-wide
+# bucket, and the operation's key.
+_BucketKey = tuple[object, str]
+
+
+def _operation_key(identity: CallerIdentity, spec: OperationSpec) -> _BucketKey:
+    """Return the key of the bucket of ``spec`` for ``identity``."""
+    return (identity, spec.key)
+
+
 class RateLimiter:
     """Holds the buckets of one process and makes callers wait for their turn."""
 
@@ -119,15 +129,14 @@ class RateLimiter:
         self._clock = clock
         self._sandbox = sandbox
         self._policy = policy if policy is not None else _AS_AMAZON_STATES
-        self._buckets: dict[tuple[object, str], TokenBucket] = {}
+        self._buckets: dict[_BucketKey, TokenBucket] = {}
         self._clamp_warned: set[str] = set()
         self._lock = threading.Lock()
 
-    def _bucket(self, key: tuple[object, str], *, rate: float, burst: int, now: float) -> TokenBucket:
+    def _bucket(self, key: _BucketKey, *, rate: float, burst: int, now: float) -> TokenBucket:
+        """Return the bucket held under ``key``, or a full one of ``rate`` and ``burst`` when none is."""
         bucket = self._buckets.get(key)
-        if bucket is None:
-            bucket = self._buckets[key] = TokenBucket(rate=rate, burst=burst, now=now)
-        return bucket
+        return bucket if bucket is not None else TokenBucket.full(rate=rate, burst=burst, now=now)
 
     def _override(self, spec: OperationSpec) -> RateOverride | None:
         return self._policy.override_for(api=spec.api, operation_id=spec.operation_id, method=spec.method)
@@ -153,15 +162,17 @@ class RateLimiter:
             rate, burst = max(rate, override.rate), max(burst, override.burst)
         return self._policy.scaled(rate=rate, burst=burst)
 
-    def _buckets_for(self, identity: CallerIdentity, spec: OperationSpec, now: float) -> list[TokenBucket]:
+    def _buckets_for(self, identity: CallerIdentity, spec: OperationSpec, now: float) -> dict[_BucketKey, TokenBucket]:
+        """The buckets a call of ``spec`` takes a token from: the operation's own first, then the application-wide one."""
         override = self._override(spec)
         rate, burst = self._plan(spec, override)
-        buckets = [self._bucket((identity, spec.key), rate=rate, burst=burst, now=now)]
+        own = _operation_key(identity, spec)
+        buckets = {own: self._bucket(own, rate=rate, burst=burst, now=now)}
         application_rate = spec.rate_limit.application_rate
         if application_rate is not None and not self._sandbox:
-            application = ("application", identity.application)
+            shared: _BucketKey = (("application", identity.application), spec.key)
             shared_rate, shared_burst = self._application_plan(application_rate, override)
-            buckets.append(self._bucket((application, spec.key), rate=shared_rate, burst=shared_burst, now=now))
+            buckets[shared] = self._bucket(shared, rate=shared_rate, burst=shared_burst, now=now)
         return buckets
 
     def acquire(self, identity: CallerIdentity, spec: OperationSpec, *, budget: CallBudget | None = None) -> float:
@@ -186,10 +197,10 @@ class RateLimiter:
             with self._lock:
                 now = self._clock.monotonic()
                 buckets = self._buckets_for(identity, spec, now)
-                wait = max(bucket.available_in(now=now) for bucket in buckets)
+                wait = max(bucket.available_in(now=now) for bucket in buckets.values())
                 if wait <= 0:
-                    for bucket in buckets:
-                        bucket.take(now=now)
+                    for key, bucket in buckets.items():
+                        self._buckets[key] = bucket.taken(now=now)
                     return waited
             if budget is not None:
                 budget.allow_wait(wait, reason=f"the rate limiter's wait of {wait:g} seconds")
@@ -218,9 +229,9 @@ class RateLimiter:
                 rate = MIN_OBSERVED_RATE
             rate, burst = self._policy.scaled(rate=rate, burst=spec.rate_limit.burst)
             now = self._clock.monotonic()
-            bucket = self._bucket((identity, spec.key), rate=rate, burst=burst, now=now)
-            if bucket.rate != rate:
-                bucket.set_rate(rate, now=now)
+            own = _operation_key(identity, spec)
+            bucket = self._bucket(own, rate=rate, burst=burst, now=now)
+            self._buckets[own] = bucket if bucket.rate == rate else bucket.with_rate(rate, now=now)
 
     def throttled(self, identity: CallerIdentity, spec: OperationSpec) -> None:
         """Empty the operation's bucket after a 429 answer.
@@ -231,11 +242,12 @@ class RateLimiter:
         """
         with self._lock:
             now = self._clock.monotonic()
-            for bucket in self._buckets_for(identity, spec, now)[:1]:
-                bucket.drain(now=now)
+            own = _operation_key(identity, spec)
+            # Only the operation's own bucket: the application-wide one is shared by every seller.
+            self._buckets[own] = self._buckets_for(identity, spec, now)[own].drained(now=now)
 
     def rate_of(self, identity: CallerIdentity, spec: OperationSpec) -> float | None:
         """Return the current rate of the operation's bucket, or None before its first call."""
         with self._lock:
-            bucket = self._buckets.get((identity, spec.key))
+            bucket = self._buckets.get(_operation_key(identity, spec))
             return None if bucket is None else bucket.rate

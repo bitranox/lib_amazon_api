@@ -1,9 +1,10 @@
-"""The token bucket Amazon describes for SP-API usage plans, as a pure value-in, value-out type.
+"""The token bucket Amazon describes for SP-API usage plans, as an immutable value.
 
 Tokens are added at ``rate`` per second up to ``burst``; each request takes one; an empty
 bucket means the request would be throttled (docs/systemdesign/sp-api-facts.md, section 4).
 The bucket never reads a clock itself: every method takes ``now``, a monotonic time in
-seconds, so tests drive it with any sequence of instants.
+seconds, so tests drive it with any sequence of instants. Every change returns a new bucket, so
+whoever holds buckets decides how they are shared (the rate limiter replaces them under its lock).
 """
 
 from __future__ import annotations
@@ -67,8 +68,7 @@ class RateLimitSpec:
 
     def __post_init__(self) -> None:
         _check_rate(self.rate)
-        if self.burst < 1:
-            raise ValueError(f"burst must be at least 1, got {self.burst}")
+        _check_burst(self.burst)
         if self.application_rate is not None:
             _check_rate(self.application_rate)
 
@@ -83,6 +83,11 @@ def _check_override_key(key: object) -> None:
 def _check_rate(rate: float) -> None:
     if not (math.isfinite(rate) and rate > 0):
         raise ValueError(f"rate must be a finite number of requests per second above 0, got {rate!r}")
+
+
+def _check_burst(burst: int) -> None:
+    if burst < 1:
+        raise ValueError(f"burst must be at least 1, got {burst}")
 
 
 @dataclass(frozen=True, slots=True)
@@ -102,8 +107,7 @@ class RateOverride:
 
     def __post_init__(self) -> None:
         _check_rate(self.rate)
-        if self.burst < 1:
-            raise ValueError(f"burst must be at least 1, got {self.burst}")
+        _check_burst(self.burst)
 
 
 @dataclass(frozen=True, slots=True)
@@ -233,23 +237,43 @@ class RatePolicy:
         return rate * self.share, max(1, math.floor(burst * self.share))
 
 
+@dataclass(frozen=True, slots=True)
 class TokenBucket:
-    """One token bucket; starts full.
+    """One token bucket at one instant, as a value: each change returns a new bucket.
+
+    Attributes:
+        rate: Tokens added per second.
+        burst: Bucket capacity.
+        tokens: Tokens held at ``stamp``, 0 to ``burst``.
+        stamp: The monotonic time, in seconds, ``tokens`` was counted at.
+
+    Raises:
+        ValueError: ``rate`` is not a finite positive number, ``burst`` is below 1, or
+            ``tokens`` is outside 0 to ``burst``.
 
     Examples:
-        >>> bucket = TokenBucket(rate=2.0, burst=2, now=0.0)
-        >>> bucket.take(now=0.0), bucket.take(now=0.0)
-        (0.0, 0.0)
-        >>> bucket.take(now=0.0)
+        >>> bucket = TokenBucket.full(rate=2.0, burst=2, now=0.0)
+        >>> bucket = bucket.taken(now=0.0).taken(now=0.0)
+        >>> bucket.available_in(now=0.0)
         0.5
-        >>> bucket.take(now=0.5)
+        >>> bucket.available_in(now=0.5)
         0.0
     """
 
-    __slots__ = ("_burst", "_rate", "_stamp", "_tokens")
+    rate: float
+    burst: int
+    tokens: float
+    stamp: float
 
-    def __init__(self, *, rate: float, burst: int, now: float) -> None:
-        """Create a full bucket.
+    def __post_init__(self) -> None:
+        _check_rate(self.rate)
+        _check_burst(self.burst)
+        if not 0 <= self.tokens <= self.burst:
+            raise ValueError(f"tokens must be 0 to the burst {self.burst}, got {self.tokens!r}")
+
+    @classmethod
+    def full(cls, *, rate: float, burst: int, now: float) -> TokenBucket:
+        """Return a full bucket.
 
         Args:
             rate: Tokens added per second.
@@ -259,59 +283,39 @@ class TokenBucket:
         Raises:
             ValueError: ``rate`` is not a finite positive number or ``burst`` is below 1.
         """
-        _check_rate(rate)
-        if burst < 1:
-            raise ValueError(f"burst must be at least 1, got {burst}")
-        self._rate = rate
-        self._burst = burst
-        self._tokens = float(burst)
-        self._stamp = now
+        return cls(rate=rate, burst=burst, tokens=float(burst), stamp=now)
 
-    @property
-    def rate(self) -> float:
-        """The current refill rate in tokens per second."""
-        return self._rate
-
-    @property
-    def burst(self) -> int:
-        """The bucket capacity."""
-        return self._burst
-
-    def _refill(self, now: float) -> None:
-        elapsed = max(0.0, now - self._stamp)
-        self._tokens = min(float(self._burst), self._tokens + elapsed * self._rate)
-        self._stamp = max(self._stamp, now)
-
-    def take(self, *, now: float) -> float:
-        """Take one token if there is one.
-
-        Args:
-            now: The current monotonic time in seconds.
-
-        Returns:
-            0.0 when a token was taken; otherwise the seconds until one is available (nothing
-            is taken then, so the caller waits and asks again).
-        """
-        self._refill(now)
-        if self._tokens >= 1.0:
-            self._tokens -= 1.0
-            return 0.0
-        return (1.0 - self._tokens) / self._rate
+    def _refilled(self, now: float) -> TokenBucket:
+        # A clock that goes backwards adds nothing and does not move the stamp back.
+        elapsed = max(0.0, now - self.stamp)
+        tokens = min(float(self.burst), self.tokens + elapsed * self.rate)
+        return TokenBucket(rate=self.rate, burst=self.burst, tokens=tokens, stamp=max(self.stamp, now))
 
     def available_in(self, *, now: float) -> float:
-        """Return the seconds until a token is available, without taking one.
+        """Return the seconds until a token is available; 0.0 when one is available now.
+
+        Args:
+            now: The current monotonic time in seconds.
+        """
+        tokens = self._refilled(now).tokens
+        return 0.0 if tokens >= 1.0 else (1.0 - tokens) / self.rate
+
+    def taken(self, *, now: float) -> TokenBucket:
+        """Return the bucket with one token taken.
 
         Args:
             now: The current monotonic time in seconds.
 
-        Returns:
-            0.0 when a token is available now.
+        Raises:
+            ValueError: No token is available at ``now`` (:meth:`available_in` is above 0).
         """
-        self._refill(now)
-        return 0.0 if self._tokens >= 1.0 else (1.0 - self._tokens) / self._rate
+        refilled = self._refilled(now)
+        if refilled.tokens < 1.0:
+            raise ValueError(f"no token is available for {(1.0 - refilled.tokens) / self.rate:g} more seconds")
+        return TokenBucket(rate=self.rate, burst=self.burst, tokens=refilled.tokens - 1.0, stamp=refilled.stamp)
 
-    def set_rate(self, rate: float, *, now: float) -> None:
-        """Change the refill rate, keeping the tokens earned so far.
+    def with_rate(self, rate: float, *, now: float) -> TokenBucket:
+        """Return the bucket refilling at ``rate`` from ``now`` on, with the tokens earned so far.
 
         Args:
             rate: The new rate in tokens per second.
@@ -320,15 +324,13 @@ class TokenBucket:
         Raises:
             ValueError: ``rate`` is not a finite positive number.
         """
-        _check_rate(rate)
-        self._refill(now)
-        self._rate = rate
+        refilled = self._refilled(now)
+        return TokenBucket(rate=rate, burst=self.burst, tokens=refilled.tokens, stamp=refilled.stamp)
 
-    def drain(self, *, now: float) -> None:
-        """Empty the bucket, as after a throttled (429) answer.
+    def drained(self, *, now: float) -> TokenBucket:
+        """Return the bucket emptied, as after a throttled (429) answer.
 
         Args:
             now: The current monotonic time in seconds.
         """
-        self._refill(now)
-        self._tokens = 0.0
+        return TokenBucket(rate=self.rate, burst=self.burst, tokens=0.0, stamp=max(self.stamp, now))
