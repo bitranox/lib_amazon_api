@@ -566,15 +566,26 @@ def _check_request_body(value: object, breaches: list[tuple[str, _Breach]], *, w
         raise ParameterValueError(f"{operation}: {where} {problem}")
     if isinstance(value, (RequestModel, ResponseModel)):
         _check_request_model(value, breaches)
+    for child, child_where in _children(value, where=where):
+        _check_request_body(child, breaches, where=child_where, operation=operation)
+
+
+def _children(value: object, *, where: str) -> Sequence[tuple[object, str]]:
+    """Return each value directly inside ``value`` with the name a message gives it.
+
+    A model's fields in declaration order (``<Model>.<field>``), a list's items by index
+    (``<where>[2]``), a dict's values in insertion order (``<where>['key']``); a scalar has none.
+    A list rather than a generator: most values of a body are scalars, and an empty tuple costs
+    them less than a generator would on this path, which runs once per value of every feed message.
+    """
     if isinstance(value, BaseModel):
-        for name in type(value).model_fields:
-            _check_request_body(getattr(value, name), breaches, where=f"{type(value).__name__}.{name}", operation=operation)
-    elif isinstance(value, (list, tuple)):
-        for index, item in enumerate(cast("Sequence[object]", value)):
-            _check_request_body(item, breaches, where=f"{where}[{index}]", operation=operation)
-    elif isinstance(value, dict):
-        for key, item in cast("Mapping[object, object]", value).items():
-            _check_request_body(item, breaches, where=f"{where}[{key!r}]", operation=operation)
+        model = type(value)
+        return [(getattr(value, name), f"{model.__name__}.{name}") for name in model.model_fields]
+    if isinstance(value, (list, tuple)):
+        return [(item, f"{where}[{index}]") for index, item in enumerate(cast("Sequence[object]", value))]
+    if isinstance(value, dict):
+        return [(item, f"{where}[{key!r}]") for key, item in cast("Mapping[object, object]", value).items()]
+    return ()
 
 
 def check_request_body(value: object, *, operation: str, limits: Limits | None = None) -> None:
