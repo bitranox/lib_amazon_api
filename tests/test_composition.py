@@ -11,6 +11,7 @@ from sp_api_fakes import FakeClock, Recorded, Reply, local_overrides, make_setti
 from lib_amazon_api.adapters.lwa import LWA_OPERATION
 from lib_amazon_api.apis.orders_v0 import OrdersV0Client
 from lib_amazon_api.composition import create_transport
+from lib_amazon_api.config import ConfigurationError
 from lib_amazon_api.domain import AuthenticationError
 
 if TYPE_CHECKING:
@@ -54,3 +55,16 @@ def test_a_login_with_amazon_refusal_while_asking_for_a_restricted_data_token_ke
     assert caught.value.operation == LWA_OPERATION
     assert str(caught.value) == "Login with Amazon refused the token request (HTTP 400): invalid_grant: The refresh token is invalid"
     assert sp.requests == []
+
+
+@pytest.mark.os_agnostic
+def test_an_override_naming_no_operation_shows_both_key_forms_with_an_example_each(sp: FakeServer) -> None:
+    settings = make_settings(rate_limit={"overrides": {"orders_v0.getNothing": {"rate": 1.0, "burst": 1}}})
+
+    with pytest.raises(ConfigurationError) as caught:
+        create_transport(settings, overrides=local_overrides(sp, sp, FakeClock()))
+
+    assert str(caught.value) == (
+        "[amazon.rate_limit] overrides: 'orders_v0.getNothing' names no operation of a generated client "
+        "(write <api>.<operationId> or <api>.<operationId>.<METHOD>, for example orders_v0.getOrder or shipping_v2.linkCarrierAccount.POST)"
+    )

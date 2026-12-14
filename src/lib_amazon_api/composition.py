@@ -136,7 +136,7 @@ def _rate_policy(settings: AmazonSettings) -> RatePolicy:
         if key not in _operation_keys(key.api):
             raise ConfigurationError(
                 f"[amazon.rate_limit] overrides: '{key}' names no operation of a generated client "
-                "(write <api>.<operationId> or <api>.<operationId>.<METHOD>, for example orders_v0.getOrder)"
+                "(write <api>.<operationId> or <api>.<operationId>.<METHOD>, for example orders_v0.getOrder or shipping_v2.linkCarrierAccount.POST)"
             )
     return policy
 
