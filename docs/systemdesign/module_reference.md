@@ -378,8 +378,10 @@ built:
   in a charset the reader cannot read, a row that fails its model).
 
 `domain.errors.problem_line` renders one pydantic problem as `<loc joined with dots>: <msg>`, never
-with its input; `apis._runtime` and `schemas._problems` render refusals with it, and
-`SHOWN_PROBLEMS` (3) is how many of them a refusal names.
+with its input; `apis._runtime`, `schemas._problems` and `config` render refusals with it, and
+`SHOWN_PROBLEMS` (3) is how many of them a refusal names. `domain.errors.shown_text` escapes the
+control characters of outside text and cuts it at 500 characters; `problem_line` and the Login with
+Amazon refusal pass Amazon's text through it.
 
 ---
 

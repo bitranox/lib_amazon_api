@@ -21,7 +21,7 @@ from typing import TYPE_CHECKING
 
 from ..application.operations import HttpRequest
 from ..domain.credentials import AccessToken
-from ..domain.errors import ApiError, AuthenticationError, ThrottledError
+from ..domain.errors import ApiError, AuthenticationError, ThrottledError, shown_text
 from .freshness import is_fresh, refresh_margin_from
 from .wire import CachedToken, LwaAnswer, parse_or_none
 
@@ -65,7 +65,7 @@ def _refusal(status: int, body: bytes) -> Exception:
         return ApiError(status=status, operation=LWA_OPERATION)
     answer = parse_or_none(LwaAnswer, body)
     parts = (answer.error, answer.error_description) if answer is not None else ()
-    reason = ": ".join(part for part in parts if part) or "no error details"
+    reason = shown_text(": ".join(part for part in parts if part)) or "no error details"
     return AuthenticationError(f"Login with Amazon refused the token request (HTTP {status}): {reason}", status=status, operation=LWA_OPERATION)
 
 

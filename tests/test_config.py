@@ -342,3 +342,11 @@ def test_the_settings_dump_validates_back_to_the_same_settings() -> None:
 
     assert settings_from_section(settings.model_dump()) == settings
     assert settings.model_dump()["marketplace_ids"] == ("A1PA6795UKMFR9", "A1ZFFQZ3HTUKT9")
+
+
+@pytest.mark.os_agnostic
+def test_a_refusal_escapes_the_control_characters_of_a_key_it_names() -> None:
+    with pytest.raises(ConfigurationError) as caught:
+        settings_from_section({"http": {"retries\nINFO forged": 1}})
+
+    assert str(caught.value) == "invalid [amazon] configuration: amazon.http.retries\\u000aINFO forged: Extra inputs are not permitted"

@@ -68,3 +68,14 @@ def test_an_override_naming_no_operation_shows_both_key_forms_with_an_example_ea
         "[amazon.rate_limit] overrides: 'orders_v0.getNothing' names no operation of a generated client "
         "(write <api>.<operationId> or <api>.<operationId>.<METHOD>, for example orders_v0.getOrder or shipping_v2.linkCarrierAccount.POST)"
     )
+
+
+@pytest.mark.os_agnostic
+def test_a_login_with_amazon_refusal_escapes_the_control_characters_of_its_text(sp: FakeServer) -> None:
+    body = json.dumps({"error": "invalid_grant", "error_description": "bad\r\nINFO forged\x1b[2J"}).encode()
+    with running_server(lambda _request: Reply(status=400, body=body)) as lwa:
+        transport = sp.owns(create_transport(make_settings(seller_id="SELLER1"), overrides=local_overrides(sp, lwa, FakeClock())))
+        with pytest.raises(AuthenticationError) as caught:
+            OrdersV0Client(transport).get_order(order_id="123-1234567-1234567")
+
+    assert str(caught.value) == "Login with Amazon refused the token request (HTTP 400): invalid_grant: bad\\u000d\\u000aINFO forged\\u001b[2J"

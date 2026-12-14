@@ -38,6 +38,7 @@ from pydantic import (
 from . import __init__conf__
 from .domain.credentials import GrantlessScope, LwaCredentials
 from .domain.documents import DEFAULT_MAX_DOCUMENT_BYTES, DEFAULT_MAX_ROW_BYTES, MAX_LIMIT_BYTES, DocumentLimits
+from .domain.errors import problem_line
 from .domain.marketplaces import Marketplace, Region, resolve_marketplace
 from .domain.rate_limit import RateOverride, RatePolicy, parse_override_key
 from .domain.restricted import DataElement
@@ -399,11 +400,7 @@ def get_config(*, profile: str | None = None, start_dir: str | None = None) -> C
 
 
 def _problem_lines(error: ValidationError) -> str:
-    lines: list[str] = []
-    for item in error.errors(include_input=False, include_url=False):
-        location = ".".join(str(part) for part in item["loc"])
-        lines.append(f"amazon.{location}: {item['msg']}" if location else f"amazon: {item['msg']}")
-    return "; ".join(lines)
+    return "; ".join(problem_line(("amazon", *item["loc"]), item["msg"], empty="amazon") for item in error.errors(include_input=False, include_url=False))
 
 
 def load_settings(config: Config | None = None) -> AmazonSettings:
