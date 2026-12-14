@@ -69,6 +69,9 @@ domain
    with `RequestBuilder` and hands it to the transport.
 2. `SpApiTransport.call` waits for the rate limiter, takes the access token (or the Restricted
    Data Token for a restricted operation), and sends through the `HttpSender` under a hard deadline.
+   The sender reads at most `MAX_ANSWER_BYTES` (32 MiB, after the content-encoding is undone) of an
+   answer and refuses a larger one as a `NetworkError`; after a timeout its worker stops reading at
+   the next piece the peer sends.
 3. A 2xx answer goes back to the method, which decodes it into the generated response model; a
    401/403 renews the token it was sent with, once (a token fetched after a refusal is kept and not
    renewed again; the shared cache entry is removed only while it still holds the refused token,
