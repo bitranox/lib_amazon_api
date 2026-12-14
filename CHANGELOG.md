@@ -28,6 +28,14 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
   Central's account details page shows, and a short script finds it from the offers on the ASINs of
   recent orders, confirmed by Listings Items.
 
+### Changed
+
+- The README is short: why the library exists, its features, installation, the quick start and
+  the architecture, with a table linking one page per topic under `docs/` (configuration, finding
+  the seller id, calling an API, request validation, Restricted Data Tokens, feed and report
+  documents, document models, command line, integration tests). The topic text moved there
+  unchanged; `tests/test_readme.py` still runs every example on those pages.
+
 ## [0.1.1] - 2026-12-14
 
 ### Added
