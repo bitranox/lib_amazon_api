@@ -126,6 +126,12 @@ def _decode(text: str) -> tuple[AccessToken, bool] | None:
     return (AccessToken(value=cached.access_token, expires_at=cached.expires_at), cached.renewed) if cached is not None else None
 
 
+def _stale(text: str, *, now: datetime) -> bool:
+    """Tell whether a cached entry can no longer be used: damaged, or its token expired."""
+    decoded = _decode(text)
+    return decoded is None or decoded[0].expires_at <= now
+
+
 def _holds(text: str, token: AccessToken) -> bool:
     decoded = _decode(text)
     return decoded is not None and decoded[0].value == token.value
@@ -215,7 +221,8 @@ class LwaTokenProvider:
                 token = self._client.fetch(self._grant, now=self._clock.now())
                 cached = (token, renewing)
                 if self._cache is not None:
-                    self._cache.set(self._grant.cache_key, _encode(token, renewed=renewing))
+                    now = self._clock.now()
+                    self._cache.set(self._grant.cache_key, _encode(token, renewed=renewing), stale=lambda text: _stale(text, now=now))
             self._token, self._renewed = cached
             self._refused = None
             return self._token

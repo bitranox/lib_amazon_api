@@ -58,7 +58,7 @@ class JsonFileTokenCache:
         >>> import tempfile
         >>> from pathlib import Path
         >>> cache = JsonFileTokenCache(Path(tempfile.mkdtemp()) / "tokens.json", lock_timeout=10.0)
-        >>> cache.set("k", "v")
+        >>> cache.set("k", "v", stale=lambda value: False)
         >>> cache.get("k"), cache.get("other")
         ('v', None)
     """
@@ -100,10 +100,19 @@ class JsonFileTokenCache:
             logger.debug("token cache read failed: %s", type(exc).__name__)
             return None
 
-    def set(self, key: str, value: str) -> None:
-        """Store ``value`` under ``key``; a storage failure is logged and ignored."""
+    def set(self, key: str, value: str, *, stale: Callable[[str], bool]) -> None:
+        """Store ``value`` under ``key``; a storage failure is logged and ignored.
+
+        Args:
+            key: The key.
+            value: The value.
+            stale: Tells which stored values nobody can use any more; their entries are dropped
+                in the same write, so the file does not grow with every key it was ever given.
+        """
 
         def store(data: dict[str, str]) -> bool:
+            for other in [other for other, stored in data.items() if other != key and stale(stored)]:
+                del data[other]
             data[key] = value
             return True
 

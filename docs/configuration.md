@@ -104,6 +104,10 @@ message `invalid [amazon] configuration: amazon.http.max_retries: Input should b
 
 ## The token cache and the rate limiter
 
+The cache file holds one entry per Login with Amazon grant. Each time a token is stored, the entries
+of other grants whose token has expired, or that cannot be read, are dropped, so the file holds the
+grants in use rather than every grant the deployment ever served.
+
 A cache file that cannot be written (a folder without write permission, a full disk, a lock that
 times out) does not stop a call: the token is used in the process that fetched it. The first such
 failure of each file in a process is logged at WARNING, naming the file and the error class, never

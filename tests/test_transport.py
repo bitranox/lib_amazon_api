@@ -240,6 +240,26 @@ def test_a_cached_token_that_cannot_be_a_header_value_reads_as_a_miss(lwa: FakeS
         assert [request.headers["x-amz-access-token"] for request in sp.requests] == ["Atza|token-1", "Atza|token-2"]
 
 
+def _cached(token: str, *, expires_at: str) -> str:
+    return json.dumps({"access_token": token, "expires_at": expires_at, "renewed": False})
+
+
+@pytest.mark.os_agnostic
+def test_a_token_file_rewrite_drops_the_entries_of_other_grants_that_can_no_longer_be_used(lwa: FakeServer, clock: FakeClock, tmp_path: Path) -> None:
+    path = tmp_path / "tokens.json"
+    expired = (clock.now() - timedelta(seconds=1)).isoformat()
+    valid = (clock.now() + timedelta(minutes=30)).isoformat()
+    others = {"expired-grant": _cached("Atza|old", expires_at=expired), "valid-grant": _cached("Atza|other", expires_at=valid), "damaged-grant": "{not json"}
+    path.write_text(json.dumps(others), encoding="utf-8")
+    with running_server([_ok()]) as sp:
+        _catalog(sp, lwa, clock, settings=_settings(token_cache={"enabled": True, "path": str(path)})).get_catalog_item(asin="A", marketplace_ids=["X"])
+
+    stored = json.loads(path.read_text(encoding="utf-8"))
+    # This grant's new entry, and the other grant's token that is still valid.
+    assert len(stored) == 2
+    assert stored["valid-grant"] == others["valid-grant"]
+
+
 @pytest.mark.os_posix
 def test_the_token_file_is_readable_by_its_owner_only(lwa: FakeServer, clock: FakeClock, tmp_path: Path) -> None:
     path = tmp_path / "tokens.json"
