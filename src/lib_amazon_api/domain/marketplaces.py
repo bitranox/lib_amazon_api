@@ -101,13 +101,16 @@ MARKETPLACES: tuple[Marketplace, ...] = (
     Marketplace("UK-NONAMAZON", "AZMDEXL2RVFNN", "United Kingdom (Non-Amazon)", Region.EU),
 )
 
-_BY_KEY: dict[str, Marketplace] = {m.code: m for m in MARKETPLACES} | {m.marketplace_id: m for m in MARKETPLACES}
+_BY_CODE: dict[str, Marketplace] = {m.code: m for m in MARKETPLACES}
+_BY_ID: dict[str, Marketplace] = {m.marketplace_id: m for m in MARKETPLACES}
 
 
 def resolve_marketplace(code_or_id: str) -> Marketplace:
     """Return the marketplace named by its country code or its marketplace id.
 
-    Codes are matched case-insensitively; ids exactly, as Amazon prints them.
+    Codes are matched case-insensitively; ids exactly, as Amazon prints them. Text that is not
+    ASCII names no marketplace: Unicode upper-casing would turn some letters into a code's
+    (the long s into ``S``).
 
     Args:
         code_or_id: A code such as ``DE``, ``de`` or ``DE-NONAMAZON``, or an id such as
@@ -117,7 +120,7 @@ def resolve_marketplace(code_or_id: str) -> Marketplace:
         The matching marketplace.
 
     Raises:
-        ValueError: The text names no built-in marketplace.
+        ValueError: The text names no built-in marketplace, or is not ASCII.
 
     Examples:
         >>> resolve_marketplace("de").marketplace_id
@@ -126,9 +129,13 @@ def resolve_marketplace(code_or_id: str) -> Marketplace:
         'US'
         >>> resolve_marketplace("de-nonamazon").marketplace_id
         'A38D8NSA03LJTC'
+        >>> resolve_marketplace("atvpdkikx0der")
+        Traceback (most recent call last):
+        ...
+        ValueError: unknown marketplace 'atvpdkikx0der': give a code such as DE or a marketplace id
     """
     text = code_or_id.strip()
-    found = _BY_KEY.get(text) or _BY_KEY.get(text.upper())
+    found = (_BY_ID.get(text) or _BY_CODE.get(text.upper())) if code_or_id.isascii() else None
     if found is None:
         raise ValueError(f"unknown marketplace {code_or_id!r}: give a code such as DE or a marketplace id")
     return found
