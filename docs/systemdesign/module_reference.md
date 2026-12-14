@@ -61,6 +61,7 @@ typed_click
 composition | commands
 documents
 schemas
+restricted_token_issuer
 adapters | apis | config
 application
 domain
@@ -218,7 +219,7 @@ document transfer to `ReportContent`.
 
 * `create_transport(settings, *, scope=None, overrides=None) -> SpApiTransport` - the transport for a
   refresh token or a grantless `scope`; with Restricted Data Tokens enabled it wraps a
-  `RestrictedDataTokenProvider` fed by the Tokens API (`TokensApiIssuer`, which the provider tells the
+  `RestrictedDataTokenProvider` fed by the Tokens API (`restricted_token_issuer.TokensApiIssuer`, which the provider tells the
   called operation: a 401/403 with a fresh access token or a 400 from the Tokens API becomes
   `AuthenticationError.restricted_token_refused` or `ApiError.restricted_token_refused`, naming that
   operation, the causes and Amazon's answer); with `sandbox = true` the
@@ -300,6 +301,15 @@ character write one it lacks as a backslash escape instead of raising `UnicodeEn
 (`_escaping_streams`).
 
 ---
+
+### `restricted_token_issuer`
+
+**Purpose:** `TokensApiIssuer`, the `RestrictedTokenIssuer` port over the generated Tokens API
+client: one `createRestrictedDataToken` request per resource, the token's lifetime counted from
+before the request (`expiresIn`, one hour when absent, refused outside 1 to `MAX_TOKEN_LIFETIME`
+seconds), and a 401/403/400 refusal turned into one that names the called operation. Its own
+layer, between `schemas` and the generated clients: it sends through a client, and only the
+composition root builds it.
 
 ### `adapters`
 

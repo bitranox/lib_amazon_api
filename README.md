@@ -167,6 +167,7 @@ validation, HTTP, file-locking, configuration and CLI libraries out of `applicat
 | `composition`, `commands`    | Builds the transport from the settings; the work behind each command              |
 | `documents`                  | Feed and report documents, streamed                                               |
 | `schemas`                    | Generated models of the report, notification and feed documents, and their reader |
+| `restricted_token_issuer`    | Restricted Data Tokens requested through the generated Tokens API client          |
 | `adapters`, `apis`, `config` | HTTP, Login with Amazon, rate limiter, token cache; generated clients; settings   |
 | `application`                | The ports the generated clients and the transport meet at; the operation request  |
 | `domain`                     | Errors, marketplaces, credentials, rate limits, restricted operations             |

@@ -237,7 +237,7 @@ root_package = "lib_amazon_api"
 include_external_packages = true
 
 [[tool.importlinter.contracts]]
-name = "SP-API client layers: cli over composition and commands over documents over document models over adapters, config and generated clients over application over domain"
+name = "SP-API client layers: cli over composition and commands over documents over document models over the Tokens API issuer over adapters, config and generated clients over application over domain"
 type = "layers"
 layers = [
   "lib_amazon_api.__main__",
@@ -249,6 +249,9 @@ layers = [
   # The generated document models build on the generated clients' runtime (lib_amazon_api.apis._runtime);
   # a "|" layer is independent, so they sit one layer above it rather than beside it.
   "lib_amazon_api.schemas",
+  # The Tokens API issuer sends through a generated client and is handed to an adapter by the
+  # composition root: above the clients, below everything that wires them.
+  "lib_amazon_api.restricted_token_issuer",
   "lib_amazon_api.adapters | lib_amazon_api.apis | lib_amazon_api.config",
   "lib_amazon_api.application",
   "lib_amazon_api.domain",
