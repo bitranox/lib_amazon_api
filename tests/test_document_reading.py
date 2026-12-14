@@ -256,7 +256,7 @@ def test_utf8_and_its_spellings_are_read_as_utf8(charset: str | None) -> None:
 
 
 @pytest.mark.os_agnostic
-@pytest.mark.parametrize("charset", ["ISO-8859-1", "windows-1252", "latin-1", "cp1250"])
+@pytest.mark.parametrize("charset", ["ISO-8859-1", "windows-1252", "latin-1", "cp1250", "iso-8859-15", "koi8-r", "cp437", "mac_roman"])
 def test_a_single_byte_charset_that_keeps_ascii_is_decoded_with_it(charset: str) -> None:
     content = b'{"salesByAsin": [{"asin": "Caf\xe9"}]}'
 
@@ -269,6 +269,30 @@ def test_a_single_byte_charset_that_keeps_ascii_is_decoded_with_it(charset: str)
 @pytest.mark.os_agnostic
 @pytest.mark.parametrize("charset", ["Shift_JIS", "Big5", "GB18030", "UTF-16", "UTF-32"])
 def test_a_charset_whose_multibyte_characters_may_hold_a_quote_or_backslash_is_refused(charset: str) -> None:
+    content = _row_document("B0")
+
+    with pytest.raises(DocumentError, match=rf"charset '{charset}' is not supported"):
+        list(iter_rows([content], VendorSalesReport, charset=charset))
+    with pytest.raises(DocumentError, match=rf"charset '{charset}' is not supported"):
+        parse_document([content], VendorSalesReport, charset=charset)
+
+
+@pytest.mark.os_agnostic
+@pytest.mark.parametrize("charset", ["raw_unicode_escape", "unicode_escape", "iso2022_jp", "charmap"])
+def test_a_charset_that_rewrites_ascii_bytes_is_refused_before_a_quote_escape_can_split_a_string(charset: str) -> None:
+    # An escaped quote inside one string: an escape-decoding charset would turn it into a real quote,
+    # closing the string early and making the rest of the value into fields of their own.
+    content = b'{"salesByAsin": [{"asin": "B0X\\u0022, \\u0022orderedUnits\\u0022: 7, \\u0022z\\u0022: \\u0022"}]}'
+
+    with pytest.raises(DocumentError, match=rf"charset '{charset}' is not supported"):
+        list(iter_rows([content], VendorSalesReport, charset=charset))
+    with pytest.raises(DocumentError, match=rf"charset '{charset}' is not supported"):
+        parse_document([content], VendorSalesReport, charset=charset)
+
+
+@pytest.mark.os_agnostic
+@pytest.mark.parametrize("charset", ["base64", "rot13", "hex", "zlib", "bz2", "uu", "quopri", "idna", "undefined"])
+def test_a_charset_naming_a_codec_that_is_no_single_byte_text_codec_is_refused_as_a_document_error(charset: str) -> None:
     content = _row_document("B0")
 
     with pytest.raises(DocumentError, match=rf"charset '{charset}' is not supported"):

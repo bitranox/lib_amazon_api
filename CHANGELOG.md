@@ -36,6 +36,16 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
   documents, document models, command line, integration tests). The topic text moved there
   unchanged; `tests/test_readme.py` still runs every example on those pages.
 
+### Fixed
+
+- A report or feed document whose storage answer names an escape-decoding or shift-state charset
+  (`raw_unicode_escape`, `unicode_escape`, `ISO-2022-JP`) is refused with `DocumentError`: such a
+  charset turned an escaped quote inside one string into a real one, so the rest of the value was
+  read as other fields of the row. A charset naming a codec that is no text codec (`base64`,
+  `rot13`, `zlib`, `idna` and the like) now raises `DocumentError` too, not a bare `LookupError` or
+  `UnicodeError`. The single-byte charsets accepted are an explicit list (ISO-8859-x, windows-125x,
+  the DOS code pages, KOI8, the Mac code pages and a few more).
+
 ## [0.1.1] - 2026-12-14
 
 ### Added

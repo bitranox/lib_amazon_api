@@ -61,6 +61,29 @@ _BACKSLASH = ord("\\")
 _ASCII = bytes(range(128))
 _JSON_VALUE: TypeAdapter[JsonValue] = TypeAdapter(JsonValue)
 
+#: The single-byte text charsets a document may name besides UTF-8, by Python's canonical codec
+#: name. A list rather than a behaviour probe: escape-decoding codecs (raw_unicode_escape,
+#: unicode_escape) and shift-state ones (iso2022_jp) also decode each byte alone and keep ASCII,
+#: yet they turn bytes the scanner reads as string text into quotes and new fields; and a codec
+#: that is no text codec (base64, idna) cannot be probed without raising.
+_SINGLE_BYTE_CHARSETS = frozenset(
+    {
+        *(f"iso8859-{part}" for part in (*range(1, 12), *range(13, 17))),
+        *(f"cp{page}" for page in range(1250, 1259)),
+        *(f"cp{page}" for page in (437, 720, 737, 775, 850, 852, 855, 856, 857, 858, 860, 861, 862, 863, 865, 866, 869, 874)),
+        "cp1006",
+        "cp1125",
+        "koi8-r",
+        "koi8-t",
+        "koi8-u",
+        "kz1048",
+        "ptcp154",
+        "tis-620",
+        "hp-roman8",
+        *(f"mac-{name}" for name in ("arabic", "croatian", "cyrillic", "farsi", "greek", "iceland", "latin2", "roman", "romanian", "turkish")),
+    }
+)
+
 
 class DocumentPart(NamedTuple):
     """One piece of a document as :func:`iter_rows` hands it out.
@@ -136,8 +159,11 @@ def _decoder(charset: str | None) -> _Decode:
     """Return how the bytes of a document in ``charset`` reach pydantic-core.
 
     Raises:
-        DocumentError: The charset is unknown, or one whose multi-byte characters may hold a byte
-            the scanner reads as structure (Shift_JIS, Big5, GB18030, UTF-16 and the like).
+        DocumentError: The charset is unknown, or not UTF-8, US-ASCII or one of the single-byte
+            text charsets in ``_SINGLE_BYTE_CHARSETS``: one whose multi-byte characters may hold a
+            byte the scanner reads as structure (Shift_JIS, Big5, GB18030, UTF-16 and the like),
+            one that rewrites ASCII bytes (unicode_escape, ISO-2022-JP), or a codec that is no text
+            codec (base64, idna).
     """
     if charset is None:
         return _same
@@ -147,7 +173,7 @@ def _decoder(charset: str | None) -> _Decode:
         raise DocumentError(f"the document's charset {charset!r} is unknown") from None
     if name in ("utf-8", "utf-8-sig", "ascii"):
         return _same
-    if not _ascii_preserving_single_byte(name):
+    if name not in _SINGLE_BYTE_CHARSETS or not _ascii_preserving_single_byte(name):
         raise DocumentError(
             f"the document's charset {charset!r} is not supported: JSON is read as UTF-8 or a single-byte charset; "
             "decode the content yourself and pass it encoded as UTF-8"
@@ -460,7 +486,9 @@ def parse_document(chunks: Iterable[bytes], model: type[_M], *, charset: str | N
     in a single-byte charset that keeps ASCII as it is (ISO-8859-1, windows-1252, ...) is decoded
     with it. Any other charset is refused before anything is parsed: in Shift_JIS, Big5, GB18030
     or UTF-16 a byte of a multi-byte character may equal ``"`` or ``\\``, which the row scanner of
-    :func:`iter_rows` would take for structure, and both functions follow one rule.
+    :func:`iter_rows` would take for structure; an escape-decoding or shift-state codec
+    (unicode_escape, ISO-2022-JP) turns text the scanner kept inside one string into quotes; a
+    codec that is no text codec (base64, idna) decodes nothing. Both functions follow one rule.
 
     Args:
         chunks: The content, for example a :class:`~lib_amazon_api.documents.ReportContent`.
