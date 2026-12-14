@@ -40,7 +40,9 @@ _OPERATION_UPLOAD = "document-upload"
 _OPERATION_DOWNLOAD = "document-download"
 _HTTP_SUCCESS_RANGE = range(200, 300)
 # The first byte position of a Content-Range answer: "bytes 1000-1999/2000" or "bytes 1000-1999/*".
-_RANGE_START = re.compile(r"bytes ([0-9]+)-")
+# At most 20 digits, as many as a 64-bit byte offset has: a longer number is no offset, and int()
+# would refuse one over 4300 digits with a ValueError instead of the DocumentError below.
+_RANGE_START = re.compile(r"bytes ([0-9]{1,20})-")
 
 
 def _checked(url: str) -> str:

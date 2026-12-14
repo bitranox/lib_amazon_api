@@ -423,6 +423,18 @@ def test_a_206_that_begins_at_another_byte_is_refused(world_for: Callable[..., W
         list(world.reports.chunks(REPORT_ID))
 
 
+@pytest.mark.os_agnostic
+def test_a_206_whose_start_is_too_long_to_be_a_byte_offset_is_refused_as_another_range(world_for: Callable[..., World]) -> None:
+    # Python's int() refuses more than 4300 digits with a ValueError, which is not a DocumentError.
+    def endless(content: bytes, _start: int) -> Reply:
+        return Reply(status=206, body=content, headers={"content-range": f"bytes {'9' * 5000}-9/10"})
+
+    world = world_for([cut(100_000), endless])
+
+    with pytest.raises(DocumentError, match=r"answered a download from byte [0-9]+ with another range"):
+        list(world.reports.chunks(REPORT_ID))
+
+
 # Uploads.
 
 
