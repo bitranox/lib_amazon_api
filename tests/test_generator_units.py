@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 import pytest
+from cpu_cost import growth_ratio
 from generate.driver import api_title, format_sources
 from generate.naming import enum_member_name, package_name, safe_identifier, snake_case
 from generate.rates import DEFAULT_BURST, DEFAULT_RATE, OVERRIDES, ModelRate, RateOverride, RateParse, decide_rate, parse_model_rate
@@ -33,6 +34,17 @@ PLAN_TABLE = (
 )
 def test_json_names_become_snake_case(name: str, expected: str) -> None:
     assert snake_case(name) == expected
+
+
+@pytest.mark.os_agnostic
+def test_a_run_of_capitals_costs_the_same_per_letter_at_any_length() -> None:
+    # An acronym split that starts a match at every capital of a run scans the rest of the run
+    # from each one: its cost grows with the square of the run.
+    short, long = "A" * 250, "A" * 2000
+
+    ratio = growth_ratio(lambda: snake_case(short), len(short), lambda: snake_case(long), len(long))
+
+    assert ratio < 3, f"8x the capitals cost {ratio:.2f}x as much CPU time per letter"
 
 
 @pytest.mark.os_agnostic

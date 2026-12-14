@@ -36,7 +36,10 @@ _AMBIGUOUS = frozenset({"I", "O", "l"})
 
 _NON_WORD = re.compile(r"[^0-9A-Za-z]+")
 _LOWER_UPPER = re.compile(r"([a-z0-9])([A-Z])")
-_ACRONYM_WORD = re.compile(r"([A-Z]+)([A-Z][a-z])")
+# A match starts only where a run of capitals starts: started at every capital, it would scan the
+# rest of the run from each one. The matches are the same, since a run that matches from a later
+# capital also matches from its first.
+_ACRONYM_WORD = re.compile(r"(?<![A-Z])([A-Z]+)([A-Z][a-z])")
 _UNDERSCORES = re.compile(r"_+")
 
 
