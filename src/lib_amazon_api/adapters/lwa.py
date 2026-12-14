@@ -140,7 +140,8 @@ class LwaTokenProvider:
     newer token would be refused alike (the application lacks a role, say), and renewing on every
     call would cost one Login with Amazon request per call for every process sharing the cache.
     The cache entry is removed only while it still holds the refused token, so a newer token
-    another process stored in the meantime stays.
+    another process stored in the meantime stays. Until a new token is in hand, a cache entry
+    holding the refused token is passed over, so a delete that failed cannot hand it out again.
     """
 
     def __init__(
@@ -174,8 +175,10 @@ class LwaTokenProvider:
         self._token: AccessToken | None = None
         # Whether self._token was fetched because the token before it was refused.
         self._renewed = False
-        # Set by invalidate(): the next token fetched replaces a refused one.
-        self._renewing = False
+        # Set by invalidate() to the refused token's value: the next token handed out replaces it.
+        # Kept until a new token is in hand, because the cache may still hold the refused one (its
+        # delete can fail: an unwritable folder, a full disk, a lock timeout).
+        self._refused: str | None = None
         self._lock = threading.Lock()
 
     def _usable(self, token: AccessToken | None) -> AccessToken | None:
@@ -184,11 +187,14 @@ class LwaTokenProvider:
         return None
 
     def _from_cache(self) -> tuple[AccessToken, bool] | None:
+        """Return the cached token and its renewed mark, unless it is expired or the one being replaced."""
         if self._cache is None:
             return None
         text = self._cache.get(self._grant.cache_key)
         decoded = _decode(text) if text is not None else None
-        return decoded if decoded is not None and self._usable(decoded[0]) is not None else None
+        if decoded is None or self._usable(decoded[0]) is None or decoded[0].value == self._refused:
+            return None
+        return decoded
 
     def access_token(self) -> AccessToken:
         """Return a token valid for more than the refresh margin.
@@ -205,12 +211,13 @@ class LwaTokenProvider:
                 return held
             cached = self._from_cache()
             if cached is None:
+                renewing = self._refused is not None
                 token = self._client.fetch(self._grant, now=self._clock.now())
-                cached = (token, self._renewing)
+                cached = (token, renewing)
                 if self._cache is not None:
-                    self._cache.set(self._grant.cache_key, _encode(token, renewed=self._renewing))
+                    self._cache.set(self._grant.cache_key, _encode(token, renewed=renewing))
             self._token, self._renewed = cached
-            self._renewing = False
+            self._refused = None
             return self._token
 
     def invalidate(self, refused: AccessToken) -> bool:
@@ -230,7 +237,7 @@ class LwaTokenProvider:
             if self._renewed:
                 return False
             self._token = None
-            self._renewing = True
+            self._refused = refused.value
             if self._cache is not None:
                 self._cache.delete(self._grant.cache_key, holding=lambda text: _holds(text, refused))
             return True

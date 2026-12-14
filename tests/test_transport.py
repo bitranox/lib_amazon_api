@@ -10,8 +10,10 @@ from __future__ import annotations
 import importlib
 import json
 import logging
+import os
 import pkgutil
 import socket
+import sys
 import time
 import urllib.parse
 from datetime import timedelta
@@ -333,6 +335,33 @@ def test_a_refusal_keeps_the_newer_token_another_process_stored(lwa: FakeServer,
     assert tokens == ["Atza|token-1", "Atza|token-1", "Atza|token-2", "Atza|token-1", "Atza|token-2"]
     assert len(lwa.requests) == 2
     assert "Atza|token-2" in path.read_text(encoding="utf-8")
+
+
+@pytest.mark.os_posix
+@pytest.mark.skipif(sys.platform != "win32" and os.geteuid() == 0, reason="root writes into a directory without write permission")
+def test_a_refused_token_the_cache_cannot_drop_is_not_handed_out_again(
+    lwa: FakeServer, clock: FakeClock, tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    folder = tmp_path / "cache"
+    settings = _settings(token_cache={"enabled": True, "path": str(folder / "tokens.json")})
+    with running_server([_ok(), _DENIED, _ok()]) as sp:
+        catalog = _catalog(sp, lwa, clock, settings=settings)
+        catalog.get_catalog_item(asin="A", marketplace_ids=["X"])
+        # Reads still work, but the refused token can no longer be deleted (nor a new one stored).
+        folder.chmod(0o555)
+        try:
+            with caplog.at_level(logging.WARNING, logger="lib_amazon_api.adapters.token_cache"):
+                catalog.get_catalog_item(asin="A", marketplace_ids=["X"])
+        finally:
+            folder.chmod(0o700)
+
+        tokens = [request.headers["x-amz-access-token"] for request in sp.requests]
+    assert tokens == ["Atza|token-1", "Atza|token-1", "Atza|token-2"]
+    assert len(lwa.requests) == 2
+    warnings = [record for record in caplog.records if record.levelno == logging.WARNING]
+    assert len(warnings) == 1
+    assert "could not be written" in warnings[0].getMessage()
+    assert "Atza|" not in caplog.text
 
 
 @pytest.mark.os_agnostic

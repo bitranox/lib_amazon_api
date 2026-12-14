@@ -15,6 +15,7 @@ import json
 import logging
 import os
 import tempfile
+import threading
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -31,6 +32,20 @@ logger = logging.getLogger(__name__)
 
 _DIR_MODE = 0o700
 _STORAGE_ERRORS = (Timeout, OSError, ValueError)
+
+# The cache files whose write failure was already logged at WARNING in this process; later
+# failures go to DEBUG, so an unwritable cache folder warns once rather than on every token.
+_WARNED: set[Path] = set()
+_WARNED_LOCK = threading.Lock()
+
+
+def _first_failure(path: Path) -> bool:
+    """Tell whether no write failure of ``path`` was logged at WARNING yet, and mark it logged."""
+    with _WARNED_LOCK:
+        if path in _WARNED:
+            return False
+        _WARNED.add(path)
+        return True
 
 
 class JsonFileTokenCache:
@@ -99,7 +114,15 @@ class JsonFileTokenCache:
                 if change(data):
                     self._write(data)
         except _STORAGE_ERRORS as exc:
-            logger.debug("token cache write failed: %s", type(exc).__name__)
+            # Only the class name and the path: neither the token nor the error text, which can
+            # carry file content, reaches the log.
+            level = logging.WARNING if _first_failure(self.path) else logging.DEBUG
+            logger.log(
+                level,
+                "token cache %s could not be written (%s): tokens are not shared with other processes until it can",
+                self.path,
+                type(exc).__name__,
+            )
 
     def _read(self) -> dict[str, str]:
         try:
