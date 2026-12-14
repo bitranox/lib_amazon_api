@@ -19,7 +19,7 @@ from lib_amazon_api.apis.shipping_v2 import client as shipping_client
 from lib_amazon_api.application.operations import OperationSpec
 from lib_amazon_api.composition import create_transport, shared_rate_limiter
 from lib_amazon_api.config import ConfigurationError, RateLimitSettings, settings_from_section
-from lib_amazon_api.domain import RateLimitSpec, RateOverride, RatePolicy, RateSource, parse_override_key
+from lib_amazon_api.domain import OverrideKey, RateLimitSpec, RateOverride, RatePolicy, RateSource, parse_override_key
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -347,3 +347,48 @@ def test_an_override_naming_a_method_the_operation_lacks_stops_the_transport(sp:
 
     with pytest.raises(ConfigurationError, match=r"'orders_v0.getOrder.POST' names no operation of a generated client"):
         create_transport(settings, overrides=local_overrides(sp, sp, FakeClock(), limiter=None))
+
+
+# Keys built by hand: a key that can never match is refused, not silently ignored.
+
+_FOUR_PER_SECOND = RateOverride(rate=4.0, burst=6)
+
+
+@pytest.mark.os_agnostic
+@pytest.mark.parametrize("method", ["get", "FETCH", "HEAD", ""])
+def test_an_override_key_built_by_hand_refuses_a_method_the_configuration_refuses(method: str) -> None:
+    with pytest.raises(ValueError, match=rf"^key 'orders_v0.getOrder.{method}' names the HTTP method '{method}'; write one of DELETE, GET, PATCH, POST, PUT$"):
+        OverrideKey(api="orders_v0", operation_id="getOrder", method=method)
+
+
+@pytest.mark.os_agnostic
+@pytest.mark.parametrize(("api", "operation_id"), [("", "getOrder"), ("orders_v0", "")])
+def test_an_override_key_built_by_hand_refuses_an_empty_name(api: str, operation_id: str) -> None:
+    with pytest.raises(ValueError, match=r"^an override key needs an api and an operation id, got "):
+        OverrideKey(api=api, operation_id=operation_id)
+
+
+@pytest.mark.os_agnostic
+def test_a_policy_refuses_a_text_key_naming_what_to_pass() -> None:
+    overrides: Any = (("orders_v0.getOrder", _FOUR_PER_SECOND),)
+
+    expected = r"^override key 'orders_v0.getOrder' is a str; pass an OverrideKey, for example parse_override_key\('orders_v0.getOrder'\)$"
+
+    with pytest.raises(TypeError, match=expected):
+        RatePolicy(enabled=True, share=1.0, overrides=overrides)
+
+
+@pytest.mark.os_agnostic
+def test_a_policy_takes_one_override_without_a_method_and_one_naming_a_method() -> None:
+    plain, post = parse_override_key("shipping_v2.linkCarrierAccount"), parse_override_key("shipping_v2.linkCarrierAccount.POST")
+    policy = RatePolicy(enabled=True, share=1.0, overrides=((plain, RateOverride(rate=10.0, burst=10)), (post, _FOUR_PER_SECOND)))
+
+    assert policy.override_for(api="shipping_v2", operation_id="linkCarrierAccount", method="POST") == _FOUR_PER_SECOND
+
+
+@pytest.mark.os_agnostic
+def test_a_policy_refuses_a_repeated_key_naming_it() -> None:
+    key = parse_override_key("orders_v0.getOrder")
+
+    with pytest.raises(ValueError, match=r"^override key 'orders_v0.getOrder' appears twice; give each key one override$"):
+        RatePolicy(enabled=True, share=1.0, overrides=((key, _FOUR_PER_SECOND), (key, _FOUR_PER_SECOND)))

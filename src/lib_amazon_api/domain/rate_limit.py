@@ -73,6 +73,13 @@ class RateLimitSpec:
             _check_rate(self.application_rate)
 
 
+def _check_override_key(key: object) -> None:
+    # The pairs are typed, but a caller without a type checker (or one written for the text keys
+    # of 0.1.1) can still pass a str, which would never match an operation; refuse it instead.
+    if not isinstance(key, OverrideKey):
+        raise TypeError(f"override key {key!r} is a {type(key).__name__}; pass an OverrideKey, for example parse_override_key({key!r})")
+
+
 def _check_rate(rate: float) -> None:
     if not (math.isfinite(rate) and rate > 0):
         raise ValueError(f"rate must be a finite number of requests per second above 0, got {rate!r}")
@@ -111,14 +118,29 @@ class OverrideKey:
         operation_id: Amazon's operation id.
         method: The HTTP method in upper case, or None for every method of the operationId.
 
+    Raises:
+        ValueError: ``api`` or ``operation_id`` is empty, or ``method`` is outside
+            :data:`OVERRIDE_METHODS` (in upper case), the rule :func:`parse_override_key` applies;
+            the message names the key.
+
     Examples:
         >>> str(OverrideKey(api="shipping_v2", operation_id="linkCarrierAccount", method="POST"))
         'shipping_v2.linkCarrierAccount.POST'
+        >>> OverrideKey(api="shipping_v2", operation_id="linkCarrierAccount", method="post")
+        Traceback (most recent call last):
+        ...
+        ValueError: key 'shipping_v2.linkCarrierAccount.post' names the HTTP method 'post'; write one of DELETE, GET, PATCH, POST, PUT
     """
 
     api: str
     operation_id: str
     method: str | None = None
+
+    def __post_init__(self) -> None:
+        if not (self.api and self.operation_id):
+            raise ValueError(f"an override key needs an api and an operation id, got {self.api!r} and {self.operation_id!r}")
+        if self.method is not None and self.method not in OVERRIDE_METHODS:
+            raise ValueError(f"key {str(self)!r} names the HTTP method {self.method!r}; write one of {', '.join(sorted(OVERRIDE_METHODS))}")
 
     def __str__(self) -> str:
         """Return the key as the configuration spells it."""
@@ -152,10 +174,8 @@ def parse_override_key(text: str) -> OverrideKey:
         raise ValueError(
             f"key {text!r} is not <api>.<operationId> or <api>.<operationId>.<METHOD>, for example orders_v0.getOrder or shipping_v2.linkCarrierAccount.POST"
         )
-    method = found["method"]
-    if method is not None and method not in OVERRIDE_METHODS:
-        raise ValueError(f"key {text!r} names the HTTP method {method!r}; write one of {', '.join(sorted(OVERRIDE_METHODS))}")
-    return OverrideKey(api=found["api"], operation_id=found["operation_id"], method=method)
+    # The method is checked by OverrideKey itself, with the same message.
+    return OverrideKey(api=found["api"], operation_id=found["operation_id"], method=found["method"])
 
 
 @dataclass(frozen=True, slots=True)
@@ -174,7 +194,9 @@ class RatePolicy:
             wins over one naming none.
 
     Raises:
-        ValueError: ``share`` is not a number above 0 and at most 1, or a key repeats.
+        ValueError: ``share`` is not a number above 0 and at most 1, or a key repeats (one key
+            without a method and one naming a method of the same operation are two keys).
+        TypeError: A key is not an :class:`OverrideKey`; build one with :func:`parse_override_key`.
 
     Examples:
         >>> policy = RatePolicy(enabled=True, share=0.5, overrides=((parse_override_key("orders_v0.getOrder"), RateOverride(rate=4.0, burst=6)),))
@@ -191,9 +213,12 @@ class RatePolicy:
     def __post_init__(self) -> None:
         if not (math.isfinite(self.share) and 0 < self.share <= 1):
             raise ValueError(f"share must be above 0 and at most 1, got {self.share!r}")
-        keys = [key for key, _ in self.overrides]
-        if len(set(keys)) != len(keys):
-            raise ValueError("an operation has more than one override")
+        seen: set[OverrideKey] = set()
+        for key, _ in self.overrides:
+            _check_override_key(key)
+            if key in seen:
+                raise ValueError(f"override key {str(key)!r} appears twice; give each key one override")
+            seen.add(key)
 
     def override_for(self, *, api: str, operation_id: str, method: str) -> RateOverride | None:
         """Return the override of one method of an operation: the one naming ``method``, else the one naming none, else None."""

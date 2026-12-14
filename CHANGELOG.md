@@ -32,12 +32,20 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
   raises the POST and leaves the PUT of that operationId (80 requests per second, burst 100) at its
   own rate. The key without a method still applies to every method; the key with one wins over it.
   The method is GET, PUT, POST, DELETE or PATCH in upper case; any other word, and a method the
-  operation does not have, is refused with a `ConfigurationError` naming the key. `RatePolicy`
-  holds the keys as `OverrideKey` records (`parse_override_key` reads one), and
-  `RatePolicy.override_for` takes the `method`.
+  operation does not have, is refused with a `ConfigurationError` naming the key. `OverrideKey`
+  holds such a key, `parse_override_key` reads one from its text, and `OVERRIDE_METHODS` lists the
+  methods it may name.
 
 ### Changed
 
+- `RatePolicy.overrides` holds `OverrideKey` records instead of `<api>.<operationId>` text, and
+  `RatePolicy.override_for` needs `method=`. This breaks code that builds a `RatePolicy` by hand or
+  calls `override_for` without the method; build each key with `parse_override_key`. A key that
+  can never match is refused instead of being ignored: a text key raises `TypeError` naming what
+  to pass, and an `OverrideKey` with an empty api or operation id, or with a method other than
+  GET, PUT, POST, DELETE or PATCH in upper case, raises `ValueError`. A repeated key is refused
+  naming the key; one key without a method and one naming a method of the same operation are two
+  keys and may stand together.
 - The README is short: why the library exists, its features, installation, the quick start and
   the architecture, with a table linking one page per topic under `docs/` (configuration, finding
   the seller id, calling an API, request validation, Restricted Data Tokens, feed and report
