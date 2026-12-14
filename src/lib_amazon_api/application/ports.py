@@ -80,13 +80,20 @@ class AccessTokenSource(Protocol):
         """Return a token valid for at least the refresh margin."""
         ...
 
-    def invalidate(self, refused: AccessToken) -> bool:
-        """Drop ``refused``, the token the SP-API refused, so the next call obtains another one.
+    def can_renew(self, refused: AccessToken) -> bool:
+        """Tell whether a refusal of ``refused`` is worth renewing the token for.
 
         Returns:
-            True when the next :meth:`access_token` hands out another token; False when renewing
-            cannot help (``refused`` was itself obtained after a refusal) and the call should not
-            be sent again.
+            True when, after :meth:`invalidate`, the next :meth:`access_token` hands out another
+            token (a new one, or one already in its place); False when renewing cannot help
+            (``refused`` was itself obtained after a refusal) and the call should not be sent again.
+        """
+        ...
+
+    def invalidate(self, refused: AccessToken) -> None:
+        """Drop ``refused``, the token the SP-API refused, so the next call obtains another one.
+
+        A token :meth:`can_renew` answers False for is kept.
         """
         ...
 

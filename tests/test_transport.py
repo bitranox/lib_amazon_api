@@ -1029,10 +1029,14 @@ class _SlowTokens:
         self._clock.advance(self._seconds)
         return AccessToken(value="Atza|slow", expires_at=self._clock.now() + timedelta(hours=1))
 
-    def invalidate(self, refused: AccessToken) -> bool:
+    def can_renew(self, refused: AccessToken) -> bool:
         """Nothing is cached; another token is handed out next."""
         del refused
         return True
+
+    def invalidate(self, refused: AccessToken) -> None:
+        """Nothing is cached."""
+        del refused
 
     def close(self) -> None:
         """Nothing to release."""
@@ -1084,7 +1088,9 @@ class _RenewedMeanwhile:
         self.tokens.append(token)
         if len(self.tokens) > 1:
             return RawResponse(status=200, headers={}, body=json.dumps(ITEM).encode())
-        assert self.provider.invalidate(AccessToken(value=token, expires_at=self.clock.now() + timedelta(hours=1)))
+        refused = AccessToken(value=token, expires_at=self.clock.now() + timedelta(hours=1))
+        assert self.provider.can_renew(refused)
+        self.provider.invalidate(refused)
         self.provider.access_token()
         return RawResponse(status=403, headers={}, body=b'{"errors":[{"code":"Unauthorized","message":"expired"}]}')
 

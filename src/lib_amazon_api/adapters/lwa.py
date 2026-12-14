@@ -221,27 +221,33 @@ class LwaTokenProvider:
             self._refused = None
             return self._token
 
-    def invalidate(self, refused: AccessToken) -> bool:
-        """Drop ``refused`` here and in the cache, unless renewing it cannot help.
+    def can_renew(self, refused: AccessToken) -> bool:
+        """Tell whether a refusal of ``refused`` is worth renewing the token for.
 
         Args:
             refused: The token the SP-API refused.
 
         Returns:
-            True when the next :meth:`access_token` hands out another token (a new one, or one
-            already replaced); False when ``refused`` was itself fetched after a refusal: it is
-            kept, and the caller should not send the call again.
+            False when ``refused`` is the token held and was itself fetched after a refusal;
+            True otherwise: after :meth:`invalidate`, the next :meth:`access_token` hands out
+            another token (a new one, or one already in its place).
         """
         with self._lock:
-            if self._token is None or self._token.value != refused.value:
-                return True
-            if self._renewed:
-                return False
+            return not (self._renewed and self._token is not None and self._token.value == refused.value)
+
+    def invalidate(self, refused: AccessToken) -> None:
+        """Drop ``refused`` here and in the cache, unless :meth:`can_renew` answers False for it.
+
+        Args:
+            refused: The token the SP-API refused.
+        """
+        with self._lock:
+            if self._token is None or self._token.value != refused.value or self._renewed:
+                return
             self._token = None
             self._refused = refused.value
             if self._cache is not None:
                 self._cache.delete(self._grant.cache_key, holding=lambda text: _holds(text, refused))
-            return True
 
     def close(self) -> None:
         """Release the token client's connections; the token and the cache stay."""

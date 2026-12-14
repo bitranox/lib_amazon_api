@@ -387,7 +387,7 @@ class SpApiTransport:
 
         An expired token is refused with 403 too, so a refusal renews the token it was sent with,
         once: a refused Restricted Data Token is requested again, a refused access token is
-        replaced unless it was itself fetched after a refusal (:meth:`AccessTokenSource.invalidate`).
+        replaced unless it was itself fetched after a refusal (:meth:`AccessTokenSource.can_renew`).
         """
         refused = attempts.token
         if refused is None:
@@ -395,7 +395,10 @@ class SpApiTransport:
         if attempts.restricted and self._restricted is not None:
             self._restricted.invalidate(request.spec, path=request.path, refused=refused)
             return True
-        return self._tokens.invalidate(refused)
+        if not self._tokens.can_renew(refused):
+            return False
+        self._tokens.invalidate(refused)
+        return True
 
     def _backoff(self, attempts: _Attempts, budget: CallBudget, *, cause: Exception) -> bool:
         """Sleep before the next retry and return True, or return False when none is left.
