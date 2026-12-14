@@ -113,17 +113,22 @@ class CallBudget:
         if seconds >= self.remaining():
             raise CallTimeoutError(operation=self.operation, timeout=self.seconds, reason=reason)
 
-    def ensure_left(self, *, operation: str) -> None:
-        """Return when some of the budget is left; raise otherwise.
+    def ensure_left(self, *, operation: str) -> float:
+        """Return the seconds left when some of the budget is; raise otherwise.
 
         Args:
             operation: The step's operation, named in the error.
 
+        Returns:
+            The seconds left, above zero.
+
         Raises:
             CallTimeoutError: Nothing of the budget is left.
         """
-        if self.remaining() <= 0:
+        left = self.remaining()
+        if left <= 0:
             raise CallTimeoutError(operation=operation, timeout=self.seconds, reason="the next exchange")
+        return left
 
     def exchange_timeout(self, own: float, *, operation: str) -> float:
         """Return the deadline of the next exchange: ``own``, or less when the budget has less left.
@@ -138,10 +143,7 @@ class CallBudget:
         Raises:
             CallTimeoutError: Nothing of the budget is left.
         """
-        left = self.remaining()
-        if left <= 0:
-            raise CallTimeoutError(operation=operation, timeout=self.seconds, reason="the next exchange")
-        return min(own, left)
+        return min(own, self.ensure_left(operation=operation))
 
 
 def active_budget() -> CallBudget | None:
