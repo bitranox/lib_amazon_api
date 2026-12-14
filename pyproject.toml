@@ -7,7 +7,7 @@ requires-python = ">=3.11"
 dependencies = [
     "filelock>=4.3.3",
     "httpx2>=2.18.1",
-    "lib-layered-config>=9.1.1",
+    "lib-layered-config>=9.2.0",
     "lib_cli_exit_tools>=2.5.0",
     "pydantic>=2.14.4",
     "rich-click>=1.9.9",
