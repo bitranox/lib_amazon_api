@@ -20,11 +20,11 @@ from __future__ import annotations
 
 import logging
 import threading
-from datetime import timedelta
 from typing import TYPE_CHECKING
 
 from ..domain.errors import ApiError, AuthenticationError
 from ..domain.restricted import DataElement, RestrictedOperation, RestrictedResource, is_unsupported_document, restricted_operation
+from .freshness import is_fresh, refresh_margin_from
 from .wire import is_header_token
 
 if TYPE_CHECKING:
@@ -88,12 +88,10 @@ class RestrictedDataTokenProvider:
         Raises:
             ValueError: ``refresh_margin`` is negative.
         """
-        if refresh_margin < 0:
-            raise ValueError(f"refresh_margin must be 0 or more seconds, got {refresh_margin!r}")
+        self._margin = refresh_margin_from(refresh_margin)
         self._issuer = issuer
         self._clock = clock
         self._elements = tuple(dict.fromkeys(data_elements))
-        self._margin = timedelta(seconds=refresh_margin)
         self._report_documents = report_documents
         self._tokens: dict[RestrictedResource, AccessToken] = {}
         self._issuing: dict[RestrictedResource, threading.Lock] = {}
@@ -155,7 +153,7 @@ class RestrictedDataTokenProvider:
         with issuing:
             with self._lock:
                 token = self._tokens.get(resource)
-            if token is None or token.expires_at - self._margin <= self._clock.now():
+            if token is None or not is_fresh(token, now=self._clock.now(), margin=self._margin):
                 token = _sendable(self._issuer.issue(resource, operation=spec.operation_id))
                 with self._lock:
                     self._tokens[resource] = token

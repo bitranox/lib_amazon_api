@@ -22,6 +22,7 @@ from typing import TYPE_CHECKING
 from ..application.operations import HttpRequest
 from ..domain.credentials import AccessToken
 from ..domain.errors import ApiError, AuthenticationError, ThrottledError
+from .freshness import is_fresh, refresh_margin_from
 from .wire import CachedToken, LwaAnswer, parse_or_none
 
 if TYPE_CHECKING:
@@ -166,13 +167,11 @@ class LwaTokenProvider:
         Raises:
             ValueError: ``refresh_margin`` is negative.
         """
-        if refresh_margin < 0:
-            raise ValueError(f"refresh_margin must be 0 or more seconds, got {refresh_margin!r}")
+        self._margin = refresh_margin_from(refresh_margin)
         self._grant = grant
         self._client = client
         self._clock = clock
         self._cache = cache
-        self._margin = timedelta(seconds=refresh_margin)
         self._token: AccessToken | None = None
         # Whether self._token was fetched because the token before it was refused.
         self._renewed = False
@@ -183,7 +182,7 @@ class LwaTokenProvider:
         self._lock = threading.Lock()
 
     def _usable(self, token: AccessToken | None) -> AccessToken | None:
-        if token is not None and token.expires_at - self._margin > self._clock.now():
+        if token is not None and is_fresh(token, now=self._clock.now(), margin=self._margin):
             return token
         return None
 
