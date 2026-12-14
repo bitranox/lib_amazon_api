@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
 
-from lib_amazon_api.apis._runtime import RequestBuilder, check_params, decode_model
+from lib_amazon_api.apis._runtime import RequestBuilder, check_params, decode_exact_model
 from lib_amazon_api.application.operations import OperationSpec
 from lib_amazon_api.domain.rate_limit import RateLimitSpec, RateSource
 
@@ -172,7 +172,7 @@ class FinancesInvoicesClient:
         builder.query("toIssueDate", value=params.get("to_issue_date"))
         builder.query("invoicesModifiedAfter", value=params.get("invoices_modified_after"))
         response = self._transport.call(builder.build())
-        return decode_model(GetInvoicesResponse, response=response, operation="getInvoiceHeaders")
+        return decode_exact_model(GetInvoicesResponse, response=response, operation="getInvoiceHeaders")
 
     def iter_get_invoice_headers_pages(self, **params: Unpack[GetInvoiceHeadersPageParams]) -> Iterator[GetInvoicesResponse]:
         """Yield every page of get_invoice_headers(), following ``nextToken`` into ``nextToken``.
@@ -233,7 +233,7 @@ class FinancesInvoicesClient:
         builder.path("invoiceIdentifier", value=params["invoice_identifier"])
         builder.query("nextTokenForLineItems", value=params.get("next_token_for_line_items"))
         response = self._transport.call(builder.build())
-        return decode_model(GetInvoiceResponse, response=response, operation="getInvoice")
+        return decode_exact_model(GetInvoiceResponse, response=response, operation="getInvoice")
 
     def iter_get_invoice_pages(self, **params: Unpack[GetInvoicePageParams]) -> Iterator[GetInvoiceResponse]:
         """Yield every page of get_invoice(), following ``nextTokenForLineItems`` into ``nextTokenForLineItems``.

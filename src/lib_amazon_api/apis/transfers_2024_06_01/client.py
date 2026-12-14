@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
 
-from lib_amazon_api.apis._runtime import Limits, RequestBuilder, check_params, decode_model
+from lib_amazon_api.apis._runtime import Limits, RequestBuilder, check_params, decode_exact_model, decode_model
 from lib_amazon_api.application.operations import OperationSpec
 from lib_amazon_api.domain.rate_limit import RateLimitSpec, RateSource
 
@@ -240,7 +240,7 @@ class TransfersClient:
         builder.query("accountType", value=params.get("account_type"))
         builder.query("nextToken", value=params.get("next_token"))
         response = self._transport.call(builder.build())
-        return decode_model(ListPayoutsResponse, response=response, operation="listPayouts")
+        return decode_exact_model(ListPayoutsResponse, response=response, operation="listPayouts")
 
     def iter_list_payouts_pages(self, **params: Unpack[ListPayoutsPageParams]) -> Iterator[ListPayoutsResponse]:
         """Yield every page of list_payouts(), following ``nextToken`` into ``nextToken``.
@@ -389,7 +389,7 @@ class TransfersClient:
         builder.query("accountType", value=params.get("account_type"))
         builder.query("nextToken", value=params.get("next_token"))
         response = self._transport.call(builder.build())
-        return decode_model(ListExpectedPayoutsResponse, response=response, operation="listExpectedPayouts")
+        return decode_exact_model(ListExpectedPayoutsResponse, response=response, operation="listExpectedPayouts")
 
     def iter_list_expected_payouts_pages(self, **params: Unpack[ListExpectedPayoutsPageParams]) -> Iterator[ListExpectedPayoutsResponse]:
         """Yield every page of list_expected_payouts(), following ``nextToken`` into ``nextToken``.

@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
 
-from lib_amazon_api.apis._runtime import RequestBuilder, check_params, decode_model
+from lib_amazon_api.apis._runtime import RequestBuilder, check_params, decode_exact_model, decode_model
 from lib_amazon_api.application.operations import OperationSpec
 from lib_amazon_api.domain.rate_limit import RateLimitSpec, RateSource
 
@@ -498,7 +498,7 @@ class SellerWalletClient:
         builder.path("accountId", value=params["account_id"])
         builder.query("marketplaceId", value=params["marketplace_id"])
         response = self._transport.call(builder.build())
-        return decode_model(BalanceListing, response=response, operation="listAccountBalances")
+        return decode_exact_model(BalanceListing, response=response, operation="listAccountBalances")
 
     def get_transfer_preview(self, **params: Unpack[GetTransferPreviewParams]) -> TransferRatePreview:
         """Retrieve a list of potential fees on a transaction.
@@ -533,7 +533,7 @@ class SellerWalletClient:
         builder.query("baseAmount", value=params["base_amount"])
         builder.query("marketplaceId", value=params["marketplace_id"])
         response = self._transport.call(builder.build())
-        return decode_model(TransferRatePreview, response=response, operation="getTransferPreview")
+        return decode_exact_model(TransferRatePreview, response=response, operation="getTransferPreview")
 
     def list_account_transactions(self, **params: Unpack[ListAccountTransactionsParams]) -> TransactionListing:
         """Retrieve a list of transactions for a given Seller Wallet bank account.
@@ -565,7 +565,7 @@ class SellerWalletClient:
         builder.query("marketplaceId", value=params["marketplace_id"])
         builder.query("nextPageToken", value=params.get("next_page_token"))
         response = self._transport.call(builder.build())
-        return decode_model(TransactionListing, response=response, operation="listAccountTransactions")
+        return decode_exact_model(TransactionListing, response=response, operation="listAccountTransactions")
 
     def iter_list_account_transactions_pages(self, **params: Unpack[ListAccountTransactionsPageParams]) -> Iterator[TransactionListing]:
         """Yield every page of list_account_transactions(), following ``nextPageToken`` into ``nextPageToken``.
@@ -627,7 +627,7 @@ class SellerWalletClient:
         builder.header("amountDigitalSignature", value=params["amount_digital_signature"])
         builder.query("marketplaceId", value=params["marketplace_id"])
         response = self._transport.call(builder.build())
-        return decode_model(CreateTransactionResponse, response=response, operation="createTransaction")
+        return decode_exact_model(CreateTransactionResponse, response=response, operation="createTransaction")
 
     def get_transaction(self, **params: Unpack[GetTransactionParams]) -> Transaction:
         """Find a transaction by the Amazon transaction identifier.
@@ -655,7 +655,7 @@ class SellerWalletClient:
         builder.path("transactionId", value=params["transaction_id"])
         builder.query("marketplaceId", value=params["marketplace_id"])
         response = self._transport.call(builder.build())
-        return decode_model(Transaction, response=response, operation="getTransaction")
+        return decode_exact_model(Transaction, response=response, operation="getTransaction")
 
     def list_transfer_schedules(self, **params: Unpack[ListTransferSchedulesParams]) -> TransferScheduleListing:
         """Retrieve transfer schedules of a Seller Wallet bank account.
@@ -687,7 +687,7 @@ class SellerWalletClient:
         builder.query("marketplaceId", value=params["marketplace_id"])
         builder.query("nextPageToken", value=params.get("next_page_token"))
         response = self._transport.call(builder.build())
-        return decode_model(TransferScheduleListing, response=response, operation="listTransferSchedules")
+        return decode_exact_model(TransferScheduleListing, response=response, operation="listTransferSchedules")
 
     def iter_list_transfer_schedules_pages(self, **params: Unpack[ListTransferSchedulesPageParams]) -> Iterator[TransferScheduleListing]:
         """Yield every page of list_transfer_schedules(), following ``nextPageToken`` into ``nextPageToken``.
@@ -746,7 +746,7 @@ class SellerWalletClient:
         builder.header("amountDigitalSignature", value=params["amount_digital_signature"])
         builder.query("marketplaceId", value=params["marketplace_id"])
         response = self._transport.call(builder.build())
-        return decode_model(TransferSchedule, response=response, operation="updateTransferSchedule")
+        return decode_exact_model(TransferSchedule, response=response, operation="updateTransferSchedule")
 
     def create_transfer_schedule(self, **params: Unpack[CreateTransferScheduleParams]) -> TransferSchedule:
         """Create a transfer schedule request from a Seller Wallet account to another customer-provided account.
@@ -778,7 +778,7 @@ class SellerWalletClient:
         builder.header("amountDigitalSignature", value=params["amount_digital_signature"])
         builder.query("marketplaceId", value=params["marketplace_id"])
         response = self._transport.call(builder.build())
-        return decode_model(TransferSchedule, response=response, operation="createTransferSchedule")
+        return decode_exact_model(TransferSchedule, response=response, operation="createTransferSchedule")
 
     def get_transfer_schedule(self, **params: Unpack[GetTransferScheduleParams]) -> TransferSchedule:
         """Find a particular Amazon Seller Wallet account transfer schedule.
@@ -806,7 +806,7 @@ class SellerWalletClient:
         builder.path("transferScheduleId", value=params["transfer_schedule_id"])
         builder.query("marketplaceId", value=params["marketplace_id"])
         response = self._transport.call(builder.build())
-        return decode_model(TransferSchedule, response=response, operation="getTransferSchedule")
+        return decode_exact_model(TransferSchedule, response=response, operation="getTransferSchedule")
 
     def delete_schedule_transaction(self, **params: Unpack[DeleteScheduleTransactionParams]) -> DeleteTransferSchedule:
         """Delete a transaction request that is scheduled from Amazon Seller Wallet account to another customer-provided account.

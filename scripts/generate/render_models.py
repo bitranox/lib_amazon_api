@@ -71,6 +71,7 @@ _IMPORT_LINES = {
     "field": "from pydantic import Field as _Field",
     "json_value": "from pydantic import JsonValue as _JsonValue",
     "amazon_datetime": "from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime",
+    "amazon_decimal": "from lib_amazon_api.apis._runtime import AmazonDecimal as _AmazonDecimal",
     "limits": "from lib_amazon_api.apis._runtime import Limits as _Limits",
     "open_enum": "from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum",
     "request_model": "from lib_amazon_api.apis._runtime import RequestModel as _RequestModel",
@@ -365,7 +366,7 @@ def render_models(module: ModelsModule) -> str:
     lines.append("")
     lines += [_IMPORT_LINES[key] for key in ("field", "json_value") if key in needs]
     lines.append("")
-    lines += [_IMPORT_LINES[key] for key in ("amazon_datetime", "limits", "open_enum", "request_model", "response_model") if key in needs]
+    lines += [_IMPORT_LINES[key] for key in ("amazon_datetime", "amazon_decimal", "limits", "open_enum", "request_model", "response_model") if key in needs]
     lines += ["", "__all__ = [", *(f"    {name!r}," for name in names), "]"]
     lines += body
     return "\n".join(lines) + "\n"

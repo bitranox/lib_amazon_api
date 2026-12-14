@@ -10,6 +10,7 @@ from typing import TypeAlias as _TypeAlias
 from pydantic import Field as _Field
 
 from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime
+from lib_amazon_api.apis._runtime import AmazonDecimal as _AmazonDecimal
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
 
@@ -167,7 +168,7 @@ class Currency(_ResponseModel):
     Required in the model; None when an answer leaves it out.
     """
 
-    currency_amount: float | None = _Field(default=None, validation_alias="currencyAmount", serialization_alias="currencyAmount")
+    currency_amount: _AmazonDecimal | None = _Field(default=None, validation_alias="currencyAmount", serialization_alias="currencyAmount")
     """The monetary value.
 
     Required in the model; None when an answer leaves it out.
@@ -675,5 +676,5 @@ class GetInvoiceResponse(_ResponseModel):
     """A token you can use to retrieve the next page of line items."""
 
 
-BigDecimal: _TypeAlias = float
+BigDecimal: _TypeAlias = _AmazonDecimal
 """A signed decimal number."""

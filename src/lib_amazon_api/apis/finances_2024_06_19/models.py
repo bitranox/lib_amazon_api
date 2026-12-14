@@ -11,6 +11,7 @@ from typing import TypeAlias as _TypeAlias
 from pydantic import Field as _Field
 
 from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime
+from lib_amazon_api.apis._runtime import AmazonDecimal as _AmazonDecimal
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
 
@@ -154,7 +155,7 @@ class Currency(_ResponseModel):
     currency_code: str | None = _Field(default=None, validation_alias="currencyCode", serialization_alias="currencyCode")
     """The three-digit currency code in ISO 4217 format."""
 
-    currency_amount: float | None = _Field(default=None, validation_alias="currencyAmount", serialization_alias="currencyAmount")
+    currency_amount: _AmazonDecimal | None = _Field(default=None, validation_alias="currencyAmount", serialization_alias="currencyAmount")
     """The monetary value."""
 
 
@@ -560,7 +561,7 @@ Date: _TypeAlias = _dt.datetime
 """A date in [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) date-time format."""
 
 
-BigDecimal: _TypeAlias = float
+BigDecimal: _TypeAlias = _AmazonDecimal
 """A signed decimal number."""
 
 

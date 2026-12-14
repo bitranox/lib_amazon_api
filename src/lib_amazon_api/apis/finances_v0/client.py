@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
 
-from lib_amazon_api.apis._runtime import Limits, RequestBuilder, check_params, decode_model
+from lib_amazon_api.apis._runtime import Limits, RequestBuilder, check_params, decode_exact_model
 from lib_amazon_api.application.operations import OperationSpec
 from lib_amazon_api.domain.rate_limit import RateLimitSpec, RateSource
 
@@ -296,7 +296,7 @@ class FinancesV0Client:
         builder.query("FinancialEventGroupStartedAfter", value=params.get("financial_event_group_started_after"))
         builder.query("NextToken", value=params.get("next_token"))
         response = self._transport.call(builder.build())
-        return decode_model(ListFinancialEventGroupsResponse, response=response, operation="listFinancialEventGroups")
+        return decode_exact_model(ListFinancialEventGroupsResponse, response=response, operation="listFinancialEventGroups")
 
     def iter_list_financial_event_groups_pages(self, **params: Unpack[ListFinancialEventGroupsPageParams]) -> Iterator[ListFinancialEventGroupsResponse]:
         """Yield every page of list_financial_event_groups(), following ``payload.NextToken`` into ``NextToken``.
@@ -388,7 +388,7 @@ class FinancesV0Client:
         builder.query("PostedBefore", value=params.get("posted_before"))
         builder.query("NextToken", value=params.get("next_token"))
         response = self._transport.call(builder.build())
-        return decode_model(ListFinancialEventsResponse, response=response, operation="listFinancialEventsByGroupId")
+        return decode_exact_model(ListFinancialEventsResponse, response=response, operation="listFinancialEventsByGroupId")
 
     def iter_list_financial_events_by_group_id_pages(self, **params: Unpack[ListFinancialEventsByGroupIdPageParams]) -> Iterator[ListFinancialEventsResponse]:
         """Yield every page of list_financial_events_by_group_id(), following ``payload.NextToken`` into ``NextToken``.
@@ -467,7 +467,7 @@ class FinancesV0Client:
         builder.query("MaxResultsPerPage", value=params.get("max_results_per_page"), limits=_LIST_FINANCIAL_EVENTS_BY_ORDER_ID_LIMITS["MaxResultsPerPage"])
         builder.query("NextToken", value=params.get("next_token"))
         response = self._transport.call(builder.build())
-        return decode_model(ListFinancialEventsResponse, response=response, operation="listFinancialEventsByOrderId")
+        return decode_exact_model(ListFinancialEventsResponse, response=response, operation="listFinancialEventsByOrderId")
 
     def iter_list_financial_events_by_order_id_pages(self, **params: Unpack[ListFinancialEventsByOrderIdPageParams]) -> Iterator[ListFinancialEventsResponse]:
         """Yield every page of list_financial_events_by_order_id(), following ``payload.NextToken`` into ``NextToken``.
@@ -549,7 +549,7 @@ class FinancesV0Client:
         builder.query("PostedBefore", value=params.get("posted_before"))
         builder.query("NextToken", value=params.get("next_token"))
         response = self._transport.call(builder.build())
-        return decode_model(ListFinancialEventsResponse, response=response, operation="listFinancialEvents")
+        return decode_exact_model(ListFinancialEventsResponse, response=response, operation="listFinancialEvents")
 
     def iter_list_financial_events_pages(self, **params: Unpack[ListFinancialEventsPageParams]) -> Iterator[ListFinancialEventsResponse]:
         """Yield every page of list_financial_events(), following ``payload.NextToken`` into ``NextToken``.

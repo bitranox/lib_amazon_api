@@ -63,6 +63,7 @@ from .naming import class_name, enum_member_name, pascal_case, safe_identifier, 
 
 __all__ = [
     "BOOL",
+    "DECIMAL",
     "FLOAT",
     "INT",
     "JSON_SCHEMA_KEYS",
@@ -139,6 +140,7 @@ class Dialect(StrEnum):
 STR = Prim("str")
 INT = Prim("int")
 FLOAT = Prim("float")
+DECIMAL = Prim("_AmazonDecimal", frozenset({"amazon_decimal"}))
 BOOL = Prim("bool")
 JSON_VALUE = Prim("_JsonValue", frozenset({"json_value"}))
 # An answer may write a date-time in Amazon's non-ISO form; a request always sends ISO 8601.
@@ -171,6 +173,11 @@ _INTEGER_FORMATS = frozenset({None, "int32", "int64"})
 # Amazon may send is not refused.
 _NUMBER_FORMATS = frozenset({None, "double", "float", "int32", "int64"})
 _DEFINITION_PREFIX = "#/definitions/"
+# Amazon names its decimal type in the definitions, not in a format: a number definition called
+# BigDecimal (finances, transfers, seller wallet), BigDecimalType (fulfillmentInboundV0) or
+# Decimal (externalFulfillmentShipments) is a money amount or a rate, read and written as a
+# Decimal so no digit is rounded; every other number stays a float.
+_DECIMAL_DEFINITIONS = frozenset({"BigDecimal", "BigDecimalType", "Decimal"})
 
 
 @dataclass(frozen=True, slots=True)
@@ -485,6 +492,8 @@ class SchemaConverter:
             )
         finally:
             self._alias_in_progress.discard(name)
+        if target == FLOAT and name in _DECIMAL_DEFINITIONS and not self._json:
+            target = DECIMAL
         self._resolved[name] = target
         alias_name = self._class_name(name, where)
         self.aliases[alias_name] = AliasDecl(name=alias_name, doc=self.description_of(schema), target=target)
@@ -703,7 +712,7 @@ def _kind(type_expr: TypeExpr) -> tuple[str | None, str]:
         return "array", "a list"
     if type_expr == STR or isinstance(type_expr, LiteralOf) or (isinstance(type_expr, Named) and type_expr.kind is NamedKind.ENUM):
         return "string", "a string"
-    if type_expr in (INT, FLOAT):
+    if type_expr in (INT, FLOAT, DECIMAL):
         return "number", "a number"
     if isinstance(type_expr, Prim):
         return None, f"a {type_expr.text.removeprefix('_dt.').removeprefix('_')}"

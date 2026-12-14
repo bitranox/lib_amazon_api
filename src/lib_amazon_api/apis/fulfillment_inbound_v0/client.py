@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
 
-from lib_amazon_api.apis._runtime import Limits, RequestBuilder, check_params, decode_model
+from lib_amazon_api.apis._runtime import Limits, RequestBuilder, check_params, decode_exact_model, decode_model
 from lib_amazon_api.application.operations import OperationSpec
 from lib_amazon_api.domain.rate_limit import RateLimitSpec, RateSource
 
@@ -337,7 +337,7 @@ class FulfillmentInboundV0Client:
         builder.query_csv("SellerSKUList", values=params.get("seller_sku_list"), limits=_GET_PREP_INSTRUCTIONS_LIMITS["SellerSKUList"])
         builder.query_csv("ASINList", values=params.get("asin_list"), limits=_GET_PREP_INSTRUCTIONS_LIMITS["ASINList"])
         response = self._transport.call(builder.build())
-        return decode_model(GetPrepInstructionsResponse, response=response, operation="getPrepInstructions")
+        return decode_exact_model(GetPrepInstructionsResponse, response=response, operation="getPrepInstructions")
 
     def get_labels(self, **params: Unpack[GetLabelsParams]) -> GetLabelsResponse:
         """Returns package/pallet labels for faster and more accurate shipment processing at the Amazon fulfillment center.
@@ -486,7 +486,7 @@ class FulfillmentInboundV0Client:
         builder.query("LastUpdatedBefore", value=params.get("last_updated_before"))
         builder.query("NextToken", value=params.get("next_token"))
         response = self._transport.call(builder.build())
-        return decode_model(GetShipmentsResponse, response=response, operation="getShipments")
+        return decode_exact_model(GetShipmentsResponse, response=response, operation="getShipments")
 
     def iter_get_shipments_pages(self, **params: Unpack[GetShipmentsPageParams]) -> Iterator[GetShipmentsResponse]:
         """Yield every page of get_shipments(), following ``payload.NextToken`` into ``NextToken``.

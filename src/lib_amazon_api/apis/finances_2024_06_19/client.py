@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
 
-from lib_amazon_api.apis._runtime import RequestBuilder, check_params, decode_model
+from lib_amazon_api.apis._runtime import RequestBuilder, check_params, decode_exact_model
 from lib_amazon_api.application.operations import OperationSpec
 from lib_amazon_api.domain.rate_limit import RateLimitSpec, RateSource
 
@@ -295,7 +295,7 @@ class Finances20240619Client:
         builder.query("relatedIdentifierValue", value=params.get("related_identifier_value"))
         builder.query("nextToken", value=params.get("next_token"))
         response = self._transport.call(builder.build())
-        return decode_model(ListTransactionsResponse, response=response, operation="listTransactions")
+        return decode_exact_model(ListTransactionsResponse, response=response, operation="listTransactions")
 
     def iter_list_transactions_pages(self, **params: Unpack[ListTransactionsPageParams]) -> Iterator[ListTransactionsResponse]:
         """Yield every page of list_transactions(), following ``payload.nextToken`` into ``nextToken``.
@@ -375,7 +375,7 @@ class Finances20240619Client:
         builder.query("asOfDate", value=params.get("as_of_date"))
         builder.query("nextToken", value=params.get("next_token"))
         response = self._transport.call(builder.build())
-        return decode_model(ListBalancesResponse, response=response, operation="listBalances")
+        return decode_exact_model(ListBalancesResponse, response=response, operation="listBalances")
 
     def iter_list_balances_pages(self, **params: Unpack[ListBalancesPageParams]) -> Iterator[ListBalancesResponse]:
         """Yield every page of list_balances(), following ``nextToken`` into ``nextToken``.
@@ -461,7 +461,7 @@ class Finances20240619Client:
         builder.query("periodEnd", value=params.get("period_end"))
         builder.query("nextToken", value=params.get("next_token"))
         response = self._transport.call(builder.build())
-        return decode_model(SummaryResponse, response=response, operation="listSummary")
+        return decode_exact_model(SummaryResponse, response=response, operation="listSummary")
 
     def iter_list_summary_pages(self, **params: Unpack[ListSummaryPageParams]) -> Iterator[SummaryResponse]:
         """Yield every page of list_summary(), following ``nextToken`` into ``nextToken``.

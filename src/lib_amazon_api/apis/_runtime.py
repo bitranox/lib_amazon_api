@@ -41,6 +41,7 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
+from decimal import Decimal
 from enum import Enum
 from fractions import Fraction
 from functools import cache
@@ -48,7 +49,7 @@ from types import MappingProxyType
 from typing import TYPE_CHECKING, Annotated, ClassVar, TypeVar, cast
 
 import pydantic_core
-from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, TypeAdapter, ValidationError
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, PlainSerializer, TypeAdapter, ValidationError
 from pydantic_core import SchemaValidator, core_schema
 
 from ..application.operations import OperationRequest, OperationSpec, RawResponse
@@ -59,6 +60,7 @@ if TYPE_CHECKING:
 
 __all__ = [
     "AmazonDatetime",
+    "AmazonDecimal",
     "Limits",
     "OpenEnum",
     "RequestBuilder",
@@ -70,6 +72,8 @@ __all__ = [
     "check_params",
     "check_request_body",
     "decode_adapter",
+    "decode_exact_adapter",
+    "decode_exact_model",
     "decode_model",
     "encode_scalar",
     "is_header_text",
@@ -139,6 +143,31 @@ def _read_java_date(value: object) -> object:
 #: A date-time field of a response: ISO 8601 as for any datetime, or Amazon's
 #: ``Mon Oct 28 18:49:32 UTC 2019`` form, read as an aware UTC datetime. A dump writes ISO 8601.
 AmazonDatetime = Annotated[datetime, BeforeValidator(_read_java_date)]
+
+
+def _json_number(value: Decimal) -> int | float:
+    """The JSON number a decimal is written as: an int when it has no fraction, else a float.
+
+    A float holds every decimal of up to 15 significant digits and is written back in its shortest
+    form, so such an amount goes out digit for digit; a request body holding a longer one is
+    refused before this runs (:func:`check_request_body`).
+
+    Examples:
+        >>> _json_number(Decimal("0.30")), _json_number(Decimal("12"))
+        (0.3, 12)
+    """
+    return int(value) if value == value.to_integral_value() else float(value)
+
+
+def _written_exactly(value: Decimal) -> bool:
+    """Tell whether :func:`_json_number` writes ``value`` without changing it."""
+    return Decimal(repr(_json_number(value))) == value
+
+
+#: A decimal number of Amazon's models (``BigDecimal``: amounts, rates). A dump writes it as a JSON
+#: number, not as the text pydantic writes for a ``Decimal``. An answer holding one is read with
+#: :func:`decode_exact_model` or :func:`decode_exact_adapter`, which keep every digit.
+AmazonDecimal = Annotated[Decimal, PlainSerializer(_json_number, when_used="json")]
 
 
 @dataclass(frozen=True, slots=True)
@@ -548,6 +577,10 @@ def _unsendable(value: object) -> str | None:
     """
     if isinstance(value, float) and not math.isfinite(value):
         return "must be a finite number, not NaN or infinite (JSON has no such number; it would be sent as null)"
+    if isinstance(value, Decimal) and not value.is_finite():
+        return "must be a finite number, not NaN or infinite (JSON has no such number)"
+    if isinstance(value, Decimal) and not _written_exactly(value):
+        return "has more digits than a JSON number this library writes can carry exactly (at most 15 significant digits)"
     if isinstance(value, datetime) and value.tzinfo is None:
         return "needs a timezone (use an aware datetime, for example in UTC)"
     return None
@@ -919,7 +952,7 @@ def decode_model(model: type[_M], *, response: RawResponse, operation: str) -> _
     Raises:
         UnexpectedResponseError: The body does not match the model.
     """
-    return _decoded(model.model_validate_json, response, operation=operation)
+    return _decoded(lambda: model.model_validate_json(response.body), operation=operation)
 
 
 def decode_adapter(adapter: TypeAdapter[_T], *, response: RawResponse, operation: str) -> _T:
@@ -936,17 +969,90 @@ def decode_adapter(adapter: TypeAdapter[_T], *, response: RawResponse, operation
     Raises:
         UnexpectedResponseError: The body does not match the type.
     """
-    return _decoded(adapter.validate_json, response, operation=operation)
+    return _decoded(lambda: adapter.validate_json(response.body), operation=operation)
 
 
-def _decoded(validate: Callable[[bytes], _T], response: RawResponse, *, operation: str) -> _T:
-    """Run ``validate`` on the answer's body; a refusal becomes an :class:`UnexpectedResponseError`.
+def decode_exact_model(model: type[_M], *, response: RawResponse, operation: str) -> _M:
+    """Validate a JSON answer into a generated model that holds an :data:`AmazonDecimal`, keeping every digit.
+
+    pydantic reads a JSON number through a float, which rounds a decimal past 15 to 17 significant
+    digits; this reads each number with a fraction or an exponent as a ``Decimal`` first. A float
+    field still gets a float, and a field the model does not declare keeps the ``Decimal``. An
+    answer is refused as :func:`decode_model` refuses it, with the same messages.
+
+    Args:
+        model: The response model class.
+        response: The 2xx answer.
+        operation: The operation id, for the error message.
+
+    Returns:
+        The validated model.
+
+    Raises:
+        UnexpectedResponseError: The body is not JSON, or does not match the model.
+    """
+    return _decoded(lambda: model.model_validate(_exact_json(response.body)), operation=operation)
+
+
+def decode_exact_adapter(adapter: TypeAdapter[_T], *, response: RawResponse, operation: str) -> _T:
+    """As :func:`decode_exact_model`, for an answer whose schema is not a model (a list, a map).
+
+    Args:
+        adapter: A type adapter for the response type.
+        response: The 2xx answer.
+        operation: The operation id, for the error message.
+
+    Returns:
+        The validated value.
+
+    Raises:
+        UnexpectedResponseError: The body is not JSON, or does not match the type.
+    """
+    return _decoded(lambda: adapter.validate_python(_exact_json(response.body)), operation=operation)
+
+
+class _NotJsonError(ValueError):
+    """The answer is not JSON; the message says where, as pydantic words it."""
+
+
+def _exact_json(body: bytes) -> object:
+    """Read ``body`` as JSON with each number that has a fraction or an exponent as a ``Decimal``.
+
+    ``NaN`` and ``Infinity`` are read as floats, as pydantic reads them, so a field refuses them
+    with the message :func:`decode_model` gives.
+
+    Examples:
+        >>> _exact_json(b'{"a": 0.1, "b": 2}')
+        {'a': Decimal('0.1'), 'b': 2}
+        >>> _exact_json(b"<html>")
+        Traceback (most recent call last):
+        ...
+        lib_amazon_api.apis._runtime._NotJsonError: expected value at line 1 column 1
+    """
+    try:
+        parsed: object = json.loads(body, parse_float=Decimal)
+    except (ValueError, RecursionError) as exc:
+        reason = str(exc)
+    else:
+        return parsed
+    # The refusal names the place as pydantic does, so both decoders word it alike.
+    try:
+        pydantic_core.from_json(body)
+    except ValueError as exc:
+        reason = str(exc)
+    raise _NotJsonError(reason)
+
+
+def _decoded(validate: Callable[[], _T], *, operation: str) -> _T:
+    """Run ``validate``; a refusal becomes an :class:`UnexpectedResponseError`.
 
     The error is raised after the ``except`` block, so it carries no ``__context__``: pydantic's
     error, which may hold the answer's values, does not ride along with it.
     """
     try:
-        return validate(response.body)
+        return validate()
     except ValidationError as exc:
         problems = _problems(exc)
+    except _NotJsonError as exc:
+        problems = (problem_line((), message=f"Invalid JSON: {exc}", empty="<body>"),)
     raise UnexpectedResponseError(operation=operation, problems=problems)

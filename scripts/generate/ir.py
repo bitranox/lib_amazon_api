@@ -375,6 +375,8 @@ class OperationDecl:
             on the body, or on a field of a model the body can carry.
         restricted: Its row in Amazon's list of restricted operations
             (``lib_amazon_api.domain.RESTRICTED_OPERATIONS``), or None when it is not restricted.
+        exact_numbers: An answer it decodes can hold a decimal (``_AmazonDecimal``), so its
+            numbers are read as decimals rather than through a float.
     """
 
     operation_id: str
@@ -392,6 +394,7 @@ class OperationDecl:
     pagination: PaginationDecl | None = None
     checks_limits: bool = False
     restricted: RestrictedOperation | None = None
+    exact_numbers: bool = False
 
     @property
     def return_types(self) -> tuple[TypeExpr, ...]:

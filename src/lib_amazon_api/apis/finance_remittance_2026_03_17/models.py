@@ -10,6 +10,7 @@ from typing import TypeAlias as _TypeAlias
 from pydantic import Field as _Field
 
 from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime
+from lib_amazon_api.apis._runtime import AmazonDecimal as _AmazonDecimal
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
 
@@ -144,7 +145,7 @@ class Currency(_ResponseModel):
     Required in the model; None when an answer leaves it out.
     """
 
-    currency_amount: float | None = _Field(default=None, validation_alias="currencyAmount", serialization_alias="currencyAmount")
+    currency_amount: _AmazonDecimal | None = _Field(default=None, validation_alias="currencyAmount", serialization_alias="currencyAmount")
     """The monetary value.
 
     Required in the model; None when an answer leaves it out.
@@ -200,7 +201,7 @@ class RemittanceHeader(_ResponseModel):
     Required in the model; None when an answer leaves it out.
     """
 
-    exchange_rate: float | None = _Field(default=None, validation_alias="exchangeRate", serialization_alias="exchangeRate")
+    exchange_rate: _AmazonDecimal | None = _Field(default=None, validation_alias="exchangeRate", serialization_alias="exchangeRate")
     """The exchange rate applied to the payment."""
 
     payment_amount: Currency | None = _Field(default=None, validation_alias="paymentAmount", serialization_alias="paymentAmount")
@@ -313,5 +314,5 @@ class GetRemittancesResponse(_ResponseModel):
     """The total number of records across all pages."""
 
 
-BigDecimal: _TypeAlias = float
+BigDecimal: _TypeAlias = _AmazonDecimal
 """Fields with a schema type of `BigDecimal` are a signed decimal number (for example `currencyAmount`)."""

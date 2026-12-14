@@ -11,6 +11,7 @@ from typing import TypeAlias as _TypeAlias
 from pydantic import Field as _Field
 
 from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime
+from lib_amazon_api.apis._runtime import AmazonDecimal as _AmazonDecimal
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import RequestModel as _RequestModel
 from lib_amazon_api.apis._runtime import ResponseModel as _ResponseModel
@@ -363,7 +364,7 @@ class Balance(_ResponseModel):
     balance_type: _OpenEnum[BalanceType] | None = _Field(default=None, validation_alias="balanceType", serialization_alias="balanceType")
     """The type of balance."""
 
-    balance_amount: float | None = _Field(default=None, validation_alias="balanceAmount", serialization_alias="balanceAmount")
+    balance_amount: _AmazonDecimal | None = _Field(default=None, validation_alias="balanceAmount", serialization_alias="balanceAmount")
     """The balance amount in number format.
 
     Required in the model; None when an answer leaves it out.
@@ -436,7 +437,7 @@ class Currency(_ResponseModel):
     currency_code: str | None = _Field(default=None, validation_alias="currencyCode", serialization_alias="currencyCode")
     """The three-digit currency code in ISO 4217 format."""
 
-    currency_amount: float | None = _Field(default=None, validation_alias="currencyAmount", serialization_alias="currencyAmount")
+    currency_amount: _AmazonDecimal | None = _Field(default=None, validation_alias="currencyAmount", serialization_alias="currencyAmount")
     """The monetary value."""
 
 
@@ -452,13 +453,13 @@ class FxRateDetails(_ResponseModel):
     Required in the model; None when an answer leaves it out.
     """
 
-    base_rate: float | None = _Field(default=None, validation_alias="baseRate", serialization_alias="baseRate")
+    base_rate: _AmazonDecimal | None = _Field(default=None, validation_alias="baseRate", serialization_alias="baseRate")
     """The market foreign exchange rate.
 
     Required in the model; None when an answer leaves it out.
     """
 
-    effective_fx_rate: float | None = _Field(default=None, validation_alias="effectiveFxRate", serialization_alias="effectiveFxRate")
+    effective_fx_rate: _AmazonDecimal | None = _Field(default=None, validation_alias="effectiveFxRate", serialization_alias="effectiveFxRate")
     """The total rate applied to the money transfer. This includes all exchange rates, markups, and fees.
 
     Required in the model; None when an answer leaves it out.
@@ -748,7 +749,7 @@ class PaymentPreference(_ResponseModel):
     Required in the model; None when an answer leaves it out.
     """
 
-    value: float | None = None
+    value: _AmazonDecimal | None = None
     """The value of the payment preference.
 
     Required in the model; None when an answer leaves it out.
@@ -1013,5 +1014,5 @@ class TransferScheduleRequest(_RequestModel):
     """The type of transaction schedule. This field is required when you update a transfer schedule."""
 
 
-BigDecimal: _TypeAlias = float
+BigDecimal: _TypeAlias = _AmazonDecimal
 """A decimal number, such as an amount or FX rate."""

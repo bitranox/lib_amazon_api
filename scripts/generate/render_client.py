@@ -38,6 +38,7 @@ _LINE = LINE_LENGTH
 _SOURCE_TEXT = {"model": "from the model", "override": "from the rate-limit page", "default": "no rate stated anywhere; a conservative default"}
 _SCALAR_IMPORTS = {
     "amazon_datetime": "from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime",
+    "amazon_decimal": "from lib_amazon_api.apis._runtime import AmazonDecimal as _AmazonDecimal",
     "datetime": "import datetime as _dt",
     "json_value": "from pydantic import JsonValue as _JsonValue",
     "open_enum": "from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum",
@@ -195,11 +196,12 @@ def _adapter_name(operation: OperationDecl, status: int | None) -> str:
 
 
 def _decode_call(operation: OperationDecl, type_expr: TypeExpr, status: int | None, imports: _Imports) -> str:
+    exact = "exact_" if operation.exact_numbers else ""
     if isinstance(type_expr, Named) and type_expr.kind is NamedKind.MODEL:
-        imports.needs.add("decode_model")
-        return f"decode_model({type_expr.name}, response=response, operation={operation.operation_id!r})"
-    imports.needs.add("decode_adapter")
-    return f"decode_adapter({_adapter_name(operation, status)}, response=response, operation={operation.operation_id!r})"
+        imports.needs.add(f"decode_{exact}model")
+        return f"decode_{exact}model({type_expr.name}, response=response, operation={operation.operation_id!r})"
+    imports.needs.add(f"decode_{exact}adapter")
+    return f"decode_{exact}adapter({_adapter_name(operation, status)}, response=response, operation={operation.operation_id!r})"
 
 
 def _decode_lines(operation: OperationDecl, imports: _Imports) -> list[str]:
@@ -424,7 +426,7 @@ def _import_lines(imports: _Imports) -> list[str]:
         lines += [_SCALAR_IMPORTS[key] for key in sorted(_SCALAR_IMPORTS) if key in imports.runtime_needs]
     lines.append("from typing_extensions import TypedDict")
     lines.append("")
-    optional = ("Limits", "decode_model", "decode_adapter", "warn_deprecated", "pager_warned")
+    optional = ("Limits", "decode_model", "decode_adapter", "decode_exact_model", "decode_exact_adapter", "warn_deprecated", "pager_warned")
     runtime = sorted({"RequestBuilder", "check_params"} | {name for name in optional if name in imports.needs})
     lines.append(f"from lib_amazon_api.apis._runtime import {', '.join(runtime)}")
     lines.append("from lib_amazon_api.application.operations import OperationSpec")

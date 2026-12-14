@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
 
-from lib_amazon_api.apis._runtime import RequestBuilder, check_params, decode_model
+from lib_amazon_api.apis._runtime import RequestBuilder, check_params, decode_exact_model
 from lib_amazon_api.application.operations import OperationSpec
 from lib_amazon_api.domain.rate_limit import RateLimitSpec, RateSource
 
@@ -151,7 +151,7 @@ class FinanceRemittanceClient:
         builder.query("endDate", value=params.get("end_date"))
         builder.query("nextToken", value=params.get("next_token"))
         response = self._transport.call(builder.build())
-        return decode_model(GetRemittancesResponse, response=response, operation="getRemittanceHeaders")
+        return decode_exact_model(GetRemittancesResponse, response=response, operation="getRemittanceHeaders")
 
     def iter_get_remittance_headers_pages(self, **params: Unpack[GetRemittanceHeadersPageParams]) -> Iterator[GetRemittancesResponse]:
         """Yield every page of get_remittance_headers(), following ``nextToken`` into ``nextToken``.
@@ -207,7 +207,7 @@ class FinanceRemittanceClient:
         builder.query("marketplaceId", value=params["marketplace_id"])
         builder.query("nextTokenForLineItems", value=params.get("next_token_for_line_items"))
         response = self._transport.call(builder.build())
-        return decode_model(GetRemittanceResponse, response=response, operation="getRemittance")
+        return decode_exact_model(GetRemittanceResponse, response=response, operation="getRemittance")
 
     def iter_get_remittance_pages(self, **params: Unpack[GetRemittancePageParams]) -> Iterator[GetRemittanceResponse]:
         """Yield every page of get_remittance(), following ``nextTokenForLineItems`` into ``nextTokenForLineItems``.

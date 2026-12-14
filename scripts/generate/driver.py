@@ -31,14 +31,14 @@ from typing import TYPE_CHECKING, Protocol
 from lib_amazon_api.domain.operation_key import OperationKey
 from lib_amazon_api.domain.restricted import restricted_operation
 
-from .ir import ParamLocation
+from .ir import ListOf, MapOf, ParamLocation, UnionOf
 from .jsonutil import JsonMap, UnhandledConstructError, as_map, get_map, get_str
 from .limits import check_model_patterns, check_pattern, patterns
 from .naming import api_name, client_class_name, package_name
 from .operations import OperationsResult, convert_operations
 from .render_client import ClientModule, render_client
 from .render_models import ModelsModule, model_refs, render_models
-from .schema import SchemaConverter
+from .schema import DECIMAL, SchemaConverter
 from .text import escape_docstring
 
 if TYPE_CHECKING:
@@ -383,6 +383,25 @@ def _with_limit_flag(operation: OperationDecl, models: dict[str, ModelDecl]) -> 
     return replace(operation, checks_limits=limited)
 
 
+def _holds_decimal(type_expr: TypeExpr) -> bool:
+    """True when a type is a decimal, or a list, map or union holding one (not through a model)."""
+    if isinstance(type_expr, ListOf):
+        return _holds_decimal(type_expr.item)
+    if isinstance(type_expr, MapOf):
+        return _holds_decimal(type_expr.value)
+    if isinstance(type_expr, UnionOf):
+        return any(_holds_decimal(member) for member in type_expr.members)
+    return type_expr == DECIMAL
+
+
+def _with_number_flag(operation: OperationDecl, models: dict[str, ModelDecl]) -> OperationDecl:
+    """Mark an operation an answer of which can hold a decimal, at any depth, so it is decoded keeping every digit."""
+    decoded = [*operation.return_types, *(branch.body for branch in operation.branches if branch.body is not None)]
+    exact = any(_holds_decimal(item) for item in decoded)
+    exact = exact or any(_holds_decimal(item.type) for name in _closure(decoded, models) for item in models[name].fields)
+    return replace(operation, exact_numbers=exact)
+
+
 def _with_restricted(operation: OperationDecl, package: str) -> OperationDecl:
     """Attach the operation's row of Amazon's list of restricted operations, which no model file marks."""
     return replace(operation, restricted=restricted_operation(OperationKey(api=package, operation_id=operation.operation_id)))
@@ -425,7 +444,9 @@ def build_file(spec_models: Path, relative: str, *, commit: str) -> GeneratedPac
     request_side = _closure(result.request_roots, converter.models)
     request_only = request_side - _closure(result.response_roots, converter.models)
     _check_request_patterns(converter.models, request_side, result.operations, path.name)
-    operations = tuple(_with_restricted(_with_limit_flag(operation, converter.models), package) for operation in result.operations)
+    operations = tuple(
+        _with_restricted(_with_number_flag(_with_limit_flag(operation, converter.models), converter.models), package) for operation in result.operations
+    )
     header = _header(relative, commit)
     models = ModelsModule(
         header=header,

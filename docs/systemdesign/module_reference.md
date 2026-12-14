@@ -127,7 +127,10 @@ the fields the model requires, `enums_in_requests__` maps each enum field to its
 (the date-time type of response fields: ISO 8601, or Amazon's `Mon Oct 28 18:49:32 UTC 2019` form read
 with a fixed English name table, never the locale, as an aware UTC datetime; a weekday that
 contradicts the date, a day that does not exist, another zone word than `UTC` and surrounding
-whitespace are refused; request models and parameters keep the plain `datetime`), `RequestBuilder`
+whitespace are refused; request models and parameters keep the plain `datetime`), `AmazonDecimal`
+(the type of the number definitions Amazon names `BigDecimal`, `BigDecimalType` or `Decimal`: a
+`Decimal`, dumped as a JSON number; a request body holding one with more digits than that number
+carries, or a non-finite one, is refused), `RequestBuilder`
 (`json_body` refuses a body in which a `ResponseModel` lacks a required field, carries an unknown
 field, or holds a value its enum does not have, at any depth),
 `Limits` and `check_limits` (the limits a model declares on a value: item counts, unique items
@@ -138,9 +141,12 @@ model's `limits_in_requests__`, a table both `RequestModel` and `ResponseModel` 
 walk as the three body rules, which win when a body breaks both),
 `check_params`, `check_request_body` (the same body check for one value, outside a builder),
 `Scalar` (the types a parameter value may have) and `encode_scalar` (its text form), `decode_model`
-and `decode_adapter` (an answer whose schema is a model, or a list, map or scalar), `warn_deprecated`
+and `decode_adapter` (an answer whose schema is a model, or a list, map or scalar), with
+`decode_exact_model` and `decode_exact_adapter` for an operation whose answer can hold an
+`AmazonDecimal` (each number with a fraction is read as a `Decimal`, so no digit is lost on the way
+through a float; refusals read as the other two word them), `warn_deprecated`
 and `pager_warned` (a deprecated operation warns the line that called it; its pager warns once). It
-re-exports `UnexpectedResponseError`, which the two decoders raise for an answer that does not fit.
+re-exports `UnexpectedResponseError`, which the decoders raise for an answer that does not fit.
 It raises `lib_amazon_api.domain.errors.ParameterValueError` for a value it cannot send, and its
 subclass `RequestLimitError` (operation, field, keyword as a `LimitKeyword`, bound; never the value) for one outside a declared
 limit; `json_body` raises `TypeError` for a body that breaks one of the three body rules and

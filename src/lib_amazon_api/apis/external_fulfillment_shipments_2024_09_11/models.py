@@ -11,6 +11,7 @@ from typing import TypeAlias as _TypeAlias
 from pydantic import Field as _Field
 
 from lib_amazon_api.apis._runtime import AmazonDatetime as _AmazonDatetime
+from lib_amazon_api.apis._runtime import AmazonDecimal as _AmazonDecimal
 from lib_amazon_api.apis._runtime import Limits as _Limits
 from lib_amazon_api.apis._runtime import OpenEnum as _OpenEnum
 from lib_amazon_api.apis._runtime import RequestModel as _RequestModel
@@ -696,19 +697,19 @@ class Geocodes(_ResponseModel):
 
     required_in_requests__ = frozenset({"latitude", "longitude"})
 
-    latitude: float | None = None
+    latitude: _AmazonDecimal | None = None
     """The latitude coordinate.
 
     Required in the model; None when an answer leaves it out.
     """
 
-    longitude: float | None = None
+    longitude: _AmazonDecimal | None = None
     """The longitude coordinate.
 
     Required in the model; None when an answer leaves it out.
     """
 
-    elevation: float | None = None
+    elevation: _AmazonDecimal | None = None
     """The elevation in meters."""
 
 
@@ -804,7 +805,7 @@ class Distance(_ResponseModel):
     required_in_requests__ = frozenset({"distance_unit", "value"})
     enums_in_requests__ = _MappingProxyType({"distance_unit": DistanceDistanceUnit})
 
-    value: float | None = None
+    value: _AmazonDecimal | None = None
     """The numerical value of the distance.
 
     Required in the model; None when an answer leaves it out.
@@ -835,7 +836,7 @@ class Amount(_ResponseModel):
 
     required_in_requests__ = frozenset({"currency_code", "value"})
 
-    value: float | None = None
+    value: _AmazonDecimal | None = None
     """The amount of money.
 
     Required in the model; None when an answer leaves it out.
@@ -854,7 +855,7 @@ class Dimension(_ResponseModel):
     required_in_requests__ = frozenset({"dimension_unit", "value"})
     enums_in_requests__ = _MappingProxyType({"dimension_unit": DimensionDimensionUnit})
 
-    value: float | None = None
+    value: _AmazonDecimal | None = None
     """The numerical value of the dimension. Must be a positive value.
 
     Required in the model; None when an answer leaves it out.
@@ -873,7 +874,7 @@ class Weight(_ResponseModel):
     required_in_requests__ = frozenset({"value", "weight_unit"})
     enums_in_requests__ = _MappingProxyType({"weight_unit": WeightWeightUnit})
 
-    value: float | None = None
+    value: _AmazonDecimal | None = None
     """The numerical value of the weight. Must be a positive value.
 
     Required in the model; None when an answer leaves it out.
@@ -919,7 +920,7 @@ class Tax(_ResponseModel):
     type_: _OpenEnum[TaxType] | None = _Field(default=None, validation_alias="type", serialization_alias="type")
     """The type of tax."""
 
-    rate: float | None = None
+    rate: _AmazonDecimal | None = None
     """The rate of the tax."""
 
     charge: ChargeBreakup | None = None
@@ -2146,7 +2147,7 @@ class UpdateSandboxShipmentRequest(_RequestModel):
     """
 
 
-Decimal: _TypeAlias = float
+Decimal: _TypeAlias = _AmazonDecimal
 """A decimal number."""
 
 

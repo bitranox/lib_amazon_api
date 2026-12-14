@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING
 
 from typing_extensions import TypedDict
 
-from lib_amazon_api.apis._runtime import Limits, RequestBuilder, check_params, decode_model
+from lib_amazon_api.apis._runtime import Limits, RequestBuilder, check_params, decode_exact_model, decode_model
 from lib_amazon_api.application.operations import OperationSpec
 from lib_amazon_api.domain.rate_limit import RateLimitSpec, RateSource
 
@@ -439,7 +439,7 @@ class ExternalFulfillmentShipmentsClient:
         builder.query("maxResults", value=params.get("max_results"), limits=_GET_SHIPMENTS_LIMITS["maxResults"])
         builder.query("paginationToken", value=params.get("pagination_token"))
         response = self._transport.call(builder.build())
-        return decode_model(ShipmentsResponse, response=response, operation="getShipments")
+        return decode_exact_model(ShipmentsResponse, response=response, operation="getShipments")
 
     def iter_get_shipments_pages(self, **params: Unpack[GetShipmentsPageParams]) -> Iterator[ShipmentsResponse]:
         """Yield every page of get_shipments(), following ``pagination.nextToken`` into ``paginationToken``.
@@ -522,7 +522,7 @@ class ExternalFulfillmentShipmentsClient:
         builder = RequestBuilder(_GET_SHIPMENT)
         builder.path("shipmentId", value=params["shipment_id"])
         response = self._transport.call(builder.build())
-        return decode_model(Shipment, response=response, operation="getShipment")
+        return decode_exact_model(Shipment, response=response, operation="getShipment")
 
     def process_shipment(self, **params: Unpack[ProcessShipmentParams]) -> None:
         """Confirm or reject the specified shipment.
@@ -697,7 +697,7 @@ class ExternalFulfillmentShipmentsClient:
         builder.path("shipmentId", value=params["shipment_id"])
         builder.query("packageId", value=params["package_id"])
         response = self._transport.call(builder.build())
-        return decode_model(ShippingOptionsResponse, response=response, operation="retrieveShippingOptions")
+        return decode_exact_model(ShippingOptionsResponse, response=response, operation="retrieveShippingOptions")
 
     def retrieve_invoice(self, **params: Unpack[RetrieveInvoiceParams]) -> InvoiceResponse:
         """Retrieve invoices for the shipment you specify.
@@ -779,7 +779,7 @@ class ExternalFulfillmentShipmentsClient:
         if "body" in params:
             builder.json_body(params["body"])
         response = self._transport.call(builder.build())
-        return decode_model(ShipLabelsResponse, response=response, operation="generateShipLabels")
+        return decode_exact_model(ShipLabelsResponse, response=response, operation="generateShipLabels")
 
 
 def _next_token_get_shipments(page: ShipmentsResponse) -> str | None:
