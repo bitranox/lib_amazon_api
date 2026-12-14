@@ -1,8 +1,12 @@
 """Run in a fresh interpreter by test_documents: peak memory of downloads and an upload.
 
 Usage: ``DOCUMENT_PROBE_MIB=<MiB> python -m document_memory_probe``. Starts its own SP-API and storage servers on
-127.0.0.1; the storage server makes the gzip report on the fly and reads an upload in pieces,
-so the servers hold no document either. Two more downloads of a plain report break off in the
+127.0.0.1, in a child process (the same module with ``DOCUMENT_PROBE_SERVE``): traced memory
+counts every thread of a process, and on a free-threaded interpreter a server thread runs truly
+beside the client, so in-process servers put their own buffers into the measured window at
+random (rises from -419 KB to +426 KB were measured for one document size). The storage server
+makes the gzip report on the fly and reads an upload in pieces, so the servers hold no document
+either. Two more downloads of a plain report break off in the
 middle and are continued: one from a storage service that answers the Range with a 206, one
 from one that ignores it and sends everything again. A JSON report of that size (rows copied from
 Amazon's example, made on the fly) is read row by row into its typed model, and a listings
@@ -17,9 +21,12 @@ from __future__ import annotations
 import json
 import os
 import re
+import subprocess
+import sys
 import threading
 import tracemalloc
 import urllib.parse
+import urllib.request
 import zlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -60,6 +67,13 @@ class _Storage(BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:
         """Send ``size`` zero bytes as gzip, made piece by piece; the connection end marks the end."""
+        if self.path == "/stats":
+            body = json.dumps({"uploaded": _Storage.uploaded, "rows": _Storage.rows}).encode()
+            self.send_response(200)
+            self.send_header("content-length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
         query = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
         size = int(query["size"][0])
         if "rows" in query:
@@ -191,9 +205,7 @@ def _read_rows(reports: ReportDocuments) -> int:
         return sum(1 for part in content.rows(model) if part.name == "sales_and_traffic_by_asin")
 
 
-def _run(size: int, storage_url: str) -> tuple[ReportDocuments, FeedDocuments]:
-    sp = _serve(_sp_handler(storage_url, size))
-    url = f"http://127.0.0.1:{sp.server_address[1]}"
+def _run(url: str) -> tuple[ReportDocuments, FeedDocuments]:
     settings = AmazonSettings.model_validate(
         {
             "client_id": "cid",
@@ -227,46 +239,82 @@ def _rise(work: Callable[[], _T]) -> tuple[_T, int]:
     return result, tracemalloc.get_traced_memory()[1] - start
 
 
+def _serve_all(size: int) -> None:
+    """Serve storage and two SP-APIs (1 MiB and ``size``), print their URLs, and serve until stdin closes."""
+    storage = _serve(_Storage)
+    storage_url = f"http://127.0.0.1:{storage.server_address[1]}"
+    urls = {"storage": storage_url}
+    for name, document_size in (("warm", _MIB), ("measured", size)):
+        urls[name] = f"http://127.0.0.1:{_serve(_sp_handler(storage_url, document_size)).server_address[1]}"
+    print(json.dumps(urls), flush=True)
+    sys.stdin.read()
+
+
+def _stats(storage_url: str) -> dict[str, list[int]]:
+    with urllib.request.urlopen(f"{storage_url}/stats", timeout=30) as answer:  # noqa: S310 - the probe's own server on 127.0.0.1
+        stats: dict[str, list[int]] = json.loads(answer.read())
+    return stats
+
+
 def main() -> None:
     """Measure one download and one upload of the size given in MiB."""
     size = int(os.environ["DOCUMENT_PROBE_MIB"]) * _MIB
-    storage = _serve(_Storage)
-    storage_url = f"http://127.0.0.1:{storage.server_address[1]}"
+    servers = subprocess.Popen(
+        [sys.executable, "-m", "document_memory_probe"],
+        cwd=Path(__file__).parent,
+        env={**os.environ, "DOCUMENT_PROBE_SERVE": str(size)},
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        encoding="utf-8",
+    )
+    try:
+        assert servers.stdout is not None
+        _measure(size, json.loads(servers.stdout.readline()))
+    finally:
+        servers.communicate(timeout=30)
+
+
+def _measure(size: int, urls: dict[str, str]) -> None:
+    storage_url = urls["storage"]
     # A first, small round loads every module and code path before measuring starts.
-    warm_reports, warm_feeds = _run(_MIB, storage_url)
+    warm_reports, warm_feeds = _run(urls["warm"])
     for document in ("DOC", "RESUMED", "SKIPPED"):
         sum(len(piece) for piece in warm_reports.chunks(document))
     warm_feeds.upload(_zeros(_MIB), content_type="text/plain", size=_MIB)
     _read_rows(warm_reports)
     warm_feeds.upload_listings_feed(Header(seller_id="A1EXAMPLE"), messages=_messages(_MIB // _BYTES_PER_MESSAGE))
 
-    reports, feeds = _run(size, storage_url)
+    reports, feeds = _run(urls["measured"])
     tracemalloc.start()
     downloaded, download_peak = _rise(lambda: sum(len(piece) for piece in reports.chunks("DOC")))
     _, upload_peak = _rise(lambda: feeds.upload(_zeros(size), content_type="text/plain", size=size))
-    uploaded = _Storage.uploaded[-1]
     resumed, resumed_peak = _rise(lambda: sum(len(piece) for piece in reports.chunks("RESUMED")))
     skipped, skipped_peak = _rise(lambda: sum(len(piece) for piece in reports.chunks("SKIPPED")))
     rows, rows_peak = _rise(lambda: _read_rows(reports))
     _, feed_peak = _rise(lambda: feeds.upload_listings_feed(Header(seller_id="A1EXAMPLE"), messages=_messages(size // _BYTES_PER_MESSAGE)))
     tracemalloc.stop()
+    # The storage server counts in its own process: the measured upload is the one before the feed.
+    stats = _stats(storage_url)
     measured = {
         "downloaded": downloaded,
-        "uploaded": uploaded,
+        "uploaded": stats["uploaded"][-2],
         "resumed": resumed,
         "skipped": skipped,
         "download_peak": download_peak,
         "upload_peak": upload_peak,
         "resumed_peak": resumed_peak,
         "skipped_peak": skipped_peak,
-        "rows_written": _Storage.rows[-1],
+        "rows_written": stats["rows"][-1],
         "rows_read": rows,
         "rows_peak": rows_peak,
-        "feed_uploaded": _Storage.uploaded[-1],
+        "feed_uploaded": stats["uploaded"][-1],
         "feed_peak": feed_peak,
     }
     print(json.dumps({**measured, "library": lib_amazon_api.__file__}))
 
 
 if __name__ == "__main__":
-    main()
+    if "DOCUMENT_PROBE_SERVE" in os.environ:
+        _serve_all(int(os.environ["DOCUMENT_PROBE_SERVE"]))
+    else:
+        main()
