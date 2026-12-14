@@ -43,6 +43,9 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
   the seller id, calling an API, request validation, Restricted Data Tokens, feed and report
   documents, document models, command line, integration tests). The topic text moved there
   unchanged; `tests/test_readme.py` still runs every example on those pages.
+- The `--json` envelope is ASCII: every other character is a `\uXXXX` escape. It stays parseable
+  through any stdout encoding, and a C1 control or a right-to-left override from Amazon's answer
+  no longer reaches the terminal raw (the human output already replaced them).
 
 ### Fixed
 
@@ -69,12 +72,6 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
   character, as on Windows with Python 3.11 to 3.14 when the output is redirected or piped (the
   ANSI code page, cp1252 say): an item name in Japanese or a non-ASCII argument echoed in a usage
   error is written as a backslash escape (`\u65e5`) instead, and the command keeps its exit code.
-
-### Changed
-
-- The `--json` envelope is ASCII: every other character is a `\uXXXX` escape. It stays parseable
-  through any stdout encoding, and a C1 control or a right-to-left override from Amazon's answer
-  no longer reaches the terminal raw (the human output already replaced them).
 
 ## [0.1.1] - 2026-12-14
 
