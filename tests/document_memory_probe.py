@@ -4,9 +4,10 @@ Usage: ``DOCUMENT_PROBE_MIB=<MiB> python -m document_memory_probe``. Starts its 
 127.0.0.1, in a child process (the same module with ``DOCUMENT_PROBE_SERVE``): traced memory
 counts every thread of a process, and on a free-threaded interpreter a server thread runs truly
 beside the client, so in-process servers put their own buffers into the measured window at
-random (rises from -419 KB to +426 KB were measured for one document size). The storage server
-makes the gzip report on the fly and reads an upload in pieces, so the servers hold no document
-either. Two more downloads of a plain report break off in the
+random (rises from -419 KB to +426 KB were measured for one document size). For the same reason
+the library's own worker threads are waited for before a document flows (:class:`_WorkersEnded`).
+The storage server makes the gzip report on the fly and reads an upload in pieces, so the servers
+hold no document either. Two more downloads of a plain report break off in the
 middle and are continued: one from a storage service that answers the Range with a 206, one
 from one that ignores it and sends everything again. A JSON report of that size (rows copied from
 Amazon's example, made on the fly) is read row by row into its typed model, and a listings
@@ -45,6 +46,8 @@ from lib_amazon_api.schemas.feeds.listings_feed_schema_v2 import Header, Message
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
+
+    from lib_amazon_api.application.ports import OperationRequest, OperationTransport, RawResponse
 
 _T = TypeVar("_T")
 
@@ -182,6 +185,36 @@ def _sp_handler(storage_url: str, size: int) -> type[BaseHTTPRequestHandler]:
     return _SpApi
 
 
+class _WorkersEnded:
+    """Sends operation calls like the transport it wraps, and returns once their worker threads are gone.
+
+    The library sends each SP-API exchange on a worker thread it never waits for. On a
+    free-threaded interpreter a thread holds its own array of reference counts, 256 KiB here,
+    until the system ends it, and a busy machine can end it only when the document is already
+    flowing. That array belongs to the call, not to the document, so it must not overlap the
+    transfer being measured.
+
+    Joining what ``threading.enumerate()`` lists would not do: a thread leaves that list before
+    it gives its memory back. The profile hook sees every thread at its start instead.
+    """
+
+    def __init__(self, transport: OperationTransport) -> None:
+        self._transport = transport
+        self._started: list[threading.Thread] = []
+        threading.setprofile(self._note)
+
+    def _note(self, *_event: object) -> None:
+        sys.setprofile(None)
+        self._started.append(threading.current_thread())
+
+    def call(self, request: OperationRequest) -> RawResponse:
+        """Send ``request`` through the wrapped transport."""
+        answer = self._transport.call(request)
+        while self._started:
+            self._started.pop().join()
+        return answer
+
+
 def _serve(handler: type[BaseHTTPRequestHandler]) -> ThreadingHTTPServer:
     server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
     server.daemon_threads = True
@@ -217,12 +250,15 @@ def _run(url: str) -> tuple[ReportDocuments, FeedDocuments]:
         }
     )
     clock = SystemClock()
-    transport = create_transport(settings, overrides=TransportOverrides(endpoint=url, lwa_url=url + "/auth/o2/token", limiter=RateLimiter(clock=clock)))
+    overrides = TransportOverrides(endpoint=url, lwa_url=url + "/auth/o2/token", limiter=RateLimiter(clock=clock))
+    transport = _WorkersEnded(create_transport(settings, overrides=overrides))
     transfer = create_document_transfer(settings, overrides=TransportOverrides(endpoint=url))
     policy = create_document_policy(settings)
-    return ReportDocuments(reports=ReportsClient(transport), transfer=transfer, policy=policy), FeedDocuments(
-        feeds=FeedsClient(transport), transfer=transfer, policy=policy
-    )
+    reports = ReportsClient(transport)
+    # The first call also requests the access token, on a second worker thread; made here, every
+    # measured transfer makes exactly one exchange.
+    reports.get_report_document(report_document_id="DOC")
+    return ReportDocuments(reports=reports, transfer=transfer, policy=policy), FeedDocuments(feeds=FeedsClient(transport), transfer=transfer, policy=policy)
 
 
 def _rise(work: Callable[[], _T]) -> tuple[_T, int]:
