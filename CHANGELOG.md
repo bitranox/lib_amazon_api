@@ -5,6 +5,10 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
 
 ## [Unreleased]
 
+### Changed
+
+- Runtime floor raised: `filelock>=4.4.2`.
+
 ## [2.0.0] - 2026-12-14
 
 This release changes the public API in many places (marked **Breaking**); the library had no

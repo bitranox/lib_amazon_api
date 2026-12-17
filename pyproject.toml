@@ -5,7 +5,7 @@ description = "Typed Python client for the whole Amazon Selling Partner API (SP-
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
-    "filelock>=4.3.3",
+    "filelock>=4.4.2",
     "httpx2>=2.18.1",
     "lib-layered-config>=9.2.0",
     "lib_cli_exit_tools>=2.5.0",
@@ -76,7 +76,7 @@ dev = [
   "rtoml>=0.14.0",
   "certifi>=2026.11.20",  # PYSEC-2026-4320
   # CVE-2026-112906/-112907/-112913/-112914/-112937/-112940, fixed in 4.2.1.
-  "filelock>=4.3.3",
+  "filelock>=4.4.2",
 ]
 
 [project.scripts]
